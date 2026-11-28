@@ -45,7 +45,7 @@ export class CardHeader implements DsComponentInterface {
 
   render() {
     return (
-      <Host role="banner">
+      <Host>
         <slot></slot>
       </Host>
     )

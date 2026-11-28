@@ -301,3 +301,27 @@ test.describe('image variant — alt text', () => {
     expect(warnings).toHaveLength(0)
   })
 })
+
+// The test environment defaults to the German UI language.
+test.describe('accessible names', () => {
+  test('uses a dedicated carousel label as region fallback', async ({ page }) => {
+    await page.mount(`<ds-carousel>${ITEMS}</ds-carousel>`)
+
+    await expect(page.locator('ds-carousel [part="track"]')).toHaveAttribute('aria-label', 'Karussell')
+  })
+
+  test('uses the label prop for the region when set', async ({ page }) => {
+    await page.mount(`<ds-carousel label="Offers">${ITEMS}</ds-carousel>`)
+
+    await expect(page.locator('ds-carousel [part="track"]')).toHaveAttribute('aria-label', 'Offers')
+  })
+
+  test('exposes slides as translated groups with position and count', async ({ page }) => {
+    await page.mount(`<ds-carousel>${ITEMS}</ds-carousel>`)
+    const second = page.locator('ds-carousel-item[name="s2"]')
+
+    await expect(second).toHaveAttribute('role', 'group')
+    await expect(second).toHaveAttribute('aria-roledescription', 'folie')
+    await expect(second).toHaveAttribute('aria-label', '2 von 3')
+  })
+})

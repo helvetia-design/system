@@ -156,7 +156,7 @@ test.describe('component', () => {
     const dsItem = new DsItem(page.locator('ds-item'))
     const spy = await dsItem.el.spyOnEvent('dsAccordionToggle')
 
-    await expect(dsItem.accordion.summary).toBeDisabled()
+    await expect(dsItem.accordion.toggle).toBeDisabled()
 
     await dsItem.accordion.summary.dispatchEvent('click')
 

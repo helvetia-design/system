@@ -7,7 +7,7 @@ type Id = (typeof IDS)[number]
 
 // The section wrapper inside each data-testid fixture block.
 const wrapper = (id: Id) => `[data-testid="${id}"] > section`
-const triggers = (page: Page, id: Id) => page.locator(`${wrapper(id)} ds-item [part="summary"]`)
+const triggers = (page: Page, id: Id) => page.locator(`${wrapper(id)} ds-item button[aria-expanded]`)
 
 type AXNode = {
   role?: { value: string }
@@ -122,7 +122,8 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Tab')
     await expect(t).toBeFocused()
     const ring = await t.evaluate(el => {
-      const s = getComputedStyle(el, '::before')
+      // focus ring is drawn on the summary wrapper around the toggle button
+      const s = getComputedStyle(el.parentElement!, '::before')
       return { outline: `${s.outlineStyle} ${s.outlineWidth}`, boxShadow: s.boxShadow }
     })
     const hasOutline = !ring.outline.startsWith('none') && !ring.outline.endsWith(' 0px')

@@ -291,6 +291,28 @@ test.describe('country picker', () => {
   })
 })
 
+test.describe('country filter combobox semantics', () => {
+  test('should expose the filter as a combobox that owns the active option', async ({ page }) => {
+    await page.mount(`<ds-phone-input label="Phone number" countries="CH,DE,FR" initial-country="CH"></ds-phone-input>`)
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+
+    await expect(phone.filter).toHaveAttribute('role', 'combobox')
+    await expect(phone.filter).toHaveAttribute('aria-expanded', 'false')
+    await expect(phone.filter).toHaveAttribute('aria-autocomplete', 'list')
+    await expect(phone.filter).toHaveAttribute('aria-controls', 'country-list')
+
+    await phone.trigger.click()
+    await phone.assertOpen()
+    await expect(phone.filter).toHaveAttribute('aria-expanded', 'true')
+    await phone.filter.press('ArrowDown')
+    await expect(phone.filter).toHaveAttribute('aria-activedescendant', /.+/)
+    const activeId = await phone.filter.getAttribute('aria-activedescendant')
+    await expect(phone.el.locator(`[id="${activeId}"]`)).toHaveAttribute('role', 'option')
+    await expect(phone.listbox).not.toHaveAttribute('tabindex')
+    await expect(phone.listbox).not.toHaveAttribute('aria-activedescendant')
+  })
+})
+
 test.describe('paste', () => {
   test('should switch country from a pasted international number without dsCountryChange', async ({ page }) => {
     await page.mount(`<ds-phone-input label="Phone number" countries="CH,DE,FR" initial-country="CH"></ds-phone-input>`)

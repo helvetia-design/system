@@ -75,6 +75,7 @@
   gap: var(--_accordion-summary-gap);
   background: inherit;
   border: none;
+  box-sizing: border-box;
   width: 100%;
   padding: 0;
   margin: 0;
@@ -107,7 +108,7 @@
     }
   }
 
-  &:focus-visible,
+  &:has(#toggle:focus-visible),
   &.is-focused {
     &:not(:active) {
       &:before {
@@ -124,6 +125,35 @@
       }
     }
   }
+}
+
+// Toggle button: stretched, invisible hit area behind the label (a sibling of the slot)
+:host #toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+}
+
+:host #summary #label,
+:host #summary #marker {
+  position: relative;
+}
+
+:host #summary.ds-button:has(#toggle:focus-visible):not(:active) {
+  @include focus-shadow(var(--_button-focus-shadow));
+}
+
+:host(.is-disabled) #toggle {
+  cursor: default;
 }
 
 :host(.is-disabled) #summary:not(.ds-button) {

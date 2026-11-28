@@ -5,6 +5,7 @@ import { E2ELocator } from '../page/utils'
 export class DsAccordion extends PageObject {
   public readonly header: Locator
   public readonly summary: Locator
+  public readonly toggle: Locator
   public readonly marker: Locator
   public readonly content: Locator
 
@@ -12,6 +13,7 @@ export class DsAccordion extends PageObject {
     super(el)
     this.header = el.locator('[part="header"]')
     this.summary = el.locator('[part="summary"]')
+    this.toggle = el.locator('button[aria-expanded]')
     this.marker = el.locator('[part="marker"]')
     this.content = el.locator('[part="content"]')
   }
@@ -21,10 +23,10 @@ export class DsAccordion extends PageObject {
   }
 
   async assertToBeOpen() {
-    await expect(this.summary).toHaveAttribute('aria-expanded', 'true')
+    await expect(this.toggle).toHaveAttribute('aria-expanded', 'true')
   }
 
   async assertToBeClosed() {
-    await expect(this.summary).toHaveAttribute('aria-expanded', 'false')
+    await expect(this.toggle).toHaveAttribute('aria-expanded', 'false')
   }
 }

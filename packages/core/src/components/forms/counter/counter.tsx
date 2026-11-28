@@ -515,7 +515,14 @@ export class Counter implements DsComponentInterface, FieldInterface {
         required={this.required}
         language={this.language}
       >
-        <div id="counter" part="counter" onKeyDown={this.handleKeyDown} {...this.inheritedAttributes}>
+        <div
+          id="counter"
+          part="counter"
+          role={this.label ? 'group' : undefined}
+          aria-labelledby={this.label ? 'label' : undefined}
+          onKeyDown={this.handleKeyDown}
+          {...this.inheritedAttributes}
+        >
           <ds-button
             ref={el => (this.decreaseButtonEl = el as HTMLDsButtonElement)}
             part="decrease"
@@ -537,7 +544,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
             onDsFocus={this.handleFocusDecrease}
             onDsBlur={this.handleBlurDecrease}
           ></ds-button>
-          <span id="value" part="value" data-testid="ds-counter-value">
+          <span id="value" part="value" aria-live="polite" data-testid="ds-counter-value">
             {this.previousValue !== null && (
               <span
                 key={`prev-${this.previousValue}`}

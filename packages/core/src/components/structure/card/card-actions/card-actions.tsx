@@ -43,7 +43,7 @@ export class CardActions implements DsComponentInterface {
 
   render() {
     return (
-      <Host role="contentinfo">
+      <Host>
         <ds-button-group class="m-none" align={this.align || undefined}>
           <slot />
         </ds-button-group>

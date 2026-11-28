@@ -25,7 +25,7 @@ import {
  * @slot summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion.
  * @part accordion - The accordion container element.
  * @part header - The header element that contains the summary and marker.
- * @part summary - The summary element that serves as the toggle button.
+ * @part summary - The summary element that wraps the label, marker and the toggle button.
  * @part marker - The marker element that indicates the open/close state of the accordion.
  * @part content - The content element that contains the collapsible content of the accordion.
  */
@@ -36,6 +36,8 @@ import {
 })
 export class Accordion implements DsComponentInterface, DsConfigObserver {
   private accordionId = `ds-accordion-${accordionIds++}`
+
+  private toggleEl?: HTMLButtonElement
 
   @State() animated = true
   @State() isAnimating = false
@@ -228,7 +230,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
     // to allow nested interactive elements in the summary
     const target = event.target as HTMLElement
     const interactiveElement = target.closest('a, button, input, ds-toggle, ds-checkbox')
-    if (interactiveElement && interactiveElement !== (event.currentTarget as HTMLElement)) {
+    if (interactiveElement && interactiveElement !== this.toggleEl) {
       return
     }
 
@@ -290,13 +292,9 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
         {/* Summary                                  */}
         {/* ---------------------------------------- */}
         <this.summaryLevel id="header" part="header">
-          <button
-            type="button"
-            aria-expanded={ariaBooleanToString(this.open)}
-            aria-controls="content"
+          <span
             id="summary"
             part="summary"
-            disabled={this.disabled}
             onClick={ev => this.handleToggle(ev, !this.open)}
             class={{
               'ds-button': this.button,
@@ -306,6 +304,19 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
               'has-marker-left': this.markerPosition === 'left',
             }}
           >
+            {/* ---------------------------------------- */}
+            {/* Toggle Button (sibling of the summary    */}
+            {/* slot so nested controls stay valid)      */}
+            {/* ---------------------------------------- */}
+            <button
+              type="button"
+              id="toggle"
+              aria-expanded={ariaBooleanToString(this.open)}
+              aria-controls="content"
+              aria-labelledby="label"
+              disabled={this.disabled}
+              ref={el => (this.toggleEl = el)}
+            ></button>
             {/* ---------------------------------------- */}
             {/* Summary Button Icon                      */}
             {/* ---------------------------------------- */}
@@ -328,7 +339,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
             {/* Summary Marker                           */}
             {/* ---------------------------------------- */}
             {!this.button && this.marker !== 'none' && !this.buttonIconOpen && MarkerIcon}
-          </button>
+          </span>
         </this.summaryLevel>
         {/* ---------------------------------------- */}
         {/* Content                                  */}
@@ -336,7 +347,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
         <div
           id="content"
           role="region"
-          aria-labelledby="summary"
+          aria-labelledby="label"
           part="content"
           hidden={!this.open}
           onTransitionEnd={this.handleContentTransitionEnd}

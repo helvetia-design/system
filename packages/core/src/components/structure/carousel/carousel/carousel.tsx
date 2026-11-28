@@ -73,6 +73,11 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   @Prop()
   readonly itemsPerView: number | 'auto' | string = 'auto'
 
+  @Watch('language')
+  languageChanged() {
+    this.updateChildren()
+  }
+
   @Watch('itemsPerView')
   itemsPerViewChanged() {
     this.setup()
@@ -431,8 +436,11 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
 
   private updateChildren() {
     const items = this.getItems()
+    const { slide, slideOf } = i18nDsCarousel[this.language]
     items.forEach(item => {
       item.carouselVariant = this.variant
+      item.count = items.length
+      item.i18nSlide = { slide, slideOf }
       item.selected = item.name === this.value
     })
     this.activeIndex = items.findIndex(i => i.name === this.value)
@@ -556,7 +564,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
         class={{ 'carousel-track': true, 'is-dragging': this.dragging }}
         part="track"
         role="region"
-        aria-label={this.label || i18n.scrollLeft}
+        aria-label={this.label || i18n.carousel}
         tabIndex={0}
         onKeyDown={this.handleKeyDown}
         onPointerDown={this.handlePointerDown}

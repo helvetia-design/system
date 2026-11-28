@@ -30,7 +30,7 @@
         },
         {
           "name": "part",
-          "text": "summary - The summary element that serves as the toggle button."
+          "text": "summary - The summary element that wraps the label, marker and the toggle button."
         },
         {
           "name": "part",
@@ -822,7 +822,7 @@
         },
         {
           "name": "summary",
-          "docs": "The summary element that serves as the toggle button."
+          "docs": "The summary element that wraps the label, marker and the toggle button."
         }
       ],
       "customStates": [],
@@ -1270,6 +1270,11 @@
           },
           {
             "name": "summary",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "toggle",
             "type": "Locator",
             "docs": ""
           },

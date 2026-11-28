@@ -251,3 +251,29 @@ test.describe('moved in the DOM', () => {
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false')
   })
 })
+
+test.describe('tooltip repeating the trigger name', () => {
+  test('should stay out of the accessibility tree when its text equals the trigger aria-label', async ({ page }) => {
+    await page.mount(`
+      <button id="named-trigger" aria-label="Close">x</button>
+      <ds-tooltip reference="named-trigger">Close</ds-tooltip>
+    `)
+    const trigger = page.locator('#named-trigger')
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+
+    await expect(trigger).not.toHaveAttribute('aria-describedby')
+    await trigger.hover()
+    await expect(dsTooltip.el).toHaveClass(/hydrated/)
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
+    await expect(trigger).not.toHaveAttribute('aria-describedby')
+  })
+
+  test('should still describe the trigger when its text differs from the aria-label', async ({ page }) => {
+    await page.mount(`
+      <button id="named-trigger" aria-label="Close">x</button>
+      <ds-tooltip reference="named-trigger">Closes the dialog</ds-tooltip>
+    `)
+
+    await expect(page.locator('#named-trigger')).toHaveAttribute('aria-describedby')
+  })
+})

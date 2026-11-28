@@ -349,6 +349,21 @@ test.describe('disabled', () => {
   })
 })
 
+test.describe('disabled cells', () => {
+  test('should mark out-of-range day cells with aria-disabled', async ({ page }) => {
+    await page.mount(
+      `<ds-datepicker label="Date" inline value="2026-07-15" min="2026-07-10" max="2026-07-20"></ds-datepicker>`,
+    )
+    const date = new DsDatepicker(page.locator('ds-datepicker'), { inline: true })
+    const disabledCells = date.el.locator('.air-datepicker-cell.-day-.-disabled-')
+    const enabledCells = date.el.locator('.air-datepicker-cell.-day-:not(.-disabled-):not(.-other-month-)')
+
+    expect(await disabledCells.count()).toBeGreaterThan(0)
+    for (const cell of await disabledCells.all()) await expect(cell).toHaveAttribute('aria-disabled', 'true')
+    for (const cell of await enabledCells.all()) await expect(cell).not.toHaveAttribute('aria-disabled')
+  })
+})
+
 test.describe('moved in the DOM', () => {
   test('should still open the calendar and accept a typed date after being moved', async ({ page }) => {
     await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)

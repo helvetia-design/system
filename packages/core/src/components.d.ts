@@ -701,6 +701,16 @@ export namespace Components {
          */
         "carouselVariant": CarouselVariant;
         /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count": number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide": { slide: string; slideOf: string };
+        /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
          */
@@ -3239,6 +3249,7 @@ export namespace Components {
           * @default 0
          */
         "activeIndex": number;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true`, the step cannot be selected.
           * @default false
@@ -5896,6 +5907,16 @@ declare namespace LocalJSX {
           * @default 'slide'
          */
         "carouselVariant"?: CarouselVariant;
+        /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count"?: number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide"?: { slide: string; slideOf: string };
         /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
@@ -9451,6 +9472,7 @@ declare namespace LocalJSX {
         "carouselVariant": CarouselVariant;
         "navigation": boolean;
         "index": number;
+        "count": number;
         "name": string;
         "selected": boolean;
         "src": string;
