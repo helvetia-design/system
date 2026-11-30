@@ -295,3 +295,129 @@ test.describe('configChanged', () => {
     expect(legalLinksSpy).toHaveReceivedEventTimes(1)
   })
 })
+
+test.describe('focus handling', () => {
+  test('setFocus marks the given elements as focused', async ({ page }) => {
+    await page.mount(`<ds-root data-testid="target-root"><button id="target">Target</button></ds-root>`)
+    await expect(page.locator('[data-testid="target-root"]')).toHaveAttribute('ready')
+
+    await page.evaluate(async () => {
+      const root = document.querySelector('[data-testid="target-root"]') as HTMLDsRootElement
+      await root.setFocus([document.querySelector('#target') as HTMLElement])
+    })
+
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+  })
+
+  test('stops focus handling when removed and resumes it when re-attached', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    const appRoot = page.locator('body > ds-root')
+    await expect(appRoot).toHaveAttribute('ready')
+
+    await page.evaluate(() => {
+      const root = document.querySelector('body > ds-root')!
+      document.body.prepend(document.querySelector('#target')!)
+      ;(window as any).detachedRoot = root
+      root.remove()
+    })
+    await page.keyboard.press('Tab')
+
+    await expect(page.locator('#target')).toBeFocused()
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+
+    await page.evaluate(() => document.body.append((window as any).detachedRoot))
+    await page.evaluate(async () => {
+      const root = (window as any).detachedRoot as HTMLDsRootElement
+      await root.setFocus([document.querySelector('#target') as HTMLElement])
+    })
+
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+  })
+
+  test('setFocus works before the idle callback has run', async ({ page }) => {
+    await page.mount(`<button id="target">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.evaluate(async () => {
+      document.body.prepend(document.querySelector('#target')!)
+      document.querySelector('body > ds-root')!.remove()
+      ;(window as any).requestIdleCallback = () => 0
+      const root = document.createElement('ds-root') as HTMLDsRootElement
+      document.body.append(root)
+      await root.componentOnReady()
+      await root.setFocus([document.querySelector('#target') as HTMLElement])
+    })
+
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+  })
+
+  test('does not start focus handling when removed before the idle callback runs', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.evaluate(async () => {
+      document.body.prepend(document.querySelector('#target')!)
+      document.querySelector('body > ds-root')!.remove()
+      const pending: (() => void)[] = []
+      ;(window as any).requestIdleCallback = (callback: () => void) => pending.push(callback)
+      const root = document.createElement('ds-root') as HTMLDsRootElement
+      document.body.append(root)
+      await root.componentOnReady()
+      root.remove()
+      pending.forEach(callback => callback())
+    })
+    await page.keyboard.press('Tab')
+
+    await expect(page.locator('#target')).toBeFocused()
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+  })
+})
+
+test.describe('runtime animated and logger changes', () => {
+  test('propagates an animated change made after mount to the global config', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    const setAnimated = (animated: boolean) =>
+      page.evaluate(animated => {
+        ;(document.querySelector('body > ds-root') as HTMLDsRootElement).animated = animated
+      }, animated)
+
+    await setAnimated(true)
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.animated)).toBe(true)
+
+    await setAnimated(false)
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.animated)).toBe(false)
+  })
+
+  test('propagates a logger change made after mount to the global config', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(document.querySelector('body > ds-root') as HTMLDsRootElement).logger = 'button, input'
+    })
+
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.logger.components)).toEqual([
+      'button',
+      'input',
+    ])
+  })
+
+  test('turns logging off when the logger is cleared after mount', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(document.querySelector('body > ds-root') as HTMLDsRootElement).logger = 'button'
+    })
+    await page.evaluate(() => {
+      ;(document.querySelector('body > ds-root') as HTMLDsRootElement).logger = ''
+    })
+
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.logger)).toEqual({
+      components: [],
+      event: false,
+      lifecycle: false,
+      render: false,
+      custom: false,
+    })
+  })
+})

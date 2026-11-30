@@ -81,6 +81,10 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   @Prop()
   @Type('boolean')
   readonly inverted: boolean = false
+  @Watch('inverted')
+  invertedChanged() {
+    this.animate()
+  }
 
   /**
    * Defines the size of the spinner. If `sm` the spinner is smaller.
@@ -150,11 +154,14 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   @Method()
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
+    const wasAnimated = this.animated
     this.animated = state.animated
     this.language = state.language
     this.region = state.region
     if (state.animated === false) {
       this.destroy()
+    } else if (!wasAnimated && this.innerEl) {
+      this.animate()
     }
   }
 
@@ -164,12 +171,16 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
    */
 
   private animate = async () => {
-    if (!this.animated) {
+    if (!this.animated || this.variation !== 'logo' || this.deactivated) {
       this.destroy()
       return
     }
 
     await this.load()
+
+    if (!this.animated) {
+      return
+    }
 
     if (this.currentRaf !== undefined) {
       cancelAnimationFrame(this.currentRaf)
@@ -180,7 +191,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
       this.currentRaf = raf(async () => {
         this.currentRaf = undefined
         // the element may have been removed while the animation module was loading
-        if (this.animationFunction && this.innerEl && this.el.isConnected) {
+        if (this.animated && this.animationFunction && this.innerEl && this.el.isConnected) {
           this.animationItem = this.animationFunction(this.innerEl, this.getColor())
           if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
             // shortcut: read once on start, no live listener; slowed not stopped so it still reads as loading
