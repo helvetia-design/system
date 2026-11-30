@@ -34,4 +34,16 @@ export class DsSteps extends PageObject {
   async assertPanelHidden(name: string) {
     await expect(this.panel(name)).toBeHidden()
   }
+
+  async assertStepNumber(name: string, n: number) {
+    await expect(this.step(name).locator('.step-number')).toHaveText(String(n))
+  }
+
+  async assertStepFilled(name: string) {
+    await expect(this.step(name)).toHaveClass(/is-filled/)
+  }
+
+  async assertStepNotFilled(name: string) {
+    await expect(this.step(name)).not.toHaveClass(/is-filled/)
+  }
 }

@@ -268,7 +268,7 @@ export namespace Components {
         "light": boolean;
         "listenToResize": () => Promise<void>;
         /**
-          * If `true` the navbar will open the sidebar menu.
+          * If `true` the navbar will open the sidebar menu. Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
           * @default false
          */
         "open": boolean;
@@ -5446,7 +5446,7 @@ declare namespace LocalJSX {
          */
         "onDsMenuOpenStart"?: (event: DsAppNavbarCustomEvent<void>) => void;
         /**
-          * If `true` the navbar will open the sidebar menu.
+          * If `true` the navbar will open the sidebar menu. Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
           * @default false
          */
         "open"?: boolean;
