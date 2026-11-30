@@ -1,4 +1,4 @@
-import { DsButton, expect, test } from '@helvetia-design/playwright'
+import { DsButton, DsPage, expect, getFormEntries, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should not render a download attribute on a link without download', async ({ page }) => {
@@ -392,5 +392,55 @@ test.describe('component', () => {
 
     expect(navigateSpy).toHaveReceivedEventTimes(0)
     expect(new URL(page.url()).hash).toBe('')
+  })
+})
+
+test.describe('form data', () => {
+  type SubmissionWindow = { submissions: [string, string][][] }
+
+  const recordSubmissions = (page: DsPage) =>
+    page.locator('form').evaluate((form: HTMLFormElement) => {
+      const win = window as unknown as SubmissionWindow
+      win.submissions = []
+      form.addEventListener('submit', ev => {
+        ev.preventDefault()
+        const entries: [string, string][] = []
+        new FormData(form).forEach((value, key) => entries.push([key, value as string]))
+        win.submissions.push(entries)
+      })
+    })
+
+  const submissions = (page: DsPage) => page.evaluate(() => (window as unknown as SubmissionWindow).submissions)
+
+  test('should submit name and value of the clicked submit button only', async ({ page }) => {
+    await page.mount(`
+      <form>
+        <ds-button id="save" element-type="submit" name="intent" value="save">Save</ds-button>
+        <ds-button id="draft" element-type="submit" name="intent" value="draft">Draft</ds-button>
+      </form>
+    `)
+    await recordSubmissions(page)
+
+    await page.locator('#draft button').click()
+    await page.locator('#save button').click()
+
+    expect(await submissions(page)).toEqual([[['intent', 'draft']], [['intent', 'save']]])
+  })
+
+  test('should not leak name and value into later form data reads', async ({ page }) => {
+    await page.mount(`<form><ds-button element-type="submit" name="intent" value="save">Save</ds-button></form>`)
+    await recordSubmissions(page)
+    await page.locator('ds-button button').click()
+
+    expect(await getFormEntries(page)).toEqual([])
+  })
+
+  test('should submit nothing for a submit button without a name', async ({ page }) => {
+    await page.mount(`<form><ds-button element-type="submit" value="save">Save</ds-button></form>`)
+    await recordSubmissions(page)
+
+    await page.locator('ds-button button').click()
+
+    expect(await submissions(page)).toEqual([[]])
   })
 })

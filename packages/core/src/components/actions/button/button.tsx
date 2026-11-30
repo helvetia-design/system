@@ -238,14 +238,16 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly noWrap: boolean = false
 
   /**
-   * The name of the button, which is submitted with the form data.
+   * The name of the button, which is submitted with the form data together with `value` when this button submits the form.
+   * `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
    */
   @Prop({ reflect: true })
   @Type('string')
   readonly name: string = ''
 
   /**
-   * The value of the button, which is submitted with the form data.
+   * The value of the button, which is submitted with the form data when this button submits the form and `name` is set.
+   * `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
    */
   @Prop()
   @Type('string')
@@ -488,10 +490,25 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     this.dsBlur.emit()
   }
 
+  private submitForm() {
+    const form = this.internals.form
+    if (!form) return
+
+    const appendSubmitter = (ev: FormDataEvent) => {
+      if (this.name) ev.formData.append(this.name, this.value)
+    }
+    form.addEventListener('formdata', appendSubmitter)
+    try {
+      form.requestSubmit()
+    } finally {
+      form.removeEventListener('formdata', appendSubmitter)
+    }
+  }
+
   private handleClick = (ev: MouseEvent) => {
     if (!this.isInert) {
       if (this.elementType === 'submit') {
-        this.internals.form?.requestSubmit()
+        this.submitForm()
       }
       if (this.elementType === 'reset') {
         this.internals.form?.reset()

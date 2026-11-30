@@ -441,7 +441,7 @@ export namespace Components {
          */
         "loading": boolean;
         /**
-          * The name of the button, which is submitted with the form data.
+          * The name of the button, which is submitted with the form data together with `value` when this button submits the form. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "name": string;
@@ -480,7 +480,7 @@ export namespace Components {
          */
         "tooltipPlacement": TooltipPlacement;
         /**
-          * The value of the button, which is submitted with the form data.
+          * The value of the button, which is submitted with the form data when this button submits the form and `name` is set. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "value": string;
@@ -5614,7 +5614,7 @@ declare namespace LocalJSX {
          */
         "loading"?: boolean;
         /**
-          * The name of the button, which is submitted with the form data.
+          * The name of the button, which is submitted with the form data together with `value` when this button submits the form. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "name"?: string;
@@ -5673,7 +5673,7 @@ declare namespace LocalJSX {
          */
         "tooltipPlacement"?: TooltipPlacement;
         /**
-          * The value of the button, which is submitted with the form data.
+          * The value of the button, which is submitted with the form data when this button submits the form and `name` is set. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "value"?: string;
