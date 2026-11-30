@@ -568,3 +568,16 @@ test.describe('native form', () => {
     expect(await getFormEntries(page)).toEqual([['heroes', 'steve-rogers']])
   })
 })
+
+test.describe('links in the label', () => {
+  test('should follow a link when nested content inside the link is clicked', async ({ page }) => {
+    await page.mount(`<ds-checkbox value="on">I accept the <a href="#terms"><strong>terms</strong></a></ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+    const changeSpy = await checkbox.el.spyOnEvent('dsChange')
+
+    await page.locator('ds-checkbox strong').click()
+
+    expect(await page.evaluate(() => location.hash)).toBe('#terms')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})

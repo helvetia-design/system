@@ -355,8 +355,11 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
     const radios = this.getRadios().filter(radio => !isRadioDisabled(radio) && !isRadioReadonly(radio))
     const targetRadio = ev.target.closest('ds-radio')
 
+    // Slotted content such as a hint trigger keeps its own keyboard behavior
+    const isNativeRadioInput = (ev.composedPath()[0] as HTMLInputElement | undefined)?.type === 'radio'
+
     // Only move the radio if the current focus is in the radio group
-    if (targetRadio && radios.includes(targetRadio)) {
+    if (targetRadio && isNativeRadioInput && radios.includes(targetRadio)) {
       const index = radios.findIndex(radio => radio === targetRadio)
       const current = radios[index]
 
@@ -435,12 +438,16 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   }
 
   private handleClick = (ev: Event) => {
-    const element = ev.target as HTMLAnchorElement
-    if (element.href) {
+    const target = ev.target as HTMLElement
+    if (target.closest?.('a[href]')) {
       return
     }
 
     ev.preventDefault()
+
+    if (target.closest?.('[slot="hint"]')) {
+      return
+    }
 
     const selectedRadio = ev.target && (ev.target as HTMLElement).closest('ds-radio')
     if (selectedRadio && !isRadioDisabled(selectedRadio) && !isRadioReadonly(selectedRadio)) {
