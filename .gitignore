@@ -19,6 +19,9 @@ vite.config.ts.**.mjs
 Base.tokens.json.backup
 debug.js
 *.token-check.md
+docs/plans/components/
+docs/plans/github/
+docs/plans/magpie/
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 
@@ -153,3 +156,12 @@ playwright.visual.config.ts
 docs/superpowers
 
 .husky/_
+
+# DS-team status board (scripts/fellowship-board)
+.ds-team
+
+# Downloaded CI Playwright reports (ds-ci-report skill)
+.ci-reports
+
+# Local clone, not part of the repo
+icon-agent

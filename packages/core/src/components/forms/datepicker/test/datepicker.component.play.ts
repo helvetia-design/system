@@ -1,4 +1,4 @@
-import { DsDatepicker, expect, test } from '@helvetia-design/playwright'
+import { DsDatepicker, DsPage, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -29,6 +29,70 @@ test.describe('value assigned after load', () => {
 
     await date.assertValue('13.07.2026')
   })
+
+  test('should not emit dsChange when the value is set programmatically', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    const changeSpy = await date.el.spyOnEvent('dsChange')
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+      el.value = '2026-07-13'
+    })
+    await page.waitForChanges()
+
+    await date.assertValue('13.07.2026')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not emit dsChange for an initial value on mount', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+
+    await page.evaluate(() => {
+      const w = window as unknown as { dsChangeCount: number }
+      w.dsChangeCount = 0
+      const el = document.createElement('ds-datepicker')
+      el.setAttribute('label', 'Date of birth')
+      el.setAttribute('value', '2026-07-13')
+      el.addEventListener('dsChange', () => w.dsChangeCount++)
+      document.getElementById('host')?.appendChild(el)
+    })
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    await date.assertValue('13.07.2026')
+
+    expect(await page.evaluate(() => (window as unknown as { dsChangeCount: number }).dsChangeCount)).toBe(0)
+  })
+
+  test('should not emit dsChange on focus and blur after the value is set programmatically', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    const changeSpy = await date.el.spyOnEvent('dsChange')
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+      el.value = '2026-07-13'
+    })
+    await page.waitForChanges()
+    await date.nativeInput.focus()
+    await date.blur()
+    await page.waitForChanges()
+
+    await date.assertValue('13.07.2026')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should display an out-of-range value that is set programmatically', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Label" max="2026-07-20"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    const changeSpy = await date.el.spyOnEvent('dsChange')
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+      el.value = '2026-07-25'
+    })
+    await page.waitForChanges()
+
+    await date.assertValue('25.07.2026')
+    await expect(date.el).toHaveJSProperty('value', '2026-07-25')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
 })
 
 test.describe('type', () => {
@@ -40,6 +104,33 @@ test.describe('type', () => {
     await date.blur()
     await page.waitForChanges()
 
+    await date.assertValue('13.07.2026')
+  })
+
+  test('should emit dsChange once when typing a full date', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    const changeSpy = await date.el.spyOnEvent('dsChange')
+
+    await date.type('13.07.2026')
+    await date.blur()
+    await page.waitForChanges()
+
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
+  })
+
+  test('should emit dsChange when a short date is expanded on blur', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    const changeSpy = await date.el.spyOnEvent('dsChange')
+
+    await date.type('13.07.26')
+    await date.blur()
+    await page.waitForChanges()
+
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
     await date.assertValue('13.07.2026')
   })
 
@@ -230,6 +321,34 @@ test.describe('inline', () => {
   })
 })
 
+test.describe('disabled', () => {
+  test('should not submit its value when disabled is set as property', async ({ page }) => {
+    await page.mount(`<form><ds-datepicker name="field" label="Date" value="2026-07-13"></ds-datepicker></form>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    expect(await getFormEntries(page)).toEqual([['field', '2026-07-13']])
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => (el.disabled = true))
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([])
+  })
+
+  test('should be disabled and not submit its value inside a disabled fieldset', async ({ page }) => {
+    await page.mount(
+      `<form><fieldset disabled><ds-datepicker name="field" label="Date" value="2026-07-13"></ds-datepicker></fieldset></form>`,
+    )
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.assertToBeDisabled()
+    expect(await getFormEntries(page)).toEqual([])
+
+    await page.locator('fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([['field', '2026-07-13']])
+  })
+})
+
 test.describe('moved in the DOM', () => {
   test('should still open the calendar and accept a typed date after being moved', async ({ page }) => {
     await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
@@ -264,5 +383,57 @@ test.describe('required attribute', () => {
 
     await expect(datepicker.el).toHaveJSProperty('required', false)
     await expect(datepicker.nativeInput).toHaveJSProperty('required', false)
+  })
+})
+
+test.describe('native form', () => {
+  const mount = (page: DsPage) =>
+    page.mount(`<form><ds-datepicker name="field" label="Date" value="2026-07-13"></ds-datepicker></form>`)
+
+  test('should submit a typed date', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.nativeInput.click()
+    await date.nativeInput.press('ControlOrMeta+a')
+    await date.nativeInput.pressSequentially('14.07.2026')
+    await date.blur()
+
+    expect(await getFormEntries(page)).toEqual([['field', '2026-07-14']])
+  })
+
+  test('should submit a picked date', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.pick('2026-07-20')
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([['field', '2026-07-20']])
+  })
+
+  test('should submit a programmatic date', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+      el.value = '2026-08-01'
+    })
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([['field', '2026-08-01']])
+  })
+
+  test('should submit the initial date after form.reset()', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.pick('2026-07-20')
+    await page.waitForChanges()
+    await resetForm(page)
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([['field', '2026-07-13']])
+    await date.assertValue('13.07.2026')
   })
 })

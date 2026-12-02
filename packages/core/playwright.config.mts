@@ -30,8 +30,8 @@ export default defineConfig({
      */
     timeout: 5000,
     toHaveScreenshot: {
-      maxDiffPixelRatio: 0.1,
-      threshold: 0.2,
+      maxDiffPixelRatio: 0.05,
+      threshold: 0.1,
     },
   },
   forbidOnly: !!process.env.CI,
@@ -67,7 +67,15 @@ export default defineConfig({
     {
       name: '⚙️ Component',
       testMatch: '**/*.component.play.ts',
+      grepInvert: /@touch/,
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // Touch interaction (tap, no hover-only behavior) — only tests tagged `@touch`.
+      name: '⚙️ Component / 👆 Touch',
+      testMatch: '**/*.component.play.ts',
+      grep: /@touch/,
+      use: { ...devices['Pixel 5'] },
     },
     {
       name: '🧬 SSR',
@@ -75,14 +83,6 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       // Resolves visualBaseline() names to the desktop baselines of the visual tests.
       snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
-      // Replaces the top-level `expect` block as a whole, so it repeats the timeout.
-      expect: {
-        timeout: 5000,
-        toHaveScreenshot: {
-          maxDiffPixelRatio: 0.02,
-          threshold: 0.2,
-        },
-      },
     },
     {
       name: '🖼️ Visual / 💻 Desktop Chrome',

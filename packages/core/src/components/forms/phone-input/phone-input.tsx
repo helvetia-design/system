@@ -75,6 +75,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   private skipValueWatch = false
   private shouldFocusFilter = false
   private initialValue: string | null = null
+  private committedValue: string | null = null
   private initialResolvedCountry: string | undefined = undefined
   private disconnectInvalidTextSlotWatcher?: () => void
 
@@ -100,6 +101,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   @State() displayValue = ''
   @State() resolvedCountry: string | undefined = undefined
   @State() nationalNumber = ''
+  @State() private fieldsetDisabled = false
 
   /**
    * PUBLIC PROPERTY API
@@ -119,6 +121,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
       return
     }
     this.applyExternalValue(newVal)
+    this.committedValue = this.value
   }
 
   /**
@@ -221,7 +224,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   /**
    * If `true`, the element is not mutable, focusable, or even submitted with the form.
    */
-  @Prop()
+  @Prop({ reflect: true })
   @Type('boolean')
   readonly disabled: boolean = false
 
@@ -307,6 +310,10 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
     this.disconnectInvalidTextSlotWatcher?.()
   }
 
+  formDisabledCallback(disabled: boolean) {
+    this.fieldsetDisabled = disabled
+  }
+
   /**
    * PUBLIC LISTENERS
    * ─────────────────────────────────────────────────────
@@ -314,7 +321,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
 
   @Listen('click', { capture: true, target: 'document' })
   listenToClick(ev: MouseEvent) {
-    if ((this.disabled || this.readonly) && ev.target === this.el) {
+    if ((this.isDisabled || this.readonly) && ev.target === this.el) {
       stopEventBubbling(ev)
     }
 
@@ -379,14 +386,14 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
 
   private handleTriggerClick = (ev: MouseEvent) => {
     ev.preventDefault()
-    if (this.disabled || this.readonly) {
+    if (this.isDisabled || this.readonly) {
       return
     }
     this.pickerOpen ? this.closePicker() : this.openPicker()
   }
 
   private handleTriggerKeyDown = (ev: KeyboardEvent) => {
-    if (this.disabled || this.readonly) {
+    if (this.isDisabled || this.readonly) {
       return
     }
     if (isEnterKey(ev) || isSpaceKey(ev) || isArrowDownKey(ev)) {
@@ -511,10 +518,11 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
 
   private handleFocus = (ev: FocusEvent) => {
     this.focused = true
+    this.committedValue = this.value
     if (this.pickerOpen) {
       this.closePicker()
     }
-    if (!this.disabled) {
+    if (!this.isDisabled) {
       this.dsFocus.emit(ev)
     }
   }
@@ -522,8 +530,11 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   private handleBlur = (ev: FocusEvent) => {
     this.focused = false
     this.applyFormattedValue(this.displayValue, true)
-    if (!this.disabled) {
-      this.dsChange.emit(this.eventDetail())
+    if (!this.isDisabled) {
+      if (this.value !== this.committedValue) {
+        this.committedValue = this.value
+        this.dsChange.emit(this.eventDetail())
+      }
       this.dsBlur.emit(ev)
     }
   }
@@ -532,6 +543,10 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
    * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
+
+  private get isDisabled(): boolean {
+    return this.disabled || this.fieldsetDisabled
+  }
 
   private initializeFromProps() {
     const available = this.getAvailableCountries()
@@ -638,6 +653,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
       // too, not only from `handleBlur`. Guarded on an actual change so picking a country before typing
       // anything (`value` staying `null`) doesn't emit a no-op "changed to the same value" event.
       if (this.value !== previousValue) {
+        this.committedValue = this.value
         this.dsChange.emit(this.eventDetail())
       }
     }
@@ -706,7 +722,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   }
 
   private openPicker() {
-    if (this.disabled || this.readonly || this.pickerOpen) {
+    if (this.isDisabled || this.readonly || this.pickerOpen) {
       return
     }
     this.filterQuery = ''
@@ -766,12 +782,12 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
     const visible = this.getVisibleCountries()
     const selected = available.find(country => country.code === this.resolvedCountry)
     const selectedName = selected ? getCountryName(selected.code, this.language) : ''
-    const pickerDisabled = this.disabled || this.readonly
+    const pickerDisabled = this.isDisabled || this.readonly
     const inputPlaceholder = this.placeholder || getExamplePlaceholder(this.resolvedCountry)
 
     return (
       <Field
-        disabled={this.disabled}
+        disabled={this.isDisabled}
         color={this.color}
         invalid={isInvalid}
         label={this.label}
@@ -817,7 +833,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
             autocomplete="tel-national"
             aria-describedby="description"
             aria-invalid={isInvalid ? 'true' : 'false'}
-            disabled={this.disabled}
+            disabled={this.isDisabled}
             readonly={this.readonly}
             required={this.required}
             placeholder={inputPlaceholder}
