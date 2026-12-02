@@ -1,4 +1,4 @@
-import { DsSlider, expect, test } from '@helvetia-design/playwright'
+import { DsSlider, expect, getFormEntries, test } from '@helvetia-design/playwright'
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -41,6 +41,38 @@ test.describe('component', () => {
 
     expect(inputSpy).toHaveReceivedEventTimes(1)
     expect(inputSpy).toHaveReceivedEventDetail(42)
+  })
+
+  test('should not fire dsInput on mount', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+
+    await page.evaluate(() => {
+      const w = window as unknown as { dsInputCount: number }
+      w.dsInputCount = 0
+      const el = document.createElement('ds-slider')
+      el.setAttribute('label', 'Label')
+      el.setAttribute('value', '30')
+      el.addEventListener('dsInput', () => w.dsInputCount++)
+      document.getElementById('host')?.appendChild(el)
+    })
+    const slider = new DsSlider(page.locator('ds-slider'))
+    await expect(slider.handle).toHaveAttribute('aria-valuenow', '30.0')
+
+    expect(await page.evaluate(() => (window as unknown as { dsInputCount: number }).dsInputCount)).toBe(0)
+  })
+
+  test('should not fire dsInput when moved in the DOM', async ({ page }) => {
+    await page.mount(`<div id="a"><ds-slider label="Label" value="30"></ds-slider></div><div id="b"></div>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+    const inputSpy = await slider.el.spyOnEvent('dsInput')
+
+    await page.evaluate(() => document.getElementById('b')?.appendChild(document.querySelector('ds-slider')!))
+    await page.waitForChanges()
+    await expect(slider.handle).toHaveAttribute('aria-valuenow', '30.0')
+    expect(inputSpy).toHaveReceivedEventTimes(0)
+
+    await slider.fill('42')
+    expect(inputSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsChange with numeric value on fill', async ({ page }) => {
@@ -121,6 +153,32 @@ test.describe('disabled', () => {
 
     await slider.assertToBeDisabled()
     expect(inputSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not submit its value when disabled is set as property', async ({ page }) => {
+    await page.mount(`<form><ds-slider name="volume" label="Volume" value="30"></ds-slider></form>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+    expect(await getFormEntries(page)).toContainEqual(['volume', expect.anything()])
+
+    await slider.el.evaluate((el: HTMLDsSliderElement) => (el.disabled = true))
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).not.toContainEqual(['volume', expect.anything()])
+  })
+
+  test('should be disabled and not submit its value inside a disabled fieldset', async ({ page }) => {
+    await page.mount(
+      `<form><fieldset disabled><ds-slider name="volume" label="Volume" value="30"></ds-slider></fieldset></form>`,
+    )
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await slider.assertToBeDisabled()
+    expect(await getFormEntries(page)).not.toContainEqual(['volume', expect.anything()])
+
+    await page.locator('fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toContainEqual(['volume', expect.anything()])
   })
 })
 
