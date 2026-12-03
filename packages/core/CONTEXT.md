@@ -243,6 +243,10 @@ _Avoid_: anchor, overlay, positioned slot, badge slot
 A component shown on a dark surface. It is a state of the surface, not a color: it combines with any color the component offers, and every color has its own inverted look (see [ADR-0038](../../docs/adr/0038-inverted-is-not-a-color.md)).
 _Avoid_: white, dark mode, inverted color
 
+**List row**:
+An expandable row: `ds-accordion-list`, used standalone as stacked siblings. A nested row goes straight into the parent's `content` slot and is indented by `--ds-accordion-list-nested-indent`; plain content is not. It is its own component, not a `ds-accordion` mode; both share behavior and styles through `accordion/accordion.utils.tsx` and `accordion/accordion.mixin.scss`, and a `group` name works across both tags. Wrapping rows in `ds-list > li` is optional: it adds list semantics and cascades `size="lg"` and `inverted` to all rows (the row's own `size="lg"` and `inverted` props also work and win; nested rows inherit the parent row's size), through `--mod-accordion-list-*` and `--mod-accordion-*` custom properties (see [ADR-0042](../../docs/adr/0042-list-accordion-rows-are-ds-accordion-list.md)). `ds-item` has no accordion variant. Only a nested `ds-list` inside a row needs `<section slot="content">` around it, because the HTML `li` start-tag rule would otherwise let the first nested `<li>` close the outer `<li>`.
+_Avoid_: accordion item, `ds-item variant="accordion"`, `ds-accordion list`
+
 ### Usage-Category Taxonomy
 
 Every component directory lives under a lowercase-plural **category** folder:

@@ -7,6 +7,7 @@
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { AccordionButtonColor, AccordionButtonSize, AccordionMarker, AccordionMarkerPosition, AccordionSummaryLevel, AccordionToggleDetail } from "./components/structure/accordion/accordion.interfaces";
 import { DsBrand, DsConfigState, DsIcons, DsLanguage, DsLegalLinks, DsLegalText, DsRegion, DsSocialLinks } from "./global/index";
+import { AccordionListSize } from "./components/structure/accordion-list/accordion-list.interfaces";
 import { Alert, AlertComponent, AlertContainerSize, AlertType } from "./components/overlays/alert/alert-container.interfaces";
 import { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 import { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
@@ -56,6 +57,7 @@ import { ToastActionClickDetail, ToastCloseClickDetail, ToastColor, ToastDuratio
 import { ToggleBlurDetail, ToggleChangeDetail, ToggleFocusDetail, ToggleLabelPosition } from "./components/forms/toggle/toggle.interfaces";
 export { AccordionButtonColor, AccordionButtonSize, AccordionMarker, AccordionMarkerPosition, AccordionSummaryLevel, AccordionToggleDetail } from "./components/structure/accordion/accordion.interfaces";
 export { DsBrand, DsConfigState, DsIcons, DsLanguage, DsLegalLinks, DsLegalText, DsRegion, DsSocialLinks } from "./global/index";
+export { AccordionListSize } from "./components/structure/accordion-list/accordion-list.interfaces";
 export { Alert, AlertComponent, AlertContainerSize, AlertType } from "./components/overlays/alert/alert-container.interfaces";
 export { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 export { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
@@ -107,6 +109,7 @@ export namespace Components {
     /**
      * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
      * Perfect for organizing large amounts of content into logical, expandable groups.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
      */
     interface DsAccordion {
         /**
@@ -160,6 +163,11 @@ export namespace Components {
          */
         "group": string;
         /**
+          * If `true`, the accordion uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted": boolean;
+        /**
           * The marker variant. Only applies if `button` is `false`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
          */
         "marker"?: AccordionMarker;
@@ -186,6 +194,54 @@ export namespace Components {
           * The visual heading level of the summary.
          */
         "summaryVisualLevel"?: AccordionSummaryLevel;
+    }
+    /**
+     * Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.
+     * Stack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.
+     * Wrap rows in `ds-list > li` only for list semantics or to size (`size="lg"`) and invert them together.
+     * For a standalone collapsible section use `ds-accordion`.
+     * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsAccordionList {
+        "configChanged": (state: DsConfigState) => Promise<void>;
+        /**
+          * If `true`, the user cannot open or close the row.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * The name of the group the row belongs to. Rows and `ds-accordion` elements with the same group name automatically close when another one in the same group is opened.
+          * @default ''
+         */
+        "group": string;
+        /**
+          * If `true`, the row uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted": boolean;
+        /**
+          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+         */
+        "marker"?: AccordionMarker;
+        /**
+          * The position of the marker.
+         */
+        "markerPosition"?: AccordionMarkerPosition;
+        /**
+          * If `true` the row is open.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * The size of the row. If not set, the size of an enclosing `ds-list` or the default (base) size is used. Nested rows inherit the size of their parent row.
+         */
+        "size"?: AccordionListSize;
+        /**
+          * The heading level of the summary
+          * @default 'h3'
+         */
+        "summaryLevel": AccordionSummaryLevel;
     }
     /**
      * Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.
@@ -1840,27 +1896,9 @@ export namespace Components {
         "value": string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
      */
     interface DsItem {
-        /**
-          * The name of the group the accordion belongs to. Accordions with the same group name will automatically close when another accordion in the same group is opened.
-          * @default ''
-         */
-        "accordionGroup": string;
-        /**
-          * The marker variant. Only applies if `variant` is set to `accordion`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
-         */
-        "accordionMarker"?: AccordionMarker;
-        /**
-          * The position of the marker. Only applies if `variant` is set to `accordion`.
-         */
-        "accordionMarkerPosition"?: AccordionMarkerPosition;
-        /**
-          * If `true` the accordion is open.
-          * @default false
-         */
-        "accordionOpen": boolean;
         /**
           * The action icon variant. Controls which icon is displayed for `link` and `button` variants.
          */
@@ -1968,12 +2006,12 @@ export namespace Components {
     }
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
-     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements.
-     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item elements.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.
+     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements.
      */
     interface DsList {
         /**
-          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant `ds-item` elements.
+          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant `ds-item` and `ds-accordion-list` elements.
           * @default false
          */
         "inverted": boolean;
@@ -1983,7 +2021,7 @@ export namespace Components {
          */
         "ordered": boolean;
         /**
-          * The size of the list items. If not set, the default (base) size is used. Cascades to descendant `ds-item` elements.
+          * The size of the list items. If not set, the default (base) size is used. Cascades to descendant `ds-item` and `ds-accordion-list` elements.
          */
         "size"?: ItemSize;
     }
@@ -3918,6 +3956,10 @@ export interface DsAccordionCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsAccordionElement;
 }
+export interface DsAccordionListCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsAccordionListElement;
+}
 export interface DsAppFooterCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsAppFooterElement;
@@ -4075,6 +4117,7 @@ declare global {
     /**
      * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
      * Perfect for organizing large amounts of content into logical, expandable groups.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
      */
     interface HTMLDsAccordionElement extends Components.DsAccordion, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsAccordionElementEventMap>(type: K, listener: (this: HTMLDsAccordionElement, ev: DsAccordionCustomEvent<HTMLDsAccordionElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4089,6 +4132,33 @@ declare global {
     var HTMLDsAccordionElement: {
         prototype: HTMLDsAccordionElement;
         new (): HTMLDsAccordionElement;
+    };
+    interface HTMLDsAccordionListElementEventMap {
+        "dsToggle": AccordionToggleDetail;
+        "dsOpened": AccordionToggleDetail;
+        "dsClosed": AccordionToggleDetail;
+    }
+    /**
+     * Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.
+     * Stack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.
+     * Wrap rows in `ds-list > li` only for list semantics or to size (`size="lg"`) and invert them together.
+     * For a standalone collapsible section use `ds-accordion`.
+     * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface HTMLDsAccordionListElement extends Components.DsAccordionList, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsAccordionListElementEventMap>(type: K, listener: (this: HTMLDsAccordionListElement, ev: DsAccordionListCustomEvent<HTMLDsAccordionListElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsAccordionListElementEventMap>(type: K, listener: (this: HTMLDsAccordionListElement, ev: DsAccordionListCustomEvent<HTMLDsAccordionListElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsAccordionListElement: {
+        prototype: HTMLDsAccordionListElement;
+        new (): HTMLDsAccordionListElement;
     };
     /**
      * Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.
@@ -4606,12 +4676,9 @@ declare global {
     };
     interface HTMLDsItemElementEventMap {
         "dsClick": ButtonClickDetail;
-        "dsAccordionToggle": AccordionToggleDetail;
-        "dsAccordionOpened": AccordionToggleDetail;
-        "dsAccordionClosed": AccordionToggleDetail;
     }
     /**
-     * Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
      */
     interface HTMLDsItemElement extends Components.DsItem, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsItemElementEventMap>(type: K, listener: (this: HTMLDsItemElement, ev: DsItemCustomEvent<HTMLDsItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4638,8 +4705,8 @@ declare global {
     };
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
-     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements.
-     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item elements.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.
+     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements.
      */
     interface HTMLDsListElement extends Components.DsList, HTMLStencilElement {
     }
@@ -5306,6 +5373,7 @@ declare global {
     };
     interface HTMLElementTagNameMap {
         "ds-accordion": HTMLDsAccordionElement;
+        "ds-accordion-list": HTMLDsAccordionListElement;
         "ds-alert-container": HTMLDsAlertContainerElement;
         "ds-app-footer": HTMLDsAppFooterElement;
         "ds-app-navbar": HTMLDsAppNavbarElement;
@@ -5389,6 +5457,7 @@ declare namespace LocalJSX {
     /**
      * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
      * Perfect for organizing large amounts of content into logical, expandable groups.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
      */
     interface DsAccordion {
         /**
@@ -5441,6 +5510,11 @@ declare namespace LocalJSX {
          */
         "group"?: string;
         /**
+          * If `true`, the accordion uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted"?: boolean;
+        /**
           * The marker variant. Only applies if `button` is `false`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
          */
         "marker"?: AccordionMarker;
@@ -5479,6 +5553,65 @@ declare namespace LocalJSX {
           * The visual heading level of the summary.
          */
         "summaryVisualLevel"?: AccordionSummaryLevel;
+    }
+    /**
+     * Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.
+     * Stack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.
+     * Wrap rows in `ds-list > li` only for list semantics or to size (`size="lg"`) and invert them together.
+     * For a standalone collapsible section use `ds-accordion`.
+     * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsAccordionList {
+        /**
+          * If `true`, the user cannot open or close the row.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * The name of the group the row belongs to. Rows and `ds-accordion` elements with the same group name automatically close when another one in the same group is opened.
+          * @default ''
+         */
+        "group"?: string;
+        /**
+          * If `true`, the row uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted"?: boolean;
+        /**
+          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+         */
+        "marker"?: AccordionMarker;
+        /**
+          * The position of the marker.
+         */
+        "markerPosition"?: AccordionMarkerPosition;
+        /**
+          * Emitted when the row is closed.
+         */
+        "onDsClosed"?: (event: DsAccordionListCustomEvent<AccordionToggleDetail>) => void;
+        /**
+          * Emitted when the row is opened.
+         */
+        "onDsOpened"?: (event: DsAccordionListCustomEvent<AccordionToggleDetail>) => void;
+        /**
+          * Emitted when the row is opened or closed.
+         */
+        "onDsToggle"?: (event: DsAccordionListCustomEvent<AccordionToggleDetail>) => void;
+        /**
+          * If `true` the row is open.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * The size of the row. If not set, the size of an enclosing `ds-list` or the default (base) size is used. Nested rows inherit the size of their parent row.
+         */
+        "size"?: AccordionListSize;
+        /**
+          * The heading level of the summary
+          * @default 'h3'
+         */
+        "summaryLevel"?: AccordionSummaryLevel;
     }
     /**
      * Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.
@@ -7267,27 +7400,9 @@ declare namespace LocalJSX {
         "value"?: string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
      */
     interface DsItem {
-        /**
-          * The name of the group the accordion belongs to. Accordions with the same group name will automatically close when another accordion in the same group is opened.
-          * @default ''
-         */
-        "accordionGroup"?: string;
-        /**
-          * The marker variant. Only applies if `variant` is set to `accordion`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
-         */
-        "accordionMarker"?: AccordionMarker;
-        /**
-          * The position of the marker. Only applies if `variant` is set to `accordion`.
-         */
-        "accordionMarkerPosition"?: AccordionMarkerPosition;
-        /**
-          * If `true` the accordion is open.
-          * @default false
-         */
-        "accordionOpen"?: boolean;
         /**
           * The action icon variant. Controls which icon is displayed for `link` and `button` variants.
          */
@@ -7329,18 +7444,6 @@ declare namespace LocalJSX {
           * The visual size of the label. Defaults to `labelLevel` if not set.
          */
         "labelSize"?: ItemLabelSize;
-        /**
-          * Emitted when the accordion is closed.
-         */
-        "onDsAccordionClosed"?: (event: DsItemCustomEvent<AccordionToggleDetail>) => void;
-        /**
-          * Emitted when the accordion is opened.
-         */
-        "onDsAccordionOpened"?: (event: DsItemCustomEvent<AccordionToggleDetail>) => void;
-        /**
-          * Emitted when the accordion is toggled.
-         */
-        "onDsAccordionToggle"?: (event: DsItemCustomEvent<AccordionToggleDetail>) => void;
         /**
           * Emitted when the link element has clicked.
          */
@@ -7410,12 +7513,12 @@ declare namespace LocalJSX {
     }
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
-     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements.
-     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item elements.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.
+     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements.
      */
     interface DsList {
         /**
-          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant `ds-item` elements.
+          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant `ds-item` and `ds-accordion-list` elements.
           * @default false
          */
         "inverted"?: boolean;
@@ -7425,7 +7528,7 @@ declare namespace LocalJSX {
          */
         "ordered"?: boolean;
         /**
-          * The size of the list items. If not set, the default (base) size is used. Cascades to descendant `ds-item` elements.
+          * The size of the list items. If not set, the default (base) size is used. Cascades to descendant `ds-item` and `ds-accordion-list` elements.
          */
         "size"?: ItemSize;
     }
@@ -9550,6 +9653,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "disabled": boolean;
         "group": string;
+        "inverted": boolean;
         "summaryLevel": AccordionSummaryLevel;
         "summaryVisualLevel": AccordionSummaryLevel;
         "summaryTitle": boolean;
@@ -9563,6 +9667,16 @@ declare namespace LocalJSX {
         "buttonIconOpen": string;
         "buttonLabelClose": string;
         "buttonIconClose": string;
+    }
+    interface DsAccordionListAttributes {
+        "open": boolean;
+        "disabled": boolean;
+        "group": string;
+        "inverted": boolean;
+        "size": AccordionListSize;
+        "summaryLevel": AccordionSummaryLevel;
+        "marker": AccordionMarker;
+        "markerPosition": AccordionMarkerPosition;
     }
     interface DsAlertContainerAttributes {
         "animated": boolean;
@@ -9905,10 +10019,6 @@ declare namespace LocalJSX {
         "autoInvalidOff": boolean;
     }
     interface DsItemAttributes {
-        "accordionGroup": string;
-        "accordionMarker": AccordionMarker;
-        "accordionMarkerPosition": AccordionMarkerPosition;
-        "accordionOpen": boolean;
         "actionIcon": ItemActionIcon;
         "description": string;
         "disabled": boolean;
@@ -10328,6 +10438,7 @@ declare namespace LocalJSX {
 
     interface IntrinsicElements {
         "ds-accordion": Omit<DsAccordion, keyof DsAccordionAttributes> & { [K in keyof DsAccordion & keyof DsAccordionAttributes]?: DsAccordion[K] } & { [K in keyof DsAccordion & keyof DsAccordionAttributes as `attr:${K}`]?: DsAccordionAttributes[K] } & { [K in keyof DsAccordion & keyof DsAccordionAttributes as `prop:${K}`]?: DsAccordion[K] };
+        "ds-accordion-list": Omit<DsAccordionList, keyof DsAccordionListAttributes> & { [K in keyof DsAccordionList & keyof DsAccordionListAttributes]?: DsAccordionList[K] } & { [K in keyof DsAccordionList & keyof DsAccordionListAttributes as `attr:${K}`]?: DsAccordionListAttributes[K] } & { [K in keyof DsAccordionList & keyof DsAccordionListAttributes as `prop:${K}`]?: DsAccordionList[K] };
         "ds-alert-container": Omit<DsAlertContainer, keyof DsAlertContainerAttributes> & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes]?: DsAlertContainer[K] } & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes as `attr:${K}`]?: DsAlertContainerAttributes[K] } & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes as `prop:${K}`]?: DsAlertContainer[K] };
         "ds-app-footer": Omit<DsAppFooter, keyof DsAppFooterAttributes> & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes]?: DsAppFooter[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `attr:${K}`]?: DsAppFooterAttributes[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `prop:${K}`]?: DsAppFooter[K] };
         "ds-app-navbar": Omit<DsAppNavbar, keyof DsAppNavbarAttributes> & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes]?: DsAppNavbar[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `attr:${K}`]?: DsAppNavbarAttributes[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `prop:${K}`]?: DsAppNavbar[K] };
@@ -10412,8 +10523,18 @@ declare module "@stencil/core" {
             /**
              * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
              * Perfect for organizing large amounts of content into logical, expandable groups.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
              */
             "ds-accordion": LocalJSX.IntrinsicElements["ds-accordion"] & JSXBase.HTMLAttributes<HTMLDsAccordionElement>;
+            /**
+             * Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.
+             * Stack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.
+             * Wrap rows in `ds-list > li` only for list semantics or to size (`size="lg"`) and invert them together.
+             * For a standalone collapsible section use `ds-accordion`.
+             * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+             */
+            "ds-accordion-list": LocalJSX.IntrinsicElements["ds-accordion-list"] & JSXBase.HTMLAttributes<HTMLDsAccordionListElement>;
             /**
              * Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.
              */
@@ -10573,7 +10694,7 @@ declare module "@stencil/core" {
              */
             "ds-input": LocalJSX.IntrinsicElements["ds-input"] & JSXBase.HTMLAttributes<HTMLDsInputElement>;
             /**
-             * Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.
+             * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
              */
             "ds-item": LocalJSX.IntrinsicElements["ds-item"] & JSXBase.HTMLAttributes<HTMLDsItemElement>;
             /**
@@ -10582,8 +10703,8 @@ declare module "@stencil/core" {
             "ds-label": LocalJSX.IntrinsicElements["ds-label"] & JSXBase.HTMLAttributes<HTMLDsLabelElement>;
             /**
              * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
-             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements.
-             * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item elements.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.
+             * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements.
              */
             "ds-list": LocalJSX.IntrinsicElements["ds-list"] & JSXBase.HTMLAttributes<HTMLDsListElement>;
             /**

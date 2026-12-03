@@ -1,0 +1,159 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../vars' as vars;
+@use '../../../typography' as typo;
+@use '../accordion/inverted' as accordion-inverted;
+@use '../accordion/accordion.mixin' as accordion-shared;
+
+/**
+ * Variables
+ * --------------------------------
+ * Define here the css variables for the component to be able to use it in host or non-host mode
+ * These variables can be used in the component styles below and later on be overridden in themes.
+ *
+ * @prop --accordion-header-min-height: Minimum height of the header row.
+ * @prop --accordion-marker-size: Height and minimum width of the expand/collapse marker icon.
+ * @prop --accordion-marker-width: Width of the expand/collapse marker box.
+ * @prop --accordion-summary-color: Text color of the summary label.
+ * @prop --accordion-summary-gap: Gap between the summary label and the marker.
+ * @prop --accordion-summary-color-hover: Summary text color on hover.
+ * @prop --accordion-summary-color-active: Summary text color when pressed.
+ * @prop --accordion-radius: Border radius used for the focus ring outline.
+ * @prop --accordion-marker-color: Color of the expand/collapse marker icon.
+ * @prop --accordion-list-size-min-height: Minimum height of a list row.
+ * @prop --accordion-list-size-padding-y: Vertical padding of a list row summary.
+ * @prop --accordion-list-padding-x: Horizontal padding of a list row summary.
+ * @prop --accordion-list-content-padding-y: Vertical padding of slotted paragraph content in a list row.
+ * @prop --accordion-list-nested-indent: Left indent of rows nested in the row content.
+ * @prop --accordion-list-border-width: Thickness of the list row bottom border.
+ * @prop --accordion-list-color-border-base: Color of the list row bottom border.
+ * @prop --accordion-list-color-border-hover: Color of the list row bottom border on hover.
+ * @prop --accordion-list-color-border-active: Color of the list row bottom border when pressed.
+ * @prop --accordion-list-color-background-base: Background of a list row.
+ * @prop --accordion-list-color-background-hover: Background of a list row summary on hover.
+ * @prop --accordion-list-color-background-active: Background of a list row summary when pressed.
+ * @prop --accordion-list-summary-font-family: Font family of the list row summary.
+ * @prop --accordion-list-summary-font-weight: Font weight of the list row summary.
+ * @prop --accordion-list-summary-font-size: Responsive font size of the list row summary.
+ * @prop --accordion-list-summary-line-height: Line height of the list row summary.
+ * @prop --accordion-list-summary-letter-spacing: Letter spacing of the list row summary.
+ * @prop --accordion-list-summary-text-decoration: Text decoration of the list row summary.
+ * @prop --accordion-list-summary-text-transform: Text transform of the list row summary.
+ *
+ * @variant is-lg - Large size, increasing the minimum height of the row.
+ * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+ */
+
+@include accordion-shared.variables();
+
+:host {
+  @include vars.local(accordion-list-size-min-height, var(--ds-accordion-list-size-base-min-height));
+  @include vars.local(accordion-list-size-padding-y, var(--ds-accordion-list-size-base-padding-y));
+  @include vars.local(accordion-list-padding-x, var(--ds-accordion-list-padding-x));
+  @include vars.local(accordion-list-content-padding-y, var(--ds-accordion-list-content-padding-y));
+  @include vars.local(accordion-list-nested-indent, var(--ds-accordion-list-nested-indent));
+  @include vars.local(accordion-list-border-width, var(--ds-accordion-list-border-width));
+  @include vars.local(accordion-list-color-border-base, var(--ds-accordion-list-color-border-base));
+  @include vars.local(accordion-list-color-border-hover, var(--ds-accordion-list-color-border-hover));
+  @include vars.local(accordion-list-color-border-active, var(--ds-accordion-list-color-border-active));
+  @include vars.local(accordion-list-color-background-base, var(--ds-accordion-list-color-background-base));
+  @include vars.local(accordion-list-color-background-hover, var(--ds-accordion-list-color-background-hover));
+  @include vars.local(accordion-list-color-background-active, var(--ds-accordion-list-color-background-active));
+  @include typo.local(accordion-list-summary, 'accordion-list-summary-typo');
+}
+
+/**
+  * Basic Component Styles
+  * --------------------------------
+  * Define here the component styles using the mixin to support host and non-host mode for hybrid components.
+  */
+
+@include accordion-shared.base();
+
+//
+// List row
+:host #header {
+  min-height: var(--_accordion-list-size-min-height);
+  align-items: stretch;
+  background: var(--_accordion-list-color-background-base);
+}
+
+:host #summary:not(.ds-button) {
+  min-height: var(--_accordion-list-size-min-height);
+  padding: var(--_accordion-list-size-padding-y) var(--_accordion-list-padding-x);
+  padding-bottom: calc(var(--_accordion-list-size-padding-y) + var(--_accordion-list-border-width));
+  @include typo.apply(accordion-list-summary);
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--_accordion-list-border-width);
+    background: var(--_accordion-list-color-border-base);
+    z-index: 1;
+  }
+
+  @include hover {
+    &:hover,
+    &.is-hovered {
+      background: var(--_accordion-list-color-background-hover);
+
+      &::after {
+        background: var(--_accordion-list-color-border-hover);
+      }
+    }
+  }
+
+  &:active,
+  &.is-pressed {
+    background: var(--_accordion-list-color-background-active);
+
+    &::after {
+      background: var(--_accordion-list-color-border-active);
+    }
+  }
+}
+
+:host #content {
+  position: relative;
+}
+
+:host([open]:not([open=' false '])) #content::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--_accordion-list-border-width);
+  background: var(--_accordion-list-color-border-base);
+}
+
+:host ::slotted(ds-accordion-list) {
+  // Nested row: indent only, no vertical spacing so borders keep overlapping.
+  margin-inline-start: var(--_accordion-list-nested-indent);
+}
+
+:host ::slotted(section) {
+  // Wrapper of a nested `ds-list`: same indent, none vertical.
+  padding-inline-start: var(--_accordion-list-nested-indent);
+}
+
+:host ::slotted(p) {
+  padding-block: var(--_accordion-list-content-padding-y);
+}
+
+//
+// Large: an explicit `size` on the row overrides the inherited `ds-list` size; nested rows inherit it.
+:host(.is-lg) {
+  --mod-accordion-list-size-min-height: var(--ds-accordion-list-size-lg-min-height);
+  --mod-accordion-list-size-padding-y: var(--ds-accordion-list-size-lg-padding-y);
+}
+
+//
+// Inverted
+:host(.is-inverted) {
+  @include accordion-inverted.inverted;
+}
+
+@include accordion-shared.animation();
