@@ -190,14 +190,14 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly name: string = this.inputId
 
   /**
-   * If `true` the element can not mutated, meaning the user can not edit the control.
+   * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
    */
   @Prop({ reflect: true })
   @Type('boolean')
   readonly readonly: boolean = false
 
   /**
-   * If `true`, the user must fill in a value before submitting a form.
+   * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -361,8 +361,8 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
     }
 
     // Get all radios inside of the radio group and then
-    // filter out disabled and readonly radios since we need to skip those
-    const radios = this.getRadios().filter(radio => !isRadioDisabled(radio) && !isRadioReadonly(radio))
+    // filter out disabled radios since we need to skip those. Readonly radios stay focusable.
+    const radios = this.getRadios().filter(radio => !isRadioDisabled(radio))
     const targetRadio = ev.target.closest('ds-radio')
 
     // Only move the radio if the current focus is in the radio group
@@ -389,7 +389,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         ev.preventDefault()
         next.setFocus()
 
-        if (!this.readonly) {
+        if (!this.readonly && !isRadioReadonly(next)) {
           this.value = next.value
           this.dsChange.emit(this.value)
         }
@@ -400,7 +400,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         // Prevent browsers from jumping to the bottom of the screen
         ev.preventDefault()
 
-        if (!this.readonly) {
+        if (!this.readonly && !isRadioReadonly(current)) {
           this.value = this.allowEmptySelection && this.value === current.value ? undefined : current.value
           this.dsChange.emit(this.value)
         }
@@ -536,6 +536,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
     return (
       <Field
         role="fieldset"
+        radiogroupReadonly={this.readonly}
         disabled={this.isDisabled}
         color={this.color}
         invalid={this.invalid || this.hasInvalidTextSlotContent}

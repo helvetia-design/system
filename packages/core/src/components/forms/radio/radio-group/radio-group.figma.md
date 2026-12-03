@@ -104,7 +104,7 @@ props:
   - name: '[excluded]'
     figmaPropertyType: excluded
     props: [allowEmptySelection, autoInvalidOff, name, readonly, value]
-    note: 'behavior only; readonly is passed down and renders like disabled'
+    note: 'behavior only; readonly is passed down, the radios keep the enabled look without hover/active feedback'
 
 states: {} # no interaction states on the group
 componentStates: # one column each, every other component state false (plan §3: 4 columns, 16 variants); no state axis, so none is crossed with hover/active. Order = prop declaration order (disabled, invalid, loading)
