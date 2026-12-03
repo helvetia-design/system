@@ -339,7 +339,7 @@ first to 🧝 token-engineer · `ds-sync-figma-tokens`, as in Workflow D step 2.
 
 ## External references
 
-shadcn/ui answers _what to build_; Swiss Post and Ionic answer _how_ (mechanics only, never design). Precedence and take/never-take lists: `ds-plan-component` (architect) and `ds-implement-component` (component-engineer). Workflows A and C only.
+Angular Material answers _what it must do_ — interface, features, a11y, never visuals (ADR 0040, our consumers migrate from it); shadcn/ui answers _what it looks like_; Swiss Post and Ionic answer _how_ (mechanics only, never design). Popups open as a bottom drawer on touch viewports — ADR 0041, applied whenever a popup component is created or touched. Precedence and take/never-take lists: `ds-plan-component` (architect) and `ds-implement-component` (component-engineer). Workflows A, B and C.
 
 ## Rules that hold in every workflow
 
