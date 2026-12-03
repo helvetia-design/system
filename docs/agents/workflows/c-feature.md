@@ -8,27 +8,35 @@ Between A and B. Additive change to a component that already ships.
 feature request
   →  public API changes?   yes  →  grill the human  →  architect · ds-plan-component  →  ⛔ GATE
                            no   →  straight to the engineer
-  →  component-engineer · ds-modify-component
+  →  component-engineer · ds-modify-component   (TDD cycles at the plan's test seams)
   →  needs a new token?    yes  →  token-engineer · ds-manage-tokens
   →  build out only what the change touches:
-       test-engineer (new prop or state)
+       test-engineer · coverage review + visual (new prop or state)
        ∥ a11y-expert (new interaction, colour or state)
        ∥ documentation-engineer · ds-manage-stories
   →  visual or token surface changed?
-       yes  →  ds-audit-tokens and/or ds-a11y-audit
+       yes  →  ds-audit-tokens and/or ds-a11y-audit, + ds-ui-polish-audit (🧙, report only)
                + ds-a11y-verify if a colour changed  →  repair by owner
+  →  code-review skill (orchestrator, on the diff)  →  repair by owner
   →  ds-changeset (minor)
   →  Figma drift check     (only if it applies — see ../ds-team.md)
   →  issue-manager · ds-pr-body ∥ ds-issue-reply  →  ⛔ GATE  →  post   (see ../ds-team.md → GitHub)
   →  human reviews and commits
 ```
 
+**Starting from a spec (`spec #N`, Workflow L):** read the issue instead of re-grilling and write the brief from it, as in Workflow A step 0.
+
+**`code-review`** (mattpocock-skills, Standards + Spec) runs on the diff before the changeset: Standards against `docs/STYLE_GUIDE.md`, Spec against the brief and plan. Findings are routed to the owner like audit findings.
+
 **A planner dispatch is always preceded by grilling** (Workflow A step 0), here too — a new
 public prop is a permanent API decision. The branch that skips the planner skips the grilling
 with it: a change whose shape is already settled does not need a design tree.
 
 `ds-modify-component`, not `ds-implement-component` — backward compatibility and impact
-assessment are the point. A new prop reaches stories (`ds-manage-stories`) and tests; a new
+assessment are the point. It runs test-first: one red → green `tdd` cycle per seam in the plan's
+`## Test seams` (no plan: the engineer names the seams in its report). The test-engineer then
+reviews that coverage read-only and adds the visual tests; its gaps go to the engineer's repair
+round with the other findings. A new prop reaches stories (`ds-manage-stories`) and tests; a new
 visual state reaches tokens too.
 
 **A form component's value, event or disabled/validity behaviour reaches the frameworks too.**
@@ -61,3 +69,5 @@ cannot resolve a token chain to a computed ratio, so it will correctly report co
 
 Where the colour must also exist in Figma, `ds-code-to-figma` is a separate user-invoked run
 after the tokens land.
+
+**Optional · Retro** — the orchestrator's last line is "Type `/retro` to review how this run went." `retro` is user-invoked only (mattpocock-skills); no agent runs it.

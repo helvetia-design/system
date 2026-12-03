@@ -88,6 +88,32 @@ test.describe('disabled', () => {
 
     await segment.assertToBeDisabled()
   })
+
+  test('should not submit its value when disabled is set as property', async ({ page }) => {
+    await page.mount(`<form><ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment></form>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+    expect(await getFormEntries(page)).toEqual([['fruits', 'apple']])
+
+    await segment.el.evaluate((el: HTMLDsSegmentElement) => (el.disabled = true))
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([])
+  })
+
+  test('should be disabled and not submit its value inside a disabled fieldset', async ({ page }) => {
+    await page.mount(
+      `<form><fieldset disabled><ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment></fieldset></form>`,
+    )
+    const segment = new DsSegment(page.locator('ds-segment'))
+
+    await segment.assertToBeDisabled()
+    expect(await getFormEntries(page)).toEqual([])
+
+    await page.locator('form > fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([['fruits', 'apple']])
+  })
 })
 
 test.describe('readonly', () => {
@@ -140,6 +166,29 @@ test.describe('dsBlur', () => {
     await page.keyboard.press('ArrowDown')
 
     expect(blurSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('dsFocus', () => {
+  test('should fire dsFocus once when focus enters the segment', async ({ page }) => {
+    await page.mount(
+      `<button data-testid="before">Before</button><ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment><button data-testid="after">After</button>`,
+    )
+    const segment = new DsSegment(page.locator('ds-segment'))
+    const focusSpy = await segment.el.spyOnEvent('dsFocus')
+
+    await page.getByTestId('before').focus()
+    await page.keyboard.press('Tab')
+    expect(focusSpy).toHaveReceivedEventTimes(1)
+
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    await expect(segment.itemInput('banana')).toBeFocused()
+    expect(focusSpy).toHaveReceivedEventTimes(1)
+
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    expect(focusSpy).toHaveReceivedEventTimes(2)
   })
 })
 

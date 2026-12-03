@@ -65,6 +65,13 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   open: boolean = false
 
   /**
+   * If `true`, the user cannot open or close the accordion.
+   */
+  @Prop({ reflect: true })
+  @Type('boolean')
+  readonly disabled: boolean = false
+
+  /**
    * The name of the group the accordion belongs to. Accordions with the same group name will automatically
    * close when another accordion in the same group is opened.
    */
@@ -208,10 +215,10 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
     // ignore self
     if (id === this.accordionId) return
 
-    // only react if same group (or no group = global)
-    if ((this.group && group !== this.group) || !hasValue(this.group)) return
+    // only react if same group; ungrouped accordions are ignored
+    if (!hasValue(this.group) || group !== this.group) return
 
-    this.open = false
+    if (this.open) this.setOpen(false)
   }
 
   /**
@@ -234,6 +241,8 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
    */
 
   private handleToggle(event: MouseEvent, open: boolean) {
+    if (this.disabled) return
+
     // check if target is link or button and ignore toggle if so,
     // to allow nested interactive elements in the summary
     const target = event.target as HTMLElement
@@ -242,11 +251,11 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
       return
     }
 
-    if (this.animated) {
-      this.isAnimating = true
-    } else {
-      this.isAnimating = false
-    }
+    this.setOpen(open)
+  }
+
+  private setOpen(open: boolean) {
+    this.isAnimating = !!this.animated
 
     this.open = open
 
@@ -297,6 +306,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
           [`is-${this.summaryVisualLevel}`]: !this.list && !!this.summaryVisualLevel,
           'is-animated': !!this.animated,
           'is-animating': !!this.animated && this.isAnimating,
+          'is-disabled': this.disabled,
         }}
       >
         {/* ---------------------------------------- */}
@@ -309,6 +319,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
             aria-controls="content"
             id="summary"
             part="summary"
+            disabled={this.disabled}
             onClick={ev => this.handleToggle(ev, !this.open)}
             class={{
               'ds-button': isButton,

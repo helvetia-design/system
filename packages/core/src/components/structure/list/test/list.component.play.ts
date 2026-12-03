@@ -69,4 +69,43 @@ test.describe('component', () => {
 
     expect(spy).toHaveReceivedEventTimes(1)
   })
+
+  test('should fire dsClick event on link variant without preventing navigation', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item variant="link" label="Item 1" href="#target"></ds-item>
+      </ds-list>
+    `)
+
+    const dsItem = new DsItem(page.locator('ds-item'))
+    const spy = await dsItem.el.spyOnEvent('dsClick')
+
+    await dsItem.clickItem()
+
+    expect(spy).toHaveReceivedEventTimes(1)
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe('#target')
+  })
+
+  test('should not render a focusable link on a disabled link item', async ({ page }) => {
+    await page.mount(`
+      <button id="before">Before</button>
+      <ds-list>
+        <ds-item variant="link" label="Open" href="/target" target="_blank" disabled></ds-item>
+      </ds-list>
+      <button id="after">After</button>
+    `)
+
+    const anchor = page.locator('ds-item a')
+
+    await expect(anchor).not.toHaveAttribute('href')
+    await expect(anchor).not.toHaveAttribute('target')
+    await expect(anchor).toHaveAttribute('aria-disabled', 'true')
+    await expect(anchor).toHaveAttribute('role', 'link')
+    await expect(anchor).not.toHaveAttribute('tabindex')
+
+    await page.locator('#before').focus()
+    await page.keyboard.press('Tab')
+
+    await expect(page.locator('#after')).toBeFocused()
+  })
 })

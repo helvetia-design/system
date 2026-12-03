@@ -131,6 +131,46 @@ test.describe('component', () => {
     await dsModal.assertToBeClosed()
   })
 
+  test('should not close on click inside the dialog padding', async ({ page }) => {
+    await page.mount(`
+      <ds-modal id="modal" open>
+        <ds-modal-header>Title</ds-modal-header>
+        <ds-modal-body>Body</ds-modal-body>
+      </ds-modal>
+    `)
+    const dsModal = new DsModal(page.locator('ds-modal'))
+    await dsModal.assertToBeOpen()
+    const padding = await dsModal.dialog.evaluate(el => {
+      const style = getComputedStyle(el)
+      return { left: parseFloat(style.paddingLeft), top: parseFloat(style.paddingTop) }
+    })
+    expect(padding.left).toBeGreaterThan(4)
+
+    await dsModal.dialog.click({ position: { x: padding.left / 2, y: padding.top / 2 } })
+    await page.waitForChanges()
+
+    await expect(dsModal.el).toHaveAttribute('open')
+  })
+
+  test('should not close when a drag starts inside and ends on the backdrop', async ({ page }) => {
+    await page.mount(`
+      <ds-modal id="modal" open>
+        <ds-modal-header>Title</ds-modal-header>
+        <ds-modal-body>Body</ds-modal-body>
+      </ds-modal>
+    `)
+    const dsModal = new DsModal(page.locator('ds-modal'))
+    await dsModal.assertToBeOpen()
+
+    await dsModal.body.hover()
+    await page.mouse.down()
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
+    await page.waitForChanges()
+
+    await expect(dsModal.el).toHaveAttribute('open')
+  })
+
   test('should not close on Escape when closable=false', async ({ page }) => {
     await page.mount(`
       <ds-modal id="modal" open closable="false">
@@ -456,6 +496,36 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.querySelector('ds-modal') as any).dismiss())
     await expect(page.locator('ds-modal')).toHaveCount(0)
+  })
+
+  test('should not show the close tooltip on initial focus, but on keyboard focus', async ({ page }) => {
+    await page.mount(
+      `<button id="opener">Open</button><ds-modal label="Dialog"><ds-modal-header>Title</ds-modal-header><ds-modal-body>Body</ds-modal-body></ds-modal>`,
+    )
+    const ds = new DsModal(page.locator('ds-modal'))
+    const tooltip = page.locator('ds-modal ds-close ds-tooltip')
+
+    await page.locator('#opener').click()
+    await page.evaluate(() => (document.querySelector('ds-modal') as any).present())
+    await ds.assertToBeOpen()
+    await page.waitForChanges()
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'true')
+
+    // Programmatic refocus (what showModal() does on open) must not present the tooltip either.
+    await page.evaluate(() => {
+      const button = document
+        .querySelector('ds-modal')!
+        .shadowRoot!.querySelector('ds-close')!
+        .shadowRoot!.querySelector('button')!
+      button.blur()
+      button.focus()
+    })
+    await page.waitForChanges()
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'true')
+
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
   })
 })
 

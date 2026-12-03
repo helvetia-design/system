@@ -1,10 +1,17 @@
 import { DsCarousel, expect, test } from '@helvetia-design/playwright'
+import type { Page } from '@playwright/test'
 
 const ITEMS = `
   <ds-carousel-item name="s1"><div style="height:150px">Slide 1</div></ds-carousel-item>
   <ds-carousel-item name="s2"><div style="height:150px">Slide 2</div></ds-carousel-item>
   <ds-carousel-item name="s3"><div style="height:150px">Slide 3</div></ds-carousel-item>
 `
+
+// let the IntersectionObserver's initial fire and any follow-up render pass
+const settle = (page: Page) =>
+  page.evaluate(
+    () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 100)))),
+  )
 
 test.describe('image variant — initial state', () => {
   test('selects the first item by default', async ({ page }) => {
@@ -22,6 +29,22 @@ test.describe('image variant — initial state', () => {
     await carousel.assertItemSelected('s2')
     await carousel.assertItemNotSelected('s1')
   })
+
+  test('scrolls the track to a preset value', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px" value="s3">${ITEMS}</ds-carousel>`)
+    const track = page.locator('ds-carousel .carousel-track')
+
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+  })
+
+  test('scrolls the track when value is set later', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)
+    await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.value = 's3'))
+
+    const track = page.locator('ds-carousel .carousel-track')
+
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+  })
 })
 
 test.describe('image variant — dsChange event', () => {
@@ -33,6 +56,33 @@ test.describe('image variant — dsChange event', () => {
     await carousel.clickDot(1)
 
     expect(spy).toHaveReceivedEventTimes(1)
+  })
+})
+
+test.describe('slide variant — swipe', () => {
+  test('emits dsChange once when the track is scrolled to another slide', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+    // let the initial observer fire settle
+    await settle(page)
+
+    await page
+      .locator('ds-carousel .carousel-track')
+      .evaluate(el => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }))
+
+    await expect.poll(() => carousel.el.evaluate((el: HTMLDsCarouselElement) => el.value)).toBe('s3')
+    expect(spy).toHaveReceivedEventTimes(1)
+    expect(spy).toHaveReceivedEventDetail({ value: 's3' })
+  })
+
+  test('does not emit dsChange on initial setup', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+    await settle(page)
+
+    expect(spy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -62,6 +112,92 @@ test.describe('tile variant — initial state', () => {
 
     expect(spy).toHaveReceivedEventTimes(1)
     expect(spy).toHaveReceivedEventDetail({ value: 'p2' })
+  })
+})
+
+test.describe('tile variant — keyboard selection', () => {
+  const TILES = `
+    <ds-carousel variant="tile" controls="large">
+      <ds-carousel-item name="p1">Item 1</ds-carousel-item>
+      <ds-carousel-item name="p2">Item 2</ds-carousel-item>
+    </ds-carousel>
+    <div style="height:3000px"></div>
+  `
+
+  for (const key of ['Enter', 'Space']) {
+    test(`${key} selects the focused tile`, async ({ page }) => {
+      await page.mount(TILES)
+      const carousel = new DsCarousel(page.locator('ds-carousel'))
+      const changeSpy = await carousel.el.spyOnEvent('dsChange')
+      const itemSpy = await page.locator('ds-carousel-item[name="p2"]').spyOnEvent('dsCarouselItemSelect')
+
+      await carousel.item('p2').focus()
+      await page.keyboard.press(key)
+
+      expect(changeSpy).toHaveReceivedEventTimes(1)
+      expect(changeSpy).toHaveReceivedEventDetail({ value: 'p2' })
+      expect(itemSpy).toHaveReceivedEventDetail({ name: 'p2' })
+      await carousel.assertItemSelected('p2')
+    })
+  }
+
+  test('Space does not scroll the page', async ({ page }) => {
+    await page.mount(TILES)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+
+    await carousel.item('p2').focus()
+    await page.keyboard.press('Space')
+
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
+  test('other keys do not select the tile', async ({ page }) => {
+    await page.mount(TILES)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const changeSpy = await carousel.el.spyOnEvent('dsChange')
+
+    await carousel.item('p2').focus()
+    await page.keyboard.press('a')
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await carousel.assertItemNotSelected('p2')
+  })
+
+  test('Enter on a slotted button activates the button and selects the tile', async ({ page }) => {
+    await page.mount(`
+      <ds-carousel variant="tile" controls="large">
+        <ds-carousel-item name="p1">Item 1</ds-carousel-item>
+        <ds-carousel-item name="p2"><button type="button" onclick="window.innerClicks = (window.innerClicks || 0) + 1">Item 2</button></ds-carousel-item>
+      </ds-carousel>
+    `)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const changeSpy = await carousel.el.spyOnEvent('dsChange')
+
+    await carousel.item('p2').locator('button').focus()
+    await page.keyboard.press('Enter')
+
+    expect(await page.evaluate(() => (window as any).innerClicks)).toBe(1)
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    await carousel.assertItemSelected('p2')
+  })
+})
+
+test.describe('tile variant — itemsPerView string', () => {
+  test('sets per-breakpoint item widths and updates on change', async ({ page }) => {
+    await page.mount(`
+      <ds-carousel variant="tile" items-per-view="1 tablet:2 desktop:3">
+        <ds-carousel-item name="p1">Item 1</ds-carousel-item>
+        <ds-carousel-item name="p2">Item 2</ds-carousel-item>
+      </ds-carousel>
+    `)
+    const item = page.locator('ds-carousel-item').first()
+    const vars = () =>
+      item.evaluate(el => ['', '-tablet', '-desktop'].map(s => el.style.getPropertyValue(`--carousel-item-width${s}`)))
+    expect(await vars()).toEqual(['calc(100% / 1)', 'calc(100% / 2)', 'calc(100% / 3)'])
+
+    await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.itemsPerView = 2))
+    await page.waitForChanges()
+    expect(await vars()).toEqual(['calc(100% / 2)', '', ''])
   })
 })
 
@@ -114,5 +250,54 @@ test.describe('moved in the DOM', () => {
     await carousel.el.locator('[part="track"]').evaluate(el => el.scrollTo({ left: el.clientWidth }))
 
     await carousel.assertItemSelected('s2')
+  })
+})
+
+const IMAGE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+
+test.describe('image variant — alt text', () => {
+  let warnings: string[]
+
+  test.beforeEach(({ page }) => {
+    warnings = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('[ds-carousel-item]')) warnings.push(msg.text())
+    })
+  })
+
+  test('renders the alt prop on the image without warning', async ({ page }) => {
+    await page.mount(
+      `<ds-carousel><ds-carousel-item name="s1" src="${IMAGE}" alt="A logo"></ds-carousel-item></ds-carousel>`,
+    )
+
+    await expect(page.locator('ds-carousel-item img')).toHaveAttribute('alt', 'A logo')
+    await page.waitForChanges()
+    expect(warnings).toHaveLength(0)
+  })
+
+  test('does not warn for a decorative image with an empty alt', async ({ page }) => {
+    await page.mount(`<ds-carousel><ds-carousel-item name="s1" src="${IMAGE}" alt=""></ds-carousel-item></ds-carousel>`)
+
+    await expect(page.locator('ds-carousel-item img')).toHaveAttribute('alt', '')
+    await page.waitForChanges()
+    expect(warnings).toHaveLength(0)
+  })
+
+  test('renders an empty alt and warns once when alt is not set', async ({ page }) => {
+    await page.mount(`<ds-carousel><ds-carousel-item name="s1" src="${IMAGE}"></ds-carousel-item></ds-carousel>`)
+
+    await expect(page.locator('ds-carousel-item img')).toHaveAttribute('alt', '')
+    await page.waitForChanges()
+    expect(warnings).toHaveLength(1)
+  })
+
+  test('does not warn for tile items with src', async ({ page }) => {
+    await page.mount(
+      `<ds-carousel variant="tile"><ds-carousel-item name="t1" src="${IMAGE}">Tile</ds-carousel-item></ds-carousel>`,
+    )
+
+    await expect(page.locator('ds-carousel-item img')).toHaveCount(0)
+    await page.waitForChanges()
+    expect(warnings).toHaveLength(0)
   })
 })

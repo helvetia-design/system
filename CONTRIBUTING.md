@@ -30,6 +30,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md). We are committ
 
 - **Node.js**: >=24 <25
 - **pnpm**: 11.x
+- **Claude Code plugin** (when working with the AI agents): `mattpocock-skills` — the DS workflows use its `grilling`, `/to-spec`, `code-review` and `/retro` skills. Claude Code offers it when you trust the repo; otherwise run `/plugin install mattpocock-skills@claude-plugins-official`. A session without it prints a warning.
 
 ### Setup
 
@@ -78,7 +79,7 @@ docs: update contribution guidelines
 
    See [ARCHITECTURE.md — Changesets and Versioning](docs/ARCHITECTURE.md#release-and-versioning) for how changesets flow into the release pipeline.
 
-2. **Open a PR against the `next` branch**
+2. **Open a PR against the `main` branch**
    - Include a descriptive title
    - Reference related issues if applicable
    - Ensure all checks pass (`pnpm lint && pnpm format`)
@@ -96,6 +97,42 @@ Post these as a PR comment to trigger automation:
 | `/cib`                | Post on an **issue** to auto-create a correctly named branch. The issue must have a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …); other labels such as `ready-for-agent` are skipped.              |
 
 `/cib` is an issue comment, not a PR comment. The type label chooses the branch prefix: `✨ feature` → `feat/…`, `🐛 bug` → `fix/…`, `🔧 chore` → `chore/…` (also `♻️ refactor`, `🧪 test`, `💥 breaking change`, `⚡️ perf`, `🚀 release`, `🛡️ lts`). Without one of those labels the workflow runs but creates nothing.
+
+### Claude Code Commands
+
+Type these in a Claude Code session in this repo (defined in `.claude/commands/`):
+
+| Command             | Effect                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `/dev`              | Starts the core components dev server (`pnpm start`) in the background.                                     |
+| `/docs`             | Starts Storybook (`pnpm docs`) in the background.                                                           |
+| `/stop`             | Stops the background servers Claude started.                                                                |
+| `/check`            | Runs lint, format check and spell check; reports failures only.                                             |
+| `/test <filter>`    | Runs a single Vitest file in core.                                                                          |
+| `/play <test name>` | Runs a single Playwright test in core (opens the Playwright UI).                                            |
+| `/tokens`           | Rebuilds tokens and styles.                                                                                 |
+| `/new <name>`       | Starts the DS team workflow for a new component (Workflow A).                                               |
+| `/fix <issue>`      | Starts the DS team workflow for a bug fix (Workflow B).                                                     |
+| `/figma <name>`     | Starts the DS team workflow for mirroring a component into Figma (D).                                       |
+| `/ci-report`        | Downloads the Playwright report of the PR's latest failing CI run and opens it in Orca.                     |
+| `/visual-review`    | Walks the CI visual-test failures one component at a time: approve the new screenshot or fix the component. |
+
+The workflow commands hand the work to the DS agent team — see [docs/agents/ds-team.md](docs/agents/ds-team.md).
+
+`/ci-report` and `/visual-review` need the [GitHub CLI](https://cli.github.com) (`gh auth login`) and Orca — the report opens in Orca's browser.
+
+### Orca Plugin: Fellowship Board
+
+The DS agent team shows its progress live in the 🧱 Fellowship panel in Orca's right sidebar, with one card per workflow step. To install it, run this from the repo root:
+
+```bash
+orca plugin install ./scripts/fellowship-board
+# exits with approval_required and prints a fingerprint, then:
+orca plugin install ./scripts/fellowship-board --approve <fingerprint>
+orca plugin open fellowship-board
+```
+
+When the plugin changes, run the install again; a new version needs a new fingerprint. For local plugin work, use `orca plugin dev load` (see [scripts/fellowship-board/README.md](scripts/fellowship-board/README.md)).
 
 ## Reporting Issues
 
@@ -134,7 +171,7 @@ This creates a properly named branch (e.g., `feat/button-hover-state`) and opens
 6. **Finalize your PR**:
    - Ensure all checks pass: `pnpm lint && pnpm format && pnpm test`
    - Get approval from a core team member
-   - Merge to `next`
+   - Merge to `main`
 
 ## Creating a Feature
 
@@ -161,7 +198,7 @@ This creates a properly named branch (e.g., `feat/button-hover-state`) and opens
 7. **Finalize your PR**:
    - Ensure all checks pass: `pnpm lint && pnpm format && pnpm test`
    - Get approval from a core team member
-   - Merge to `next`
+   - Merge to `main`
 
 ## Adding a New Component
 
