@@ -28,6 +28,7 @@ import {
 } from '@utils'
 import { defaultConfig, DsComponentInterface, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
 import { Field, FieldInterface } from '../input/field.util'
+import { ButtonColor } from '../../actions/button/button.interfaces'
 import { INPUT_COLORS, InputColor } from '../input/input.interfaces'
 import {
   CounterBlurDetail,
@@ -320,7 +321,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
 
   @Listen('click', { capture: true, target: 'document' })
   listenToClick(ev: UIEvent) {
-    if ((this.isDisabled || this.readonly) && ev.target === this.el) {
+    if (this.isInactive && ev.target === this.el) {
       ev.preventDefault()
       ev.stopPropagation()
     }
@@ -355,8 +356,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
    */
   @Method()
   async setFocus(): Promise<void> {
-    const increaseDisabled = this.isDisabled || this.readonly || this.value >= this.max
-    const target = increaseDisabled ? this.decreaseButtonEl : this.increaseButtonEl
+    const target = this.isIncreaseDisabled ? this.decreaseButtonEl : this.increaseButtonEl
     target?.shadowRoot?.querySelector('button')?.focus()
   }
 
@@ -366,8 +366,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
    */
   @Method()
   async getInputElement(): Promise<HTMLElement | undefined> {
-    const increaseDisabled = this.isDisabled || this.readonly || this.value >= this.max
-    return increaseDisabled ? this.decreaseButtonEl : this.increaseButtonEl
+    return this.isIncreaseDisabled ? this.decreaseButtonEl : this.increaseButtonEl
   }
 
   /**
@@ -376,7 +375,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
    */
 
   private handleIncrease = () => {
-    if (this.isDisabled || this.readonly) return
+    if (this.isInactive) return
     const next = stepPlus(this.value, this.effectiveStep())
     if (next > this.max) return
     this.commit(next)
@@ -384,7 +383,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
   }
 
   private handleDecrease = () => {
-    if (this.isDisabled || this.readonly) return
+    if (this.isInactive) return
     const next = stepMinus(this.value, this.effectiveStep())
     if (next < this.min) return
     this.commit(next)
@@ -392,7 +391,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
   }
 
   private handleKeyDown = (ev: KeyboardEvent) => {
-    if (this.isDisabled || this.readonly) return
+    if (this.isInactive) return
     if (ev.key === 'ArrowUp') {
       ev.preventDefault()
       this.handleIncrease()
@@ -414,7 +413,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
 
   private handleFocus = (ev: CustomEvent<void>) => {
     ev.stopPropagation()
-    if (!this.isDisabled && !this.readonly) {
+    if (!this.isInactive) {
       this.dsFocus.emit()
     }
   }
@@ -433,7 +432,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
 
   private handleBlur = () => {
     if (!(this.decreaseHasFocus || this.increaseHasFocus)) {
-      if (!this.isDisabled && !this.readonly) {
+      if (!this.isInactive) {
         this.dsBlur.emit()
       }
     }
@@ -446,6 +445,23 @@ export class Counter implements DsComponentInterface, FieldInterface {
 
   private get isDisabled(): boolean {
     return this.disabled || this.fieldsetDisabled
+  }
+
+  private get isInactive(): boolean {
+    return this.isDisabled || this.readonly
+  }
+
+  private get isIncreaseDisabled(): boolean {
+    return this.isInactive || this.value >= this.max
+  }
+
+  private get isDecreaseDisabled(): boolean {
+    return this.isInactive || this.value <= this.min
+  }
+
+  private get buttonColor(): ButtonColor {
+    if (this.invalid) return 'danger'
+    return this.color === 'danger' || this.color === 'warning' || this.color === 'success' ? this.color : 'ghost'
   }
 
   private clampToRange() {
@@ -501,12 +517,10 @@ export class Counter implements DsComponentInterface, FieldInterface {
   render() {
     const decreaseLabel = i18nDsCounter[this.language].decrease
     const increaseLabel = i18nDsCounter[this.language].increase
-    const decreaseDisabled = this.isDisabled || this.readonly || this.value <= this.min
-    const increaseDisabled = this.isDisabled || this.readonly || this.value >= this.max
 
     return (
       <Field
-        disabled={this.isDisabled || this.readonly}
+        disabled={this.isInactive}
         color={this.color}
         invalid={this.invalid}
         label={this.label}
@@ -520,19 +534,13 @@ export class Counter implements DsComponentInterface, FieldInterface {
             ref={el => (this.decreaseButtonEl = el as HTMLDsButtonElement)}
             part="decrease"
             data-testid="ds-counter-decrease"
-            color={
-              this.invalid
-                ? 'danger'
-                : this.color === 'danger' || this.color === 'warning' || this.color === 'success'
-                  ? this.color
-                  : 'ghost'
-            }
+            color={this.buttonColor}
             size="sm"
             square
             icon="minus"
             a11yLabel={decreaseLabel}
             a11yTitle={decreaseLabel}
-            disabled={decreaseDisabled}
+            disabled={this.isDecreaseDisabled}
             onClick={this.handleDecrease}
             onDsFocus={this.handleFocusDecrease}
             onDsBlur={this.handleBlurDecrease}
@@ -568,19 +576,13 @@ export class Counter implements DsComponentInterface, FieldInterface {
             ref={el => (this.increaseButtonEl = el as HTMLDsButtonElement)}
             part="increase"
             data-testid="ds-counter-increase"
-            color={
-              this.invalid
-                ? 'danger'
-                : this.color === 'danger' || this.color === 'warning' || this.color === 'success'
-                  ? this.color
-                  : 'ghost'
-            }
+            color={this.buttonColor}
             size="sm"
             square
             icon="plus"
             a11yLabel={increaseLabel}
             a11yTitle={increaseLabel}
-            disabled={increaseDisabled}
+            disabled={this.isIncreaseDisabled}
             onClick={this.handleIncrease}
             onDsFocus={this.handleFocusIncrease}
             onDsBlur={this.handleBlurIncrease}

@@ -1,7 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { toFileArray } from './file-list.util'
 import { formatFileSize } from './file-size.util'
 import { isFileAccepted, validateFileArray } from './file-validation.util'
+
+const deCH = new Intl.NumberFormat('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 describe('File List Utils', () => {
   describe('toFileArray', () => {
@@ -14,8 +16,8 @@ describe('File List Utils', () => {
       const file1 = new File(['content1'], 'file1.txt', { type: 'text/plain' })
       const file2 = new File(['content2'], 'file2.txt', { type: 'text/plain' })
       // toFileArray uses Array.from which works with any iterable
-      const mockFileList = [file1, file2] as any
-      const result = toFileArray(mockFileList as FileList)
+      const mockFileList = Object.assign([file1, file2], { item: (index: number) => [file1, file2][index] ?? null })
+      const result = toFileArray(mockFileList as unknown as FileList)
 
       expect(result).toHaveLength(2)
       expect(result[0].name).toBe('file1.txt')
@@ -51,7 +53,24 @@ describe('File Size Utils', () => {
 
     it('should format boundary values', () => {
       expect(formatFileSize(1023)).toBe('1023 B')
-      expect(formatFileSize(1024 * 1024 - 1)).toBe('1024.0 KB')
+      expect(formatFileSize(1024 * 1024 - 1)).toBe(`${deCH.format((1024 * 1024 - 1) / 1024)} KB`)
+    })
+
+    it('should group thousands with the default de-CH locale', () => {
+      expect(formatFileSize(1024 * 1024 * 1500)).toBe(`${deCH.format(1500)} MB`)
+    })
+
+    describe('with a configured locale', () => {
+      afterEach(() => {
+        delete (window as unknown as { DesignSystem?: unknown }).DesignSystem
+      })
+
+      it('should use the comma decimal separator of the configured locale', () => {
+        ;(window as unknown as { DesignSystem: unknown }).DesignSystem = { config: { locale: 'de-DE' } }
+        expect(formatFileSize(1024 * 1.5)).toBe('1,5 KB')
+        expect(formatFileSize(1024 * 1024 * 2.5)).toBe('2,5 MB')
+        expect(formatFileSize(100)).toBe('100 B')
+      })
     })
   })
 })
@@ -80,7 +99,7 @@ describe('File Validation Utils', () => {
 
       expect(result.validFiles).toHaveLength(0)
       expect(result.invalidFiles).toHaveLength(1)
-      expect(result.invalidFiles[0].reasons).toContain('BAD_EXTENSION')
+      expect(result.invalidFiles[0].reasons).toEqual(['BAD_EXTENSION'])
     })
 
     it('should accept file with correct extension', () => {
@@ -100,7 +119,7 @@ describe('File Validation Utils', () => {
 
       expect(result.validFiles).toHaveLength(0)
       expect(result.invalidFiles).toHaveLength(1)
-      expect(result.invalidFiles[0].reasons).toContain('FILE_TOO_BIG')
+      expect(result.invalidFiles[0].reasons).toEqual(['FILE_TOO_BIG'])
     })
 
     it('should accept file within maxFileSize', () => {
@@ -113,23 +132,45 @@ describe('File Validation Utils', () => {
     })
 
     it('should reject bundle that exceeds maxBundleSize', () => {
-      const result = validateFileArray([testFile], [testFile], {
-        maxBundleSize: testFile.size,
+      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
+      const result = validateFileArray([stateFile], [testFile], {
+        maxBundleSize: stateFile.size + testFile.size - 1,
       })
 
       expect(result.validFiles).toHaveLength(0)
       expect(result.invalidFiles).toHaveLength(1)
-      expect(result.invalidFiles[0].reasons).toContain('FILE_SIZE_SUM_TOO_BIG')
+      expect(result.invalidFiles[0].reasons).toEqual(['FILE_SIZE_SUM_TOO_BIG'])
+    })
+
+    it('should accept a bundle that exactly reaches maxBundleSize', () => {
+      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
+      const result = validateFileArray([stateFile], [testFile], {
+        maxBundleSize: stateFile.size + testFile.size,
+      })
+
+      expect(result.validFiles).toEqual([testFile])
+      expect(result.invalidFiles).toHaveLength(0)
     })
 
     it('should reject when exceeding maxFiles', () => {
-      const result = validateFileArray([testFile], [testFile], {
+      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
+      const result = validateFileArray([stateFile], [testFile], {
         maxFiles: 1,
       })
 
       expect(result.validFiles).toHaveLength(0)
       expect(result.invalidFiles).toHaveLength(1)
-      expect(result.invalidFiles[0].reasons).toContain('TOO_MANY_FILES')
+      expect(result.invalidFiles[0].reasons).toEqual(['TOO_MANY_FILES'])
+    })
+
+    it('should accept a file that exactly reaches maxFiles', () => {
+      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
+      const result = validateFileArray([stateFile], [testFile], {
+        maxFiles: 2,
+      })
+
+      expect(result.validFiles).toEqual([testFile])
+      expect(result.invalidFiles).toHaveLength(0)
     })
 
     it('should reject duplicate files', () => {
@@ -137,7 +178,7 @@ describe('File Validation Utils', () => {
 
       expect(result.validFiles).toHaveLength(0)
       expect(result.invalidFiles).toHaveLength(1)
-      expect(result.invalidFiles[0].reasons).toContain('DUPLICATED_FILE')
+      expect(result.invalidFiles[0].reasons).toEqual(['DUPLICATED_FILE'])
     })
 
     it('should handle multiple validation failures', () => {
@@ -148,7 +189,10 @@ describe('File Validation Utils', () => {
 
       expect(result.validFiles).toHaveLength(0)
       expect(result.invalidFiles).toHaveLength(1)
-      expect(result.invalidFiles[0].reasons.length).toBeGreaterThan(1)
+      expect(result.invalidFiles[0].reasons).toHaveLength(3)
+      expect(result.invalidFiles[0].reasons).toEqual(
+        expect.arrayContaining(['FILE_TOO_BIG', 'TOO_MANY_FILES', 'DUPLICATED_FILE']),
+      )
     })
 
     it('should handle multiple files with mixed validity', () => {
@@ -184,10 +228,12 @@ describe('File Validation Utils', () => {
 
     it('should preserve state when validating', () => {
       const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
-      const result = validateFileArray([stateFile], [testFile], {})
+      const state = [stateFile]
+      const result = validateFileArray(state, [testFile], {})
 
       expect(result.validFiles).toHaveLength(1)
       expect(result.validFiles[0]).toBe(testFile)
+      expect(state).toEqual([stateFile])
     })
   })
 })

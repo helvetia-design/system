@@ -229,3 +229,58 @@ describe.each([
     expect(target.value).toStrictEqual('')
   })
 })
+
+const keydown = (mask: { onKeydown(ev: KeyboardEvent): void }, init: KeyboardEventInit, value = '') => {
+  const target = document.createElement('input')
+  target.value = value
+  const ev = new KeyboardEvent('keydown', { cancelable: true, ...init })
+  const stopPropagation = vi.spyOn(ev, 'stopPropagation')
+  target.addEventListener('keydown', mask.onKeydown.bind(mask))
+  target.dispatchEvent(ev)
+  return { ev, stopPropagation }
+}
+
+describe('DigitMask onKeydown', () => {
+  const mask = new OfferNumber()
+
+  test('stops a letter key', () => {
+    const { ev, stopPropagation } = keydown(mask, { key: 'a' })
+    expect(stopPropagation).toHaveBeenCalled()
+    expect(ev.defaultPrevented).toBe(true)
+  })
+  test.each(['1', 'Backspace'])('lets %s through', key => {
+    const { ev, stopPropagation } = keydown(mask, { key })
+    expect(stopPropagation).not.toHaveBeenCalled()
+    expect(ev.defaultPrevented).toBe(false)
+  })
+  test('lets Ctrl+V through', () => {
+    const { ev, stopPropagation } = keydown(mask, { key: 'v', ctrlKey: true })
+    expect(stopPropagation).not.toHaveBeenCalled()
+    expect(ev.defaultPrevented).toBe(false)
+  })
+})
+
+describe('ClaimNumber onKeydown', () => {
+  const mask = new ClaimNumber()
+
+  test('accepts X as the last character', () => {
+    expect(keydown(mask, { key: 'X' }, '7300772816').stopPropagation).not.toHaveBeenCalled()
+    expect(keydown(mask, { key: 'x' }, '7300772816').stopPropagation).not.toHaveBeenCalled()
+  })
+  test('rejects X before the last position', () => {
+    expect(keydown(mask, { key: 'X' }, '73').stopPropagation).toHaveBeenCalled()
+  })
+  test('rejects other letters', () => {
+    expect(keydown(mask, { key: 'a' }, '7300772816').stopPropagation).toHaveBeenCalled()
+  })
+})
+
+describe('DigitMask onInput cursor', () => {
+  test('keeps the cursor when editing in the middle of the value', () => {
+    const { ev, target } = inputEvent('123456789')
+    target.setSelectionRange(2, 2)
+    new OfferNumber().onInput(ev)
+    expect(target.value).toStrictEqual('12/3.456.789')
+    expect(target.selectionStart).toBe(2)
+  })
+})

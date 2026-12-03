@@ -57,7 +57,7 @@ import type { Option } from 'slim-select/dist/store'
   shadow: true,
   formAssociated: true,
 })
-export class DsSelect implements DsComponentInterface, FieldInterface {
+export class Select implements DsComponentInterface, FieldInterface {
   private inheritedAttributes: { [k: string]: any } = {}
   private selectEl: HTMLSelectElement | undefined
   private popupEl: HTMLDivElement | undefined

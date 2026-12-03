@@ -885,7 +885,7 @@ export namespace Components {
          */
         "labelPosition": CheckboxLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading spinner after the checkboxes.
           * @default false
          */
         "loading": boolean;
@@ -1362,7 +1362,7 @@ export namespace Components {
          */
         "color": InputColor;
         /**
-          * LISTENERS ------------------------------------------------------
+          * LISTENERS ─────────────────────────────────────────────────────
          */
         "configChanged": (state: { language: DsLanguage; region: DsRegion; }) => Promise<void>;
         /**
@@ -1376,7 +1376,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+          * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
           * @default ''
          */
         "dropZoneLabel": string;
@@ -1882,7 +1882,7 @@ export namespace Components {
          */
         "noWrap": boolean;
         /**
-          * If `true` the form control needs to be filled. If it is set to `false` an optional label is added to the label..
+          * If `true` the form control needs to be filled. If it is set to `false`, the label shows a localized "(optional)" suffix.
           * @default true
          */
         "required": boolean;
@@ -6014,7 +6014,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the checkbox loses focus.
          */
         "onDsBlur"?: (event: DsCheckboxCustomEvent<CheckboxBlurDetail>) => void;
         /**
@@ -6022,7 +6022,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsCheckboxCustomEvent<CheckboxChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the checkbox has focus.
          */
         "onDsFocus"?: (event: DsCheckboxCustomEvent<CheckboxFocusDetail>) => void;
         /**
@@ -6124,7 +6124,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: CheckboxLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading spinner after the checkboxes.
           * @default false
          */
         "loading"?: boolean;
@@ -6134,7 +6134,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when focus leaves the group.
          */
         "onDsBlur"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupBlurDetail>) => void;
         /**
@@ -6142,7 +6142,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupChangeDetail>) => void;
         /**
-          * Emitted when the input has focus.
+          * Emitted when focus enters the group.
          */
         "onDsFocus"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupFocusDetail>) => void;
         /**
@@ -6658,7 +6658,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+          * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
           * @default ''
          */
         "dropZoneLabel"?: string;
@@ -7016,7 +7016,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the input loses focus.
          */
         "onDsBlur"?: (event: DsInputCustomEvent<InputBlurDetail>) => void;
         /**
@@ -7032,7 +7032,7 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsInputCustomEvent<InputFocusDetail>) => void;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted on every edit of the input text, before the value is committed.
          */
         "onDsInput"?: (event: DsInputCustomEvent<InputInputDetail>) => void;
         /**
@@ -7208,7 +7208,7 @@ declare namespace LocalJSX {
          */
         "noWrap"?: boolean;
         /**
-          * If `true` the form control needs to be filled. If it is set to `false` an optional label is added to the label..
+          * If `true` the form control needs to be filled. If it is set to `false`, the label shows a localized "(optional)" suffix.
           * @default true
          */
         "required"?: boolean;

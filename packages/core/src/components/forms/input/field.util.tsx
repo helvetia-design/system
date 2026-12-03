@@ -1,6 +1,6 @@
 import { h, Host, FunctionalComponent } from '@stencil/core'
 import { ariaBooleanToString } from '@utils'
-import { I18nDsLabel } from '../label/label.i18n'
+import { i18nDsLabel } from '../label/label.i18n'
 import { DsLanguage } from '@global'
 import { InputColor } from './input.interfaces'
 
@@ -26,12 +26,16 @@ export type FieldProps = FieldInterface & {
 
 export const Field: FunctionalComponent<FieldProps> = (props, children) => {
   const inputId = props.inputId ?? 'input'
-  const role = props.role === 'fieldset' ? 'group' : undefined
-  const RoleTag = props.role === 'fieldset' ? 'fieldset' : 'div'
+  const isFieldset = props.role === 'fieldset'
+  const role = isFieldset ? 'group' : undefined
+  const RoleTag = isFieldset ? 'fieldset' : 'div'
+  const LabelTag = isFieldset ? 'legend' : 'label'
+  const showInvalidText = props.invalid && props.invalidText
+  const optional = !props.required && <span>{i18nDsLabel[props.language].optional || ''}</span>
   return (
     <Host
       class={{
-        'ds-field ': true,
+        'ds-field': true,
         'is-disabled': !!props.disabled,
         'is-danger': props.color === 'danger' || !!props.invalid,
         'is-success': props.color === 'success' && !props.invalid,
@@ -52,18 +56,12 @@ export const Field: FunctionalComponent<FieldProps> = (props, children) => {
         {/* ---------------------------------------- */}
         {/* Label                                    */}
         {/* ---------------------------------------- */}
-        {props.label &&
-          (props.role === 'fieldset' ? (
-            <legend part="label" id="label">
-              <slot name="label">{props.label}</slot>
-              {!props.required && <span>{I18nDsLabel[props.language].optional || ''}</span>}
-            </legend>
-          ) : (
-            <label htmlFor={inputId} part="label" id="label">
-              <slot name="label">{props.label}</slot>
-              {!props.required && <span>{I18nDsLabel[props.language].optional || ''}</span>}
-            </label>
-          ))}
+        {props.label && (
+          <LabelTag htmlFor={isFieldset ? undefined : inputId} part="label" id="label">
+            <slot name="label">{props.label}</slot>
+            {optional}
+          </LabelTag>
+        )}
         {/* ---------------------------------------- */}
         {/* Input Control                            */}
         {/* ---------------------------------------- */}
@@ -80,8 +78,8 @@ export const Field: FunctionalComponent<FieldProps> = (props, children) => {
         {/* Description / Invalid Text               */}
         {/* ---------------------------------------- */}
         {(props.label || props.description || props.invalidText || props.invalid) && (
-          <span id="description" part="description" role={props.invalid && props.invalidText ? 'alert' : undefined}>
-            {props.invalid && props.invalidText && <ds-icon name="alert"></ds-icon>}
+          <span id="description" part="description" role={showInvalidText ? 'alert' : undefined}>
+            {showInvalidText && <ds-icon name="alert"></ds-icon>}
             {props.invalid ? (
               <slot name="invalid-text">{props.invalidText || props.description}</slot>
             ) : (
