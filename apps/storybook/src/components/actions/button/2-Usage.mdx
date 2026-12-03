@@ -97,4 +97,106 @@ Always provide an accessible label for icon-only square buttons.
   ]}
 />
 
+### Brand Icon Buttons
+
+Use `brand-icon` to stack a brand illustration above the label.
+
+**Use it to:**
+
+- Let users pick a product, insurance line or topic from a short set of entry points (for example "Car", "Home", "Travel"), where the illustration helps recognition at a glance
+- Give a landing or overview page a prominent, branded call-to-action that starts a flow
+
+**Reach for something else when:**
+
+- It is a regular action (save, submit, next) — use `ds-button` without `brand-icon`, optionally with `icon` / `icon-right`
+- The user makes a persistent choice they can review before submitting — use `ds-radio`; the brand-icon button acts on click and keeps no selected state
+- The tile needs more than a short label (description, price, links) — use `ds-card` with a `ds-brand-icon` inside
+- The illustration is purely decorative — use `ds-brand-icon` on its own
+- The UI is dense (tables, toolbars, forms) — the 80 px icon is too large; use `ds-button` with `icon`
+
+#### Brand Icon Buttons: Color
+
+Use one of the four `brand-*` colors. Only they color the illustration to match; every other color falls back to the purple illustration.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Brand color',
+      content: (
+        <ds-button color="brand-red" brand-icon="/assets/images/brand-icons/motorbike-red.svg">Motorbike</ds-button>
+      ),
+      description: 'Button and illustration share the same brand color',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Non-brand color',
+      content: (
+        <ds-button color="primary" brand-icon="/assets/images/brand-icons/motorbike-red.svg">Motorbike</ds-button>
+      ),
+      description: 'The illustration falls back to purple and clashes with the primary button',
+    },
+  ]}
+/>
+
+#### Brand Icon Buttons: Label
+
+The label names the product or topic in one or two words; the illustration does the rest. Long labels wrap into a ragged block under the icon.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Short topic label',
+      content: (
+        <ds-button color="brand-purple" brand-icon="/assets/images/brand-icons/electric-car-ins-purple.svg">Car insurance</ds-button>
+      ),
+      description: 'Readable at a glance, sits neatly under the icon',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Sentence as label',
+      content: (
+        <ds-button color="brand-purple" brand-icon="/assets/images/brand-icons/electric-car-ins-purple.svg">Calculate your personal premium for electric car insurance now</ds-button>
+      ),
+      description: 'Wraps over several lines and buries the topic',
+    },
+  ]}
+/>
+
+#### Brand Icon Buttons: Groups
+
+Brand-icon buttons usually appear as a set of options. Give every button in the set the same `brand-size` so icons and labels line up.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: One size per group',
+      content: (
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+          <ds-button color="brand-purple" brand-icon="/assets/images/brand-icons/electric-car-ins-purple.svg">Car</ds-button>
+          <ds-button color="brand-purple" brand-icon="/assets/images/brand-icons/ecosystem-home-purple.svg">Home</ds-button>
+          <ds-button color="brand-purple" brand-icon="/assets/images/brand-icons/camper-purple.svg">Camper</ds-button>
+        </div>
+      ),
+      description: 'Equal icon sizes read as one set of equal options',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Mixed sizes in one group',
+      content: (
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+          <ds-button color="brand-purple" brand-icon="/assets/images/brand-icons/electric-car-ins-purple.svg" brand-size="lg">Car</ds-button>
+          <ds-button color="brand-purple" brand-icon="/assets/images/brand-icons/ecosystem-home-purple.svg">Home</ds-button>
+          <ds-button color="brand-purple" brand-icon="/assets/images/brand-icons/camper-purple.svg">Camper</ds-button>
+        </div>
+      ),
+      description: 'One large icon suggests a hierarchy the options do not have',
+    },
+  ]}
+/>
+
+See [Brand Icon variants](?path=/docs/components-actions-button-variants-overview--overview) for the available sizes, colors and states.
+
 <Footer />

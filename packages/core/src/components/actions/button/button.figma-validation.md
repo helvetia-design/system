@@ -1,5 +1,10 @@
 # button → Figma validation (Phase 4)
 
+> Run 6 — 03.12.2026, 6f (Measurements drawing) only, after `ButtonBrandIcon` moved to its own
+> doc frame and its brand rows left Button's Measurements. Failed on centring → Repair iteration 4
+> → re-check pass. Header `LAST UPDATED` → `03.12.2026` (frame written). Other checks carried over;
+> `ButtonBrandIcon` checks (Run 5) now live in `button-brand-icon.figma-validation.md`.
+>
 > Run 4 — 23.11.2026, after Repair iteration 3: step 0 scripts re-run (rows unchanged), header (2),
 > doc-column order / leftovers (5d, 5e) and frame screenshot `6252:6` re-read; checks with no
 > frame write since run 3 carried over. Snapshots unchanged since 17.11.2026 → 6c unchanged.
@@ -94,7 +99,7 @@ are `not verified` / not built; they don't change the verdict while failures exi
 | 6d  | Skips                                  | pass                                                                            |
 | 6e  | Variations vs snapshots                | pass                                                                            |
 | 6f  | Anatomy drawing fits                   | pass                                                                            |
-| 6f  | Measurements drawing fits              | pass                                                                            |
+| 6f  | Measurements drawing fits              | pass (Run 6, after repair iteration 4)                                          |
 
 ## 0. Check scripts
 
@@ -325,25 +330,33 @@ Preview screenshot `6252:11`: icon entries match `button-icon`; tooltip entry ma
 
 Dots at y 16; legend A–E in order. Screenshot `6252:12`: no overlapping markers.
 
-### 6f — Measurements — pass
+### 6f — Measurements — pass (Run 6, 03.12.2026)
 
-`stage` `I6252:13;…;6252:208` (656 × 363). `Button` (secondary, x 257–400, centre 328.5) and
-`Button (loading)` (x 265–392, centre 328.5): centred (±0.5).
+`stage` `I6252:13;2192:7515;2192:5066;6252:201;2192:7499;6252:208` (656 × 379). Table rows 1–8
+(Min height, Icon size, Spinner size, Padding X, Gap, Border width, Radius, Text) — no brand rows,
+numbers contiguous, every number on the drawing. No `ButtonBrandIcon` instance / marker left.
 
-| Marker                                    | Measures          | Edges (from layers)                   | Marker                                |
-| ----------------------------------------- | ----------------- | ------------------------------------- | ------------------------------------- |
-| Text box                                  | label             | 307, 74.5, 43 × 21                    | 307, 74.5, 43 × 21                    |
-| Icon size ×2                              | icon / icon-right | 283 / 358, 77, 16 × 16                | same                                  |
-| ① min 48px (left, dashed)                 | height            | y 61–109, left 257                    | y 61, h 48, right 253 (= 257 − 4)     |
-| ② 16px ×2 (top)                           | icon widths       | 283–299, 358–374                      | 283 / 358, w 16, y 40 (= 61 − 4 − 17) |
-| ③ 24px (top)                              | spinner           | 291–315, top 258                      | 291, w 24, y 237                      |
-| ④ 24px ×2 (bottom)                        | padding X         | 259–283, 374–398 (inside 2 px border) | same, y 113 (= 109 + 4)               |
-| Inset ×2 (`padding-clip`, radius 2, clip) | padding           | 259–283, 374–398, y 63, h 44          | same                                  |
-| ⑤ 8px ×2 (bottom, callout-end / -start)   | gaps              | 299–307, 350–358                      | 299 / 350, w 8, y 113                 |
-| Gap hatch ×2                              | gaps              | same, y 63, h 44                      | same                                  |
+**First read: fail** — `Button` x 271–414 (centre 342.5), `Button (loading)` x 164.5–291.5
+(centre 228); stage centre 328. The loading instance still sat where it shared a row with the
+removed brand instance. Fixed in repair iteration 4; re-read: `Button` x 256.5–399.5, `Button
+(loading)` x 264.5–391.5, both centre 328.
 
-Corner radius ⑦ at top-right (392–400, 61–69); leaders ⑥ border, ⑧ type. Screenshot
-`6252:13`: no overlapping markers or pills.
+Edges after the repair (stage px, from the instances' layers; all ±0):
+
+| Marker                                    | Measures          | Edges (from layers)                      | Marker                                |
+| ----------------------------------------- | ----------------- | ---------------------------------------- | ------------------------------------- |
+| Text box                                  | label             | 306.5, 74.5, 43 × 21                     | same                                  |
+| Icon size ×2                              | icon / icon-right | 282.5 / 357.5, 77, 16 × 16               | same                                  |
+| ① min 48px (left, dashed)                 | height            | y 61–109, left 256.5                     | y 61, h 48, right 252.5 (= 256.5 − 4) |
+| ② 16px ×2 (top)                           | icon widths       | 282.5–298.5, 357.5–373.5                 | same, y 40 (= 61 − 4 − 17)            |
+| ③ 24px (top)                              | spinner           | 290.5–314.5, top 258                     | 290.5, w 24, y 237                    |
+| ④ 24px ×2 (bottom)                        | padding X         | 258.5–282.5, 373.5–397.5 (inside border) | same, y 113 (= 109 + 4)               |
+| Inset ×2 (`padding-clip`, radius 2, clip) | padding           | 258.5–282.5, 373.5–397.5, y 63, h 44     | same                                  |
+| ⑤ 8px ×2 (bottom, callout-end / -start)   | gaps              | 298.5–306.5, 349.5–357.5                 | same, y 113                           |
+| Gap hatch ×2                              | gaps              | same, y 63, h 44                         | same                                  |
+
+Corner radius ⑦ top-right (391.5–399.5, 61–69); leaders ⑥ border (right), ⑧ type (bottom).
+Screenshot of `stage` after the repair: no overlapping markers or pills.
 
 ## Failures
 
@@ -379,3 +392,10 @@ None.
 | -------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------- |
 | 2 header                               | `I6252:7;2389:15024` (LAST UPDATED) | `20.11.2026` → `23.11.2026` (the frame was written on 23.11 by iteration 2)                  |
 | ButtonGroup mapping file, 6c snapshots | —                                   | not repaired: ButtonGroup is a recorded follow-up; snapshots wait for the user's re-baseline |
+
+### Iteration 4 — 03.12.2026 (Run 6)
+
+| Fail                     | Node                                                               | Change                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6f Measurements centring | `stage` `I6252:13;2192:7515;2192:5066;6252:201;2192:7499;6252:208` | main group (`Button`, `padding-clip`, its 15 markers) x −14.5; loading group (`Button (loading)`, ③ dimension, `caption-loading`) x +100 → both centre 328 |
+| 2 header (frame written) | `I6252:7;2389:15024` (LAST UPDATED)                                | `23.11.2026` → `03.12.2026`                                                                                                                                |
