@@ -4,7 +4,7 @@ import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
 
 /**
- * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+ * Card subtitle renders secondary text below the card title.
  *
  * @slot - The subtitle text.
  * @part card-subtitle - The card subtitle element.
@@ -50,12 +50,9 @@ export class CardSubtitle implements DsComponentInterface {
 
   render() {
     return (
-      <Host
-        class={{
-          'ds-card-header': true,
-        }}
-      >
+      <Host>
         <span
+          part="card-subtitle"
           class={{
             'ds-text': true,
             'is-bold': this.bold,

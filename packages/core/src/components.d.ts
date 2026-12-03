@@ -599,7 +599,7 @@ export namespace Components {
      */
     interface DsCardActions {
         /**
-          * The value of the button, which is submitted with the form data.
+          * Horizontal alignment of the action buttons from tablet up.
          */
         "align"?: CardActionsAlignment;
     }
@@ -609,7 +609,7 @@ export namespace Components {
     interface DsCardContent {
     }
     /**
-     * Card header renders the header section of a card with optional layout direction for title and image/icon.
+     * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
      */
     interface DsCardHeader {
         /**
@@ -619,7 +619,7 @@ export namespace Components {
         "direction": CardHeaderDirection;
     }
     /**
-     * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+     * Card subtitle renders secondary text below the card title.
      */
     interface DsCardSubtitle {
         /**
@@ -4149,7 +4149,7 @@ declare global {
         new (): HTMLDsCardContentElement;
     };
     /**
-     * Card header renders the header section of a card with optional layout direction for title and image/icon.
+     * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
      */
     interface HTMLDsCardHeaderElement extends Components.DsCardHeader, HTMLStencilElement {
     }
@@ -4158,7 +4158,7 @@ declare global {
         new (): HTMLDsCardHeaderElement;
     };
     /**
-     * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+     * Card subtitle renders secondary text below the card title.
      */
     interface HTMLDsCardSubtitleElement extends Components.DsCardSubtitle, HTMLStencilElement {
     }
@@ -5807,7 +5807,7 @@ declare namespace LocalJSX {
      */
     interface DsCardActions {
         /**
-          * The value of the button, which is submitted with the form data.
+          * Horizontal alignment of the action buttons from tablet up.
          */
         "align"?: CardActionsAlignment;
     }
@@ -5817,7 +5817,7 @@ declare namespace LocalJSX {
     interface DsCardContent {
     }
     /**
-     * Card header renders the header section of a card with optional layout direction for title and image/icon.
+     * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
      */
     interface DsCardHeader {
         /**
@@ -5827,7 +5827,7 @@ declare namespace LocalJSX {
         "direction"?: CardHeaderDirection;
     }
     /**
-     * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+     * Card subtitle renders secondary text below the card title.
      */
     interface DsCardSubtitle {
         /**
@@ -10250,11 +10250,11 @@ declare module "@stencil/core" {
              */
             "ds-card-content": LocalJSX.IntrinsicElements["ds-card-content"] & JSXBase.HTMLAttributes<HTMLDsCardContentElement>;
             /**
-             * Card header renders the header section of a card with optional layout direction for title and image/icon.
+             * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
              */
             "ds-card-header": LocalJSX.IntrinsicElements["ds-card-header"] & JSXBase.HTMLAttributes<HTMLDsCardHeaderElement>;
             /**
-             * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+             * Card subtitle renders secondary text below the card title.
              */
             "ds-card-subtitle": LocalJSX.IntrinsicElements["ds-card-subtitle"] & JSXBase.HTMLAttributes<HTMLDsCardSubtitleElement>;
             /**
