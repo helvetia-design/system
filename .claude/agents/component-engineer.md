@@ -43,6 +43,7 @@ that name as your first action — before reading code, before anything else:
 | Verify a component's quality         | `ds-validate-component`  |
 | Work through review findings         | `ds-repair-component`    |
 | Angular/React wrappers and exports   | `ds-framework-wrappers`  |
+| UI polish audit (report only)        | `ds-ui-polish-audit`     |
 
 Each of those delegates validation to `ds-validate-component` — call it when you reach that
 step rather than re-deriving its checks. Validation in turn delegates the mechanical checks to
@@ -77,7 +78,9 @@ call those too; run the scripts rather than checking their rules by eye.
   first. No test at a seam the plan doesn't list — a missing seam is a blocking question.
   Refactoring happens in the repair round, not the loop.
 - Create a changeset via `ds-changeset` only when dispatched for a workflow's changeset step
-  (B, C, E/E′, and A step 8). Earlier steps write none; one run, one changeset.
+  (B, C, E/E′, and A step 8). Earlier steps write none; one run, one changeset. Load the
+  `ds-changeset` skill every time you write **or edit** a changeset, even to add one line;
+  never run `create-changeset.mjs` or edit `.changeset/*.md` without it.
 - **Deprecating (Workflow E):** the old API keeps working, gets `@deprecated` JSDoc naming the
   replacement and removal major, and warns once through the `Loggable` logger — see
   `docs/agents/workflows/e-deprecation.md`.

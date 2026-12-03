@@ -8,11 +8,13 @@ export class DsSnackbar extends PageObject {
   public readonly heading: Locator
   public readonly expandButton: Locator
   public readonly actions: Locator
+  public readonly liveRegion: Locator
 
   constructor(el: E2ELocator) {
     super(el)
+    this.liveRegion = el.locator('[aria-live]')
     this.close = new DsClose(el.locator('ds-close') as E2ELocator)
-    this.heading = el.locator('h2')
+    this.heading = el.locator('[part="heading"]')
     this.expandButton = el.locator('#mobile-button')
     this.actions = el.locator('#action').locator('ds-button')
   }

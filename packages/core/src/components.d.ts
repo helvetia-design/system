@@ -15,7 +15,7 @@ import { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.in
 import { ButtonBlurDetail, ButtonBrandSize, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 import { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 import { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
-import { HeadingLevel, HeadingSpace, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
+import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
 import { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 import { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 import { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
@@ -63,7 +63,7 @@ export { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.in
 export { ButtonBlurDetail, ButtonBrandSize, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 export { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 export { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
-export { HeadingLevel, HeadingSpace, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
+export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
 export { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 export { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 export { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
@@ -2019,7 +2019,7 @@ export namespace Components {
          */
         "closeHandler": () => void;
         /**
-          * Defines the color of the element Color type primary is deprecated, please use info instead.
+          * Defines the color of the element
          */
         "color"?: NotificationColor;
         /**
@@ -2028,12 +2028,17 @@ export namespace Components {
          */
         "heading": string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
+        /**
           * If `true` there will be no icon provided
           * @default false
          */
         "noIcon": boolean;
         /**
-          * Defines the size of the notification, sm or md.
+          * Defines the size of the notification. Unset is the base size; `sm` reduces the padding.
          */
         "size"?: NotificationSize;
     }
@@ -3127,6 +3132,11 @@ export namespace Components {
          */
         "heading": string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
+        /**
           * Defines the icon of the notification.
           * @default ''
          */
@@ -3692,6 +3702,11 @@ export namespace Components {
           * Defines the heading of the notification.
          */
         "heading": string;
+        /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
         /**
           * Defines the icon of the notification.
           * @default ''
@@ -7327,7 +7342,7 @@ declare namespace LocalJSX {
          */
         "closeHandler"?: () => void;
         /**
-          * Defines the color of the element Color type primary is deprecated, please use info instead.
+          * Defines the color of the element
          */
         "color"?: NotificationColor;
         /**
@@ -7335,6 +7350,11 @@ declare namespace LocalJSX {
           * @default ''
          */
         "heading"?: string;
+        /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
         /**
           * If `true` there will be no icon provided
           * @default false
@@ -7349,7 +7369,7 @@ declare namespace LocalJSX {
          */
         "onDsDidLoad"?: (event: DsNotificationCustomEvent<void>) => void;
         /**
-          * Defines the size of the notification, sm or md.
+          * Defines the size of the notification. Unset is the base size; `sm` reduces the padding.
          */
         "size"?: NotificationSize;
     }
@@ -8563,6 +8583,11 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
+        /**
           * Defines the icon of the notification.
           * @default ''
          */
@@ -9166,6 +9191,11 @@ declare namespace LocalJSX {
          */
         "heading": string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
+        /**
           * Defines the icon of the notification.
           * @default ''
          */
@@ -9716,6 +9746,7 @@ declare namespace LocalJSX {
         "alert": boolean;
         "closable": boolean;
         "color": NotificationColor;
+        "headingLevel": HeadingTag;
         "heading": string;
         "noIcon": boolean;
         "size": NotificationSize;
@@ -9922,6 +9953,7 @@ declare namespace LocalJSX {
     interface DsSnackbarAttributes {
         "color": SnackbarColor;
         "closable": boolean;
+        "headingLevel": HeadingTag;
         "heading": string;
         "message": string;
         "icon": string;
@@ -10047,6 +10079,7 @@ declare namespace LocalJSX {
     interface DsToastAttributes {
         "color": ToastColor;
         "closable": boolean;
+        "headingLevel": HeadingTag;
         "heading": string;
         "message": string;
         "icon": string;

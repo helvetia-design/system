@@ -12,6 +12,7 @@ import {
   TOAST_TARGETS,
 } from './toast.interfaces'
 import { ButtonTarget } from '../../../actions/button/button.interfaces'
+import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
 
 /**
@@ -64,6 +65,13 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   @Prop()
   @Type('boolean')
   readonly closable: boolean = false
+
+  /**
+   * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+   */
+  @Prop()
+  @OneOf(HEADING_TAGS)
+  readonly headingLevel: HeadingTag = 'h2'
 
   /**
    * Defines the heading of the notification.
@@ -266,6 +274,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
    */
 
   render() {
+    const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
     const iconName = this.generateIconName()
     const svgContent = this.generateSvgContent()
 
@@ -280,9 +289,6 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
 
     return (
       <Host
-        role="alert"
-        aria-live="assertive"
-        aria-atomic="true"
         class={{
           [`is-ready`]: this.didLoad,
           [`is-paused`]: this.didPause,
@@ -313,13 +319,13 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
-        <span part="content" id="content">
-          {this.heading && <h2 part="heading">{this.heading}</h2>}
+        <div part="content" id="content" role="alert" aria-live="assertive" aria-atomic="true">
+          {this.heading && <Heading part="heading">{this.heading}</Heading>}
           <span part="message">
             {this.message}
             <slot></slot>
           </span>
-        </span>
+        </div>
         {/* --------------------------------------*/}
         {/* Action Button                         */}
         {/* --------------------------------------*/}

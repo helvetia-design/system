@@ -1,5 +1,5 @@
 import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
-import { TAG, VARIANTS } from './notification.variants'
+import { STYLE_VARIANTS, TAG, VARIANTS } from './notification.variants'
 
 const image = screenshot(TAG)
 
@@ -8,7 +8,7 @@ test.describe('style', () => {
     await page.setupVisualTest(`/components/overlays/${TAG}/test/${TAG}.style.html`)
   })
 
-  VARIANTS.forEach(variant => {
+  STYLE_VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
       const el = page.getByTestId(variant)
       await expectScreenshot(el, image(`style-${variant}`))
