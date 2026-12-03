@@ -200,6 +200,12 @@ each text node's current fonts before setting `characters`.
 - `footnote`: line 1 is the unit — `Values in px.`; line 2 is what the type cells abbreviate —
   `Text: <font family>, size / weight / line height.`
 - **Context-dependent** cells list each mode: `M 16 · T 16 · D 24`.
+  With many option columns (the cell is narrower than the one-line form, roughly under 90px —
+  `ds-heading`, 8 options, 03.12.2026) write one mode per line instead: `M 16`, `T 16`, `D 24`
+  (line breaks), so every column wraps the same way. A one-line form that wraps unevenly
+  (`M 28 ·` / `T 40 ·` / `D 40` next to `M 16 · T 16` / `· D 16`) is a defect. When the drawing
+  shows a context-dependent value, set the drawing instance to the Desktop mode
+  (`setExplicitVariableModeForCollection` on the instance) so its size matches the Desktop value in the marker.
 - **Type** rows show size, then weight and line-height: `16 / 700 / 1.3`.
 - Column widths: the number column is fixed (20); the property column and every option column
   have the same width, so the columns are evenly spaced: `(table width − 20 − gaps) / (options +
