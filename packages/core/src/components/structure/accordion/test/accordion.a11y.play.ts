@@ -33,7 +33,7 @@ const row = (summary: string, attrs = '', content = `<p slot="content">Answer to
   </li>`
 
 /**
- * Nested rows go in a `section` slot wrapper (ADR 0040): `section` is a "special" element for the HTML
+ * Nested rows go in a `section` slot wrapper (ADR 0042): `section` is a "special" element for the HTML
  * parser's li start-tag rule, so the inner `<li>` doesn't close the outer one. A bare
  * `<ds-list slot="content">` would be torn apart by the parser (custom elements are transparent to it).
  */

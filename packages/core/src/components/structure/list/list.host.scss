@@ -39,7 +39,7 @@
   --mod-list-item-background-active: var(--ds-list-item-inverted-background-active);
   --mod-list-item-focus: var(--ds-alias-interaction-focus-color-inverted);
 
-  // Intentional cascade: ds-list inverts slotted ds-accordion[list] rows (ADR 0040).
+  // Intentional cascade: ds-list inverts slotted ds-accordion[list] rows (ADR 0042).
   @include accordion-inverted.inverted;
 }
 
@@ -53,7 +53,7 @@
   --mod-list-item-min-height: var(--ds-list-item-size-lg-min-height);
   --mod-list-item-py: var(--ds-list-item-size-lg-padding-y);
 
-  // Intentional cascade: ds-list sizes slotted ds-accordion[list] rows (ADR 0040).
+  // Intentional cascade: ds-list sizes slotted ds-accordion[list] rows (ADR 0042).
   --mod-accordion-list-size-min-height: var(--ds-accordion-list-size-lg-min-height);
   --mod-accordion-list-size-padding-y: var(--ds-accordion-list-size-lg-padding-y);
 }

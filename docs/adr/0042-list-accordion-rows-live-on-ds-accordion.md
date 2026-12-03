@@ -1,4 +1,4 @@
-# 40. List accordion rows live on ds-accordion
+# 42. List accordion rows live on ds-accordion
 
 Package: `packages/core`, `packages/tokens`, `packages/skills`
 
