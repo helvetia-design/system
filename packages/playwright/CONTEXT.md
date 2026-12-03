@@ -187,15 +187,20 @@ Helpers:
 - `holdHydration(page, { scripts? })` holds back the client bundle requests. `scripts` defaults to `**/build/**`. It works against any server and returns `{ hydrate() }`.
 - `hydrate()` releases the bundle, waits for the components, and runs `assertHydrated()`.
 - `assertHydrated(page)` fails on console errors since `trackConsoleErrors(page)` and on leftover `c-id` attributes. `mountSsr()` uses it too.
-- `visualBaseline(tag, visualTestFile?)(name)` names the baseline of `screenshot(tag)(name)` in `<tag>.visual.play.ts`. The `🧬 SSR` project resolves it through its `snapshotPathTemplate`, so no baseline is renamed.
+- `visualBaseline(tag, visualTestFile?)(name)` names the baseline of `screenshot(tag)(name)` in `<tag>.visual.play.ts`. The `🧬 SSR` projects resolve it through its `snapshotPathTemplate`, so no baseline is renamed.
 
-**Known environment failure — do not re-prove it.** The `🧬 SSR` project currently fails on every
-variant of every component with `assertHydrated: N leftover c-id attribute(s)`. This reproduces
-identically on long-shipped components (`ds-phone-input` among them), so it is a tooling/environment
-problem, not a defect in whichever component you are working on. Write the `.ssr.play.ts` file to
-the pattern above, report the suite as blocked by this known issue, and move on — running it a
-second time against another component to confirm is a full Playwright run that tells you nothing
-new.
+**Two server render modes.** The `🧬 SSR` project renders declarative shadow DOM, `🧬 SSR / Scoped` renders `serializeShadowRoot: 'scoped'` (ADR 0042). Both match the same `*.ssr.play.ts` files and compare against the same baselines. `renderSsr()` (used by `setupSsrVisualTest` and `mountSsr`) reads the mode from the project `metadata.serializeShadowRoot`, default DSD. `ssrMode()` returns it, inside a test body only. Mark a component that fails in one mode:
+
+```typescript
+const SCOPED_FIXME: Record<string, string> = { closeable: 'shifts on hydration, #123' }
+test.fixme(ssrMode() === 'scoped' && variant in SCOPED_FIXME, SCOPED_FIXME[variant])
+```
+
+Never run `--update-snapshots` on `🧬 SSR / Scoped`.
+
+**Server needs the hydrate target.** The client only adopts server markup when the dev server was built with `DS_SSR_TESTING=true` (Stencil compiles the adoption code path only next to a `dist-hydrate-script` target). `playwright.config.mts` starts it that way, but `reuseExistingServer: true` reuses whatever already listens on :4000 — a plain `pnpm start` makes every variant fail with `assertHydrated: N leftover c-id attribute(s)`. Stop that server (or start with `DS_SSR_TESTING=true`). A prod build (CI) always has it. Baselines are linux PNGs: on macOS the first screenshot reports `snapshot doesn't exist` — run with `--ignore-snapshots` to check hydration only.
+
+**Scoped needs a prod-mode client build.** The Stencil dev runtime (`stencil build --dev`, what `pnpm start` serves) doesn't adopt scoped markup into the shadow root, so `🧬 SSR / Scoped` fails against it. Locally: `pnpm --filter @helvetia-design/core build`, serve `www` (`node web-server.js`) on another port, run with `BASE_URL`. CI is prod-mode. Consumers ship production builds, so they are unaffected.
 
 The `variants.ts` file exists because Playwright does not allow a test file to import another test file.
 

@@ -379,6 +379,15 @@ CSP `nonce` on this `<style>`, while component styles get it from
 `<meta name="csp-nonce">`. With a nonce-based `style-src` policy the browser
 blocks the reset in SSR markup.
 
+**Scoped mode (plain HTML / CMS).** `renderToString` also accepts
+`serializeShadowRoot: 'scoped'`. It needs `fullDocument: true`: the component styles are hoisted once
+into `<head>` (`false` leaves them out), and the client converts the scoped light DOM to shadow DOM on
+hydration. On a 1245-element page it ships 147 KB gzip against 2.27 MB for DSD, finishes visibly about
+twice as fast, but shifts layout (CLS 0.07-0.14 against 0.001). Recommended for non-React consumers; React
+and Next stay on DSD. See [ADR-0042](../../docs/adr/0042-scoped-ssr-for-non-react-consumers.md).
+
+**Known limit.** Scoped SSR needs a prod-mode client build; see [`packages/playwright/CONTEXT.md`](../playwright/CONTEXT.md).
+
 ## Token Preview Listener
 
 `packages/core/src/global/token-preview.ts` (wired into the `globalScript`, `src/global/global.ts`, so it's bundled into every `www` page — playground.html and every `*.visual.html`) listens for `postMessage` from an embedding parent window and applies token changes live via `document.documentElement.style.setProperty`/`removeProperty`. It is a no-op unless the page is actually embedded in an iframe (`window.parent` is a distinct window). That also covers Node hydrate, where Stencil's `window.parent` is `null` and a `postMessage` would throw. It never activates during normal component consumption or Playwright visual-regression runs. No origin allowlist yet — MVP is localhost-only (toky ↔ core dev-server); see [`docs/plans/toky-live-token-preview-plan.md`](../../docs/plans/toky-live-token-preview-plan.md) for the message contract and the deferred "deployed / other DS websites" phase where real origin validation is planned.

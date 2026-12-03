@@ -85,6 +85,14 @@ export default defineConfig({
       snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
     },
     {
+      name: '🧬 SSR / Scoped',
+      testMatch: '**/*.ssr.play.ts',
+      metadata: { serializeShadowRoot: 'scoped' },
+      use: { ...devices['Desktop Chrome'] },
+      // Resolves visualBaseline() names to the desktop baselines of the visual tests.
+      snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
+    },
+    {
       name: '🖼️ Visual / 💻 Desktop Chrome',
       testMatch: '**/*.visual.play.ts',
       use: { ...devices['Desktop Chrome'] },

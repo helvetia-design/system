@@ -425,31 +425,35 @@ preserving that folder structure. The second copies the two CSS bundles straight
 so only the files themselves land in the destination; `-f` flattens the CSS sources to their
 basenames.
 
+### Choose a render mode
+
+`renderToString` has two server render modes, set with `serializeShadowRoot`:
+
+- **`'scoped'`** — recommended for plain HTML, CMS and Node pages. Components render as light DOM and
+  their CSS is hoisted once into `<head>`. The browser turns them into real shadow DOM when
+  `design-system.esm.js` loads.
+- **`'declarative-shadow-dom'`** (default) — real shadow DOM in the server HTML, with each component's CSS
+  repeated inside it. The React and Next.js wrappers use this mode.
+
+Measured on a demo page with 1,245 components (4× CPU throttle, slow 4G; approximate, noisy machine):
+
+| Mode                      | HTML (gzip) | Finished page | CLS         |
+| ------------------------- | ----------- | ------------- | ----------- |
+| Scoped                    | 147 KB      | ~2 s          | 0.07–0.14   |
+| Declarative shadow DOM    | 2.27 MB     | ~4 s          | ~0.001      |
+| Client-only (no SSR)      | 4 KB        | blank to ~4 s | 2.5–3.2     |
+
+Scoped is smaller and faster to a finished page, at the cost of some layout shift while it hydrates.
+See [ADR 0042](https://github.com/helvetia-design/system/blob/next/docs/adr/0042-scoped-ssr-for-non-react-consumers.md)
+for the decision.
+
 ### Render and serve
 
 ```js
 import express from 'express'
 import { renderToString } from '@helvetia-design/core/hydrate'
 
-const fragment = `
-  <ds-root>
-    <main class="ds-container mt-base">
-      <h1 class="ds-heading">Hello World</h1>
-      <button class="ds-button">Button</button>
-    </main>
-  </ds-root>
-`
-
-async function renderPage() {
-  const { html } = await renderToString(fragment, {
-    // Render only the fragment, not a full <html> document — for embedding into an
-    // existing CMS page template. Omit (defaults to `true`) to get a full document.
-    fullDocument: false,
-    // Real shadow DOM, sent as part of the HTML response (the default).
-    serializeShadowRoot: 'declarative-shadow-dom',
-  })
-
-  return `<!doctype html>
+const page = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -459,11 +463,25 @@ async function renderPage() {
     <link rel="stylesheet" href="/assets/design-system.css" />
   </head>
   <body>
-    ${html}
+    <ds-root>
+      <main class="ds-container mt-base">
+        <h1 class="ds-heading">Hello World</h1>
+        <button class="ds-button">Button</button>
+      </main>
+    </ds-root>
     <script type="module" src="/assets/design-system/design-system.esm.js"></script>
   </body>
 </html>
 `
+
+async function renderPage() {
+  const { html } = await renderToString(page, {
+    // Scoped needs the full document: it puts the component CSS in <head>.
+    // With `fullDocument: false` that CSS is dropped.
+    fullDocument: true,
+    serializeShadowRoot: 'scoped',
+  })
+  return html
 }
 
 const app = express()
@@ -478,6 +496,14 @@ app.use('/assets', express.static('public'))
 app.listen(3000)
 ```
 
+<WarningQuote>
+**Rendering a fragment?**
+
+Pass `fullDocument: false` only with `serializeShadowRoot: 'declarative-shadow-dom'`, for example to embed
+into an existing CMS template. Combined with `'scoped'` it drops the component CSS.
+
+</WarningQuote>
+
 Need a non-default brand, region, or language? Add the `<meta name="design-system-config">` tag
 from the "Default HTML" section above into `<head>`, before the stylesheets.
 
@@ -489,7 +515,7 @@ the same trick React and Next.js use for hydration, without requiring either.
 
 - A Node.js-capable server or build step to call `renderToString` (or `hydrateDocument` /
   `streamToString` for a `Document` or streaming variant).
-- A browser that supports [declarative shadow
+- For `'declarative-shadow-dom'` only: a browser that supports [declarative shadow
   DOM](https://developer.chrome.com/docs/css-ui/declarative-shadow-dom) (Chrome/Edge, Safari 16.4+,
   Firefox 123+) — the design system's default target already assumes evergreen browsers.
 - The client loader script still included, so interactive components pick up their event listeners
@@ -498,8 +524,19 @@ the same trick React and Next.js use for hydration, without requiring either.
 Components that never need interactivity (e.g. a static header or footer) can be listed in
 `staticComponents` — they render once and are excluded from client-side hydration entirely.
 
-See the [`integration-ssr`](https://github.com/helvetia-design/system/tree/next/apps/integration-ssr)
-app in the repo for a working example.
+### Known limits
+
+- **No CSP nonce.** Stencil sets no nonce on the `<style>` elements it injects, so a strict
+  Content-Security-Policy blocks them.
+- **Scoped needs the production client build.** Stencil's dev runtime does not hydrate scoped markup.
+  This only matters when developing the design system itself, not for consumers.
+- **Modal, toast and snackbar render client-only** (see [ADR 0031](https://github.com/helvetia-design/system/blob/next/docs/adr/0031-ssr-hydrate-build.md)).
+
+### Try it
+
+The [`integration-ssr`](https://github.com/helvetia-design/system/tree/next/apps/integration-ssr)
+app compares all three modes side by side. From the repo root run `pnpm --filter integration-ssr dev`,
+then open `http://localhost:3100/demo`.
 
 <WarningQuote>
 **Note**
