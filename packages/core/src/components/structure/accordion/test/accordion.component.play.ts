@@ -216,6 +216,112 @@ test.describe('component', () => {
       await child.assertToBeOpen()
     })
 
+    test('should not double the border where a nested list ends at the parent content box', async ({ page }) => {
+      await page.mount(`
+        <ds-list>
+          <li>
+            <ds-accordion list open>
+              <span slot="summary">Parent</span>
+              <section slot="content">
+                <ds-list>
+                  <li>
+                    <ds-accordion list>
+                      <span slot="summary">Child one</span>
+                      <span slot="content">Child content</span>
+                    </ds-accordion>
+                  </li>
+                  <li>
+                    <ds-accordion list>
+                      <span slot="summary">Child two</span>
+                      <span slot="content">Child content</span>
+                    </ds-accordion>
+                  </li>
+                </ds-list>
+              </section>
+            </ds-accordion>
+          </li>
+        </ds-list>`)
+      const parent = new DsAccordion(page.locator('ds-accordion').first() as E2ELocator)
+      const section = page.locator('ds-accordion > section[slot="content"]').first()
+      const lastRow = page.locator('ds-accordion > section ds-list > li').last()
+
+      await parent.assertToBeOpen()
+      await expect(lastRow).toBeVisible()
+
+      const contentBox = await parent.content.boundingBox()
+      const sectionBox = await section.boundingBox()
+      const lastRowBox = await lastRow.boundingBox()
+      expect(contentBox).not.toBeNull()
+      expect(sectionBox).not.toBeNull()
+      expect(lastRowBox).not.toBeNull()
+
+      const bottom = (box: { y: number; height: number }) => box.y + box.height
+
+      // The last nested row's bottom line and the parent content box's bottom line are the same line.
+      expect(Math.abs(bottom(lastRowBox!) - bottom(contentBox!))).toBeLessThan(1)
+      // The wrapper adds nothing below the nested list.
+      expect(Math.abs(bottom(lastRowBox!) - bottom(sectionBox!))).toBeLessThan(1)
+      await expect(section).toHaveCSS('padding-bottom', '0px')
+      await expect(section).toHaveCSS('margin-bottom', '0px')
+    })
+
+    test('should let list win over button and title props', async ({ page }) => {
+      await page.mount(`
+        <ds-list>
+          <li>
+            <ds-accordion id="plain" list>
+              <span slot="summary">Row</span>
+              <span slot="content">Content</span>
+            </ds-accordion>
+          </li>
+          <li>
+            <ds-accordion
+              id="mixed"
+              list
+              button
+              button-color="secondary"
+              button-size="lg"
+              button-wide
+              summary-title
+              summary-visual-level="h1"
+            >
+              <span slot="summary">Row</span>
+              <span slot="content">Content</span>
+            </ds-accordion>
+          </li>
+        </ds-list>`)
+      const plain = new DsAccordion(page.locator('#plain') as E2ELocator)
+      const mixed = new DsAccordion(page.locator('#mixed') as E2ELocator)
+
+      await expect(page.locator('#mixed')).toHaveClass(/is-list/)
+      await expect(plain.summary).toBeVisible()
+      await expect(mixed.summary).toBeVisible()
+
+      const plainBox = await plain.summary.boundingBox()
+      const mixedBox = await mixed.summary.boundingBox()
+      expect(Math.abs(mixedBox!.height - plainBox!.height)).toBeLessThan(1)
+      expect(Math.abs(mixedBox!.width - plainBox!.width)).toBeLessThan(1)
+
+      const look = (summary: typeof plain.summary) =>
+        summary.evaluate(el => {
+          const s = getComputedStyle(el)
+          return {
+            fontSize: s.fontSize,
+            fontWeight: s.fontWeight,
+            lineHeight: s.lineHeight,
+            color: s.color,
+            backgroundColor: s.backgroundColor,
+            borderRadius: s.borderRadius,
+            paddingTop: s.paddingTop,
+            paddingBottom: s.paddingBottom,
+            paddingLeft: s.paddingLeft,
+            paddingRight: s.paddingRight,
+          }
+        })
+
+      expect(await look(mixed.summary)).toEqual(await look(plain.summary))
+    })
+
     test('should expose list semantics with one listitem per row', async ({ page }) => {
       await page.mount(`<ds-list>${row()}${row()}${row()}</ds-list>`)
 
