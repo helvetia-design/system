@@ -133,12 +133,13 @@
   --mod-radio-tile-active-background-color: var(--ds-radio-tile-#{$color}-color-background);
 }
 
-:host(.is-tile.hide-trigger.is-checked) {
+// Disabled and invalid tiles ignore the tile color, so they are excluded from the checked fills below.
+:host(.is-tile.hide-trigger.is-checked:not(.is-disabled, .is-invalid)) {
   @include _tile-checked-background('default');
 }
 
 @each $color in ('green', 'red', 'yellow', 'purple') {
-  :host(.is-tile.has-tile-#{$color}.is-checked) {
+  :host(.is-tile.has-tile-#{$color}.is-checked:not(.is-disabled, .is-invalid)) {
     @include _tile-checked-background($color);
   }
 }
@@ -221,18 +222,6 @@ $brand-icon-tile-colors: ('green', 'red', 'yellow', 'purple');
     flex: 0 0 calc(33.3333333333% - calc(var(--_radio-tile-gutter) * 2 / 3));
   }
   :host(.is-tile.has-cols-4-tablet) {
-    flex: 0 0 calc(25% - calc(var(--_radio-tile-gutter) * 3 / 4));
-  }
-}
-
-@include desktop {
-  :host(.is-tile.has-cols-2-desktop) {
-    flex: 0 0 calc(50% - calc(var(--_radio-tile-gutter) * 1 / 2));
-  }
-  :host(.is-tile.has-cols-3-desktop) {
-    flex: 0 0 calc(33.3333333333% - calc(var(--_radio-tile-gutter) * 2 / 3));
-  }
-  :host(.is-tile.has-cols-4-desktop) {
     flex: 0 0 calc(25% - calc(var(--_radio-tile-gutter) * 3 / 4));
   }
 }
