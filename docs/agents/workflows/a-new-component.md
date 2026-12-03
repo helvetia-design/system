@@ -77,8 +77,9 @@ step was supposed to catch everything in. And
 when the component mirrors a pattern that already ships, the a11y-expert audits the model and
 plans the **delta** rather than re-deriving the whole pattern.
 
-The architect also checks [shadcn/ui](https://ui.shadcn.com/docs/components) for the matching
-component as prior art on API shape — see "External prior art" below.
+The architect also checks [Angular Material](https://material.angular.dev/components/categories)
+(interface, features, a11y — ADR 0040) and [shadcn/ui](https://ui.shadcn.com/docs/components)
+(visual design) for the matching component — see "External prior art" below.
 
 > **Gate.** A human approves the plan before any code is written. The engineer must not
 > design the component itself.
