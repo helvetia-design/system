@@ -17,7 +17,6 @@ import {
   deserializeBooleanAttribute,
   Logger,
   type LogInstance,
-  isSpaceKey,
   inheritAttributes,
   isDescendant,
   waitAfterIdleCallback,
@@ -28,7 +27,6 @@ import {
   setFormValue,
   hasDefaultSlotContent,
 } from '@utils'
-import { FOCUS_KEYS } from '../../structure/root/root.focus.util'
 import {
   RADIO_GROUP_COLUMNS,
   RADIO_TILE_COLORS,
@@ -47,7 +45,6 @@ import { HTMLStencilElement } from '@stencil/core/internal'
  * Radio renders a radio button form control for selecting one option from a group with optional label and help text.
  *
  * @slot - The radio label content.
- * @slot helper - The helper or hint text below the radio.
  * @slot hint - A `ds-hint` shown alongside the label. In tile layout it is positioned in the top right corner.
  * @part label - The label wrapper element.
  * @part input - The native HTML input element.
@@ -63,7 +60,6 @@ import { HTMLStencilElement } from '@stencil/core/internal'
 export class Radio implements DsComponentInterface {
   inputId = `ds-rb-${radioIds++}`
   private inheritedAttributes: { [k: string]: any } = {}
-  private keyboardMode = true
   private nativeInput?: HTMLInputElement
 
   log!: LogInstance
@@ -76,12 +72,8 @@ export class Radio implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
   @AttachInternals() internals!: ElementInternals
 
-  @State() focused = false
-  @State() wasFocused = false
   @State() buttonTabindex?: number
   @State() private fieldsetDisabled = false
-
-  private initialValue = false
 
   /**
    * PUBLIC PROPERTY API
@@ -96,7 +88,7 @@ export class Radio implements DsComponentInterface {
   readonly autoInvalidOff: boolean = false
 
   /**
-   * If `true`, the checkbox is selected.
+   * If `true`, the radio is selected.
    */
   @Prop({ mutable: true, reflect: true })
   @Type('boolean')
@@ -224,8 +216,13 @@ export class Radio implements DsComponentInterface {
    */
   @Prop({ mutable: true, reflect: true }) value?: any | null
 
+  @Watch('value')
+  protected valueChanged() {
+    this.updateFormValue()
+  }
+
   /**
-   * Emitted when the toggle loses focus.
+   * Emitted when the control loses focus.
    */
   @Event() dsBlur!: EventEmitter<RadioBlurDetail>
 
@@ -235,7 +232,7 @@ export class Radio implements DsComponentInterface {
   @Event() dsChange!: EventEmitter<RadioChangeDetail>
 
   /**
-   * Emitted when the toggle has focus.
+   * Emitted when the control has focus.
    */
   @Event() dsFocus!: EventEmitter<RadioFocusDetail>
 
@@ -253,10 +250,6 @@ export class Radio implements DsComponentInterface {
       this.updateState()
       this.group.addEventListener('dsChange', this.updateState)
     }
-
-    this.el.addEventListener('keydown', this.handleKeydown)
-    this.el.addEventListener('touchstart', this.handlePointerDown)
-    this.el.addEventListener('mousedown', this.handlePointerDown)
   }
 
   componentWillLoad() {
@@ -268,10 +261,6 @@ export class Radio implements DsComponentInterface {
     if (this.group) {
       this.group.removeEventListener('dsChange', this.updateState)
     }
-
-    this.el.removeEventListener('keydown', this.handleKeydown)
-    this.el.removeEventListener('touchstart', this.handlePointerDown)
-    this.el.removeEventListener('mousedown', this.handlePointerDown)
   }
 
   formDisabledCallback(disabled: boolean) {
@@ -300,7 +289,7 @@ export class Radio implements DsComponentInterface {
    */
 
   /**
-   * Sets the focus on the checkbox input element.
+   * Sets the focus on the radio input element.
    */
   @Method()
   async setFocus() {
@@ -343,15 +332,6 @@ export class Radio implements DsComponentInterface {
    * ─────────────────────────────────────────────────────
    */
 
-  private handlePointerDown = () => (this.keyboardMode = false)
-
-  private handleKeydown = (ev: any) => {
-    if (!isSpaceKey(ev)) {
-      this.wasFocused = false
-    }
-    this.keyboardMode = FOCUS_KEYS.includes(ev.key)
-  }
-
   private handleChange = (ev: Event): void => {
     this.checked = (ev.target as HTMLInputElement).checked
     this.dsChange.emit(this.checked)
@@ -359,18 +339,11 @@ export class Radio implements DsComponentInterface {
 
   private handleFocus = (ev: FocusEvent) => {
     if (this.isDisabled || this.isReadonly) return
-
-    if (this.keyboardMode) {
-      this.focused = true
-      this.wasFocused = true
-    }
-
     this.dsFocus.emit(ev)
   }
 
   private handleBlur = (ev: FocusEvent) => {
     if (this.isDisabled || this.isReadonly) return
-    this.focused = false
     this.dsBlur.emit(ev)
   }
 
@@ -388,10 +361,6 @@ export class Radio implements DsComponentInterface {
     if ((ev.target as HTMLElement).closest?.('[slot="hint"]')) {
       ev.preventDefault()
       return
-    }
-
-    if (this.wasFocused) {
-      this.focused = true
     }
 
     // A click on the native input itself already selects it and fires `change`, which

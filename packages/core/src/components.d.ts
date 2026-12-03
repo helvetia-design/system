@@ -2436,7 +2436,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked": boolean;
@@ -2506,7 +2506,7 @@ export namespace Components {
         "setBlur": () => Promise<void>;
         "setButtonTabindex": (value: number) => Promise<void>;
         /**
-          * Sets the focus on the checkbox input element.
+          * Sets the focus on the radio input element.
          */
         "setFocus": () => Promise<void>;
         /**
@@ -2621,7 +2621,7 @@ export namespace Components {
          */
         "tile": boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -7790,7 +7790,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked"?: boolean;
@@ -7849,7 +7849,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the control loses focus.
          */
         "onDsBlur"?: (event: DsRadioCustomEvent<RadioBlurDetail>) => void;
         /**
@@ -7857,7 +7857,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsRadioCustomEvent<RadioChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the control has focus.
          */
         "onDsFocus"?: (event: DsRadioCustomEvent<RadioFocusDetail>) => void;
         /**
@@ -7995,7 +7995,7 @@ declare namespace LocalJSX {
          */
         "tile"?: boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -8165,7 +8165,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the control loses focus.
          */
         "onDsBlur"?: (event: DsSegmentCustomEvent<SegmentBlurDetail>) => void;
         /**
@@ -9085,7 +9085,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the control loses focus.
          */
         "onDsBlur"?: (event: DsTextareaCustomEvent<TextareaBlurDetail>) => void;
         /**

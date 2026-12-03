@@ -399,8 +399,9 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
 
   private handleInput = (_ev: Event) => {
     if (this.nativeInput && isNotNumber(this.nativeInput.value)) {
-      // Invalid character: restore last valid value via state (triggers Stencil re-render)
+      // Stencil skips the re-render when the restored state equals the current one, so write the DOM value too.
       this.nativeInputValue = this.lastValue || ''
+      this.nativeInput.value = this.nativeInputValue
       return
     }
 

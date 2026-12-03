@@ -50,7 +50,11 @@ test.describe('disabled', () => {
     const radio = new DsRadio(page.locator('ds-radio'))
     const changeSpy = await radio.el.spyOnEvent('dsChange')
 
+    await radio.el.click({ force: true })
+    await radio.nativeInput.click({ force: true })
+
     await radio.assertToBeDisabled()
+    await radio.assertToBeUnchecked()
     expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
@@ -563,6 +567,19 @@ test.describe('native form', () => {
     await page.waitForChanges()
 
     expect(await getFormEntries(page)).toEqual([])
+  })
+
+  test('standalone radio should submit its new value after a programmatic value change while checked', async ({
+    page,
+  }) => {
+    await page.mount(`<form><ds-radio name="hero" value="steve-rogers" checked>Steve Rogers</ds-radio></form>`)
+
+    await page.locator('ds-radio').evaluate((el: HTMLDsRadioElement) => {
+      el.value = 'tony-stark'
+    })
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([['hero', 'tony-stark']])
   })
 
   test('should submit the initial value after form.reset()', async ({ page }) => {
