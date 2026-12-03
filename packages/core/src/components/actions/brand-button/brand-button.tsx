@@ -238,11 +238,13 @@ export class BrandButton implements DsComponentInterface, DsConfigObserver {
 
   connectedCallback() {
     // ds-popup sets and toggles aria-expanded on the host; mirror it to the native control
+    this.ariaExpanded = this.el.getAttribute('aria-expanded') ?? undefined
+    // no MutationObserver in SSR mock-doc (hydrate); nothing toggles there anyway
+    if (typeof MutationObserver === 'undefined') return
     this.expandedObserver = new MutationObserver(() => {
       this.ariaExpanded = this.el.getAttribute('aria-expanded') ?? undefined
     })
     this.expandedObserver.observe(this.el, { attributes: true, attributeFilter: ['aria-expanded'] })
-    this.ariaExpanded = this.el.getAttribute('aria-expanded') ?? undefined
   }
 
   disconnectedCallback() {
