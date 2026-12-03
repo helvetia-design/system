@@ -126,7 +126,7 @@ props:
   - name: readonly
     type: boolean
     figmaPropertyType: excluded
-    note: 'adds is-disabled (radio.tsx:463), looks the same as disabled=true; say so in the disabled property description (F8 open, a11y)'
+    note: 'adds is-readonly (no is-disabled): looks like the enabled default state, no hover/active feedback; no Figma variant (F8 resolved)'
   - name: '[excluded]'
     figmaPropertyType: excluded
     props: [autoInvalidOff, name, required, value]
@@ -214,7 +214,7 @@ figmaStructure: # Radio default variant as built
   label: 'TEXT `slot` "Label", HUG; FontFamily / FontWeight (fontStyle) / FontSize bound, letterSpacing ← Alias LetterSpacing/Text, lineHeight 150% literal; fill Radio/Label/Color/Base; text property `label`, visible ← `show label`'
   hint: 'SLOT `hint` (empty, visible ← `show hint`), last'
   labelPosition: 'left = row-reverse of DOM [input, slot, hint] → child order (hint, slot, input); top = vertical layout, column-reverse → (hint, slot, input), counter-axis center'
-  tile: 'RadioTile: same row + padding Radio/Tile/Padding (all sides), INSIDE stroke Radio/Tile/Border/Width, cornerRadius Radio/Tile/Radius, width fixed 320; slot FILL (right/left), HUG centered (top); hint ABSOLUTE, constraints right/top, x/y = 320 − 16 − 24 / 16 (Tile/Padding value as a literal position — x/y are not bindable); hide trigger=true → input visible=false (structural, no property)'
+  tile: 'RadioTile: same row + padding Radio/Tile/Padding (all sides), INSIDE stroke Radio/Tile/Border/Width, cornerRadius Radio/Tile/Radius, width fixed 320; slot FILL (right/left), HUG centered (top); with a hint the slot gets inline-end padding Radio/Tile/Hint/Reserve (2rem = 24px trigger + 8px gap; code token --ds-radio-tile-hint-reserve, no Figma variable id yet — pending figma-sync, bind then); hint ABSOLUTE, constraints right/top, x/y = 320 − 16 − 24 / 16 (Tile/Padding value as a literal position — x/y are not bindable); hide trigger=true → input visible=false (structural, no property)'
   dot: 'FRAME `dot` in `input` (layoutMode NONE), x/y centered, constraints CENTER/CENTER'
   tileStroke: 'hover/active stroke = Tile/Color/Border/Hover|Active (Invalid/Tile/… when invalid) for checked tiles too — label:hover border-color overrides the checked base border (radio.host.scss:85-95)'
   tileFill: 'checked + (tile color≠base or hide trigger) → that color fill, enabled only. disabled / invalid cells ignore tile color and the hide-trigger default fill (radio.host.scss:136-145, `:not(.is-disabled, .is-invalid)`): label fill + stroke = the `tile color=base, hide trigger=false` cell with the same checked / label position / state / disabled / invalid. hide trigger still hides the input'
