@@ -618,7 +618,9 @@ app.get('/demo/:style/:mode', async (req, res) => {
     return
   }
   // capped so a typo can't make the server render forever
-  const repeat = Math.min(Math.max(Number(req.query.repeat) || 1, 1), 50)
+  // explicit bound check (not Math.min) so CodeQL sees the guard (js/resource-exhaustion)
+  const n = Number(req.query.repeat)
+  const repeat = n >= 1 && n <= 50 ? Math.floor(n) : 1
   res.type('html').send(await renderDemo(style, mode, repeat))
 })
 

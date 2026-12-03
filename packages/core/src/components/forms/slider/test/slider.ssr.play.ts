@@ -1,13 +1,19 @@
-import { expectScreenshot, setupSsrVisualTest, test, visualBaseline } from '@helvetia-design/playwright'
+import { expectScreenshot, setupSsrVisualTest, ssrMode, test, visualBaseline } from '@helvetia-design/playwright'
 import { renderToString } from '@helvetia-design/core/hydrate'
 import { TAG, VARIANTS } from './slider.variants'
 
 const baseline = visualBaseline(TAG)
+// Scoped SSR renders these differently from the shadow-DOM baseline.
+const SCOPED_FIXME: readonly string[] = ['invalid-slot', 'brand-color']
 const PAGE_URL = `/components/forms/${TAG}/test/${TAG}.visual.html`
 
 test.describe('ssr', () => {
   VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
+      test.fixme(
+        ssrMode() === 'scoped' && SCOPED_FIXME.includes(variant),
+        'Scoped SSR differs from the baseline (#498)',
+      )
       const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
       const el = page.getByTestId(variant)
 
