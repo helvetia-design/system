@@ -85,11 +85,6 @@ $host-selector: ('#card');
     --buttons-align-items: center;
     --buttons-justify-content: center;
   }
-
-  &.align-right {
-    --buttons-align-items: flex-end;
-    --buttons-justify-content: flex-end;
-  }
 }
 
 //

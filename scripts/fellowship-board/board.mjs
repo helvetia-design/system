@@ -146,7 +146,9 @@ function main([cmd, ...args]) {
     mkdirSync(BOARDS, { recursive: true })
     for (const old of readdirSync(BOARDS, { withFileTypes: true }).filter(d => d.isFile())) {
       const path = join(BOARDS, old.name)
-      if (Date.now() - statSync(path).mtimeMs > STALE_MS) rmSync(path, { force: true })
+      // A component has one run: a restarted session's board replaces the one it left behind.
+      if (Date.now() - statSync(path).mtimeMs > STALE_MS || load(path)?.component === component)
+        rmSync(path, { force: true })
     }
     save(file, { workflow, icon: WORKFLOW_ICONS[workflow], name, component, steps })
     // The orchestrator reads this line to pick its board (docs/agents/ds-team.md → Status board).

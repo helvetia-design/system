@@ -87,6 +87,10 @@ test('each Claude session gets its own board, and hooks route by session_id', ()
   )
   run('s1', ['clear'])
   assert.throws(() => read('s1'))
+
+  run('s3', ['start', 'D', 'ds-tag'])
+  assert.throws(() => read('s2'), 'same component: old session board replaced')
+  assert.equal(read('s3').workflow, 'D')
 })
 
 test('every workflow in AGENTS.md has an emoji', () => {

@@ -5,10 +5,9 @@ import { DsComponentInterface } from '@global'
 import { CARD_HEADER_DIRECTIONS, CardHeaderDirection } from '../card.interfaces'
 
 /**
- * Card header renders the header section of a card with optional layout direction for title and image/icon.
+ * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
  *
  * @slot - Header content (title, icon, image, etc.).
- * @part card-header - The card header container element.
  */
 @Component({
   tag: 'ds-card-header',
@@ -45,7 +44,7 @@ export class CardHeader implements DsComponentInterface {
 
   render() {
     return (
-      <Host role="banner">
+      <Host>
         <slot></slot>
       </Host>
     )
