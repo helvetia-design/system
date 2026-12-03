@@ -16,11 +16,11 @@
       <section data-testid="basic">
         <span>Basic</span>
         <label class="ds-toggle">
-          <input type="checkbox" />
+          <input type="checkbox" role="switch" />
           Unchecked
         </label>
         <label class="ds-toggle">
-          <input type="checkbox" checked />
+          <input type="checkbox" role="switch" checked />
           Checked
         </label>
       </section>
@@ -29,10 +29,10 @@
       <section data-testid="no-label">
         <span>No Label</span>
         <label class="ds-toggle">
-          <input type="checkbox" />
+          <input type="checkbox" role="switch" />
         </label>
         <label class="ds-toggle">
-          <input type="checkbox" checked />
+          <input type="checkbox" role="switch" checked />
         </label>
       </section>
 
@@ -40,11 +40,11 @@
       <section data-testid="disabled">
         <span>Disabled</span>
         <label class="ds-toggle is-disabled">
-          <input type="checkbox" disabled />
+          <input type="checkbox" role="switch" disabled />
           Unchecked
         </label>
         <label class="ds-toggle is-disabled">
-          <input type="checkbox" checked disabled />
+          <input type="checkbox" role="switch" checked disabled />
           Checked
         </label>
       </section>
@@ -53,11 +53,11 @@
       <section data-testid="invalid">
         <span>Invalid</span>
         <label class="ds-toggle is-invalid">
-          <input type="checkbox" />
+          <input type="checkbox" role="switch" />
           Unchecked
         </label>
         <label class="ds-toggle is-invalid">
-          <input type="checkbox" checked />
+          <input type="checkbox" role="switch" checked />
           Checked
         </label>
       </section>
@@ -66,11 +66,11 @@
       <section data-testid="invalid-disabled">
         <span>Invalid + Disabled</span>
         <label class="ds-toggle is-invalid is-disabled">
-          <input type="checkbox" disabled />
+          <input type="checkbox" role="switch" disabled />
           Unchecked
         </label>
         <label class="ds-toggle is-invalid is-disabled">
-          <input type="checkbox" checked disabled />
+          <input type="checkbox" role="switch" checked disabled />
           Checked
         </label>
       </section>
@@ -79,7 +79,7 @@
       <section data-testid="required">
         <span>Required</span>
         <label class="ds-toggle">
-          <input type="checkbox" required />
+          <input type="checkbox" role="switch" required />
           Required checkbox
         </label>
       </section>
@@ -90,7 +90,7 @@
         <fieldset class="ds-field">
           <legend class="ds-label">Label</legend>
           <label class="ds-toggle">
-            <input type="checkbox" aria-describedby="help" />
+            <input type="checkbox" role="switch" aria-describedby="help" />
             Checkbox
           </label>
           <p class="ds-help" id="help">This username is available</p>
@@ -103,7 +103,7 @@
         <fieldset class="ds-field is-invalid">
           <legend class="ds-label">Label</legend>
           <label class="ds-toggle is-invalid">
-            <input type="checkbox" aria-invalid="true" aria-describedby="help" />
+            <input type="checkbox" role="switch" aria-invalid="true" aria-describedby="help" />
             Checkbox
           </label>
           <p class="ds-help" id="help">This username is available</p>
@@ -115,7 +115,7 @@
         <span>Form</span>
         <form action="https://www.w3schools.com/action_page.php" target="_blank">
           <label class="ds-toggle">
-            <input type="checkbox" name="terms" value="accepted" />
+            <input type="checkbox" role="switch" name="terms" value="accepted" />
             Accept terms and conditions
           </label>
           <br /><br />

@@ -293,6 +293,7 @@ export class Toggle implements DsComponentInterface {
         <label id="label" part="label">
           <input
             type="checkbox"
+            role="switch"
             part="input"
             id={this.inputId}
             name={this.name}
