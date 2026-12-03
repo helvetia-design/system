@@ -50,6 +50,11 @@ or the `Anatomy/Marker` or `Anatomy/Legend item` component is missing.
    side with 48px between them, together centred horizontally in `diagram-area`, all on the
    cloned `y`. Name each instance after what it shows (`Button`, `Button (loading)`) and say which
    instance carries which markers when you ask for confirmation.
+   **Slot + label**: when a slot's only content is the label text (`ds-checkbox`), the layer is
+   named `slot`, the text property `label`, and the anatomy has **one** entry for it (marker on the
+   slot, text in the legend). A `@part label` that wraps the same slot is a legend-only entry
+   (`marker: false`, precedent `ds-pagination`) — never a second marker on the same text. Don't
+   prefix the diagram text with the component name (`Label`, not `Checkbox label`).
 2. **Markers — one `Anatomy/Marker` instance per `anatomy:` entry.** The component lives on
    `🧰 Utilities` (find it by name; `6299:425` is a hint only): a dot with the letter and a
    leader that stretches with the instance height. Clone `marker-A` for each part and delete the

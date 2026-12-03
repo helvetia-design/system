@@ -176,6 +176,12 @@ count, not just pills. To resolve an overlap, try in order:
    put it on the end no leader leaves from).
 3. Lengthen the leader or make the stage taller (its width is `FILL`).
 
+Mind the clearance between neighbours: a pill that sits flush against another marker's pill,
+tick or line (`7` against the two `3` pills, `6` against the end tick of `2`, `ds-checkbox`
+24.11.2026) reads as touching — leave a visible gap (≥ 4px). A corner-radius marker's pill can't
+move on its own (leader and pill live inside the instance), so shift the whole marker or
+lengthen another marker's leader instead; the circle may then sit a few px off the corner.
+
 If an overlap remains, keep it minimal: a line may cross another line, but nothing may cover a
 pill or its number. Mention the remaining overlap to the user when confirming the section.
 
