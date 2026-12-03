@@ -3712,7 +3712,7 @@ export namespace Components {
         "visible": boolean;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface DsToggle {
         /**
@@ -5150,7 +5150,7 @@ declare global {
         "dsFocus": ToggleFocusDetail;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface HTMLDsToggleElement extends Components.DsToggle, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsToggleElementEventMap>(type: K, listener: (this: HTMLDsToggleElement, ev: DsToggleCustomEvent<HTMLDsToggleElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -9196,7 +9196,7 @@ declare namespace LocalJSX {
         "visible"?: boolean;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface DsToggle {
         /**
@@ -10496,7 +10496,7 @@ declare module "@stencil/core" {
              */
             "ds-toast": LocalJSX.IntrinsicElements["ds-toast"] & JSXBase.HTMLAttributes<HTMLDsToastElement>;
             /**
-             * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+             * Toggle renders a switch-like form control for toggling between on/off states.
              */
             "ds-toggle": LocalJSX.IntrinsicElements["ds-toggle"] & JSXBase.HTMLAttributes<HTMLDsToggleElement>;
             /**
