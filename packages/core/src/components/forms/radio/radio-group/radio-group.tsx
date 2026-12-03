@@ -46,6 +46,16 @@ import { HTMLStencilElement } from '@stencil/core/internal'
  *
  * @slot - The radio items to display inside the group.
  * @slot invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`.
+ * @slot label - Overrides the `label` prop with custom markup for the group legend.
+ * @slot description - Overrides the `description` prop with custom markup.
+ * @slot start - Not supported in a radio group.
+ * @slot end - Not supported in a radio group.
+ * @part inner - The fieldset that groups the legend, the radios and the description.
+ * @part label - The group legend.
+ * @part control - The container that lays out the radios.
+ * @part description - The description, or the invalid text with an alert icon when invalid.
+ * @part start - Not supported in a radio group.
+ * @part end - Not supported in a radio group.
  */
 @Component({
   tag: 'ds-radio-group',
@@ -96,7 +106,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly autoInvalidOff: boolean = false
 
   /**
-   * Defines the color of the input. The default value is `primary`.
+   * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
    */
   @Prop()
   @OneOf(INPUT_COLORS)
@@ -166,7 +176,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly labelPosition: RadioLabelPosition = 'right'
 
   /**
-   * Shows a loading indicator at the end of the input and replaces the end slot content.
+   * Shows a loading indicator at the end of the group.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -213,7 +223,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly hideTrigger: boolean = false
 
   /**
-   * Defines the color of the tile checkbox.
+   * Defines the color of the tile radio.
    */
   @Prop()
   @OneOf(RADIO_TILE_COLORS)

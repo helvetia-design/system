@@ -599,3 +599,67 @@ test.describe('label prop', () => {
     await expect(radio.nativeInput).toHaveAccessibleName('Slotted')
   })
 })
+
+test.describe('host accessibility semantics', () => {
+  test('should not put aria-checked, aria-disabled or aria-invalid on the role-less host', async ({ page }) => {
+    await page.mount(`<ds-radio value="option-1" checked disabled invalid>Option 1</ds-radio>`)
+    const host = page.locator('ds-radio')
+
+    await expect(host).not.toHaveAttribute('aria-checked', /.*/)
+    await expect(host).not.toHaveAttribute('aria-disabled', /.*/)
+    await expect(host).not.toHaveAttribute('aria-invalid', /.*/)
+  })
+
+  test('should keep the state on the native input', async ({ page }) => {
+    await page.mount(`<ds-radio value="option-1" checked invalid>Option 1</ds-radio>`)
+    const radio = new DsRadio(page.locator('ds-radio'))
+
+    await expect(radio.nativeInput).toBeChecked()
+    await expect(radio.nativeInput).toHaveAttribute('aria-invalid', 'true')
+  })
+})
+
+test.describe('tile gutter', () => {
+  test('should use the tile gutter token as the container gap', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.mount(`
+      <style>:root { --ds-radio-tile-gutter: 40px; }</style>
+      <ds-radio-group tile cols="2" label="Label">
+        <ds-radio value="a">A</ds-radio>
+        <ds-radio value="b">B</ds-radio>
+      </ds-radio-group>
+    `)
+    const gap = await page
+      .locator('ds-radio-group')
+      .locator('#container')
+      .evaluate(el => getComputedStyle(el).columnGap)
+
+    expect(gap).toBe('40px')
+  })
+})
+
+test.describe('tile color in disabled and invalid state', () => {
+  for (const state of ['disabled', 'invalid']) {
+    test(`should ignore tile-color on a checked ${state} tile`, async ({ page }) => {
+      await page.mount(`
+        <ds-radio id="base" tile checked ${state} value="a">A</ds-radio>
+        <ds-radio id="purple" tile tile-color="purple" checked ${state} value="b">B</ds-radio>
+        <ds-radio id="hidden" tile hide-trigger checked ${state} value="c">C</ds-radio>
+      `)
+      const background = (id: string) =>
+        page
+          .locator(`#${id}`)
+          .locator('label')
+          .evaluate(el => getComputedStyle(el).backgroundColor)
+
+      const base = await background('base')
+      expect(await background('purple')).toBe(base)
+      expect(await background('hidden')).toBe(base)
+
+      await page.locator('#base').locator('label').hover({ force: true })
+      const baseHover = await background('base')
+      await page.locator('#purple').locator('label').hover({ force: true })
+      expect(await background('purple')).toBe(baseHover)
+    })
+  }
+})

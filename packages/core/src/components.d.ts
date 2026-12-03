@@ -2431,7 +2431,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked": boolean;
@@ -2501,7 +2501,7 @@ export namespace Components {
         "setBlur": () => Promise<void>;
         "setButtonTabindex": (value: number) => Promise<void>;
         /**
-          * Sets the focus on the checkbox input element.
+          * Sets the focus on the radio input element.
          */
         "setFocus": () => Promise<void>;
         /**
@@ -2534,7 +2534,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color": InputColor;
@@ -2590,7 +2590,7 @@ export namespace Components {
          */
         "labelPosition": RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading": boolean;
@@ -2616,7 +2616,7 @@ export namespace Components {
          */
         "tile": boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -7770,7 +7770,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked"?: boolean;
@@ -7829,7 +7829,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the radio loses focus.
          */
         "onDsBlur"?: (event: DsRadioCustomEvent<RadioBlurDetail>) => void;
         /**
@@ -7837,7 +7837,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsRadioCustomEvent<RadioChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the radio has focus.
          */
         "onDsFocus"?: (event: DsRadioCustomEvent<RadioFocusDetail>) => void;
         /**
@@ -7879,7 +7879,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color"?: InputColor;
@@ -7938,7 +7938,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading"?: boolean;
@@ -7975,7 +7975,7 @@ declare namespace LocalJSX {
          */
         "tile"?: boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
