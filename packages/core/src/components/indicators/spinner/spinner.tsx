@@ -47,6 +47,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   @State() animated = defaultConfig.animated
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
+  @State() logoEnabled = true
 
   private animationItem?: AnimationItem
   private animationFunction?: SpinnerAnimationFunction
@@ -104,7 +105,8 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   readonly labelPosition: SpinnerLabelPosition = 'right'
 
   /**
-   * Defines the look of the spinner
+   * Defines the look of the spinner. `logo` falls back to `circle` for brands that disable the logo
+   * (`--ds-spinner-logo-enabled: 0`), even when set explicitly.
    */
   @Prop()
   @OneOf(SPINNER_VARIATIONS)
@@ -112,7 +114,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   @Watch('variation')
   variationChanged(newValue: SpinnerVariation, oldValue: SpinnerVariation) {
     if (newValue !== oldValue) {
-      if (this.variation === 'circle') {
+      if (this.effectiveVariation === 'circle') {
         this.destroy()
       } else {
         this.animate()
@@ -125,8 +127,14 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  componentWillLoad() {
+    this.syncLogoEnabled()
+  }
+
   componentDidLoad() {
-    if (this.variation === 'logo') {
+    // re-read: brand CSS may have loaded after first render
+    this.syncLogoEnabled()
+    if (this.effectiveVariation === 'logo') {
       this.animate()
     } else {
       this.destroy()
@@ -164,6 +172,11 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
    */
 
   private animate = async () => {
+    this.syncLogoEnabled()
+    if (this.effectiveVariation === 'circle') {
+      this.destroy()
+      return
+    }
     if (!this.animated) {
       this.destroy()
       return
@@ -204,7 +217,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   }
 
   private shouldAnimate = () => {
-    if (this.variation !== 'logo') {
+    if (this.effectiveVariation !== 'logo') {
       return false
     }
 
@@ -236,24 +249,41 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
     })
   }
 
-  private getColor(): string {
+  private get effectiveVariation(): SpinnerVariation {
+    return this.logoEnabled ? this.variation : 'circle'
+  }
+
+  // shortcut: re-read on load and before each animate(), a live data-theme switch while mounted is not caught; upgrade if brands become switchable live
+  private syncLogoEnabled() {
+    // missing/empty (SSR, no token CSS) means enabled
+    const enabled = this.readStyle('--ds-spinner-logo-enabled') !== '0'
+    if (enabled !== this.logoEnabled) {
+      this.logoEnabled = enabled
+    }
+  }
+
+  private readStyle(property: string): string {
     try {
-      const style = this.el ? getComputedStyle(this.el) : undefined
-
-      // Prefer an explicit override (e.g. ds-button theming its nested spinner)
-      const override = style?.getPropertyValue('--spinner-logo-color').trim()
-      if (override) {
-        return override
-      }
-
-      // Otherwise resolve the component's own logo color token
-      const tokenVar = this.inverted ? '--ds-spinner-logo-color-inverted' : '--ds-spinner-logo-color-primary'
-      const tokenColor = style?.getPropertyValue(tokenVar).trim()
-      if (tokenColor) {
-        return tokenColor
-      }
+      return this.el ? getComputedStyle(this.el).getPropertyValue(property).trim() : ''
     } catch {
-      // Ignore errors, e.g. if getComputedStyle is not available
+      // e.g. getComputedStyle is not available
+      return ''
+    }
+  }
+
+  private getColor(): string {
+    // Prefer an explicit override (e.g. ds-button theming its nested spinner)
+    const override = this.readStyle('--spinner-logo-color')
+    if (override) {
+      return override
+    }
+
+    // Otherwise resolve the component's own logo color token
+    const tokenColor = this.readStyle(
+      this.inverted ? '--ds-spinner-logo-color-inverted' : '--ds-spinner-logo-color-primary',
+    )
+    if (tokenColor) {
+      return tokenColor
     }
 
     // SSR/no-DOM fallback, kept in sync with --ds-spinner-logo-color-primary/-inverted
@@ -274,7 +304,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
         aria-label={ariaLabel}
         class={{
           'is-animated': this.animated,
-          'is-circle': this.variation === 'circle',
+          'is-circle': this.effectiveVariation === 'circle',
           'is-sm': this.size === 'sm',
           'is-inverted': this.inverted,
           'is-label-right': hasValue(this.label) && this.labelPosition === 'right',

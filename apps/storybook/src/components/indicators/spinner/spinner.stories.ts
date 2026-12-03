@@ -53,3 +53,13 @@ export const LoadingCard = Story({
   ),
 })
 LoadingCard.storyName = '🧩 Loading Card'
+
+export const LogoDisabled = Story({
+  ...withRender(
+    // Demo only: simulates a non-Helvetia brand. Brand tokens set this flag, consumers must not.
+    () => `<div style="--ds-spinner-logo-enabled: 0">
+    <ds-spinner variation="logo" label="Almost ready for you"></ds-spinner>
+</div>`,
+  ),
+})
+LogoDisabled.storyName = '🧩 Logo disabled by brand (simulated)'

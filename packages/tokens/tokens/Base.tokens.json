@@ -18415,6 +18415,14 @@
               ]
             }
           }
+        },
+        "Enabled": {
+          "$type": "number",
+          "$value": 1,
+          "$description": "1 shows the brand logo animation; 0 forces the circle variation — brands of other companies must not show the Helvetia logo.",
+          "$extensions": {
+            "com.figma.scopes": []
+          }
         }
       }
     },

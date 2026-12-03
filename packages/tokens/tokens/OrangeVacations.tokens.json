@@ -254,6 +254,14 @@
           }
         }
       }
+    },
+    "Spinner": {
+      "Logo": {
+        "Enabled": {
+          "$type": "number",
+          "$value": 0
+        }
+      }
     }
   }
 }

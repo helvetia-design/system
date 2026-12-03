@@ -93,7 +93,40 @@ function save(file, board) {
 
 function mark(item, status, info) {
   if (!STATUSES.includes(status)) throw new Error(`status must be one of ${STATUSES.join('|')}`)
-  Object.assign(item, { status, info: info || item.info, at: Date.now() })
+  const now = Date.now()
+  // startedAt: when the item last began working, so the panel can show how long it took.
+  if (status === 'working' && item.status !== 'working') item.startedAt = now
+  Object.assign(item, { status, info: info || item.info, at: now })
+}
+
+/**
+ * A subagent's tokens as Claude's Agent result counts them (`totalTokens`): input, cache and
+ * output of its last reply. 0 when the transcript is missing or has no usage.
+ */
+export function tokensOf(transcript) {
+  let lines
+  try {
+    lines = readFileSync(transcript, 'utf8').trimEnd().split('\n')
+  } catch {
+    return 0
+  }
+  for (const line of lines.reverse()) {
+    let u
+    try {
+      u = JSON.parse(line).message?.usage
+    } catch {
+      continue
+    }
+    if (u) {
+      return (
+        (u.input_tokens || 0) +
+        (u.cache_creation_input_tokens || 0) +
+        (u.cache_read_input_tokens || 0) +
+        (u.output_tokens || 0)
+      )
+    }
+  }
+  return 0
 }
 
 /** Applies a Claude Code hook event; false when it changes nothing. */
@@ -110,6 +143,8 @@ export function applyHook(board, e) {
     const item = items.find(i => i.agent === e.agent_type && i.status === 'working')
     if (!item) return false
     mark(item, 'done')
+    const tokens = tokensOf(e.agent_transcript_path)
+    if (tokens) item.tokens = tokens
     return true
   }
   return false

@@ -50,6 +50,15 @@
           <ds-spinner variation="circle" label="Loading..." label-position="bottom"></ds-spinner>
         </div>
       </section>
+
+      <!-- Logo disabled by brand: renders circle -->
+      <section data-testid="logo-disabled" class="s-bg-1" style="--ds-spinner-logo-enabled: 0">
+        <span>Logo disabled by brand</span>
+        <div class="ds-stack as-row">
+          <ds-spinner></ds-spinner>
+          <ds-spinner variation="logo"></ds-spinner>
+        </div>
+      </section>
     </main>
   </body>
 </html>

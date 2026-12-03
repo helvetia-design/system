@@ -1,22 +1,12 @@
 import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks'
-import {
-  Banner,
-  BannerTabs,
-  CanvasTabs,
-  CanvasWithCodePen,
-  Footer,
-  StoryHeading,
-} from '../../../../.storybook/blocks'
+import { Banner, BannerTabs, CanvasTabs, CanvasWithCodePen, Footer, StoryHeading } from '../../../../.storybook/blocks'
 import * as SpinnerStories from './spinner.stories'
 import { SPINNER_DOC_CONFIG, getSpinnerTabs } from './spinner.doc-config'
 
 <Meta title="Components/Indicators/Spinner/Variants/Overview" name="Overview" />
 <StoryHeading of={SpinnerStories.Basic} hidden></StoryHeading>
 <Banner label={'Variants'} section={SPINNER_DOC_CONFIG.section} color={SPINNER_DOC_CONFIG.color} />
-<BannerTabs
-  of={SpinnerStories}
-  tabs={getSpinnerTabs('variants')}
-/>
+<BannerTabs of={SpinnerStories} tabs={getSpinnerTabs('variants')} />
 
 {/* STORIES */}
 {/* ------------------------------------------------------ */}
@@ -26,6 +16,14 @@ import { SPINNER_DOC_CONFIG, getSpinnerTabs } from './spinner.doc-config'
 Spinner variants with labels, providing additional context or information about the loading state.
 
 <CanvasWithCodePen of={SpinnerStories.Label} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.LogoDisabled}></StoryHeading>
+
+The `logo` variation shows the Helvetia logo animation only when the brand token `--ds-spinner-logo-enabled` is `1` (Helvetia, the default). Other brand modes, such as OrangeVacations, set it to `0`, so the spinner always renders the circle, even with `variation="logo"`. The flag is brand-owned: there is no prop for it, and consumers must not set it. The flag is re-read when the spinner loads and before each animation, so brand CSS that arrives late is picked up. Switching brand mode while a spinner is mounted is not picked up. The example below only simulates a non-Helvetia brand.
+
+<CanvasWithCodePen of={SpinnerStories.LogoDisabled} />
 
 {/* ------------------------------------------------------ */}
 

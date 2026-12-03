@@ -140,6 +140,11 @@
   color: var(--_spinner-label-color-text);
 }
 
+// the inner div centers text; the label overrides it per position
+:host(.is-label-right) .label {
+  text-align: left;
+}
+
 /**
   * Animations
   * --------------------------------

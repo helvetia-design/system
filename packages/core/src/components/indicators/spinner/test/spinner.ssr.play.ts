@@ -15,6 +15,8 @@ const PAGE_URL = `/components/indicators/${TAG}/test/${TAG}.visual.html`
 const FIXME: Record<string, string> = {
   'circle-variation':
     'SSR: circle spinner renders larger than the client-only render, because the global stylesheet with box-sizing is missing in SSR shadow roots (#326)',
+  'logo-disabled':
+    'SSR: the logo flag is a CSS var read in componentWillLoad, unavailable on the server, so SSR renders the logo and hydration switches to circle (shifts); plus circle size #326',
 }
 
 test.describe('ssr', () => {
