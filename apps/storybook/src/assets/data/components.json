@@ -1462,7 +1462,7 @@
             "parameters": [
               {
                 "name": "alert",
-                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
                 "docs": ""
               }
             ],
@@ -1490,7 +1490,7 @@
           "parameters": [
             {
               "name": "alert",
-              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
               "docs": ""
             }
           ],
@@ -7172,6 +7172,816 @@
       "type": "web-component"
     },
     {
+      "fileName": "brand-button.tsx",
+      "tag": "ds-brand-button",
+      "overview": "Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.",
+      "usage": {},
+      "docs": "Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.",
+      "docsTags": [
+        {
+          "name": "slot",
+          "text": "- Label text, shown below the icon. Rendered inside a `<span part=\"label\">` wrapper."
+        },
+        {
+          "name": "part",
+          "text": "native - The native `<button>` or `<a>` element."
+        },
+        {
+          "name": "part",
+          "text": "icon - The brand icon above the label."
+        },
+        {
+          "name": "part",
+          "text": "spinner - The loading spinner shown in the icon's place when `loading` is true."
+        },
+        {
+          "name": "part",
+          "text": "label - The text label wrapper (`<span>`)."
+        }
+      ],
+      "encapsulation": "shadow",
+      "dependents": [],
+      "dependencies": [
+        "ds-spinner",
+        "ds-brand-icon"
+      ],
+      "dependencyGraph": {
+        "ds-brand-button": [
+          "ds-spinner",
+          "ds-brand-icon"
+        ]
+      },
+      "props": [
+        {
+          "name": "a11yControls",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-controls",
+          "reflectToAttr": false,
+          "docs": "Maps to `aria-controls` on the native element.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "a11yCurrent",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "a-1-1y-current",
+          "reflectToAttr": false,
+          "docs": "Maps to `aria-current` on the native element, e.g. `page`.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "a11yHaspopup",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "a-1-1y-haspopup",
+          "reflectToAttr": false,
+          "docs": "Maps to `aria-haspopup` on the native element.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "a11yLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-label",
+          "reflectToAttr": false,
+          "docs": "Maps to `aria-label` on the native element. Overrides the label text as accessible name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "color",
+          "type": "\"green\" | \"purple\" | \"red\" | \"yellow\"",
+          "complexType": {
+            "original": "BrandButtonColor",
+            "resolved": "\"green\" | \"purple\" | \"red\" | \"yellow\"",
+            "references": {
+              "BrandButtonColor": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonColor",
+                "referenceLocation": "BrandButtonColor"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "color",
+          "reflectToAttr": false,
+          "docs": "The brand color of the tile and its icon.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'purple'"
+            }
+          ],
+          "default": "'purple'",
+          "values": [
+            {
+              "value": "green",
+              "type": "string"
+            },
+            {
+              "value": "purple",
+              "type": "string"
+            },
+            {
+              "value": "red",
+              "type": "string"
+            },
+            {
+              "value": "yellow",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "purple",
+            "red",
+            "yellow",
+            "green"
+          ]
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "disabled",
+          "reflectToAttr": true,
+          "docs": "If `true`, the user cannot interact with the button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "download",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "download",
+          "reflectToAttr": false,
+          "docs": "Instructs browsers to download the URL instead of navigating to it.\nA value is used as the pre-filled file name.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "elementType",
+          "type": "\"button\" | \"reset\" | \"submit\"",
+          "complexType": {
+            "original": "ButtonElementType",
+            "resolved": "\"button\" | \"reset\" | \"submit\"",
+            "references": {
+              "ButtonElementType": {
+                "location": "import",
+                "path": "../button/button.interfaces",
+                "id": "src/components/actions/button/button.interfaces.ts::ButtonElementType",
+                "referenceLocation": "ButtonElementType"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "element-type",
+          "reflectToAttr": true,
+          "docs": "The type of button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'button'"
+            }
+          ],
+          "default": "'button'",
+          "values": [
+            {
+              "value": "button",
+              "type": "string"
+            },
+            {
+              "value": "reset",
+              "type": "string"
+            },
+            {
+              "value": "submit",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "href",
+          "reflectToAttr": false,
+          "docs": "Specifies the URL of the page the link goes to.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "icon",
+          "reflectToAttr": false,
+          "docs": "The brand icon shown above the label. Accepts either a URL to an SVG file or raw `<svg>` markup.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loading",
+          "reflectToAttr": true,
+          "docs": "If `true` a loading spinner replaces the icon.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "rel",
+          "reflectToAttr": false,
+          "docs": "Specifies the relationship of the target object to the link object.\nThe value is a space-separated list of [link types](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types).",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "size",
+          "type": "\"lg\" | undefined",
+          "complexType": {
+            "original": "BrandButtonSize",
+            "resolved": "\"lg\" | undefined",
+            "references": {
+              "BrandButtonSize": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonSize",
+                "referenceLocation": "BrandButtonSize"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "size",
+          "reflectToAttr": false,
+          "docs": "Size of the brand icon and tile. Unset renders the base size.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "lg",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "lg"
+          ]
+        },
+        {
+          "name": "target",
+          "type": "\"_blank\" | \"_parent\" | \"_self\" | \"_top\"",
+          "complexType": {
+            "original": "ButtonTarget",
+            "resolved": "\"_blank\" | \"_parent\" | \"_self\" | \"_top\"",
+            "references": {
+              "ButtonTarget": {
+                "location": "import",
+                "path": "../button/button.interfaces",
+                "id": "src/components/actions/button/button.interfaces.ts::ButtonTarget",
+                "referenceLocation": "ButtonTarget"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "target",
+          "reflectToAttr": false,
+          "docs": "Specifies where to display the linked URL.\nOnly applies when an `href` is provided.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'_self'"
+            }
+          ],
+          "default": "'_self'",
+          "values": [
+            {
+              "value": "_blank",
+              "type": "string"
+            },
+            {
+              "value": "_parent",
+              "type": "string"
+            },
+            {
+              "value": "_self",
+              "type": "string"
+            },
+            {
+              "value": "_top",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "configChanged",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(state: DsConfigState) => Promise<void>",
+            "parameters": [
+              {
+                "name": "state",
+                "type": "DsConfigState",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "DsConfigState": {
+                "location": "import",
+                "path": "@global",
+                "id": "src/global/index.ts::DsConfigState",
+                "referenceLocation": "DsConfigState"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "configChanged(state: DsConfigState) => Promise<void>",
+          "parameters": [
+            {
+              "name": "state",
+              "type": "DsConfigState",
+              "docs": ""
+            }
+          ],
+          "docs": "Applies the global config (language for the loading announcement).",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "dsBlur",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "BrandButtonBlurDetail",
+            "resolved": "void",
+            "references": {
+              "BrandButtonBlurDetail": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonBlurDetail",
+                "referenceLocation": "BrandButtonBlurDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the button loses focus.",
+          "docsTags": []
+        },
+        {
+          "event": "dsClick",
+          "detail": "MouseEvent",
+          "bubbles": true,
+          "complexType": {
+            "original": "BrandButtonClickDetail",
+            "resolved": "MouseEvent",
+            "references": {
+              "BrandButtonClickDetail": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonClickDetail",
+                "referenceLocation": "BrandButtonClickDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the button has been clicked.",
+          "docsTags": []
+        },
+        {
+          "event": "dsFocus",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "BrandButtonFocusDetail",
+            "resolved": "void",
+            "references": {
+              "BrandButtonFocusDetail": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonFocusDetail",
+                "referenceLocation": "BrandButtonFocusDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the button has focus.",
+          "docsTags": []
+        },
+        {
+          "event": "dsNavigate",
+          "detail": "MouseEvent",
+          "bubbles": true,
+          "complexType": {
+            "original": "BrandButtonNavigateDetail",
+            "resolved": "MouseEvent",
+            "references": {
+              "BrandButtonNavigateDetail": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonNavigateDetail",
+                "referenceLocation": "BrandButtonNavigateDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the link has been clicked. Only with `href`.",
+          "docsTags": []
+        }
+      ],
+      "styles": [
+        {
+          "name": "--brand-button-padding",
+          "docs": "Padding of the brand button tile."
+        }
+      ],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Label text, shown below the icon. Rendered inside a `<span part=\"label\">` wrapper."
+        }
+      ],
+      "parts": [
+        {
+          "name": "icon",
+          "docs": "The brand icon above the label."
+        },
+        {
+          "name": "label",
+          "docs": "The text label wrapper (`<span>`)."
+        },
+        {
+          "name": "native",
+          "docs": "The native `<button>` or `<a>` element."
+        },
+        {
+          "name": "spinner",
+          "docs": "The loading spinner shown in the icon's place when `loading` is true."
+        }
+      ],
+      "customStates": [],
+      "listeners": [
+        {
+          "event": "click",
+          "target": "document",
+          "capture": true,
+          "passive": false
+        }
+      ],
+      "tokens": [
+        {
+          "name": "🧩 Component / BrandButton / Padding / Mobile",
+          "cssVarName": "--ds-brandbutton-padding-mobile",
+          "value": "{🔗 Alias.↔️ Space.Padding.SM}",
+          "nativeValue": "{\"value\":0.75,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-12",
+              "figmaName": "Global / Dimension / Space / 12"
+            },
+            {
+              "cssVar": "--ds-space-padding-sm",
+              "figmaName": "Alias / Space / Padding / SM"
+            },
+            {
+              "cssVar": "--ds-brandbutton-padding-mobile",
+              "figmaName": "Component / BrandButton / Padding / Mobile"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "BrandButton",
+            "Padding",
+            "Mobile"
+          ]
+        },
+        {
+          "name": "🧩 Component / BrandButton / Padding / Tablet",
+          "cssVarName": "--ds-brandbutton-padding-tablet",
+          "value": "{🔗 Alias.↔️ Space.Padding.MD}",
+          "nativeValue": "{\"value\":1.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-24",
+              "figmaName": "Global / Dimension / Space / 24"
+            },
+            {
+              "cssVar": "--ds-space-padding-md",
+              "figmaName": "Alias / Space / Padding / MD"
+            },
+            {
+              "cssVar": "--ds-brandbutton-padding-tablet",
+              "figmaName": "Component / BrandButton / Padding / Tablet"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "BrandButton",
+            "Padding",
+            "Tablet"
+          ]
+        },
+        {
+          "name": "🧩 Component / BrandButton / Spinner / Size / Base",
+          "cssVarName": "--ds-brandbutton-spinner-size-base",
+          "value": "{🧩 Component.BrandIcon.Size.Base}",
+          "nativeValue": "{\"value\":80,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-80",
+              "figmaName": "Global / Dimension / Size / 80"
+            },
+            {
+              "cssVar": "--ds-brandicon-size-base",
+              "figmaName": "Component / BrandIcon / Size / Base"
+            },
+            {
+              "cssVar": "--ds-brandbutton-spinner-size-base",
+              "figmaName": "Component / BrandButton / Spinner / Size / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "BrandButton",
+            "Spinner",
+            "Size",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / BrandButton / Spinner / Size / LG",
+          "cssVarName": "--ds-brandbutton-spinner-size-lg",
+          "value": "{🧩 Component.BrandIcon.Size.LG}",
+          "nativeValue": "{\"value\":176,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-176",
+              "figmaName": "Global / Dimension / Size / 176"
+            },
+            {
+              "cssVar": "--ds-brandicon-size-lg",
+              "figmaName": "Component / BrandIcon / Size / LG"
+            },
+            {
+              "cssVar": "--ds-brandbutton-spinner-size-lg",
+              "figmaName": "Component / BrandButton / Spinner / Size / LG"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "BrandButton",
+            "Spinner",
+            "Size",
+            "LG"
+          ]
+        }
+      ],
+      "pageObject": {
+        "class": "DsBrandButton",
+        "import": "@helvetia-design/playwright",
+        "locators": [],
+        "actions": [],
+        "assertions": [
+          {
+            "name": "assertToContainText",
+            "params": [
+              {
+                "name": "text",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          }
+        ]
+      },
+      "type": "web-component"
+    },
+    {
       "fileName": "brand-icon.tsx",
       "tag": "ds-brand-icon",
       "overview": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
@@ -7185,12 +7995,12 @@
       ],
       "encapsulation": "shadow",
       "dependents": [
-        "ds-button",
+        "ds-brand-button",
         "ds-snackbar"
       ],
       "dependencies": [],
       "dependencyGraph": {
-        "ds-button": [
+        "ds-brand-button": [
           "ds-brand-icon"
         ],
         "ds-snackbar": [
@@ -8318,7 +9128,7 @@
         },
         {
           "name": "part",
-          "text": "icon - The leading icon wrapper (or the brand icon wrapper when `brandIcon` is set)."
+          "text": "icon - The leading icon wrapper."
         },
         {
           "name": "part",
@@ -8345,14 +9155,12 @@
       ],
       "dependencies": [
         "ds-spinner",
-        "ds-brand-icon",
         "ds-icon",
         "ds-tooltip"
       ],
       "dependencyGraph": {
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -8523,72 +9331,6 @@
           "required": false,
           "getter": false,
           "setter": false
-        },
-        {
-          "name": "brandIcon",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "brand-icon",
-          "reflectToAttr": false,
-          "docs": "A brand icon shown above the label instead of the regular leading/trailing icons.\nAccepts either a URL to an SVG file or raw `<svg>` markup.\nWhen set, `icon` and `iconRight` are ignored.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "''"
-            }
-          ],
-          "default": "''",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "brandSize",
-          "type": "\"lg\" | undefined",
-          "complexType": {
-            "original": "ButtonBrandSize",
-            "resolved": "\"lg\" | undefined",
-            "references": {
-              "ButtonBrandSize": {
-                "location": "import",
-                "path": "./button.interfaces",
-                "id": "src/components/actions/button/button.interfaces.ts::ButtonBrandSize",
-                "referenceLocation": "ButtonBrandSize"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "brand-size",
-          "reflectToAttr": false,
-          "docs": "Size of the brand icon. Unset renders the base size.",
-          "docsTags": [],
-          "values": [
-            {
-              "value": "lg",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "lg"
-          ]
         },
         {
           "name": "color",
@@ -9132,7 +9874,7 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": false,
-          "docs": "Size of the button. Ignored when `brandIcon` is set — use `brandSize` instead.",
+          "docs": "Size of the button.",
           "docsTags": [],
           "values": [
             {
@@ -9608,7 +10350,7 @@
       "parts": [
         {
           "name": "icon",
-          "docs": "The leading icon wrapper (or the brand icon wrapper when `brandIcon` is set)."
+          "docs": "The leading icon wrapper."
         },
         {
           "name": "icon-right",
@@ -14693,60 +15435,6 @@
           ]
         },
         {
-          "name": "🧩 Component / Button / BrandIcon / Padding / Mobile",
-          "cssVarName": "--ds-button-brandicon-padding-mobile",
-          "value": "{🔗 Alias.↔️ Space.Padding.SM}",
-          "nativeValue": "{\"value\":0.75,\"unit\":\"rem\"}",
-          "inheritance": [
-            {
-              "cssVar": "--ds-dimension-space-12",
-              "figmaName": "Global / Dimension / Space / 12"
-            },
-            {
-              "cssVar": "--ds-space-padding-sm",
-              "figmaName": "Alias / Space / Padding / SM"
-            },
-            {
-              "cssVar": "--ds-button-brandicon-padding-mobile",
-              "figmaName": "Component / Button / BrandIcon / Padding / Mobile"
-            }
-          ],
-          "path": [
-            "🧩 Component",
-            "Button",
-            "BrandIcon",
-            "Padding",
-            "Mobile"
-          ]
-        },
-        {
-          "name": "🧩 Component / Button / BrandIcon / Padding / Tablet",
-          "cssVarName": "--ds-button-brandicon-padding-tablet",
-          "value": "{🔗 Alias.↔️ Space.Padding.MD}",
-          "nativeValue": "{\"value\":1.5,\"unit\":\"rem\"}",
-          "inheritance": [
-            {
-              "cssVar": "--ds-dimension-space-24",
-              "figmaName": "Global / Dimension / Space / 24"
-            },
-            {
-              "cssVar": "--ds-space-padding-md",
-              "figmaName": "Alias / Space / Padding / MD"
-            },
-            {
-              "cssVar": "--ds-button-brandicon-padding-tablet",
-              "figmaName": "Component / Button / BrandIcon / Padding / Tablet"
-            }
-          ],
-          "path": [
-            "🧩 Component",
-            "Button",
-            "BrandIcon",
-            "Padding",
-            "Tablet"
-          ]
-        },
-        {
           "name": "🧩 Component / Button / Link / UnderlineOffset",
           "cssVarName": "--ds-button-link-underlineoffset",
           "value": "{🔗 Alias.🔤 Text.UnderlineOffset}",
@@ -14924,7 +15612,7 @@
       "docsTags": [
         {
           "name": "slot",
-          "text": "- One or more `ds-button` or `<button>` elements to group together."
+          "text": "- One or more `ds-button`, `ds-brand-button` or `<button>` elements to group together."
         },
         {
           "name": "part",
@@ -15098,7 +15786,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "One or more `ds-button` or `<button>` elements to group together."
+          "docs": "One or more `ds-button`, `ds-brand-button` or `<button>` elements to group together."
         }
       ],
       "parts": [
@@ -22356,7 +23044,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -23595,7 +24282,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -24810,7 +25496,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -29116,7 +29801,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -29835,7 +30519,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -33004,7 +33687,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -40530,7 +41212,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -41411,15 +42092,19 @@
         },
         {
           "name": "part",
-          "text": "section - The notification container element."
+          "text": "section - The notification surface: background, border, padding and the status icon."
         },
         {
           "name": "part",
-          "text": "close - The close button."
+          "text": "close - The close button, rendered when `closable` is set."
         },
         {
           "name": "part",
-          "text": "heading - The notification heading."
+          "text": "heading - The heading text, rendered when `heading` is set."
+        },
+        {
+          "name": "part",
+          "text": "content - The message content from the default slot."
         }
       ],
       "encapsulation": "shadow",
@@ -41437,7 +42122,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -41519,7 +42203,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the element\nColor type primary is deprecated, please use info instead.",
+          "docs": "Defines the color of the element",
           "docsTags": [],
           "values": [
             {
@@ -41613,6 +42297,67 @@
           "setter": false
         },
         {
+          "name": "headingLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+          "complexType": {
+            "original": "HeadingTag",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+            "references": {
+              "HeadingTag": {
+                "location": "import",
+                "path": "../../structure/heading/heading.interfaces",
+                "id": "src/components/structure/heading/heading.interfaces.ts::HeadingTag",
+                "referenceLocation": "HeadingTag"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h2'"
+            }
+          ],
+          "default": "'h2'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            },
+            {
+              "value": "p",
+              "type": "string"
+            },
+            {
+              "value": "span",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "noIcon",
           "type": "boolean",
           "complexType": {
@@ -41659,7 +42404,7 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": false,
-          "docs": "Defines the size of the notification, sm or md.",
+          "docs": "Defines the size of the notification. Unset is the base size; `sm` reduces the padding.",
           "docsTags": [],
           "values": [
             {
@@ -41826,6 +42571,14 @@
           "docs": "Width of the icon column."
         },
         {
+          "name": "--notification-icon-inset",
+          "docs": "Space between the card's left border and the icon, and between the icon and the text."
+        },
+        {
+          "name": "--notification-brand-icon-top",
+          "docs": "Top offset of a slotted brand icon."
+        },
+        {
           "name": "--notification-p",
           "docs": "Padding inside the notification."
         },
@@ -41843,15 +42596,19 @@
       "parts": [
         {
           "name": "close",
-          "docs": "The close button."
+          "docs": "The close button, rendered when `closable` is set."
+        },
+        {
+          "name": "content",
+          "docs": "The message content from the default slot."
         },
         {
           "name": "heading",
-          "docs": "The notification heading."
+          "docs": "The heading text, rendered when `heading` is set."
         },
         {
           "name": "section",
-          "docs": "The notification container element."
+          "docs": "The notification surface: background, border, padding and the status icon."
         }
       ],
       "customStates": [],
@@ -43700,6 +44457,86 @@
           ]
         },
         {
+          "name": "🧩 Component / Notification / Icon / Inset / SM",
+          "cssVarName": "--ds-notification-icon-inset-sm",
+          "value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-padding-xs",
+              "figmaName": "Alias / Space / Padding / XS"
+            },
+            {
+              "cssVar": "--ds-notification-icon-inset-sm",
+              "figmaName": "Component / Notification / Icon / Inset / SM"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Icon",
+            "Inset",
+            "SM"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Icon / Inset / Base",
+          "cssVarName": "--ds-notification-icon-inset-base",
+          "value": "{🔗 Alias.↔️ Space.Padding.SM}",
+          "nativeValue": "{\"value\":0.75,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-12",
+              "figmaName": "Global / Dimension / Space / 12"
+            },
+            {
+              "cssVar": "--ds-space-padding-sm",
+              "figmaName": "Alias / Space / Padding / SM"
+            },
+            {
+              "cssVar": "--ds-notification-icon-inset-base",
+              "figmaName": "Component / Notification / Icon / Inset / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Icon",
+            "Inset",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / BrandIcon / Top",
+          "cssVarName": "--ds-notification-brandicon-top",
+          "value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-padding-xs",
+              "figmaName": "Alias / Space / Padding / XS"
+            },
+            {
+              "cssVar": "--ds-notification-brandicon-top",
+              "figmaName": "Component / Notification / BrandIcon / Top"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "BrandIcon",
+            "Top"
+          ]
+        },
+        {
           "name": "🧩 Component / Notification / Close / Size",
           "cssVarName": "--ds-notification-close-size",
           "value": "{🔗 Alias.📏 Size.Icon.Base}",
@@ -43737,6 +44574,11 @@
           },
           {
             "name": "heading",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "liveRegion",
             "type": "Locator",
             "docs": ""
           }
@@ -47860,7 +48702,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -62624,7 +63465,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -62877,6 +63717,67 @@
           "default": "''",
           "values": [
             {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+          "complexType": {
+            "original": "HeadingTag",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+            "references": {
+              "HeadingTag": {
+                "location": "import",
+                "path": "../../../structure/heading/heading.interfaces",
+                "id": "src/components/structure/heading/heading.interfaces.ts::HeadingTag",
+                "referenceLocation": "HeadingTag"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h2'"
+            }
+          ],
+          "default": "'h2'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            },
+            {
+              "value": "p",
+              "type": "string"
+            },
+            {
+              "value": "span",
               "type": "string"
             }
           ],
@@ -63987,6 +64888,11 @@
             "name": "actions",
             "type": "Locator",
             "docs": ""
+          },
+          {
+            "name": "liveRegion",
+            "type": "Locator",
+            "docs": ""
           }
         ],
         "actions": [
@@ -64054,6 +64960,7 @@
       ],
       "encapsulation": "shadow",
       "dependents": [
+        "ds-brand-button",
         "ds-button",
         "ds-checkbox-group",
         "ds-counter",
@@ -64071,6 +64978,9 @@
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ds-brand-button": [
+          "ds-spinner"
+        ],
         "ds-button": [
           "ds-spinner"
         ],
@@ -70830,7 +71740,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -75503,7 +76412,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -75761,6 +76669,67 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+          "complexType": {
+            "original": "HeadingTag",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+            "references": {
+              "HeadingTag": {
+                "location": "import",
+                "path": "../../../structure/heading/heading.interfaces",
+                "id": "src/components/structure/heading/heading.interfaces.ts::HeadingTag",
+                "referenceLocation": "HeadingTag"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h2'"
+            }
+          ],
+          "default": "'h2'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            },
+            {
+              "value": "p",
+              "type": "string"
+            },
+            {
+              "value": "span",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -77072,6 +78041,11 @@
           },
           {
             "name": "action",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "liveRegion",
             "type": "Locator",
             "docs": ""
           }
@@ -79897,18 +80871,18 @@
     }
   ],
   "typeLibrary": {
-    "src/components/actions/button/button.interfaces.ts::ButtonColor": {
-      "declaration": "\"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"link\" | \"tertiary\" | \"ghost\" | \"brand-purple\" | \"brand-red\" | \"brand-yellow\" | \"brand-green\" | \"info\"",
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonColor": {
+      "declaration": "\"purple\" | \"red\" | \"yellow\" | \"green\"",
       "docstring": "",
-      "path": "src/components/actions/button/button.interfaces.ts"
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonSize": {
+      "declaration": "export type BrandButtonSize = (typeof BRAND_BUTTON_SIZES)[number] | undefined",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
     },
     "src/components/actions/button/button.interfaces.ts::ButtonElementType": {
       "declaration": "\"reset\" | \"submit\" | \"button\"",
-      "docstring": "",
-      "path": "src/components/actions/button/button.interfaces.ts"
-    },
-    "src/components/actions/button/button.interfaces.ts::ButtonSize": {
-      "declaration": "export type ButtonSize = (typeof BUTTON_SIZES)[number] | undefined",
       "docstring": "",
       "path": "src/components/actions/button/button.interfaces.ts"
     },
@@ -79917,13 +80891,43 @@
       "docstring": "",
       "path": "src/components/actions/button/button.interfaces.ts"
     },
-    "src/components/actions/button/button.interfaces.ts::ButtonBrandSize": {
-      "declaration": "export type ButtonBrandSize = (typeof BUTTON_BRAND_SIZES)[number] | undefined",
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonClickDetail": {
+      "declaration": "export type BrandButtonClickDetail = MouseEvent",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonNavigateDetail": {
+      "declaration": "export type BrandButtonNavigateDetail = MouseEvent",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonFocusDetail": {
+      "declaration": "void",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonBlurDetail": {
+      "declaration": "void",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/global/index.ts::DsConfigState": {
+      "declaration": "export interface DsConfigState {\n  brand: DsBrand\n  region: DsRegion\n  language: DsLanguage\n  allowedLanguages: DsLanguage[]\n  icons: DsIcons\n  fallbackLanguage: DsLanguage\n  logger: DsLogger\n  animated: boolean\n  legalLinks: DsLegalLinks\n  legalText: DsLegalText\n  socialLinks: DsSocialLinks\n  _generateHydrateForCustomElementsOutput: boolean\n}",
+      "docstring": "",
+      "path": "src/global/index.ts"
+    },
+    "src/components/actions/button/button.interfaces.ts::ButtonColor": {
+      "declaration": "\"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"link\" | \"tertiary\" | \"ghost\" | \"brand-purple\" | \"brand-red\" | \"brand-yellow\" | \"brand-green\" | \"info\"",
+      "docstring": "",
+      "path": "src/components/actions/button/button.interfaces.ts"
+    },
+    "src/components/actions/button/button.interfaces.ts::ButtonSize": {
+      "declaration": "export type ButtonSize = (typeof BUTTON_SIZES)[number] | undefined",
       "docstring": "",
       "path": "src/components/actions/button/button.interfaces.ts"
     },
     "src/components/overlays/tooltip/tooltip.interfaces.ts::TooltipPlacement": {
-      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\"",
       "docstring": "",
       "path": "src/components/overlays/tooltip/tooltip.interfaces.ts"
     },
@@ -79951,11 +80955,6 @@
       "declaration": "void",
       "docstring": "",
       "path": "src/components/actions/button/button.interfaces.ts"
-    },
-    "src/global/index.ts::DsConfigState": {
-      "declaration": "export interface DsConfigState {\n  brand: DsBrand\n  region: DsRegion\n  language: DsLanguage\n  allowedLanguages: DsLanguage[]\n  icons: DsIcons\n  fallbackLanguage: DsLanguage\n  logger: DsLogger\n  animated: boolean\n  legalLinks: DsLegalLinks\n  legalText: DsLegalText\n  socialLinks: DsSocialLinks\n  _generateHydrateForCustomElementsOutput: boolean\n}",
-      "docstring": "",
-      "path": "src/global/index.ts"
     },
     "src/components/actions/button/button.interfaces.ts::ButtonGroupAlignment": {
       "declaration": "export type ButtonGroupAlignment = (typeof BUTTON_GROUP_ALIGNMENTS)[number] | undefined",
@@ -80438,7 +81437,7 @@
       "path": "src/components/indicators/badge/badge.interfaces.ts"
     },
     "src/components/overlays/popup/popup.interfaces.ts::PopupPlacement": {
-      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top-start\" | \"top-end\" | \"right-start\" | \"right-end\" | \"bottom-start\" | \"bottom-end\" | \"left-start\" | \"left-end\"",
+      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\" | \"top-start\" | \"top-end\" | \"right-start\" | \"right-end\" | \"bottom-start\" | \"bottom-end\" | \"left-start\" | \"left-end\"",
       "docstring": "",
       "path": "src/components/overlays/popup/popup.interfaces.ts"
     },
@@ -80593,7 +81592,7 @@
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::Alert": {
-      "declaration": "{\n  color?: AlertColors\n  heading: string\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
+      "declaration": "{\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -80606,6 +81605,11 @@
       "declaration": "\"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
       "docstring": "",
       "path": "src/components/overlays/alert/snackbar/snackbar.interfaces.ts"
+    },
+    "src/components/structure/heading/heading.interfaces.ts::HeadingTag": {
+      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+      "docstring": "",
+      "path": "src/components/structure/heading/heading.interfaces.ts"
     },
     "src/components/overlays/alert/snackbar/snackbar.interfaces.ts::SnackbarCloseClickDetail": {
       "declaration": "export type SnackbarCloseClickDetail = MouseEvent",
@@ -80848,7 +81852,7 @@
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
     "src/components/structure/heading/heading.interfaces.ts::HeadingSpace": {
-      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
+      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
@@ -80928,7 +81932,7 @@
       "path": "src/components/structure/text/text.interfaces.ts"
     },
     "src/components/structure/text/text.interfaces.ts::TextSpace": {
-      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
+      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
     }

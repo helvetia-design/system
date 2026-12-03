@@ -10,6 +10,7 @@ export {
   DsAppFooter,
   DsAppNavbar,
   DsBadge,
+  DsBrandButton,
   DsBrandIcon,
   DsButton,
   DsButtonGroup,

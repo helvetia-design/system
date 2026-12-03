@@ -1,4 +1,10 @@
 {
+  "components-actions-brandbutton-accessibility": "components/actions/brand-button/5-Accessibility.mdx",
+  "components-actions-brandbutton-brandbutton": "components/actions/brand-button/1-Overview.mdx",
+  "components-actions-brandbutton-styling": "components/actions/brand-button/4-Styling.mdx",
+  "components-actions-brandbutton-testing": "components/actions/brand-button/6-Testing.mdx",
+  "components-actions-brandbutton-usage": "components/actions/brand-button/2-Usage.mdx",
+  "components-actions-brandbutton-variants-overview": "components/actions/brand-button/3-Variants.mdx",
   "components-actions-button-accessibility": "components/actions/button/5-Accessibility.mdx",
   "components-actions-button-button": "components/actions/button/1-Overview.mdx",
   "components-actions-button-styling": "components/actions/button/4-Styling.mdx",
