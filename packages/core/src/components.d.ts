@@ -11,8 +11,9 @@ import { Alert, AlertComponent, AlertContainerSize, AlertType } from "./componen
 import { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 import { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
 import { BadgeColor, BadgePosition, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+import { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
+import { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 import { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.interfaces";
-import { ButtonBlurDetail, ButtonBrandSize, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 import { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 import { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
 import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
@@ -59,8 +60,9 @@ export { Alert, AlertComponent, AlertContainerSize, AlertType } from "./componen
 export { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 export { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
 export { BadgeColor, BadgePosition, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+export { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
+export { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 export { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.interfaces";
-export { ButtonBlurDetail, ButtonBrandSize, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 export { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 export { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
 export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
@@ -309,6 +311,83 @@ export namespace Components {
         "size"?: BadgeSize;
     }
     /**
+     * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
+     */
+    interface DsBrandButton {
+        /**
+          * Maps to `aria-controls` on the native element.
+          * @default ''
+         */
+        "a11yControls": string;
+        /**
+          * Maps to `aria-current` on the native element, e.g. `page`.
+          * @default ''
+         */
+        "a11yCurrent": string;
+        /**
+          * Maps to `aria-haspopup` on the native element.
+          * @default ''
+         */
+        "a11yHaspopup": string;
+        /**
+          * Maps to `aria-label` on the native element. Overrides the label text as accessible name.
+          * @default ''
+         */
+        "a11yLabel": string;
+        /**
+          * The brand color of the tile and its icon.
+          * @default 'purple'
+         */
+        "color": BrandButtonColor;
+        /**
+          * Applies the global config (language for the loading announcement).
+         */
+        "configChanged": (state: DsConfigState) => Promise<void>;
+        /**
+          * If `true`, the user cannot interact with the button.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Instructs browsers to download the URL instead of navigating to it. A value is used as the pre-filled file name.
+         */
+        "download"?: string;
+        /**
+          * The type of button.
+          * @default 'button'
+         */
+        "elementType": ButtonElementType;
+        /**
+          * Specifies the URL of the page the link goes to.
+          * @default ''
+         */
+        "href": string;
+        /**
+          * The brand icon shown above the label. Accepts either a URL to an SVG file or raw `<svg>` markup.
+          * @default ''
+         */
+        "icon": string;
+        /**
+          * If `true` a loading spinner replaces the icon.
+          * @default false
+         */
+        "loading": boolean;
+        /**
+          * Specifies the relationship of the target object to the link object. The value is a space-separated list of [link types](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types).
+          * @default ''
+         */
+        "rel": string;
+        /**
+          * Size of the brand icon and tile. Unset renders the base size.
+         */
+        "size"?: BrandButtonSize;
+        /**
+          * Specifies where to display the linked URL. Only applies when an `href` is provided.
+          * @default '_self'
+         */
+        "target": ButtonTarget;
+    }
+    /**
      * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
      */
     interface DsBrandIcon {
@@ -376,15 +455,6 @@ export namespace Components {
           * @default ''
          */
         "a11yTitle": string;
-        /**
-          * A brand icon shown above the label instead of the regular leading/trailing icons. Accepts either a URL to an SVG file or raw `<svg>` markup. When set, `icon` and `iconRight` are ignored.
-          * @default ''
-         */
-        "brandIcon": string;
-        /**
-          * Size of the brand icon. Unset renders the base size.
-         */
-        "brandSize": ButtonBrandSize;
         /**
           * The color to use from your application's color palette.
           * @default 'primary'
@@ -461,7 +531,7 @@ export namespace Components {
          */
         "shadow": boolean;
         /**
-          * Size of the button. Ignored when `brandIcon` is set — use `brandSize` instead.
+          * Size of the button.
          */
         "size"?: ButtonSize;
         /**
@@ -3851,6 +3921,10 @@ export interface DsAppNavbarCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsAppNavbarElement;
 }
+export interface DsBrandButtonCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsBrandButtonElement;
+}
 export interface DsButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsButtonElement;
@@ -4073,6 +4147,29 @@ declare global {
     var HTMLDsBadgeElement: {
         prototype: HTMLDsBadgeElement;
         new (): HTMLDsBadgeElement;
+    };
+    interface HTMLDsBrandButtonElementEventMap {
+        "dsClick": BrandButtonClickDetail;
+        "dsNavigate": BrandButtonNavigateDetail;
+        "dsFocus": BrandButtonFocusDetail;
+        "dsBlur": BrandButtonBlurDetail;
+    }
+    /**
+     * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
+     */
+    interface HTMLDsBrandButtonElement extends Components.DsBrandButton, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsBrandButtonElementEventMap>(type: K, listener: (this: HTMLDsBrandButtonElement, ev: DsBrandButtonCustomEvent<HTMLDsBrandButtonElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsBrandButtonElementEventMap>(type: K, listener: (this: HTMLDsBrandButtonElement, ev: DsBrandButtonCustomEvent<HTMLDsBrandButtonElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsBrandButtonElement: {
+        prototype: HTMLDsBrandButtonElement;
+        new (): HTMLDsBrandButtonElement;
     };
     /**
      * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
@@ -5208,6 +5305,7 @@ declare global {
         "ds-app-footer": HTMLDsAppFooterElement;
         "ds-app-navbar": HTMLDsAppNavbarElement;
         "ds-badge": HTMLDsBadgeElement;
+        "ds-brand-button": HTMLDsBrandButtonElement;
         "ds-brand-icon": HTMLDsBrandIconElement;
         "ds-button": HTMLDsButtonElement;
         "ds-button-group": HTMLDsButtonGroupElement;
@@ -5494,6 +5592,103 @@ declare namespace LocalJSX {
         "size"?: BadgeSize;
     }
     /**
+     * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
+     */
+    interface DsBrandButton {
+        /**
+          * Maps to `aria-controls` on the native element.
+          * @default ''
+         */
+        "a11yControls"?: string;
+        /**
+          * Maps to `aria-current` on the native element, e.g. `page`.
+          * @default ''
+         */
+        "a11yCurrent"?: string;
+        /**
+          * Maps to `aria-haspopup` on the native element.
+          * @default ''
+         */
+        "a11yHaspopup"?: string;
+        /**
+          * Maps to `aria-label` on the native element. Overrides the label text as accessible name.
+          * @default ''
+         */
+        "a11yLabel"?: string;
+        /**
+          * The brand color of the tile and its icon.
+          * @default 'purple'
+         */
+        "color"?: BrandButtonColor;
+        /**
+          * If `true`, the user cannot interact with the button.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Instructs browsers to download the URL instead of navigating to it. A value is used as the pre-filled file name.
+         */
+        "download"?: string;
+        /**
+          * The type of button.
+          * @default 'button'
+         */
+        "elementType"?: ButtonElementType;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
+          * Specifies the URL of the page the link goes to.
+          * @default ''
+         */
+        "href"?: string;
+        /**
+          * The brand icon shown above the label. Accepts either a URL to an SVG file or raw `<svg>` markup.
+          * @default ''
+         */
+        "icon"?: string;
+        /**
+          * If `true` a loading spinner replaces the icon.
+          * @default false
+         */
+        "loading"?: boolean;
+        /**
+          * The name of the element, used when submitting an HTML form.
+         */
+        "name"?: string;
+        /**
+          * Emitted when the button loses focus.
+         */
+        "onDsBlur"?: (event: DsBrandButtonCustomEvent<BrandButtonBlurDetail>) => void;
+        /**
+          * Emitted when the button has been clicked.
+         */
+        "onDsClick"?: (event: DsBrandButtonCustomEvent<BrandButtonClickDetail>) => void;
+        /**
+          * Emitted when the button has focus.
+         */
+        "onDsFocus"?: (event: DsBrandButtonCustomEvent<BrandButtonFocusDetail>) => void;
+        /**
+          * Emitted when the link has been clicked. Only with `href`.
+         */
+        "onDsNavigate"?: (event: DsBrandButtonCustomEvent<BrandButtonNavigateDetail>) => void;
+        /**
+          * Specifies the relationship of the target object to the link object. The value is a space-separated list of [link types](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types).
+          * @default ''
+         */
+        "rel"?: string;
+        /**
+          * Size of the brand icon and tile. Unset renders the base size.
+         */
+        "size"?: BrandButtonSize;
+        /**
+          * Specifies where to display the linked URL. Only applies when an `href` is provided.
+          * @default '_self'
+         */
+        "target"?: ButtonTarget;
+    }
+    /**
      * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
      */
     interface DsBrandIcon {
@@ -5561,15 +5756,6 @@ declare namespace LocalJSX {
           * @default ''
          */
         "a11yTitle"?: string;
-        /**
-          * A brand icon shown above the label instead of the regular leading/trailing icons. Accepts either a URL to an SVG file or raw `<svg>` markup. When set, `icon` and `iconRight` are ignored.
-          * @default ''
-         */
-        "brandIcon"?: string;
-        /**
-          * Size of the brand icon. Unset renders the base size.
-         */
-        "brandSize"?: ButtonBrandSize;
         /**
           * The color to use from your application's color palette.
           * @default 'primary'
@@ -5669,7 +5855,7 @@ declare namespace LocalJSX {
          */
         "shadow"?: boolean;
         /**
-          * Size of the button. Ignored when `brandIcon` is set — use `brandSize` instead.
+          * Size of the button.
          */
         "size"?: ButtonSize;
         /**
@@ -9392,6 +9578,22 @@ declare namespace LocalJSX {
         "position": BadgePosition;
         "pulse": boolean;
     }
+    interface DsBrandButtonAttributes {
+        "color": BrandButtonColor;
+        "icon": string;
+        "size": BrandButtonSize;
+        "elementType": ButtonElementType;
+        "disabled": boolean;
+        "href": string;
+        "target": ButtonTarget;
+        "rel": string;
+        "download": string;
+        "loading": boolean;
+        "a11yControls": string;
+        "a11yCurrent": string;
+        "a11yLabel": string;
+        "a11yHaspopup": string;
+    }
     interface DsBrandIconAttributes {
         "svg": string;
         "src": string;
@@ -9419,8 +9621,6 @@ declare namespace LocalJSX {
         "icon": string;
         "iconTurn": boolean;
         "iconRight": string;
-        "brandIcon": string;
-        "brandSize": ButtonBrandSize;
         "noWrap": boolean;
         "name": string;
         "value": string;
@@ -10121,6 +10321,7 @@ declare namespace LocalJSX {
         "ds-app-footer": Omit<DsAppFooter, keyof DsAppFooterAttributes> & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes]?: DsAppFooter[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `attr:${K}`]?: DsAppFooterAttributes[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `prop:${K}`]?: DsAppFooter[K] };
         "ds-app-navbar": Omit<DsAppNavbar, keyof DsAppNavbarAttributes> & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes]?: DsAppNavbar[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `attr:${K}`]?: DsAppNavbarAttributes[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `prop:${K}`]?: DsAppNavbar[K] };
         "ds-badge": Omit<DsBadge, keyof DsBadgeAttributes> & { [K in keyof DsBadge & keyof DsBadgeAttributes]?: DsBadge[K] } & { [K in keyof DsBadge & keyof DsBadgeAttributes as `attr:${K}`]?: DsBadgeAttributes[K] } & { [K in keyof DsBadge & keyof DsBadgeAttributes as `prop:${K}`]?: DsBadge[K] };
+        "ds-brand-button": Omit<DsBrandButton, keyof DsBrandButtonAttributes> & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes]?: DsBrandButton[K] } & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes as `attr:${K}`]?: DsBrandButtonAttributes[K] } & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes as `prop:${K}`]?: DsBrandButton[K] };
         "ds-brand-icon": Omit<DsBrandIcon, keyof DsBrandIconAttributes> & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes]?: DsBrandIcon[K] } & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes as `attr:${K}`]?: DsBrandIconAttributes[K] } & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes as `prop:${K}`]?: DsBrandIcon[K] };
         "ds-button": Omit<DsButton, keyof DsButtonAttributes> & { [K in keyof DsButton & keyof DsButtonAttributes]?: DsButton[K] } & { [K in keyof DsButton & keyof DsButtonAttributes as `attr:${K}`]?: DsButtonAttributes[K] } & { [K in keyof DsButton & keyof DsButtonAttributes as `prop:${K}`]?: DsButton[K] };
         "ds-button-group": Omit<DsButtonGroup, keyof DsButtonGroupAttributes> & { [K in keyof DsButtonGroup & keyof DsButtonGroupAttributes]?: DsButtonGroup[K] } & { [K in keyof DsButtonGroup & keyof DsButtonGroupAttributes as `attr:${K}`]?: DsButtonGroupAttributes[K] } & { [K in keyof DsButtonGroup & keyof DsButtonGroupAttributes as `prop:${K}`]?: DsButtonGroup[K] };
@@ -10220,6 +10421,10 @@ declare module "@stencil/core" {
              * Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.
              */
             "ds-badge": LocalJSX.IntrinsicElements["ds-badge"] & JSXBase.HTMLAttributes<HTMLDsBadgeElement>;
+            /**
+             * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
+             */
+            "ds-brand-button": LocalJSX.IntrinsicElements["ds-brand-button"] & JSXBase.HTMLAttributes<HTMLDsBrandButtonElement>;
             /**
              * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
              */

@@ -1,0 +1,44 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+
+@forward '../button/button.style';
+@use './brand-button.style' as brand-button;
+
+/**
+ * Variables
+ * --------------------------------
+ * The `--button-*` variables of ds-button (colors, radius, gap, typography) apply as well.
+ *
+ * @prop --brand-button-padding: Padding of the brand button tile.
+ */
+
+:host {
+  display: inline-block;
+  width: var(--button-width, fit-content);
+  max-width: 100%;
+}
+
+// :host prefix beats the shared `.ds-button` margin without !important
+:host #button.ds-button {
+  margin: 0;
+  width: 100%;
+}
+
+// long unbroken words wrap inside the tile instead of overflowing it
+[part='label'] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  // no label text: take no space, so the flex gap does not leave a hole under the icon
+  &.is-empty {
+    display: none;
+  }
+}
+
+// an author `display` on the host element would otherwise override the hidden attribute
+ds-brand-icon[hidden] {
+  display: none;
+}
+
+.live-region {
+  @include visually-hidden();
+}

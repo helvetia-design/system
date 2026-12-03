@@ -259,7 +259,7 @@ folder listing, Storybook sidebar, docs. There are seven categories:
 
 | Category     | Components                                                                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `actions`    | button, close, link                                                                                                                                     |
+| `actions`    | brand-button, button, close, link                                                                                                                       |
 | `forms`      | checkbox, counter, datepicker, file-upload, form, input, label, number-input, phone-input, radio, segment, select, slider, textarea, time-input, toggle |
 | `indicators` | badge, hint, progress-bar, spinner, tag                                                                                                                 |
 | `media`      | brand-icon, icon, logo, picture, shape                                                                                                                  |

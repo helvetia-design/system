@@ -25,6 +25,17 @@ test('ds-button fires dsClick and updates React state', async ({ page }) => {
   await expect(clicks).toHaveText('Clicks: 1')
 })
 
+test('ds-brand-button fires dsClick and updates React state', async ({ page }) => {
+  await page.goto('/')
+
+  const clicks = page.getByTestId('brand-clicks')
+  await expect(clicks).toHaveText('Brand clicks: 0')
+
+  await page.getByTestId('brand-button').click()
+
+  await expect(clicks).toHaveText('Brand clicks: 1')
+})
+
 test('ds-input fires dsInput and updates React state', async ({ page }) => {
   await page.goto('/')
 
