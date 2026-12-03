@@ -2421,6 +2421,11 @@ export namespace Components {
         "color": ProgressBarColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
+          * If `true` the bar spans the full screen width and the track has a square outer edge. By default the track is rounded, for a bar placed inside the content.
+          * @default false
+         */
+        "fullWidth": boolean;
+        /**
           * The value of the bar in percentage. So min is 0 and 100 would be the max value.
           * @default 0
          */
@@ -3186,7 +3191,7 @@ export namespace Components {
          */
         "size"?: SpinnerSize;
         /**
-          * Defines the look of the spinner
+          * Defines the look of the spinner. `logo` falls back to `circle` for brands that disable the logo (`--ds-spinner-logo-enabled: 0`), even when set explicitly.
           * @default 'logo'
          */
         "variation": SpinnerVariation;
@@ -7775,6 +7780,11 @@ declare namespace LocalJSX {
          */
         "color"?: ProgressBarColor;
         /**
+          * If `true` the bar spans the full screen width and the track has a square outer edge. By default the track is rounded, for a bar placed inside the content.
+          * @default false
+         */
+        "fullWidth"?: boolean;
+        /**
           * The value of the bar in percentage. So min is 0 and 100 would be the max value.
           * @default 0
          */
@@ -8645,7 +8655,7 @@ declare namespace LocalJSX {
          */
         "size"?: SpinnerSize;
         /**
-          * Defines the look of the spinner
+          * Defines the look of the spinner. `logo` falls back to `circle` for brands that disable the logo (`--ds-spinner-logo-enabled: 0`), even when set explicitly.
           * @default 'logo'
          */
         "variation"?: SpinnerVariation;
@@ -9821,6 +9831,7 @@ declare namespace LocalJSX {
         "background": ProgressBarBackground;
         "color": ProgressBarColor;
         "value": number;
+        "fullWidth": boolean;
     }
     interface DsRadioAttributes {
         "autoInvalidOff": boolean;

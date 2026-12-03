@@ -1,7 +1,7 @@
 // Run by `orca plugin test .` (node:test).
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -40,8 +40,16 @@ test('dispatch takes the next open item of that agent; stop finishes it', () => 
   }
   assert.ok(applyHook(board, dispatch))
   assert.equal(items[0].status, 'working')
-  assert.ok(applyHook(board, { hook_event_name: 'SubagentStop', agent_type: 'component-engineer' }))
+  const { startedAt } = items[0]
+  assert.ok(startedAt > 0)
+  const transcript = join(mkdtempSync(join(tmpdir(), 'fellowship-')), 'agent.jsonl')
+  const usage = { input_tokens: 2, cache_creation_input_tokens: 10, cache_read_input_tokens: 100, output_tokens: 5 }
+  writeFileSync(transcript, [{ message: { usage } }, { attachment: {} }].map(l => JSON.stringify(l)).join('\n'))
+  const stop = { hook_event_name: 'SubagentStop', agent_type: 'component-engineer', agent_transcript_path: transcript }
+  assert.ok(applyHook(board, stop))
   assert.equal(items[0].status, 'done')
+  assert.equal(items[0].startedAt, startedAt)
+  assert.equal(items[0].tokens, 117)
   assert.ok(applyHook(board, dispatch))
   assert.equal(items[1].status, 'working')
   assert.equal(applyHook(board, { hook_event_name: 'PreToolUse', tool_name: 'Bash' }), false)

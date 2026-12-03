@@ -14,6 +14,8 @@ import { SPINNER_DOC_CONFIG, getSpinnerTabs } from './spinner.doc-config'
 - Display progress on long-running operations
 - Replace button content while processing form submissions
 - Show loading in skeleton screens or placeholder areas
+- Use the default `logo` variation for standalone and page-level loading in Helvetia
+- Use `variation="circle"` inside form inputs and in every non-Helvetia brand
 
 ## When NOT to Use
 
@@ -22,6 +24,7 @@ import { SPINNER_DOC_CONFIG, getSpinnerTabs } from './spinner.doc-config'
 - When you can show actual progress — use progress bar component instead
 - For page loads without context — spinners need accompanying text
 - Without accessible labels or context
+- The `logo` variation inside a form input or in a non-Helvetia brand — use `variation="circle"`
 
 ## Do's and Don'ts
 
@@ -51,6 +54,66 @@ Always provide context about what is loading. Use accompanying text to explain t
         </div>
       ),
       description: "Users don't know what is being loaded",
+    },
+  ]}
+/>
+
+### Logo or Circle
+
+`logo` is the default for standalone and page-level loading in Helvetia. Switch to `circle` wherever the Helvetia logo does not belong or is too heavy.
+
+### Spinner in Non-Helvetia Brands
+
+The Helvetia logo must not appear in other companies' brands. Always set `variation="circle"` there. Brands can also disable the logo with the `--ds-spinner-logo-enabled` token, which makes `logo` fall back to `circle`, but don't rely on that alone.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Circle in a non-Helvetia brand',
+      content: (
+        <div className="flex align-items-center flex-direction-column">
+          <ds-spinner variation="circle" label="Loading your bookings"></ds-spinner>
+        </div>
+      ),
+      description: 'No Helvetia logo shows up in another company\'s brand',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Logo in a non-Helvetia brand',
+      content: (
+        <div className="flex align-items-center flex-direction-column">
+          <ds-spinner variation="logo" label="Loading your bookings"></ds-spinner>
+        </div>
+      ),
+      description: 'Shows the Helvetia logo in another company\'s brand',
+    },
+  ]}
+/>
+
+### Spinner in Form Inputs
+
+Use the circle for loading inside a field. Set `loading` on `ds-input`, which renders a small circle at the end of the field.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Circle inside an input',
+      content: (
+        <ds-input label="Policy number" value="HV-2024-48213" loading></ds-input>
+      ),
+      description: 'A small circle fits the field and keeps the text readable',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Logo inside an input',
+      content: (
+        <ds-input label="Policy number" value="HV-2024-48213">
+          <ds-spinner slot="end" variation="logo" size="sm"></ds-spinner>
+        </ds-input>
+      ),
+      description: 'The animated logo is too detailed for a field',
     },
   ]}
 />

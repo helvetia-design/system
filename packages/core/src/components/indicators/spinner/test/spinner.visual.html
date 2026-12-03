@@ -37,17 +37,43 @@
       <section data-testid="inverted" class="s-bg-inverted">
         <span>Inverted</span>
         <ds-spinner inverted></ds-spinner>
+        <ds-spinner inverted label="Loading..."></ds-spinner>
+        <ds-spinner inverted label="Loading..." label-position="bottom"></ds-spinner>
       </section>
 
-      <!-- Circle Variation -->
-      <section data-testid="circle-variation" class="s-bg-1">
-        <span>Circle Variation</span>
+      <!-- Circle Basic -->
+      <section data-testid="circle-basic">
+        <span>Circle Basic</span>
+        <ds-spinner variation="circle"></ds-spinner>
+      </section>
+
+      <!-- Circle Label -->
+      <section data-testid="circle-label">
+        <span>Circle Label</span>
+        <ds-spinner variation="circle" label="Loading..."></ds-spinner>
+        <ds-spinner variation="circle" label="Loading..." label-position="bottom"></ds-spinner>
+      </section>
+
+      <!-- Circle Sizes -->
+      <section data-testid="circle-sizes">
+        <span>Circle Sizes</span>
+        <ds-spinner variation="circle" size="sm"></ds-spinner>
+      </section>
+
+      <!-- Circle Inverted -->
+      <section data-testid="circle-inverted" class="s-bg-inverted">
+        <span>Circle Inverted</span>
+        <ds-spinner variation="circle" inverted></ds-spinner>
+        <ds-spinner variation="circle" inverted label="Loading..."></ds-spinner>
+        <ds-spinner variation="circle" inverted label="Loading..." label-position="bottom"></ds-spinner>
+      </section>
+
+      <!-- Logo disabled by brand: renders circle -->
+      <section data-testid="logo-disabled" class="s-bg-1" style="--ds-spinner-logo-enabled: 0">
+        <span>Logo disabled by brand</span>
         <div class="ds-stack as-row">
-          <ds-spinner variation="circle"></ds-spinner>
-          <ds-spinner variation="circle" inverted></ds-spinner>
-          <ds-spinner variation="circle" size="sm"></ds-spinner>
-          <ds-spinner variation="circle" label="Loading..."></ds-spinner>
-          <ds-spinner variation="circle" label="Loading..." label-position="bottom"></ds-spinner>
+          <ds-spinner></ds-spinner>
+          <ds-spinner variation="logo"></ds-spinner>
         </div>
       </section>
     </main>
