@@ -67,6 +67,9 @@ behavior. The template placeholder already holds a worked example (`drawn-spec`,
 
 Stop and let the human approve the Measurements section in Figma.
 
+Once approved, the component is in Figma: set its **Figma** cell in `docs/component-status.md`
+to ✅ for every family member that has a row. Change no other cell or row.
+
 ## Deliver
 
 - The built Measurements section, by node name
@@ -74,3 +77,4 @@ Stop and let the human approve the Measurements section in Figma.
 - Values measured but **not** shown, with the group that excluded them — so the next run doesn't
   re-litigate the triage
 - Handoffs: any shown value with no token behind it
+- The `docs/component-status.md` row(s) set to Figma ✅

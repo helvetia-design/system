@@ -1448,11 +1448,11 @@ export namespace Components {
         "value": File[];
     }
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface DsHeading {
         /**
-          * The actual heading level used in the HTML markup.
+          * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
          */
         "autoLevel"?: HeadingVisualLevel;
         /**
@@ -1480,7 +1480,7 @@ export namespace Components {
          */
         "space"?: HeadingSpace;
         /**
-          * If `true` the heading gets displayed slimmer.
+          * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
           * @default false
          */
         "subtitle": boolean;
@@ -2431,7 +2431,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked": boolean;
@@ -2486,12 +2486,12 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
           * @default false
          */
         "required": boolean;
@@ -2501,7 +2501,7 @@ export namespace Components {
         "setBlur": () => Promise<void>;
         "setButtonTabindex": (value: number) => Promise<void>;
         /**
-          * Sets the focus on the checkbox input element.
+          * Sets the focus on the radio input element.
          */
         "setFocus": () => Promise<void>;
         /**
@@ -2534,7 +2534,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color": InputColor;
@@ -2590,7 +2590,7 @@ export namespace Components {
          */
         "labelPosition": RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading": boolean;
@@ -2600,12 +2600,12 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
           * @default true
          */
         "required": boolean;
@@ -2616,7 +2616,7 @@ export namespace Components {
          */
         "tile": boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -4414,7 +4414,7 @@ declare global {
         new (): HTMLDsFileUploadElement;
     };
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface HTMLDsHeadingElement extends Components.DsHeading, HTMLStencilElement {
     }
@@ -6738,11 +6738,11 @@ declare namespace LocalJSX {
         "value"?: File[];
     }
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface DsHeading {
         /**
-          * The actual heading level used in the HTML markup.
+          * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
          */
         "autoLevel"?: HeadingVisualLevel;
         /**
@@ -6770,7 +6770,7 @@ declare namespace LocalJSX {
          */
         "space"?: HeadingSpace;
         /**
-          * If `true` the heading gets displayed slimmer.
+          * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
           * @default false
          */
         "subtitle"?: boolean;
@@ -7770,7 +7770,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked"?: boolean;
@@ -7829,7 +7829,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the radio loses focus.
          */
         "onDsBlur"?: (event: DsRadioCustomEvent<RadioBlurDetail>) => void;
         /**
@@ -7837,16 +7837,16 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsRadioCustomEvent<RadioChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the radio has focus.
          */
         "onDsFocus"?: (event: DsRadioCustomEvent<RadioFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
           * @default false
          */
         "required"?: boolean;
@@ -7879,7 +7879,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color"?: InputColor;
@@ -7938,7 +7938,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading"?: boolean;
@@ -7960,12 +7960,12 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsRadioGroupCustomEvent<RadioGroupFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
           * @default true
          */
         "required"?: boolean;
@@ -7975,7 +7975,7 @@ declare namespace LocalJSX {
          */
         "tile"?: boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -10296,7 +10296,7 @@ declare module "@stencil/core" {
              */
             "ds-file-upload": LocalJSX.IntrinsicElements["ds-file-upload"] & JSXBase.HTMLAttributes<HTMLDsFileUploadElement>;
             /**
-             * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+             * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
              */
             "ds-heading": LocalJSX.IntrinsicElements["ds-heading"] & JSXBase.HTMLAttributes<HTMLDsHeadingElement>;
             /**
