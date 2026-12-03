@@ -21,4 +21,6 @@ export const HOST_VARIANTS = [
   'tile-stack-multicolor-selected',
   'tile-stack-multicolor-selected-hide-trigger',
   'tile-stack-multicolor-unselected',
+  'tile-stack-multicolor-invalid',
+  'tile-stack-multicolor-disabled',
 ]
