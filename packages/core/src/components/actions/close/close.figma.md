@@ -28,7 +28,7 @@ props:
     default: '(unset → Close/Size/Base)'
     figmaProperty: size
     figmaPropertyType: variant
-    figmaOptions: [base, md]
+    figmaOptions: [base, md, sm] # `sm` added 30.11.2026 for ds-tag (the tag sets --close-size-sm / --close-padding-sm, tag.style.scss:155); the picker lists base · md · sm (Figma fixes option order at combine time), the grid rows read base · sm · md
   - name: inverted
     type: boolean
     default: false
@@ -95,6 +95,8 @@ tokens: # all checked in the Foundation file (19.11.2026)
   - { cssVar: --ds-close-size-md, figmaVariable: 🧩 Component/Close/Size/MD, resolved: true } # 32
   - { cssVar: --ds-close-padding-base, figmaVariable: 🧩 Component/Close/Padding/Base, resolved: true, bind: false } # 10 — X = size − padding (14), not bindable
   - { cssVar: --ds-close-padding-md, figmaVariable: 🧩 Component/Close/Padding/MD, resolved: true, bind: false } # 14 — X = 18
+  - { cssVar: --ds-close-size-sm, figmaVariable: 🧩 Component/Close/Size/SM, resolved: true } # 14 — added for ds-tag sm
+  - { cssVar: --ds-close-padding-sm, figmaVariable: 🧩 Component/Close/Padding/SM, resolved: true, bind: false } # 6 — X = 8
   - { cssVar: --ds-close-radius, figmaVariable: 🧩 Component/Close/Radius, resolved: true } # 9999
   - {
       cssVar: --ds-close-primary-color-background-base,
@@ -167,7 +169,7 @@ completeness:
 measurements: # confirmed by the user 19.11.2026, measured on the dev server
   drawnOption: base
   drawnState: hover # default background is transparent
-  options: [base, md]
+  options: [base, sm, md] # `sm` column added 01.12.2026 (ds-tag), grid rows read base · sm · md
   # behavior: none (fixed size, no content)
   rows:
     - {
@@ -178,7 +180,11 @@ measurements: # confirmed by the user 19.11.2026, measured on the dev server
         instance: main,
         source: close.mixin.scss:49,
         values:
-          { base: { px: 24, token: 🧩 Component/Close/Size/Base }, md: { px: 32, token: 🧩 Component/Close/Size/MD } },
+          {
+            base: { px: 24, token: 🧩 Component/Close/Size/Base },
+            sm: { px: 14, token: 🧩 Component/Close/Size/SM },
+            md: { px: 32, token: 🧩 Component/Close/Size/MD },
+          },
       }
     - {
         property: X size,
@@ -190,6 +196,7 @@ measurements: # confirmed by the user 19.11.2026, measured on the dev server
         values:
           {
             base: { px: 14, token: 'no token (Size/Base − Padding/Base)' },
+            sm: { px: 8, token: 'no token (Size/SM − Padding/SM)' },
             md: { px: 18, token: 'no token (Size/MD − Padding/MD)' },
           },
       }
@@ -232,7 +239,7 @@ measurements: # confirmed by the user 19.11.2026, measured on the dev server
 
 | Code                 | Figma                                                  | Type                      |
 | -------------------- | ------------------------------------------------------ | ------------------------- |
-| `size`               | `size` · `base · md`                                   | variant (rows)            |
+| `size`               | `size` · `base · sm · md` (picker: `base · md · sm`)   | variant (rows)            |
 | `:hover` / `:active` | `state` · `default · hover · active`                   | variant (columns)         |
 | `disabled`           | `disabled` · `false · true`, only with `state=default` | component state (blocked) |
 | `inverted`           | `CloseInverted`                                        | top-level split (rule 2)  |
@@ -245,9 +252,10 @@ generated, `aria-label` + tooltip only). One variation: `show tooltip · hover` 
 Close                       state
                 default   hover    active    disabled
 size   base     [cell]    [cell]   [cell]    [cell]
+       sm       [cell]    [cell]   [cell]    [cell]   # added 30.11.2026 for ds-tag
        md       [cell]    [cell]   [cell]    [cell]
 
 CloseInverted   (same grid)
 ```
 
-Count: (3 states + 1 disabled) × 2 sizes = 8 per set, **16** in total (≤ 500).
+Count: (3 states + 1 disabled) × 3 sizes = 12 per set, **24** in total (≤ 500). `sm` variants (30.11.2026, for `ds-tag`) added by cloning the base variants: box bound to `Close/Size/SM` (14), X frame 8 × 8 (literal, size − padding), the Sizes table has the `sm` column since 01.12.2026 (Size/SM = 14, X size = 8); Anatomy is unchanged (one `@part`, size-independent); the Measurements drawing still shows `base` only, as before.
