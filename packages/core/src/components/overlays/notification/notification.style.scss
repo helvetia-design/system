@@ -31,9 +31,10 @@ $host-selector: ('#notification');
 
   @include vars.local(notification-p, var(--ds-notification-padding-base));
   @include vars.local(notification-icon-size, var(--ds-notification-icon-size));
-  @include vars.local(notification-icon-gap, var(--ds-notification-icon-gap));
+  @include vars.local(notification-icon-inset, var(--ds-notification-icon-inset-base));
+  // Space left of the text column, before the icon size is added (inset on both sides of the icon)
+  @include vars.local(notification-text-offset, calc(2 * var(--_notification-icon-inset)));
   @include vars.local(notification-brand-icon-top, var(--ds-notification-brand-icon-top));
-  @include vars.local(notification-brand-icon-left, var(--ds-notification-brand-icon-left-base));
 
   @include vars.local(notification-gap, var(--ds-notification-gap));
 
@@ -64,7 +65,7 @@ $host-selector: ('#notification');
   padding-top: var(--_notification-p);
   padding-right: var(--_notification-p);
   padding-bottom: var(--_notification-p);
-  padding-left: calc(var(--_notification-p) + var(--_notification-icon-size) + var(--_notification-icon-gap));
+  padding-left: calc(var(--_notification-text-offset) + var(--_notification-icon-size));
 
   display: flex;
   flex-direction: column;
@@ -129,7 +130,7 @@ $host-selector: ('#notification');
     // Fixed icon size; --_notification-icon-size only sizes the icon column (brand icon sets it to 80px)
     height: var(--ds-notification-icon-size);
     width: var(--ds-notification-icon-size);
-    left: var(--_notification-p);
+    left: var(--_notification-icon-inset);
     top: var(--_notification-p);
     content: '';
     -webkit-mask-repeat: no-repeat;
@@ -155,8 +156,8 @@ $host-selector: ('#notification');
   --mod-notification-icon-display: none;
   // ds-token-check: intentional — no-icon collapses the icon column to zero
   --mod-notification-icon-size: 0rem;
-  // ds-token-check: intentional — no-icon collapses the icon gap to zero
-  --mod-notification-icon-gap: 0rem;
+  // no-icon: text starts at the plain padding
+  --mod-notification-text-offset: var(--_notification-p);
 }
 
 @include hybrid.host($use-host) {
@@ -180,7 +181,7 @@ $host-selector: ('#notification');
 @mixin notification-brand-icon-position() {
   position: absolute;
   top: var(--_notification-brand-icon-top);
-  left: var(--_notification-brand-icon-left);
+  left: var(--_notification-icon-inset);
 }
 
 @include hybrid.host($use-host) {
@@ -256,7 +257,7 @@ $sizes: ('sm');
 
 @mixin notification-sizes($size) {
   --mod-notification-p: var(--ds-notification-padding-#{$size});
-  --mod-notification-brand-icon-left: var(--ds-notification-brand-icon-left-#{$size});
+  --mod-notification-icon-inset: var(--ds-notification-icon-inset-#{$size});
 }
 
 @include hybrid.styles($css-selector, $use-host) {

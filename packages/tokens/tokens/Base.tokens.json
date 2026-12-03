@@ -15525,29 +15525,7 @@
             ]
           }
         },
-        "Gap": {
-          "$type": "dimension",
-          "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ],
-            "com.figma.variableId": "VariableID:414:996"
-          }
-        }
-      },
-      "BrandIcon": {
-        "Top": {
-          "$type": "dimension",
-          "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ],
-            "com.figma.variableId": "VariableID:414:997"
-          }
-        },
-        "Left": {
+        "Inset": {
           "SM": {
             "$type": "dimension",
             "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
@@ -15567,6 +15545,18 @@
               ],
               "com.figma.variableId": "VariableID:414:999"
             }
+          }
+        }
+      },
+      "BrandIcon": {
+        "Top": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.variableId": "VariableID:414:997"
           }
         }
       },

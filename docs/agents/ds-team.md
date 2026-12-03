@@ -61,7 +61,7 @@ and every agent return, gate and status board is a turn. Keep that context _shor
   next 🧚 dispatch; resume a large agent for one only when no later dispatch is coming.
 - **Batch findings, then fan out once.** When a run collects code findings (a planner's
   out-of-scope list, an audit, a review), gather them all **before** dispatching 🧙, and run
-  🛡️ a11y-audit, `pnpm spell` and code-review in that gathering pass. One 🧙 pass fixes the
+  🛡️ a11y-audit, 🧙 polish-audit, `pnpm spell` and code-review in that gathering pass. One 🧙 pass fixes the
   batch; then 🧪 ∥ 🛡️ ∥ 📜 run **once**, last. Dispatching tests or docs between fix rounds
   pays for the same MDX or test file again every time a later finding changes the behavior.
 - **Skip what can't apply, by rule.** Layout-only CSS (no color, no interaction, no
@@ -239,7 +239,7 @@ stay where they are; only new a11y coverage follows the rule above.
 
 Each agent file's Workflow table lists its skills — that is the source of truth. A skill that
 writes has exactly one owner; one that only reads, reports or runs checks
-(`ds-validate-*`, `ds-audit-tokens`, `ds-changeset`) can be shared with any agent whose tools
+(`ds-validate-*`, `ds-audit-tokens`, `ds-ui-polish-audit`, `ds-changeset`) can be shared with any agent whose tools
 run it. Only the component-engineer runs `ds-lint-component --fix`. `ds-update-screenshots` is
 user-invoked only.
 
@@ -248,21 +248,22 @@ user-invoked only.
 Agents hand over **files, never prose**. This keeps the orchestrator's context small and makes
 a run resumable.
 
-| Artifact                                                               | Written by                           | Read by                                                      |
-| ---------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
-| `docs/plans/components/<component>-brief.md`                           | orchestrator, or magpie (Workflow G) | every agent, first — `## Gate decisions` overrides the plans |
-| `docs/plans/magpie/<name>/` (screenshots, `anatomy.png`, `scout.json`) | magpie                               | architect, a11y-expert, token-engineer, ux-designer          |
-| `docs/plans/components/<component>-plan.md`                            | architect¹                           | component-engineer, test-engineer, docs                      |
-| `docs/plans/components/<component>-a11y-plan.md`                       | a11y-expert¹                         | component-engineer, test-engineer                            |
-| `docs/plans/components/<component>-figma-plan.md`                      | architect¹                           | ux-designer                                                  |
-| `test/<name>.visual.html`                                              | component-engineer                   | **human review**, test-engineer                              |
-| `<family>.token-check.md`                                              | token-engineer                       | token-engineer, architect                                    |
-| a11y audit findings                                                    | a11y-expert                          | component-engineer                                           |
-| coverage-review findings                                               | test-engineer                        | component-engineer                                           |
-| `<name>.figma.md`                                                      | ux-designer                          | ux-designer, next family that nests it                       |
-| `<name>.figma-validation.md`                                           | ux-designer                          | ux-designer, component-engineer                              |
-| anatomy + do's/don'ts copy                                             | ux-designer                          | documentation-engineer                                       |
-| `docs/plans/github/*.md` (issue, reply, PR drafts)                     | issue-manager                        | **human gate**, then issue-manager in `post` mode            |
+| Artifact                                                               | Written by                                                   | Read by                                                      |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `docs/plans/components/<component>-brief.md`                           | orchestrator, or magpie (Workflow G)                         | every agent, first — `## Gate decisions` overrides the plans |
+| `docs/plans/magpie/<name>/` (screenshots, `anatomy.png`, `scout.json`) | magpie                                                       | architect, a11y-expert, token-engineer, ux-designer          |
+| `docs/plans/components/<component>-plan.md`                            | architect¹                                                   | component-engineer, test-engineer, docs                      |
+| `docs/plans/components/<component>-a11y-plan.md`                       | a11y-expert¹                                                 | component-engineer, test-engineer                            |
+| `docs/plans/components/<component>-figma-plan.md`                      | architect¹                                                   | ux-designer                                                  |
+| `test/<name>.visual.html`                                              | component-engineer                                           | **human review**, test-engineer                              |
+| `<family>.token-check.md`                                              | token-engineer                                               | token-engineer, architect                                    |
+| a11y audit findings                                                    | a11y-expert                                                  | component-engineer                                           |
+| coverage-review findings                                               | test-engineer                                                | component-engineer                                           |
+| `<name>.figma.md`                                                      | ux-designer                                                  | ux-designer, next family that nests it                       |
+| `<name>.figma-validation.md`                                           | ux-designer                                                  | ux-designer, component-engineer                              |
+| anatomy + do's/don'ts copy                                             | ux-designer                                                  | documentation-engineer                                       |
+| `docs/plans/github/*.md` (issue, reply, PR drafts)                     | issue-manager                                                | **human gate**, then issue-manager in `post` mode            |
+| `docs/component-status.md` (one cell per run)                          | ux-designer (Figma), `ds-material-gap` runner (Material gap) | orchestrator, human                                          |
 
 ¹ Each planner **writes its own plan file** — the architect's `Write` is scoped to
 `docs/plans/components/**` and nothing else — and returns only a summary: the path, the blocking
@@ -339,7 +340,7 @@ first to 🧝 token-engineer · `ds-sync-figma-tokens`, as in Workflow D step 2.
 
 ## External references
 
-shadcn/ui answers _what to build_; Swiss Post and Ionic answer _how_ (mechanics only, never design). Precedence and take/never-take lists: `ds-plan-component` (architect) and `ds-implement-component` (component-engineer). Workflows A and C only.
+Angular Material answers _what it must do_ — interface, features, a11y, never visuals (ADR 0040, our consumers migrate from it); shadcn/ui answers _what it looks like_; Swiss Post and Ionic answer _how_ (mechanics only, never design). Popups open as a bottom drawer on touch viewports — ADR 0041, applied whenever a popup component is created or touched. Precedence and take/never-take lists: `ds-plan-component` (architect) and `ds-implement-component` (component-engineer). Workflows A, B and C.
 
 ## Rules that hold in every workflow
 

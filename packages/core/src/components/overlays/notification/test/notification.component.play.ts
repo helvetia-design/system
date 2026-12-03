@@ -133,4 +133,19 @@ test.describe('live region', () => {
       await expect(page.locator('ds-brand-icon')).toHaveCSS('position', position)
     })
   }
+
+  for (const size of ['', 'sm']) {
+    test(`should center the status icon between border and text for size "${size}"`, async ({ page }) => {
+      await page.mount(`<ds-notification size="${size}">Message</ds-notification>`)
+      const dsNotification = new DsNotification(page.locator('ds-notification'))
+
+      const { left, right } = await dsNotification.section.evaluate(el => {
+        const icon = getComputedStyle(el, '::before')
+        const left = parseFloat(icon.left)
+        return { left, right: parseFloat(getComputedStyle(el).paddingLeft) - left - parseFloat(icon.width) }
+      })
+
+      expect(right).toBe(left)
+    })
+  }
 })

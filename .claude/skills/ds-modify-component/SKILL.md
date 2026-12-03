@@ -35,8 +35,14 @@ Change an existing component without breaking its consumers.
   Run it and watch it fail before you change any source. A test that passes before the fix
   is testing the wrong thing.
 
-- **For a feature addition** (not a bug fix), check the matching component at
-  [shadcn/ui](https://ui.shadcn.com/docs/components) for prior art on the API shape — whether
+- **For a feature addition or bug fix**, check the matching
+  [Angular Material](https://material.angular.dev/components/categories) component first (ADR 0040) for interface, behavior, implementation approach and a11y — our
+  consumers migrate from it, so match it where it doesn't break the shipped `ds-*` API; note any
+  difference you keep. Never a visual reference — that's shadcn/ui.
+- **Touching a component with a popup?** If it still floats on touch viewports, switch it to a
+  bottom `ds-drawer` there (ADR 0041, model `ds-hint`) — or say in your report why not.
+- **For a feature addition**, also check the matching component at
+  [shadcn/ui](https://ui.shadcn.com/docs/components) for visual prior art and API shape — whether
   the capability is usually a prop or a slot, what it's named, which states come with it.
   Take the shape only: no React, Radix or Tailwind patterns, no copied source. The
   component's own existing API always wins — a new prop must look like it was there from the
@@ -89,7 +95,10 @@ always gets a touch seam.
 ## Phase 4: Validate
 
 Run the narrowest suite that covers your change: the reproduction test from Phase 1 must now
-pass, and the component's existing suite must stay green. The full `ds-validate-component` pass
+pass, and the component's existing suite must stay green. A change to anything visible (SCSS,
+markup, a new state) also gets the screenshot self-critique from
+[`ds-implement-component` → Look at it](../ds-implement-component/SKILL.md#look-at-it); report
+what you saw. The full `ds-validate-component` pass
 is a separate workflow step (Workflow B), not part of this skill — Workflow C has none.
 
 ## Phase 5: Deliver
