@@ -73,7 +73,7 @@ Needs your attention when found:
 3. Every ambient type reference `BalProps.BalNotificationColor`. The scan cannot see them. Grep for them and rename by hand.
 4. Every slotted `<h2>`, `<strong>`, `<b>`, `<span>` and `<p>` child. These children lose the title and body styling that legacy applied to direct children, because `ds-notification` uses shadow DOM and wraps the slot in a `<span>`. Tell the user to check the result visually. `heading` is the intended replacement for a title, but moving it is a manual choice.
 5. Every legacy `bal-notification*` class and `data-testid="bal-notification-content"` selector. They no longer match.
-6. One-time note: the element now has `role="status"` with `aria-live="polite"`. Legacy had no role.
+6. One-time note: the inner message wrapper (not the host) now has `role="status"` with `aria-live="polite"`; the close button is outside it. Legacy had no role.
 
 Coverage only, written to the file:
 
