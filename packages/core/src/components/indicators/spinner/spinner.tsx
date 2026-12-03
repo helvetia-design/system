@@ -211,7 +211,8 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
     }
     this.animationItem?.destroy()
     this.animationItem = undefined
-    if (this.innerEl) {
+    // the circle svg is rendered by Stencil, only lottie's markup is cleared by hand
+    if (this.innerEl && this.effectiveVariation !== 'circle') {
       this.innerEl.innerHTML = ''
     }
   }
@@ -312,7 +313,15 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
         }}
       >
         <div>
-          <div id="inner" part="inner" ref={el => (this.innerEl = el)}></div>
+          {/* key: remount when switching variation so lottie's svg never leaks into the circle */}
+          <div id="inner" part="inner" key={this.effectiveVariation} ref={el => (this.innerEl = el)}>
+            {this.effectiveVariation === 'circle' && (
+              <svg aria-hidden="true" focusable="false">
+                <circle class="track" cx="50%" cy="50%" />
+                <circle class="progress" cx="50%" cy="50%" pathLength="100" />
+              </svg>
+            )}
+          </div>
         </div>
         {hasValue(this.label) && (
           <span class="label" part="label">

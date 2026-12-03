@@ -1,7 +1,7 @@
 {
   "compiler": {
     "name": "@stencil/core",
-    "version": "4.45.3",
+    "version": "4.45.5",
     "typescriptVersion": "5.8.3"
   },
   "components": [
@@ -49008,6 +49008,35 @@
           ]
         },
         {
+          "name": "fullWidth",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "full-width",
+          "reflectToAttr": true,
+          "docs": "If `true` the bar spans the full screen width and the track has a square outer edge. By default the track\nis rounded, for a bar placed inside the content.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "value",
           "type": "number",
           "complexType": {
@@ -64273,7 +64302,7 @@
           "mutable": false,
           "attr": "variation",
           "reflectToAttr": false,
-          "docs": "Defines the look of the spinner",
+          "docs": "Defines the look of the spinner. `logo` falls back to `circle` for brands that disable the logo\n(`--ds-spinner-logo-enabled: 0`), even when set explicitly.",
           "docsTags": [
             {
               "name": "default",
@@ -64326,7 +64355,7 @@
         },
         {
           "name": "--spinner-circle-border-style",
-          "docs": "Border style of the circle border."
+          "docs": "Border style of the circle border. Has no effect since the circle is an svg ring."
         },
         {
           "name": "--spinner-label-gap",
@@ -64421,16 +64450,12 @@
         {
           "name": "🧩 Component / Spinner / Circle / Primary / Background",
           "cssVarName": "--ds-spinner-circle-primary-background",
-          "value": "{🔗 Alias.🎨 Surface.Grey}",
-          "nativeValue": "#E8E8E8",
+          "value": "{🌐 Global.🌈 Color.PrimaryAlpha.20}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-grey-2",
-              "figmaName": "Global / Color / Grey / 2"
-            },
-            {
-              "cssVar": "--ds-surface-grey",
-              "figmaName": "Alias / Surface / Grey"
+              "cssVar": "--ds-color-primaryalpha-20",
+              "figmaName": "Global / Color / PrimaryAlpha / 20"
             },
             {
               "cssVar": "--ds-spinner-circle-primary-background",
@@ -64475,16 +64500,12 @@
         {
           "name": "🧩 Component / Spinner / Circle / Inverted / Background",
           "cssVarName": "--ds-spinner-circle-inverted-background",
-          "value": "{🔗 Alias.🎨 Surface.White}",
+          "value": "{🌐 Global.🌈 Color.WhiteAlpha.40}",
           "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-white",
-              "figmaName": "Global / Color / White"
-            },
-            {
-              "cssVar": "--ds-surface-white",
-              "figmaName": "Alias / Surface / White"
+              "cssVar": "--ds-color-whitealpha-40",
+              "figmaName": "Global / Color / WhiteAlpha / 40"
             },
             {
               "cssVar": "--ds-spinner-circle-inverted-background",
@@ -64502,16 +64523,20 @@
         {
           "name": "🧩 Component / Spinner / Circle / Inverted / Progress",
           "cssVarName": "--ds-spinner-circle-inverted-progress",
-          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedPrimary}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-invertedprimary",
+              "figmaName": "Alias / Text / Color / InvertedPrimary"
             },
             {
               "cssVar": "--ds-spinner-circle-inverted-progress",
@@ -64575,12 +64600,12 @@
         {
           "name": "🧩 Component / Spinner / Circle / Thickness / SM",
           "cssVarName": "--ds-spinner-circle-thickness-sm",
-          "value": "{🌐 Global.📏 Dimension.Size.2}",
-          "nativeValue": "{\"value\":2,\"unit\":\"px\"}",
+          "value": "{🌐 Global.📏 Dimension.Size.3}",
+          "nativeValue": "{\"value\":3,\"unit\":\"px\"}",
           "inheritance": [
             {
-              "cssVar": "--ds-dimension-size-2",
-              "figmaName": "Global / Dimension / Size / 2"
+              "cssVar": "--ds-dimension-size-3",
+              "figmaName": "Global / Dimension / Size / 3"
             },
             {
               "cssVar": "--ds-spinner-circle-thickness-sm",
@@ -64852,6 +64877,24 @@
             "Logo",
             "Color",
             "Primary"
+          ]
+        },
+        {
+          "name": "🧩 Component / Spinner / Logo / Enabled",
+          "cssVarName": "--ds-spinner-logo-enabled",
+          "value": "1",
+          "nativeValue": "1",
+          "inheritance": [
+            {
+              "cssVar": "--ds-spinner-logo-enabled",
+              "figmaName": "Component / Spinner / Logo / Enabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Spinner",
+            "Logo",
+            "Enabled"
           ]
         }
       ],

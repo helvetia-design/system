@@ -147,7 +147,8 @@ test.describe('component', () => {
       await expect(page.locator('ds-spinner')).toHaveClass(/is-circle/)
       // positive circle signal: the css ring animation runs instead of lottie
       await expect(page.locator('ds-spinner #inner')).toHaveCSS('animation-duration', '1.6s')
-      await expect(page.locator('ds-spinner #inner svg')).toHaveCount(0)
+      await expect(page.locator('ds-spinner #inner svg')).toHaveCount(1)
+      await expect(page.locator('ds-spinner #inner svg .progress')).toHaveCSS('stroke-linecap', 'round')
     })
   })
 
@@ -168,7 +169,39 @@ test.describe('component', () => {
     })
 
     await expect(page.locator('ds-spinner')).toHaveClass(/is-circle/)
-    await expect(page.locator('ds-spinner #inner svg')).toHaveCount(0)
+    await expect(page.locator('ds-spinner #inner svg .progress')).toHaveCount(1)
+  })
+
+  test('should render the circle as an aria-hidden ring with the exact circle size', async ({ page }) => {
+    await mountWithFlag(page, '', 'variation="circle"')
+
+    const svg = page.locator('ds-spinner #inner svg')
+    await expect(svg).toHaveAttribute('aria-hidden', 'true')
+    await expect(svg.locator('.track')).toHaveCount(1)
+    // offset size: unaffected by the rotation animation
+    const size = await page
+      .locator('ds-spinner #inner')
+      .evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight])
+    expect(size).toEqual([24, 24])
+  })
+
+  test('should keep the circle visible in forced colors', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await mountWithFlag(page, '', 'variation="circle"')
+
+    // system color values differ per engine/theme, so resolve them through a probe element
+    const sys = await page.evaluate(() =>
+      ['GrayText', 'CanvasText'].map(c => {
+        const el = document.createElement('i')
+        el.style.color = c
+        document.body.append(el)
+        const v = getComputedStyle(el).color
+        el.remove()
+        return v
+      }),
+    )
+    await expect(page.locator('ds-spinner #inner .track')).toHaveCSS('stroke', sys[0])
+    await expect(page.locator('ds-spinner #inner .progress')).toHaveCSS('stroke', sys[1])
   })
 
   const LABEL_ALIGN_CASES = [

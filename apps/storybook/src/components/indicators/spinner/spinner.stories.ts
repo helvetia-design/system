@@ -26,10 +26,45 @@ export const Basic = Story()
 Basic.storyName = '🧩 Basic'
 
 export const Label = Story({
-  label: 'Almost ready for you',
-  labelPosition: 'bottom',
+  args: { label: 'Almost ready for you', labelPosition: 'bottom' },
 })
 Label.storyName = '🧩 Label'
+
+export const Circle = Story({
+  args: { variation: 'circle' },
+})
+Circle.storyName = '🧩 Circle'
+
+export const CircleLabelRight = Story({
+  args: { variation: 'circle', label: 'Almost ready for you', labelPosition: 'right' },
+})
+CircleLabelRight.storyName = '🧩 Circle Label Right'
+
+export const CircleLabelBottom = Story({
+  args: { variation: 'circle', label: 'Almost ready for you', labelPosition: 'bottom' },
+})
+CircleLabelBottom.storyName = '🧩 Circle Label Bottom'
+
+export const CircleSizes = Story({
+  args: { variation: 'circle' },
+  ...withRender(
+    ({ ...args }) => `<div class="flex align-items-center gap-sm">
+  <ds-spinner ${props(args, 'ds-spinner')} size="md"></ds-spinner>
+  <ds-spinner ${props(args, 'ds-spinner')} size="sm"></ds-spinner>
+</div>`,
+  ),
+})
+CircleSizes.storyName = '🧩 Circle Sizes'
+
+export const CircleInverted = Story({
+  args: { variation: 'circle', inverted: true },
+  ...withRender(
+    ({ ...args }) => `<div class="bg-primary p-base">
+  <ds-spinner ${props(args, 'ds-spinner')}></ds-spinner>
+</div>`,
+  ),
+})
+CircleInverted.storyName = '🧩 Circle Inverted'
 
 export const LoadingButton = Story({
   args: {
@@ -53,13 +88,3 @@ export const LoadingCard = Story({
   ),
 })
 LoadingCard.storyName = '🧩 Loading Card'
-
-export const LogoDisabled = Story({
-  ...withRender(
-    // Demo only: simulates a non-Helvetia brand. Brand tokens set this flag, consumers must not.
-    () => `<div style="--ds-spinner-logo-enabled: 0">
-    <ds-spinner variation="logo" label="Almost ready for you"></ds-spinner>
-</div>`,
-  ),
-})
-LogoDisabled.storyName = '🧩 Logo disabled by brand (simulated)'

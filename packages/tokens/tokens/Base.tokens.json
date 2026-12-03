@@ -18215,7 +18215,7 @@
         "Primary": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Grey}",
+            "$value": "{🌐 Global.🌈 Color.PrimaryAlpha.20}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2401",
               "com.figma.scopes": [
@@ -18237,7 +18237,7 @@
         "Inverted": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.White}",
+            "$value": "{🌐 Global.🌈 Color.WhiteAlpha.40}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2403",
               "com.figma.scopes": [
@@ -18247,7 +18247,7 @@
           },
           "Progress": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🔗 Alias.🔤 Text.Color.InvertedPrimary}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2404",
               "com.figma.scopes": [
@@ -18281,7 +18281,7 @@
         "Thickness": {
           "SM": {
             "$type": "dimension",
-            "$value": "{🌐 Global.📏 Dimension.Size.2}",
+            "$value": "{🌐 Global.📏 Dimension.Size.3}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2407",
               "com.figma.scopes": [
@@ -27749,6 +27749,18 @@
             ]
           }
         },
+        "3": {
+          "$type": "dimension",
+          "$value": {
+            "value": 3,
+            "unit": "px"
+          },
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "4": {
           "$type": "dimension",
           "$value": {
@@ -29689,6 +29701,46 @@
           "$description": "White at 50% — hovered divider/indicator on a dark surface.",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3627",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "40": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.4,
+            "hex": "#FFFFFF"
+          },
+          "$description": "White at 40% — spinner track on a dark surface.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "PrimaryAlpha": {
+        "20": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0.05098039284348488,
+              0.4313725531101227
+            ],
+            "alpha": 0.2,
+            "hex": "#000D6E"
+          },
+          "$description": "Primary at 20% — spinner track that tints any surface it sits on.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]

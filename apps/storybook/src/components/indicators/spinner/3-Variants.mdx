@@ -19,11 +19,43 @@ Spinner variants with labels, providing additional context or information about 
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={SpinnerStories.LogoDisabled}></StoryHeading>
+<StoryHeading of={SpinnerStories.Circle}></StoryHeading>
 
-The `logo` variation shows the Helvetia logo animation only when the brand token `--ds-spinner-logo-enabled` is `1` (Helvetia, the default). Other brand modes, such as OrangeVacations, set it to `0`, so the spinner always renders the circle, even with `variation="logo"`. The flag is brand-owned: there is no prop for it, and consumers must not set it. The flag is re-read when the spinner loads and before each animation, so brand CSS that arrives late is picked up. Switching brand mode while a spinner is mounted is not picked up. The example below only simulates a non-Helvetia brand.
+The `circle` variation is a translucent track ring with a rotating quarter arc. Use it inside form inputs and in brands without the Helvetia logo. The default track is the primary color at 20%.
 
-<CanvasWithCodePen of={SpinnerStories.LogoDisabled} />
+<CanvasWithCodePen of={SpinnerStories.Circle} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.CircleLabelRight}></StoryHeading>
+
+Circle with a label to the right of the spinner, the default `label-position`.
+
+<CanvasWithCodePen of={SpinnerStories.CircleLabelRight} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.CircleLabelBottom}></StoryHeading>
+
+Circle with the label below the spinner, using `label-position="bottom"`.
+
+<CanvasWithCodePen of={SpinnerStories.CircleLabelBottom} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.CircleSizes}></StoryHeading>
+
+Circle in `md` (default) and `sm`. The `sm` circle has a thinner 3px stroke.
+
+<CanvasWithCodePen of={SpinnerStories.CircleSizes} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.CircleInverted}></StoryHeading>
+
+Circle with `inverted` for dark backgrounds: a white arc on a 40% white track. The default track tints whatever brand-colored surface it sits on, so only use `inverted` on dark surfaces.
+
+<CanvasWithCodePen of={SpinnerStories.CircleInverted} />
 
 {/* ------------------------------------------------------ */}
 
