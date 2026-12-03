@@ -9,13 +9,18 @@ import { StoryFactory, withRender } from '../../utils'
 type Args = { color?: 'purple' | 'green' | 'red' | 'yellow' }
 
 const item = (svg: string) => `
-          <ds-item variant="accordion" accordion-marker="plus" label="Lorem ipsum dolor" label-level="h3" label-size="h5">
-            <ds-brand-icon slot="icon" size="sm" svg='${svg}'></ds-brand-icon>
-            <div slot="accordion-content" class="ds-stack-content py-base has-space-base">
-              <p class="ds-text">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
-              <p class="ds-text">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.</p>
-            </div>
-          </ds-item>`
+          <li>
+            <ds-accordion list marker="plus" summary-level="h3">
+              <span slot="summary" class="flex align-items-center gap-normal">
+                <ds-brand-icon size="sm" svg='${svg}'></ds-brand-icon>
+                Lorem ipsum dolor
+              </span>
+              <div slot="content" class="ds-stack-content py-base has-space-base">
+                <p class="ds-text">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
+                <p class="ds-text">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.</p>
+              </div>
+            </ds-accordion>
+          </li>`
 
 const meta: Meta<Args> = {
   title: 'Templates/Sections',

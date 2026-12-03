@@ -64,7 +64,7 @@ test.describe('accordion items', () => {
   })
 
   test('should render closed rows 72px tall', async ({ page }) => {
-    const items = section(page, 'default').locator('ds-item')
+    const items = section(page, 'default').locator('ds-accordion')
     await expect(items).toHaveCount(3)
     for (let i = 0; i < 3; i++) {
       await expect(items.nth(i).locator('[part="summary"]')).toBeVisible()
@@ -73,20 +73,20 @@ test.describe('accordion items', () => {
   })
 
   test('should pad the open body 16px above and below', async ({ page }) => {
-    const body = section(page, 'open').locator('ds-item').first().locator('.ds-stack-content')
+    const body = section(page, 'open').locator('ds-accordion').first().locator('.ds-stack-content')
     await expect(body).toBeVisible()
     await expect(body).toHaveCSS('padding-top', '16px')
     await expect(body).toHaveCSS('padding-bottom', '16px')
   })
 
   test('should keep other items closed in the open section', async ({ page }) => {
-    const items = section(page, 'open').locator('ds-item')
-    await new DsAccordion(items.nth(0).locator('ds-accordion')).assertToBeOpen()
-    await new DsAccordion(items.nth(1).locator('ds-accordion')).assertToBeClosed()
+    const items = section(page, 'open').locator('ds-accordion')
+    await new DsAccordion(items.nth(0)).assertToBeOpen()
+    await new DsAccordion(items.nth(1)).assertToBeClosed()
   })
 
   test('should open a closed item on trigger click', async ({ page }) => {
-    const accordion = new DsAccordion(section(page, 'default').locator('ds-item').nth(1).locator('ds-accordion'))
+    const accordion = new DsAccordion(section(page, 'default').locator('ds-accordion').nth(1))
     await accordion.assertToBeClosed()
     await accordion.clickSummary()
     await accordion.assertToBeOpen()

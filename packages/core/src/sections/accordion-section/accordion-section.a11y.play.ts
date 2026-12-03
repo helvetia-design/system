@@ -7,7 +7,7 @@ type Id = (typeof IDS)[number]
 
 // The section wrapper inside each data-testid fixture block.
 const wrapper = (id: Id) => `[data-testid="${id}"] > section`
-const triggers = (page: Page, id: Id) => page.locator(`${wrapper(id)} ds-item [part="summary"]`)
+const triggers = (page: Page, id: Id) => page.locator(`${wrapper(id)} ds-list ds-accordion [part="summary"]`)
 
 type AXNode = {
   role?: { value: string }
@@ -51,6 +51,16 @@ test.describe('semantics', () => {
     })
   }
 
+  for (const id of IDS) {
+    test(`${id}: accordion rows are exposed as one list of three items`, async ({ page }) => {
+      const cdp = await page.context().newCDPSession(page)
+      const lists = (await axQuery(cdp, wrapper(id), 'list')).filter(n => !n.ignored)
+      const items = (await axQuery(cdp, wrapper(id), 'listitem')).filter(n => !n.ignored)
+      expect(lists).toHaveLength(1)
+      expect(items).toHaveLength(3)
+    })
+  }
+
   test('section wrapper without accessible name is generic, not a region landmark', async ({ page }) => {
     const cdp = await page.context().newCDPSession(page)
     // queryAXTree includes the start node itself; the only regions below are the accordion panels
@@ -76,7 +86,7 @@ test.describe('semantics', () => {
     await expect(t.nth(1)).toHaveAttribute('aria-expanded', 'false')
     await expect(t.nth(2)).toHaveAttribute('aria-expanded', 'false')
     const content = page
-      .locator(`${wrapper('open')} ds-item`)
+      .locator(`${wrapper('open')} ds-list ds-accordion`)
       .nth(0)
       .locator('[part="content"]')
     await expect(content).toBeVisible()
@@ -97,7 +107,7 @@ test.describe('keyboard', () => {
     test(`${key} toggles the trigger, keeps focus and updates aria-expanded`, async ({ page }) => {
       const t = triggers(page, 'default').nth(0)
       const content = page
-        .locator(`${wrapper('default')} ds-item`)
+        .locator(`${wrapper('default')} ds-list ds-accordion`)
         .nth(0)
         .locator('[part="content"]')
       await page.keyboard.press('Tab')
