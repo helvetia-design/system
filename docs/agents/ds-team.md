@@ -55,7 +55,8 @@ and every agent return, gate and status board is a turn. Keep that context _shor
   after the agent's last step resumes it for a whole second run (~40k for 🧝). Read its report
   first; send the hint only if the report shows it was missed.
 - **Small jobs ride along.** The changeset goes in the last 🧙 dispatch's prompt, or a
-  SendMessage to it, never a dispatch of its own. The token audit rides with 🧝's tokens step
+  SendMessage to it, never a dispatch of its own. Every prompt that touches it says "via
+  `ds-changeset`", never "add a line to the changeset". Changesets are for consumers and stay short. The token audit rides with 🧝's tokens step
   when there is one. Checkpoint flips in `<name>.figma.md` ("anatomy: approved") ride with the
   next 🧚 dispatch; resume a large agent for one only when no later dispatch is coming.
 - **Batch findings, then fan out once.** When a run collects code findings (a planner's
