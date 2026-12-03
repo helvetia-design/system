@@ -7,6 +7,7 @@
  */
 export {
   DsAccordion,
+  DsAccordionList,
   DsAppFooter,
   DsAppNavbar,
   DsBadge,

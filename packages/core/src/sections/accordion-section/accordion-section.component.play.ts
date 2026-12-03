@@ -1,4 +1,4 @@
-import { DsAccordion, expect, test } from '@helvetia-design/playwright'
+import { DsAccordionList, expect, test } from '@helvetia-design/playwright'
 
 const URL = '/sections/accordion-section/accordion-section.visual.html'
 
@@ -17,12 +17,12 @@ const columnContentWidth = (page: any, id: 'default' | 'open') =>
 const boxOf = (loc: any) => loc.evaluate((el: Element) => el.getBoundingClientRect().toJSON())
 
 for (const width of [1440, 400]) {
-  test.describe(`list width @ ${width}px`, () => {
+  test.describe(`rows width @ ${width}px`, () => {
     test.use({ viewport: { width, height: 900 } })
 
     test('should fill its grid column', async ({ page }) => {
       await page.goto(URL)
-      const list = section(page, 'default').locator('ds-list')
+      const list = section(page, 'default').locator('ds-accordion-list').first()
       await expect(list).toBeVisible()
       const content = await columnContentWidth(page, 'default')
       const { width: listWidth } = await boxOf(list)
@@ -64,7 +64,7 @@ test.describe('accordion items', () => {
   })
 
   test('should render closed rows 72px tall', async ({ page }) => {
-    const items = section(page, 'default').locator('ds-accordion')
+    const items = section(page, 'default').locator('ds-accordion-list')
     await expect(items).toHaveCount(3)
     for (let i = 0; i < 3; i++) {
       await expect(items.nth(i).locator('[part="summary"]')).toBeVisible()
@@ -73,20 +73,20 @@ test.describe('accordion items', () => {
   })
 
   test('should pad the open body 16px above and below', async ({ page }) => {
-    const body = section(page, 'open').locator('ds-accordion').first().locator('.ds-stack-content')
+    const body = section(page, 'open').locator('ds-accordion-list').first().locator('.ds-stack-content')
     await expect(body).toBeVisible()
     await expect(body).toHaveCSS('padding-top', '16px')
     await expect(body).toHaveCSS('padding-bottom', '16px')
   })
 
   test('should keep other items closed in the open section', async ({ page }) => {
-    const items = section(page, 'open').locator('ds-accordion')
-    await new DsAccordion(items.nth(0)).assertToBeOpen()
-    await new DsAccordion(items.nth(1)).assertToBeClosed()
+    const items = section(page, 'open').locator('ds-accordion-list')
+    await new DsAccordionList(items.nth(0)).assertToBeOpen()
+    await new DsAccordionList(items.nth(1)).assertToBeClosed()
   })
 
   test('should open a closed item on trigger click', async ({ page }) => {
-    const accordion = new DsAccordion(section(page, 'default').locator('ds-accordion').nth(1))
+    const accordion = new DsAccordionList(section(page, 'default').locator('ds-accordion-list').nth(1))
     await accordion.assertToBeClosed()
     await accordion.clickSummary()
     await accordion.assertToBeOpen()

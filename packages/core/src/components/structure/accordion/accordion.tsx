@@ -16,6 +16,13 @@ import {
   type AccordionToggleDetail,
   type AccordionToggle,
 } from './accordion.interfaces'
+import {
+  createAccordionId,
+  emitToggle,
+  isNestedInteractiveClick,
+  renderMarker,
+  shouldCloseForGroup,
+} from './accordion.utils'
 
 /**
  * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
@@ -29,7 +36,6 @@ import {
  * @part marker - The marker element that indicates the open/close state of the accordion.
  * @part content - The content element that contains the collapsible content of the accordion.
  *
- * @variant is-list - List row look with bottom border, row padding, hover and active backgrounds. Place in `ds-list > li`.
  * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
  */
 @Component({
@@ -38,7 +44,7 @@ import {
   shadow: true,
 })
 export class Accordion implements DsComponentInterface, DsConfigObserver {
-  private accordionId = `ds-accordion-${accordionIds++}`
+  private accordionId = createAccordionId()
 
   @State() animated = true
   @State() isAnimating = false
@@ -78,15 +84,6 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   @Prop({ reflect: true })
   @Type('string')
   readonly group: string = ''
-
-  /**
-   * If `true`, the accordion renders as a list row: bottom border, row padding, hover and active backgrounds.
-   * Place it in `ds-list > li`. Incompatible with `button` and the `button*`, `summaryTitle` and
-   * `summaryVisualLevel` props: `list` wins when combined.
-   */
-  @Prop()
-  @Type('boolean')
-  readonly list: boolean = false
 
   /**
    * If `true`, the accordion uses an inverted color scheme for use on dark backgrounds such as the primary surface.
@@ -210,15 +207,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
 
   @Listen('dsOpened', { target: 'window' })
   listenToDsOpened(event: AccordionToggle) {
-    const { id, group } = event.detail
-
-    // ignore self
-    if (id === this.accordionId) return
-
-    // only react if same group; ungrouped accordions are ignored
-    if (!hasValue(this.group) || group !== this.group) return
-
-    if (this.open) this.setOpen(false)
+    if (shouldCloseForGroup({ id: this.accordionId, group: this.group, open: this.open }, event)) this.setOpen(false)
   }
 
   /**
@@ -243,13 +232,8 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   private handleToggle(event: MouseEvent, open: boolean) {
     if (this.disabled) return
 
-    // check if target is link or button and ignore toggle if so,
-    // to allow nested interactive elements in the summary
-    const target = event.target as HTMLElement
-    const interactiveElement = target.closest('a, button, input, ds-toggle, ds-checkbox')
-    if (interactiveElement && interactiveElement !== (event.currentTarget as HTMLElement)) {
-      return
-    }
+    // ignore clicks on nested interactive elements to allow them in the summary
+    if (isNestedInteractiveClick(event)) return
 
     this.setOpen(open)
   }
@@ -259,13 +243,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
 
     this.open = open
 
-    this.dsToggle.emit({ id: this.accordionId, group: this.group, open })
-
-    if (open) {
-      this.dsOpened.emit({ id: this.accordionId, group: this.group, open })
-    } else {
-      this.dsClosed.emit({ id: this.accordionId, group: this.group, open })
-    }
+    emitToggle(this, { id: this.accordionId, group: this.group, open })
   }
 
   private handleContentTransitionEnd = (_event: TransitionEvent) => {
@@ -280,30 +258,17 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
    */
 
   render() {
-    const isButton = this.button && !this.list
-    const hasButtonIcon = !this.list && (!!this.buttonIconOpen || !!this.buttonIconClose)
-    const MarkerIcon = (
-      <ds-icon
-        id="marker"
-        part="marker"
-        class={{
-          'has-marker-plus': this.marker === 'plus' || (this.marker === 'plus-minus' && !this.open),
-          'has-marker-minus': this.marker === 'plus-minus' && this.open,
-        }}
-        name={
-          this.marker === 'plus' ? 'plus' : this.marker !== 'plus-minus' ? 'caret-down' : this.open ? 'minus' : 'plus'
-        }
-      ></ds-icon>
-    )
+    const isButton = this.button
+    const hasButtonIcon = !!this.buttonIconOpen || !!this.buttonIconClose
+    const MarkerIcon = renderMarker(this.marker, this.open)
 
     return (
       <Host
         class={{
           'is-button': hasButtonIcon,
-          'is-list': this.list,
           'is-inverted': this.inverted,
-          'is-title': !this.list && (this.summaryTitle === true || hasValue(this.summaryVisualLevel)),
-          [`is-${this.summaryVisualLevel}`]: !this.list && !!this.summaryVisualLevel,
+          'is-title': this.summaryTitle === true || hasValue(this.summaryVisualLevel),
+          [`is-${this.summaryVisualLevel}`]: !!this.summaryVisualLevel,
           'is-animated': !!this.animated,
           'is-animating': !!this.animated && this.isAnimating,
           'is-disabled': this.disabled,
@@ -323,9 +288,9 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
             onClick={ev => this.handleToggle(ev, !this.open)}
             class={{
               'ds-button': isButton,
-              'is-wide': !this.list && this.buttonWide,
-              [`is-${this.buttonColor}`]: !this.list && !!this.buttonColor,
-              [`is-${this.buttonSize}`]: !this.list && !!this.buttonSize,
+              'is-wide': this.buttonWide,
+              [`is-${this.buttonColor}`]: !!this.buttonColor,
+              [`is-${this.buttonSize}`]: !!this.buttonSize,
               'is-inverted': isButton && this.inverted,
               'has-marker-left': this.markerPosition === 'left',
             }}
@@ -374,5 +339,3 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
     )
   }
 }
-
-let accordionIds = 1

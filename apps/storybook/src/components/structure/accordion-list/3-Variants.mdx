@@ -1,0 +1,69 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, CanvasWithCodePen, Footer, StoryHeading } from '../../../../.storybook/blocks'
+import * as AccordionListStories from './accordion-list.stories'
+import { ACCORDION_LIST_DOC_CONFIG, getAccordionListTabs } from './accordion-list.doc-config'
+
+<Meta title="Components/Structure/Accordion List/Variants/Overview" name="Overview" />
+
+<Banner label={'Variants'} section={ACCORDION_LIST_DOC_CONFIG.section} color={ACCORDION_LIST_DOC_CONFIG.color} />
+
+<BannerTabs of={AccordionListStories} tabs={getAccordionListTabs('variants')} />
+
+{/* STORIES */}
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionListStories.Basic}></StoryHeading>
+
+Stack `ds-accordion-list` elements as siblings. Put the row text in the `summary` slot and the body in the `content` slot. Combine rows with `group` so only one is open at a time. Rows with the same `group` also close `ds-accordion` elements of that group, and the other way around. The `marker` and `marker-position` props set the marker, as the second and third row show.
+
+<CanvasWithCodePen of={AccordionListStories.Basic} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionListStories.Nested}></StoryHeading>
+
+Place `ds-accordion-list` rows with `slot="content"` directly in the `content` slot of a parent row. The nested rows are indented, and the indent is set with the `--ds-accordion-list-nested-indent` CSS variable. No nesting prop is needed.
+
+Nested rows keep the default `summary-level` of `h3`, the same as their parents, which flattens the heading outline. Set `summary-level` one level deeper on nested rows, for example `h4` below `h3` parents, as the example does.
+
+<CanvasWithCodePen of={AccordionListStories.Nested} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionListStories.Large}></StoryHeading>
+
+Set `size="lg"` to enlarge a row. Without it, rows have the default size, or the size of a surrounding `ds-list`. A `size` set on the row wins over the one on the list. Nested rows inherit the size of their parent row.
+
+<CanvasWithCodePen of={AccordionListStories.Large} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionListStories.InList}></StoryHeading>
+
+Wrap the rows in `ds-list > li` when you want list semantics: screen readers then announce "list, N items". Set `size="lg"` on the `ds-list` to enlarge every row inside it, and `inverted` on the `ds-list` to invert every row at once.
+
+<CanvasWithCodePen of={AccordionListStories.InList} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionListStories.Inverted}></StoryHeading>
+
+Set `inverted` on each row for use on dark backgrounds such as the primary surface.
+
+<CanvasWithCodePen of={AccordionListStories.Inverted} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionListStories.BrandIcons}></StoryHeading>
+
+Put a `ds-brand-icon` and the title in a `span` with the `flex align-items-center gap-normal` classes in the `summary` slot to show an icon left of the title. Set `marker="plus"` for the plus marker on the right and `size="lg"` for the larger row. The [Accordion section](?path=/story/templates-sections--accordion-section) template uses the same summary.
+
+<CanvasWithCodePen of={AccordionListStories.BrandIcons} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionListStories.Basic}>Heading level</StoryHeading>
+
+The summary is rendered as a heading, `h3` by default. Set `summary-level` so the rows fit the outline of your page. See the [Accessibility](?path=/docs/components-structure-accordion-list-accessibility--accessibility) page.
+
+<Footer />

@@ -107,26 +107,7 @@ A visible section heading above the accordions gives screen reader users the out
 
 ### 2. `ds-list` when the count matters
 
-Wrap each accordion in an `li` inside `ds-list`, with `list` on the accordion. Screen readers then announce "list, N items", which helps for an FAQ where the number of rows matters. See the List section on the [Variants](?path=/docs/components-structure-accordion-variants-overview--overview) page.
-
-```html
-<ds-list>
-  <li>
-    <ds-accordion list group="faq">
-      <span slot="summary">How do I calculate the sum insured?</span>
-      <p slot="content">...</p>
-    </ds-accordion>
-  </li>
-  <li>
-    <ds-accordion list group="faq">
-      <span slot="summary">Which belongings are covered?</span>
-      <p slot="content">...</p>
-    </ds-accordion>
-  </li>
-</ds-list>
-```
-
-`list` is incompatible with `button` and the `button*`, `summaryTitle` and `summaryVisualLevel` props. If combined, `list` wins visually.
+For rows of `ds-accordion-list`, wrap each row in an `li` inside `ds-list`. Screen readers then announce "list, N items", which helps for an FAQ where the number of rows matters. See the [Accordion List accessibility](?path=/docs/components-structure-accordion-list-accessibility--accessibility) page.
 
 ### 3. `role="group"` only without a visible heading
 
@@ -143,6 +124,6 @@ Never use `role="region"` for the group. Each accordion content already renders 
 
 ## Conformance
 
-This page describes the patterns the component supports. It does not claim WCAG 2.2 AA conformance, and no per-criterion verification for the accordion, including the `list` and `inverted` looks, is linked here yet. The `inverted` look on the Base brand has been checked with axe and computed contrast: 16.37:1 for text and 12.36:1 for the focus ring on a primary surface. Other brands, states and the remaining criteria are not covered by that check.
+This page describes the patterns the component supports. It does not claim WCAG 2.2 AA conformance, and no per-criterion verification for the accordion, including the `inverted` look, is linked here yet. The `inverted` look on the Base brand has been checked with axe and computed contrast: 16.37:1 for text and 12.36:1 for the focus ring on a primary surface. Other brands, states and the remaining criteria are not covered by that check.
 
 <Footer />

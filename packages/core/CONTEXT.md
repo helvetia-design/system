@@ -244,8 +244,8 @@ A component shown on a dark surface. It is a state of the surface, not a color: 
 _Avoid_: white, dark mode, inverted color
 
 **List row**:
-An expandable row in a list: `ds-accordion` with `list`, placed in `ds-list > li`. `ds-list` cascades its `size="lg"` and `inverted` into the rows through `--mod-accordion-list-*` and `--mod-accordion-*` custom properties (see [ADR-0042](../../docs/adr/0042-list-accordion-rows-live-on-ds-accordion.md)). `ds-item` has no accordion variant. Nest a list by wrapping the inner `ds-list` in `<section slot="content">` of the parent: with `slot="content"` on the `ds-list` itself, the HTML `li` start-tag rule (custom elements, `div`, `p`, `address` are transparent) lets the first nested `<li>` close the outer `<li>` in plain HTML, `innerHTML` and SSR. The wrapper adds no padding or margin.
-_Avoid_: accordion item, `ds-item variant="accordion"`
+An expandable row: `ds-accordion-list`, used standalone as stacked siblings. A nested row goes straight into the parent's `content` slot and is indented by `--ds-accordion-list-nested-indent`; plain content is not. It is its own component, not a `ds-accordion` mode; both share behavior and styles through `accordion/accordion.utils.tsx` and `accordion/accordion.mixin.scss`, and a `group` name works across both tags. Wrapping rows in `ds-list > li` is optional: it adds list semantics and cascades `size="lg"` and `inverted` to all rows (the row's own `size="lg"` and `inverted` props also work and win; nested rows inherit the parent row's size), through `--mod-accordion-list-*` and `--mod-accordion-*` custom properties (see [ADR-0042](../../docs/adr/0042-list-accordion-rows-are-ds-accordion-list.md)). `ds-item` has no accordion variant. Only a nested `ds-list` inside a row needs `<section slot="content">` around it, because the HTML `li` start-tag rule would otherwise let the first nested `<li>` close the outer `<li>`.
+_Avoid_: accordion item, `ds-item variant="accordion"`, `ds-accordion list`
 
 ### Usage-Category Taxonomy
 

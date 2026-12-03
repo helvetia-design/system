@@ -23486,6 +23486,16 @@
             ]
           }
         },
+        "NestedIndent": {
+          "$type": "dimension",
+          "$value": "{📱 Device.↔️ Space.LG}",
+          "$description": "Left indent of a `ds-list` nested in the content of a list row.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "Content": {
           "PaddingY": {
             "$type": "dimension",

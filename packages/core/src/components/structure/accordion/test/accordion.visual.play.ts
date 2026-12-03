@@ -3,10 +3,6 @@ import { TAG, VARIANTS, VARIANTS_HOST } from './accordion.variants'
 
 const image = screenshot(TAG)
 
-test.beforeEach('Setup', async ({ page }) => {
-  await page.setupVisualTest(`/components/list/test/list-native.visual.html`)
-})
-
 test.describe('style', () => {
   test.beforeEach('Setup', async ({ page }) => {
     await page.setupVisualTest(`/components/structure/${TAG}/test/${TAG}.style.html`)

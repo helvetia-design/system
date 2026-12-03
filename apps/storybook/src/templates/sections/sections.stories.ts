@@ -9,8 +9,7 @@ import { StoryFactory, withRender } from '../../utils'
 type Args = { color?: 'purple' | 'green' | 'red' | 'yellow' }
 
 const item = (svg: string) => `
-          <li>
-            <ds-accordion list marker="plus" summary-level="h3">
+            <ds-accordion-list size="lg" marker="plus" summary-level="h3">
               <span slot="summary" class="flex align-items-center gap-normal">
                 <ds-brand-icon size="sm" svg='${svg}'></ds-brand-icon>
                 Lorem ipsum dolor
@@ -19,8 +18,7 @@ const item = (svg: string) => `
                 <p class="ds-text">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
                 <p class="ds-text">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.</p>
               </div>
-            </ds-accordion>
-          </li>`
+            </ds-accordion-list>`
 
 const meta: Meta<Args> = {
   title: 'Templates/Sections',
@@ -45,8 +43,8 @@ export const AccordionSection = Story({
     <div class="ds-col desktop:is-half">
       <div class="ds-stack has-space-lg align-stretch">
         <p class="ds-text">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
-        <ds-list size="lg">${item(BrandIconMobilePaymentDebitCreditCardPurple)}${item(BrandIconCustomerBenefitsPurple)}${item(BrandIconContactPurple)}
-        </ds-list>
+        <div>${item(BrandIconMobilePaymentDebitCreditCardPurple)}${item(BrandIconCustomerBenefitsPurple)}${item(BrandIconContactPurple)}
+        </div>
       </div>
     </div>
   </div>

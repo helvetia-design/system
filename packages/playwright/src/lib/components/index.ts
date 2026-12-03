@@ -1,4 +1,5 @@
 export * from './accordion.po'
+export * from './accordion-list.po'
 export * from './datepicker.po'
 export * from './carousel.po'
 export * from './drawer.po'
