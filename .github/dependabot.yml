@@ -49,6 +49,11 @@ updates:
       day: monday
       time: '06:00'
       timezone: Europe/Zurich
+    groups:
+      ## All codeql-action steps must run the same version, or analyze fails.
+      codeql-action:
+        patterns:
+          - 'github/codeql-action*'
     labels:
       - '⬆️ dependencies'
     commit-message:
