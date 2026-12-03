@@ -20,7 +20,8 @@ figmaDocFrameNodeId: '7730:6888'
 checkpoints:
   copy-me: confirmed 03.12.2026 (instance of default variant, width Fill, section 7730:6892)
   anatomy: confirmed 03.12.2026 (section 7730:6894, marker A on the heading text, legend A)
-  measurements: built 03.12.2026 (section 7730:6895: drawing 3xl in Desktop mode, sizes table 8 options × 1 row, behavior card) — awaiting confirmation
+  measurements: built 03.12.2026 (section 7730:6895: drawing 3xl in Desktop mode, sizes table 8 options × 1 row, behavior card) — confirmed
+  frame: approved by the human 03.12.2026 (`review-status` = `status=approved`)
 
 anatomy: # @part heading ↔ part="heading" (heading.tsx:20 ↔ :190) — match
   - letter: A
