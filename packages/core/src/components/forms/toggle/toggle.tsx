@@ -39,6 +39,8 @@ import { HTMLStencilElement } from '@stencil/core/internal'
  *
  * @slot - The toggle label content.
  * @slot invalid-text - Overrides the `invalidText` prop with custom markup.
+ * @slot start - Content placed before the toggle inside the field.
+ * @slot end - Content placed after the toggle inside the field.
  * @part inner - The outer wrapper element rendered by the field.
  * @part control - The container around the label and the input.
  * @part start - The `start` slot element rendered by the field.
