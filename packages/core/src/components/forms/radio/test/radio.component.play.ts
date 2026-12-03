@@ -1,4 +1,5 @@
 import { DsInput, DsPage, DsRadio, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import type { Page } from '@playwright/test'
 
 const GROUP = `
   <ds-radio-group name="heroes" label="Label">
@@ -598,4 +599,58 @@ test.describe('label prop', () => {
 
     await expect(radio.nativeInput).toHaveAccessibleName('Slotted')
   })
+})
+
+test.describe('tile color', () => {
+  const bg = (page: Page, nth: number) =>
+    page
+      .locator('ds-radio >> nth=' + nth)
+      .locator('label')
+      .evaluate((el: HTMLElement) => getComputedStyle(el).backgroundColor)
+
+  for (const state of ['invalid', 'disabled', 'invalid checked', 'disabled checked']) {
+    test(`should not show the tile color when ${state}`, async ({ page }) => {
+      await page.mount(`
+        <ds-radio tile name="a" value="1" ${state}>Plain</ds-radio>
+        <ds-radio tile tile-color="purple" name="b" value="1" ${state}>Purple</ds-radio>
+        <ds-radio tile tile-color="green" name="c" value="1" ${state}>Green</ds-radio>
+        <ds-radio tile tile-color="yellow" name="d" value="1" ${state}>Yellow</ds-radio>
+      `)
+
+      const plain = await bg(page, 0)
+      expect(await bg(page, 1)).toBe(plain)
+      expect(await bg(page, 2)).toBe(plain)
+      expect(await bg(page, 3)).toBe(plain)
+    })
+  }
+
+  for (const action of ['hover', 'active'] as const) {
+    test(`should not show the tile color on ${action} when invalid`, async ({ page }) => {
+      await page.mount(`
+        <ds-radio tile name="a" value="1" invalid>Plain</ds-radio>
+        <ds-radio tile tile-color="purple" name="b" value="1" invalid checked>Purple</ds-radio>
+        <ds-radio tile tile-color="green" name="c" value="1" invalid>Green</ds-radio>
+        <ds-radio tile tile-color="yellow" name="d" value="1" invalid checked>Yellow</ds-radio>
+      `)
+
+      const press = async (nth: number) => {
+        await page
+          .locator('ds-radio >> nth=' + nth)
+          .locator('label')
+          .hover()
+        // eslint-disable-next-line playwright/no-conditional-in-test
+        if (action === 'active') await page.mouse.down()
+      }
+
+      await press(0)
+      const plain = await bg(page, 0)
+      await page.mouse.up()
+
+      for (const nth of [1, 2, 3]) {
+        await press(nth)
+        expect(await bg(page, nth)).toBe(plain)
+        await page.mouse.up()
+      }
+    })
+  }
 })
