@@ -31,6 +31,7 @@
  * @prop --radio-tile-radius: Border radius of a tile.
  * @prop --radio-tile-border-width: Border width of a tile.
  * @prop --radio-tile-gutter: Gutter between tile columns.
+ * @prop --radio-tile-hint-reserve: Inline-end space reserved for the hint in a tile, so the label does not run under it.
  */
 
 /**
@@ -71,6 +72,8 @@
   flex: 0 0 100%;
 
   label {
+    // The tile padding already makes the label taller than the minimum row height.
+    min-height: auto;
     position: relative;
     width: 100%;
     height: 100%;
@@ -126,20 +129,24 @@
   right: var(--_radio-tile-p);
 }
 
+:host(.is-tile.has-hint) #slot {
+  padding-inline-end: var(--_radio-tile-hint-reserve);
+}
+
 // A checked tile keeps one fill across base/hover/active, so each color variant needs a single token.
-// Invalid and disabled tiles opt out: they look the same whatever the tile color.
 @mixin _tile-checked-background($color) {
   --mod-radio-tile-base-background-color: var(--ds-radio-tile-#{$color}-color-background);
   --mod-radio-tile-hover-background-color: var(--ds-radio-tile-#{$color}-color-background);
   --mod-radio-tile-active-background-color: var(--ds-radio-tile-#{$color}-color-background);
 }
 
-:host(.is-tile.hide-trigger.is-checked:not(.is-invalid):not(.is-disabled)) {
+// Disabled and invalid tiles ignore the tile color, so they are excluded from the checked fills below.
+:host(.is-tile.hide-trigger.is-checked:not(.is-disabled, .is-invalid)) {
   @include _tile-checked-background('default');
 }
 
 @each $color in ('green', 'red', 'yellow', 'purple') {
-  :host(.is-tile.has-tile-#{$color}.is-checked:not(.is-invalid):not(.is-disabled)) {
+  :host(.is-tile.has-tile-#{$color}.is-checked:not(.is-disabled, .is-invalid)) {
     @include _tile-checked-background($color);
   }
 }
@@ -226,14 +233,33 @@ $brand-icon-tile-colors: ('green', 'red', 'yellow', 'purple');
   }
 }
 
-@include desktop {
-  :host(.is-tile.has-cols-2-desktop) {
-    flex: 0 0 calc(50% - calc(var(--_radio-tile-gutter) * 1 / 2));
-  }
-  :host(.is-tile.has-cols-3-desktop) {
-    flex: 0 0 calc(33.3333333333% - calc(var(--_radio-tile-gutter) * 2 / 3));
-  }
-  :host(.is-tile.has-cols-4-desktop) {
-    flex: 0 0 calc(25% - calc(var(--_radio-tile-gutter) * 3 / 4));
+/**
+ * Readonly
+ * --------------------------------
+ * Looks like the enabled default state: no hover or active feedback and a default cursor. The focus ring stays.
+ */
+
+:host(.is-readonly:not(.is-disabled)) {
+  --mod-radio-label-hover-color: var(--_radio-label-base-color);
+  --mod-radio-label-active-color: var(--_radio-label-base-color);
+
+  --mod-radio-unchecked-hover-color-background: var(--_radio-unchecked-base-color-background);
+  --mod-radio-unchecked-hover-color-border: var(--_radio-unchecked-base-color-border);
+  --mod-radio-unchecked-active-color-background: var(--_radio-unchecked-base-color-background);
+  --mod-radio-unchecked-active-color-border: var(--_radio-unchecked-base-color-border);
+
+  --mod-radio-checked-hover-color-background: var(--_radio-checked-base-color-background);
+  --mod-radio-checked-hover-color-border: var(--_radio-checked-base-color-border);
+  --mod-radio-checked-active-color-background: var(--_radio-checked-base-color-background);
+  --mod-radio-checked-active-color-border: var(--_radio-checked-base-color-border);
+
+  --mod-radio-tile-hover-background-color: var(--_radio-tile-base-background-color);
+  --mod-radio-tile-hover-border-color: var(--_radio-tile-base-border-color);
+  --mod-radio-tile-active-background-color: var(--_radio-tile-base-background-color);
+  --mod-radio-tile-active-border-color: var(--_radio-tile-base-border-color);
+
+  label,
+  input[type='radio'] {
+    cursor: default;
   }
 }

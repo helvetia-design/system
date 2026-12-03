@@ -2,7 +2,7 @@
 
 Which sizes go into the "📏 Measurements" section, and how each one is drawn. Phase 1 step 6 uses the
 first half (measure, classify, triage) to write `<name>.figma.md`'s `measurements:`; Phase 8 uses the
-second half (visual vocabulary, layout) to render it. See `../CONVENTIONS.md` for the index.
+second half (visual vocabulary, layout) to render it.
 
 ## Principle
 
@@ -40,8 +40,8 @@ Rules that apply on top of the groups:
 
 - **No radius on a circle or pill.** Skip the radius row when the radius is at least half of the
   component's height (and width, if smaller), e.g. `9999` or `50%`. The shape says it all.
-- **States don't get measurements.** Hover/active/disabled change color, not geometry. The one exception
-  is the focus ring: show its width once, on an extra `focus` instance, as a `shape` row.
+- **States don't get measurements.** Hover/active/disabled change color, not geometry. Focus is
+  ignored (no focus ring row).
 - **Every shown row is drawn.** `show: table` is only for a value that has no place on any instance
   (rare — say why in `reason`). A table row without a marker confuses more than it helps.
 - **Only the default set.** An `inverted` split changes colors, never geometry.
@@ -62,7 +62,7 @@ Rules that apply on top of the groups:
 - **Shape visibility.** The same applies to the default _state_: when its background is
   transparent and no border draws the shape (`ds-close`), the box a size line measures can't be
   seen. Propose a `drawnState` whose background shows the shape (`hover`) — always a 🟡 ask
-  with the reason, like `drawnColor`. The focus instance stays `state=focus`.
+  with the reason, like `drawnColor`.
 - **Symmetric padding is one row.** `Padding X` when left = right; `Padding L` / `Padding R` as two
   rows when they differ. Never mix an axis label with a side label on one component.
 - **Measured ≠ token is a finding, not a value.** When the measured px doesn't match the resolved
@@ -80,29 +80,29 @@ kind, even when a card has several rows of it):
 | --------- | --------------------------------------------- | ---------------- |
 | `size`    | width, height, icon/glyph size (incl. limits) | green (success)  |
 | `spacing` | padding, gap                                  | red (danger)     |
-| `shape`   | radius, border width, focus ring              | blue (info)      |
+| `shape`   | radius, border width                          | blue (info)      |
 | `type`    | font size/weight/line-height                  | purple           |
 | hit area  | not a kind: the hit-area outline              | orange (warning) |
 
 **What → marker** (component names in `../PHASE-8-DOCUMENT-MEASUREMENTS.md` step 0):
 
-| What                     | Marker                                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| width / height           | dimension line with end ticks, outside the component — solid for a fixed value, dashed for `Min` / `Max` |
-| padding                  | 20% tint on every side the token applies to **plus** a `spacing` dimension line below each tinted side   |
-| gap                      | hatched overlay between the two children **plus** a `spacing` dimension line below each gap              |
-| icon / glyph size        | text-free overlay (25% fill + 1px outline) on the nested part, plus a width line above the component     |
-| radius                   | circle with the radius's own size, sitting in the corner; leader diagonally outward                      |
-| border width, focus ring | leader: 3px dot (no outline) centered on the edge or ring, line outward, pill with the value             |
-| typography               | dashed outline on the text's line box, leader from its edge, pill with size / weight / line-height       |
-| hit area                 | dashed orange outline around the hit area (warning color, not a kind)                                    |
-| behavior                 | no line — text label (`Hug ↔`, `Fill ↔`, `Truncates`, `Wraps`)                                           |
+| What              | Marker                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| width / height    | dimension line with end ticks, outside the component — solid for a fixed value, dashed for `Min` / `Max` |
+| padding           | 20% tint on every side the token applies to **plus** a `spacing` dimension line below each tinted side   |
+| gap               | hatched overlay between the two children **plus** a `spacing` dimension line below each gap              |
+| icon / glyph size | text-free overlay (25% fill + 1px outline) on the nested part, plus a width line above the component     |
+| radius            | circle with the radius's own size, sitting in the corner; leader diagonally outward                      |
+| border width      | leader: 3px dot (no outline) centered on the edge, line outward, pill with the value                     |
+| typography        | dashed outline on the text's line box, leader from its edge, pill with size / weight / line-height       |
+| hit area          | dashed orange outline around the hit area (warning color, not a kind)                                    |
+| behavior          | no line — text label (`Hug ↔`, `Fill ↔`, `Truncates`, `Wraps`)                                           |
 
 **Labels**: every marker label is the same soft **pill** — a fill in the kind's `-1` tint, a 1px
 outline in the kind color, a solid number bubble first (white number; it matches the Sizes table,
 where every row starts with its bubble), then the **value** in the same kind color (`48px`,
 `min 48px`, `4px`). One color per kind for lines, outline, bubble and value text (17.11.2026, from
-the mockup on `🧰 Annotations`, `4582:4163`). The bubble's number is the row's number in the Sizes
+the mockup on `🧰 Utilities`, `4582:4163`). The bubble's number is the row's number in the Sizes
 table — never put the number into the value text. Leader and corner-radius pills stay attached to
 the end of their line — there the line is the connection.
 
@@ -115,9 +115,9 @@ the end of their line — there the line is the connection.
 | hit area  | warning-6 `#C97612`                        | warning-1 `#FFF9E8` | 3.3:1 (see below)  |
 
 Warning-6 stays below AA (4.5:1) on purpose (user decision, 17.11.2026): the hit-area outline has
-no value text today, only the legacy `Spec/Dimension` `kind=icon` uses it with text. Spacing
-overlays keep their opacity on the bound paint (padding tint 35%, gap hatch 60% / 12%), the icon
-overlay its 25%. Variable names are the palette names in the table (`Success/5`, `Success/1`, …,
+no value text today. Spacing
+overlays carry their opacity on the layer, not on the bound paint (padding `tint` 35%, gap `tint`
+12% and `Hatch` 60%), the icon overlay's `tint` 25% — see `build-mechanics.md`. Variable names are the palette names in the table (`Success/5`, `Success/1`, …,
 `Warning/6`, `Warning/1`); both Design Tokens modes (Base, OrangeVacations) have the same values.
 
 **Gaps are measured from the tick ends**, not from the line: the end ticks stick out 3px on both
@@ -140,7 +140,7 @@ Callouts stay the exception, never the default: a callout adds a line that measu
 it should also signal "this dimension is too small for its own pill".
 
 **Units**: drawing pills carry the unit (`24px`) — a pill is read on its own. Table cells don't
-(`Base/PaddingX · 24`); the footnote says `Values in px.` once.
+(`24`); the footnote says `Values in px` once.
 
 **Fills**: only spacing gets a fill (padding tint, gap hatch) and an icon overlay its light box.
 Shape markers stay outlines — the radius circle gets no fill, because half of it lies outside the
@@ -163,7 +163,7 @@ allows, all lines of one side on one row:
 | horizontal padding (left/right), row gap  | bottom                                                                    |
 | vertical padding (top/bottom), column gap | right (`side=right`)                                                      |
 | radius                                    | a free corner — top-right preferred                                       |
-| leaders (type, border, focus ring, …)     | right preferred; any side with space, outside that side's dimension lines |
+| leaders (type, border, …)                 | right preferred; any side with space, outside that side's dimension lines |
 
 Never draw on top of content except the padding tint, the gap hatch and the icon overlay.
 When pills collide, follow "Dimension pill placement" above — move the pill, never the line.
@@ -186,17 +186,16 @@ The Measurements `Section` (`Flat`) holds up to three nested `Default` `Preview`
 1. **Drawing** — **every numbered table row is drawn here exactly once.** One **main** instance
    of the default table-axis option (`base`, or the implicit default), default state, every
    optional part on, in the `drawnColor` (see "Border visibility"). Add an **extra** instance only
-   for a row that can't be drawn on the main one — a value that only exists in a state (the focus
-   ring on `focus`), or a limit that only binds with other content (a `min width` that a short
+   for a row that can't be drawn on the main one — a limit that only binds with other content (a `min width` that a short
    label actually hits). Extra instances sit in a row below the main one, each with a one-word
-   caption (`Focus`, `Min content`) and only its own markers. Never one instance per table-axis option —
+   caption (`Min content`) and only its own markers. Never one instance per table-axis option —
    the table compares options; the only exception is an option that changes the structure (other
    parts or layout), not just values. A part built as two text nodes
    (`../PHASE-3-BUILD.md` → "Text properties") is measured and marked on the node visible in
    the main instance.
 2. **Sizes table** — rows = properties, columns = the table-axis options with the code default
-   first, like the component set (`base · sm · md · lg`). Each cell shows the token's short name and px (`Gap/XS · 8`). A row whose
-   value is the same for every option shows it once, spanning the columns. Rows are grouped by kind
+   first, like the component set (`base · sm · md · lg`). Each cell shows the px value only;
+   a value shared by every option is repeated in each column. Rows are grouped by kind
    in the order `size → spacing → shape → type`, each row starting with its number bubble. Numbers
    run 1, 2, 3, … top to bottom. Context-dependent cells list one value per mode
    (`M 16 · T 16 · D 24`).
