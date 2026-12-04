@@ -1,0 +1,106 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, Footer, UsageExamples } from '../../../../.storybook/blocks'
+import * as BrandButtonStories from './brand-button.stories'
+import { BRAND_BUTTON_DOC_CONFIG, getBrandButtonTabs } from './brand-button.doc-config'
+
+<Meta title="Components/Actions/BrandButton/Usage" name="Usage" />
+<Banner label={'Usage'} section={BRAND_BUTTON_DOC_CONFIG.section} color={BRAND_BUTTON_DOC_CONFIG.color} />
+<BannerTabs of={BrandButtonStories} tabs={getBrandButtonTabs('usage')} />
+
+## When to Use
+
+- Let people pick an insurance line or product from a set of tiles, e.g. car, motorbike or camper
+- Link to a product page from a landing page or overview, where a brand icon helps recognition
+- Build a row of equal entry points with `ds-button-group`
+
+## When NOT to Use
+
+- For a regular action such as saving or submitting a form: use `ds-button`. It also offers `brand-purple`, `brand-red`, `brand-yellow` and `brand-green` colors for a plain brand-colored button without an icon.
+- For an icon-only control: use `ds-button` with `square` and an accessible label. A brand button always needs label text.
+- For navigation inside running text: use a link styled with `.ds-link`.
+- When the icon is not a brand icon: use `ds-button` with its `icon` prop.
+
+## Do's and Don'ts
+
+### Label
+
+Name the product or destination in a few words. The label wraps under the icon, but a long one makes the tile tall.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Product name as label',
+      content: (
+        <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg">
+          Car insurance
+        </ds-brand-button>
+      ),
+      description: 'Short and recognizable next to the icon',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Sentence as label',
+      content: (
+        <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg">
+          Find all information about our car insurance, its coverage options and current prices here
+        </ds-brand-button>
+      ),
+      description: 'The tile grows tall and is hard to scan next to its neighbors',
+    },
+  ]}
+/>
+
+### Visible Label
+
+The icon is decorative, so the label is what people read and what assistive technology announces.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Icon with visible label',
+      content: (
+        <ds-brand-button color="red" icon="/assets/images/brand-icons/motorbike-red.svg">
+          Motorbike insurance
+        </ds-brand-button>
+      ),
+      description: 'Sighted users and screen reader users get the same name',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Icon without visible label',
+      content: (
+        <ds-brand-button color="red" icon="/assets/images/brand-icons/motorbike-red.svg" a11y-label="Motorbike insurance"></ds-brand-button>
+      ),
+      description: 'Sighted users have to guess what the icon stands for; an icon-only brand button is not a supported pattern',
+    },
+  ]}
+/>
+
+### Choosing the Right Button
+
+Use the brand button for choosing a product, and the regular button for the action that follows.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Button for the action',
+      content: <ds-button color="primary">Calculate quote</ds-button>,
+      description: 'A regular call-to-action stays a ds-button',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Brand button for the action',
+      content: (
+        <ds-brand-button color="purple" icon="/assets/images/brand-icons/electric-car-ins-purple.svg">
+          Calculate quote
+        </ds-brand-button>
+      ),
+      description: 'The icon tile suggests a product choice, not a form action',
+    },
+  ]}
+/>
+
+<Footer />

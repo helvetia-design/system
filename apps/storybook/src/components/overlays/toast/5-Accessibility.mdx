@@ -46,6 +46,14 @@ import { TOAST_DOC_CONFIG, getToastTabs } from './toast.doc-config'
   ]}
 />
 
+## Live region
+
+The live region (`role="alert"`, `aria-live="assertive"`, `aria-atomic="true"`) sits on the `content` part, which wraps the heading and message, not on the `<ds-toast>` host. The close and action buttons are outside it. Screen readers therefore read the heading and message once, without announcing the buttons.
+
+## Heading level
+
+`headingLevel` (default `h2`) sets the heading element so it fits the page outline. It changes semantics only, never the visual size. Use `span` or `p` when the message is not a heading.
+
 ## References
 
 - [`role="alert"`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/alert_role) — MDN

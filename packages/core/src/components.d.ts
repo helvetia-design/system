@@ -7,15 +7,17 @@
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { AccordionButtonColor, AccordionButtonSize, AccordionMarker, AccordionMarkerPosition, AccordionSummaryLevel, AccordionToggleDetail } from "./components/structure/accordion/accordion.interfaces";
 import { DsBrand, DsConfigState, DsIcons, DsLanguage, DsLegalLinks, DsLegalText, DsRegion, DsSocialLinks } from "./global/index";
+import { AccordionListSize } from "./components/structure/accordion-list/accordion-list.interfaces";
 import { Alert, AlertComponent, AlertContainerSize, AlertType } from "./components/overlays/alert/alert-container.interfaces";
 import { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 import { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
 import { BadgeColor, BadgePosition, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+import { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
+import { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 import { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.interfaces";
-import { ButtonBlurDetail, ButtonBrandSize, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 import { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 import { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
-import { HeadingLevel, HeadingSpace, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
+import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
 import { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 import { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 import { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
@@ -55,15 +57,17 @@ import { ToastActionClickDetail, ToastCloseClickDetail, ToastColor, ToastDuratio
 import { ToggleBlurDetail, ToggleChangeDetail, ToggleFocusDetail, ToggleLabelPosition } from "./components/forms/toggle/toggle.interfaces";
 export { AccordionButtonColor, AccordionButtonSize, AccordionMarker, AccordionMarkerPosition, AccordionSummaryLevel, AccordionToggleDetail } from "./components/structure/accordion/accordion.interfaces";
 export { DsBrand, DsConfigState, DsIcons, DsLanguage, DsLegalLinks, DsLegalText, DsRegion, DsSocialLinks } from "./global/index";
+export { AccordionListSize } from "./components/structure/accordion-list/accordion-list.interfaces";
 export { Alert, AlertComponent, AlertContainerSize, AlertType } from "./components/overlays/alert/alert-container.interfaces";
 export { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 export { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
 export { BadgeColor, BadgePosition, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+export { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
+export { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 export { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.interfaces";
-export { ButtonBlurDetail, ButtonBrandSize, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 export { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 export { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
-export { HeadingLevel, HeadingSpace, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
+export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
 export { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 export { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 export { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
@@ -105,6 +109,7 @@ export namespace Components {
     /**
      * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
      * Perfect for organizing large amounts of content into logical, expandable groups.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
      */
     interface DsAccordion {
         /**
@@ -158,6 +163,11 @@ export namespace Components {
          */
         "group": string;
         /**
+          * If `true`, the accordion uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted": boolean;
+        /**
           * The marker variant. Only applies if `button` is `false`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
          */
         "marker"?: AccordionMarker;
@@ -184,6 +194,54 @@ export namespace Components {
           * The visual heading level of the summary.
          */
         "summaryVisualLevel"?: AccordionSummaryLevel;
+    }
+    /**
+     * Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.
+     * Stack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.
+     * Wrap rows in `ds-list > li` only for list semantics or to size (`size="lg"`) and invert them together.
+     * For a standalone collapsible section use `ds-accordion`.
+     * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsAccordionList {
+        "configChanged": (state: DsConfigState) => Promise<void>;
+        /**
+          * If `true`, the user cannot open or close the row.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * The name of the group the row belongs to. Rows and `ds-accordion` elements with the same group name automatically close when another one in the same group is opened.
+          * @default ''
+         */
+        "group": string;
+        /**
+          * If `true`, the row uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted": boolean;
+        /**
+          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+         */
+        "marker"?: AccordionMarker;
+        /**
+          * The position of the marker.
+         */
+        "markerPosition"?: AccordionMarkerPosition;
+        /**
+          * If `true` the row is open.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * The size of the row. If not set, the size of an enclosing `ds-list` or the default (base) size is used. Nested rows inherit the size of their parent row.
+         */
+        "size"?: AccordionListSize;
+        /**
+          * The heading level of the summary
+          * @default 'h3'
+         */
+        "summaryLevel": AccordionSummaryLevel;
     }
     /**
      * Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.
@@ -309,6 +367,83 @@ export namespace Components {
         "size"?: BadgeSize;
     }
     /**
+     * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
+     */
+    interface DsBrandButton {
+        /**
+          * Maps to `aria-controls` on the native element.
+          * @default ''
+         */
+        "a11yControls": string;
+        /**
+          * Maps to `aria-current` on the native element, e.g. `page`.
+          * @default ''
+         */
+        "a11yCurrent": string;
+        /**
+          * Maps to `aria-haspopup` on the native element.
+          * @default ''
+         */
+        "a11yHaspopup": string;
+        /**
+          * Maps to `aria-label` on the native element. Overrides the label text as accessible name.
+          * @default ''
+         */
+        "a11yLabel": string;
+        /**
+          * The brand color of the tile and its icon.
+          * @default 'purple'
+         */
+        "color": BrandButtonColor;
+        /**
+          * Applies the global config (language for the loading announcement).
+         */
+        "configChanged": (state: DsConfigState) => Promise<void>;
+        /**
+          * If `true`, the user cannot interact with the button.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Instructs browsers to download the URL instead of navigating to it. A value is used as the pre-filled file name.
+         */
+        "download"?: string;
+        /**
+          * The type of button.
+          * @default 'button'
+         */
+        "elementType": ButtonElementType;
+        /**
+          * Specifies the URL of the page the link goes to.
+          * @default ''
+         */
+        "href": string;
+        /**
+          * The brand icon shown above the label. Accepts either a URL to an SVG file or raw `<svg>` markup.
+          * @default ''
+         */
+        "icon": string;
+        /**
+          * If `true` a loading spinner replaces the icon.
+          * @default false
+         */
+        "loading": boolean;
+        /**
+          * Specifies the relationship of the target object to the link object. The value is a space-separated list of [link types](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types).
+          * @default ''
+         */
+        "rel": string;
+        /**
+          * Size of the brand icon and tile. Unset renders the base size.
+         */
+        "size"?: BrandButtonSize;
+        /**
+          * Specifies where to display the linked URL. Only applies when an `href` is provided.
+          * @default '_self'
+         */
+        "target": ButtonTarget;
+    }
+    /**
      * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
      */
     interface DsBrandIcon {
@@ -376,15 +511,6 @@ export namespace Components {
           * @default ''
          */
         "a11yTitle": string;
-        /**
-          * A brand icon shown above the label instead of the regular leading/trailing icons. Accepts either a URL to an SVG file or raw `<svg>` markup. When set, `icon` and `iconRight` are ignored.
-          * @default ''
-         */
-        "brandIcon": string;
-        /**
-          * Size of the brand icon. Unset renders the base size.
-         */
-        "brandSize": ButtonBrandSize;
         /**
           * The color to use from your application's color palette.
           * @default 'primary'
@@ -461,7 +587,7 @@ export namespace Components {
          */
         "shadow": boolean;
         /**
-          * Size of the button. Ignored when `brandIcon` is set — use `brandSize` instead.
+          * Size of the button.
          */
         "size"?: ButtonSize;
         /**
@@ -599,7 +725,7 @@ export namespace Components {
      */
     interface DsCardActions {
         /**
-          * The value of the button, which is submitted with the form data.
+          * Horizontal alignment of the action buttons from tablet up.
          */
         "align"?: CardActionsAlignment;
     }
@@ -609,7 +735,7 @@ export namespace Components {
     interface DsCardContent {
     }
     /**
-     * Card header renders the header section of a card with optional layout direction for title and image/icon.
+     * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
      */
     interface DsCardHeader {
         /**
@@ -619,7 +745,7 @@ export namespace Components {
         "direction": CardHeaderDirection;
     }
     /**
-     * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+     * Card subtitle renders secondary text below the card title.
      */
     interface DsCardSubtitle {
         /**
@@ -1770,27 +1896,9 @@ export namespace Components {
         "value": string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
      */
     interface DsItem {
-        /**
-          * The name of the group the accordion belongs to. Accordions with the same group name will automatically close when another accordion in the same group is opened.
-          * @default ''
-         */
-        "accordionGroup": string;
-        /**
-          * The marker variant. Only applies if `variant` is set to `accordion`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
-         */
-        "accordionMarker"?: AccordionMarker;
-        /**
-          * The position of the marker. Only applies if `variant` is set to `accordion`.
-         */
-        "accordionMarkerPosition"?: AccordionMarkerPosition;
-        /**
-          * If `true` the accordion is open.
-          * @default false
-         */
-        "accordionOpen": boolean;
         /**
           * The action icon variant. Controls which icon is displayed for `link` and `button` variants.
          */
@@ -1898,12 +2006,12 @@ export namespace Components {
     }
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
-     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements.
-     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item elements.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.
+     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements.
      */
     interface DsList {
         /**
-          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant `ds-item` elements.
+          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant `ds-item` and `ds-accordion-list` elements.
           * @default false
          */
         "inverted": boolean;
@@ -1913,7 +2021,7 @@ export namespace Components {
          */
         "ordered": boolean;
         /**
-          * The size of the list items. If not set, the default (base) size is used. Cascades to descendant `ds-item` elements.
+          * The size of the list items. If not set, the default (base) size is used. Cascades to descendant `ds-item` and `ds-accordion-list` elements.
          */
         "size"?: ItemSize;
     }
@@ -2019,7 +2127,7 @@ export namespace Components {
          */
         "closeHandler": () => void;
         /**
-          * Defines the color of the element Color type primary is deprecated, please use info instead.
+          * Defines the color of the element
          */
         "color"?: NotificationColor;
         /**
@@ -2028,12 +2136,17 @@ export namespace Components {
          */
         "heading": string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
+        /**
           * If `true` there will be no icon provided
           * @default false
          */
         "noIcon": boolean;
         /**
-          * Defines the size of the notification, sm or md.
+          * Defines the size of the notification. Unset is the base size; `sm` reduces the padding.
          */
         "size"?: NotificationSize;
     }
@@ -2416,6 +2529,11 @@ export namespace Components {
         "color": ProgressBarColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
+          * If `true` the bar spans the full screen width and the track has a square outer edge. By default the track is rounded, for a bar placed inside the content.
+          * @default false
+         */
+        "fullWidth": boolean;
+        /**
           * The value of the bar in percentage. So min is 0 and 100 would be the max value.
           * @default 0
          */
@@ -2431,7 +2549,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked": boolean;
@@ -2486,12 +2604,12 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
           * @default false
          */
         "required": boolean;
@@ -2501,7 +2619,7 @@ export namespace Components {
         "setBlur": () => Promise<void>;
         "setButtonTabindex": (value: number) => Promise<void>;
         /**
-          * Sets the focus on the checkbox input element.
+          * Sets the focus on the radio input element.
          */
         "setFocus": () => Promise<void>;
         /**
@@ -2534,7 +2652,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color": InputColor;
@@ -2590,7 +2708,7 @@ export namespace Components {
          */
         "labelPosition": RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading": boolean;
@@ -2600,12 +2718,12 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
           * @default true
          */
         "required": boolean;
@@ -2616,7 +2734,7 @@ export namespace Components {
          */
         "tile": boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -3127,6 +3245,11 @@ export namespace Components {
          */
         "heading": string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
+        /**
           * Defines the icon of the notification.
           * @default ''
          */
@@ -3176,7 +3299,7 @@ export namespace Components {
          */
         "size"?: SpinnerSize;
         /**
-          * Defines the look of the spinner
+          * Defines the look of the spinner. `logo` falls back to `circle` for brands that disable the logo (`--ds-spinner-logo-enabled: 0`), even when set explicitly.
           * @default 'logo'
          */
         "variation": SpinnerVariation;
@@ -3693,6 +3816,11 @@ export namespace Components {
          */
         "heading": string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
+        /**
           * Defines the icon of the notification.
           * @default ''
          */
@@ -3828,6 +3956,10 @@ export interface DsAccordionCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsAccordionElement;
 }
+export interface DsAccordionListCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsAccordionListElement;
+}
 export interface DsAppFooterCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsAppFooterElement;
@@ -3835,6 +3967,10 @@ export interface DsAppFooterCustomEvent<T> extends CustomEvent<T> {
 export interface DsAppNavbarCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsAppNavbarElement;
+}
+export interface DsBrandButtonCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsBrandButtonElement;
 }
 export interface DsButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -3981,6 +4117,7 @@ declare global {
     /**
      * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
      * Perfect for organizing large amounts of content into logical, expandable groups.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
      */
     interface HTMLDsAccordionElement extends Components.DsAccordion, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsAccordionElementEventMap>(type: K, listener: (this: HTMLDsAccordionElement, ev: DsAccordionCustomEvent<HTMLDsAccordionElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -3995,6 +4132,33 @@ declare global {
     var HTMLDsAccordionElement: {
         prototype: HTMLDsAccordionElement;
         new (): HTMLDsAccordionElement;
+    };
+    interface HTMLDsAccordionListElementEventMap {
+        "dsToggle": AccordionToggleDetail;
+        "dsOpened": AccordionToggleDetail;
+        "dsClosed": AccordionToggleDetail;
+    }
+    /**
+     * Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.
+     * Stack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.
+     * Wrap rows in `ds-list > li` only for list semantics or to size (`size="lg"`) and invert them together.
+     * For a standalone collapsible section use `ds-accordion`.
+     * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface HTMLDsAccordionListElement extends Components.DsAccordionList, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsAccordionListElementEventMap>(type: K, listener: (this: HTMLDsAccordionListElement, ev: DsAccordionListCustomEvent<HTMLDsAccordionListElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsAccordionListElementEventMap>(type: K, listener: (this: HTMLDsAccordionListElement, ev: DsAccordionListCustomEvent<HTMLDsAccordionListElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsAccordionListElement: {
+        prototype: HTMLDsAccordionListElement;
+        new (): HTMLDsAccordionListElement;
     };
     /**
      * Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.
@@ -4058,6 +4222,29 @@ declare global {
     var HTMLDsBadgeElement: {
         prototype: HTMLDsBadgeElement;
         new (): HTMLDsBadgeElement;
+    };
+    interface HTMLDsBrandButtonElementEventMap {
+        "dsClick": BrandButtonClickDetail;
+        "dsNavigate": BrandButtonNavigateDetail;
+        "dsFocus": BrandButtonFocusDetail;
+        "dsBlur": BrandButtonBlurDetail;
+    }
+    /**
+     * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
+     */
+    interface HTMLDsBrandButtonElement extends Components.DsBrandButton, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsBrandButtonElementEventMap>(type: K, listener: (this: HTMLDsBrandButtonElement, ev: DsBrandButtonCustomEvent<HTMLDsBrandButtonElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsBrandButtonElementEventMap>(type: K, listener: (this: HTMLDsBrandButtonElement, ev: DsBrandButtonCustomEvent<HTMLDsBrandButtonElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsBrandButtonElement: {
+        prototype: HTMLDsBrandButtonElement;
+        new (): HTMLDsBrandButtonElement;
     };
     /**
      * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
@@ -4134,7 +4321,7 @@ declare global {
         new (): HTMLDsCardContentElement;
     };
     /**
-     * Card header renders the header section of a card with optional layout direction for title and image/icon.
+     * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
      */
     interface HTMLDsCardHeaderElement extends Components.DsCardHeader, HTMLStencilElement {
     }
@@ -4143,7 +4330,7 @@ declare global {
         new (): HTMLDsCardHeaderElement;
     };
     /**
-     * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+     * Card subtitle renders secondary text below the card title.
      */
     interface HTMLDsCardSubtitleElement extends Components.DsCardSubtitle, HTMLStencilElement {
     }
@@ -4489,12 +4676,9 @@ declare global {
     };
     interface HTMLDsItemElementEventMap {
         "dsClick": ButtonClickDetail;
-        "dsAccordionToggle": AccordionToggleDetail;
-        "dsAccordionOpened": AccordionToggleDetail;
-        "dsAccordionClosed": AccordionToggleDetail;
     }
     /**
-     * Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
      */
     interface HTMLDsItemElement extends Components.DsItem, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsItemElementEventMap>(type: K, listener: (this: HTMLDsItemElement, ev: DsItemCustomEvent<HTMLDsItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4521,8 +4705,8 @@ declare global {
     };
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
-     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements.
-     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item elements.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.
+     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements.
      */
     interface HTMLDsListElement extends Components.DsList, HTMLStencilElement {
     }
@@ -5189,10 +5373,12 @@ declare global {
     };
     interface HTMLElementTagNameMap {
         "ds-accordion": HTMLDsAccordionElement;
+        "ds-accordion-list": HTMLDsAccordionListElement;
         "ds-alert-container": HTMLDsAlertContainerElement;
         "ds-app-footer": HTMLDsAppFooterElement;
         "ds-app-navbar": HTMLDsAppNavbarElement;
         "ds-badge": HTMLDsBadgeElement;
+        "ds-brand-button": HTMLDsBrandButtonElement;
         "ds-brand-icon": HTMLDsBrandIconElement;
         "ds-button": HTMLDsButtonElement;
         "ds-button-group": HTMLDsButtonGroupElement;
@@ -5271,6 +5457,7 @@ declare namespace LocalJSX {
     /**
      * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
      * Perfect for organizing large amounts of content into logical, expandable groups.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
      */
     interface DsAccordion {
         /**
@@ -5323,6 +5510,11 @@ declare namespace LocalJSX {
          */
         "group"?: string;
         /**
+          * If `true`, the accordion uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted"?: boolean;
+        /**
           * The marker variant. Only applies if `button` is `false`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
          */
         "marker"?: AccordionMarker;
@@ -5361,6 +5553,65 @@ declare namespace LocalJSX {
           * The visual heading level of the summary.
          */
         "summaryVisualLevel"?: AccordionSummaryLevel;
+    }
+    /**
+     * Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.
+     * Stack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.
+     * Wrap rows in `ds-list > li` only for list semantics or to size (`size="lg"`) and invert them together.
+     * For a standalone collapsible section use `ds-accordion`.
+     * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsAccordionList {
+        /**
+          * If `true`, the user cannot open or close the row.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * The name of the group the row belongs to. Rows and `ds-accordion` elements with the same group name automatically close when another one in the same group is opened.
+          * @default ''
+         */
+        "group"?: string;
+        /**
+          * If `true`, the row uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted"?: boolean;
+        /**
+          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+         */
+        "marker"?: AccordionMarker;
+        /**
+          * The position of the marker.
+         */
+        "markerPosition"?: AccordionMarkerPosition;
+        /**
+          * Emitted when the row is closed.
+         */
+        "onDsClosed"?: (event: DsAccordionListCustomEvent<AccordionToggleDetail>) => void;
+        /**
+          * Emitted when the row is opened.
+         */
+        "onDsOpened"?: (event: DsAccordionListCustomEvent<AccordionToggleDetail>) => void;
+        /**
+          * Emitted when the row is opened or closed.
+         */
+        "onDsToggle"?: (event: DsAccordionListCustomEvent<AccordionToggleDetail>) => void;
+        /**
+          * If `true` the row is open.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * The size of the row. If not set, the size of an enclosing `ds-list` or the default (base) size is used. Nested rows inherit the size of their parent row.
+         */
+        "size"?: AccordionListSize;
+        /**
+          * The heading level of the summary
+          * @default 'h3'
+         */
+        "summaryLevel"?: AccordionSummaryLevel;
     }
     /**
      * Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.
@@ -5479,6 +5730,103 @@ declare namespace LocalJSX {
         "size"?: BadgeSize;
     }
     /**
+     * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
+     */
+    interface DsBrandButton {
+        /**
+          * Maps to `aria-controls` on the native element.
+          * @default ''
+         */
+        "a11yControls"?: string;
+        /**
+          * Maps to `aria-current` on the native element, e.g. `page`.
+          * @default ''
+         */
+        "a11yCurrent"?: string;
+        /**
+          * Maps to `aria-haspopup` on the native element.
+          * @default ''
+         */
+        "a11yHaspopup"?: string;
+        /**
+          * Maps to `aria-label` on the native element. Overrides the label text as accessible name.
+          * @default ''
+         */
+        "a11yLabel"?: string;
+        /**
+          * The brand color of the tile and its icon.
+          * @default 'purple'
+         */
+        "color"?: BrandButtonColor;
+        /**
+          * If `true`, the user cannot interact with the button.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Instructs browsers to download the URL instead of navigating to it. A value is used as the pre-filled file name.
+         */
+        "download"?: string;
+        /**
+          * The type of button.
+          * @default 'button'
+         */
+        "elementType"?: ButtonElementType;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
+          * Specifies the URL of the page the link goes to.
+          * @default ''
+         */
+        "href"?: string;
+        /**
+          * The brand icon shown above the label. Accepts either a URL to an SVG file or raw `<svg>` markup.
+          * @default ''
+         */
+        "icon"?: string;
+        /**
+          * If `true` a loading spinner replaces the icon.
+          * @default false
+         */
+        "loading"?: boolean;
+        /**
+          * The name of the element, used when submitting an HTML form.
+         */
+        "name"?: string;
+        /**
+          * Emitted when the button loses focus.
+         */
+        "onDsBlur"?: (event: DsBrandButtonCustomEvent<BrandButtonBlurDetail>) => void;
+        /**
+          * Emitted when the button has been clicked.
+         */
+        "onDsClick"?: (event: DsBrandButtonCustomEvent<BrandButtonClickDetail>) => void;
+        /**
+          * Emitted when the button has focus.
+         */
+        "onDsFocus"?: (event: DsBrandButtonCustomEvent<BrandButtonFocusDetail>) => void;
+        /**
+          * Emitted when the link has been clicked. Only with `href`.
+         */
+        "onDsNavigate"?: (event: DsBrandButtonCustomEvent<BrandButtonNavigateDetail>) => void;
+        /**
+          * Specifies the relationship of the target object to the link object. The value is a space-separated list of [link types](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types).
+          * @default ''
+         */
+        "rel"?: string;
+        /**
+          * Size of the brand icon and tile. Unset renders the base size.
+         */
+        "size"?: BrandButtonSize;
+        /**
+          * Specifies where to display the linked URL. Only applies when an `href` is provided.
+          * @default '_self'
+         */
+        "target"?: ButtonTarget;
+    }
+    /**
      * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
      */
     interface DsBrandIcon {
@@ -5546,15 +5894,6 @@ declare namespace LocalJSX {
           * @default ''
          */
         "a11yTitle"?: string;
-        /**
-          * A brand icon shown above the label instead of the regular leading/trailing icons. Accepts either a URL to an SVG file or raw `<svg>` markup. When set, `icon` and `iconRight` are ignored.
-          * @default ''
-         */
-        "brandIcon"?: string;
-        /**
-          * Size of the brand icon. Unset renders the base size.
-         */
-        "brandSize"?: ButtonBrandSize;
         /**
           * The color to use from your application's color palette.
           * @default 'primary'
@@ -5654,7 +5993,7 @@ declare namespace LocalJSX {
          */
         "shadow"?: boolean;
         /**
-          * Size of the button. Ignored when `brandIcon` is set — use `brandSize` instead.
+          * Size of the button.
          */
         "size"?: ButtonSize;
         /**
@@ -5792,7 +6131,7 @@ declare namespace LocalJSX {
      */
     interface DsCardActions {
         /**
-          * The value of the button, which is submitted with the form data.
+          * Horizontal alignment of the action buttons from tablet up.
          */
         "align"?: CardActionsAlignment;
     }
@@ -5802,7 +6141,7 @@ declare namespace LocalJSX {
     interface DsCardContent {
     }
     /**
-     * Card header renders the header section of a card with optional layout direction for title and image/icon.
+     * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
      */
     interface DsCardHeader {
         /**
@@ -5812,7 +6151,7 @@ declare namespace LocalJSX {
         "direction"?: CardHeaderDirection;
     }
     /**
-     * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+     * Card subtitle renders secondary text below the card title.
      */
     interface DsCardSubtitle {
         /**
@@ -7061,27 +7400,9 @@ declare namespace LocalJSX {
         "value"?: string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
      */
     interface DsItem {
-        /**
-          * The name of the group the accordion belongs to. Accordions with the same group name will automatically close when another accordion in the same group is opened.
-          * @default ''
-         */
-        "accordionGroup"?: string;
-        /**
-          * The marker variant. Only applies if `variant` is set to `accordion`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
-         */
-        "accordionMarker"?: AccordionMarker;
-        /**
-          * The position of the marker. Only applies if `variant` is set to `accordion`.
-         */
-        "accordionMarkerPosition"?: AccordionMarkerPosition;
-        /**
-          * If `true` the accordion is open.
-          * @default false
-         */
-        "accordionOpen"?: boolean;
         /**
           * The action icon variant. Controls which icon is displayed for `link` and `button` variants.
          */
@@ -7123,18 +7444,6 @@ declare namespace LocalJSX {
           * The visual size of the label. Defaults to `labelLevel` if not set.
          */
         "labelSize"?: ItemLabelSize;
-        /**
-          * Emitted when the accordion is closed.
-         */
-        "onDsAccordionClosed"?: (event: DsItemCustomEvent<AccordionToggleDetail>) => void;
-        /**
-          * Emitted when the accordion is opened.
-         */
-        "onDsAccordionOpened"?: (event: DsItemCustomEvent<AccordionToggleDetail>) => void;
-        /**
-          * Emitted when the accordion is toggled.
-         */
-        "onDsAccordionToggle"?: (event: DsItemCustomEvent<AccordionToggleDetail>) => void;
         /**
           * Emitted when the link element has clicked.
          */
@@ -7204,12 +7513,12 @@ declare namespace LocalJSX {
     }
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
-     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements.
-     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item elements.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.
+     * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements.
      */
     interface DsList {
         /**
-          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant `ds-item` elements.
+          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant `ds-item` and `ds-accordion-list` elements.
           * @default false
          */
         "inverted"?: boolean;
@@ -7219,7 +7528,7 @@ declare namespace LocalJSX {
          */
         "ordered"?: boolean;
         /**
-          * The size of the list items. If not set, the default (base) size is used. Cascades to descendant `ds-item` elements.
+          * The size of the list items. If not set, the default (base) size is used. Cascades to descendant `ds-item` and `ds-accordion-list` elements.
          */
         "size"?: ItemSize;
     }
@@ -7327,7 +7636,7 @@ declare namespace LocalJSX {
          */
         "closeHandler"?: () => void;
         /**
-          * Defines the color of the element Color type primary is deprecated, please use info instead.
+          * Defines the color of the element
          */
         "color"?: NotificationColor;
         /**
@@ -7335,6 +7644,11 @@ declare namespace LocalJSX {
           * @default ''
          */
         "heading"?: string;
+        /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
         /**
           * If `true` there will be no icon provided
           * @default false
@@ -7349,7 +7663,7 @@ declare namespace LocalJSX {
          */
         "onDsDidLoad"?: (event: DsNotificationCustomEvent<void>) => void;
         /**
-          * Defines the size of the notification, sm or md.
+          * Defines the size of the notification. Unset is the base size; `sm` reduces the padding.
          */
         "size"?: NotificationSize;
     }
@@ -7755,6 +8069,11 @@ declare namespace LocalJSX {
          */
         "color"?: ProgressBarColor;
         /**
+          * If `true` the bar spans the full screen width and the track has a square outer edge. By default the track is rounded, for a bar placed inside the content.
+          * @default false
+         */
+        "fullWidth"?: boolean;
+        /**
           * The value of the bar in percentage. So min is 0 and 100 would be the max value.
           * @default 0
          */
@@ -7770,7 +8089,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked"?: boolean;
@@ -7829,7 +8148,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the radio loses focus.
          */
         "onDsBlur"?: (event: DsRadioCustomEvent<RadioBlurDetail>) => void;
         /**
@@ -7837,16 +8156,16 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsRadioCustomEvent<RadioChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the radio has focus.
          */
         "onDsFocus"?: (event: DsRadioCustomEvent<RadioFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
           * @default false
          */
         "required"?: boolean;
@@ -7879,7 +8198,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color"?: InputColor;
@@ -7938,7 +8257,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading"?: boolean;
@@ -7960,12 +8279,12 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsRadioGroupCustomEvent<RadioGroupFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
           * @default true
          */
         "required"?: boolean;
@@ -7975,7 +8294,7 @@ declare namespace LocalJSX {
          */
         "tile"?: boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -8563,6 +8882,11 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
+        /**
           * Defines the icon of the notification.
           * @default ''
          */
@@ -8620,7 +8944,7 @@ declare namespace LocalJSX {
          */
         "size"?: SpinnerSize;
         /**
-          * Defines the look of the spinner
+          * Defines the look of the spinner. `logo` falls back to `circle` for brands that disable the logo (`--ds-spinner-logo-enabled: 0`), even when set explicitly.
           * @default 'logo'
          */
         "variation"?: SpinnerVariation;
@@ -9166,6 +9490,11 @@ declare namespace LocalJSX {
          */
         "heading": string;
         /**
+          * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
+        /**
           * Defines the icon of the notification.
           * @default ''
          */
@@ -9324,6 +9653,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "disabled": boolean;
         "group": string;
+        "inverted": boolean;
         "summaryLevel": AccordionSummaryLevel;
         "summaryVisualLevel": AccordionSummaryLevel;
         "summaryTitle": boolean;
@@ -9337,6 +9667,16 @@ declare namespace LocalJSX {
         "buttonIconOpen": string;
         "buttonLabelClose": string;
         "buttonIconClose": string;
+    }
+    interface DsAccordionListAttributes {
+        "open": boolean;
+        "disabled": boolean;
+        "group": string;
+        "inverted": boolean;
+        "size": AccordionListSize;
+        "summaryLevel": AccordionSummaryLevel;
+        "marker": AccordionMarker;
+        "markerPosition": AccordionMarkerPosition;
     }
     interface DsAlertContainerAttributes {
         "animated": boolean;
@@ -9361,6 +9701,22 @@ declare namespace LocalJSX {
         "color": BadgeColor;
         "position": BadgePosition;
         "pulse": boolean;
+    }
+    interface DsBrandButtonAttributes {
+        "color": BrandButtonColor;
+        "icon": string;
+        "size": BrandButtonSize;
+        "elementType": ButtonElementType;
+        "disabled": boolean;
+        "href": string;
+        "target": ButtonTarget;
+        "rel": string;
+        "download": string;
+        "loading": boolean;
+        "a11yControls": string;
+        "a11yCurrent": string;
+        "a11yLabel": string;
+        "a11yHaspopup": string;
     }
     interface DsBrandIconAttributes {
         "svg": string;
@@ -9389,8 +9745,6 @@ declare namespace LocalJSX {
         "icon": string;
         "iconTurn": boolean;
         "iconRight": string;
-        "brandIcon": string;
-        "brandSize": ButtonBrandSize;
         "noWrap": boolean;
         "name": string;
         "value": string;
@@ -9665,10 +10019,6 @@ declare namespace LocalJSX {
         "autoInvalidOff": boolean;
     }
     interface DsItemAttributes {
-        "accordionGroup": string;
-        "accordionMarker": AccordionMarker;
-        "accordionMarkerPosition": AccordionMarkerPosition;
-        "accordionOpen": boolean;
         "actionIcon": ItemActionIcon;
         "description": string;
         "disabled": boolean;
@@ -9716,6 +10066,7 @@ declare namespace LocalJSX {
         "alert": boolean;
         "closable": boolean;
         "color": NotificationColor;
+        "headingLevel": HeadingTag;
         "heading": string;
         "noIcon": boolean;
         "size": NotificationSize;
@@ -9790,6 +10141,7 @@ declare namespace LocalJSX {
         "background": ProgressBarBackground;
         "color": ProgressBarColor;
         "value": number;
+        "fullWidth": boolean;
     }
     interface DsRadioAttributes {
         "autoInvalidOff": boolean;
@@ -9922,6 +10274,7 @@ declare namespace LocalJSX {
     interface DsSnackbarAttributes {
         "color": SnackbarColor;
         "closable": boolean;
+        "headingLevel": HeadingTag;
         "heading": string;
         "message": string;
         "icon": string;
@@ -10047,6 +10400,7 @@ declare namespace LocalJSX {
     interface DsToastAttributes {
         "color": ToastColor;
         "closable": boolean;
+        "headingLevel": HeadingTag;
         "heading": string;
         "message": string;
         "icon": string;
@@ -10084,10 +10438,12 @@ declare namespace LocalJSX {
 
     interface IntrinsicElements {
         "ds-accordion": Omit<DsAccordion, keyof DsAccordionAttributes> & { [K in keyof DsAccordion & keyof DsAccordionAttributes]?: DsAccordion[K] } & { [K in keyof DsAccordion & keyof DsAccordionAttributes as `attr:${K}`]?: DsAccordionAttributes[K] } & { [K in keyof DsAccordion & keyof DsAccordionAttributes as `prop:${K}`]?: DsAccordion[K] };
+        "ds-accordion-list": Omit<DsAccordionList, keyof DsAccordionListAttributes> & { [K in keyof DsAccordionList & keyof DsAccordionListAttributes]?: DsAccordionList[K] } & { [K in keyof DsAccordionList & keyof DsAccordionListAttributes as `attr:${K}`]?: DsAccordionListAttributes[K] } & { [K in keyof DsAccordionList & keyof DsAccordionListAttributes as `prop:${K}`]?: DsAccordionList[K] };
         "ds-alert-container": Omit<DsAlertContainer, keyof DsAlertContainerAttributes> & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes]?: DsAlertContainer[K] } & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes as `attr:${K}`]?: DsAlertContainerAttributes[K] } & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes as `prop:${K}`]?: DsAlertContainer[K] };
         "ds-app-footer": Omit<DsAppFooter, keyof DsAppFooterAttributes> & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes]?: DsAppFooter[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `attr:${K}`]?: DsAppFooterAttributes[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `prop:${K}`]?: DsAppFooter[K] };
         "ds-app-navbar": Omit<DsAppNavbar, keyof DsAppNavbarAttributes> & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes]?: DsAppNavbar[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `attr:${K}`]?: DsAppNavbarAttributes[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `prop:${K}`]?: DsAppNavbar[K] };
         "ds-badge": Omit<DsBadge, keyof DsBadgeAttributes> & { [K in keyof DsBadge & keyof DsBadgeAttributes]?: DsBadge[K] } & { [K in keyof DsBadge & keyof DsBadgeAttributes as `attr:${K}`]?: DsBadgeAttributes[K] } & { [K in keyof DsBadge & keyof DsBadgeAttributes as `prop:${K}`]?: DsBadge[K] };
+        "ds-brand-button": Omit<DsBrandButton, keyof DsBrandButtonAttributes> & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes]?: DsBrandButton[K] } & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes as `attr:${K}`]?: DsBrandButtonAttributes[K] } & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes as `prop:${K}`]?: DsBrandButton[K] };
         "ds-brand-icon": Omit<DsBrandIcon, keyof DsBrandIconAttributes> & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes]?: DsBrandIcon[K] } & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes as `attr:${K}`]?: DsBrandIconAttributes[K] } & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes as `prop:${K}`]?: DsBrandIcon[K] };
         "ds-button": Omit<DsButton, keyof DsButtonAttributes> & { [K in keyof DsButton & keyof DsButtonAttributes]?: DsButton[K] } & { [K in keyof DsButton & keyof DsButtonAttributes as `attr:${K}`]?: DsButtonAttributes[K] } & { [K in keyof DsButton & keyof DsButtonAttributes as `prop:${K}`]?: DsButton[K] };
         "ds-button-group": Omit<DsButtonGroup, keyof DsButtonGroupAttributes> & { [K in keyof DsButtonGroup & keyof DsButtonGroupAttributes]?: DsButtonGroup[K] } & { [K in keyof DsButtonGroup & keyof DsButtonGroupAttributes as `attr:${K}`]?: DsButtonGroupAttributes[K] } & { [K in keyof DsButtonGroup & keyof DsButtonGroupAttributes as `prop:${K}`]?: DsButtonGroup[K] };
@@ -10167,8 +10523,18 @@ declare module "@stencil/core" {
             /**
              * Accordion displays collapsible content sections with open/close toggle buttons and optional animations.
              * Perfect for organizing large amounts of content into logical, expandable groups.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
              */
             "ds-accordion": LocalJSX.IntrinsicElements["ds-accordion"] & JSXBase.HTMLAttributes<HTMLDsAccordionElement>;
+            /**
+             * Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.
+             * Stack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.
+             * Wrap rows in `ds-list > li` only for list semantics or to size (`size="lg"`) and invert them together.
+             * For a standalone collapsible section use `ds-accordion`.
+             * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+             */
+            "ds-accordion-list": LocalJSX.IntrinsicElements["ds-accordion-list"] & JSXBase.HTMLAttributes<HTMLDsAccordionListElement>;
             /**
              * Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.
              */
@@ -10187,6 +10553,10 @@ declare module "@stencil/core" {
              * Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.
              */
             "ds-badge": LocalJSX.IntrinsicElements["ds-badge"] & JSXBase.HTMLAttributes<HTMLDsBadgeElement>;
+            /**
+             * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
+             */
+            "ds-brand-button": LocalJSX.IntrinsicElements["ds-brand-button"] & JSXBase.HTMLAttributes<HTMLDsBrandButtonElement>;
             /**
              * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
              */
@@ -10217,11 +10587,11 @@ declare module "@stencil/core" {
              */
             "ds-card-content": LocalJSX.IntrinsicElements["ds-card-content"] & JSXBase.HTMLAttributes<HTMLDsCardContentElement>;
             /**
-             * Card header renders the header section of a card with optional layout direction for title and image/icon.
+             * Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.
              */
             "ds-card-header": LocalJSX.IntrinsicElements["ds-card-header"] & JSXBase.HTMLAttributes<HTMLDsCardHeaderElement>;
             /**
-             * Card subtitle renders a subtitle heading for cards with an optional inverted style.
+             * Card subtitle renders secondary text below the card title.
              */
             "ds-card-subtitle": LocalJSX.IntrinsicElements["ds-card-subtitle"] & JSXBase.HTMLAttributes<HTMLDsCardSubtitleElement>;
             /**
@@ -10324,7 +10694,7 @@ declare module "@stencil/core" {
              */
             "ds-input": LocalJSX.IntrinsicElements["ds-input"] & JSXBase.HTMLAttributes<HTMLDsInputElement>;
             /**
-             * Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.
+             * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
              */
             "ds-item": LocalJSX.IntrinsicElements["ds-item"] & JSXBase.HTMLAttributes<HTMLDsItemElement>;
             /**
@@ -10333,8 +10703,8 @@ declare module "@stencil/core" {
             "ds-label": LocalJSX.IntrinsicElements["ds-label"] & JSXBase.HTMLAttributes<HTMLDsLabelElement>;
             /**
              * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
-             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements.
-             * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item elements.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.
+             * @variant is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements.
              */
             "ds-list": LocalJSX.IntrinsicElements["ds-list"] & JSXBase.HTMLAttributes<HTMLDsListElement>;
             /**

@@ -1,4 +1,5 @@
 import { ButtonTarget } from '../../actions/button/button.interfaces'
+import { HeadingTag } from '../../structure/heading/heading.interfaces'
 
 export const ALERT_TYPES = ['toast', 'snackbar'] as const
 
@@ -26,6 +27,7 @@ export type AlertColors = (typeof ALERT_COLORS)[number]
 export type Alert = {
   color?: AlertColors
   heading: string
+  headingLevel?: HeadingTag
   message: string
   duration?: number | 'infinite'
   closable: boolean
