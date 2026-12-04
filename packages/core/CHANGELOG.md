@@ -5,6 +5,50 @@ All notable changes to this project will be documented in this file.
 > 👋 **Welcome to the Helvetia Design System!** Coming from the Baloise Design System? Have a look at our
 > [migration guide](https://helvetia-design.vercel.app/?path=/docs/development-migrations-from-baloise--from-baloise) to get started.
 
+## 0.3.0
+
+### ✨ Features
+
+- **progress-bar**: The track now has rounded corners by default, so it fits inside content. New `fullWidth` prop (attribute `full-width`) restores the square track for a bar that spans the full screen width. ( [#450](https://github.com/helvetia-design/system/pull/450))
+
+- **notification/toast/snackbar**: Screen readers no longer read out the close and action buttons with every message. If your tests look for `role="alert"` or `role="status"` on the component itself, look inside it instead, e.g. `locator('ds-toast').getByRole('alert')`. ( [#440](https://github.com/helvetia-design/system/pull/440))
+  **notification/toast/snackbar**: New `headingLevel` prop sets the heading level so it fits your page structure. The default stays `h2` and the size does not change.
+  **notification**: The spacing around the status icon and brand icon is slightly adjusted.
+
+- **spinner**: Brands can now turn off the Helvetia logo. When a brand disables it, the spinner shows the circle variation even with variation="logo". ( [#450](https://github.com/helvetia-design/system/pull/450))
+
+- **tooltip**: ds-tooltip now waits 500ms before opening on hover; keyboard focus still opens instantly ( [#450](https://github.com/helvetia-design/system/pull/450))
+
+- **button**: `brandIcon` and `brandSize` are removed. Use `ds-brand-button` instead, with `color` (no `brand-` prefix), `icon` and `size="lg"`. ( [#494](https://github.com/helvetia-design/system/pull/494))
+  **button**: The CSS variable `--ds-button-brand-icon-padding` is renamed to `--ds-brand-button-padding`, and `.ds-button.has-brand-icon` to `.ds-button.ds-brand-button`.
+  **brand-button**: New `ds-brand-button`, a brand-colored tile with an icon above its label. It supports links, loading, disabled and `ds-button-group`.
+
+### 🩹 Fixes
+
+- **card**: Card no longer adds a page banner or contentinfo landmark per header and actions, `inverted` alone now gives the blue card, and the card subtitle `bold` and `inverted` props take effect. Title and subtitle expose their documented parts, and JSDoc is corrected. ( [#475](https://github.com/helvetia-design/system/pull/475))
+
+- **button-group**: A column button group without `align` now starts at the left instead of centering its buttons. This also applies to button groups inside cards. ( [#494](https://github.com/helvetia-design/system/pull/494))
+  **button-group**: A wide row group now shares the row between its buttons instead of stacking them on separate lines.
+
+- **progress-bar**: Fixes the bar showing empty on first paint and server-side render, animating from 0 on first update, and vanishing in Windows High Contrast mode ( [`30d51b7`](https://github.com/helvetia-design/system/commit/30d51b73e98a407a84ea403fea5f3aa0a7df8896))
+
+- **spinner**: The circle spinner now shows a light ring with a shorter arc that has rounded ends and rotates around it. The ring is now a see-through primary-colour tint (20%), so it picks up the colour of purple, red, green or yellow backgrounds. The small circle is 3px thick instead of 2px. Inverted, the arc is white on a 40% white ring. ( [#450](https://github.com/helvetia-design/system/pull/450))
+
+- **spinner**: The label is now left-aligned next to the spinner and centered below it. ( [#450](https://github.com/helvetia-design/system/pull/450))
+
+### 🧱 Updated Dependencies
+
+- **deps**: dependency updates ( [#442](https://github.com/helvetia-design/system/pull/442))
+  - @stencil/core: 4.45.3 → 4.45.5
+  - dompurify: 3.4.18 → 3.5.0
+  - focus-trap: 8.2.5 → 8.2.6
+  - libphonenumber-js: ^1.13.16 → ^1.13.17
+
+### ❤️ Thank You
+
+- [@dependabot](https://github.com/dependabot)
+- [@hirsch88](https://github.com/hirsch88)
+
 ## 0.2.0
 
 ### ✨ Features
