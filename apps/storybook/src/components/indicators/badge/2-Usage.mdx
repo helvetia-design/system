@@ -1,17 +1,6 @@
-import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks'
-import {
-  Banner,
-  BannerTabs,
-  CanvasTabs,
-  Footer,
-  InfoQuote,
-  Lead,
-  StoryHeading,
-  TokenOverview,
-  UsageExamples,
-} from '../../../../.storybook/blocks'
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, Footer, UsageExamples } from '../../../../.storybook/blocks'
 import * as BadgeStories from './badge.stories'
-import BadgeParts from './badge.parts.svg'
 import { BADGE_DOC_CONFIG, getBadgeTabs } from './badge.doc-config'
 
 <Meta title="Components/Indicators/Badge/Usage" name="Usage" />
@@ -21,79 +10,132 @@ import { BADGE_DOC_CONFIG, getBadgeTabs } from './badge.doc-config'
   tabs={getBadgeTabs('usage')}
 />
 
+## Tag, status label or badge
+
+Pick by meaning. Each of the three answers one question.
+
+| Component         | Answers               | Use it for                                                  |
+| ----------------- | --------------------- | ----------------------------------------------------------- |
+| `ds-tag`          | What is it?           | A category, a removable choice, a filter toggle, a box label. |
+| `ds-status-label` | What state?           | "Paid", "Pending", "Overdue". One per item, never clickable. |
+| `ds-badge`        | How many / look here? | A number, a dot or an icon. Never a text status.            |
+
 ## When to Use
 
-- Display notification counts (e.g., unread messages, pending items)
-- Show status information (e.g., online/offline, active/inactive)
-- Highlight new or updated content
-- Indicate priority levels or importance
+- Show a count: unread messages, open tasks, items in a cart (`value`, capped by `max`)
+- Draw the eye to something new with a dot or an icon
+- Number the steps of an ordered list (`base` size)
+- Sit inline after the label of a `ds-button`, `ds-tab` or `ds-segment-item`, or on the corner of a `ds-card` through its `badge` slot
 
 ## When NOT to Use
 
-- For displaying detailed information (use a tooltip or popover instead)
-- As a standalone component (badges should always be associated with another component)
-- For large amounts of text (badges should contain short, concise content)
+- For a textual state such as "Paid" or "Overdue" — use `ds-status-label`
+- For a category or a choice the user can toggle or remove — use `ds-tag`
+- For detailed information — use a tooltip or popover
+- For long text — a badge holds a number, an icon or nothing
 
 ## Do's and Don'ts
 
-### Text Content Examples
+### Content
 
-The most important guideline is keeping badge content short and concise. Here's how to do it right:
+A badge shows a number, an icon or a dot. Never a word, and never a state in text form.
 
 <UsageExamples
   items={[
     {
       type: 'correct',
-      title: 'Correct: Short & Concise',
+      title: 'Correct: A number with a label',
       content: (
-        <button className="ds-button is-primary">
-          <ds-badge color="danger">5</ds-badge>
-          Notifications
-        </button>
+        <ds-button>
+          Inbox
+          <ds-badge size="sm" value="3" label="3 unread messages"></ds-badge>
+        </ds-button>
       ),
-      description: 'Short numbers work best',
+      description: 'The number shows the amount, the label tells screen readers what is counted',
     },
     {
       type: 'incorrect',
-      title: 'Incorrect: Too Long',
+      title: 'Incorrect: A word as a badge',
       content: (
-        <button className="ds-button">
-          <ds-badge color="danger">You have 5 unread messages</ds-badge>
-          Notifications
-        </button>
+        <ds-button>
+          Inbox
+          <ds-badge size="sm" value="New"></ds-badge>
+        </ds-button>
       ),
-      description: 'Sentences break the layout',
+      description: 'Words are no count. Use a status label or a tag, and `value` is meant for short numbers',
     },
   ]}
 />
 
-### Content Type Examples
+### State
 
-A badge should indicate a number (e.g. `1`, `99`) to show an amount, or an icon to show a state — not a word or longer text.
+A state needs words. Do not use a colored badge to say "paid" or "overdue".
 
 <UsageExamples
   items={[
     {
       type: 'correct',
-      title: 'Correct: Number or Icon',
-      content: (
-        <button className="ds-button is-primary">
-          <ds-badge color="danger">99</ds-badge>
-          Notifications
-        </button>
-      ),
-      description: 'Numbers communicate an amount at a glance',
+      title: 'Correct: Status label for a state',
+      content: <ds-status-label color="danger" icon="alert-triangle">Overdue</ds-status-label>,
+      description: 'The state is written out and has its own colors',
     },
     {
       type: 'incorrect',
-      title: 'Incorrect: Word as Content',
+      title: 'Incorrect: Badge for a state',
+      content: <ds-badge color="danger" icon="alert-triangle" label="Overdue"></ds-badge>,
+      description: 'Sighted readers have to guess what the red icon means',
+    },
+  ]}
+/>
+
+### Dot or number
+
+A dot says "look here", a number says "how many". Use the dot when the amount does not matter.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Dot with a label',
       content: (
-        <button className="ds-button">
-          <ds-badge color="danger">New</ds-badge>
-          Notifications
-        </button>
+        <ds-button>
+          Inbox
+          <ds-badge size="sm" label="New activity"></ds-badge>
+        </ds-button>
       ),
-      description: 'Words should describe state via color or an icon, not text',
+      description: 'A badge without `value` and `icon` renders as a dot',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Dot on a status label',
+      content: (
+        <ds-status-label color="warning" icon="clock">
+          Pending
+          <ds-badge slot="badge" size="sm" color="warning"></ds-badge>
+        </ds-status-label>
+      ),
+      description: 'A dot is not allowed in the status label `badge` slot and logs a console warning',
+    },
+  ]}
+/>
+
+### Large numbers
+
+`max` caps the shown number at 99 by default. Give the real number in `label`.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Capped number, real count in the label',
+      content: <ds-badge value="150" label="150 unread messages"></ds-badge>,
+      description: 'Shows "99+", screen readers hear the real number',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: A number without a label',
+      content: <ds-badge value="150"></ds-badge>,
+      description: 'Screen readers hear "99+" only, and a console warning is logged',
     },
   ]}
 />

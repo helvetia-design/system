@@ -36,3 +36,23 @@ test.describe('component', () => {
     await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
   })
 })
+
+test.describe('action', () => {
+  test('names the button "Schliessen" (default language de) by default', async ({ page }) => {
+    await page.mount(`<ds-close></ds-close>`)
+
+    await new DsClose(page.locator('ds-close')).assertAccessibleName(/^Schliessen$/)
+  })
+
+  test('action="remove" names the button "Entfernen" (de)', async ({ page }) => {
+    await page.mount(`<ds-close action="remove"></ds-close>`)
+
+    await new DsClose(page.locator('ds-close')).assertAccessibleName(/^Entfernen$/)
+  })
+
+  test('subject is appended to the name', async ({ page }) => {
+    await page.mount(`<ds-close action="remove" subject="Auto"></ds-close>`)
+
+    await new DsClose(page.locator('ds-close')).assertAccessibleName(/^Entfernen Auto$/)
+  })
+})

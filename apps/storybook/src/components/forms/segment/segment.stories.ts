@@ -211,3 +211,14 @@ export const Form = Story({
   ),
 })
 Form.storyName = '🧩 Form'
+
+export const WithBadge = Story({
+  ...withRender(
+    () => `
+<ds-segment name="mail" label="Mail" value="inbox">
+  <ds-segment-item value="inbox" label="Inbox" badge="3" badge-label="3 unread messages"></ds-segment-item>
+  <ds-segment-item value="sent" label="Sent" badge="12" badge-label="12 sent messages"></ds-segment-item>
+</ds-segment>`,
+  ),
+})
+WithBadge.storyName = '🧩 With Badge'

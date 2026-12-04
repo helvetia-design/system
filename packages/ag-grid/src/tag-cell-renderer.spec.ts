@@ -23,18 +23,18 @@ describe('createTagCellRenderer', () => {
   })
 
   it('applies a static color', () => {
-    const renderer = createTagCellRenderer({ color: 'success' })
+    const renderer = createTagCellRenderer({ color: 'primary' })
     const cell = renderer(params('Active'))
 
-    expect(cell.querySelector('ds-tag')?.getAttribute('color')).toBe('success')
+    expect(cell.querySelector('ds-tag')?.getAttribute('color')).toBe('primary')
   })
 
   it('derives the color from the params via a function', () => {
     const renderer = createTagCellRenderer({
-      color: cellParams => (cellParams.value === 'Active' ? 'success' : 'grey'),
+      color: cellParams => (cellParams.value === 'Active' ? 'green-light' : 'grey'),
     })
 
-    expect(renderer(params('Active')).querySelector('ds-tag')?.getAttribute('color')).toBe('success')
+    expect(renderer(params('Active')).querySelector('ds-tag')?.getAttribute('color')).toBe('green-light')
     expect(renderer(params('Cancelled')).querySelector('ds-tag')?.getAttribute('color')).toBe('grey')
   })
 

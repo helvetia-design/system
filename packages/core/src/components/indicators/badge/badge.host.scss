@@ -57,14 +57,14 @@
   @include unselectable();
   @include font-smoothing();
 
+  // Anchor of the pulse ring; slots that position the badge override this
+  position: relative;
   display: inline-flex;
   vertical-align: text-top;
   justify-content: center;
   align-items: center;
-  hyphens: auto;
   @include typo.apply(badge);
   white-space: nowrap;
-  z-index: 1;
   cursor: inherit;
   min-width: var(--_badge-min-width);
   height: var(--_badge-height);
@@ -83,9 +83,14 @@
 }
 
 #badge {
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   gap: var(--_badge-gap);
+}
+
+.sr-only {
+  @include sr-only;
 }
 
 /**
@@ -97,59 +102,62 @@
 //
 // Colors
 // --------------------------------
-// The `grey` variant has no dedicated token group in the new Badge component tokens; it maps to
-// the `disabled` group, which carries the same grey-on-light-grey palette.
 $colors: (
-  'disabled': 'disabled',
-  'info': 'info',
-  'success': 'success',
-  'warning': 'warning',
-  'danger': 'danger',
+  'danger',
+  'info',
+  'success',
+  'warning',
+  'primary',
+  'purple',
+  'red',
+  'yellow',
+  'green',
+  'light-blue',
+  'disabled',
+  'invalid',
+  'done'
 );
 
-@each $color, $token in $colors {
+@each $color in $colors {
   :host(.is-#{$color}) {
-    --mod-badge-color-text: var(--ds-badge-#{$token}-color-text);
-    --mod-badge-color-background: var(--ds-badge-#{$token}-color-background);
-    --mod-badge-pulse-color: var(--ds-badge-#{$token}-color-background);
-    --mod-badge-icon-color: var(--ds-badge-#{$token}-color-text);
-    --icon-color: var(--ds-badge-#{$token}-color-text);
+    --mod-badge-color-text: var(--ds-badge-#{$color}-color-text);
+    --mod-badge-color-background: var(--ds-badge-#{$color}-color-background);
+    --mod-badge-pulse-color: var(--ds-badge-#{$color}-color-background);
+    --mod-badge-icon-color: var(--ds-badge-#{$color}-color-text);
+    --icon-color: var(--ds-badge-#{$color}-color-text);
   }
 }
 
 //
 // Sizes
 // --------------------------------
-:host(.is-sm) {
-  --mod-badge-radius: var(--ds-badge-size-sm-radius);
-  --mod-badge-height: var(--ds-badge-size-sm-height);
-  --mod-badge-min-width: var(--ds-badge-size-sm-height);
-  --mod-badge-icon-size: var(--ds-badge-size-sm-icon);
-  // ds-token-check: intentional — collapses the badge to a dot (no text), not a typography value
-  --mod-badge-font-size: 0rem;
-
-  --mod-badge-gap: var(--ds-badge-size-sm-gap);
-  --mod-badge-px: var(--ds-badge-size-sm-padding);
-  --mod-badge-py: var(--ds-badge-size-sm-padding);
-
-  max-width: var(--ds-badge-size-sm-height);
-  overflow: hidden;
-
-  > * {
-    display: none;
+@each $size in ('xs', 'sm', 'lg') {
+  :host(.is-#{$size}) {
+    --mod-badge-radius: var(--ds-badge-size-#{$size}-radius);
+    --mod-badge-height: var(--ds-badge-size-#{$size}-height);
+    --mod-badge-min-width: var(--ds-badge-size-#{$size}-height);
+    @include typo.mod(badge, 'badge-size-#{$size}-label-typo');
+    --mod-badge-icon-size: var(--ds-badge-size-#{$size}-icon);
+    --mod-badge-gap: var(--ds-badge-size-#{$size}-gap);
+    --mod-badge-px: var(--ds-badge-size-#{$size}-padding);
+    --mod-badge-py: var(--ds-badge-size-#{$size}-padding);
   }
 }
 
-:host(.is-lg) {
-  --mod-badge-min-width: var(--ds-badge-size-lg-height);
-  --mod-badge-height: var(--ds-badge-size-lg-height);
-  --mod-badge-radius: var(--ds-badge-size-lg-radius);
-  @include typo.mod(badge, 'badge-size-lg-label-typo');
-  --mod-badge-icon-size: var(--ds-badge-size-lg-icon);
+//
+// Dot (no value, no icon): 8px at xs/sm, 12px at base/lg
+// --------------------------------
+:host(.is-dot) {
+  --mod-badge-height: var(--ds-badge-dot-lg-size);
+  --mod-badge-min-width: var(--ds-badge-dot-lg-size);
+  --mod-badge-px: 0;
+  --mod-badge-py: 0;
+}
 
-  --mod-badge-gap: var(--ds-badge-size-lg-gap);
-  --mod-badge-px: var(--ds-badge-size-lg-padding);
-  --mod-badge-py: var(--ds-badge-size-lg-padding);
+:host(.is-dot.is-xs),
+:host(.is-dot.is-sm) {
+  --mod-badge-height: var(--ds-badge-dot-sm-size);
+  --mod-badge-min-width: var(--ds-badge-dot-sm-size);
 }
 
 /**
@@ -158,19 +166,46 @@ $colors: (
   * Define here the animations for the component.
   */
 
-:host(.is-pulse) {
-  animation: pulse 2s infinite;
+// Finite (WCAG 2.2.2): 2 iterations x 2s = 4s, and none at all under reduced motion.
+// A ring on a pseudo element animates transform and opacity only (compositor friendly).
+@media (prefers-reduced-motion: no-preference) {
+  :host(.is-pulse)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--_badge-pulse-color);
+    opacity: 0;
+    pointer-events: none;
+    animation: pulse 2s 2;
+  }
 }
 
 // ds-token-check: intentional — pulse animation geometry
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 var(--_badge-pulse-color);
+    opacity: 0.6;
+    transform: scale(1);
   }
   70% {
-    box-shadow: 0 0 0 0.5rem transparent;
+    opacity: 0;
+    transform: scale(1.8);
   }
   100% {
-    box-shadow: 0 0 0 0 transparent;
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/**
+  * Forced colors
+  * --------------------------------
+  * The fill is dropped in forced colors; an outline keeps dot and number badges visible.
+  */
+@media (forced-colors: active) {
+  :host {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+    --icon-color: CanvasText;
   }
 }

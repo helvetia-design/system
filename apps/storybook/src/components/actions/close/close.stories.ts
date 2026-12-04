@@ -33,3 +33,11 @@ export const AsButton = Story({
   },
 })
 AsButton.storyName = '🧩 Button'
+
+export const Remove = Story({
+  args: {
+    action: 'remove',
+    subject: 'Auto',
+  },
+})
+Remove.storyName = '🧩 Remove'

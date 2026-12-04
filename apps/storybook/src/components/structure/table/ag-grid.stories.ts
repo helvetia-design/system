@@ -107,9 +107,9 @@ const rowData: Policy[] = [
 ]
 
 const STATUS_TAG_COLORS: Record<string, string> = {
-  Active: 'success',
-  Pending: 'warning',
-  Cancelled: 'danger',
+  Active: 'green-light',
+  Pending: 'yellow-light',
+  Cancelled: 'red-light',
 }
 
 const columnDefs: GridOptions<Policy>['columnDefs'] = [
@@ -135,6 +135,7 @@ const columnDefs: GridOptions<Policy>['columnDefs'] = [
     headerName: 'Open Claims',
     cellRenderer: createBadgeCellRenderer<Policy>({
       color: 'danger',
+      label: params => `${params.value} open claims`,
     }),
   },
   {

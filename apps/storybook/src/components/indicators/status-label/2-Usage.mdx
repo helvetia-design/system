@@ -1,0 +1,161 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, Footer, UsageExamples } from '../../../../.storybook/blocks'
+import * as StatusLabelStories from './status-label.stories'
+import { STATUS_LABEL_DOC_CONFIG, getStatusLabelTabs } from './status-label.doc-config'
+
+<Meta title="Components/Indicators/Status-label/Usage" name="Usage" />
+<Banner label={'Usage'} section={STATUS_LABEL_DOC_CONFIG.section} color={STATUS_LABEL_DOC_CONFIG.color} />
+<BannerTabs of={StatusLabelStories} tabs={getStatusLabelTabs('usage')} />
+
+## Tag, status label or badge
+
+Pick by meaning. Each of the three answers one question.
+
+| Component         | Answers            | Use it for                                                       |
+| ----------------- | ------------------ | ---------------------------------------------------------------- |
+| `ds-tag`          | What is it?        | A category, a removable choice, a filter, a box label ("Tip"). Often several. |
+| `ds-status-label` | What state?        | "Paid", "Pending", "Overdue", "Bestseller". One per item. Never clickable. |
+| `ds-badge`        | How many / look here? | A number, a dot or an icon. Never a text status.              |
+
+## When to Use
+
+- Show the state of one item: an invoice is paid, a claim is in review, a policy is overdue
+- Highlight an offer on a card, such as "Bestseller"
+- Use the app colors (`grey`, `info`, `success`, `warning`, `danger`) in apps and the website colors (`purple`, `red`, `yellow`, `green`, `primary-dark`) on marketing pages
+
+## When NOT to Use
+
+- To name a category or topic — use `ds-tag`
+- For a choice the user can select, filter by or remove — use `ds-tag` with `selectable` or `closable`
+- For a count, a dot or an unread marker — use `ds-badge`
+- For an action or a link — use `ds-button`
+- For a message the user must notice or act on — use `ds-notification`
+
+## Do's and Don'ts
+
+### One state per item
+
+An item has one state. Several labels on one item compete and leave the reader guessing which one counts.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: One status label',
+      content: <ds-status-label color="warning" icon="clock">Pending</ds-status-label>,
+      description: 'One label states the one state of the item',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Several status labels',
+      content: (
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <ds-status-label color="warning" icon="clock">Pending</ds-status-label>
+          <ds-status-label color="info" icon="info-circle">In review</ds-status-label>
+          <ds-status-label color="danger" icon="alert-triangle">Overdue</ds-status-label>
+        </div>
+      ),
+      description: 'Three states at once, the reader cannot tell which one applies',
+    },
+  ]}
+/>
+
+### Never clickable
+
+A status label is not interactive. If the reader should act on it, use a component that looks and behaves like it can be acted on.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Selectable tag for a filter',
+      content: <ds-tag selectable>Paid</ds-tag>,
+      description: 'A selectable tag is a toggle button with a pressed state',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Status label inside a button',
+      content: (
+        <button type="button">
+          <ds-status-label color="success" icon="check">Paid</ds-status-label>
+        </button>
+      ),
+      description: 'The label looks like a state but behaves like an action',
+    },
+  ]}
+/>
+
+### Icon-only needs a label
+
+An icon-only status label shows no text, so screen readers need one.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Icon with a label',
+      content: <ds-status-label color="success" icon="check" label="Paid"></ds-status-label>,
+      description: 'The label prop is read by screen readers, the icon stays decorative',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Icon without a label',
+      content: <ds-status-label color="success" icon="check"></ds-status-label>,
+      description: 'The state is silent for screen readers and logs a console warning',
+    },
+  ]}
+/>
+
+### Badge in the corner
+
+The `badge` slot takes one icon-only badge. A dot says nothing next to a status text.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Badge with an icon',
+      content: (
+        <ds-status-label color="warning" icon="clock">
+          Pending
+          <ds-badge slot="badge" size="sm" icon="info-circle" color="warning" label="More info"></ds-badge>
+        </ds-status-label>
+      ),
+      description: 'The icon tells what the badge is about, the label names it',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Dot badge on a status label',
+      content: (
+        <ds-status-label color="warning" icon="clock">
+          Pending
+          <ds-badge slot="badge" size="sm" color="warning"></ds-badge>
+        </ds-status-label>
+      ),
+      description: 'A dot carries no meaning here and logs a console warning',
+    },
+  ]}
+/>
+
+### State, not category
+
+Colors and wording carry the meaning of a state. Keep them consistent across the application.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Status label for a state',
+      content: <ds-status-label color="danger" icon="alert-triangle">Overdue</ds-status-label>,
+      description: 'Danger colors map to a state the reader must care about',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Tag with a status color',
+      content: <ds-tag color="red-dark">Overdue</ds-tag>,
+      description: 'A tag names what something is. States belong in a status label',
+    },
+  ]}
+/>
+
+<Footer />

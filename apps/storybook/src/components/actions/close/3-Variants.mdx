@@ -34,4 +34,12 @@ Set the `button` prop to render the close control as a standalone `ds-button`. U
 
 <CanvasWithCodePen of={CloseStories.AsButton} />
 
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={CloseStories.Remove}></StoryHeading>
+
+Set `action="remove"` to name the control "Remove" instead of "Close", and `subject` to say what it removes. The accessible name becomes "Remove Auto". `ds-tag` uses this for its remove button, so several tags in a group stay distinguishable.
+
+<CanvasWithCodePen of={CloseStories.Remove} />
+
 <Footer />

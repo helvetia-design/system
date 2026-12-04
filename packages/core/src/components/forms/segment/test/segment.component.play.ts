@@ -313,3 +313,37 @@ test.describe('native form', () => {
     expect(await getFormEntries(page)).toEqual([['fruits', 'apple']])
   })
 })
+
+test.describe('item badge', () => {
+  // seam 17
+  test('renders a ds-badge after the label inside the radio name', async ({ page }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail">
+      <ds-segment-item value="inbox" label="Inbox" badge="3" badge-label="3 unread"></ds-segment-item>
+      <ds-segment-item value="sent" label="Sent"></ds-segment-item>
+    </ds-segment>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+
+    await expect(segment.itemBadge('inbox')).toBeVisible()
+    await expect(segment.itemBadge('sent')).toHaveCount(0)
+    await segment.assertBadgeAfterLabel('inbox')
+    await expect(segment.itemInput('inbox')).toHaveAccessibleName(/^Inbox 3 unread/)
+  })
+
+  test('iconOnly: the item aria-label includes the badge label', async ({ page }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail" icon-only>
+      <ds-segment-item value="inbox" label="Inbox" icon="message" badge="3" badge-label="3 unread"></ds-segment-item>
+    </ds-segment>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+
+    await expect(segment.itemInput('inbox')).toHaveAccessibleName(/^Inbox.*3 unread/)
+  })
+
+  test('a 3-digit badge stays inline and never overlaps the label text', async ({ page }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail">
+      <ds-segment-item value="inbox" label="Inbox" badge="120" badge-label="120 unread"></ds-segment-item>
+      <ds-segment-item value="sent" label="Sent"></ds-segment-item>
+    </ds-segment>`)
+
+    await new DsSegment(page.locator('ds-segment')).assertBadgeAfterLabel('inbox')
+  })
+})

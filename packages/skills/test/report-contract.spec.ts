@@ -33,7 +33,7 @@ function buckets(report: string) {
 const expectedCounts: Record<string, { attention: number; coverage: number }> = {
   'accordion': { attention: 13, coverage: 3 },
   'app': { attention: 8, coverage: 5 },
-  'badge': { attention: 3, coverage: 3 },
+  'badge': { attention: 4, coverage: 4 },
   'button': { attention: 13, coverage: 4 },
   'card': { attention: 9, coverage: 3 },
   'carousel': { attention: 22, coverage: 7 },

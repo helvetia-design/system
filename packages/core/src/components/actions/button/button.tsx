@@ -47,7 +47,6 @@ import { TOOLTIP_PLACEMENTS, type TooltipPlacement } from '../../overlays/toolti
  * @part icon - The leading icon wrapper.
  * @part label - The text label wrapper (`<span>`).
  * @part icon-right - The trailing icon wrapper.
- * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
  */
 @Component({
   tag: 'ds-button',
@@ -71,6 +70,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   @State() private fieldsetDisabled = false
   @State() language: DsLanguage = defaultConfig.language
   @State() announcement = ''
+  @State() hasBadge = false
 
   /**
    * PUBLIC PROPERTY API
@@ -306,6 +306,8 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    */
 
   componentWillLoad() {
+    this.hasBadge = this.hasSlottedBadge()
+
     this.inheritAttributes = inheritAttributes(this.el, [
       'title',
       'aria-label',
@@ -359,6 +361,10 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    * EVENT HANDLERS
    * ─────────────────────────────────────────────────────
    */
+
+  private hasSlottedBadge() {
+    return !!this.el.querySelector(':scope > ds-badge')
+  }
 
   private get isDisabled() {
     return this.disabled || this.fieldsetDisabled
@@ -497,6 +503,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           [`is-square`]: this.square,
           [`has-shadow`]: this.shadow,
           [`has-no-wrap`]: this.noWrap,
+          [`has-badge`]: this.hasBadge,
         }}
       >
         <TagType
@@ -539,7 +546,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
             ''
           )}
           <span part="label">
-            <slot />
+            <slot onSlotchange={() => (this.hasBadge = this.hasSlottedBadge())} />
           </span>
           {hasValue(this.iconRight) ? (
             <ds-icon

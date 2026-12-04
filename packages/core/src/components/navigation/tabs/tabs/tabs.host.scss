@@ -37,7 +37,6 @@
  * @prop --tabs-indicator-radius: Corner radius of the indicator.
  * @prop --tabs-tab-color-focus: Color of the keyboard focus ring on tab buttons.
  * @prop --tabs-tab-radius: Corner radius of the keyboard focus ring on tab buttons.
- * @prop --tabs-tab-badge-size: Reference size used to offset a slotted badge.
  * @prop --tabs-panel-px: Horizontal padding inside the content panel.
  * @prop --tabs-panel-py: Vertical padding inside the content panel.
  * @prop --tabs-panel-vertical-py: Vertical padding inside the content panel in vertical mode.
@@ -93,7 +92,6 @@
   @include vars.local(tabs-scroll-btn-color-active-background, var(--ds-tabs-scroll-btn-color-active-background));
   @include vars.local(tabs-scroll-btn-color-active-text, var(--ds-tabs-scroll-btn-color-active-text));
   @include vars.local(tabs-tab-radius, var(--ds-tabs-tab-radius));
-  @include vars.local(tabs-tab-badge-size, var(--ds-tabs-tab-badge-size));
 
   display: block;
 }

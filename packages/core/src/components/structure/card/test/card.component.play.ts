@@ -228,3 +228,40 @@ test.describe('component', () => {
     })
   })
 })
+
+test.describe('badge and label slots', () => {
+  // seam 16
+  test('slot="badge" is pinned to the top-right corner', async ({ page }) => {
+    await page.mount(
+      `<ds-card><ds-badge slot="badge" size="sm" value="3" label="3 new"></ds-badge><ds-card-content>Text</ds-card-content></ds-card>`,
+    )
+
+    await new DsCard(page.locator('ds-card')).assertBadgePinnedTopRight(page.locator('ds-badge'))
+  })
+
+  test('a first-child badge in the default slot is no longer positioned', async ({ page }) => {
+    await page.mount(
+      `<ds-card><ds-badge size="sm" value="3" label="3 new"></ds-badge><ds-card-content>Text</ds-card-content></ds-card>`,
+    )
+
+    await new DsCard(page.locator('ds-card')).assertBadgeNotPinned(page.locator('ds-badge'))
+  })
+
+  for (const position of ['left', 'center', 'right'] as const) {
+    test(`slot="label" sits on the top edge at ${position}`, async ({ page }) => {
+      await page.mount(
+        `<div style="width: 400px"><ds-card label-position="${position}"><ds-status-label slot="label" color="success">Bestseller</ds-status-label><ds-card-content>Text</ds-card-content></ds-card></div>`,
+      )
+
+      await new DsCard(page.locator('ds-card')).assertLabelOnTopEdge(page.locator('ds-status-label'), position)
+    })
+  }
+
+  test('slot="label" is left by default', async ({ page }) => {
+    await page.mount(
+      `<div style="width: 400px"><ds-card><ds-tag slot="label">Gut zu wissen</ds-tag><ds-card-content>Text</ds-card-content></ds-card></div>`,
+    )
+
+    await new DsCard(page.locator('ds-card')).assertLabelOnTopEdge(page.locator('ds-tag'), 'left')
+  })
+})

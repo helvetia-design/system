@@ -64,12 +64,28 @@
       </section>
 
       <section data-testid="badge">
-        <span>Badge</span>
-        <ds-tabs>
-          <ds-tab name="a"><ds-badge size="sm"></ds-badge>Tab A</ds-tab>
-          <ds-tab name="b">Tab B<ds-badge>!</ds-badge></ds-tab>
+        <span>Badge (inline after the label)</span>
+        <ds-tabs value="a">
+          <ds-tab name="a">Selected<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-tab>
+          <ds-tab name="b">Unselected<ds-badge size="sm" value="12" label="12 unread"></ds-badge></ds-tab>
+          <ds-tab name="c">Danger<ds-badge size="sm" color="danger" value="2" label="2 alerts"></ds-badge></ds-tab>
+          <ds-tab name="d">Dot<ds-badge size="sm" label="New"></ds-badge></ds-tab>
           <ds-tab-panel for="a">Content A</ds-tab-panel>
           <ds-tab-panel for="b">Content B</ds-tab-panel>
+          <ds-tab-panel for="c">Content C</ds-tab-panel>
+          <ds-tab-panel for="d">Content D</ds-tab-panel>
+        </ds-tabs>
+      </section>
+
+      <section data-testid="badge-inverted" class="s-bg-inverted">
+        <span>Badge inverted</span>
+        <ds-tabs inverted value="a">
+          <ds-tab name="a">Selected<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-tab>
+          <ds-tab name="b">Unselected<ds-badge size="sm" value="12" label="12 unread"></ds-badge></ds-tab>
+          <ds-tab name="c">Danger<ds-badge size="sm" color="danger" value="2" label="2 alerts"></ds-badge></ds-tab>
+          <ds-tab-panel for="a">Content A</ds-tab-panel>
+          <ds-tab-panel for="b">Content B</ds-tab-panel>
+          <ds-tab-panel for="c">Content C</ds-tab-panel>
         </ds-tabs>
       </section>
 

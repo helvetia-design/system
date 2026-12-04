@@ -1,0 +1,208 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../vars' as vars;
+@use '../../../typography' as typo;
+
+/**
+ * Variables
+ * --------------------------------
+ * Define here the css variables for the component to be able to use it in host or non-host mode
+ * These variables can be used in the component styles below and later on be overridden in themes.
+ *
+ * @prop --status-label-font-family: Font family of the status text.
+ * @prop --status-label-font-weight: Font weight of the status text.
+ * @prop --status-label-font-size: Font size of the status text.
+ * @prop --status-label-line-height: Line height of the status text.
+ * @prop --status-label-letter-spacing: Letter spacing of the status text.
+ * @prop --status-label-text-decoration: Text decoration of the status text.
+ * @prop --status-label-text-transform: Text transform of the status text.
+ * @prop --status-label-height: Height of the status label.
+ * @prop --status-label-radius: Border radius of the status label.
+ * @prop --status-label-px: Horizontal padding of the status label.
+ * @prop --status-label-gap: Gap between icon and text.
+ * @prop --status-label-icon-size: Size of the icon.
+ * @prop --status-label-color-background: Background color of the status label.
+ * @prop --status-label-color-text: Text color of the status label.
+ */
+
+:host {
+  @include vars.base(status-label);
+  @include typo.local(status-label, 'status-label-size-base-label-typo');
+
+  @include vars.local(status-label-height, var(--ds-status-label-size-base-height));
+  @include vars.local(status-label-radius, var(--ds-status-label-radius));
+  @include vars.local(status-label-px, var(--ds-status-label-size-base-padding-x));
+  @include vars.local(status-label-gap, var(--ds-status-label-size-base-gap));
+  @include vars.local(status-label-icon-size, var(--ds-status-label-size-base-icon));
+  @include vars.local(status-label-color-background, var(--ds-status-label-grey-color-background));
+  @include vars.local(status-label-color-text, var(--ds-status-label-grey-color-text));
+  @include vars.local(status-label-focus-color, var(--ds-alias-interaction-focus-color-base));
+}
+
+/**
+  * Basic Component Styles
+  * --------------------------------
+  * Define here the component styles using the mixin to support host and non-host mode for hybrid components.
+  */
+
+:host {
+  @include unselectable();
+  @include font-smoothing();
+  @include typo.apply(status-label);
+
+  // Corner badge is positioned against the host
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: bottom;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: var(--_status-label-height);
+  height: var(--_status-label-height);
+  gap: var(--_status-label-gap);
+  padding-inline: var(--_status-label-px);
+  border-radius: var(--_status-label-radius);
+  // Shape stays visible in forced colors
+  border: 1px solid transparent;
+  background-color: var(--_status-label-color-background);
+  color: var(--_status-label-color-text);
+
+  ds-icon {
+    --icon-size: var(--_status-label-icon-size);
+    --icon-inner-size: var(--_status-label-icon-size);
+    --icon-color: var(--_status-label-color-text);
+    flex-shrink: 0;
+  }
+}
+
+#label {
+  min-width: 0;
+  // clip only sideways: `hidden` would also cut descenders and the dot of "i" at the tight line-height
+  overflow-x: clip;
+  overflow-y: visible;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--_status-label-radius);
+
+  &:focus-visible {
+    // outline survives forced colors; inset so the label's clip does not cut it
+    outline: calc(var(--ds-alias-interaction-focus-size-inner-inset) * 1px) solid var(--_status-label-focus-color);
+    outline-offset: calc(var(--ds-alias-interaction-focus-size-inner-inset) * -1px);
+  }
+}
+
+.sr-only {
+  @include sr-only;
+}
+
+// Icon-only is a circle: width = height, no padding, icon centered
+:host(.is-icon-only) {
+  width: var(--_status-label-height);
+  padding-inline: 0;
+
+  #label {
+    display: none;
+  }
+}
+
+slot[name='badge']::slotted(*) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  transform: translate(50%, -50%);
+}
+
+// An interactive corner badge is a native <button> around the <ds-badge>: no button chrome, only a hit
+// area of at least 24x24 (WCAG 2.5.8) centered on the badge, so it sits exactly where a plain badge does.
+slot[name='badge']::slotted(button) {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ds-status-label-badge-target-size);
+  min-height: var(--ds-status-label-badge-target-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  // ds-token-check: intentional — transparent is a fixed CSS keyword, not a themeable value
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+slot[name='badge']::slotted(button:focus-visible) {
+  // Same ring as the other round controls; the transparent outline keeps it visible in forced colors
+  outline: 2px solid transparent;
+  box-shadow:
+    var(--ds-alias-interaction-focus-color-border) 0 0 0 calc(var(--ds-alias-interaction-focus-size-inner) * 1px),
+    var(--ds-alias-interaction-focus-color-base) 0 0 0 calc(var(--ds-alias-interaction-focus-size-outer) * 1px);
+}
+
+/**
+  * Variants and States
+  * --------------------------------
+  * Define here the variants and states like size or colors for the component.
+  */
+
+//
+// Colors
+// --------------------------------
+$colors: (
+  'grey',
+  'info',
+  'success',
+  'warning',
+  'danger',
+  'primary-dark',
+  'purple-light',
+  'purple-dark',
+  'red-light',
+  'red-dark',
+  'yellow-light',
+  'yellow-dark',
+  'green-light',
+  'green-dark'
+);
+
+@each $color in $colors {
+  :host(.is-#{$color}) {
+    --mod-status-label-color-background: var(--ds-status-label-#{$color}-color-background);
+    --mod-status-label-color-text: var(--ds-status-label-#{$color}-color-text);
+  }
+}
+
+// Dark fills take the inverted focus ring
+@each $color in ('primary-dark', 'purple-dark', 'red-dark', 'yellow-dark', 'green-dark') {
+  :host(.is-#{$color}) {
+    --mod-status-label-focus-color: var(--ds-alias-interaction-focus-color-inverted);
+  }
+}
+
+//
+// Sizes
+// --------------------------------
+@each $size in ('xs', 'sm') {
+  :host(.is-#{$size}) {
+    --mod-status-label-height: var(--ds-status-label-size-#{$size}-height);
+    --mod-status-label-px: var(--ds-status-label-size-#{$size}-padding-x);
+    --mod-status-label-gap: var(--ds-status-label-size-#{$size}-gap);
+    --mod-status-label-icon-size: var(--ds-status-label-size-#{$size}-icon);
+    @include typo.mod(status-label, 'status-label-size-#{$size}-label-typo');
+  }
+}
+
+/**
+  * Forced colors
+  * --------------------------------
+  */
+@media (forced-colors: active) {
+  :host {
+    border-color: CanvasText;
+    color: CanvasText;
+    --icon-color: CanvasText;
+  }
+}

@@ -7386,14 +7386,10 @@
     {
       "fileName": "badge.tsx",
       "tag": "ds-badge",
-      "overview": "Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.",
+      "overview": "Badge answers \"how many / look here\": a number, a dot or an icon. Never textual status — use `ds-status-label`.",
       "usage": {},
-      "docs": "Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.",
+      "docs": "Badge answers \"how many / look here\": a number, a dot or an icon. Never textual status — use `ds-status-label`.",
       "docsTags": [
-        {
-          "name": "slot",
-          "text": "- The badge content, which can be text or an icon."
-        },
         {
           "name": "part",
           "text": "badge - The badge element itself."
@@ -7404,22 +7400,27 @@
         }
       ],
       "encapsulation": "shadow",
-      "dependents": [],
+      "dependents": [
+        "ds-segment"
+      ],
       "dependencies": [
         "ds-icon"
       ],
       "dependencyGraph": {
         "ds-badge": [
           "ds-icon"
+        ],
+        "ds-segment": [
+          "ds-badge"
         ]
       },
       "props": [
         {
           "name": "color",
-          "type": "\"danger\" | \"disabled\" | \"info\" | \"success\" | \"warning\" | undefined",
+          "type": "\"danger\" | \"disabled\" | \"done\" | \"green\" | \"info\" | \"invalid\" | \"light-blue\" | \"primary\" | \"purple\" | \"red\" | \"success\" | \"warning\" | \"yellow\" | undefined",
           "complexType": {
             "original": "BadgeColor",
-            "resolved": "\"danger\" | \"disabled\" | \"info\" | \"success\" | \"warning\" | undefined",
+            "resolved": "\"danger\" | \"disabled\" | \"done\" | \"green\" | \"info\" | \"invalid\" | \"light-blue\" | \"primary\" | \"purple\" | \"red\" | \"success\" | \"warning\" | \"yellow\" | undefined",
             "references": {
               "BadgeColor": {
                 "location": "import",
@@ -7432,7 +7433,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": true,
-          "docs": "Define the color for the badge.",
+          "docs": "Define the color for the badge. `danger` is the default; `done` renders a check (list step).",
           "docsTags": [],
           "values": [
             {
@@ -7444,7 +7445,35 @@
               "type": "string"
             },
             {
+              "value": "done",
+              "type": "string"
+            },
+            {
+              "value": "green",
+              "type": "string"
+            },
+            {
               "value": "info",
+              "type": "string"
+            },
+            {
+              "value": "invalid",
+              "type": "string"
+            },
+            {
+              "value": "light-blue",
+              "type": "string"
+            },
+            {
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "value": "purple",
+              "type": "string"
+            },
+            {
+              "value": "red",
               "type": "string"
             },
             {
@@ -7456,6 +7485,10 @@
               "type": "string"
             },
             {
+              "value": "yellow",
+              "type": "string"
+            },
+            {
               "type": "undefined"
             }
           ],
@@ -7464,11 +7497,19 @@
           "getter": false,
           "setter": false,
           "oneOfValues": [
-            "disabled",
-            "info",
             "danger",
+            "info",
+            "success",
             "warning",
-            "success"
+            "primary",
+            "purple",
+            "red",
+            "yellow",
+            "green",
+            "light-blue",
+            "disabled",
+            "invalid",
+            "done"
           ]
         },
         {
@@ -7482,7 +7523,7 @@
           "mutable": false,
           "attr": "icon",
           "reflectToAttr": false,
-          "docs": "Name of the icon to show. If an icon is present, text should be hidden.",
+          "docs": "Name of the icon to show. Shown at every size.",
           "docsTags": [
             {
               "name": "default",
@@ -7501,51 +7542,62 @@
           "setter": false
         },
         {
-          "name": "position",
-          "type": "\"button\" | \"card\" | \"tabs\" | undefined",
+          "name": "label",
+          "type": "string",
           "complexType": {
-            "original": "BadgePosition",
-            "resolved": "\"button\" | \"card\" | \"tabs\" | undefined",
-            "references": {
-              "BadgePosition": {
-                "location": "import",
-                "path": "./badge.interfaces",
-                "id": "src/components/indicators/badge/badge.interfaces.ts::BadgePosition",
-                "referenceLocation": "BadgePosition"
-              }
-            }
+            "original": "string",
+            "resolved": "string",
+            "references": {}
           },
           "mutable": false,
-          "attr": "position",
-          "reflectToAttr": true,
-          "docs": "Defines where the badge is positioned relative to its host, e.g. the top right corner of a card.",
-          "docsTags": [],
-          "values": [
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Visually hidden accessible text, e.g. \"3 unread messages\". Reads the real number when it is capped by `max`.",
+          "docsTags": [
             {
-              "value": "button",
-              "type": "string"
-            },
-            {
-              "value": "card",
-              "type": "string"
-            },
-            {
-              "value": "tabs",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
+              "name": "default",
+              "text": "''"
             }
           ],
-          "optional": true,
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "card",
-            "button",
-            "tabs"
-          ]
+          "setter": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "max",
+          "reflectToAttr": false,
+          "docs": "Highest number shown. A larger number is shown as `${max}+` (99+).",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "99"
+            }
+          ],
+          "default": "99",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
         },
         {
           "name": "pulse",
@@ -7558,7 +7610,7 @@
           "mutable": false,
           "attr": "pulse",
           "reflectToAttr": true,
-          "docs": "If `true` the badge animates with a pulsing effect to draw attention to it.",
+          "docs": "If `true` the badge pulses a few times (max 5 seconds, never with reduced motion) to draw attention to it.",
           "docsTags": [
             {
               "name": "default",
@@ -7578,10 +7630,10 @@
         },
         {
           "name": "size",
-          "type": "\"lg\" | \"sm\" | undefined",
+          "type": "\"base\" | \"lg\" | \"sm\" | \"xs\" | undefined",
           "complexType": {
             "original": "BadgeSize",
-            "resolved": "\"lg\" | \"sm\" | undefined",
+            "resolved": "\"base\" | \"lg\" | \"sm\" | \"xs\" | undefined",
             "references": {
               "BadgeSize": {
                 "location": "import",
@@ -7594,15 +7646,23 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": true,
-          "docs": "Define the size of badge. Small is recommended for tabs.",
+          "docs": "Define the size of badge. xs 20 / sm 24 / base 32 (default) / lg 48 (ordered-list step).",
           "docsTags": [],
           "values": [
+            {
+              "value": "base",
+              "type": "string"
+            },
             {
               "value": "lg",
               "type": "string"
             },
             {
               "value": "sm",
+              "type": "string"
+            },
+            {
+              "value": "xs",
               "type": "string"
             },
             {
@@ -7614,9 +7674,40 @@
           "getter": false,
           "setter": false,
           "oneOfValues": [
+            "xs",
             "sm",
+            "base",
             "lg"
           ]
+        },
+        {
+          "name": "value",
+          "type": "number | string | undefined",
+          "complexType": {
+            "original": "number | string",
+            "resolved": "number | string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "value",
+          "reflectToAttr": false,
+          "docs": "The number (or short text) to show. Without `value` and `icon` the badge renders as a dot.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
         }
       ],
       "methods": [],
@@ -7695,12 +7786,7 @@
           "docs": "Vertical padding inside the badge."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "The badge content, which can be text or an icon."
-        }
-      ],
+      "slots": [],
       "parts": [
         {
           "name": "badge",
@@ -8491,6 +8577,61 @@
               }
             ],
             "docs": ""
+          },
+          {
+            "name": "assertToBeDot",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertNotToBeDot",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertScreenReaderText",
+            "params": [
+              {
+                "name": "text",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertVisibleTextHiddenFromAt",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertIconName",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertInlineIn",
+            "params": [
+              {
+                "name": "host",
+                "type": "E2ELocator"
+              }
+            ],
+            "docs": "Inline after the label: inside the host and vertically centered, not pinned to the corner."
+          },
+          {
+            "name": "assertTinted",
+            "params": [],
+            "docs": "Inline after the label: inside the host and vertically centered, not pinned to the corner. */ async assertInlineIn(host: E2ELocator) { const h = await host.boundingBox() const b = await this.el.boundingBox() expect(b!.x + b!.width).toBeLessThanOrEqual(h!.x + h!.width) expect(Math.abs(b!.y + b!.height / 2 - (h!.y + h!.height / 2))).toBeLessThan(3) } /** Host text color at 20% (semi-transparent fill)."
+          },
+          {
+            "name": "assertSolid",
+            "params": [],
+            "docs": "Inline after the label: inside the host and vertically centered, not pinned to the corner. */ async assertInlineIn(host: E2ELocator) { const h = await host.boundingBox() const b = await this.el.boundingBox() expect(b!.x + b!.width).toBeLessThanOrEqual(h!.x + h!.width) expect(Math.abs(b!.y + b!.height / 2 - (h!.y + h!.height / 2))).toBeLessThan(3) } /** Host text color at 20% (semi-transparent fill). */ async assertTinted() { await expect(this.el).toHaveCSS('background-color', /\\/ 0\\.2\\)$/) } /** Opaque own fill (e.g. `color=\"danger\"`)."
           }
         ]
       },
@@ -10462,10 +10603,6 @@
         {
           "name": "part",
           "text": "icon-right - The trailing icon wrapper."
-        },
-        {
-          "name": "attachment",
-          "text": "ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner."
         }
       ],
       "encapsulation": "shadow",
@@ -17137,11 +17274,7 @@
         },
         {
           "name": "slot",
-          "text": "header - Content displayed in the card header."
-        },
-        {
-          "name": "slot",
-          "text": "footer - Content displayed in the card footer."
+          "text": "picture - Image shown above the card, used with image-teaser."
         },
         {
           "name": "part",
@@ -17152,20 +17285,20 @@
           "text": "link - The link stretched over the whole card, only rendered if `href` is set."
         },
         {
-          "name": "attachment",
-          "text": "ds-badge top-right - Optional badge as the first child of the default slot, centered on the card's top-right corner."
+          "name": "slot",
+          "text": "badge - A `ds-badge`, pinned to the card's top-right corner. Read after the content."
+        },
+        {
+          "name": "slot",
+          "text": "label - A `ds-status-label` (e.g. Bestseller) or `ds-tag` on the card's top edge, placed by `labelPosition`. Read before the content."
         },
         {
           "name": "attachment",
-          "text": "ds-tag top-left position=left - Optional tag as the first child of the default slot, centered on the card's top edge, aligned left."
+          "text": "ds-badge top-right - Optional badge in the `badge` slot, centered on the card's top-right corner."
         },
         {
           "name": "attachment",
-          "text": "ds-tag top-center position=center - Optional tag as the first child of the default slot, centered on the card's top edge."
-        },
-        {
-          "name": "attachment",
-          "text": "ds-tag top-right position=right - Optional tag as the first child of the default slot, centered on the card's top edge, aligned right."
+          "text": "ds-status-label top-edge - Optional status label or tag in the `label` slot, centered on the card's top edge."
         }
       ],
       "encapsulation": "shadow",
@@ -17559,6 +17692,56 @@
           "setter": false
         },
         {
+          "name": "labelPosition",
+          "type": "\"center\" | \"left\" | \"right\"",
+          "complexType": {
+            "original": "CardLabelPosition",
+            "resolved": "\"center\" | \"left\" | \"right\"",
+            "references": {
+              "CardLabelPosition": {
+                "location": "import",
+                "path": "./card.interfaces",
+                "id": "src/components/structure/card/card.interfaces.ts::CardLabelPosition",
+                "referenceLocation": "CardLabelPosition"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "label-position",
+          "reflectToAttr": false,
+          "docs": "Where the `label` slot sits on the card's top edge.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'left'"
+            }
+          ],
+          "default": "'left'",
+          "values": [
+            {
+              "value": "center",
+              "type": "string"
+            },
+            {
+              "value": "left",
+              "type": "string"
+            },
+            {
+              "value": "right",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        {
           "name": "rel",
           "type": "string",
           "complexType": {
@@ -17750,10 +17933,6 @@
           "docs": "Border radius of the card."
         },
         {
-          "name": "--card-p",
-          "docs": "Padding inside the card."
-        },
-        {
           "name": "--card-gap",
           "docs": "Gap between card sections."
         },
@@ -17762,20 +17941,20 @@
           "docs": "Box shadow of the card."
         },
         {
-          "name": "--card-header-background",
-          "docs": "Background color of the card header."
+          "name": "--card-pl",
+          "docs": "Left padding inside the card."
         },
         {
-          "name": "--card-header-p",
-          "docs": "Padding inside the header section."
+          "name": "--card-pr",
+          "docs": "Right padding inside the card."
         },
         {
-          "name": "--card-footer-background",
-          "docs": "Background color of the card footer."
+          "name": "--card-pt",
+          "docs": "Top padding inside the card."
         },
         {
-          "name": "--card-footer-p",
-          "docs": "Padding inside the footer section."
+          "name": "--card-pb",
+          "docs": "Bottom padding inside the card."
         }
       ],
       "slots": [
@@ -17784,16 +17963,16 @@
           "docs": "The main card content."
         },
         {
-          "name": "footer",
-          "docs": "Content displayed in the card footer."
+          "name": "badge",
+          "docs": "A `ds-badge`, pinned to the card's top-right corner. Read after the content."
         },
         {
-          "name": "header",
-          "docs": "Content displayed in the card header."
+          "name": "label",
+          "docs": "A `ds-status-label` (e.g. Bestseller) or `ds-tag` on the card's top edge, placed by `labelPosition`. Read before the content."
         },
         {
           "name": "picture",
-          "docs": ""
+          "docs": "Image shown above the card, used with image-teaser."
         }
       ],
       "parts": [
@@ -19122,7 +19301,18 @@
         "class": "DsCard",
         "import": "@helvetia-design/playwright",
         "locators": [],
-        "actions": [],
+        "actions": [
+          {
+            "name": "boxes",
+            "params": [
+              {
+                "name": "slotted",
+                "type": "E2ELocator"
+              }
+            ],
+            "docs": ""
+          }
+        ],
         "assertions": [
           {
             "name": "assertToContainText",
@@ -19133,6 +19323,40 @@
               }
             ],
             "docs": ""
+          },
+          {
+            "name": "assertBadgePinnedTopRight",
+            "params": [
+              {
+                "name": "badge",
+                "type": "E2ELocator"
+              }
+            ],
+            "docs": "Slotted badge is centered on the card's top-right corner."
+          },
+          {
+            "name": "assertBadgeNotPinned",
+            "params": [
+              {
+                "name": "badge",
+                "type": "E2ELocator"
+              }
+            ],
+            "docs": "Slotted badge is centered on the card's top-right corner. */ async assertBadgePinnedTopRight(badge: E2ELocator) { const { card, cx, cy } = await this.boxes(badge) expect(Math.abs(cx - (card.x + card.width))).toBeLessThan(16) expect(Math.abs(cy - card.y)).toBeLessThan(3) } /** Slotted badge is NOT on the corner (old first-child positioning is gone)."
+          },
+          {
+            "name": "assertLabelOnTopEdge",
+            "params": [
+              {
+                "name": "label",
+                "type": "E2ELocator"
+              },
+              {
+                "name": "position",
+                "type": "'left' | 'center' | 'right'"
+              }
+            ],
+            "docs": "Slotted badge is centered on the card's top-right corner. */ async assertBadgePinnedTopRight(badge: E2ELocator) { const { card, cx, cy } = await this.boxes(badge) expect(Math.abs(cx - (card.x + card.width))).toBeLessThan(16) expect(Math.abs(cy - card.y)).toBeLessThan(3) } /** Slotted badge is NOT on the corner (old first-child positioning is gone). */ async assertBadgeNotPinned(badge: E2ELocator) { const { card, cy } = await this.boxes(badge) expect(Math.abs(cy - card.y)).toBeGreaterThan(8) } /** Slotted label sits on the card's top edge, aligned left, center or right."
           },
           {
             "name": "assertToContainText",
@@ -19188,10 +19412,6 @@
         {
           "name": "slot",
           "text": "- Action buttons or controls."
-        },
-        {
-          "name": "part",
-          "text": "card-actions - The card actions container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19223,7 +19443,7 @@
           "mutable": false,
           "attr": "align",
           "reflectToAttr": false,
-          "docs": "The value of the button, which is submitted with the form data.",
+          "docs": "Horizontal alignment of the action buttons from tablet up.",
           "docsTags": [],
           "values": [
             {
@@ -19257,12 +19477,7 @@
           "docs": "Action buttons or controls."
         }
       ],
-      "parts": [
-        {
-          "name": "card-actions",
-          "docs": "The card actions container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19277,10 +19492,6 @@
         {
           "name": "slot",
           "text": "- The card content (text, images, etc.)."
-        },
-        {
-          "name": "part",
-          "text": "card-content - The card content container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19297,12 +19508,7 @@
           "docs": "The card content (text, images, etc.)."
         }
       ],
-      "parts": [
-        {
-          "name": "card-content",
-          "docs": "The card content container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19310,17 +19516,13 @@
     {
       "fileName": "card-header.tsx",
       "tag": "ds-card-header",
-      "overview": "Card header renders the header section of a card with optional layout direction for title and image/icon.",
+      "overview": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "usage": {},
-      "docs": "Card header renders the header section of a card with optional layout direction for title and image/icon.",
+      "docs": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "docsTags": [
         {
           "name": "slot",
           "text": "- Header content (title, icon, image, etc.)."
-        },
-        {
-          "name": "part",
-          "text": "card-header - The card header container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19379,12 +19581,7 @@
           "docs": "Header content (title, icon, image, etc.)."
         }
       ],
-      "parts": [
-        {
-          "name": "card-header",
-          "docs": "The card header container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19392,9 +19589,9 @@
     {
       "fileName": "card-subtitle.tsx",
       "tag": "ds-card-subtitle",
-      "overview": "Card subtitle renders a subtitle heading for cards with an optional inverted style.",
+      "overview": "Card subtitle renders secondary text below the card title.",
       "usage": {},
-      "docs": "Card subtitle renders a subtitle heading for cards with an optional inverted style.",
+      "docs": "Card subtitle renders secondary text below the card title.",
       "docsTags": [
         {
           "name": "slot",
@@ -35921,8 +36118,10 @@
         "ds-select",
         "ds-slider",
         "ds-snackbar",
+        "ds-status-label",
         "ds-step",
         "ds-tabs",
+        "ds-tag",
         "ds-textarea",
         "ds-toast",
         "ds-toggle"
@@ -35995,10 +36194,16 @@
         "ds-snackbar": [
           "ds-icon"
         ],
+        "ds-status-label": [
+          "ds-icon"
+        ],
         "ds-step": [
           "ds-icon"
         ],
         "ds-tabs": [
+          "ds-icon"
+        ],
+        "ds-tag": [
           "ds-icon"
         ],
         "ds-textarea": [
@@ -56430,12 +56635,17 @@
       "dependents": [],
       "dependencies": [
         "ds-icon",
+        "ds-badge",
         "ds-spinner"
       ],
       "dependencyGraph": {
         "ds-segment": [
           "ds-icon",
+          "ds-badge",
           "ds-spinner"
+        ],
+        "ds-badge": [
+          "ds-icon"
         ]
       },
       "props": [
@@ -57747,6 +57957,16 @@
         ],
         "assertions": [
           {
+            "name": "assertBadgeAfterLabel",
+            "params": [
+              {
+                "name": "value",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
             "name": "assertSelectedValue",
             "params": [
               {
@@ -57799,6 +58019,61 @@
       "dependencies": [],
       "dependencyGraph": {},
       "props": [
+        {
+          "name": "badge",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "badge",
+          "reflectToAttr": false,
+          "docs": "Number shown in a small badge after the label. The badge follows the segment text color.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "badgeLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "badge-label",
+          "reflectToAttr": false,
+          "docs": "Accessible text of the badge (e.g. \"3 unread\"). Becomes part of the item's name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
         {
           "name": "description",
           "type": "string",
@@ -68105,6 +68380,398 @@
       "type": "web-component"
     },
     {
+      "fileName": "status-label.tsx",
+      "tag": "ds-status-label",
+      "overview": "Status label answers \"what state?\": one per item, never clickable and not a live region.\nUse `ds-tag` for categories and `ds-badge` for counts.",
+      "usage": {},
+      "docs": "Status label answers \"what state?\": one per item, never clickable and not a live region.\nUse `ds-tag` for categories and `ds-badge` for counts.",
+      "docsTags": [
+        {
+          "name": "slot",
+          "text": "- The status text."
+        },
+        {
+          "name": "slot",
+          "text": "badge - One icon-only `ds-badge` pinned to the top-right corner. A native `<button>` wrapping the badge makes it interactive."
+        },
+        {
+          "name": "part",
+          "text": "label - The text element."
+        },
+        {
+          "name": "part",
+          "text": "icon - The leading icon."
+        },
+        {
+          "name": "attachment",
+          "text": "ds-badge top-right - Optional icon-only badge in the `badge` slot, centered on the top-right corner."
+        }
+      ],
+      "encapsulation": "shadow",
+      "dependents": [],
+      "dependencies": [
+        "ds-icon",
+        "ds-tooltip"
+      ],
+      "dependencyGraph": {
+        "ds-status-label": [
+          "ds-icon",
+          "ds-tooltip"
+        ]
+      },
+      "props": [
+        {
+          "name": "color",
+          "type": "\"danger\" | \"green-dark\" | \"green-light\" | \"grey\" | \"info\" | \"primary-dark\" | \"purple-dark\" | \"purple-light\" | \"red-dark\" | \"red-light\" | \"success\" | \"warning\" | \"yellow-dark\" | \"yellow-light\" | undefined",
+          "complexType": {
+            "original": "StatusLabelColor",
+            "resolved": "\"danger\" | \"green-dark\" | \"green-light\" | \"grey\" | \"info\" | \"primary-dark\" | \"purple-dark\" | \"purple-light\" | \"red-dark\" | \"red-light\" | \"success\" | \"warning\" | \"yellow-dark\" | \"yellow-light\" | undefined",
+            "references": {
+              "StatusLabelColor": {
+                "location": "import",
+                "path": "./status-label.interfaces",
+                "id": "src/components/indicators/status-label/status-label.interfaces.ts::StatusLabelColor",
+                "referenceLocation": "StatusLabelColor"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "color",
+          "reflectToAttr": true,
+          "docs": "The color of the status label. Apps: grey, info, success, warning, danger. Website: purple, red, yellow, green (light/dark) and primary-dark.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "danger",
+              "type": "string"
+            },
+            {
+              "value": "green-dark",
+              "type": "string"
+            },
+            {
+              "value": "green-light",
+              "type": "string"
+            },
+            {
+              "value": "grey",
+              "type": "string"
+            },
+            {
+              "value": "info",
+              "type": "string"
+            },
+            {
+              "value": "primary-dark",
+              "type": "string"
+            },
+            {
+              "value": "purple-dark",
+              "type": "string"
+            },
+            {
+              "value": "purple-light",
+              "type": "string"
+            },
+            {
+              "value": "red-dark",
+              "type": "string"
+            },
+            {
+              "value": "red-light",
+              "type": "string"
+            },
+            {
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "value": "warning",
+              "type": "string"
+            },
+            {
+              "value": "yellow-dark",
+              "type": "string"
+            },
+            {
+              "value": "yellow-light",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "grey",
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "primary-dark",
+            "purple-light",
+            "purple-dark",
+            "red-light",
+            "red-dark",
+            "yellow-light",
+            "yellow-dark",
+            "green-light",
+            "green-dark"
+          ]
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "icon",
+          "reflectToAttr": false,
+          "docs": "Name of the icon shown before the text, in the text color.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Accessible text for an icon-only status label (visually hidden).",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "size",
+          "type": "\"base\" | \"sm\" | \"xs\" | undefined",
+          "complexType": {
+            "original": "StatusLabelSize",
+            "resolved": "\"base\" | \"sm\" | \"xs\" | undefined",
+            "references": {
+              "StatusLabelSize": {
+                "location": "import",
+                "path": "./status-label.interfaces",
+                "id": "src/components/indicators/status-label/status-label.interfaces.ts::StatusLabelSize",
+                "referenceLocation": "StatusLabelSize"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "size",
+          "reflectToAttr": true,
+          "docs": "The size of the status label.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "base",
+              "type": "string"
+            },
+            {
+              "value": "sm",
+              "type": "string"
+            },
+            {
+              "value": "xs",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "xs",
+            "sm",
+            "base"
+          ]
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "styles": [
+        {
+          "name": "--status-label-font-family",
+          "docs": "Font family of the status text."
+        },
+        {
+          "name": "--status-label-font-weight",
+          "docs": "Font weight of the status text."
+        },
+        {
+          "name": "--status-label-font-size",
+          "docs": "Font size of the status text."
+        },
+        {
+          "name": "--status-label-line-height",
+          "docs": "Line height of the status text."
+        },
+        {
+          "name": "--status-label-letter-spacing",
+          "docs": "Letter spacing of the status text."
+        },
+        {
+          "name": "--status-label-text-decoration",
+          "docs": "Text decoration of the status text."
+        },
+        {
+          "name": "--status-label-text-transform",
+          "docs": "Text transform of the status text."
+        },
+        {
+          "name": "--status-label-height",
+          "docs": "Height of the status label."
+        },
+        {
+          "name": "--status-label-radius",
+          "docs": "Border radius of the status label."
+        },
+        {
+          "name": "--status-label-px",
+          "docs": "Horizontal padding of the status label."
+        },
+        {
+          "name": "--status-label-gap",
+          "docs": "Gap between icon and text."
+        },
+        {
+          "name": "--status-label-icon-size",
+          "docs": "Size of the icon."
+        },
+        {
+          "name": "--status-label-color-background",
+          "docs": "Background color of the status label."
+        },
+        {
+          "name": "--status-label-color-text",
+          "docs": "Text color of the status label."
+        }
+      ],
+      "slots": [
+        {
+          "name": "",
+          "docs": "The status text."
+        },
+        {
+          "name": "badge",
+          "docs": "One icon-only `ds-badge` pinned to the top-right corner. A native `<button>` wrapping the badge makes it interactive."
+        }
+      ],
+      "parts": [
+        {
+          "name": "icon",
+          "docs": "The leading icon."
+        },
+        {
+          "name": "label",
+          "docs": "The text element."
+        }
+      ],
+      "customStates": [],
+      "listeners": [],
+      "pageObject": {
+        "class": "DsStatusLabel",
+        "import": "@helvetia-design/playwright",
+        "locators": [],
+        "actions": [
+          {
+            "name": "focusLabel",
+            "params": [],
+            "docs": ""
+          }
+        ],
+        "assertions": [
+          {
+            "name": "assertToContainText",
+            "params": [
+              {
+                "name": "text",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertScreenReaderText",
+            "params": [
+              {
+                "name": "text",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertTruncated",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertNotTruncated",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertTooltipText",
+            "params": [
+              {
+                "name": "text",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertBadgeTopRight",
+            "params": [],
+            "docs": ""
+          }
+        ]
+      },
+      "type": "web-component"
+    },
+    {
       "fileName": "step.tsx",
       "tag": "ds-step",
       "overview": "Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.",
@@ -69939,10 +70606,6 @@
         {
           "name": "slot",
           "text": "- The tab label, or an <a> element in navigation mode."
-        },
-        {
-          "name": "attachment",
-          "text": "ds-badge top-right size=sm - Optional small badge in the default slot, centered vertically on the top-right of the label. Only `size=\"sm\"` is positioned."
         }
       ],
       "encapsulation": "shadow",
@@ -70613,10 +71276,6 @@
         {
           "name": "--tabs-tab-radius",
           "docs": "Corner radius of the keyboard focus ring on tab buttons."
-        },
-        {
-          "name": "--tabs-tab-badge-size",
-          "docs": "Reference size used to offset a slotted badge."
         },
         {
           "name": "--tabs-panel-px",
@@ -72770,9 +73429,9 @@
     {
       "fileName": "tag.tsx",
       "tag": "ds-tag",
-      "overview": "Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.",
+      "overview": "Tag answers \"what is it?\": a category, a removable choice, a filter toggle or a box label. Often several.\nUse `ds-status-label` for a state and `ds-badge` for a count.",
       "usage": {},
-      "docs": "Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.",
+      "docs": "Tag answers \"what is it?\": a category, a removable choice, a filter toggle or a box label. Often several.\nUse `ds-status-label` for a state and `ds-badge` for a count.",
       "docsTags": [
         {
           "name": "slot",
@@ -72780,16 +73439,28 @@
         },
         {
           "name": "part",
-          "text": "label - The tag content element."
+          "text": "label - The tag text element."
+        },
+        {
+          "name": "part",
+          "text": "button - The toggle button of a `selectable` tag."
+        },
+        {
+          "name": "part",
+          "text": "count - The count segment at the right end."
         }
       ],
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
+        "ds-icon",
+        "ds-tooltip",
         "ds-close"
       ],
       "dependencyGraph": {
         "ds-tag": [
+          "ds-icon",
+          "ds-tooltip",
           "ds-close"
         ],
         "ds-close": [
@@ -72814,7 +73485,7 @@
           "mutable": false,
           "attr": "closable",
           "reflectToAttr": false,
-          "docs": "The theme type of the tag.",
+          "docs": "If `true`, a remove button (✕) is shown on the right. Only on base and lg; ignored on sm and on `selectable` tags.",
           "docsTags": [
             {
               "name": "default",
@@ -72834,10 +73505,10 @@
         },
         {
           "name": "color",
-          "type": "\"danger\" | \"disabled\" | \"green\" | \"green-dark\" | \"green-light\" | \"info\" | \"primary\" | \"purple\" | \"purple-dark\" | \"purple-light\" | \"red\" | \"red-dark\" | \"red-light\" | \"success\" | \"warning\" | \"yellow\" | \"yellow-dark\" | \"yellow-light\" | undefined",
+          "type": "\"green-dark\" | \"green-light\" | \"grey\" | \"primary\" | \"purple-dark\" | \"purple-light\" | \"red-dark\" | \"red-light\" | \"yellow-dark\" | \"yellow-light\" | undefined",
           "complexType": {
             "original": "TagColor",
-            "resolved": "\"danger\" | \"disabled\" | \"green\" | \"green-dark\" | \"green-light\" | \"info\" | \"primary\" | \"purple\" | \"purple-dark\" | \"purple-light\" | \"red\" | \"red-dark\" | \"red-light\" | \"success\" | \"warning\" | \"yellow\" | \"yellow-dark\" | \"yellow-light\" | undefined",
+            "resolved": "\"green-dark\" | \"green-light\" | \"grey\" | \"primary\" | \"purple-dark\" | \"purple-light\" | \"red-dark\" | \"red-light\" | \"yellow-dark\" | \"yellow-light\" | undefined",
             "references": {
               "TagColor": {
                 "location": "import",
@@ -72850,21 +73521,9 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "The theme type of the tag.",
+          "docs": "The color of the tag. Defaults to `grey`.",
           "docsTags": [],
           "values": [
-            {
-              "value": "danger",
-              "type": "string"
-            },
-            {
-              "value": "disabled",
-              "type": "string"
-            },
-            {
-              "value": "green",
-              "type": "string"
-            },
             {
               "value": "green-dark",
               "type": "string"
@@ -72874,15 +73533,11 @@
               "type": "string"
             },
             {
-              "value": "info",
+              "value": "grey",
               "type": "string"
             },
             {
               "value": "primary",
-              "type": "string"
-            },
-            {
-              "value": "purple",
               "type": "string"
             },
             {
@@ -72894,27 +73549,11 @@
               "type": "string"
             },
             {
-              "value": "red",
-              "type": "string"
-            },
-            {
               "value": "red-dark",
               "type": "string"
             },
             {
               "value": "red-light",
-              "type": "string"
-            },
-            {
-              "value": "success",
-              "type": "string"
-            },
-            {
-              "value": "warning",
-              "type": "string"
-            },
-            {
-              "value": "yellow",
               "type": "string"
             },
             {
@@ -72934,25 +73573,43 @@
           "getter": false,
           "setter": false,
           "oneOfValues": [
+            "grey",
             "primary",
-            "disabled",
-            "success",
-            "info",
-            "warning",
-            "danger",
-            "purple",
-            "red",
-            "yellow",
-            "green",
-            "purple-dark",
-            "red-dark",
-            "yellow-dark",
-            "green-dark",
             "purple-light",
             "red-light",
             "yellow-light",
-            "green-light"
+            "green-light",
+            "purple-dark",
+            "red-dark",
+            "yellow-dark",
+            "green-dark"
           ]
+        },
+        {
+          "name": "count",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "count",
+          "reflectToAttr": false,
+          "docs": "The number shown in a flush segment at the right end of the tag.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
         },
         {
           "name": "disabled",
@@ -72965,7 +73622,7 @@
           "mutable": false,
           "attr": "disabled",
           "reflectToAttr": true,
-          "docs": "If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.",
+          "docs": "If `true`, the tag is not interactive and has no remove button.",
           "docsTags": [
             {
               "name": "default",
@@ -72984,58 +73641,98 @@
           "setter": false
         },
         {
-          "name": "position",
-          "type": "\"center\" | \"left\" | \"right\" | undefined",
+          "name": "icon",
+          "type": "string",
           "complexType": {
-            "original": "TagPlacement",
-            "resolved": "\"center\" | \"left\" | \"right\" | undefined",
-            "references": {
-              "TagPlacement": {
-                "location": "import",
-                "path": "./tag.interfaces",
-                "id": "src/components/indicators/tag/tag.interfaces.ts::TagPlacement",
-                "referenceLocation": "TagPlacement"
-              }
-            }
+            "original": "string",
+            "resolved": "string",
+            "references": {}
           },
           "mutable": false,
-          "attr": "position",
-          "reflectToAttr": true,
-          "docs": "Choosing left or center the tag is aligned to that side in the ds-card.",
-          "docsTags": [],
-          "values": [
+          "attr": "icon",
+          "reflectToAttr": false,
+          "docs": "Name of the icon shown left of the text.",
+          "docsTags": [
             {
-              "value": "center",
-              "type": "string"
-            },
-            {
-              "value": "left",
-              "type": "string"
-            },
-            {
-              "value": "right",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
+              "name": "default",
+              "text": "''"
             }
           ],
-          "optional": true,
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "left",
-            "center",
-            "right"
-          ]
+          "setter": false
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "selectable",
+          "reflectToAttr": false,
+          "docs": "If `true`, the tag is a toggle button (`aria-pressed`) that flips `selected` on click.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "selected",
+          "reflectToAttr": true,
+          "docs": "If `true`, the selectable tag is selected (blue with a check). Updated on user activation.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
         },
         {
           "name": "size",
-          "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+          "type": "\"base\" | \"lg\" | \"md\" | \"sm\" | undefined",
           "complexType": {
             "original": "TagSize",
-            "resolved": "\"lg\" | \"md\" | \"sm\" | undefined",
+            "resolved": "\"base\" | \"lg\" | \"md\" | \"sm\" | undefined",
             "references": {
               "TagSize": {
                 "location": "import",
@@ -73048,9 +73745,13 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": false,
-          "docs": "The size of the tag element",
+          "docs": "The size of the tag element. `md` is a deprecated alias of `base`.",
           "docsTags": [],
           "values": [
+            {
+              "value": "base",
+              "type": "string"
+            },
             {
               "value": "lg",
               "type": "string"
@@ -73073,13 +73774,35 @@
           "setter": false,
           "oneOfValues": [
             "sm",
-            "md",
-            "lg"
+            "base",
+            "lg",
+            "md"
           ]
         }
       ],
       "methods": [],
       "events": [
+        {
+          "event": "dsChange",
+          "detail": "boolean",
+          "bubbles": true,
+          "complexType": {
+            "original": "TagChangeDetail",
+            "resolved": "boolean",
+            "references": {
+              "TagChangeDetail": {
+                "location": "import",
+                "path": "./tag.interfaces",
+                "id": "src/components/indicators/tag/tag.interfaces.ts::TagChangeDetail",
+                "referenceLocation": "TagChangeDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the user toggles a `selectable` tag. The detail is the new `selected` value.",
+          "docsTags": []
+        },
         {
           "event": "dsCloseClick",
           "detail": "MouseEvent",
@@ -73098,7 +73821,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the input got clicked.",
+          "docs": "Emitted when the remove button got clicked.",
           "docsTags": []
         }
       ],
@@ -73148,8 +73871,20 @@
           "docs": "Horizontal padding of the tag."
         },
         {
-          "name": "--tag-py",
-          "docs": "Vertical padding of the tag."
+          "name": "--tag-px-end",
+          "docs": "End padding of the tag (0 with a count)."
+        },
+        {
+          "name": "--tag-count-bg",
+          "docs": "Background color of the count segment."
+        },
+        {
+          "name": "--tag-count-color",
+          "docs": "Text color of the count segment."
+        },
+        {
+          "name": "--tag-height",
+          "docs": "Height of the tag."
         },
         {
           "name": "--tag-gap",
@@ -73168,8 +73903,24 @@
       ],
       "parts": [
         {
+          "name": "button",
+          "docs": "The toggle button of a `selectable` tag."
+        },
+        {
+          "name": "check",
+          "docs": ""
+        },
+        {
+          "name": "count",
+          "docs": "The count segment at the right end."
+        },
+        {
+          "name": "icon",
+          "docs": ""
+        },
+        {
           "name": "label",
-          "docs": "The tag content element."
+          "docs": "The tag text element."
         }
       ],
       "customStates": [],
@@ -74738,11 +75489,71 @@
             "name": "clickClose",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "toggle",
+            "params": [],
+            "docs": ""
           }
         ],
         "assertions": [
           {
             "name": "assertToContainText",
+            "params": [
+              {
+                "name": "text",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertCloseButton",
+            "params": [
+              {
+                "name": "visible",
+                "type": "boolean"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertCloseTargetSize",
+            "params": [
+              {
+                "name": "min",
+                "type": "number"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertPressed",
+            "params": [
+              {
+                "name": "pressed",
+                "type": "boolean"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertCountAtRightEnd",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertTruncated",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertNotTruncated",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertTooltipText",
             "params": [
               {
                 "name": "text",
@@ -81203,7 +82014,9 @@
       "dependents": [
         "ds-button",
         "ds-close",
-        "ds-hint"
+        "ds-hint",
+        "ds-status-label",
+        "ds-tag"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -81214,6 +82027,12 @@
           "ds-tooltip"
         ],
         "ds-hint": [
+          "ds-tooltip"
+        ],
+        "ds-status-label": [
+          "ds-tooltip"
+        ],
+        "ds-tag": [
           "ds-tooltip"
         ]
       },
@@ -82480,17 +83299,12 @@
       "path": "src/components/forms/toggle/toggle.interfaces.ts"
     },
     "src/components/indicators/badge/badge.interfaces.ts::BadgeSize": {
-      "declaration": "\"sm\" | \"lg\"",
+      "declaration": "\"sm\" | \"lg\" | \"base\" | \"xs\"",
       "docstring": "",
       "path": "src/components/indicators/badge/badge.interfaces.ts"
     },
     "src/components/indicators/badge/badge.interfaces.ts::BadgeColor": {
-      "declaration": "\"success\" | \"warning\" | \"danger\" | \"info\" | \"disabled\"",
-      "docstring": "",
-      "path": "src/components/indicators/badge/badge.interfaces.ts"
-    },
-    "src/components/indicators/badge/badge.interfaces.ts::BadgePosition": {
-      "declaration": "\"button\" | \"card\" | \"tabs\"",
+      "declaration": "\"primary\" | \"success\" | \"warning\" | \"danger\" | \"invalid\" | \"info\" | \"disabled\" | \"purple\" | \"red\" | \"yellow\" | \"green\" | \"light-blue\" | \"done\"",
       "docstring": "",
       "path": "src/components/indicators/badge/badge.interfaces.ts"
     },
@@ -82524,23 +83338,33 @@
       "docstring": "",
       "path": "src/components/indicators/spinner/spinner.interfaces.ts"
     },
-    "src/components/indicators/tag/tag.interfaces.ts::TagColor": {
-      "declaration": "\"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"disabled\" | \"purple\" | \"red\" | \"yellow\" | \"green\" | \"red-dark\" | \"yellow-dark\" | \"purple-dark\" | \"green-dark\" | \"green-light\" | \"red-light\" | \"purple-light\" | \"yellow-light\"",
+    "src/components/indicators/status-label/status-label.interfaces.ts::StatusLabelColor": {
+      "declaration": "\"success\" | \"warning\" | \"danger\" | \"info\" | \"grey\" | \"red-dark\" | \"yellow-dark\" | \"purple-dark\" | \"green-dark\" | \"green-light\" | \"red-light\" | \"purple-light\" | \"yellow-light\" | \"primary-dark\"",
       "docstring": "",
-      "path": "src/components/indicators/tag/tag.interfaces.ts"
+      "path": "src/components/indicators/status-label/status-label.interfaces.ts"
     },
-    "src/components/indicators/tag/tag.interfaces.ts::TagPlacement": {
-      "declaration": "\"left\" | \"right\" | \"center\"",
+    "src/components/indicators/status-label/status-label.interfaces.ts::StatusLabelSize": {
+      "declaration": "\"sm\" | \"base\" | \"xs\"",
+      "docstring": "",
+      "path": "src/components/indicators/status-label/status-label.interfaces.ts"
+    },
+    "src/components/indicators/tag/tag.interfaces.ts::TagColor": {
+      "declaration": "\"primary\" | \"grey\" | \"red-dark\" | \"yellow-dark\" | \"purple-dark\" | \"green-dark\" | \"green-light\" | \"red-light\" | \"purple-light\" | \"yellow-light\"",
       "docstring": "",
       "path": "src/components/indicators/tag/tag.interfaces.ts"
     },
     "src/components/indicators/tag/tag.interfaces.ts::TagSize": {
-      "declaration": "\"sm\" | \"lg\" | \"md\"",
+      "declaration": "\"sm\" | \"lg\" | \"base\" | \"md\"",
       "docstring": "",
       "path": "src/components/indicators/tag/tag.interfaces.ts"
     },
     "src/components/indicators/tag/tag.interfaces.ts::TagCloseClickDetail": {
       "declaration": "export type TagCloseClickDetail = MouseEvent",
+      "docstring": "",
+      "path": "src/components/indicators/tag/tag.interfaces.ts"
+    },
+    "src/components/indicators/tag/tag.interfaces.ts::TagChangeDetail": {
+      "declaration": "boolean",
       "docstring": "",
       "path": "src/components/indicators/tag/tag.interfaces.ts"
     },
@@ -82826,6 +83650,11 @@
     },
     "src/components/structure/card/card.interfaces.ts::CardSpace": {
       "declaration": "\"sm\" | \"lg\"",
+      "docstring": "",
+      "path": "src/components/structure/card/card.interfaces.ts"
+    },
+    "src/components/structure/card/card.interfaces.ts::CardLabelPosition": {
+      "declaration": "\"left\" | \"right\" | \"center\"",
       "docstring": "",
       "path": "src/components/structure/card/card.interfaces.ts"
     },

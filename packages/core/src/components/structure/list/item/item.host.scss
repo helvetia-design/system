@@ -322,7 +322,9 @@ $size-aliases: (
   // Intentional reuse: disabled items force slotted badges into ds-badge's own disabled look.
   ds-badge,
   ::slotted(ds-badge) {
+    // ds-token-check: intentional — borrows the badge's own disabled colors on purpose
     --badge-color-background: var(--ds-badge-disabled-color-background);
+    // ds-token-check: intentional — borrows the badge's own disabled colors on purpose
     --badge-color-text: var(--ds-badge-disabled-color-text);
   }
 }

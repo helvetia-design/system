@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  ComponentCssVariables,
+  ComponentDesignTokens,
+  ComponentParts,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as StatusLabelStories from './status-label.stories'
+import { STATUS_LABEL_DOC_CONFIG, getStatusLabelTabs } from './status-label.doc-config'
+
+<Meta title="Components/Indicators/Status-label/Styling" name="Styling" />
+
+<Banner label={'Styling'} section={STATUS_LABEL_DOC_CONFIG.section} color={STATUS_LABEL_DOC_CONFIG.color} />
+
+<BannerTabs of={StatusLabelStories} tabs={getStatusLabelTabs('styling')} />
+
+<ComponentParts component="status-label" />
+
+<ComponentCssVariables component="status-label" />
+
+<ComponentDesignTokens component="status-label" />
+
+<Footer />

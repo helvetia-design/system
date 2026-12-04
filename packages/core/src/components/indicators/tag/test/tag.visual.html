@@ -14,168 +14,154 @@
   </head>
   <body>
     <main class="ds-container">
-      <!-- Basic Style -->
       <section data-testid="basic">
         <span>Basic</span>
-        <ds-tag>Tag</ds-tag>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag>Tag</ds-tag>
+          <ds-tag icon="info-circle">With icon</ds-tag>
+          <ds-tag disabled>Disabled</ds-tag>
+        </div>
       </section>
 
-      <!-- Variants -->
-      <section data-testid="variants">
-        <span>Variants</span>
-        <ds-tag color="purple-light">
-          Title
-          <span class="ds-text is-regular is-primary-light">Subtitle</span>
-        </ds-tag>
-        <ds-tag color="purple-light">
-          <ds-icon name="info-circle"></ds-icon>
-          Title
-        </ds-tag>
-        <br />
-        <br />
-        <ds-tag small color="purple-light">
-          Title
-          <span class="ds-text is-regular is-primary-light">Subtitle</span>
-        </ds-tag>
-        <ds-tag small color="purple-light">
-          <ds-icon name="info-circle"></ds-icon>
-          <b>Title</b>
-        </ds-tag>
-      </section>
-
-      <!-- Closeable-->
-      <section data-testid="closeable">
-        <span>Closeable</span>
-        <ds-tag closable> Tag </ds-tag>
-      </section>
-
-      <!-- Sizes -->
-      <section data-testid="sizes">
-        <span>Sizes</span>
-        <ds-tag size="sm" closable> Small </ds-tag>
-        <ds-tag closable> Normal </ds-tag>
-        <ds-tag size="md" closable> Medium </ds-tag>
-        <ds-tag size="lg" closable> Large </ds-tag>
-      </section>
-
-      <!-- Colors-->
       <section data-testid="colors">
         <span>Colors</span>
-        <ds-tag closable>
-          <ds-icon name="info-circle"></ds-icon>
-          base
-        </ds-tag>
-        <ds-tag color="primary" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          primary
-        </ds-tag>
-        <ds-tag disabled closable>
-          <ds-icon name="info-circle"></ds-icon>
-          disabled
-        </ds-tag>
-        <br />
-        <br />
-        <ds-tag color="info" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          info
-        </ds-tag>
-        <ds-tag color="success" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          success
-        </ds-tag>
-        <ds-tag color="warning" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          warning
-        </ds-tag>
-        <ds-tag color="danger" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          danger
-        </ds-tag>
-        <br />
-        <br />
-        <ds-tag color="purple-dark" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          purple dark
-        </ds-tag>
-        <ds-tag color="red-dark" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          red dark
-        </ds-tag>
-        <ds-tag color="yellow-dark" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          yellow dark
-        </ds-tag>
-        <ds-tag color="green-dark" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          green dark
-        </ds-tag>
-        <br />
-        <br />
-        <ds-tag color="purple" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          purple
-        </ds-tag>
-        <ds-tag color="red" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          red
-        </ds-tag>
-        <ds-tag color="yellow" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          yellow
-        </ds-tag>
-        <ds-tag color="green" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          green
-        </ds-tag>
-        <br />
-        <br />
-        <ds-tag color="purple-light" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          purple light
-        </ds-tag>
-        <ds-tag color="red-light" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          red light
-        </ds-tag>
-        <ds-tag color="yellow-light" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          yellow light
-        </ds-tag>
-        <ds-tag color="green-light" closable>
-          <ds-icon name="info-circle"></ds-icon>
-          green light
-        </ds-tag>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag color="grey" icon="info-circle">grey</ds-tag>
+          <ds-tag color="primary" icon="info-circle">primary</ds-tag>
+          <ds-tag color="purple-light" icon="info-circle">purple-light</ds-tag>
+          <ds-tag color="red-light" icon="info-circle">red-light</ds-tag>
+          <ds-tag color="yellow-light" icon="info-circle">yellow-light</ds-tag>
+          <ds-tag color="green-light" icon="info-circle">green-light</ds-tag>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag color="purple-dark" icon="info-circle">purple-dark</ds-tag>
+          <ds-tag color="red-dark" icon="info-circle">red-dark</ds-tag>
+          <ds-tag color="yellow-dark" icon="info-circle">yellow-dark</ds-tag>
+          <ds-tag color="green-dark" icon="info-circle">green-dark</ds-tag>
+        </div>
       </section>
-      <!-- Card Position -->
-      <section data-testid="card-position">
-        <span>Card Position</span>
+
+      <section data-testid="sizes">
+        <span>Sizes</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag size="sm" icon="info-circle">sm</ds-tag>
+          <ds-tag size="base" icon="info-circle">base</ds-tag>
+          <ds-tag size="lg" icon="info-circle">lg</ds-tag>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag size="md">md (deprecated, renders base)</ds-tag>
+        </div>
+      </section>
+
+      <section data-testid="closable">
+        <span>Closable (base only)</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag closable size="sm">sm</ds-tag>
+          <ds-tag closable size="base">base</ds-tag>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag closable color="primary">primary</ds-tag>
+          <ds-tag closable color="purple-dark">purple-dark</ds-tag>
+          <ds-tag closable color="green-light">green-light</ds-tag>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag closable disabled>Disabled</ds-tag>
+        </div>
+      </section>
+
+      <section data-testid="selectable">
+        <span>Selectable</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag selectable size="sm">sm</ds-tag>
+          <ds-tag selectable size="base">base</ds-tag>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag selectable selected size="sm">sm</ds-tag>
+          <ds-tag selectable selected size="base">base</ds-tag>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag selectable disabled>Disabled</ds-tag>
+          <ds-tag selectable selected disabled>Disabled selected</ds-tag>
+          <ds-tag selectable closable>Selectable wins over closable</ds-tag>
+        </div>
+      </section>
+
+      <section data-testid="count">
+        <span>Count</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag count="12" color="grey">grey</ds-tag>
+          <ds-tag count="12" color="primary">primary</ds-tag>
+          <ds-tag count="12" color="purple-light">purple-light</ds-tag>
+          <ds-tag count="12" color="red-dark">red-dark</ds-tag>
+          <ds-tag count="12" color="green-dark">green-dark</ds-tag>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag count="3" size="sm">sm</ds-tag>
+          <ds-tag count="3" size="base">base</ds-tag>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag count="1250">Large number</ds-tag>
+        </div>
+      </section>
+
+      <section data-testid="inverted" class="s-bg-inverted">
+        <span>Inverted</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag color="white">white</ds-tag>
+          <ds-tag color="white" closable>white closable</ds-tag>
+          <ds-tag color="white" count="12">white count</ds-tag>
+          <ds-tag color="grey" closable>grey</ds-tag>
+          <ds-tag color="purple-light" closable>purple-light</ds-tag>
+          <ds-tag color="green-dark" closable>green-dark</ds-tag>
+        </div>
+      </section>
+
+      <section data-testid="truncated">
+        <span>Truncated</span>
+        <div style="width: 8rem"><ds-tag>Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-tag></div>
+        <div style="width: 8rem"><ds-tag selectable>Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-tag></div>
+      </section>
+
+      <section data-testid="in-card">
+        <span>Card label slot</span>
         <div class="ds-stack">
-          <ds-card>
-            <ds-tag color="yellow" position="right">first child</ds-tag>
+          <ds-card label-position="left">
+            <ds-tag slot="label" color="yellow-dark">Gut zu wissen</ds-tag>
+            <ds-card-header><ds-card-title>Label left</ds-card-title></ds-card-header>
             <ds-card-content>Lorem ipsum dolor sit amet.</ds-card-content>
           </ds-card>
-          <ds-card>
-            <ds-card-header>
-              <ds-tag color="yellow" position="left">left</ds-tag>
-              <ds-card-title>Nested in header</ds-card-title>
-            </ds-card-header>
+          <ds-card label-position="center">
+            <ds-tag slot="label" color="yellow-dark">Gut zu wissen</ds-tag>
+            <ds-card-header><ds-card-title>Label center</ds-card-title></ds-card-header>
             <ds-card-content>Lorem ipsum dolor sit amet.</ds-card-content>
           </ds-card>
-          <ds-card>
-            <ds-card-header>
-              <ds-tag color="yellow" position="center">center</ds-tag>
-              <ds-card-title>Nested in header</ds-card-title>
-            </ds-card-header>
-            <ds-card-content>Lorem ipsum dolor sit amet.</ds-card-content>
-          </ds-card>
-          <ds-card>
-            <ds-card-header>
-              <ds-tag color="yellow" position="right">right</ds-tag>
-              <ds-card-title>Nested in header</ds-card-title>
-            </ds-card-header>
+          <ds-card label-position="right">
+            <ds-tag slot="label" color="yellow-dark">Gut zu wissen</ds-tag>
+            <ds-card-header><ds-card-title>Label right</ds-card-title></ds-card-header>
             <ds-card-content>Lorem ipsum dolor sit amet.</ds-card-content>
           </ds-card>
         </div>
+      </section>
+
+      <section data-testid="in-group">
+        <span>Tag group</span>
+        <ds-tag-group>
+          <ds-tag color="purple-light">One</ds-tag>
+          <ds-tag color="green-light">Two</ds-tag>
+          <ds-tag selectable>Three</ds-tag>
+          <ds-tag closable>Four</ds-tag>
+        </ds-tag-group>
+      </section>
+
+      <section data-testid="stress">
+        <span>Stress</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-tag>Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-tag>
+          <ds-tag>A long multi-word label that must stay on one line</ds-tag>
+          <ds-tag>1</ds-tag>
+          <ds-tag></ds-tag>
+        </div>
+        <div style="width: 12rem"><ds-tag closable>Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-tag></div>
       </section>
     </main>
   </body>
