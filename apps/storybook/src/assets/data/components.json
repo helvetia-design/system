@@ -9333,9 +9333,9 @@
     {
       "fileName": "brand-icon.tsx",
       "tag": "ds-brand-icon",
-      "overview": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "overview": "BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.",
       "usage": {},
-      "docs": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "docs": "BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.",
       "docsTags": [
         {
           "name": "part",

@@ -87,3 +87,74 @@ test.describe('motion', () => {
     })
   })
 })
+
+test.describe('keyboard', () => {
+  const MARKUP = `
+    <button id="before">Before</button>
+    <ds-toast closable action="Undo" heading="Information">Your changes have been saved.</ds-toast>
+    <button id="after">After</button>
+  `
+
+  test('Tab reaches action then close, then leaves the toast', async ({ page }) => {
+    await page.mount(MARKUP)
+    const component = new DsToast(page.locator('ds-toast'))
+
+    await page.locator('#before').focus()
+    await page.keyboard.press('Tab')
+    await expect(component.action.getByRole('button', { name: 'Undo' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(component.el.locator('ds-close').getByRole('button')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#after')).toBeFocused()
+  })
+
+  for (const key of ['Enter', ' '] as const) {
+    test(`close button activates with ${key === ' ' ? 'Space' : key}`, async ({ page }) => {
+      await page.mount(MARKUP)
+      const component = new DsToast(page.locator('ds-toast'))
+      const closeSpy = await component.el.spyOnEvent('dsCloseClick')
+
+      await component.el.locator('ds-close').getByRole('button').focus()
+      await page.keyboard.press(key)
+      expect(closeSpy).toHaveReceivedEventTimes(1)
+    })
+
+    test(`action button activates with ${key === ' ' ? 'Space' : key}`, async ({ page }) => {
+      await page.mount(MARKUP)
+      const component = new DsToast(page.locator('ds-toast'))
+      const actionSpy = await component.el.spyOnEvent('dsActionClick')
+
+      await component.action.getByRole('button', { name: 'Undo' }).focus()
+      await page.keyboard.press(key)
+      expect(actionSpy).toHaveReceivedEventTimes(1)
+    })
+  }
+
+  test('Escape does not close the toast', async ({ page }) => {
+    await page.mount(MARKUP)
+    const component = new DsToast(page.locator('ds-toast'))
+    const closeSpy = await component.el.spyOnEvent('dsCloseClick')
+
+    await component.el.locator('ds-close').getByRole('button').focus()
+    await page.keyboard.press('Escape')
+    expect(closeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('focus inside pauses auto-dismiss; leaving resumes it (2.2.1)', async ({ page }) => {
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container><button id="after">After</button>`)
+    const container = page.locator('ds-alert-container')
+    await container.evaluate((el: HTMLDsAlertContainerElement) =>
+      el.addAlert({ heading: 'Information', message: 'Saved.', closable: true, duration: 1000 } as any),
+    )
+    const toast = container.locator('ds-toast')
+    await expect(toast).toHaveClass(/is-visible/)
+
+    await toast.locator('ds-close').getByRole('button').focus()
+    // well past duration (1000ms) + exit animation (300ms): a running timer would have removed it
+    await page.waitForTimeout(2500)
+    await expect(toast).toHaveCount(1)
+
+    await page.locator('#after').focus()
+    await expect(toast).toHaveCount(0, { timeout: 5000 })
+  })
+})
