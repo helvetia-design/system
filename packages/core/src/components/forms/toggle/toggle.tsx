@@ -35,14 +35,20 @@ import {
 import { HTMLStencilElement } from '@stencil/core/internal'
 
 /**
- * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+ * Toggle renders a switch-like form control for toggling between on/off states.
  *
  * @slot - The toggle label content.
- * @slot helper - The helper or hint text below the toggle.
- * @slot invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`.
+ * @slot invalid-text - Overrides the `invalidText` prop with custom markup.
+ * @slot start - Content placed before the toggle inside the field.
+ * @slot end - Content placed after the toggle inside the field.
+ * @part inner - The outer wrapper element rendered by the field.
+ * @part control - The container around the label and the input.
+ * @part start - The `start` slot element rendered by the field.
+ * @part end - The `end` slot element rendered by the field.
  * @part label - The label element wrapping the toggle.
  * @part input - The native HTML checkbox input element.
  * @part slot - The content slot wrapper.
+ * @part description - The invalid text element, rendered only when `invalid` or `invalidText` is set.
  */
 @Component({
   tag: 'ds-toggle',
@@ -53,7 +59,6 @@ import { HTMLStencilElement } from '@stencil/core/internal'
 export class Toggle implements DsComponentInterface {
   inputId = `ds-tg-${toggleIds++}`
   private inheritAttributes: Attributes = {}
-  private nativeInput?: HTMLInputElement
   private initialValue = false
   private disconnectInvalidTextSlotWatcher?: () => void
 
@@ -66,7 +71,6 @@ export class Toggle implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
   @AttachInternals() internals!: ElementInternals
 
-  @State() focused = false
   @State() hasInvalidTextSlotContent = false
   @State() private fieldsetDisabled = false
 
@@ -234,7 +238,6 @@ export class Toggle implements DsComponentInterface {
 
   private handleBlur = (ev: FocusEvent) => {
     if (this.isDisabled || this.readonly) return
-    this.focused = false
     this.dsBlur.emit(ev)
   }
 
@@ -245,7 +248,6 @@ export class Toggle implements DsComponentInterface {
 
   private handleFocus = (ev: FocusEvent) => {
     if (this.isDisabled || this.readonly) return
-    this.focused = true
     this.dsFocus.emit(ev)
   }
 
@@ -305,7 +307,6 @@ export class Toggle implements DsComponentInterface {
             onChange={ev => this.handleChange(ev)}
             onFocus={this.handleFocus}
             onBlur={this.handleBlur}
-            ref={inputEl => (this.nativeInput = inputEl)}
             {...this.inheritAttributes}
           />
           <div id="slot" part="slot">
