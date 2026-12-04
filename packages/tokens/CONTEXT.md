@@ -267,6 +267,19 @@ This applies to _every_ token carrying the responsive extension, not just the th
 the Device layer — a Component-level responsive token (e.g. `Component.Logo.Size`) gets the same
 bare-name-is-auto-switching treatment from the same build-time formatter step.
 
+### Fluid tokens
+
+A **fluid** Device/Component dimension (Text.Size, Space, Container gutters) scales linearly with
+the viewport instead of stepping at breakpoints.
+
+- **Shape:** `$extensions["com.helvetia.fluid"] = { min, max, step }`. `min`/`max` are token refs, `step` is `{value, unit: "px"}` (explicit, never inferred). `$value` stays `min`, so DTCG tools degrade to it.
+- **Shared range:** Alias `📐 Breakpoint.FluidMin` / `FluidMax` = 360 / 1440 px. Looked up by path; no per-token range.
+- **Emit:** the bare var becomes `clamp(min rem, b rem + slope·100 vw, max rem)` (rem + vw, never px, so text zoom still scales; 4 decimals). A second `@supports (width: round(1px, 1px))` block re-declares it as `round(clamp(…), step)`. The `@supports` wrapper is required: an invalid `round()` in a custom property is not dropped at parse time, so a plain fallback declaration can't work.
+- **No `@media` re-declaration:** fluid tokens are excluded from the stepped tablet/desktop blocks, which would overwrite the clamp. Never override a fluid var in a `@media` block.
+- **Validator** (`validate-fluid.ts`, fails the build): min/max resolve to px or rem; step > 0 px; `max ≤ 2.5 × min` (WCAG 1.4.4); `min` = responsive mobile and `max` = responsive desktop; min/max multiples of step.
+- **Legacy:** `com.helvetia.responsive` and the `-mobile/-tablet/-desktop` vars stay (plain values, not clamps), as do the JS `*Mobile/*Desktop` exports and the Figma 3-mode sync, until the next major.
+- **Helper:** `fluidValueToCss(min, max, range, step)` in `css-value.ts` returns `{clamp, rounded}`.
+
 ### Token Categories
 
 Common categories in the Alias layer:

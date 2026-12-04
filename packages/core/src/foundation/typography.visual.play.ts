@@ -1,4 +1,4 @@
-import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { expectScreenshot, fluidViewportTests, screenshot, test } from '@helvetia-design/playwright'
 
 const TAG = 'typography'
 const VARIANTS = ['size', 'color', 'family', 'weight', 'line-height']
@@ -17,3 +17,5 @@ VARIANTS.forEach(variant => {
     await expectScreenshot(el, image(variant))
   })
 })
+
+fluidViewportTests(VARIANTS, image)

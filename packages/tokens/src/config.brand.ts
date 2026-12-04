@@ -1,8 +1,9 @@
 import { readFileSync, writeFileSync, unlinkSync } from 'fs'
 import { Config } from 'style-dictionary'
+import { ROOT_FONT_SIZE_PX } from './css-value.js'
 import { BASE_CSS_TRANSFORMS } from './config.base.js'
 
-const basePxFontSize = 16
+const basePxFontSize = ROOT_FONT_SIZE_PX
 
 /**
  * Recursively merges a brand's token tree onto Base's, returning the COMPLETE tree — every

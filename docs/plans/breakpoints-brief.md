@@ -63,3 +63,4 @@ Plan approved 2026-12-04 (`docs/plans/components/breakpoints-plan.md`), all reco
 4. Add `xl:` prefix replacing `widescreen:`/`desktop-xl:`.
 5. Shape, logo, brand icon tile, modal margin, popup padding stay stepped at md/lg.
 6. Figma moves to two modes only in the next major.
+7. (S2, 2026-12-04) Component tokens that reference a fluid Device token go fluid (same endpoints as their old steps). Exception: the decision-5 list stays stepped — `Popup.Padding` gets its own stepped value matching `Popup.Closable.PaddingEnd`.

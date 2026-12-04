@@ -111,12 +111,12 @@ if (isLg) {
 
 ### Responsive Spacing
 
-Always use `--ds-device-*` tokens for responsive values — the bare name auto-switches at breakpoints:
+Always use `--ds-device-*` tokens for responsive values — the bare name is fluid between 360px and 1440px for large sizes and spacings:
 
 ```css
 .container {
-  padding: var(--ds-device-space-base);  /* auto-responsive */
-  font-size: var(--ds-device-text-size-base);  /* auto-responsive */
+  padding: var(--ds-device-space-lg);  /* fluid: 24px → 32px */
+  font-size: var(--ds-device-text-size-xl);  /* fluid: 20px → 24px */
 }
 ```
 

@@ -54,8 +54,9 @@ Assign purpose to raw values. This is where design decisions live.
 
 ### 📱 **Device Tokens** — Responsive Values
 
-Alias values that change per breakpoint (typography sizes, spacing) — the bare token
-auto-switches between mobile, tablet, and desktop as the viewport changes.
+Alias values that change with the viewport (typography sizes, spacing). Large sizes and spacings
+are fluid: the bare token is a `clamp()` that grows linearly from its minimum at 360px to its
+maximum at 1440px.
 
 **Used by developers** for any value that should respond to screen size.
 
@@ -87,11 +88,11 @@ Map alias and device tokens to specific component states and variants.
 
 | Token                          | References                | Behavior                     |
 | ------------------------------- | -------------------------- | ----------------------------- |
-| \`--ds-device-text-size-xl\`     | Alias font-size scale       | Auto-switches at breakpoints |
-| \`--ds-device-space-16\`         | Alias space scale           | Auto-switches at breakpoints |
-| \`--ds-device-text-size-xl-mobile\`  | \`--ds-device-text-size-xl\`  | Always mobile value          |
-| \`--ds-device-text-size-xl-tablet\`  | \`--ds-device-text-size-xl\`  | Always tablet value          |
-| \`--ds-device-text-size-xl-desktop\` | \`--ds-device-text-size-xl\`  | Always desktop value         |
+| \`--ds-device-text-size-xl\`     | Alias font-size scale       | Fluid, 360px → 1440px        |
+| \`--ds-device-space-lg\`         | Alias space scale           | Fluid, 360px → 1440px        |
+| \`--ds-device-text-size-xl-mobile\`  | \`--ds-device-text-size-xl\`  | Deprecated: always min value |
+| \`--ds-device-text-size-xl-tablet\`  | \`--ds-device-text-size-xl\`  | Deprecated: stepped tablet value |
+| \`--ds-device-text-size-xl-desktop\` | \`--ds-device-text-size-xl\`  | Deprecated: always max value |
 
 ### Component Tokens — UI-Specific Values
 
@@ -144,29 +145,36 @@ Token names are composed of ordered segments that narrow scope:
 
 ---
 
-## How Device Tokens Auto-Switch
+## How Fluid Device Tokens Work
 
-**Always prefer the bare `--ds-device-*` name** in component code — it auto-switches at
-breakpoints. The `-mobile`/`-tablet`/`-desktop` variants exist only for special cases where you
-need to force a specific breakpoint's value.
+**Always prefer the bare `--ds-device-*` name** in component code. A fluid token declares a
+`min` and a `max` in `com.helvetia.fluid` in the token source; the build turns them into a
+`clamp()` between 360px and 1440px. Where `round()` is supported, the value is also snapped to a
+step (1px for text, 4px for spacing).
 
 ```css
 :root {
-  --ds-device-text-size-xl: var(--ds-font-size-28);  /* mobile: 1.75rem */
+  --ds-device-space-lg: clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem); /* 24px at 360px → 32px at 1440px */
 }
 
-@media (min-width: 769px) {
+@supports (width: round(1px, 1px)) {
   :root {
-    --ds-device-text-size-xl: var(--ds-font-size-40); /* tablet: 2.5rem */
-  }
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --ds-device-text-size-xl: var(--ds-font-size-40); /* desktop: 2.5rem */
+    --ds-device-space-lg: round(clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem), 4px);
   }
 }
 ```
+
+Tokens without a fluid range (small text sizes, `base` and smaller spacings) stay fixed.
+
+### Deprecated: `-mobile`, `-tablet`, `-desktop`
+
+The `--ds-device-*-mobile`, `-tablet` and `-desktop` variables still exist but are deprecated and
+removed in the next major. For a fluid token, `-mobile` equals the min and `-desktop` the max; `-tablet`
+keeps the old stepped value. Use the bare name, or the min and max values from the token source.
+
+### In Figma
+
+The Figma collection still has the modes Mobile, Tablet and Desktop until the next major. Read Mobile as the 360px (min) value and Desktop as the 1440px (max) value. Tablet holds the deprecated stepped value, so don't design against it.
 
 ---
 

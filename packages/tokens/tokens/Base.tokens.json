@@ -1199,6 +1199,16 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}"
       },
+      "FluidMin": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.7}",
+        "$description": "Viewport width where fluid tokens sit at their min value."
+      },
+      "FluidMax": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}",
+        "$description": "Viewport width where fluid tokens reach their max value."
+      },
       "Tablet": {
         "$type": "dimension",
         "$value": "{🔗 Alias.📐 Breakpoint.MD}",
@@ -2102,6 +2112,10 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "Display": {
+          "$type": "number",
+          "$value": "{🌐 Global.🔤 Font.LineHeight.5}"
         }
       },
       "Weight": {
@@ -6333,6 +6347,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.20}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.20}",
+            "max": "{🌐 Global.📏 Dimension.Space.24}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.20}",
             "tablet": "{🌐 Global.📏 Dimension.Space.20}",
@@ -6353,6 +6375,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.24}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.24}",
+            "max": "{🌐 Global.📏 Dimension.Space.32}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.24}",
             "tablet": "{🌐 Global.📏 Dimension.Space.24}",
@@ -6373,6 +6403,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.32}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.32}",
+            "max": "{🌐 Global.📏 Dimension.Space.48}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.32}",
             "tablet": "{🌐 Global.📏 Dimension.Space.40}",
@@ -6393,6 +6431,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.48}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.48}",
+            "max": "{🌐 Global.📏 Dimension.Space.64}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.48}",
             "tablet": "{🌐 Global.📏 Dimension.Space.56}",
@@ -6413,6 +6459,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.56}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.56}",
+            "max": "{🌐 Global.📏 Dimension.Space.96}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.56}",
             "tablet": "{🌐 Global.📏 Dimension.Space.72}",
@@ -6433,6 +6487,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.64}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.64}",
+            "max": "{🌐 Global.📏 Dimension.Space.128}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.64}",
             "tablet": "{🌐 Global.📏 Dimension.Space.96}",
@@ -6548,6 +6610,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.16}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.16}",
+              "max": "{🌐 Global.🔤 Font.Size.18}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.16}",
               "tablet": "{🌐 Global.🔤 Font.Size.18}",
@@ -6588,6 +6658,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.24}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.24}",
+              "max": "{🌐 Global.🔤 Font.Size.32}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.24}",
               "tablet": "{🌐 Global.🔤 Font.Size.32}",
@@ -6608,6 +6686,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.28}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.28}",
+              "max": "{🌐 Global.🔤 Font.Size.40}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.28}",
               "tablet": "{🌐 Global.🔤 Font.Size.40}",
@@ -6628,6 +6714,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.32}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.32}",
+              "max": "{🌐 Global.🔤 Font.Size.48}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.32}",
               "tablet": "{🌐 Global.🔤 Font.Size.48}",
@@ -6648,6 +6742,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.48}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.48}",
+              "max": "{🌐 Global.🔤 Font.Size.80}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.48}",
               "tablet": "{🌐 Global.🔤 Font.Size.80}",
@@ -6668,6 +6770,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.20}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.20}",
+              "max": "{🌐 Global.🔤 Font.Size.24}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.20}",
               "tablet": "{🌐 Global.🔤 Font.Size.24}",
@@ -7399,7 +7509,7 @@
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
             "fontSize": "{📱 Device.🔤 Text.Size.4XL}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
-            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Display}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
             "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
             "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
@@ -7425,7 +7535,7 @@
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
             "fontSize": "{📱 Device.🔤 Text.Size.5XL}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
-            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Display}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
             "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
             "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
@@ -7451,7 +7561,7 @@
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
             "fontSize": "{📱 Device.🔤 Text.Size.4XL}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Light}",
-            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Display}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
             "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
             "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
@@ -7477,7 +7587,7 @@
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
             "fontSize": "{📱 Device.🔤 Text.Size.5XL}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Light}",
-            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Display}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
             "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
             "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
@@ -25953,9 +26063,14 @@
       },
       "Padding": {
         "$type": "dimension",
-        "$value": "{📱 Device.↔️ Space.MD}",
+        "$value": "{🌐 Global.📏 Dimension.Space.20}",
+        "$description": "Popup panel padding. Stays stepped, not fluid: half of Closable.PaddingEnd.",
         "$extensions": {
-          "com.figma.variableId": "VariableID:13:3264",
+          "com.helvetia.responsive": {
+            "mobile": "{🌐 Global.📏 Dimension.Space.20}",
+            "tablet": "{🌐 Global.📏 Dimension.Space.20}",
+            "desktop": "{🌐 Global.📏 Dimension.Space.24}"
+          },
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
@@ -27726,6 +27841,13 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        },
+        "7": {
+          "$type": "dimension",
+          "$value": {
+            "value": 360,
+            "unit": "px"
           }
         }
       },
@@ -30580,6 +30702,10 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "5": {
+          "$type": "number",
+          "$value": 1.1
         }
       },
       "LetterSpacing": {
