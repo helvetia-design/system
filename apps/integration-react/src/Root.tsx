@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   DsRootProvider,
+  DsBrandButton,
   DsButton,
   DsCheckbox,
   DsInput,
@@ -138,6 +139,7 @@ export const Root = () => {
   const [inputValue, setInputValue] = useState('')
   const [phoneValue, setPhoneValue] = useState('+41791234567')
   const [checked, setChecked] = useState(false)
+  const [brandClicks, setBrandClicks] = useState(0)
 
   return (
     <DsRootProvider animated={false}>
@@ -148,6 +150,15 @@ export const Root = () => {
         <DsButton data-testid="button" onDsClick={() => setClicks(count => count + 1)}>
           Click me
         </DsButton>
+
+        <p data-testid="brand-clicks">Brand clicks: {brandClicks}</p>
+        <DsBrandButton
+          data-testid="brand-button"
+          icon="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27/%3E"
+          onDsClick={() => setBrandClicks(count => count + 1)}
+        >
+          Brand
+        </DsBrandButton>
 
         <p data-testid="input-value">Input value: {inputValue}</p>
         <DsInput

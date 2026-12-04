@@ -31,6 +31,7 @@ import {
   type DsLanguage,
 } from '@global'
 import { i18nDsSnackbar } from './snackbar.i18n'
+import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
 
 /**
@@ -85,6 +86,13 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   @Prop()
   @Type('boolean')
   readonly closable: boolean = false
+
+  /**
+   * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+   */
+  @Prop()
+  @OneOf(HEADING_TAGS)
+  readonly headingLevel: HeadingTag = 'h2'
 
   /**
    * Defines the heading of the notification.
@@ -266,14 +274,12 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
    */
 
   render() {
+    const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
     const iconName = this.generateIconName()
     const svgContent = this.generateSvgContent()
 
     return (
       <Host
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
         class={{
           [`is-ready`]: this.didLoad,
           [`is-visible`]: this.visible,
@@ -306,13 +312,13 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
-        <span part="content" id="content">
-          {this.heading && <h2 part="heading">{this.heading}</h2>}
+        <div part="content" id="content" role="status" aria-live="polite" aria-atomic="true">
+          {this.heading && <Heading part="heading">{this.heading}</Heading>}
           <span part="message">
             {this.message}
             <slot></slot>
           </span>
-        </span>
+        </div>
         {/* --------------------------------------*/}
         {/* Action Button                         */}
         {/* --------------------------------------*/}

@@ -1,17 +1,69 @@
 ---
 name: ds-changeset
-description: Create a changeset entry for pending changes using the repo's create-changeset.mjs CLI. Use when the user asks to add/create a changeset, or wants their current changes recorded for the changelog.
+description: Create or edit the changeset entry for pending changes using the repo's create-changeset.mjs CLI. Use when the user or a workflow step asks to add, create, update or extend a changeset, or wants their current changes recorded for the changelog. Load it before touching any `.changeset/*.md` file, even to add one line.
 ---
 
 # ds-changeset
 
-Creates a changeset file (`.changeset/*.md`) for the current changes by driving the repo's existing CLI, `scripts/create-changeset.mjs`, non-interactively — no reimplementation of that logic here. The entry is read by consumers in a release changelog, not by other engineers in this repo — write for that audience.
+Creates or edits the changeset file (`.changeset/*.md`) for the current changes, driving the repo's CLI `scripts/create-changeset.mjs` non-interactively.
+
+**Reader:** an app developer upgrading the design system, scanning the release changelog to answer two questions: _What do I get?_ and _Do I have to change anything?_ They know the component names, not this repo. Every line answers one of those two questions, or it goes.
+
+## Writing the entry
+
+### What goes in
+
+Keep a change only if a consumer will **use it, notice it or have to act on it**:
+
+| Keep                                         | Drop                                                    |
+| -------------------------------------------- | ------------------------------------------------------- |
+| New prop, event, slot, part, variant, method | Refactors, renamed internals, dead-code removal         |
+| Visible change (layout, color, behavior)     | Token/CSS-variable names and exact px or before → after |
+| Bug fix a user could have hit                | Test, page-object-internal, story and docs-only changes |
+| A11y improvement a user or AT user notices   | Screenshot / re-baseline notes                          |
+| Anything they must act on (rename, removal)  | How it was implemented ("moved to the inner element")   |
+
+If the whole PR is internal (nothing in the Keep column), say so in one line under the `core` scope.
+
+### How it reads
+
+- **One line per change, usually one per component.** Several components with the same change share one line. A single component rarely needs more than two lines; three or more means you are listing implementation steps.
+- **About 25 words per line.** Front-load the news: start with what's new or fixed, not with the mechanism.
+- **Plain words.** Write it the way you would tell a colleague in the hallway. No "AT", "SSR", "live region", "host", "shadow DOM" unless the reader must act on it.
+- **Action first.** Put lines the consumer must act on first in the file.
+- **Fixes say what the user saw**, not what was wrong in code: "Notifications no longer read out the close button with every message", not "Moved `aria-atomic` off the host".
+- **Renames and removals keep the identifiers** so a consumer can grep for them: old → new, in the same line. Example: "`--carousel-scroll-fade-bg` is renamed to `--carousel-scroll-fade-background`".
+- **No "Breaking:" label unless the bump is `major`.**
+- End each line with a period.
+
+### Examples
+
+```markdown
+<!-- ❌ too long, implementation detail, internal names -->
+
+**notification**: New `headingLevel` prop (default `h2`) sets the heading element, and the message is exposed as a `content` part. The status icon now sits at the padding edge with a fixed gap to the text, and the heading's close-button spacing follows the heading font size, so visuals shift slightly and screenshots need re-baselining
+
+<!-- ✅ -->
+
+**notification/toast/snackbar**: New `headingLevel` prop sets the heading level so it fits your page structure. The default stays `h2` and the size does not change.
+**notification**: The spacing around the status icon is slightly adjusted.
+```
+
+```markdown
+<!-- ❌ mechanism -->
+
+**core**: Debounce no longer piles up extra delay after reconnects/prop changes; sets up before first render to avoid a redundant re-render
+
+<!-- ✅ symptom -->
+
+**core**: Inputs with a debounce no longer react later and later after the component reconnects.
+```
 
 ## Workflow
 
 ### Step 1: Understand the change
 
-Look at the changes to be recorded (uncommitted diff by default, or the diff/commits the user points to):
+Read the diff (uncommitted by default, or what the user points to):
 
 ```bash
 git status --short
@@ -19,52 +71,56 @@ git diff
 git diff --staged
 ```
 
-For each distinct component or area touched, work out:
+For each component or area touched, decide:
 
-- **Bump level** — `patch` (bug fixes, dependency bumps, internal tooling), `minor` (new features, non-breaking additions), or `major` (breaking changes). Ask the user if it's ambiguous. One PR normally gets one bump level, the highest among its changes.
-- **Scope** — the component or area touched, e.g. `carousel`, `angular`, `skills`, `tokens`. Derive components from the changed file paths under `packages/core/src/components/<name>/`. Scope is purely the bold label on the changelog line — it never changes which package gets bumped (see below).
-- **Summary** — one plain-language sentence a consumer with no knowledge of this codebase can act on. See "Writing the summary" below.
+- **Bump level:**
+  - `patch` is a bug fix or an internal change.
+  - `minor` is a new feature or a non-breaking addition.
+  - `major` is a breaking change.
+  - While the packages are on `0.x`, breaking changes ship as `minor`, with the old → new names in the line.
+  - Ask the user if the level is ambiguous.
+  - One file has one level: the highest among its changes.
+- **Scope:** the component (from `packages/core/src/components/**/<name>/`) or the area (`angular`, `react`, `playwright`, `tokens`, `skills`, `deps`, `core`). Scope is only the bold label. It never changes which package is bumped.
+- **Lines:** per "Writing the entry" above.
 
-**One changeset file per PR.** If the PR touches several components, that's several `**component**: sentence` lines in the _same_ file, not several files — see Step 2.
+**One changeset file per PR.**
 
-### Writing the summary
+### Step 2: Create or update
 
-- Plain language only. Say what changed and, if relevant, why it matters to someone using the component — not how it was implemented.
-- Drop internal detail: CSS variable names, token names, exact before/after values, file paths, implementation mechanics. A consumer doesn't act on "`--ds-modal-margin` now resolves through the Alias layer"; they act on "the modal is now styled through its own design tokens."
-- **Exception — renames and removals the consumer must act on.** A renamed prop, CSS custom property, or token, or anything removed, needs the old → new names so a consumer can grep their codebase and fix it. Keep that detail even though it's an identifier, e.g. "`role` prop is renamed to `panelRole`".
-- Don't prefix these with "Breaking:" unless the bump is actually `major`. A renamed prop in a `minor` release still needs the old→new names, described plainly — the label should match the bump, not overstate it.
-- No trailing period is not a hard rule here (unlike single-line imperative summaries) — a plain-language sentence reads better with one.
-
-### Step 2: Run the CLI, then add further lines if needed
-
-```bash
-node scripts/create-changeset.mjs --bump=<patch|minor|major> --scope=<scope> --summary="<summary>"
-```
-
-Example:
+**No changeset yet:** run the CLI once, with the first line:
 
 ```bash
-node scripts/create-changeset.mjs --bump=minor --scope=carousel --summary="Accepts a per-breakpoint itemsPerView string, e.g. \"1 tablet:2 desktop:3\""
+node scripts/create-changeset.mjs --bump=<patch|minor|major> --scope=<scope>[,<scope>…] --summary="<line>"
 ```
 
-This reuses the exact same `writeChangeset()` logic as the interactive `pnpm changeset` flow (same file format, same `pnpm exec changeset add --empty` filename generation) — only the input source differs. It writes one `**scope**: summary` line.
+`--scope=notification,toast` renders as `**notification/toast**:`. Add the other lines by editing the created file, one `**scope**: line` per line, no blank lines between them. Never re-run the CLI for the same PR: that creates a second file.
 
-If the PR touched more than one component, **don't re-run the CLI** for the rest — that creates separate files. Instead, edit the file the CLI just created and append one `**component**: sentence` line per additional component touched. Re-run the CLI only for a genuinely separate PR/change, never to add a second line to the same one.
+**Changeset already exists** (a later step, a repair, a review): don't just append. Re-read the whole file against "Writing the entry":
 
-If the bump levels differ across the components in the PR, use the highest one in the frontmatter — a single file has one bump level for the whole PR.
+- fold the new change into the matching line;
+- drop anything a later change made obsolete;
+- raise the bump level if needed.
 
-### Step 3: Confirm
+The file should not grow with every step.
 
-Report the created file path and print its contents so the user can review it before committing:
+### Step 3: Self-check, then show it
+
+Read the file as the upgrading developer and check:
+
+- [ ] Every line passes the Keep/Drop table.
+- [ ] No token names, px values, file paths or mechanism words, except identifiers the consumer must rename.
+- [ ] Lines the consumer must act on come first.
+- [ ] The frontmatter is exactly `'@helvetia-design/core': <level>`.
+
+Then print it for the user:
 
 ```bash
-cat .changeset/<generated-name>.md
+cat .changeset/<name>.md
 ```
 
-Do not stage or commit the file — leave it for the user to review.
+Do not stage or commit it.
 
 ## Notes
 
-- All `@helvetia-design/*` packages are a fixed version group that releases together under one version. The CLI always writes `'@helvetia-design/core'` in the frontmatter regardless of scope, including for changes that physically live in `packages/angular`, `packages/skills`, `packages/playwright`, etc. — scope is the label, not the package. Don't hand-edit the frontmatter to point at another package.
-- If unsure which components were touched, list the directories under `packages/core/src/components/` referenced in the diff rather than guessing.
-- For non-code changes affecting the whole system (e.g. dependency bumps across the workspace), `deps` is an acceptable standalone scope.
+- All `@helvetia-design/*` packages are one fixed version group. The frontmatter is always `'@helvetia-design/core'`, even for changes in `packages/angular`, `packages/playwright` or `packages/skills`. Never add another package to the frontmatter.
+- The release script (`scripts/format-changelog.mjs`) groups lines by changeset and moves `**deps**:` lines into their own section.

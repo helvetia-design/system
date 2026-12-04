@@ -1,0 +1,27 @@
+import { Controls, Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasTabs,
+  ComponentLead,
+  ComponentPublicMethods,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as BrandButtonStories from './brand-button.stories'
+import { BRAND_BUTTON_DOC_CONFIG, getBrandButtonTabs } from './brand-button.doc-config'
+
+<Meta title="Components/Actions/BrandButton/BrandButton" name="Brand Button" />
+
+<Banner label={'Brand Button'} section={BRAND_BUTTON_DOC_CONFIG.section} color={BRAND_BUTTON_DOC_CONFIG.color} />
+
+<BannerTabs of={BrandButtonStories} tabs={getBrandButtonTabs('overview')} />
+
+<ComponentLead component="brand-button" />
+
+<CanvasTabs of={BrandButtonStories.Basic} htmlOf={BrandButtonStories.BasicHtml} />
+
+<Controls of={BrandButtonStories.Basic} />
+
+<ComponentPublicMethods component="brand-button" />
+
+<Footer />
