@@ -48,6 +48,9 @@ function parseValue(rawValue) {
   return { kind: 'literal', value: rawValue }
 }
 
+// motion is code-only (motion-brief gate) — never projected to Figma
+const FIGMA_UNSYNCED_TYPES = new Set(['duration', 'cubicBezier', 'transition'])
+
 /**
  * Walks a token tree (Base or a brand override file) and yields one Token
  * per `$value` leaf, in the domain shape from
@@ -69,6 +72,7 @@ export function flattenTokens(tree, path = []) {
     const nextPath = [...path, key]
 
     if (isTokenLeaf(node)) {
+      if (FIGMA_UNSYNCED_TYPES.has(node.$type)) continue
       // $extensions uses flat dotted keys ("com.figma.variableId"), not a
       // nested "com.figma" object — see packages/tokens/tokens/Base.tokens.json.
       const extensions = node.$extensions ?? {}

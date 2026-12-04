@@ -1,4 +1,4 @@
-import { DsDrawer, expect, test } from '@helvetia-design/playwright'
+import { DsDrawer, expect, test, type DsPage } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-drawer closed by default', async ({ page }) => {
@@ -260,5 +260,55 @@ test.describe('accessible name', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.waitForChanges()
     expect(warnings).toHaveLength(1)
+  })
+})
+
+// Did* events wait for the effective motion token, including the reduced-motion switch in the token CSS.
+// Wall-clock upper bounds are flaky under parallel load, so: a long override proves the token is read,
+// and under reduce the resolved token proves the cap.
+test.describe('motion', () => {
+  const mountAnimated = async (page: DsPage, hostStyle = '') => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(style => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = `<ds-drawer style="${style}" label="Drawer"><p>Body</p></ds-drawer>`
+    }, hostStyle)
+  }
+
+  const timeOpenAndDismiss = (page: DsPage) =>
+    page.evaluate(async () => {
+      const el = document.querySelector('ds-drawer') as any
+      const until = (name: string, action: () => unknown) =>
+        new Promise<number>(resolve => {
+          const start = performance.now()
+          el.addEventListener(name, () => resolve(performance.now() - start), { once: true })
+          action()
+        })
+      const present = await until('dsDidPresent', () => el.present())
+      const dismiss = await until('dsDidDismiss', () => el.dismiss())
+      const dialog = el.shadowRoot.querySelector('dialog') as HTMLDialogElement
+      const moderate = getComputedStyle(el).getPropertyValue('--ds-alias-motion-duration-moderate').trim()
+      return { present, dismiss, moderate, open: dialog.open, inert: document.body.matches(':has(dialog:modal)') }
+    })
+
+  test('Did* events fire after the moderate token duration', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await mountAnimated(page, '--ds-alias-motion-duration-moderate: 600ms')
+    const { present, dismiss, open } = await timeOpenAndDismiss(page)
+    expect(present).toBeGreaterThanOrEqual(600)
+    expect(dismiss).toBeGreaterThanOrEqual(600)
+    expect(open).toBe(false)
+  })
+
+  test('under reduced motion Did* events fire after the 100ms cap and the dialog is released', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await mountAnimated(page)
+    const { present, dismiss, moderate, open, inert } = await timeOpenAndDismiss(page)
+    expect(moderate).toBe('100ms')
+    expect(present).toBeGreaterThanOrEqual(100)
+    expect(dismiss).toBeGreaterThanOrEqual(100)
+    expect(open).toBe(false)
+    expect(inert).toBe(false)
   })
 })

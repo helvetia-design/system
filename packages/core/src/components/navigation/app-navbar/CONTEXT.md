@@ -75,7 +75,7 @@ The navbar uses a right-side drawer menu on mobile/tablet viewports. The drawer 
 - **Uses focus-trap library** for keyboard accessibility and focus management
 - **Closes via multiple triggers:** ESC key, backdrop click, close button, burger button click, or menu link click
 - **Prevents background interaction:** aria-hidden on nav, document scroll locked, focus trapped in drawer
-- **Respects prefers-reduced-motion:** Transitions become instant (0.01s) for users with motion preferences
+- **Respects prefers-reduced-motion:** Motion tokens cap the sidebar fade at 100ms and the panel no longer slides (it appears in place)
 
 **Drawer Structure:**
 

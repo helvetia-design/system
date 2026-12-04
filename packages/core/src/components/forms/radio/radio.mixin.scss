@@ -149,8 +149,8 @@
     cursor: pointer;
     outline: none;
     transition:
-      background 0.3s ease-in-out,
-      border-color 0.3s ease-in-out;
+      background var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+      border-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
   }
 
   #{$wrapper} input[type='radio']:disabled {
@@ -211,9 +211,13 @@
     opacity: 0;
     background: transparent;
     transition:
-      opacity 0.3s ease-in-out,
-      width 0.3s ease-in-out,
-      height 0.3s ease-in-out;
+      opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+      width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+      height var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+
+    @include reduced-motion {
+      transition-property: opacity;
+    }
   }
 
   #{$wrapper} input[type='radio']:checked::after {

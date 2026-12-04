@@ -67,8 +67,17 @@
 
 :host(.is-animated) dialog {
   transition:
-    opacity 300ms ease,
-    transform 300ms ease;
+    opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit),
+    transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit);
+
+  // Reduced motion: fade only, nothing travels.
+  @include fade-fallback(var(--ds-alias-motion-duration-moderate), var(--ds-alias-motion-easing-exit)) {
+    transform: translateY(0);
+  }
+}
+
+:host(.is-animated.is-open) dialog {
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
 }
 
 // ─── Backdrop ────────────────────────────────────────────────────────────────
@@ -108,13 +117,5 @@
 
   &.is-compact {
     max-width: var(--_drawer-width-compact);
-  }
-}
-
-// ─── Reduced motion ───────────────────────────────────────────────────────────
-
-@media (prefers-reduced-motion: reduce) {
-  :host(.is-animated) dialog {
-    transition: none !important;
   }
 }

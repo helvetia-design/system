@@ -203,8 +203,8 @@
 
     touch-action: manipulation;
     transition-property: color, background-color, border-color, box-shadow, text-shadow;
-    transition-duration: 0.2s;
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    transition-duration: var(--ds-alias-motion-duration-fast);
+    transition-timing-function: var(--ds-alias-motion-easing-move);
 
     &::-moz-focus-inner {
       border: 0;
@@ -258,9 +258,8 @@
     box-shadow: var(--_datepicker-popup-shadow);
 
     transition:
-      transform 0.2s,
-      opacity 0.2s,
-      -webkit-transform 0.2s;
+      transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move),
+      opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move);
 
     // ds-token-check: intentional — open/closed visibility toggle, not a themeable opacity
     opacity: 1;
@@ -273,7 +272,8 @@
       transform: scaleY(0);
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    // Reduced motion: the dropdown opens instantly.
+    @include reduced-motion {
       transition: none !important;
       animation: none !important;
     }
@@ -345,6 +345,12 @@
   @include font-smoothing();
   @include print-hidden();
 
+  // Reduced motion: air-datepicker.css animates view changes and cell backgrounds — switch them off.
+  @include reduced-motion {
+    --adp-transition-duration: 0ms;
+    --adp-overlay-transition-duration: 0ms;
+  }
+
   --adp-cell-background-color-in-range: unset; // needed because of ardp behavior
   --adp-hover-color: unset; // needed because of ardp behavior
   --adp-cell-border-width: var(--_datepicker-calendar-border-width);
@@ -415,8 +421,8 @@
 
     touch-action: manipulation;
     transition-property: color, background-color, border-color, box-shadow, text-shadow;
-    transition-duration: 0.2s;
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    transition-duration: var(--ds-alias-motion-duration-fast);
+    transition-timing-function: var(--ds-alias-motion-easing-move);
 
     &::-moz-focus-inner {
       border: 0;
@@ -491,8 +497,8 @@
     outline: none;
     touch-action: manipulation;
     transition-property: color, background-color, border-color, box-shadow, text-shadow;
-    transition-duration: 0.2s;
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    transition-duration: var(--ds-alias-motion-duration-fast);
+    transition-timing-function: var(--ds-alias-motion-easing-move);
 
     &::-moz-focus-inner {
       border: 0;

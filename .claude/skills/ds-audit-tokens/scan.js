@@ -526,6 +526,62 @@ function buildSharedOwnerInventory(sharedOwners, definedTokens, usages) {
 // generic CSS keywords/resets, not design values.
 const HARDCODED_SKIP_VALUES = new Set(['none', 'inherit', 'initial', 'unset', 'auto', '0', 'normal'])
 
+// Motion: a literal time or easing inside transition*/animation* must be a
+// --ds-alias-motion-* token. Loops and timing that sit outside the scale carry
+// a `// ds-token-check: intentional — …` comment directly above.
+const MOTION_TIME_RE = /(^|[\s(,])-?\d*\.?\d+m?s\b/
+const MOTION_EASING_RE = /\b(ease(-in|-out|-in-out)?|linear|step-start|step-end)\b|\b(cubic-bezier|steps)\(/
+
+// Removes every var(...) (nested parens included) so only literal parts remain.
+function stripVars(value) {
+  let out = ''
+  for (let i = 0; i < value.length; i++) {
+    if (value.startsWith('var(', i)) {
+      let depth = 0
+      for (; i < value.length; i++) {
+        if (value[i] === '(') depth++
+        else if (value[i] === ')' && --depth === 0) break
+      }
+      out += ' '
+    } else out += value[i]
+  }
+  return out
+}
+
+function splitTopLevelCommas(value) {
+  const parts = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < value.length; i++) {
+    if (value[i] === '(') depth++
+    else if (value[i] === ')') depth--
+    else if (value[i] === ',' && depth === 0) {
+      parts.push(value.slice(start, i))
+      start = i + 1
+    }
+  }
+  parts.push(value.slice(start))
+  return parts.map(part => part.trim())
+}
+
+function isMarkedIntentional(decl) {
+  for (let node = decl.prev(); node && node.type === 'comment'; node = node.prev()) {
+    if (/ds-token-check:\s*intentional/.test(node.text)) return true
+  }
+  return false
+}
+
+// The literal motion value in a transition*/animation* declaration, or null.
+// `visibility 0ms linear <delay>` is the discrete show/hide idiom: allowed when its delay is a token.
+function findMotionLiteral(value) {
+  for (const entry of splitTopLevelCommas(value)) {
+    if (/^visibility\s/.test(entry) && entry.includes('var(--')) continue
+    const literal = stripVars(entry)
+    if (MOTION_TIME_RE.test(literal) || MOTION_EASING_RE.test(literal)) return entry
+  }
+  return null
+}
+
 // Finds literal (non-var()) values on properties this skill cares about, by
 // walking a real SCSS AST (postcss-scss) instead of line regex — survives
 // nested rules, @mixin bodies, and @each loops the old VAR_RE never handled.
@@ -551,9 +607,21 @@ function findHardcodedDeclarations(scssFiles, dsRoot) {
 
     root.walkDecls(decl => {
       const value = decl.value.trim()
+      if (/^(transition|animation)/.test(decl.prop)) {
+        const literal = findMotionLiteral(value)
+        if (literal && !isMarkedIntentional(decl)) {
+          findings.push({
+            file: path.relative(dsRoot, file),
+            line: decl.source?.start?.line ?? null,
+            property: decl.prop,
+            value: literal,
+            category: 'motion',
+          })
+        }
+        return
+      }
       if (value.includes('var(--')) return
       if (HARDCODED_SKIP_VALUES.has(value)) return
-      if (/^(transition|animation)/.test(decl.prop)) return
 
       const category = decl.prop.startsWith('--') ? categorizeLocalName(decl.prop) : PROPERTY_CATEGORY_MAP[decl.prop]
       if (!category) return

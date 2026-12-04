@@ -57,7 +57,7 @@ flowchart TD
     R6 -->|component-shared<br/>(forms family using --ds-form-*)| OK["Treated as own —<br/>no finding"]:::code
     R6 -->|hardcoded literal,<br/>or missing/typo token| P["GAP —<br/>blocks a clean Figma bind"]:::code
     R6 -->|existing Component token,<br/>anatomy rule failed| N["NAMING —<br/>wrong segment order, casing,<br/>typo, abbreviation"]:::code
-    R6 -->|transition/animation property,<br/>focus-ring alias token,<br/>or brand-invariant constant<br/>already marked in source| E["EXEMPT —<br/>not a token candidate,<br/>informational only"]:::code
+    R6 -->|intentional loop or timing,<br/>focus-ring alias token,<br/>or brand-invariant constant<br/>already marked in source| E["EXEMPT —<br/>not a token candidate,<br/>informational only"]:::code
 
     V --> L["For each VIOLATION/GAP:<br/>reverse-lookup the value against<br/>Base.tokens.json's Alias layer"]:::code
     L -->|match found| M1["Propose that Alias as the<br/>new Component token's resolution"]:::code
@@ -171,12 +171,12 @@ exists anywhere in this skill.
 - MUST run the naming-anatomy rules only against Component-layer keys the family's code
   actually references — not every key that happens to share a name fragment, and not a
   blind walk of the entire `🧩 Component` tree.
-- NEVER flag a `transition`/`animation` property (duration, easing/timing function,
-  `@keyframes`, delay) as VIOLATION or GAP, even when fully hardcoded (e.g.
-  `transition: transform 0.2s ease-in-out;`). Motion timing is out of scope for this
-  skill — there is no Alias/Device motion-token layer in `Base.tokens.json` today, and
-  proposing one is a design-system-wide decision, not a per-component fix. Report these
-  as `EXEMPT` (informational) if mentioned at all, never as a blocker.
+- MUST report every `motion` row of `hardcodedDeclarations` as `GAP`: a literal time or
+  easing inside `transition*`/`animation*` (e.g. `transition: transform 0.2s ease-in-out;`)
+  belongs on `--ds-alias-motion-duration-*` / `--ds-alias-motion-easing-*` — pick the step
+  from the pattern table in `docs/STYLE_GUIDE.md` → Motion. scan.js already skips a
+  declaration marked `// ds-token-check: intentional` (loops, timing such as delays and
+  countdowns) and a `visibility 0ms linear <token delay>` entry.
 - Per ADR-0037, a text part's typography is wired **one token, seven parts**:
   - **One typography token per text part** (not per property) — a text part backed by
     loose per-property Component tokens (`Button.Size.Base.FontFamily`,
@@ -273,8 +273,9 @@ color($color) }` with `#{$color}` interpolation, so a string like
    contains **no** `var(--...)` of any kind (including the component's own private
    `--_<component>-*` indirection layer, which is already covered by the existing
    `--ds-*` usage extraction one hop downstream) and isn't a generic reset keyword
-   (`none`, `auto`, `0`, …) or a `transition`/`animation` property (already `EXEMPT` per
-   the Rules above).
+   (`none`, `auto`, `0`, …). `transition*`/`animation*` declarations are checked
+   separately: any literal time or easing outside `var()` is reported with category
+   `motion`, even when the same value also uses a `var()`.
 
 **Known limitation — read before trusting a row's `states` list as exhaustive:** the
 generator discovers which state words a dimension uses by checking whether they're
@@ -388,8 +389,8 @@ Before writing the report, confirm:
   the visual improvement goes on its **Optional (visual):** line instead.
 - No `NAMING` finding is about a missing `font-` prefix, and no Fix proposes standalone
   typography leaves instead of a composite `Typo` token.
-- No `transition`/`animation` property was reported as `VIOLATION` or `GAP` — motion
-  timing is always `EXEMPT` or omitted entirely, per the rule above.
+- Every `motion` row from scan.js is reported as `GAP` with the alias motion token to use,
+  unless it's marked intentional in source.
 - Every unwired `letter-spacing`/`text-decoration`/`text-transform` Component token was
   actually resolved down to its value before being marked `EXEMPT` — don't apply the
   exemption on property-name alone if the family's specific tokens turn out to resolve

@@ -1,4 +1,4 @@
-import { DsModal, DsPopup, expect, test } from '@helvetia-design/playwright'
+import { DsModal, DsPopup, expect, test, type DsPage } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-popup closed by default', async ({ page }) => {
@@ -533,5 +533,57 @@ test.describe('accessible name', () => {
     await expect(page.getByTestId('ds-popup-panel')).toBeVisible()
     await page.waitForChanges()
     expect(warnings).toHaveLength(0)
+  })
+})
+
+// Focus waits for the effective base token, including the reduced-motion switch in the token CSS.
+// A long override proves the token is read; under reduce the resolved token proves the cap.
+test.describe('motion', () => {
+  const openAndEscape = async (page: DsPage, hostStyle = '') => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    return page.evaluate(async style => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = `
+        <button id="trigger" data-popup="popup">Open</button>
+        <ds-popup id="popup" label="Popup" backdrop closable style="${style}"><button id="inner">Inner</button></ds-popup>`
+      await customElements.whenDefined('ds-popup')
+      const popup = document.querySelector('ds-popup') as any
+      await popup.componentOnReady()
+      const trigger = document.querySelector('#trigger') as HTMLButtonElement
+      const until = (name: string, action: () => unknown) =>
+        new Promise<number>(resolve => {
+          const start = performance.now()
+          popup.addEventListener(name, () => resolve(performance.now() - start), { once: true })
+          action()
+        })
+      trigger.focus()
+      const present = await until('dsDidPresent', () => trigger.click())
+      const focusInside = popup.contains(document.activeElement)
+      const dismiss = await until('dsDidDismiss', () =>
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+      )
+      const base = getComputedStyle(popup).getPropertyValue('--ds-alias-motion-duration-base').trim()
+      return { present, dismiss, base, focusInside, focusReturned: document.activeElement === trigger }
+    }, hostStyle)
+  }
+
+  test('focus enters after the base token duration and returns on Escape', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const r = await openAndEscape(page, '--ds-alias-motion-duration-base: 600ms')
+    expect(r.present).toBeGreaterThanOrEqual(600)
+    expect(r.focusInside).toBe(true)
+    expect(r.dismiss).toBeGreaterThanOrEqual(600)
+    expect(r.focusReturned).toBe(true)
+  })
+
+  test('under reduced motion focus enters and returns after the 100ms cap', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const r = await openAndEscape(page)
+    expect(r.base).toBe('100ms')
+    expect(r.present).toBeGreaterThanOrEqual(100)
+    expect(r.focusInside).toBe(true)
+    expect(r.dismiss).toBeGreaterThanOrEqual(100)
+    expect(r.focusReturned).toBe(true)
   })
 })

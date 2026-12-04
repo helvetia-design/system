@@ -245,3 +245,19 @@ test.describe('required attribute', () => {
     await expect(counter.el).toHaveJSProperty('required', false)
   })
 })
+
+test.describe('motion', () => {
+  test('under reduced motion a step renders a single value node in the next frame', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-counter label="Label" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await counter.increase()
+
+    const nodes = await counter.el.evaluate(async el => {
+      await new Promise(requestAnimationFrame)
+      return el.shadowRoot!.querySelectorAll('[part="value"] > span').length
+    })
+    expect(nodes).toBe(1)
+  })
+})

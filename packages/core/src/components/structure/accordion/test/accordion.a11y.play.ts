@@ -1,4 +1,12 @@
-import { DsAccordion, expect, test, type DsPage } from '@helvetia-design/playwright'
+import {
+  MOVEMENT,
+  mountAnimated,
+  recordMotion,
+  DsAccordion,
+  expect,
+  test,
+  type DsPage,
+} from '@helvetia-design/playwright'
 import { contrast, shadowSummary } from './accordion.contrast'
 
 test('basic', async ({ page, a11y }) => {
@@ -109,5 +117,81 @@ test.describe('contrast inverted', () => {
     const path = new DsAccordion(accordion).marker.locator('svg path').first()
     const result = await contrast(path, 'fill')
     expect(result.ratio, JSON.stringify(result)).toBeGreaterThanOrEqual(3)
+  })
+})
+
+/**
+ * MOTION — reduced motion opens the content instantly (motion-plan gate 4; 2.3.3, 2.4.7)
+ * ─────────────────────────────────────────────────────
+ * Timing is not asserted here; the animated cases need `config.animated` (mountAnimated).
+ */
+
+test.describe('motion', () => {
+  const MARKUP = `<ds-accordion><span slot="summary">Details</span><p slot="content"><a href="#more">More</a></p></ds-accordion>`
+  // Expand/collapse properties: none of them may run under reduce.
+  const EXPAND = [...MOVEMENT, 'content-visibility', 'visibility']
+
+  test('reduce: keyboard toggle opens instantly, focus ring inside is not clipped', async ({ page, a11y }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await mountAnimated(page, MARKUP)
+    const summary = page.getByRole('button', { name: 'Details' })
+    await summary.focus()
+
+    const motion = recordMotion(page)
+    await page.keyboard.press('Enter')
+    await expect(summary).toHaveAttribute('aria-expanded', 'true')
+    expect((await motion).filter(p => EXPAND.includes(p))).toEqual([])
+
+    await page.keyboard.press('Tab')
+    const link = page.getByRole('link', { name: 'More' })
+    await expect(link).toBeFocused()
+    // walk the composed tree from the link up to the host: no ancestor may clip the outline
+    const clipping = await link.evaluate(el => {
+      const found: string[] = []
+      let node: Element | null = el
+      while (node && node.localName !== 'ds-accordion') {
+        node = node.assignedSlot ?? node.parentElement ?? ((node.getRootNode() as ShadowRoot).host || null)
+        if (node && /hidden|clip/.test(getComputedStyle(node).overflow)) found.push(node.id || node.localName)
+      }
+      return found
+    })
+    expect(clipping).toEqual([])
+    await a11y('ds-accordion')
+  })
+
+  test('reduce: keyboard toggle closes instantly and hides the content', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await mountAnimated(page, MARKUP.replace('<ds-accordion>', '<ds-accordion open>'))
+    const summary = page.getByRole('button', { name: 'Details' })
+    await summary.focus()
+
+    const motion = recordMotion(page)
+    await page.keyboard.press('Enter')
+    await expect(summary).toHaveAttribute('aria-expanded', 'false')
+    expect((await motion).filter(p => EXPAND.includes(p))).toEqual([])
+    await expect(page.getByRole('link', { name: 'More' })).toBeHidden()
+  })
+
+  // Stale if the preference flips while open: content would stay clipped.
+  test('reduce: is-animating does not stay set after a toggle (setOpen waits for a transitionend that never comes)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await mountAnimated(page, MARKUP)
+    await page.getByRole('button', { name: 'Details' }).click()
+    await expect(page.locator('ds-accordion')).not.toHaveClass(/is-animating/)
+  })
+
+  test('no-preference: content expands and is-animating clears afterwards', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await mountAnimated(page, MARKUP)
+    const host = page.locator('ds-accordion')
+    await page.getByRole('button', { name: 'Details' }).focus()
+
+    const motion = recordMotion(page)
+    await page.keyboard.press('Enter')
+    expect(await motion).toContain('grid-template-rows')
+    await expect(host).not.toHaveClass(/is-animating/)
+    await expect(host.locator('#content')).toHaveCSS('overflow', 'visible')
   })
 })

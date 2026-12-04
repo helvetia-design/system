@@ -1,7 +1,7 @@
 import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
-import { Logger, type LogInstance, ScrollHandler, wait, OneOf, Type, resolveDialogName } from '@utils'
+import { Logger, type LogInstance, ScrollHandler, wait, motionDurationMs, OneOf, Type, resolveDialogName } from '@utils'
 import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerContainer } from './drawer.interfaces'
 
 /**
@@ -167,7 +167,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
     this.dialogEl?.showModal()
     this.scrollHandler.disable()
     this.isOpen = true
-    if (this.animated) await wait(300)
+    if (this.animated) await wait(motionDurationMs(this.el, 'moderate'))
     this.dsDidPresent.emit()
   }
 
@@ -175,7 +175,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
     if (!this.dialogEl?.open) return
     this.dsWillDismiss.emit()
     this.isOpen = false
-    if (this.animated) await wait(300)
+    if (this.animated) await wait(motionDurationMs(this.el, 'moderate'))
     this.dialogEl?.close()
     this.scrollHandler.enable()
     this.dsDidDismiss.emit()

@@ -1,4 +1,4 @@
-import { DsPage, DsSelect, test } from '@helvetia-design/playwright'
+import { DsPage, DsSelect, MOVEMENT, expect, recordMotion, test, waitForMotionEnd } from '@helvetia-design/playwright'
 
 const COUNTRY_OPTIONS = [
   { label: 'Switzerland', value: 'ch' },
@@ -88,10 +88,44 @@ test('with dropdown open', async ({ page, a11y }) => {
   const select = await mountSelect(page, `<ds-select label="Country"></ds-select>`)
   await select.open()
   await select.option('Germany').waitFor({ state: 'visible' })
+  // scan the settled list, not the options half-way through the fade-in
+  await waitForMotionEnd(page)
   await a11y('ds-select')
 })
 
 test('with aria-label override', async ({ page, a11y }) => {
   await mountSelect(page, `<ds-select label="Country" aria-label="Custom name"></ds-select>`)
   await a11y('ds-select')
+})
+
+/**
+ * MOTION — under reduced motion the dropdown opens instantly (motion-plan gate 4; 2.3.3)
+ * ─────────────────────────────────────────────────────
+ */
+
+test.describe('motion', () => {
+  // dropdown motion: scale/slide and the fade — all of it is off under reduce, only colour may transition
+  const DROPDOWN = [...MOVEMENT, 'opacity']
+  const MOTION_CASES = [
+    { reducedMotion: 'reduce', animates: false },
+    { reducedMotion: 'no-preference', animates: true },
+  ] as const
+
+  MOTION_CASES.forEach(({ reducedMotion, animates }) => {
+    test(`${reducedMotion}: keyboard opens the dropdown ${animates ? 'animated' : 'instantly'}`, async ({
+      page,
+      a11y,
+    }) => {
+      await page.emulateMedia({ reducedMotion })
+      const select = await mountSelect(page, `<ds-select label="Country"></ds-select>`)
+      await select.trigger.focus()
+
+      const motion = recordMotion(page)
+      await page.keyboard.press('Enter')
+      await select.assertOpen()
+      await expect(select.option('Germany')).toBeVisible()
+      expect((await motion).some(p => DROPDOWN.includes(p))).toBe(animates)
+      await a11y('ds-select')
+    })
+  })
 })

@@ -301,3 +301,30 @@ test.describe('image variant — alt text', () => {
     expect(warnings).toHaveLength(0)
   })
 })
+
+test.describe('motion', () => {
+  test('under reduced motion programmatic scrolling jumps instead of smooth-scrolling', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-carousel controls="large-below" style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    await settle(page)
+    await page.evaluate(() => {
+      const calls: (ScrollBehavior | undefined)[] = ((window as any).scrollCalls = [])
+      const scrollBy = Element.prototype.scrollBy
+      Element.prototype.scrollBy = function (this: Element, ...args: any[]) {
+        calls.push(args[0]?.behavior)
+        return (scrollBy as any).apply(this, args)
+      }
+    })
+
+    await carousel.scrollBtnBelow('next').click()
+
+    expect(await page.evaluate(() => (window as any).scrollCalls)).toEqual(['auto'])
+  })
+
+  test('under reduced motion the tile track does not smooth-scroll', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-carousel variant="tile">${ITEMS}</ds-carousel>`)
+    await expect(page.locator('ds-carousel .carousel-track')).toHaveCSS('scroll-behavior', 'auto')
+  })
+})

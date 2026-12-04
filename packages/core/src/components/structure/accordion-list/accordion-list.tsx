@@ -15,9 +15,11 @@ import {
 import {
   createAccordionId,
   emitToggle,
+  isOwnContentTransition,
   isNestedInteractiveClick,
   renderMarker,
   shouldCloseForGroup,
+  startsExpandTransition,
 } from '../accordion/accordion.utils'
 import { ACCORDION_LIST_SIZES, type AccordionListSize } from './accordion-list.interfaces'
 
@@ -177,15 +179,15 @@ export class AccordionList implements DsComponentInterface, DsConfigObserver {
   }
 
   private setOpen(open: boolean) {
-    this.isAnimating = !!this.animated
+    this.isAnimating = startsExpandTransition(this.animated)
 
     this.open = open
 
     emitToggle(this, { id: this.accordionId, group: this.group, open })
   }
 
-  private handleContentTransitionEnd = (_event: TransitionEvent) => {
-    if (this.animated) {
+  private handleContentTransitionEnd = (event: TransitionEvent) => {
+    if (this.animated && isOwnContentTransition(event)) {
       this.isAnimating = false
     }
   }
@@ -236,6 +238,7 @@ export class AccordionList implements DsComponentInterface, DsConfigObserver {
           part="content"
           hidden={!this.open}
           onTransitionEnd={this.handleContentTransitionEnd}
+          onTransitionCancel={this.handleContentTransitionEnd}
         >
           <div id="inner">
             <slot name="content" />

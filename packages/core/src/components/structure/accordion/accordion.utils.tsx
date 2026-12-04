@@ -1,5 +1,5 @@
 import { h, type EventEmitter } from '@stencil/core'
-import { hasValue } from '@utils'
+import { hasValue, prefersReducedMotion } from '@utils'
 import type { AccordionMarker, AccordionToggle, AccordionToggleDetail } from './accordion.interfaces'
 
 /**
@@ -51,3 +51,9 @@ export const renderMarker = (marker: AccordionMarker | undefined, open: boolean)
     name={marker === 'plus' ? 'plus' : marker !== 'plus-minus' ? 'caret-down' : open ? 'minus' : 'plus'}
   ></ds-icon>
 )
+
+/** Whether a toggle starts the expand transition. Under reduced motion it is gated off in CSS, so no `transitionend` would clear the flag. */
+export const startsExpandTransition = (animated: boolean) => !!animated && !prefersReducedMotion()
+
+/** `true` when the event is the content's own transition, not one bubbled up from slotted content. */
+export const isOwnContentTransition = (event: TransitionEvent) => event.target === event.currentTarget
