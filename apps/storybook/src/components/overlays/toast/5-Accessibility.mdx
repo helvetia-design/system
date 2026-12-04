@@ -48,7 +48,7 @@ import { TOAST_DOC_CONFIG, getToastTabs } from './toast.doc-config'
 
 ## Live region
 
-The live region (`role="alert"`, `aria-live="assertive"`, `aria-atomic="true"`) sits on the `content` part, which wraps the heading and message, not on the `<ds-toast>` host. The close and action buttons are outside it. Screen readers therefore read the heading and message once, without announcing the buttons.
+The live region sits on the `content` part, which wraps the heading and message, not on the `<ds-toast>` host. It is `role="alert"` with `aria-live="assertive"` for the colors `danger` and `warning`. Every other color, and a toast without color, gets `role="status"` with `aria-live="polite"`. The region always has `aria-atomic="true"`. The close and action buttons are outside it. Screen readers therefore read the heading and message once, without announcing the buttons.
 
 ## Heading level
 

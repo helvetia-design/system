@@ -35,11 +35,7 @@ export class Notification implements DsComponentInterface {
 
   @Element() el!: HTMLStencilElement
 
-  @State() didLoad = false
-
   @State() hasBrandIcon = false
-
-  private timer!: NodeJS.Timeout
 
   /**
    * PUBLIC PROPERTY API
@@ -117,7 +113,6 @@ export class Notification implements DsComponentInterface {
 
   componentDidLoad(): void {
     this.updateHasBrandIcon()
-    this.didLoad = true
     this.dsDidLoad.emit()
   }
 

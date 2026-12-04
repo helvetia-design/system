@@ -1,4 +1,5 @@
 import { DsDrawer, expect, test } from '@helvetia-design/playwright'
+import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
   test('should render ds-drawer closed by default', async ({ page }) => {
@@ -261,4 +262,24 @@ test.describe('accessible name', () => {
     await page.waitForChanges()
     expect(warnings).toHaveLength(1)
   })
+})
+
+describeTransitionFailure({
+  tag: 'drawer',
+  markup: `<ds-drawer label="Drawer"><p>Content</p></ds-drawer>`,
+  cause: 'showModal throws',
+  breakOpen: page =>
+    page.evaluate(() => {
+      const drawer = document.querySelector('ds-drawer') as any
+      drawer.shadowRoot.querySelector('dialog').showModal = () => {
+        throw new Error('showModal failed')
+      }
+    }),
+})
+
+describeAnimatedDismiss({
+  tag: 'drawer',
+  markup: `<ds-drawer label="Drawer" open><p>Content</p></ds-drawer>`,
+  PageObject: DsDrawer,
+  nativeDialog: true,
 })

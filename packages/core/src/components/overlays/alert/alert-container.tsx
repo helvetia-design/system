@@ -1,5 +1,16 @@
 import { Element, Component, Method, h, Host, Prop, State } from '@stencil/core'
-import { raf, wait, createPausableTimer, Logger, type LogInstance, PausableTimer, OneOf, Required, Type } from '@utils'
+import {
+  OVERLAY_ANIMATION_MS,
+  raf,
+  wait,
+  createPausableTimer,
+  Logger,
+  type LogInstance,
+  PausableTimer,
+  OneOf,
+  Required,
+  Type,
+} from '@utils'
 import {
   Alert,
   AlertComponent,
@@ -33,7 +44,6 @@ export class AlertContainer implements DsComponentInterface {
   @State() alerts: AlertComponent[] = []
 
   private maxVisibleItems = 5
-  private animationDurationMs = 300
   private alertTimers: Record<string, PausableTimer> = {}
 
   /**
@@ -98,7 +108,7 @@ export class AlertContainer implements DsComponentInterface {
     this.clearTimer(id)
     this.alerts = this.alerts.map(n => (n.alertId === id ? { ...n, visible: false } : n))
 
-    await wait(this.animationDurationMs)
+    await wait(OVERLAY_ANIMATION_MS)
     this.alerts = this.alerts.filter(n => n.alertId !== id)
   }
 
@@ -111,7 +121,7 @@ export class AlertContainer implements DsComponentInterface {
     ids.forEach(id => this.clearTimer(id))
     this.alerts = this.alerts.map(n => (ids.has(n.alertId) ? { ...n, visible: false } : n))
 
-    await wait(this.animationDurationMs)
+    await wait(OVERLAY_ANIMATION_MS)
     this.alerts = this.alerts.filter(n => !ids.has(n.alertId))
   }
 
@@ -124,7 +134,7 @@ export class AlertContainer implements DsComponentInterface {
     if (typeof duration === 'number' && !this.alertTimers[id]) {
       this.alertTimers[id] = createPausableTimer(() => {
         this.removeAlert(id)
-      }, duration + this.animationDurationMs)
+      }, duration + OVERLAY_ANIMATION_MS)
     }
   }
 
@@ -134,28 +144,12 @@ export class AlertContainer implements DsComponentInterface {
   }
 
   private getDuration(alert: Alert): number | 'infinite' {
-    let duration: number | 'infinite' = 4000
-    if (alert.duration === 'infinite' || alert.duration === 0) {
-      duration = 'infinite'
-    } else if (alert.duration === undefined) {
-      //
-      // Toasts
-      if (this.type === 'toast') {
-        if (alert.color === 'danger') {
-          duration = 7000
-        } else if (alert.color === 'warning') {
-          duration = 5000
-        }
-      }
-      //
-      // Snackbars
-      else {
-        duration = 'infinite'
-      }
-    } else {
-      duration = alert.duration
-    }
-    return duration
+    if (alert.duration === 'infinite' || alert.duration === 0) return 'infinite'
+    if (alert.duration !== undefined) return alert.duration
+    if (this.type === 'snackbar') return 'infinite'
+    if (alert.color === 'danger') return 7000
+    if (alert.color === 'warning') return 5000
+    return 4000
   }
 
   private present(alert: AlertComponent): void {
@@ -199,7 +193,7 @@ export class AlertContainer implements DsComponentInterface {
               heading={alert.heading}
               headingLevel={alert.headingLevel}
               message={alert.message}
-              color={alert.color as any}
+              color={alert.color}
               duration={alert.duration}
               closable={alert.closable}
               closeHandler={() => alert.closeHandler?.(alert.alertId)}
