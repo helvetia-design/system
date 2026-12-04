@@ -4,7 +4,7 @@ import { FLUID_EXTENSION_KEY, RESPONSIVE_DIMENSION_EXTENSION_KEY, toPx, type Flu
 // `com.helvetia.responsive` map one source until the next major removes the latter. Runs on the raw tree.
 type TokenNode = Record<string, unknown>
 
-const MAX_RATIO = 2.5 // WCAG 1.4.4: 200 % zoom must still enlarge text past the vw part
+const MAX_RATIO = 2.5 // WCAG 1.4.4: 200 % zoom must still enlarge text past the vw part; text tokens only
 
 /** Follows `{reference}`s to a literal {value, unit} and returns it in px (rem via `ROOT_FONT_SIZE_PX`), or null. */
 export const resolvePx = (root: TokenNode, value: unknown): number | null => {
@@ -42,7 +42,8 @@ export const validateFluid = (tokens: TokenNode): string[] => {
       }
       // Until the next major the responsive map feeds the -mobile/-tablet/-desktop clones; required.
       if (!responsive) errors.push(`${name}: fluid token needs com.helvetia.responsive until the next major`)
-      if (max > MAX_RATIO * min) errors.push(`${name}: max ${max}px > 2.5 × min ${min}px (WCAG 1.4.4)`)
+      const isText = path.some(segment => segment.endsWith('Text'))
+      if (isText && max > MAX_RATIO * min) errors.push(`${name}: max ${max}px > 2.5 × min ${min}px (WCAG 1.4.4)`)
       if (responsive && resolvePx(tokens, responsive.mobile) !== min)
         errors.push(`${name}: fluid min ≠ responsive mobile`)
       if (responsive && resolvePx(tokens, responsive.desktop) !== max)

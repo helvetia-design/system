@@ -282,7 +282,7 @@ export namespace Components {
     interface DsAppFooter {
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: AppFooterContainer;
         /**
@@ -316,7 +316,7 @@ export namespace Components {
         "closeSidebar": () => Promise<void>;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: AppNavbarContainer;
         /**
@@ -1441,10 +1441,9 @@ export namespace Components {
         "closable": boolean;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
-          * @default 'default'
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
-        "container": DrawerContainer;
+        "container"?: DrawerContainer;
         /**
           * Closes the drawer.
          */
@@ -3088,7 +3087,7 @@ export namespace Components {
      */
     interface DsSheet {
         /**
-          * Defines the content width of the sheet. Leave unset for the default width, or use `'fluid'` for full width, or `'compact'` for a narrow layout.
+          * Defines the content width of the sheet. Leave unset or use `'page'` for the default width, `'full'` for full width, or `'narrow'` for a narrow layout. The values `'fluid'` and `'compact'` are deprecated, use `'full'` and `'narrow'`. Removed in next major.
          */
         "containerSize"?: SheetContainerSize;
     }
@@ -5639,7 +5638,7 @@ declare namespace LocalJSX {
      */
     interface DsAppFooter {
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: AppFooterContainer;
         /**
@@ -5672,7 +5671,7 @@ declare namespace LocalJSX {
      */
     interface DsAppNavbar {
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: AppNavbarContainer;
         /**
@@ -6916,8 +6915,7 @@ declare namespace LocalJSX {
          */
         "closable"?: boolean;
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
-          * @default 'default'
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: DrawerContainer;
         /**
@@ -8719,7 +8717,7 @@ declare namespace LocalJSX {
      */
     interface DsSheet {
         /**
-          * Defines the content width of the sheet. Leave unset for the default width, or use `'fluid'` for full width, or `'compact'` for a narrow layout.
+          * Defines the content width of the sheet. Leave unset or use `'page'` for the default width, `'full'` for full width, or `'narrow'` for a narrow layout. The values `'fluid'` and `'compact'` are deprecated, use `'full'` and `'narrow'`. Removed in next major.
          */
         "containerSize"?: SheetContainerSize;
     }

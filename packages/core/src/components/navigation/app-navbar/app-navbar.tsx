@@ -11,6 +11,8 @@ import {
   ListenToResize,
   type ResizeObserver,
   OneOf,
+  resolveContainer,
+  warnDeprecatedContainer,
   Type,
   ariaBooleanToString,
 } from '@utils'
@@ -100,12 +102,18 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
   readonly light: boolean = false
 
   /**
-   * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.
+   * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.
    * Matches the `ds-container` sizing variants.
+   * The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
    */
   @Prop()
   @OneOf(APP_NAVBAR_CONTAINERS)
   readonly container?: AppNavbarContainer
+
+  @Watch('container')
+  containerChanged(value?: string) {
+    warnDeprecatedContainer(this.el, 'ds-app-navbar', value)
+  }
 
   /**
    * Emitted when the sidebar menu starts opening
@@ -136,6 +144,10 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
     this.openChanged(this.open)
     this.scrollHandler.connect()
     this.focusHandler.connect()
+  }
+
+  componentWillLoad(): void {
+    warnDeprecatedContainer(this.el, 'ds-app-navbar', this.container)
   }
 
   componentDidLoad(): void {
@@ -352,8 +364,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
           <div
             id="container"
             class={{
-              'is-fluid': this.container === 'fluid',
-              'is-compact': this.container === 'compact',
+              [`is-${resolveContainer(this.container)}`]: !!this.container,
             }}
             ref={el => (this.containerEl = el as HTMLDivElement | null)}
           >

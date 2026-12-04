@@ -58,6 +58,9 @@ const FLUID_VARS = [
   'space-2xl',
   'space-3xl',
   'space-4xl',
+  'container-gutter-page',
+  'container-gutter-narrow',
+  'container-gutter-full',
 ].map(name => `--ds-device-${name}`)
 
 describe('S4 · fluid emit in built CSS', () => {
@@ -77,6 +80,16 @@ describe('S4 · fluid emit in built CSS', () => {
     }
     expect(css).toContain('--ds-device-space-lg: clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem);')
     expect(css).toContain('--ds-device-text-size-md: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);')
+    expect(css).toContain('--ds-device-container-gutter-page: clamp(1rem, 0rem + 4.4444vw, 4rem);')
+  })
+
+  it.each(CSS_FILES)('%s: S3 container widths page/narrow/full', file => {
+    const css = dist(file)
+    expect(css).toContain('--ds-alias-container-width-page: var(--ds-global-dimension-container-7);')
+    expect(css).toContain('--ds-alias-container-width-narrow: var(--ds-global-dimension-container-6);')
+    expect(css).toContain('--ds-alias-container-width-full: var(--ds-global-dimension-container-full);')
+    expect(css).toContain('--ds-alias-container-width-fluid: var(--ds-alias-container-width-full);')
+    expect(css).toContain('--ds-alias-container-width-modal:')
   })
 
   it('stepped (non-fluid) device tokens still switch in @media', () => {

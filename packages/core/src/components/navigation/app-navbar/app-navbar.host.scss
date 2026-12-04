@@ -1,6 +1,7 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
+@use '../../structure/container/container.mixin' as container;
 
 /**
  * Variables
@@ -9,13 +10,13 @@
  * These variables can be used in the component styles below and later on be overridden in themes.
  *
  * @prop --app-navbar-background: Background color of the app-navbar
- * @prop --app-navbar-p: Inline padding of the app-navbar container
  * @prop --app-navbar-height: Height of the app-navbar container
+ * @prop --app-navbar-p: @deprecated Use the container gutter tokens. Inline padding of the app-navbar container.
+ * @prop --app-navbar-max-width: @deprecated Use the container width tokens. Max width of the `page` container.
+ * @prop --app-navbar-max-width-fluid: @deprecated Use the container width tokens. Max width of the `full` (fluid) container.
+ * @prop --app-navbar-max-width-compact: @deprecated Use the container width tokens. Max width of the `narrow` (compact) container.
  * @prop --app-navbar-z-index: Stacking context of the app-navbar
  * @prop --app-navbar-shadow: Shadow of the app-navbar
- * @prop --app-navbar-max-width: Max width of the content container (default container)
- * @prop --app-navbar-max-width-fluid: Max width of the content container in fluid container mode
- * @prop --app-navbar-max-width-compact: Max width of the content container in compact container mode
  *
  * Brand Slot Variables:
  * @prop --app-navbar-brand-gap: Gap between brand elements
@@ -132,13 +133,9 @@
 
   // Default theme app-navbar styles
   @include vars.local(app-navbar-background, var(--ds-app-navbar-default-layout-background));
-  @include vars.local(app-navbar-p, var(--ds-app-navbar-default-layout-padding));
   @include vars.local(app-navbar-height, var(--ds-app-navbar-default-layout-height));
   @include vars.local(app-navbar-shadow, var(--ds-app-navbar-default-layout-shadow));
   @include vars.local(app-navbar-z-index, var(--ds-app-navbar-default-layout-z-index));
-  @include vars.local(app-navbar-max-width, var(--ds-app-navbar-default-container-max-width-default));
-  @include vars.local(app-navbar-max-width-fluid, var(--ds-app-navbar-default-container-max-width-fluid));
-  @include vars.local(app-navbar-max-width-compact, var(--ds-app-navbar-default-container-max-width-compact));
 
   // Brand slot
   @include vars.local(app-navbar-brand-gap, var(--ds-app-navbar-default-brand-gap));
@@ -297,7 +294,7 @@
 /**
  * Container Wrapper
  * ─────────────────────────────────────────────────────
- * Constrains content width with sizing variants (default, fluid, compact)
+ * Constrains content width with sizing variants (page, narrow, full)
  */
 
 #container {
@@ -307,17 +304,14 @@
   justify-content: flex-start;
   box-sizing: border-box;
   gap: var(--_app-navbar-container-gap);
-  padding-inline: var(--_app-navbar-p);
   width: 100%;
-  max-width: var(--_app-navbar-max-width);
 
-  &.is-fluid {
-    max-width: var(--_app-navbar-max-width-fluid);
-  }
-
-  &.is-compact {
-    max-width: var(--_app-navbar-max-width-compact);
-  }
+  @include container.container-variants(
+    $px: '--app-navbar-p',
+    $max: '--app-navbar-max-width',
+    $max-narrow: '--app-navbar-max-width-compact',
+    $max-full: '--app-navbar-max-width-fluid'
+  );
 }
 
 #content {

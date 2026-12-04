@@ -3014,10 +3014,10 @@
       "props": [
         {
           "name": "container",
-          "type": "\"compact\" | \"default\" | \"fluid\" | undefined",
+          "type": "\"compact\" | \"default\" | \"fluid\" | \"full\" | \"narrow\" | \"page\" | undefined",
           "complexType": {
             "original": "AppFooterContainer",
-            "resolved": "\"compact\" | \"default\" | \"fluid\" | undefined",
+            "resolved": "\"compact\" | \"default\" | \"fluid\" | \"full\" | \"narrow\" | \"page\" | undefined",
             "references": {
               "AppFooterContainer": {
                 "location": "import",
@@ -3030,7 +3030,7 @@
           "mutable": false,
           "attr": "container",
           "reflectToAttr": false,
-          "docs": "Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.\nMatches the `ds-container` sizing variants.",
+          "docs": "Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.\nMatches the `ds-container` sizing variants.\nThe values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.",
           "docsTags": [],
           "values": [
             {
@@ -3046,6 +3046,18 @@
               "type": "string"
             },
             {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "narrow",
+              "type": "string"
+            },
+            {
+              "value": "page",
+              "type": "string"
+            },
+            {
               "type": "undefined"
             }
           ],
@@ -3053,11 +3065,7 @@
           "required": false,
           "getter": false,
           "setter": false,
-          "oneOfValues": [
-            "default",
-            "fluid",
-            "compact"
-          ]
+          "oneOfValues": []
         },
         {
           "name": "disableDefaultLinks",
@@ -3249,24 +3257,24 @@
           "docs": "Tight gap between related inline items (language picker, link list rows)."
         },
         {
-          "name": "--app-footer-px",
-          "docs": "Horizontal padding of the app-footer."
-        },
-        {
           "name": "--app-footer-py",
           "docs": "Vertical padding of the app-footer."
         },
         {
+          "name": "--app-footer-px",
+          "docs": "@deprecated Use the container gutter tokens. Horizontal padding of the app-footer."
+        },
+        {
           "name": "--app-footer-max-width",
-          "docs": "Max width of the app-footer (default container)."
+          "docs": "@deprecated Use the container width tokens. Max width of the `page` container."
         },
         {
           "name": "--app-footer-max-width-fluid",
-          "docs": "Max width of the app-footer in fluid container mode."
+          "docs": "@deprecated Use the container width tokens. Max width of the `full` (fluid) container."
         },
         {
           "name": "--app-footer-max-width-compact",
-          "docs": "Max width of the app-footer in compact container mode."
+          "docs": "@deprecated Use the container width tokens. Max width of the `narrow` (compact) container."
         },
         {
           "name": "--app-footer-language-font-family",
@@ -3754,6 +3762,10 @@
               "figmaName": "Global / Dimension / Container / Full"
             },
             {
+              "cssVar": "--ds-container-width-full",
+              "figmaName": "Alias / Container / Width / Full"
+            },
+            {
               "cssVar": "--ds-container-width-fluid",
               "figmaName": "Alias / Container / Width / Fluid"
             },
@@ -3921,10 +3933,10 @@
       "props": [
         {
           "name": "container",
-          "type": "\"compact\" | \"default\" | \"fluid\" | undefined",
+          "type": "\"compact\" | \"default\" | \"fluid\" | \"full\" | \"narrow\" | \"page\" | undefined",
           "complexType": {
             "original": "AppNavbarContainer",
-            "resolved": "\"compact\" | \"default\" | \"fluid\" | undefined",
+            "resolved": "\"compact\" | \"default\" | \"fluid\" | \"full\" | \"narrow\" | \"page\" | undefined",
             "references": {
               "AppNavbarContainer": {
                 "location": "import",
@@ -3937,7 +3949,7 @@
           "mutable": false,
           "attr": "container",
           "reflectToAttr": false,
-          "docs": "Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.\nMatches the `ds-container` sizing variants.",
+          "docs": "Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.\nMatches the `ds-container` sizing variants.\nThe values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.",
           "docsTags": [],
           "values": [
             {
@@ -3953,6 +3965,18 @@
               "type": "string"
             },
             {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "narrow",
+              "type": "string"
+            },
+            {
+              "value": "page",
+              "type": "string"
+            },
+            {
               "type": "undefined"
             }
           ],
@@ -3960,11 +3984,7 @@
           "required": false,
           "getter": false,
           "setter": false,
-          "oneOfValues": [
-            "default",
-            "fluid",
-            "compact"
-          ]
+          "oneOfValues": []
         },
         {
           "name": "light",
@@ -4157,12 +4177,24 @@
           "docs": "Background color of the app-navbar"
         },
         {
-          "name": "--app-navbar-p",
-          "docs": "Inline padding of the app-navbar container"
-        },
-        {
           "name": "--app-navbar-height",
           "docs": "Height of the app-navbar container"
+        },
+        {
+          "name": "--app-navbar-p",
+          "docs": "@deprecated Use the container gutter tokens. Inline padding of the app-navbar container."
+        },
+        {
+          "name": "--app-navbar-max-width",
+          "docs": "@deprecated Use the container width tokens. Max width of the `page` container."
+        },
+        {
+          "name": "--app-navbar-max-width-fluid",
+          "docs": "@deprecated Use the container width tokens. Max width of the `full` (fluid) container."
+        },
+        {
+          "name": "--app-navbar-max-width-compact",
+          "docs": "@deprecated Use the container width tokens. Max width of the `narrow` (compact) container."
         },
         {
           "name": "--app-navbar-z-index",
@@ -4171,18 +4203,6 @@
         {
           "name": "--app-navbar-shadow",
           "docs": "Shadow of the app-navbar"
-        },
-        {
-          "name": "--app-navbar-max-width",
-          "docs": "Max width of the content container (default container)"
-        },
-        {
-          "name": "--app-navbar-max-width-fluid",
-          "docs": "Max width of the content container in fluid container mode"
-        },
-        {
-          "name": "--app-navbar-max-width-compact",
-          "docs": "Max width of the content container in compact container mode"
         },
         {
           "name": "--app-navbar-brand-gap",
@@ -6685,6 +6705,10 @@
             {
               "cssVar": "--ds-dimension-container-full",
               "figmaName": "Global / Dimension / Container / Full"
+            },
+            {
+              "cssVar": "--ds-container-width-full",
+              "figmaName": "Alias / Container / Width / Full"
             },
             {
               "cssVar": "--ds-container-width-fluid",
@@ -31194,10 +31218,10 @@
         },
         {
           "name": "container",
-          "type": "\"compact\" | \"default\" | \"fluid\"",
+          "type": "\"compact\" | \"default\" | \"fluid\" | \"full\" | \"narrow\" | \"page\" | undefined",
           "complexType": {
             "original": "DrawerContainer",
-            "resolved": "\"compact\" | \"default\" | \"fluid\"",
+            "resolved": "\"compact\" | \"default\" | \"fluid\" | \"full\" | \"narrow\" | \"page\" | undefined",
             "references": {
               "DrawerContainer": {
                 "location": "import",
@@ -31210,14 +31234,8 @@
           "mutable": false,
           "attr": "container",
           "reflectToAttr": false,
-          "docs": "Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.\nMatches the `ds-container` sizing variants.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'default'"
-            }
-          ],
-          "default": "'default'",
+          "docs": "Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.\nMatches the `ds-container` sizing variants.\nThe values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.",
+          "docsTags": [],
           "values": [
             {
               "value": "compact",
@@ -31230,17 +31248,28 @@
             {
               "value": "fluid",
               "type": "string"
+            },
+            {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "narrow",
+              "type": "string"
+            },
+            {
+              "value": "page",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
             }
           ],
-          "optional": false,
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false,
-          "oneOfValues": [
-            "default",
-            "fluid",
-            "compact"
-          ]
+          "oneOfValues": []
         },
         {
           "name": "label",
@@ -31468,15 +31497,15 @@
         },
         {
           "name": "--drawer-width-default",
-          "docs": "Max width of the container for the `default` variant."
+          "docs": "@deprecated Use the container width tokens. Max width for the `page` (default) variant."
         },
         {
           "name": "--drawer-width-fluid",
-          "docs": "Max width of the container for the `fluid` variant."
+          "docs": "@deprecated Use the container width tokens. Max width for the `full` (fluid) variant."
         },
         {
           "name": "--drawer-width-compact",
-          "docs": "Max width of the container for the `compact` variant."
+          "docs": "@deprecated Use the container width tokens. Max width for the `narrow` (compact) variant."
         }
       ],
       "slots": [
@@ -31735,6 +31764,10 @@
             {
               "cssVar": "--ds-dimension-container-full",
               "figmaName": "Global / Dimension / Container / Full"
+            },
+            {
+              "cssVar": "--ds-container-width-full",
+              "figmaName": "Alias / Container / Width / Full"
             },
             {
               "cssVar": "--ds-container-width-fluid",
@@ -62171,10 +62204,10 @@
       "props": [
         {
           "name": "containerSize",
-          "type": "\"compact\" | \"fluid\" | undefined",
+          "type": "\"compact\" | \"fluid\" | \"full\" | \"narrow\" | \"page\" | undefined",
           "complexType": {
             "original": "SheetContainerSize",
-            "resolved": "\"compact\" | \"fluid\" | undefined",
+            "resolved": "\"compact\" | \"fluid\" | \"full\" | \"narrow\" | \"page\" | undefined",
             "references": {
               "SheetContainerSize": {
                 "location": "import",
@@ -62187,7 +62220,7 @@
           "mutable": false,
           "attr": "container-size",
           "reflectToAttr": false,
-          "docs": "Defines the content width of the sheet. Leave unset for the default width,\nor use `'fluid'` for full width, or `'compact'` for a narrow layout.",
+          "docs": "Defines the content width of the sheet. Leave unset or use `'page'` for the default width,\n`'full'` for full width, or `'narrow'` for a narrow layout.\nThe values `'fluid'` and `'compact'` are deprecated, use `'full'` and `'narrow'`. Removed in next major.",
           "docsTags": [],
           "values": [
             {
@@ -62199,17 +62232,25 @@
               "type": "string"
             },
             {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "narrow",
+              "type": "string"
+            },
+            {
+              "value": "page",
+              "type": "string"
+            },
+            {
               "type": "undefined"
             }
           ],
           "optional": true,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "fluid",
-            "compact"
-          ]
+          "setter": false
         }
       ],
       "methods": [],
@@ -62245,15 +62286,15 @@
         },
         {
           "name": "--sheet-width-default",
-          "docs": "Max width of the sheet panel in its default size."
+          "docs": "@deprecated Use the container width tokens. Max width for the `page` (default) variant."
         },
         {
           "name": "--sheet-width-fluid",
-          "docs": "Max width of the sheet panel when `container-size=\"fluid\"`."
+          "docs": "@deprecated Use the container width tokens. Max width for the `full` (fluid) variant."
         },
         {
           "name": "--sheet-width-compact",
-          "docs": "Max width of the sheet panel when `container-size=\"compact\"`."
+          "docs": "@deprecated Use the container width tokens. Max width for the `narrow` (compact) variant."
         }
       ],
       "slots": [
@@ -62395,7 +62436,7 @@
         {
           "name": "🧩 Component / Sheet / MarginInline",
           "cssVarName": "--ds-sheet-margininline",
-          "value": "{📱 Device.🗃️ Container.Space}",
+          "value": "{🧩 Component.Container.Gutter.Page}",
           "nativeValue": "{\"value\":1,\"unit\":\"rem\"}",
           "inheritance": [
             {
@@ -62403,8 +62444,12 @@
               "figmaName": "Global / Dimension / Space / 16"
             },
             {
-              "cssVar": "--ds-container-space",
-              "figmaName": "Device / Container / Space"
+              "cssVar": "--ds-container-gutter-page",
+              "figmaName": "Device / Container / Gutter / Page"
+            },
+            {
+              "cssVar": "--ds-container-gutter-page",
+              "figmaName": "Component / Container / Gutter / Page"
             },
             {
               "cssVar": "--ds-sheet-margininline",
@@ -62479,6 +62524,10 @@
               "figmaName": "Global / Dimension / Container / Full"
             },
             {
+              "cssVar": "--ds-container-width-full",
+              "figmaName": "Alias / Container / Width / Full"
+            },
+            {
               "cssVar": "--ds-container-width-fluid",
               "figmaName": "Alias / Container / Width / Fluid"
             },
@@ -62543,14 +62592,24 @@
             "docs": ""
           },
           {
-            "name": "assertToBeFluidContainer",
+            "name": "assertToBeFullContainer",
             "params": [],
             "docs": ""
           },
           {
-            "name": "assertToBeCompactContainer",
+            "name": "assertToBeNarrowContainer",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "assertToBeFluidContainer",
+            "params": [],
+            "docs": "@deprecated Use `assertToBeFullContainer()`. Removed in next major."
+          },
+          {
+            "name": "assertToBeCompactContainer",
+            "params": [],
+            "docs": "@deprecated Use `assertToBeFullContainer()`. Removed in next major. */ async assertToBeFluidContainer() { await expect(this.container).toHaveClass(/is-(fluid|full)/) } /** @deprecated Use `assertToBeNarrowContainer()`. Removed in next major."
           }
         ]
       },

@@ -18,7 +18,12 @@ describe('S7 · validateFluid', () => {
   })
 
   it('passes a valid token', () => expect(validateFluid(tree(24, 32))).toEqual([]))
-  it('fails max > 2.5 × min', () => expect(validateFluid(tree(16, 48))[0]).toMatch(/2\.5/))
+  it('fails max > 2.5 × min on text', () => {
+    const t = tree(16, 48)
+    expect(validateFluid({ 'G': t.G, '🔤 Text': { T: t.T } })[0]).toMatch(/2\.5/)
+  })
+  // WCAG 1.4.4 is about text; container gutters 16→64 are allowed.
+  it('allows max > 2.5 × min outside text', () => expect(validateFluid(tree(16, 64))).toEqual([]))
   it('fails min ≠ mobile', () => expect(validateFluid(tree(24, 32, 20))[0]).toMatch(/mobile/))
   it('fails max ≠ desktop', () => expect(validateFluid(tree(24, 32, 24, 40))[0]).toMatch(/desktop/))
   it('fails non-multiple of step', () => expect(validateFluid(tree(24, 30))[0]).toMatch(/step/))

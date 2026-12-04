@@ -64,3 +64,4 @@ Plan approved 2026-12-04 (`docs/plans/components/breakpoints-plan.md`), all reco
 5. Shape, logo, brand icon tile, modal margin, popup padding stay stepped at md/lg.
 6. Figma moves to two modes only in the next major.
 7. (S2, 2026-12-04) Component tokens that reference a fluid Device token go fluid (same endpoints as their old steps). Exception: the decision-5 list stays stepped — `Popup.Padding` gets its own stepped value matching `Popup.Closable.PaddingEnd`.
+8. (S3, 2026-12-04, orchestrator — confirm in PR) The 2.5× max/min rule (WCAG 1.4.4) applies to fluid **text** tokens only; container gutters 16→64 / 16→48 are space, not text.

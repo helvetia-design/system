@@ -1285,7 +1285,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
         },
         "Default": {
           "$type": "dimension",
@@ -1295,13 +1296,45 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Page. Removed in next major."
         },
         "Fluid": {
           "$type": "string",
-          "$value": "{🌐 Global.📏 Dimension.Container.Full}",
+          "$value": "{🔗 Alias.🗃️ Container.Width.Full}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:177",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          },
+          "$description": "Deprecated — use Container.Width.Full. Removed in next major."
+        },
+        "Page": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Container.7}",
+          "$description": "Max content width of the page container (default).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Narrow": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Container.6}",
+          "$description": "Max content width of the narrow container (reading width).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Full": {
+          "$type": "string",
+          "$value": "{🌐 Global.📏 Dimension.Container.Full}",
+          "$description": "Full-width container, no max width.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
@@ -6835,6 +6868,78 @@
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
+        },
+        "$description": "Deprecated — use Container.Gutter.Page / Narrow / Full. Removed in next major."
+      },
+      "Gutter": {
+        "Page": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.16}",
+          "$description": "Inline padding of the page container, fluid 16→64 px.",
+          "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.📏 Dimension.Space.16}",
+              "max": "{🌐 Global.📏 Dimension.Space.64}",
+              "step": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "com.helvetia.responsive": {
+              "mobile": "{🌐 Global.📏 Dimension.Space.16}",
+              "tablet": "{🌐 Global.📏 Dimension.Space.32}",
+              "desktop": "{🌐 Global.📏 Dimension.Space.64}"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Narrow": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.16}",
+          "$description": "Inline padding of the narrow container, fluid 16→48 px.",
+          "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.📏 Dimension.Space.16}",
+              "max": "{🌐 Global.📏 Dimension.Space.48}",
+              "step": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "com.helvetia.responsive": {
+              "mobile": "{🌐 Global.📏 Dimension.Space.16}",
+              "tablet": "{🌐 Global.📏 Dimension.Space.28}",
+              "desktop": "{🌐 Global.📏 Dimension.Space.48}"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Full": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.16}",
+          "$description": "Inline padding of the full container, fluid 16→32 px.",
+          "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.📏 Dimension.Space.16}",
+              "max": "{🌐 Global.📏 Dimension.Space.32}",
+              "step": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "com.helvetia.responsive": {
+              "mobile": "{🌐 Global.📏 Dimension.Space.16}",
+              "tablet": "{🌐 Global.📏 Dimension.Space.24}",
+              "desktop": "{🌐 Global.📏 Dimension.Space.32}"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
         }
       }
     }
@@ -7049,7 +7154,8 @@
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
-        }
+        },
+        "$description": "Deprecated — use Container.Gutter.Page. Removed in next major."
       },
       "PaddingY": {
         "$type": "dimension",
@@ -7070,7 +7176,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Page. Removed in next major."
         },
         "Fluid": {
           "$type": "string",
@@ -7080,7 +7187,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Full. Removed in next major."
         },
         "Compact": {
           "$type": "dimension",
@@ -7090,7 +7198,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
         }
       }
     },
@@ -16763,7 +16872,8 @@
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated — use Container.Gutter.Page. Removed in next major."
           }
         },
         "Brand": {
@@ -17573,7 +17683,8 @@
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated — use Container.Width.Page. Removed in next major."
             },
             "Fluid": {
               "$type": "string",
@@ -17583,7 +17694,8 @@
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated — use Container.Width.Full. Removed in next major."
             },
             "Compact": {
               "$type": "dimension",
@@ -17593,7 +17705,8 @@
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
             }
           }
         },
@@ -17904,7 +18017,7 @@
       },
       "MarginInline": {
         "$type": "dimension",
-        "$value": "{📱 Device.🗃️ Container.Space}",
+        "$value": "{🧩 Component.Container.Gutter.Page}",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:2334",
           "com.figma.scopes": [
@@ -17931,7 +18044,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Page. Removed in next major."
         },
         "Fluid": {
           "$type": "string",
@@ -17941,7 +18055,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Full. Removed in next major."
         },
         "Compact": {
           "$type": "dimension",
@@ -17951,7 +18066,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
         }
       }
     },
@@ -26226,7 +26342,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Page. Removed in next major."
         },
         "Fluid": {
           "$type": "string",
@@ -26236,7 +26353,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Full. Removed in next major."
         },
         "Compact": {
           "$type": "dimension",
@@ -26246,7 +26364,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
         }
       }
     },
@@ -27650,6 +27769,72 @@
           ]
         }
       }
+    },
+    "Container": {
+      "Width": {
+        "Page": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🗃️ Container.Width.Page}",
+          "$description": "Max content width of the page (default) container variant.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Narrow": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🗃️ Container.Width.Narrow}",
+          "$description": "Max content width of the narrow container variant.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Full": {
+          "$type": "string",
+          "$value": "{🔗 Alias.🗃️ Container.Width.Full}",
+          "$description": "Max content width of the full container variant.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "Gutter": {
+        "Page": {
+          "$type": "dimension",
+          "$value": "{📱 Device.🗃️ Container.Gutter.Page}",
+          "$description": "Inline padding of the page (default) container variant (fluid).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Narrow": {
+          "$type": "dimension",
+          "$value": "{📱 Device.🗃️ Container.Gutter.Narrow}",
+          "$description": "Inline padding of the narrow container variant (fluid).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Full": {
+          "$type": "dimension",
+          "$value": "{📱 Device.🗃️ Container.Gutter.Full}",
+          "$description": "Inline padding of the full container variant (fluid).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      }
     }
   },
   "🌐 Global": {
@@ -27912,6 +28097,32 @@
           },
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3496",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "6": {
+          "$type": "dimension",
+          "$value": {
+            "value": 800,
+            "unit": "px"
+          },
+          "$description": "800 px. Narrow container content width.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "7": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1400,
+            "unit": "px"
+          },
+          "$description": "1400 px. Page container content width.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]

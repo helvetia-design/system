@@ -17,21 +17,35 @@ import * as ContainerStories from './container.stories'
 
 ## Classes
 
-Utilize the `.container` CSS class in conjunction with one of the following classes to establish a maximum width for the content container.
+Use `.ds-container` on its own (the page container) or with one modifier to set the maximum content width and the fluid gutter.
 
 <CssLayoutContainer />
 
-## Default
+| Class | Content max width | Gutter |
+| --- | --- | --- |
+| `.ds-container`, `.is-page` | 1400px | 16px to 64px |
+| `.is-narrow` | 800px | 16px to 48px |
+| `.is-full` | none | 16px to 32px |
+
+`.is-compact` and `.is-fluid` are deprecated aliases of `.is-narrow` and `.is-full`. They still work and are removed in the next major.
+
+## Page
 
 The default container size is versatile and suitable for various applications and website pages.
 
-<CanvasWithCodePen of={ContainerStories.Default} />
+<CanvasWithCodePen of={ContainerStories.Page} />
 
-## Compact
+## Narrow
 
 Tailored container size designed for form wizard applications or pages.
 
-<CanvasWithCodePen of={ContainerStories.Compact} />
+<CanvasWithCodePen of={ContainerStories.Narrow} />
+
+## Full
+
+No maximum width, for dashboards and data tables.
+
+<CanvasWithCodePen of={ContainerStories.Full} />
 
 <Footer>
   <LinkCards>

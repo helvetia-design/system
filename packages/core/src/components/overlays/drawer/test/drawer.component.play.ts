@@ -143,14 +143,14 @@ test.describe('component', () => {
 
   test('should apply container class when container prop is set', async ({ page }) => {
     await page.mount(`
-      <ds-drawer id="drawer" label="Drawer" container="fluid">
+      <ds-drawer id="drawer" label="Drawer" container="full">
         <p>Content</p>
       </ds-drawer>
     `)
     await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
 
     const container = page.locator('ds-drawer').locator('.ds-container')
-    await expect(container).toHaveClass(/is-fluid/)
+    await expect(container).toHaveClass(/is-full/)
   })
 })
 
@@ -260,5 +260,84 @@ test.describe('accessible name', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.waitForChanges()
     expect(warnings).toHaveLength(1)
+  })
+})
+
+test.describe('deprecated container value', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  test('should warn once and render the narrow gutter for container="compact"', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('ds-drawer')) warnings.push(msg.text())
+    })
+    await page.mount(`<ds-drawer label="Drawer" container="compact"><p>Content</p></ds-drawer>`)
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    const container = page.locator('ds-drawer .ds-container')
+    await expect(container).toHaveClass(/is-narrow/)
+    await expect(container).toHaveCSS('padding-left', '48px')
+    expect(warnings).toHaveLength(1)
+  })
+})
+
+test.describe('deprecated --drawer-width-default', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  test('should still be the whole max-width, gutter included', async ({ page }) => {
+    await page.mount(`<ds-drawer label="Drawer" style="--drawer-width-default: 700px"><p>Content</p></ds-drawer>`)
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    await expect(page.locator('ds-drawer .ds-container')).toHaveCSS('max-width', '700px')
+  })
+})
+
+test.describe('container values', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  const present = (page: any) => page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+
+  for (const [value, cls] of [
+    ['default', 'is-page'],
+    ['fluid', 'is-full'],
+  ] as const) {
+    test(`should map deprecated container="${value}" to ${cls} and warn once`, async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('ds-drawer')) warnings.push(msg.text())
+      })
+      await page.mount(`<ds-drawer label="Drawer" container="${value}"><p>Content</p></ds-drawer>`)
+      await present(page)
+      await expect(page.locator('ds-drawer .ds-container')).toHaveClass(new RegExp(cls))
+      expect(warnings).toHaveLength(1)
+    })
+  }
+
+  test('should warn and re-map when container changes at runtime', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('ds-drawer')) warnings.push(msg.text())
+    })
+    await page.mount(`<ds-drawer label="Drawer" container="page"><p>Content</p></ds-drawer>`)
+    await present(page)
+    await page.locator('ds-drawer').evaluate(el => ((el as any).container = 'fluid'))
+    await expect(page.locator('ds-drawer .ds-container')).toHaveClass(/is-full/)
+    expect(warnings).toHaveLength(1)
+  })
+})
+
+test.describe('--drawer-p', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  test('should apply as the whole padding when set', async ({ page }) => {
+    await page.mount(`<ds-drawer label="Drawer" style="--drawer-p: 10px 20px"><p>Content</p></ds-drawer>`)
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    const c = page.locator('ds-drawer .ds-container')
+    await expect(c).toHaveCSS('padding-top', '10px')
+    await expect(c).toHaveCSS('padding-left', '20px')
+  })
+
+  test('should use the container gutter when unset', async ({ page }) => {
+    await page.mount(`<ds-drawer label="Drawer"><p>Content</p></ds-drawer>`)
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    await expect(page.locator('ds-drawer .ds-container')).toHaveCSS('padding-left', '64px')
   })
 })
