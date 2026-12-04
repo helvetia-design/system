@@ -86,14 +86,17 @@ import { INPUT_DOC_CONFIG, getInputTabs } from './input.doc-config'
 | `Enter` | Native behaviour, for example submitting the surrounding form. |
 | Characters | Inserted at the caret. With `mask` or `allowed-key-press` set, keys outside the mask or the pattern are blocked. Navigation and editing keys (`Home`, `End`, arrows, `Backspace`, `Delete`, `Enter`, `Tab`, `Escape`) always pass, as do shortcuts with `Ctrl` or `Cmd`. |
 
-## WCAG 2.2 AA Compliance
+## WCAG 2.2 AA
 
-The input component supports patterns that meet WCAG 2.2 Level AA standards:
+Verified for the component (axe scan plus keyboard and ARIA tests in `input.a11y.play.ts`). This is not a blanket conformance claim — the page using the input is responsible for the rest.
 
-- **Labels (1.3.1)** — Inputs have properly associated labels
-- **Identification of Input (3.3.2)** — Input purpose is clearly labeled
-- **Error Identification (3.3.1)** — Errors are identified and described in text
-- **Error Suggestion (3.3.4)** — Helpful suggestions for correcting errors
-- **Focus Visible (2.4.7)** — Clear focus indicator on input fields
+- **1.3.1 Info and Relationships** — the `label` is a native `<label>` bound to the input, so it is the input's accessible name. The `description` is its accessible description.
+- **2.4.7 Focus Visible** — on focus the control border changes from light gray to the primary color.
+- **3.3.1 Error Identification** — with `invalid`, the input gets `aria-invalid="true"` and the `invalidText` becomes its accessible description, shown with `role="alert"`.
+
+Your responsibility as the consumer:
+
+- **3.3.2 Labels or Instructions** — always set `label`. Use `description` for format hints.
+- **3.3.1 / 3.3.3 Error Suggestion** — set `invalid` together with an `invalidText` that says what is wrong and how to fix it. The component only displays the text.
 
 <Footer />

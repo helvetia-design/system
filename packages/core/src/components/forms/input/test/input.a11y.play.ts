@@ -1,4 +1,4 @@
-import { test } from '@helvetia-design/playwright'
+import { expect, test } from '@helvetia-design/playwright'
 
 test('default', async ({ page, a11y }) => {
   await page.mount(`<ds-input label="Label" description="Description"></ds-input>`)
@@ -33,4 +33,38 @@ test('success', async ({ page, a11y }) => {
 test('warning', async ({ page, a11y }) => {
   await page.mount(`<ds-input label="Label" value="Value" color="warning"></ds-input>`)
   await a11y('ds-input')
+})
+
+test.describe('semantics', () => {
+  test('label is the accessible name, description is the accessible description (1.3.1, 3.3.2)', async ({ page }) => {
+    await page.mount(`<ds-input label="Email" description="We never share it"></ds-input>`)
+    const input = page.getByRole('textbox', { name: 'Email' })
+    await expect(input).toHaveCount(1)
+    await expect(input).toHaveAccessibleDescription('We never share it')
+    await expect(input).toHaveAttribute('aria-invalid', 'false')
+  })
+
+  test('invalid exposes aria-invalid and the error text as description (3.3.1)', async ({ page }) => {
+    await page.mount(
+      `<ds-input label="Email" description="Help" invalid invalid-text="Enter a valid email"></ds-input>`,
+    )
+    const input = page.getByRole('textbox', { name: 'Email' })
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await expect(input).toHaveAccessibleDescription('Enter a valid email')
+    await expect(page.locator('ds-input').getByRole('alert')).toHaveText('Enter a valid email')
+  })
+})
+
+test.describe('keyboard', () => {
+  test('Tab focuses the native input and changes the container border (2.4.7)', async ({ page }) => {
+    await page.mount(`<button id="before">Before</button><ds-input label="Email"></ds-input>`)
+    const container = page.locator('ds-input #container')
+    const border = () => container.evaluate(el => getComputedStyle(el).borderTopColor)
+
+    await page.locator('#before').focus()
+    const idle = await border()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused()
+    expect(await border()).not.toBe(idle)
+  })
 })

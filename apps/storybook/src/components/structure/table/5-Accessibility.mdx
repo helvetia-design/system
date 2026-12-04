@@ -50,12 +50,11 @@ import { TABLE_DOC_CONFIG, getTableTabs } from './table.doc-config'
 
 The table is CSS for a native `<table>` and has no interactive behaviour of its own, so it adds no keys and no tab stop. Keyboard behaviour comes from what you put in the cells: links, buttons and form controls are reached with `Tab` in DOM order, and each follows its own component's keyboard behaviour.
 
-## WCAG 2.2 AA Compliance
+## WCAG 2.2 AA
 
-The table component uses native HTML table semantics that meet WCAG 2.2 Level AA standards:
+`ds-table` is a CSS class on a native `<table>`. It adds no roles or ARIA. Verified with axe scans and a semantics test in `table.a11y.play.ts`. This is not a blanket conformance claim.
 
-- **1.3.1 Info and Relationships** — `<th>`, `<thead>`, `<tbody>`, and `<tfoot>` elements expose the data structure to assistive technologies without relying on visual presentation.
-- **1.4.3 Contrast (Minimum)** — all text and border colors defined via `--ds-table-*` tokens meet the 4.5:1 ratio requirement against their respective background colors.
-- **1.4.11 Non-text Contrast** — row borders and the selected-row highlight meet the 3:1 ratio requirement for UI component boundaries.
+- **1.3.1 Info and Relationships** — native `<th>` cells are exposed as column headers. You must write the markup: `<thead>`/`<th>` for headers, `scope` or `headers` for complex tables, and a `<caption>` or `aria-label` to name the table.
+- **1.4.3 Contrast (Minimum)** — cell and header text passes axe color contrast for the basic, striped and narrow variants with the default theme. If you override `--table-*` colors, you must check contrast again.
 
 <Footer />
