@@ -1,6 +1,6 @@
 import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, wait, ScrollHandler, Type } from '@utils'
+import { Logger, type LogInstance, wait, ScrollHandler, Type, OVERLAY_ANIMATION_MS, queueTransition } from '@utils'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
 import { ModalPresentDetail, ModalDismissDetail } from './modal.interfaces'
 
@@ -206,12 +206,21 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
     return ev.clientX < rect.left || ev.clientX > rect.right || ev.clientY < rect.top || ev.clientY > rect.bottom
   }
 
+  private handleTransitionError = (error: unknown): void => {
+    this.log('transition failed', error)
+    this.open = !!this.dialogEl?.open
+  }
+
   private runOpen(): void {
-    this.transitionQueue = this.transitionQueue.then(() => this.doOpen()).catch(() => undefined)
+    this.transitionQueue = queueTransition(this.transitionQueue, () => this.doOpen(), this.handleTransitionError)
   }
 
   private runClose(data: unknown, role: string | undefined): Promise<void> {
-    this.transitionQueue = this.transitionQueue.then(() => this.doClose(data, role)).catch(() => undefined)
+    this.transitionQueue = queueTransition(
+      this.transitionQueue,
+      () => this.doClose(data, role),
+      this.handleTransitionError,
+    )
     return this.transitionQueue
   }
 
@@ -222,7 +231,7 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
     this.scrollHandler.disable()
     this.isOpen = true
     if (this.animated) {
-      await wait(300)
+      await wait(OVERLAY_ANIMATION_MS)
     }
     this.dsDidPresent.emit()
   }
@@ -236,7 +245,7 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
     this.dsWillDismiss.emit(detail)
     this.isOpen = false
     if (this.animated) {
-      await wait(300)
+      await wait(OVERLAY_ANIMATION_MS)
     }
     this.dialogEl?.close()
     this.scrollHandler.enable()

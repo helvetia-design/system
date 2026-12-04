@@ -1,7 +1,17 @@
 import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
-import { Logger, type LogInstance, ScrollHandler, wait, OneOf, Type, resolveDialogName } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  ScrollHandler,
+  wait,
+  OneOf,
+  Type,
+  resolveDialogName,
+  OVERLAY_ANIMATION_MS,
+  queueTransition,
+} from '@utils'
 import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerContainer } from './drawer.interfaces'
 
 /**
@@ -39,7 +49,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
 
   /**
    * PUBLIC PROPERTY API
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
   /**
@@ -83,11 +93,6 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
   @OneOf(DRAWER_CONTAINERS)
   readonly container: DrawerContainer = 'default'
 
-  /**
-   * EVENTS
-   * ------------------------------------------------------
-   */
-
   /** Emitted before the drawer opens. */
   @Event() dsWillPresent!: EventEmitter<DrawerPresentDetail>
 
@@ -102,7 +107,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
 
   /**
    * LIFECYCLE
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
   connectedCallback(): void {
@@ -121,7 +126,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
 
   /**
    * PUBLIC METHODS
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
   /** Opens the drawer. */
@@ -146,40 +151,9 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
-   * PRIVATE METHODS
-   * ------------------------------------------------------
+   * EVENT HANDLERS
+   * ─────────────────────────────────────────────────────
    */
-
-  private runOpen(): void {
-    this.transitionQueue = this.transitionQueue.then(() => this.doOpen()).catch(() => undefined)
-  }
-
-  private runClose(): void {
-    this.transitionQueue = this.transitionQueue.then(() => this.doClose()).catch(() => undefined)
-  }
-
-  private async doOpen(): Promise<void> {
-    if (this.dialogEl?.open) return
-    this.dsWillPresent.emit()
-    this.dialogName = resolveDialogName(this.el, this.label, 'ds-drawer')
-    // the state only renders after showModal() has moved focus into the dialog
-    if (this.dialogName) this.dialogEl?.setAttribute('aria-label', this.dialogName)
-    this.dialogEl?.showModal()
-    this.scrollHandler.disable()
-    this.isOpen = true
-    if (this.animated) await wait(300)
-    this.dsDidPresent.emit()
-  }
-
-  private async doClose(): Promise<void> {
-    if (!this.dialogEl?.open) return
-    this.dsWillDismiss.emit()
-    this.isOpen = false
-    if (this.animated) await wait(300)
-    this.dialogEl?.close()
-    this.scrollHandler.enable()
-    this.dsDidDismiss.emit()
-  }
 
   private handleCancel = (ev: Event): void => {
     ev.preventDefault()
@@ -195,11 +169,6 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
     }
   }
 
-  /**
-   * EVENT BINDING
-   * ------------------------------------------------------
-   */
-
   private handleBackdropClick = (ev: MouseEvent): void => {
     if (this.backdropDismiss && ev.target === this.dialogEl) {
       this.open = false
@@ -211,8 +180,49 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
+   * PRIVATE METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  private handleTransitionError = (error: unknown): void => {
+    this.log('transition failed', error)
+    this.open = !!this.dialogEl?.open
+  }
+
+  private runOpen(): void {
+    this.transitionQueue = queueTransition(this.transitionQueue, () => this.doOpen(), this.handleTransitionError)
+  }
+
+  private runClose(): void {
+    this.transitionQueue = queueTransition(this.transitionQueue, () => this.doClose(), this.handleTransitionError)
+  }
+
+  private async doOpen(): Promise<void> {
+    if (this.dialogEl?.open) return
+    this.dsWillPresent.emit()
+    this.dialogName = resolveDialogName(this.el, this.label, 'ds-drawer')
+    // the state only renders after showModal() has moved focus into the dialog
+    if (this.dialogName) this.dialogEl?.setAttribute('aria-label', this.dialogName)
+    this.dialogEl?.showModal()
+    this.scrollHandler.disable()
+    this.isOpen = true
+    if (this.animated) await wait(OVERLAY_ANIMATION_MS)
+    this.dsDidPresent.emit()
+  }
+
+  private async doClose(): Promise<void> {
+    if (!this.dialogEl?.open) return
+    this.dsWillDismiss.emit()
+    this.isOpen = false
+    if (this.animated) await wait(OVERLAY_ANIMATION_MS)
+    this.dialogEl?.close()
+    this.scrollHandler.enable()
+    this.dsDidDismiss.emit()
+  }
+
+  /**
    * RENDER
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
   render() {
