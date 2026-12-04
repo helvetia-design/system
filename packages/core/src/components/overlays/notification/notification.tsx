@@ -8,15 +8,17 @@ import {
   NotificationSize,
 } from './notification.interfaces'
 import { DsComponentInterface } from '@global'
+import { HEADING_TAGS, HeadingTag } from '../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
 
 /**
  * Notification presents inline feedback messages for success, warning, error, or informational states with optional close action.
  *
  * @slot - The notification message content.
- * @part section - The notification container element.
- * @part close - The close button.
- * @part heading - The notification heading.
+ * @part section - The notification surface: background, border, padding and the status icon.
+ * @part close - The close button, rendered when `closable` is set.
+ * @part heading - The heading text, rendered when `heading` is set.
+ * @part content - The message content from the default slot.
  */
 @Component({
   tag: 'ds-notification',
@@ -65,11 +67,17 @@ export class Notification implements DsComponentInterface {
 
   /**
    * Defines the color of the element
-   * Color type primary is deprecated, please use info instead.
    */
   @Prop()
   @OneOf(NOTIFICATION_COLORS)
   readonly color?: NotificationColor
+
+  /**
+   * Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+   */
+  @Prop()
+  @OneOf(HEADING_TAGS)
+  readonly headingLevel: HeadingTag = 'h2'
 
   /**
    * Defines the heading of the notification.
@@ -86,7 +94,7 @@ export class Notification implements DsComponentInterface {
   readonly noIcon: boolean = false
 
   /**
-   * Defines the size of the notification, sm or md.
+   * Defines the size of the notification. Unset is the base size; `sm` reduces the padding.
    */
   @Prop()
   @OneOf(NOTIFICATION_SIZES)
@@ -143,13 +151,13 @@ export class Notification implements DsComponentInterface {
 
   render() {
     const size = this.size || ''
+    const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
     const a11yAttributes: { [key: string]: string } = this.alert
       ? { 'role': 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true' }
       : { 'role': 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }
 
     return (
       <Host
-        {...a11yAttributes}
         class={{
           'has-no-icon': this.noIcon,
           'has-brand-icon': this.hasBrandIcon,
@@ -167,10 +175,12 @@ export class Notification implements DsComponentInterface {
               }}
             ></ds-close>
           )}
-          {hasValue(this.heading) && <h2 part="heading">{this.heading}</h2>}
-          <span>
-            <slot onSlotchange={this.updateHasBrandIcon}></slot>
-          </span>
+          <div class="ds-notification-body" {...a11yAttributes}>
+            {hasValue(this.heading) && <Heading part="heading">{this.heading}</Heading>}
+            <span part="content">
+              <slot onSlotchange={this.updateHasBrandIcon}></slot>
+            </span>
+          </div>
         </section>
       </Host>
     )

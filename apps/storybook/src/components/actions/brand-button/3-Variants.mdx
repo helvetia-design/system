@@ -1,0 +1,59 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasTabs,
+  CanvasWithCodePen,
+  Footer,
+  StoryHeading,
+} from '../../../../.storybook/blocks'
+import * as BrandButtonStories from './brand-button.stories'
+import { BRAND_BUTTON_DOC_CONFIG, getBrandButtonTabs } from './brand-button.doc-config'
+
+<Meta title="Components/Actions/BrandButton/Variants/Overview" name="Overview" />
+<StoryHeading of={BrandButtonStories.Basic} hidden></StoryHeading>
+<Banner label={'Variants'} section={BRAND_BUTTON_DOC_CONFIG.section} color={BRAND_BUTTON_DOC_CONFIG.color} />
+<BannerTabs of={BrandButtonStories} tabs={getBrandButtonTabs('variants')} />
+
+{/* STORIES */}
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BrandButtonStories.Colors}></StoryHeading>
+
+Set `color` to `purple`, `red`, `yellow` or `green`. The tile and its icon use the same color. The default is `purple`.
+
+<CanvasTabs htmlOf={BrandButtonStories.ColorsHtml} of={BrandButtonStories.Colors} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BrandButtonStories.Sizes}></StoryHeading>
+
+`size` only accepts `lg`. Leave it unset for the base size. In CSS-only markup, add `has-icon-lg` to the element and `size="lg"` to the `ds-brand-icon`.
+
+<CanvasTabs htmlOf={BrandButtonStories.SizesHtml} of={BrandButtonStories.Sizes} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BrandButtonStories.States}></StoryHeading>
+
+Brand buttons support `disabled` and `loading`, in both base and `lg` size. While loading, a spinner replaces the brand icon, keeps its footprint, and the label stays visible.
+
+<CanvasWithCodePen of={BrandButtonStories.States} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BrandButtonStories.Link}></StoryHeading>
+
+With `href`, the brand button renders a link. `target`, `rel` and `download` apply to links only.
+
+<CanvasWithCodePen of={BrandButtonStories.Link} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BrandButtonStories.Group}></StoryHeading>
+
+Place brand buttons in a `ds-button-group` to lay out a row of product tiles. The group applies the same layout rules as for `ds-button`.
+
+<CanvasWithCodePen of={BrandButtonStories.Group} sourceState="shown" />
+
+<Footer />

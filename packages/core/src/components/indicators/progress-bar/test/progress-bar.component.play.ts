@@ -83,4 +83,23 @@ test.describe('component', () => {
     await expect(bar.el).toHaveCSS('outline-style', 'solid')
     await expect(bar.line).toHaveCSS('forced-color-adjust', 'none')
   })
+
+  test('should round and clip the track by default', async ({ page }) => {
+    await page.mount(`<ds-progress-bar value="50"></ds-progress-bar>`)
+    const bar = new DsProgressBar(page.locator('ds-progress-bar'))
+
+    await expect(bar.el).not.toHaveClass(/\bis-full-width\b/)
+    await expect(bar.el).not.toHaveCSS('border-top-left-radius', '0px')
+    await expect(bar.el).not.toHaveCSS('border-bottom-right-radius', '0px')
+    await expect(bar.el).toHaveCSS('overflow', 'hidden')
+  })
+
+  test('should have a square track with full-width', async ({ page }) => {
+    await page.mount(`<ds-progress-bar value="50" full-width></ds-progress-bar>`)
+    const bar = new DsProgressBar(page.locator('ds-progress-bar'))
+
+    await expect(bar.el).toHaveClass(/\bis-full-width\b/)
+    await expect(bar.el).toHaveAttribute('full-width', '')
+    await expect(bar.el).toHaveCSS('border-top-left-radius', '0px')
+  })
 })

@@ -1,6 +1,16 @@
 // The panel <-> worker contract. The panel is plain HTML (src/panel.html), so this types the worker.
 export type Status = 'todo' | 'working' | 'waiting' | 'human' | 'done' | 'blocked' | 'skipped'
-export type Item = { agent: string; action: string; status: Status; info: string; at: number }
+export type Item = {
+  agent: string
+  action: string
+  status: Status
+  info: string
+  at: number
+  /** When the item last turned `working`; older boards and never-worked items have none. */
+  startedAt?: number
+  /** The subagent's tokens (Claude's `totalTokens`), set when it stops. */
+  tokens?: number
+}
 /** What board.mjs writes to <workspace>/.ds-team/boards/<session>.json: one entry per `→` step. */
 export type Board = {
   /** The file name without .json: the Claude session id. */

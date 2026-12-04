@@ -104,4 +104,117 @@ test.describe('component', () => {
       await expect(inner).toHaveCSS('animation-duration', duration)
     })
   })
+
+  const mountWithFlag = async (page: any, style: string, attr: string) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(
+      ({ style, attr }: { style: string; attr: string }) => {
+        ;(window as any).DesignSystem.config.animated = true
+        document.querySelector('#host')!.innerHTML = `<div style="${style}"><ds-spinner ${attr}></ds-spinner></div>`
+      },
+      { style, attr },
+    )
+    await expect(page.locator('ds-spinner #inner')).toBeAttached()
+  }
+
+  const LOGO_CASES = [
+    { name: 'flag 1', style: '--ds-spinner-logo-enabled: 1', attr: '' },
+    { name: 'no flag', style: '', attr: '' },
+    { name: 'an unresolvable flag value', style: '--ds-spinner-logo-enabled: abc', attr: '' },
+  ]
+
+  LOGO_CASES.forEach(({ name, style, attr }) => {
+    test(`should render the logo animation with ${name}`, async ({ page }) => {
+      await mountWithFlag(page, style, attr)
+
+      await expect(page.locator('ds-spinner')).not.toHaveClass(/is-circle/)
+      await expect(page.locator('ds-spinner #inner svg')).toHaveCount(1)
+    })
+  })
+
+  const CIRCLE_CASES = [
+    { name: 'flag 0', style: '--ds-spinner-logo-enabled: 0', attr: '' },
+    { name: 'flag 0 and explicit variation logo', style: '--ds-spinner-logo-enabled: 0', attr: 'variation="logo"' },
+    { name: 'flag 0 and variation circle', style: '--ds-spinner-logo-enabled: 0', attr: 'variation="circle"' },
+    { name: 'flag 1 and variation circle', style: '--ds-spinner-logo-enabled: 1', attr: 'variation="circle"' },
+  ]
+
+  CIRCLE_CASES.forEach(({ name, style, attr }) => {
+    test(`should render the circle with ${name}`, async ({ page }) => {
+      await mountWithFlag(page, style, attr)
+
+      await expect(page.locator('ds-spinner')).toHaveClass(/is-circle/)
+      // positive circle signal: the css ring animation runs instead of lottie
+      await expect(page.locator('ds-spinner #inner')).toHaveCSS('animation-duration', '1.6s')
+      await expect(page.locator('ds-spinner #inner svg')).toHaveCount(1)
+      await expect(page.locator('ds-spinner #inner svg .progress')).toHaveCSS('stroke-linecap', 'round')
+    })
+  })
+
+  test('should fall back to the circle when the flag is set after mount (late brand CSS)', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<div id="brand"><ds-spinner></ds-spinner></div>'
+    })
+    await expect(page.locator('ds-spinner #inner svg')).toHaveCount(1)
+
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('#brand')!.style.setProperty('--ds-spinner-logo-enabled', '0')
+      const el = document.querySelector('ds-spinner')!
+      el.deactivated = true
+      el.deactivated = false
+    })
+
+    await expect(page.locator('ds-spinner')).toHaveClass(/is-circle/)
+    await expect(page.locator('ds-spinner #inner svg .progress')).toHaveCount(1)
+  })
+
+  test('should render the circle as an aria-hidden ring with the exact circle size', async ({ page }) => {
+    await mountWithFlag(page, '', 'variation="circle"')
+
+    const svg = page.locator('ds-spinner #inner svg')
+    await expect(svg).toHaveAttribute('aria-hidden', 'true')
+    await expect(svg.locator('.track')).toHaveCount(1)
+    // offset size: unaffected by the rotation animation
+    const size = await page
+      .locator('ds-spinner #inner')
+      .evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight])
+    expect(size).toEqual([24, 24])
+  })
+
+  test('should keep the circle visible in forced colors', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await mountWithFlag(page, '', 'variation="circle"')
+
+    // system color values differ per engine/theme, so resolve them through a probe element
+    const sys = await page.evaluate(() =>
+      ['GrayText', 'CanvasText'].map(c => {
+        const el = document.createElement('i')
+        el.style.color = c
+        document.body.append(el)
+        const v = getComputedStyle(el).color
+        el.remove()
+        return v
+      }),
+    )
+    await expect(page.locator('ds-spinner #inner .track')).toHaveCSS('stroke', sys[0])
+    await expect(page.locator('ds-spinner #inner .progress')).toHaveCSS('stroke', sys[1])
+  })
+
+  const LABEL_ALIGN_CASES = [
+    { position: 'right', textAlign: 'left' },
+    { position: 'bottom', textAlign: 'center' },
+  ]
+
+  LABEL_ALIGN_CASES.forEach(({ position, textAlign }) => {
+    test(`should align the label text ${textAlign} for label-position ${position}`, async ({ page }) => {
+      await page.mount(
+        `<ds-spinner label="A rather long label that wraps over several lines" label-position="${position}" style="width: 200px"></ds-spinner>`,
+      )
+      await expect(page.locator('ds-spinner .label')).toHaveCSS('text-align', textAlign)
+    })
+  })
 })

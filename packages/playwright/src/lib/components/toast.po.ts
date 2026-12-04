@@ -7,10 +7,12 @@ export class DsToast extends PageObject {
   public readonly heading: Locator
   public readonly close: DsClose
   public readonly action: Locator
+  public readonly liveRegion: Locator
 
   constructor(el: E2ELocator) {
     super(el)
-    this.heading = el.locator('h2')
+    this.liveRegion = el.locator('[aria-live]')
+    this.heading = el.locator('[part="heading"]')
     this.close = new DsClose(el.locator('ds-close') as E2ELocator)
     this.action = el.locator('#action')
   }

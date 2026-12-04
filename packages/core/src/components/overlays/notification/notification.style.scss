@@ -31,6 +31,10 @@ $host-selector: ('#notification');
 
   @include vars.local(notification-p, var(--ds-notification-padding-base));
   @include vars.local(notification-icon-size, var(--ds-notification-icon-size));
+  @include vars.local(notification-icon-inset, var(--ds-notification-icon-inset-base));
+  // Space left of the text column, before the icon size is added (inset on both sides of the icon)
+  @include vars.local(notification-text-offset, calc(2 * var(--_notification-icon-inset)));
+  @include vars.local(notification-brand-icon-top, var(--ds-notification-brand-icon-top));
 
   @include vars.local(notification-gap, var(--ds-notification-gap));
 
@@ -38,15 +42,6 @@ $host-selector: ('#notification');
   @include vars.local(notification-close-position, absolute);
   @include vars.local(notification-close-right, var(--_notification-p));
   @include vars.local(notification-close-top, var(--_notification-p));
-
-  // Animation
-  @include vars.local(notification-animation-start-opacity, 1);
-  @include vars.local(notification-animation-start-transform, none);
-
-  @include vars.local(notification-animation-transition, none);
-
-  @include vars.local(notification-animation-end-opacity, 1);
-  @include vars.local(notification-animation-end-transform, none);
 }
 
 /**
@@ -70,7 +65,7 @@ $host-selector: ('#notification');
   padding-top: var(--_notification-p);
   padding-right: var(--_notification-p);
   padding-bottom: var(--_notification-p);
-  padding-left: calc(var(--_notification-p) + var(--_notification-icon-size));
+  padding-left: calc(var(--_notification-text-offset) + var(--_notification-icon-size));
 
   display: flex;
   flex-direction: column;
@@ -86,30 +81,38 @@ $host-selector: ('#notification');
     right: var(--_notification-close-right);
   }
 
+  // Live-region wrapper: keeps close/actions outside the announced region
+  & > .ds-notification-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_notification-gap);
+    min-width: 0;
+  }
+
   //
   // Heading
   // --------------------------------
-  & > h2 {
+  :is(&, & > .ds-notification-body) > :is(h1, h2, h3, h4, h5, h6, [part='heading']) {
     @include typo.apply(notification-heading);
     color: var(--_notification-color-heading);
     margin: 0 !important;
   }
 
-  &:has(.ds-close) > h2::before,
-  &:has(ds-close) > h2::before {
+  // Spacer: keeps the first heading line clear of the absolutely positioned close button
+  :is(&:has(.ds-close, ds-close), &:has(.ds-close, ds-close) > .ds-notification-body)
+    > :is(h1, h2, h3, h4, h5, h6, [part='heading'])::before {
     content: '';
     float: right;
     width: var(--ds-notification-close-size);
     height: calc(
-      var(--_notification-heading-line-height) * var(--_notification-content-font-size)
+      var(--_notification-heading-line-height) * var(--_notification-heading-font-size)
     ); /* height of one line */
   }
 
   //
   // Content
   // --------------------------------
-  & > span,
-  & > p {
+  :is(&, & > .ds-notification-body) > :is(span, p) {
     @include typo.apply(notification-content);
     margin: 0 !important;
   }
@@ -127,10 +130,8 @@ $host-selector: ('#notification');
     // Fixed icon size; --_notification-icon-size only sizes the icon column (brand icon sets it to 80px)
     height: var(--ds-notification-icon-size);
     width: var(--ds-notification-icon-size);
-    // ds-token-check: intentional — icon position derived from padding
-    left: calc(var(--_notification-p) / 4 * -1);
+    left: var(--_notification-icon-inset);
     top: var(--_notification-p);
-    transform: translateX(var(--_notification-p));
     content: '';
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
@@ -153,7 +154,10 @@ $host-selector: ('#notification');
 // --------------------------------
 @mixin noIcon() {
   --mod-notification-icon-display: none;
+  // ds-token-check: intentional — no-icon collapses the icon column to zero
   --mod-notification-icon-size: 0rem;
+  // no-icon: text starts at the plain padding
+  --mod-notification-text-offset: var(--_notification-p);
 }
 
 @include hybrid.host($use-host) {
@@ -174,20 +178,19 @@ $host-selector: ('#notification');
 // When a `ds-brand-icon` is placed in the default slot (together with `no-icon`),
 // reserve the icon column again and position it there instead of letting it flow
 // inline with the content text. The column deliberately reuses ds-brand-icon's base size.
-// ds-token-check: intentional — icon position derived from padding
 @mixin notification-brand-icon-position() {
   position: absolute;
-  top: calc(var(--_notification-p) / 2);
-  left: calc(var(--_notification-p) / 2);
-  margin-top: calc(var(--_notification-p) / 8 * -1);
+  top: var(--_notification-brand-icon-top);
+  left: var(--_notification-icon-inset);
 }
 
 @include hybrid.host($use-host) {
-  :host(.has-brand-icon) {
+  :host(.has-no-icon.has-brand-icon) {
     --mod-notification-icon-size: var(--ds-brand-icon-size-base);
   }
 
-  ::slotted(ds-brand-icon) {
+  // Only absolute where the column is reserved; otherwise it flows inline
+  :host(.has-no-icon) ::slotted(ds-brand-icon) {
     @include notification-brand-icon-position();
   }
 }
@@ -197,7 +200,7 @@ $host-selector: ('#notification');
     --mod-notification-icon-size: var(--ds-brand-icon-size-base);
   }
 
-  & ds-brand-icon {
+  &.has-no-icon ds-brand-icon {
     @include notification-brand-icon-position();
   }
 }
@@ -254,6 +257,7 @@ $sizes: ('sm');
 
 @mixin notification-sizes($size) {
   --mod-notification-p: var(--ds-notification-padding-#{$size});
+  --mod-notification-icon-inset: var(--ds-notification-icon-inset-#{$size});
 }
 
 @include hybrid.styles($css-selector, $use-host) {

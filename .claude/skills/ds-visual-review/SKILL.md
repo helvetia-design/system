@@ -11,7 +11,7 @@ Review first, act after: collect every decision, then apply them in one batch.
 
 Latest report lives in `.ci-reports/<runId>/`. Run `bash .claude/skills/ds-ci-report/fetch.sh`; it reuses a
 present download and stops (relay its reason, stop too) when there is nothing to review. Ensure the report is
-served on `http://127.0.0.1:9324` and open in an Orca tab — steps 2–3 of the `ds-ci-report` skill.
+served on `http://127.0.0.1:9324` and open (an Orca tab in Orca, else the default browser) — steps 2–3 of the `ds-ci-report` skill.
 
 `python3 -I .claude/skills/ds-visual-review/review.py list <REPORT_DIR>` → failing screenshots grouped by
 component: `testId`, `test`, `project`, `ratio`, `expected`/`actual`/`diff` PNGs, repo `baseline`, `approvable`,
@@ -19,7 +19,7 @@ component: `testId`, `test`, `project`, `ratio`, `expected`/`actual`/`diff` PNGs
 
 ## 2. Review — one component at a time
 
-- Point the existing tab at it with `orca goto --url '<url>'`: one failure → `http://127.0.0.1:9324/#?testId=<testId>`,
+- Point the existing tab at it with `orca goto --url '<url>'` (outside Orca: give the user the URL to open): one failure → `http://127.0.0.1:9324/#?testId=<testId>`,
   several → `http://127.0.0.1:9324/#?q=s:failed%20<component>`. The user compares Expected / Actual / Diff /
   Side by side there; never generate images or pages of your own.
 - In chat, list the component's snapshots numbered: `<n>. <test> · <project> · ratio <r>`.
