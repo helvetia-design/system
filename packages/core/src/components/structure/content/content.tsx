@@ -1,8 +1,18 @@
-import { Component, Element, h, Host, Prop } from '@stencil/core'
+import { Component, Element, h, Host, Prop, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { Logger, type LogInstance, hasValue, OneOf } from '@utils'
 import { DsComponentInterface } from '@global'
-import { STACK_ALIGNMENTS, STACK_LAYOUTS, StackAlignment, StackDirection, StackLayout } from '../stack/stack.interfaces'
+import {
+  directionClasses,
+  LAYOUT_DIRECTION,
+  resolveAlignClass,
+  STACK_ALIGNMENTS,
+  STACK_LAYOUTS,
+  warnDeprecatedProp,
+  StackAlignment,
+  StackDirection,
+  StackLayout,
+} from '../stack/stack.interfaces'
 import {
   ContentAlignment,
   ContentTextAlignment,
@@ -38,7 +48,7 @@ export class Content implements DsComponentInterface {
    */
 
   /**
-   * **Deprecated:** Use direction instead.
+   * @deprecated Use direction instead. Removed in 1.0.0.
    */
   @Prop()
   @OneOf(STACK_LAYOUTS)
@@ -76,11 +86,33 @@ export class Content implements DsComponentInterface {
 
   /**
    * @internal
-   * Please use align instead.
+   * @deprecated Use align instead. Removed in 1.0.0.
    */
   @Prop()
   @OneOf(STACK_ALIGNMENTS)
   readonly alignment?: StackAlignment
+
+  private warnedDeprecations = new Set<string>()
+
+  @Watch('layout')
+  layoutChanged() {
+    if (this.layout) warnDeprecatedProp(this.warnedDeprecations, 'ds-content', 'layout', 'direction')
+  }
+
+  @Watch('alignment')
+  alignmentChanged() {
+    if (this.alignment) warnDeprecatedProp(this.warnedDeprecations, 'ds-content', 'alignment', 'align')
+  }
+
+  /**
+   * LIFECYCLE
+   * ------------------------------------------------------
+   */
+
+  componentWillLoad() {
+    this.layoutChanged()
+    this.alignmentChanged()
+  }
 
   /**
    * RENDER
@@ -88,36 +120,15 @@ export class Content implements DsComponentInterface {
    */
 
   render() {
-    const alignment = hasValue(this.alignment)
-    const align = hasValue(this.align)
-
-    let alignValue = this.align?.split(' ').join('-')
-    if (this.alignment) {
-      alignValue = this.alignment.split(' ').join('-')
-    }
-
-    let direction = this.direction
-    if (hasValue(this.layout)) {
-      if (this.layout === 'horizontal') {
-        direction = 'row'
-      } else if (this.layout === 'vertical') {
-        direction = 'column'
-      } else if (this.layout === 'vertical-reverse') {
-        direction = 'column-reverse'
-      } else if (this.layout === 'horizontal-reverse') {
-        direction = 'row-reverse'
-      }
-    }
+    const alignClass = resolveAlignClass(this.align, this.alignment)
+    const direction = (this.layout && LAYOUT_DIRECTION[this.layout]) || this.direction
 
     return (
       <Host
         class={{
           'ds-stack-content': true,
-          'as-row': direction === 'row',
-          'as-col': direction === 'column',
-          'as-row-reverse': direction === 'row-reverse',
-          'as-col-reverse': direction === 'column-reverse',
-          [`align-${alignValue}`]: align || alignment,
+          ...directionClasses(direction),
+          ...(alignClass && { [alignClass]: true }),
           [`text-${this.textAlign}`]: hasValue(this.textAlign),
           [`has-space-${this.space}`]: hasValue(this.space),
         }}

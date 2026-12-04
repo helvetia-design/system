@@ -1,4 +1,6 @@
-import { DsRoot, expect, test } from '@helvetia-design/playwright'
+import { type DsPage, DsRoot, expect, test } from '@helvetia-design/playwright'
+import { i18nDsAppFooter } from '../../app-footer/app-footer.i18n'
+import { i18nDsCarousel } from '../../carousel/carousel/carousel.i18n'
 
 test.describe('props', () => {
   test('applies brand, region, language, allowedLanguages and fallbackLanguage to the global config', async ({
@@ -293,5 +295,114 @@ test.describe('configChanged', () => {
     )
 
     expect(legalLinksSpy).toHaveReceivedEventTimes(1)
+  })
+})
+
+test.describe('unknown and mis-cased languages', () => {
+  const COMPONENTS = `
+    <ds-carousel controls="large"><ds-carousel-item name="a">A</ds-carousel-item><ds-carousel-item name="b">B</ds-carousel-item></ds-carousel>
+    <ds-app-footer></ds-app-footer>
+  `
+
+  const collectErrors = (page: DsPage) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(`${error.name}: ${error.message}`))
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
+    return errors
+  }
+
+  test('renders carousel and app-footer when an unknown language is allowed and selected', async ({ page }) => {
+    const errors = collectErrors(page)
+
+    await page.mount(`<ds-root allowed-languages="de,fr,rm" language="rm"></ds-root>${COMPONENTS}`)
+
+    await expect(page.locator('ds-carousel .carousel-track')).toBeVisible()
+    await expect(page.locator('ds-app-footer footer')).toBeVisible()
+    expect(errors.filter(error => error.includes('TypeError'))).toEqual([])
+  })
+
+  test('drops unknown languages from allowedLanguages and falls back to a known language', async ({ page }) => {
+    await page.mount(`<ds-root allowed-languages="de,fr,rm" language="rm" fallback-language="de"></ds-root>`)
+
+    const state = await page.evaluate(() => {
+      const config = (window as any).DesignSystem.config
+      return { language: config.language, allowedLanguages: config.allowedLanguages }
+    })
+
+    expect(state).toEqual({ language: 'de', allowedLanguages: ['de', 'fr'] })
+  })
+
+  for (const [input, expected] of [
+    ['IT', 'it'],
+    ['FR', 'fr'],
+  ]) {
+    test(`lowercases the mis-cased language ${input}`, async ({ page }) => {
+      const errors = collectErrors(page)
+
+      await page.mount(`<ds-root language="${input}"></ds-root>${COMPONENTS}`)
+
+      const language = await page.evaluate(() => (window as any).DesignSystem.config.language)
+      expect(language).toBe(expected)
+      await expect(page.locator('ds-app-footer footer')).toBeVisible()
+      expect(errors.filter(error => error.includes('TypeError'))).toEqual([])
+    })
+  }
+
+  test('warns about an unknown language', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', message => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+
+    await page.mount(`<ds-root language="xx"></ds-root>`)
+
+    await expect.poll(() => warnings.some(text => text.includes('[ds-root]') && text.includes('"xx"'))).toBe(true)
+  })
+
+  test('falls back to English labels when a component receives an unknown language', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.mount(COMPONENTS)
+
+    await page.evaluate(async () => {
+      const state = { ...(window as any).DesignSystem.config._config, language: 'rm' }
+      await document.querySelector<HTMLDsAppFooterElement>('ds-app-footer')!.configChanged(state)
+      await document.querySelector<HTMLDsCarouselElement>('ds-carousel')!.configChanged(state)
+    })
+
+    await expect(page.locator('ds-app-footer .language-picker')).toHaveAttribute(
+      'aria-label',
+      i18nDsAppFooter.en.languageSelector,
+    )
+    await expect(page.locator('ds-carousel .scroll-btn--next')).toHaveAttribute(
+      'aria-label',
+      i18nDsCarousel.en.scrollRight,
+    )
+    expect(errors.filter(error => error.includes('TypeError'))).toEqual([])
+  })
+
+  test('keeps the default allowed languages when none of them is known', async ({ page }) => {
+    await page.mount(`<ds-root allowed-languages="xx,yy"></ds-root>`)
+
+    const allowed = await page.evaluate(() => (window as any).DesignSystem.config.allowedLanguages)
+
+    expect(allowed).toEqual(['de', 'fr', 'it', 'en'])
+  })
+
+  test('keeps the default fallback language when the given one is unknown', async ({ page }) => {
+    await page.mount(`<ds-root fallback-language="xx"></ds-root>`)
+
+    const fallback = await page.evaluate(() => (window as any).DesignSystem.config.fallbackLanguage)
+
+    expect(fallback).toBe('de')
+  })
+
+  test('trims and lowercases the entries of allowedLanguages', async ({ page }) => {
+    await page.mount(`<ds-root allowed-languages="de, FR"></ds-root>`)
+
+    const allowed = await page.evaluate(() => (window as any).DesignSystem.config.allowedLanguages)
+
+    expect(allowed).toEqual(['de', 'fr'])
   })
 })

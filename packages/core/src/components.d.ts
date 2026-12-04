@@ -1091,13 +1091,16 @@ export namespace Components {
           * Defines the positioning like center, end or default to start.
          */
         "align"?: ContentAlignment;
+        /**
+          * @deprecated Use align instead. Removed in 1.0.0.
+         */
         "alignment"?: StackAlignment;
         /**
           * Defines the direction of the child elements. Default is column.
          */
         "direction"?: StackDirection;
         /**
-          * **Deprecated:** Use direction instead.
+          * @deprecated Use direction instead. Removed in 1.0.0.
          */
         "layout"?: StackLayout;
         /**
@@ -1933,7 +1936,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * The semantic heading level of the label element.
+          * The semantic heading level of the label element. Defaults to `h5`.
          */
         "labelLevel"?: ItemLabelLevel;
         /**
@@ -3312,6 +3315,9 @@ export namespace Components {
           * Defines the text positioning like center, right or default to start. `stretch` makes children fill the cross axis.
          */
         "align"?: StackAlignment;
+        /**
+          * @deprecated Use align instead. Removed in 1.0.0.
+         */
         "alignment"?: StackAlignment;
         /**
           * Defines the direction of the child elements. Default is column.
@@ -3574,7 +3580,7 @@ export namespace Components {
      */
     interface DsText {
         /**
-          * If `true` the component gets a invalid style.
+          * Text alignment.
          */
         "align"?: TextAlign;
         /**
@@ -3587,7 +3593,7 @@ export namespace Components {
          */
         "color"?: TextColor;
         /**
-          * If `true` the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the text uses the disabled color. It wins over `invalid`, `inverted` and `color`. On dark backgrounds, combine it with `inverted` for the inverted disabled color.
           * @default false
          */
         "disabled": boolean;
@@ -6534,13 +6540,16 @@ declare namespace LocalJSX {
           * Defines the positioning like center, end or default to start.
          */
         "align"?: ContentAlignment;
+        /**
+          * @deprecated Use align instead. Removed in 1.0.0.
+         */
         "alignment"?: StackAlignment;
         /**
           * Defines the direction of the child elements. Default is column.
          */
         "direction"?: StackDirection;
         /**
-          * **Deprecated:** Use direction instead.
+          * @deprecated Use direction instead. Removed in 1.0.0.
          */
         "layout"?: StackLayout;
         /**
@@ -7437,7 +7446,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * The semantic heading level of the label element.
+          * The semantic heading level of the label element. Defaults to `h5`.
          */
         "labelLevel"?: ItemLabelLevel;
         /**
@@ -8957,6 +8966,9 @@ declare namespace LocalJSX {
           * Defines the text positioning like center, right or default to start. `stretch` makes children fill the cross axis.
          */
         "align"?: StackAlignment;
+        /**
+          * @deprecated Use align instead. Removed in 1.0.0.
+         */
         "alignment"?: StackAlignment;
         /**
           * Defines the direction of the child elements. Default is column.
@@ -9238,7 +9250,7 @@ declare namespace LocalJSX {
      */
     interface DsText {
         /**
-          * If `true` the component gets a invalid style.
+          * Text alignment.
          */
         "align"?: TextAlign;
         /**
@@ -9251,7 +9263,7 @@ declare namespace LocalJSX {
          */
         "color"?: TextColor;
         /**
-          * If `true` the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the text uses the disabled color. It wins over `invalid`, `inverted` and `color`. On dark backgrounds, combine it with `inverted` for the inverted disabled color.
           * @default false
          */
         "disabled"?: boolean;
