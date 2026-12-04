@@ -66,6 +66,24 @@ import { PHONE_INPUT_DOC_CONFIG, getPhoneInputTabs } from './phone-input.doc-con
   ]}
 />
 
+## Keyboard
+
+The number field is a native `<input>`. The country trigger is a native `<button>` that opens a listbox with a filter field.
+
+| Key | Where | Action |
+| --- | --- | --- |
+| `Tab` / `Shift+Tab` | Component | Moves between the country trigger and the number field. Disabled controls are skipped. |
+| `Enter`, `Space`, `ArrowDown` | Country trigger | Opens the country list and moves focus to the filter field. |
+| `Escape` | Country trigger | Closes the list when it is open. |
+| Characters | Filter field | Filters the countries. |
+| `ArrowDown` / `ArrowUp` | Filter field | Moves the highlighted country down or up, stopping at the first and last entry. |
+| `Home` / `End` | Filter field | Highlights the first or last country in the list. |
+| `Enter` | Filter field | Selects the highlighted country, closes the list and returns focus to the trigger. |
+| `Escape` | Filter field | Closes the list without changing the selection and returns focus to the trigger. |
+| `Tab` | Filter field | Closes the list and moves focus on. |
+
+The trigger does nothing while the component is `disabled` or `readonly`.
+
 ## References
 
 - [MDN: `<input type="tel">` / `inputmode="tel"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/tel) - Why the national field is `type="text"` with `inputmode="tel"`

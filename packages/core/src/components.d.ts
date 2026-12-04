@@ -444,7 +444,7 @@ export namespace Components {
         "target": ButtonTarget;
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface DsBrandIcon {
         /**
@@ -4247,7 +4247,7 @@ declare global {
         new (): HTMLDsBrandButtonElement;
     };
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface HTMLDsBrandIconElement extends Components.DsBrandIcon, HTMLStencilElement {
     }
@@ -5827,7 +5827,7 @@ declare namespace LocalJSX {
         "target"?: ButtonTarget;
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface DsBrandIcon {
         /**
@@ -10558,7 +10558,7 @@ declare module "@stencil/core" {
              */
             "ds-brand-button": LocalJSX.IntrinsicElements["ds-brand-button"] & JSXBase.HTMLAttributes<HTMLDsBrandButtonElement>;
             /**
-             * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+             * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
              */
             "ds-brand-icon": LocalJSX.IntrinsicElements["ds-brand-icon"] & JSXBase.HTMLAttributes<HTMLDsBrandIconElement>;
             /**

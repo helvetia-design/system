@@ -9309,9 +9309,9 @@
     {
       "fileName": "brand-icon.tsx",
       "tag": "ds-brand-icon",
-      "overview": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "overview": "BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.",
       "usage": {},
-      "docs": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "docs": "BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.",
       "docsTags": [
         {
           "name": "part",
@@ -17137,11 +17137,7 @@
         },
         {
           "name": "slot",
-          "text": "header - Content displayed in the card header."
-        },
-        {
-          "name": "slot",
-          "text": "footer - Content displayed in the card footer."
+          "text": "picture - Image shown above the card, used with image-teaser."
         },
         {
           "name": "part",
@@ -17750,10 +17746,6 @@
           "docs": "Border radius of the card."
         },
         {
-          "name": "--card-p",
-          "docs": "Padding inside the card."
-        },
-        {
           "name": "--card-gap",
           "docs": "Gap between card sections."
         },
@@ -17762,20 +17754,20 @@
           "docs": "Box shadow of the card."
         },
         {
-          "name": "--card-header-background",
-          "docs": "Background color of the card header."
+          "name": "--card-pl",
+          "docs": "Left padding inside the card."
         },
         {
-          "name": "--card-header-p",
-          "docs": "Padding inside the header section."
+          "name": "--card-pr",
+          "docs": "Right padding inside the card."
         },
         {
-          "name": "--card-footer-background",
-          "docs": "Background color of the card footer."
+          "name": "--card-pt",
+          "docs": "Top padding inside the card."
         },
         {
-          "name": "--card-footer-p",
-          "docs": "Padding inside the footer section."
+          "name": "--card-pb",
+          "docs": "Bottom padding inside the card."
         }
       ],
       "slots": [
@@ -17784,16 +17776,8 @@
           "docs": "The main card content."
         },
         {
-          "name": "footer",
-          "docs": "Content displayed in the card footer."
-        },
-        {
-          "name": "header",
-          "docs": "Content displayed in the card header."
-        },
-        {
           "name": "picture",
-          "docs": ""
+          "docs": "Image shown above the card, used with image-teaser."
         }
       ],
       "parts": [
@@ -19188,10 +19172,6 @@
         {
           "name": "slot",
           "text": "- Action buttons or controls."
-        },
-        {
-          "name": "part",
-          "text": "card-actions - The card actions container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19223,7 +19203,7 @@
           "mutable": false,
           "attr": "align",
           "reflectToAttr": false,
-          "docs": "The value of the button, which is submitted with the form data.",
+          "docs": "Horizontal alignment of the action buttons from tablet up.",
           "docsTags": [],
           "values": [
             {
@@ -19257,12 +19237,7 @@
           "docs": "Action buttons or controls."
         }
       ],
-      "parts": [
-        {
-          "name": "card-actions",
-          "docs": "The card actions container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19277,10 +19252,6 @@
         {
           "name": "slot",
           "text": "- The card content (text, images, etc.)."
-        },
-        {
-          "name": "part",
-          "text": "card-content - The card content container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19297,12 +19268,7 @@
           "docs": "The card content (text, images, etc.)."
         }
       ],
-      "parts": [
-        {
-          "name": "card-content",
-          "docs": "The card content container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19310,17 +19276,13 @@
     {
       "fileName": "card-header.tsx",
       "tag": "ds-card-header",
-      "overview": "Card header renders the header section of a card with optional layout direction for title and image/icon.",
+      "overview": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "usage": {},
-      "docs": "Card header renders the header section of a card with optional layout direction for title and image/icon.",
+      "docs": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "docsTags": [
         {
           "name": "slot",
           "text": "- Header content (title, icon, image, etc.)."
-        },
-        {
-          "name": "part",
-          "text": "card-header - The card header container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19379,12 +19341,7 @@
           "docs": "Header content (title, icon, image, etc.)."
         }
       ],
-      "parts": [
-        {
-          "name": "card-header",
-          "docs": "The card header container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19392,9 +19349,9 @@
     {
       "fileName": "card-subtitle.tsx",
       "tag": "ds-card-subtitle",
-      "overview": "Card subtitle renders a subtitle heading for cards with an optional inverted style.",
+      "overview": "Card subtitle renders secondary text below the card title.",
       "usage": {},
-      "docs": "Card subtitle renders a subtitle heading for cards with an optional inverted style.",
+      "docs": "Card subtitle renders secondary text below the card title.",
       "docsTags": [
         {
           "name": "slot",

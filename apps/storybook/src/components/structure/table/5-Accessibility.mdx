@@ -46,6 +46,10 @@ import { TABLE_DOC_CONFIG, getTableTabs } from './table.doc-config'
   ]}
 />
 
+## Keyboard
+
+The table is CSS for a native `<table>` and has no interactive behaviour of its own, so it adds no keys and no tab stop. Keyboard behaviour comes from what you put in the cells: links, buttons and form controls are reached with `Tab` in DOM order, and each follows its own component's keyboard behaviour.
+
 ## WCAG 2.2 AA Compliance
 
 The table component uses native HTML table semantics that meet WCAG 2.2 Level AA standards:

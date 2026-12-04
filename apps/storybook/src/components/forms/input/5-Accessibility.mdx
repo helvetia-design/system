@@ -76,6 +76,16 @@ import { INPUT_DOC_CONFIG, getInputTabs } from './input.doc-config'
   ]}
 />
 
+## Keyboard
+
+`ds-input` renders a native `<input>`, so text editing and caret movement are the browser's own.
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus into and out of the input. A `disabled` input is skipped. |
+| `Enter` | Native behaviour, for example submitting the surrounding form. |
+| Characters | Inserted at the caret. With `mask` or `allowed-key-press` set, keys outside the mask or the pattern are blocked. Navigation and editing keys (`Home`, `End`, arrows, `Backspace`, `Delete`, `Enter`, `Tab`, `Escape`) always pass, as do shortcuts with `Ctrl` or `Cmd`. |
+
 ## WCAG 2.2 AA Compliance
 
 The input component supports patterns that meet WCAG 2.2 Level AA standards:
