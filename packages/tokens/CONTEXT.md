@@ -250,7 +250,7 @@ value.
   --ds-device-text-size-xl: var(--ds-font-size-28); /* mobile: 1.75rem */
 }
 
-@media (min-width: 769px) {
+@media (width >= 48em) {
   :root {
     --ds-device-text-size-xl: var(--ds-font-size-40); /* tablet: 2.5rem */
   }

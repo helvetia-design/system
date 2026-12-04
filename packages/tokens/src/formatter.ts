@@ -305,6 +305,18 @@ function formattedVariablesByOrigin(
     .join('\n\n')
 }
 
+/**
+ * `(width >= 48em)` range-syntax media condition for an Alias breakpoint (`MD`, `LG`), read from
+ * the built token so Base.tokens.json stays the only place the px value is written. em, not px:
+ * em in a media query tracks the user's default font size.
+ */
+export const breakpointQuery = (dictionary: Dictionary, name: string): string => {
+  const path = `🔗 Alias.📐 Breakpoint.${name}`
+  const value = String(dictionary.allTokens.find(token => token.path.join('.') === path)?.$value ?? '')
+  if (!/^\d+(\.\d+)?px$/.test(value)) throw new Error(`Breakpoint ${path} must resolve to px, got "${value}"`)
+  return `(width >= ${parseFloat(value) / 16}em)`
+}
+
 export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
   /**
    * CSS Responsive Formatter
@@ -383,7 +395,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         }) +
         '\n}\n\n' +
         '/* Device tokens: Tablet */\n' +
-        `\n@media (min-width: 769px) {\n` +
+        `\n@media ${breakpointQuery(dictionary, 'MD')} {\n` +
         ':host,\n:root {\n' +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -394,7 +406,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         `\n}` +
         `\n}\n\n` +
         '/* Device tokens: Desktop */\n' +
-        `\n@media (min-width: 1024px) {\n` +
+        `\n@media ${breakpointQuery(dictionary, 'LG')} {\n` +
         ':host,\n:root {\n' +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -481,7 +493,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         }) +
         '\n}\n\n' +
         '/* Device tokens: Tablet */\n' +
-        `\n@media (min-width: 769px) {\n` +
+        `\n@media ${breakpointQuery(dictionary, 'MD')} {\n` +
         `${selector} {\n` +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -492,7 +504,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         `\n}` +
         `\n}\n\n` +
         '/* Device tokens: Desktop */\n' +
-        `\n@media (min-width: 1024px) {\n` +
+        `\n@media ${breakpointQuery(dictionary, 'LG')} {\n` +
         `${selector} {\n` +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,

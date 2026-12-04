@@ -318,7 +318,7 @@ listener automatically on `ngOnDestroy`.
 - **`DsConfigService`** — the full config state as `state`, plus setters `setLanguage`, `setRegion`, `setAnimated`,
   `setIcons`, and `setAllowedLanguages`.
 - **`DsBreakpointsService`** — the current viewport breakpoints as `state`, with one `computed()` signal per
-  breakpoint: `mobile`, `tablet`, `touch`, `desktop`, `desktopLg`, `desktopXl`, `desktop2Xl`.
+  breakpoint: `md`, `lg`, `xl` (true from 768, 1024 and 1440px). The older `mobile`, `tablet`, `touch`, `desktop`, `desktopLg`, `desktopXl`, `desktop2Xl` are deprecated.
 - **`DsOrientationService`** — the device orientation as `state`, with `portrait` and `landscape` signals.
 
 <Code language="typescript" code={`
@@ -343,7 +343,7 @@ ${' '}}
 ```html
 <!-- sample.html -->
 
-@if (breakpoints.mobile()) {
+@if (!breakpoints.md()) {
   <p>Mobile layout, {{ orientation.portrait() ? 'portrait' : 'landscape' }}</p>
 }
 <p>Language: {{ config.state().language }}</p>

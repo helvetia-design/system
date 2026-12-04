@@ -60,18 +60,21 @@ Examples:
 
 ### Responsive Breakpoints
 
-Breakpoints follow a mobile-first approach:
+Breakpoints are mobile-first, sourced from the Alias breakpoint tokens (px) and written in
+`em` range syntax (`@media (width >= 48em)`) so they follow the user's default font size.
 
-| Breakpoint      | Width     | Usage                   |
-| --------------- | --------- | ----------------------- |
-| **Mobile**      | `<768px`  | Default (no prefix)     |
-| **Tablet**      | `≥769px`  | `.tablet:property`      |
-| **Desktop**     | `≥1024px` | `.desktop:property`     |
-| **Desktop LG**  | `≥1408px` | `.desktop-lg:property`  |
-| **Desktop XL**  | `≥1856px` | `.desktop-xl:property`  |
-| **Desktop 2XL** | `≥2560px` | `.desktop-2xl:property` |
+| Breakpoint | Width     | em     | Utility prefix | SCSS mixin             |
+| ---------- | --------- | ------ | -------------- | ---------------------- |
+| **SM**     | `0`       | `0`    | none (default) | none                   |
+| **MD**     | `≥768px`  | `48em` | `md:`          | `from-md` / `until-md` |
+| **LG**     | `≥1024px` | `64em` | `lg:`          | `from-lg` / `until-lg` |
+| **XL**     | `≥1440px` | `90em` | `xl:`          | `from-xl` / `until-xl` |
 
-Example: `.tablet:p-lg` applies padding-lg on tablet and up; base rules apply on mobile.
+Example: `.md:p-lg` applies padding-lg from 768px; base rules apply below.
+
+Deprecated, removed in next major: prefixes and mixins `mobile`, `tablet`, `touch`, `desktop`,
+`desktop-lg` (1280), `desktop-xl` (= xl), `desktop-2xl` (1920), `high-definition`, `widescreen`,
+`fullhd`. `tablet` now starts at 768 (was 769).
 
 ### Token Integration
 

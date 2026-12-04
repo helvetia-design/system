@@ -1183,9 +1183,26 @@
       }
     },
     "📐 Breakpoint": {
+      "SM": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.0}"
+      },
+      "MD": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.6}"
+      },
+      "LG": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.2}"
+      },
+      "XL": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}"
+      },
       "Tablet": {
         "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.1}",
+        "$value": "{🔗 Alias.📐 Breakpoint.MD}",
+        "$description": "Deprecated — use MD. Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:169",
           "com.figma.scopes": [
@@ -1195,7 +1212,8 @@
       },
       "Desktop": {
         "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.2}",
+        "$value": "{🔗 Alias.📐 Breakpoint.LG}",
+        "$description": "Deprecated — use LG. Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:170",
           "com.figma.scopes": [
@@ -1206,7 +1224,7 @@
       "DesktopLG": {
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Breakpoint.3}",
-        "$description": "HighDefinition",
+        "$description": "Deprecated — use XL (1280 step dropped). Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:171",
           "com.figma.scopes": [
@@ -1216,8 +1234,8 @@
       },
       "DesktopXL": {
         "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}",
-        "$description": "Widescreen",
+        "$value": "{🔗 Alias.📐 Breakpoint.XL}",
+        "$description": "Deprecated — use XL. Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:172",
           "com.figma.scopes": [
@@ -1228,7 +1246,7 @@
       "Desktop2XL": {
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Breakpoint.5}",
-        "$description": "FullHD",
+        "$description": "Deprecated — use XL (1920 step dropped). Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:173",
           "com.figma.scopes": [
@@ -27630,12 +27648,27 @@
         }
       },
       "Breakpoint": {
+        "0": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        "6": {
+          "$type": "dimension",
+          "$value": {
+            "value": 768,
+            "unit": "px"
+          }
+        },
         "1": {
           "$type": "dimension",
           "$value": {
             "value": 769,
             "unit": "px"
           },
+          "$description": "Deprecated — use Breakpoint.6 (768). Removed in next major.",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3487",
             "com.figma.scopes": [

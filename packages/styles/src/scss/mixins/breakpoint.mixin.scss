@@ -1,132 +1,203 @@
+@use 'sass:math';
 @use '@helvetia-design/tokens/dist/sass/base.tokens.scss' as *;
 
+/// Breakpoint tokens are px; media queries use em so they follow the user's default font size.
+@function bp($px) {
+  @return math.div($px, 16px) * 1em;
+}
+
+// --- Size-named breakpoints (sm 0 · md 768 · lg 1024 · xl 1440) ---
+@mixin from-md {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-md)}) {
+    @content;
+  }
+}
+@mixin from-lg {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-lg)}) {
+    @content;
+  }
+}
+@mixin from-xl {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-xl)}) {
+    @content;
+  }
+}
+@mixin until-md {
+  @media screen and (width < #{bp($ds-alias-breakpoint-md)}) {
+    @content;
+  }
+}
+@mixin until-lg {
+  @media screen and (width < #{bp($ds-alias-breakpoint-lg)}) {
+    @content;
+  }
+}
+@mixin until-xl {
+  @media screen and (width < #{bp($ds-alias-breakpoint-xl)}) {
+    @content;
+  }
+}
+@mixin md-only {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-md)}) and (width < #{bp($ds-alias-breakpoint-lg)}) {
+    @content;
+  }
+}
+@mixin lg-only {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-lg)}) and (width < #{bp($ds-alias-breakpoint-xl)}) {
+    @content;
+  }
+}
+
+// --- Deprecated: kept until the next major. Use from-md/lg/xl, until-md/lg/xl, md-only, lg-only. ---
+
+/// @deprecated Use `from-md, from-lg or from-xl`. Removed in next major.
 @mixin from($device) {
-  @media screen and (min-width: $device) {
+  @media screen and (width >= #{bp($device)}) {
     @content;
   }
 }
+/// @deprecated Use `until-md, until-lg or until-xl`. Removed in next major.
 @mixin until($device) {
-  @media screen and (max-width: $device - 1px) {
+  @media screen and (width < #{bp($device)}) {
     @content;
   }
 }
+/// @deprecated Use `from-* with until-*`. Removed in next major.
 @mixin between($min-device, $max-device) {
-  @media screen and (min-width: $min-device) and (max-width: $max-device - 1px) {
+  @media screen and (width >= #{bp($min-device)}) and (width < #{bp($max-device)}) {
     @content;
   }
 }
+/// @deprecated Use `until-md`. Removed in next major.
 @mixin mobile {
-  @media screen and (max-width: $ds-alias-breakpoint-tablet - 1px) {
+  @media screen and (width < #{bp($ds-alias-breakpoint-tablet)}) {
     @content;
   }
 }
+/// @deprecated Use `from-md`. Removed in next major.
 @mixin tablet {
-  @media screen and (min-width: $ds-alias-breakpoint-tablet) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-tablet)}) {
     @content;
   }
 }
+/// @deprecated Use `md-only`. Removed in next major.
 @mixin tablet-only {
-  @media screen and (min-width: $ds-alias-breakpoint-tablet) and (max-width: $ds-alias-breakpoint-desktop - 1px) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-tablet)}) and (width < #{bp($ds-alias-breakpoint-desktop)}) {
     @content;
   }
 }
+/// @deprecated Use `until-lg`. Removed in next major.
 @mixin touch {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop - 1px) {
+  @media screen and (width < #{bp($ds-alias-breakpoint-desktop)}) {
     @content;
   }
 }
+/// @deprecated Use `from-lg`. Removed in next major.
 @mixin desktop {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop)}) {
     @content;
   }
 }
+/// @deprecated Use `lg-only`. Removed in next major.
 @mixin desktop-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop) and (max-width: $ds-alias-breakpoint-desktop-lg - 1px) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop)}) and (width < #{bp($ds-alias-breakpoint-desktop-lg)}) {
     @content;
   }
 }
+/// @deprecated Use `from-lg (no exact 1280 equivalent)`. Removed in next major.
 @mixin desktop-lg {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-lg) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-lg)}) {
     @content;
   }
 }
+/// @deprecated Use `lg-only (no exact 1280 equivalent)`. Removed in next major.
 @mixin desktop-lg-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-lg) and (max-width: $ds-alias-breakpoint-desktop-xl - 1px) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-lg)}) and (width < #{bp($ds-alias-breakpoint-desktop-xl)}) {
     @content;
   }
 }
+/// @deprecated Use `until-lg`. Removed in next major.
 @mixin until-desktop-lg {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-lg - 1px) {
+  @media screen and (width < #{bp($ds-alias-breakpoint-desktop-lg)}) {
     @content;
   }
 }
+/// @deprecated Use `until-xl`. Removed in next major.
 @mixin until-desktop-xl {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-xl - 1px) {
+  @media screen and (width < #{bp($ds-alias-breakpoint-desktop-xl)}) {
     @content;
   }
 }
+/// @deprecated Use `from-xl`. Removed in next major.
 @mixin desktop-xl {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-xl) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-xl)}) {
     @content;
   }
 }
+/// @deprecated Use `from-xl (no exact upper bound)`. Removed in next major.
 @mixin desktop-xl-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-xl) and (max-width: $ds-alias-breakpoint-desktop-2xl - 1px) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-xl)}) and (width < #{bp($ds-alias-breakpoint-desktop-2xl)}) {
     @content;
   }
 }
+/// @deprecated Use `until-xl (no exact equivalent)`. Removed in next major.
 @mixin until-desktop-2xl {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-2xl - 1px) {
+  @media screen and (width < #{bp($ds-alias-breakpoint-desktop-2xl)}) {
     @content;
   }
 }
+/// @deprecated Use `from-xl (no exact equivalent)`. Removed in next major.
 @mixin desktop-2xl {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-2xl) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-2xl)}) {
     @content;
   }
 }
 
-/**
-  * @deprecated Use desktop with t-shirt size breakpoints instead
-  */
-
+/// @deprecated Use `from-lg (no exact 1280 equivalent)`. Removed in next major.
 @mixin high-definition {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-lg) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-lg)}) {
     @content;
   }
 }
+/// @deprecated Use `lg-only (no exact 1280 equivalent)`. Removed in next major.
 @mixin high-definition-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-lg) and (max-width: $ds-alias-breakpoint-desktop-xl - 1px) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-lg)}) and (width < #{bp($ds-alias-breakpoint-desktop-xl)}) {
     @content;
   }
 }
+/// @deprecated Use `until-lg`. Removed in next major.
 @mixin until-high-definition {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-lg - 1px) {
+  @media screen and (width < #{bp($ds-alias-breakpoint-desktop-lg)}) {
     @content;
   }
 }
+/// @deprecated Use `until-xl`. Removed in next major.
 @mixin until-widescreen {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-xl - 1px) {
+  @media screen and (width < #{bp($ds-alias-breakpoint-desktop-xl)}) {
     @content;
   }
 }
+/// @deprecated Use `from-xl`. Removed in next major.
 @mixin widescreen {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-xl) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-xl)}) {
     @content;
   }
 }
+/// @deprecated Use `from-xl (no exact upper bound)`. Removed in next major.
 @mixin widescreen-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-xl) and (max-width: $ds-alias-breakpoint-desktop-2xl - 1px) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-xl)}) and (width < #{bp($ds-alias-breakpoint-desktop-2xl)}) {
     @content;
   }
 }
+/// @deprecated Use `until-xl (no exact equivalent)`. Removed in next major.
 @mixin until-fullhd {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-2xl - 1px) {
+  @media screen and (width < #{bp($ds-alias-breakpoint-desktop-2xl)}) {
     @content;
   }
 }
+/// @deprecated Use `from-xl (no exact equivalent)`. Removed in next major.
 @mixin fullhd {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-2xl) {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-desktop-2xl)}) {
     @content;
   }
 }

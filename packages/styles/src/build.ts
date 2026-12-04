@@ -13,6 +13,7 @@ import postcss from 'postcss'
 import { compileAsync, compileStringAsync } from 'sass'
 import { createGenerator } from 'unocss'
 import { allSafelist, presetDsUtilities } from './preset/index'
+import { breakpoints } from './preset/variants/responsive'
 import { buildBackgroundRules } from './preset/rules/background'
 import { buildBorderColorRules } from './preset/rules/border-color'
 import { buildElevationRules } from './preset/rules/elevation'
@@ -89,17 +90,7 @@ function banner(description: string): string {
 
 // --- Responsive breakpoints ------------------------------------------------
 // Each layout/flex/elevation class is also emitted at every breakpoint prefix.
-const breakpointPrefixes = [
-  'mobile',
-  'tablet',
-  'tablet-only',
-  'touch',
-  'desktop',
-  'desktop-only',
-  'desktop-lg',
-  'desktop-xl',
-  'desktop-2xl',
-]
+const breakpointPrefixes = Object.keys(breakpoints)
 
 // Derive the per-breakpoint class list from the safelist:
 // only classes that have a responsive counterpart in the SCSS source get prefixed

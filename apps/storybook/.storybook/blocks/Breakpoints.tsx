@@ -12,169 +12,58 @@ export const Block = ({ label = '' }) => (
   </div>
 )
 
-export const Breakpoints = ({ _children }) => {
-  return (
-    <table className="sb-unstyled ds-table w-full is-bordered my-lg">
-      <thead>
-        <tr>
-          <th style={{ width: '16.6%' }}>
-            Mobile
-            <br /> up to <Pixel>768px</Pixel>
-          </th>
-          <th style={{ width: '16.6%' }}>
-            Tablet
-            <br /> between <Pixel>769px</Pixel> and <Pixel>1023px</Pixel>
-          </th>
-          <th style={{ width: '16.6%' }}>
-            Desktop
-            <br /> between <Pixel>1024px</Pixel> and <Pixel>1279px</Pixel>
-          </th>
-          <th style={{ width: '16.6%' }}>
-            High-Definition
-            <br /> between <Pixel>1280px</Pixel> and <Pixel>1439px</Pixel>
-          </th>
-          <th style={{ width: '16.6%' }}>
-            Widescreen
-            <br /> between <Pixel>1440px</Pixel> and <Pixel>1919px</Pixel>
-          </th>
-          <th>
-            FullHD
-            <br /> <Pixel>1920px</Pixel> and above
-          </th>
+// Columns: sm, md, lg, xl. `start` is the first column, `span` the column span.
+const rows: { label: string; start: number; span: number }[] = [
+  { label: 'from-md', start: 1, span: 3 },
+  { label: 'from-lg', start: 2, span: 2 },
+  { label: 'from-xl', start: 3, span: 1 },
+  { label: 'until-md', start: 0, span: 1 },
+  { label: 'until-lg', start: 0, span: 2 },
+  { label: 'until-xl', start: 0, span: 3 },
+  { label: 'md-only', start: 1, span: 1 },
+  { label: 'lg-only', start: 2, span: 1 },
+]
+
+export const Breakpoints = () => (
+  <table className="sb-unstyled ds-table w-full is-bordered my-lg">
+    <thead>
+      <tr>
+        <th style={{ width: '25%' }}>
+          sm
+          <br /> up to <Pixel>767px</Pixel>
+        </th>
+        <th style={{ width: '25%' }}>
+          md
+          <br /> from <Pixel>768px</Pixel>
+        </th>
+        <th style={{ width: '25%' }}>
+          lg
+          <br /> from <Pixel>1024px</Pixel>
+        </th>
+        <th>
+          xl
+          <br /> from <Pixel>1440px</Pixel>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(({ label, start, span }) => (
+        <tr key={label}>
+          {start > 0 && (
+            <td colSpan={start}>
+              <Block />
+            </td>
+          )}
+          <td colSpan={span}>
+            <Block label={label} />
+          </td>
+          {start + span < 4 && (
+            <td colSpan={4 - start - span}>
+              <Block />
+            </td>
+          )}
         </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <Block label="mobile" />
-          </td>
-          <td colSpan={5}>
-            <Block />
-          </td>
-        </tr>
-        <tr>
-          <td>
-            <Block />
-          </td>
-          <td colSpan={5}>
-            <Block label="tablet" />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={2}>
-            <Block />
-          </td>
-          <td colSpan={4}>
-            <Block label="desktop" />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={3}>
-            <Block />
-          </td>
-          <td colSpan={3}>
-            <Block label="high-definition" />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={4}>
-            <Block />
-          </td>
-          <td colSpan={2}>
-            <Block label="widescreen" />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={5}>
-            <Block />
-          </td>
-          <td colSpan={1}>
-            <Block label="fullhd" />
-          </td>
-        </tr>
-        {/* DIVIDER */}
-        {/* DIVIDER */}
-        {/* DIVIDER */}
-        <tr>
-          <td colSpan={1}>
-            <Block />
-          </td>
-          <td colSpan={1}>
-            <Block label="tablet-only" />
-          </td>
-          <td colSpan={4}>
-            <Block />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={2}>
-            <Block />
-          </td>
-          <td colSpan={1}>
-            <Block label="desktop-only" />
-          </td>
-          <td colSpan={3}>
-            <Block />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={3}>
-            <Block />
-          </td>
-          <td colSpan={1}>
-            <Block label="high-definition-only" />
-          </td>
-          <td colSpan={2}>
-            <Block />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={4}>
-            <Block />
-          </td>
-          <td colSpan={1}>
-            <Block label="widescreen-only" />
-          </td>
-          <td colSpan={1}>
-            <Block />
-          </td>
-        </tr>
-        {/* DIVIDER */}
-        {/* DIVIDER */}
-        {/* DIVIDER */}
-        <tr>
-          <td colSpan={2}>
-            <Block label="touch" />
-          </td>
-          <td colSpan={4}>
-            <Block />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={3}>
-            <Block label="until-high-definition" />
-          </td>
-          <td colSpan={3}>
-            <Block />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={4}>
-            <Block label="until-widescreen" />
-          </td>
-          <td colSpan={2}>
-            <Block />
-          </td>
-        </tr>
-        <tr>
-          <td colSpan={5}>
-            <Block label="until-fullhd" />
-          </td>
-          <td colSpan={1}>
-            <Block />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  )
-}
+      ))}
+    </tbody>
+  </table>
+)

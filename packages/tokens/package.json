@@ -34,14 +34,16 @@
   "scripts": {
     "build": "pnpm exec tsc && node dist/out-tsc",
     "build:clean": "rimraf dist",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest --run"
   },
   "dependencies": {
     "change-case": "5.4.4"
   },
   "devDependencies": {
     "eslint": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "homepage": "https://helvetia-design.vercel.app",
   "security": "https://github.com/helvetia-design/system/security/advisories/new",
