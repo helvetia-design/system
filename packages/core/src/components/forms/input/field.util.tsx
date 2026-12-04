@@ -22,12 +22,17 @@ export type FieldInterface = {
 
 export type FieldProps = FieldInterface & {
   role?: 'fieldset' | 'field'
+  /**
+   * Opt-in for `ds-radio-group`: a readonly group exposes `role="radiogroup"` and `aria-readonly="true"` on its fieldset.
+   * Other components leave it unset and keep `role="group"`.
+   */
+  radiogroupReadonly?: boolean
 }
 
 export const Field: FunctionalComponent<FieldProps> = (props, children) => {
   const inputId = props.inputId ?? 'input'
   const isFieldset = props.role === 'fieldset'
-  const role = isFieldset ? 'group' : undefined
+  const role = isFieldset ? (props.radiogroupReadonly ? 'radiogroup' : 'group') : undefined
   const RoleTag = isFieldset ? 'fieldset' : 'div'
   const LabelTag = isFieldset ? 'legend' : 'label'
   const showInvalidText = props.invalid && props.invalidText
@@ -47,6 +52,7 @@ export const Field: FunctionalComponent<FieldProps> = (props, children) => {
         id="inner"
         part="inner"
         role={role}
+        aria-readonly={props.radiogroupReadonly ? 'true' : undefined}
         aria-disabled={ariaBooleanToString(props.disabled)}
         aria-invalid={ariaBooleanToString(props.invalid)}
         aria-labelledby="label"

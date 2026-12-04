@@ -1,0 +1,109 @@
+<!doctype html>
+<html dir="ltr" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+  </head>
+  <body>
+    <main class="ds-container">
+      <section data-testid="basic">
+        <span>Basic</span>
+        <div class="ds-stack as-row">
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/electric-car-ins-purple.svg"
+            >Elektrische autoverzekering</ds-brand-button
+          >
+        </div>
+      </section>
+
+      <section data-testid="colors">
+        <span>Colors</span>
+        <div class="ds-stack as-row">
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/electric-car-ins-purple.svg"
+            >Elektrische autoverzekering</ds-brand-button
+          >
+          <ds-brand-button color="red" icon="/assets/images/brand-icons/motorbike-red.svg"
+            >Motorverzekering</ds-brand-button
+          >
+          <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg"
+            >Autoverzekering</ds-brand-button
+          >
+          <ds-brand-button color="green" icon="/assets/images/brand-icons/camper-green.svg"
+            >Verzekering mobilhome</ds-brand-button
+          >
+        </div>
+      </section>
+
+      <section data-testid="sizes">
+        <span>Sizes (base, lg)</span>
+        <div class="ds-stack as-row">
+          <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg"
+            >Autoverzekering</ds-brand-button
+          >
+          <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg" size="lg"
+            >Autoverzekering</ds-brand-button
+          >
+        </div>
+      </section>
+
+      <section data-testid="states">
+        <span>Disabled / Loading</span>
+        <div class="ds-stack as-row">
+          <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg" disabled
+            >Disabled base</ds-brand-button
+          >
+          <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg" size="lg" disabled
+            >Disabled lg</ds-brand-button
+          >
+          <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg" loading
+            >Loading base</ds-brand-button
+          >
+          <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg" size="lg" loading
+            >Loading lg</ds-brand-button
+          >
+        </div>
+      </section>
+
+      <section data-testid="link">
+        <span>Link</span>
+        <div class="ds-stack as-row">
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/electric-car-ins-purple.svg" href="#"
+            >Link</ds-brand-button
+          >
+          <ds-brand-button
+            color="purple"
+            icon="/assets/images/brand-icons/electric-car-ins-purple.svg"
+            href="#"
+            disabled
+            >Disabled link</ds-brand-button
+          >
+        </div>
+      </section>
+
+      <section data-testid="stress">
+        <span>Stress</span>
+        <div class="ds-stack">
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/electric-car-ins-purple.svg"
+            >Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-brand-button
+          >
+          <ds-brand-button color="red" icon="/assets/images/brand-icons/motorbike-red.svg"
+            >Eine sehr lange Beschriftung die über mehrere Zeilen umbrechen muss</ds-brand-button
+          >
+          <ds-brand-button color="yellow" icon="/assets/images/brand-icons/car-tangerine.svg">X</ds-brand-button>
+          <ds-brand-button
+            color="green"
+            icon="/assets/images/brand-icons/camper-green.svg"
+            a-1-1y-label="Named only"
+          ></ds-brand-button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

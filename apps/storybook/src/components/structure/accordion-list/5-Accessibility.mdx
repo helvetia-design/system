@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, Footer } from '../../../../.storybook/blocks'
+import * as AccordionListStories from './accordion-list.stories'
+import { ACCORDION_LIST_DOC_CONFIG, getAccordionListTabs } from './accordion-list.doc-config'
+
+<Meta title="Components/Structure/Accordion List/Accessibility" name="Accessibility" />
+
+<Banner label={'Accessibility'} section={ACCORDION_LIST_DOC_CONFIG.section} color={ACCORDION_LIST_DOC_CONFIG.color} />
+
+<BannerTabs of={AccordionListStories} tabs={getAccordionListTabs('accessibility')} />
+
+## Structure
+
+Each row is self-contained and works like `ds-accordion`: a heading that wraps a native `button` with `aria-expanded` and `aria-controls`, plus a content region labelled by that button. Enter and Space toggle it through the native button. Tab moves from one summary to the next. See the [Accordion accessibility](?path=/docs/components-structure-accordion-accessibility--accessibility) page for the shared guidelines.
+
+### Heading level
+
+`summary-level` defaults to `h3`. Set it to match the outline of your page, and use one level deeper than the parent row for nested rows.
+
+## Grouping rows
+
+Stacked rows do not announce that they belong together. Wrap them in `ds-list > li` when the count matters: screen readers then announce "list, N items", which helps for an FAQ. See the In a List section on the [Variants](?path=/docs/components-structure-accordion-list-variants-overview--overview) page.
+
+```html
+<ds-list>
+  <li>
+    <ds-accordion-list group="faq">
+      <span slot="summary">How do I calculate the sum insured?</span>
+      <p slot="content">...</p>
+    </ds-accordion-list>
+  </li>
+  <li>
+    <ds-accordion-list group="faq">
+      <span slot="summary">Which belongings are covered?</span>
+      <p slot="content">...</p>
+    </ds-accordion-list>
+  </li>
+</ds-list>
+```
+
+## Conformance
+
+This page describes the patterns the component supports. It does not claim WCAG 2.2 AA conformance, and no per-criterion verification for the accordion list, including the `inverted` look, is linked here yet.
+
+<Footer />

@@ -417,7 +417,7 @@ describe('button migration.md', () => {
       'data-popup',
       'the popup migration rewrites',
       'components/icon/migration.md',
-      'brandIcon',
+      'ds-brand-button',
       'BalButtonBundle',
       'DsButton',
       'DsButtonGroup',
