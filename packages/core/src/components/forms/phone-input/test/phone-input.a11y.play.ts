@@ -48,19 +48,20 @@ test('semantics and keyboard navigation', async ({ page }) => {
   await expect(phone.filter).toBeFocused()
   await expect(phone.listbox).toHaveRole('listbox')
   await expect(phone.listbox).toHaveAccessibleName(/.+/)
-  await expect(phone.listbox).toHaveAttribute('tabindex', '0')
+  await expect(phone.listbox).not.toHaveAttribute('tabindex')
+  await expect(phone.listbox).not.toHaveAttribute('aria-activedescendant')
 
   const firstOptionId = (await phone.listbox.getByRole('option').first().getAttribute('id'))!
   const lastOptionId = (await phone.listbox.getByRole('option').last().getAttribute('id'))!
 
   await phone.filter.press('Home')
-  await expect(phone.listbox).toHaveAttribute('aria-activedescendant', firstOptionId)
+  await expect(phone.filter).toHaveAttribute('aria-activedescendant', firstOptionId)
   await phone.filter.press('End')
-  await expect(phone.listbox).toHaveAttribute('aria-activedescendant', lastOptionId)
+  await expect(phone.filter).toHaveAttribute('aria-activedescendant', lastOptionId)
   await phone.filter.press('ArrowUp')
-  await expect(phone.listbox).not.toHaveAttribute('aria-activedescendant', lastOptionId)
+  await expect(phone.filter).not.toHaveAttribute('aria-activedescendant', lastOptionId)
   await phone.filter.press('ArrowDown')
-  await expect(phone.listbox).toHaveAttribute('aria-activedescendant', lastOptionId)
+  await expect(phone.filter).toHaveAttribute('aria-activedescendant', lastOptionId)
 
   await phone.filter.press('Tab')
   await phone.assertClosed()

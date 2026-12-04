@@ -556,7 +556,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           )}
         </TagType>
         {/* always in the DOM so the text change is announced; outside the native control to stay out of its name */}
-        <span class="live-region" role="status">
+        <span class="live-region" aria-live="polite" aria-atomic="true">
           {this.announcement}
         </span>
         {hasValue(this.a11yTitle) ? (

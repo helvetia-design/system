@@ -131,6 +131,7 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Tab')
     await expect(t).toBeFocused()
     const ring = await t.evaluate(el => {
+      // ds-accordion-list's summary is the button itself, the ring is drawn on it
       const s = getComputedStyle(el, '::before')
       return { outline: `${s.outlineStyle} ${s.outlineWidth}`, boxShadow: s.boxShadow }
     })

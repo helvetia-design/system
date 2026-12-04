@@ -63,6 +63,9 @@ export class Tooltip implements DsComponentInterface {
    */
   @State() presented = false
 
+  // The tooltip text repeats the trigger's accessible name: keep it visual-only so assistive tech announces the name once.
+  @State() repeatsTriggerName = false
+
   /**
    * PUBLIC PROPERTY API
    * ─────────────────────────────────────────────────────
@@ -189,6 +192,7 @@ export class Tooltip implements DsComponentInterface {
 
     this.clearDismissTimer()
     this.clearPresentTimer()
+    this.syncAssistiveRole(trigger)
 
     this.dsWillAnimate.emit(true)
 
@@ -286,7 +290,7 @@ export class Tooltip implements DsComponentInterface {
     if (!trigger) return
 
     this.trigger = trigger
-    this.addDescribedBy(trigger)
+    this.syncAssistiveRole(trigger)
 
     trigger.addEventListener('mouseenter', this.handleHoverEnter)
     trigger.addEventListener('focus', this.handleFocus)
@@ -295,6 +299,17 @@ export class Tooltip implements DsComponentInterface {
 
     if (this.open) {
       this.present()
+    }
+  }
+
+  // Describes the trigger unless the tooltip only repeats the trigger's aria-label (re-checked on present, as labels change).
+  private syncAssistiveRole(trigger: HTMLElement): void {
+    const name = trigger.getAttribute('aria-label')?.trim()
+    this.repeatsTriggerName = !!name && name === (this.el.textContent ?? '').trim()
+    if (this.repeatsTriggerName) {
+      this.removeDescribedBy(trigger)
+    } else {
+      this.addDescribedBy(trigger)
     }
   }
 
@@ -393,7 +408,12 @@ export class Tooltip implements DsComponentInterface {
 
   render() {
     return (
-      <Host id={this.tooltipId} role="tooltip" aria-hidden={`${!this.presented}`}>
+      <Host
+        id={this.tooltipId}
+        role="tooltip"
+        aria-hidden={`${!this.presented || this.repeatsTriggerName}`}
+        data-presented={this.presented ? '' : undefined}
+      >
         <div
           part="container"
           ref={el => (this.containerEl = el)}

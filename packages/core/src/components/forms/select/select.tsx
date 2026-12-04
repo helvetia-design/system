@@ -297,6 +297,10 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
     this.inheritedAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
   }
 
+  componentDidRender() {
+    this.picker?.syncTriggerAria({ invalid: this.invalid || this.hasInvalidTextSlotContent, required: this.required })
+  }
+
   componentDidLoad() {
     if (!this.selectEl || !this.popupEl || !this.el.shadowRoot) return
 
@@ -308,6 +312,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
 
     this.readOptionsFromSlot()
     this.mountPicker()
+    this.picker?.syncTriggerAria({ invalid: this.invalid || this.hasInvalidTextSlotContent, required: this.required })
 
     this.syncFormValue(this.value)
     this.initialValue = this.value

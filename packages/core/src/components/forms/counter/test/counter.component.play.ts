@@ -245,3 +245,43 @@ test.describe('required attribute', () => {
     await expect(counter.el).toHaveJSProperty('required', false)
   })
 })
+
+test.describe('semantics', () => {
+  test('should render a labelled group with a polite live value', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    const group = counter.el.getByRole('group', { name: 'Quantity' })
+    await expect(group).toHaveAttribute('aria-labelledby', 'label')
+    await expect(counter.el.getByTestId('ds-counter-value')).toHaveAttribute('aria-live', 'polite')
+  })
+
+  test('should not render a group role without a label', async ({ page }) => {
+    await page.mount(`<ds-counter value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await expect(counter.el.getByRole('group')).toHaveCount(0)
+    await expect(counter.el.locator('#counter')).not.toHaveAttribute('aria-labelledby')
+  })
+})
+
+test.describe('button names', () => {
+  test('should not expose empty status nodes in the group', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await expect(counter.el.getByRole('status')).toHaveCount(0)
+    expect(await counter.el.ariaSnapshot()).not.toContain('status')
+  })
+
+  test('should announce the button name once, without a duplicate description', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+    const increase = counter.el.getByTestId('ds-counter-increase').getByRole('button')
+
+    await expect(increase).toHaveAccessibleName(/.+/)
+    await expect(increase).not.toHaveAttribute('aria-describedby')
+    await increase.hover()
+    await expect(increase).toHaveAccessibleDescription('')
+  })
+})

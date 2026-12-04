@@ -18,6 +18,12 @@
   display: none;
 }
 
+// ─── State text (screen readers only) ────────────────────────────────────────
+
+.step-state {
+  @include visually-hidden();
+}
+
 // ─── Circle ──────────────────────────────────────────────────────────────────
 
 .circle {

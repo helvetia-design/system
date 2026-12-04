@@ -132,7 +132,8 @@ test.describe('component', () => {
     await expect(tooltip).toHaveText('More info')
 
     await page.locator('ds-hint [part="trigger"]').hover()
-    await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
+    await expect(tooltip).toHaveAttribute('data-presented')
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'true')
   })
 })
 
