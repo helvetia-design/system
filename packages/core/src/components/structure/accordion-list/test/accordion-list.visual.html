@@ -1,0 +1,132 @@
+<!doctype html>
+<html dir="ltr" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+  </head>
+
+  <body>
+    <ds-root>
+      <main class="ds-container py-medium">
+        <!-- Basic -->
+        <section data-testid="basic">
+          <span>Basic</span>
+          <ds-accordion-list group="faq">
+            <span slot="summary">How do I calculate the sum insured of my household contents?</span>
+            <p slot="content">Add up the replacement value of all your belongings.</p>
+          </ds-accordion-list>
+          <ds-accordion-list group="faq" marker="plus-minus" open>
+            <span slot="summary">Plus-minus marker, open</span>
+            <p slot="content">Add up the replacement value of all your belongings.</p>
+          </ds-accordion-list>
+          <ds-accordion-list group="faq" marker-position="left">
+            <span slot="summary">Marker on the left</span>
+            <p slot="content">Add up the replacement value of all your belongings.</p>
+          </ds-accordion-list>
+        </section>
+
+        <!-- Nested -->
+        <section data-testid="nested">
+          <span>Nested</span>
+          <ds-accordion-list open>
+            <span slot="summary">Switzerland</span>
+            <ds-accordion-list slot="content" open>
+              <span slot="summary">Bern</span>
+              <p slot="content">Capital of Switzerland.</p>
+            </ds-accordion-list>
+            <ds-accordion-list slot="content">
+              <span slot="summary">Zurich</span>
+              <p slot="content">Largest city of Switzerland.</p>
+            </ds-accordion-list>
+          </ds-accordion-list>
+          <ds-accordion-list open>
+            <span slot="summary">Belgium</span>
+            <ds-accordion-list slot="content">
+              <span slot="summary">Brussels</span>
+              <p slot="content">Capital of Belgium.</p>
+            </ds-accordion-list>
+            <ds-accordion-list slot="content" open>
+              <span slot="summary">Antwerp</span>
+              <p slot="content">Port city of Belgium.</p>
+            </ds-accordion-list>
+          </ds-accordion-list>
+        </section>
+
+        <!-- Large -->
+        <section data-testid="lg">
+          <span>Large</span>
+          <ds-accordion-list size="lg">
+            <span slot="summary">Large row closed</span>
+            <p slot="content">Content.</p>
+          </ds-accordion-list>
+          <ds-accordion-list size="lg" open>
+            <span slot="summary">Large row open</span>
+            <p slot="content">Content.</p>
+            <ds-accordion-list slot="content">
+              <span slot="summary">Nested row inherits the size</span>
+              <p slot="content">Content.</p>
+            </ds-accordion-list>
+          </ds-accordion-list>
+        </section>
+
+        <!-- Inverted -->
+        <section data-testid="inverted">
+          <span>Inverted</span>
+          <div class="bg-primary p-base">
+            <ds-accordion-list inverted>
+              <span slot="summary">Inverted row closed</span>
+              <p slot="content">Content.</p>
+            </ds-accordion-list>
+            <ds-accordion-list inverted open>
+              <span slot="summary">Inverted row open</span>
+              <p slot="content">Content.</p>
+            </ds-accordion-list>
+          </div>
+        </section>
+
+        <!-- In ds-list: list semantics, size and inverted cascade -->
+        <section data-testid="in-list">
+          <span>In list</span>
+          <ds-list size="lg">
+            <li>
+              <ds-accordion-list>
+                <span slot="summary">Large row closed</span>
+                <p slot="content">Content.</p>
+              </ds-accordion-list>
+            </li>
+            <li>
+              <ds-accordion-list open>
+                <span slot="summary">Large row open</span>
+                <p slot="content">Content.</p>
+              </ds-accordion-list>
+            </li>
+          </ds-list>
+          <div class="bg-primary p-base">
+            <ds-list inverted>
+              <li>
+                <ds-accordion-list>
+                  <span slot="summary">Inverted row closed</span>
+                  <p slot="content">Content.</p>
+                </ds-accordion-list>
+              </li>
+              <li>
+                <ds-accordion-list open>
+                  <span slot="summary">Inverted row open</span>
+                  <p slot="content">Content.</p>
+                </ds-accordion-list>
+              </li>
+            </ds-list>
+          </div>
+        </section>
+      </main>
+    </ds-root>
+  </body>
+</html>

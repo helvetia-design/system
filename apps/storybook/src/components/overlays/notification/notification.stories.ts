@@ -18,7 +18,7 @@ const meta: Meta<Args> = {
   },
   ...withRender(
     ({ slot, heading, ...args }) => `
-<section role="status" aria-live="polite" aria-atomic="true" ${cssClasses(
+<section ${cssClasses(
       {
         ...css('color', (color: string) => `is-${color}`),
         ...css('size', (size: string) => `is-${size}`),
@@ -27,8 +27,10 @@ const meta: Meta<Args> = {
       args,
       'ds-notification',
     )}>
-  <h2>${heading}</h2>
-  ${slot}
+  <div class="ds-notification-body" role="status" aria-live="polite" aria-atomic="true">
+    <h2>${heading}</h2>
+    ${slot}
+  </div>
 </section>`,
   ),
 }

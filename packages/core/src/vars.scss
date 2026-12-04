@@ -126,6 +126,6 @@
 
 @mixin focus-styles($name) {
   box-shadow:
-    var(--ds-alias-interaction-focus-color-border) 0 0 0 2px,
-    var(--_#{$name}-focus) 0 0 0 5px !important;
+    var(--ds-alias-interaction-focus-color-border) 0 0 0 calc(var(--ds-alias-interaction-focus-size-inner) * 1px),
+    var(--_#{$name}-focus) 0 0 0 calc(var(--ds-alias-interaction-focus-size-outer) * 1px) !important;
 }
