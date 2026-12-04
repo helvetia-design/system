@@ -347,6 +347,7 @@ export namespace Components {
           * Define the color for the badge.
          */
         "color"?: BadgeColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * Name of the icon to show. If an icon is present, text should be hidden.
           * @default ''

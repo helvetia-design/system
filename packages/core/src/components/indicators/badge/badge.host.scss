@@ -158,8 +158,10 @@ $colors: (
   * Define here the animations for the component.
   */
 
-:host(.is-pulse) {
-  animation: pulse 2s infinite;
+@media (prefers-reduced-motion: no-preference) {
+  :host(.is-pulse) {
+    animation: pulse 2s infinite;
+  }
 }
 
 // ds-token-check: intentional — pulse animation geometry
