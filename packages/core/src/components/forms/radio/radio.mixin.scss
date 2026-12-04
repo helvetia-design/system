@@ -33,6 +33,7 @@
     @include vars.local(radio-tile-p, var(--ds-radio-tile-padding));
     @include vars.local(radio-tile-border-width, var(--ds-radio-tile-border-width));
     @include vars.local(radio-tile-gutter, var(--ds-radio-tile-gutter));
+    @include vars.local(radio-tile-hint-reserve, var(--ds-radio-tile-hint-reserve));
 
     // ds-token-check: intentional — a resting tile shows the surface it sits on; only its
     // hover/active/checked fills are themeable

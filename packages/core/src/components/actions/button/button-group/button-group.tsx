@@ -12,7 +12,7 @@ import { DsComponentInterface } from '@global'
 /**
  * Button group groups multiple buttons together with layout control for alignment and direction.
  *
- * @slot - One or more `ds-button` or `<button>` elements to group together.
+ * @slot - One or more `ds-button`, `ds-brand-button` or `<button>` elements to group together.
  * @part group - The container element that wraps the grouped buttons.
  */
 @Component({

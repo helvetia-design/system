@@ -76,6 +76,14 @@ import { NOTIFICATION_DOC_CONFIG, getNotificationTabs } from './notification.doc
   ]}
 />
 
+## Live region
+
+The live region (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`) sits on an inner `div.ds-notification-body` that wraps the heading and `content` part (`alert` switches it to `role="alert"` and `aria-live="assertive"`), not on the `<ds-notification>` host. The close button is outside it. Screen readers therefore read the heading and message once, without announcing the buttons.
+
+## Heading level
+
+`headingLevel` (default `h2`) sets the heading element so it fits the page outline. It changes semantics only, never the visual size. Use `span` or `p` when the message is not a heading.
+
 ## WCAG 2.2 AA Compliance
 
 The notification component supports patterns that meet WCAG 2.2 Level AA standards:

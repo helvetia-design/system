@@ -52,9 +52,29 @@ Use the `group` prop to ensure only one accordion in a group can be open at a ti
 
 <StoryHeading of={AccordionStories.AccordionButton}></StoryHeading>
 
-Use the `button` prop to render the accordion summary as a native button element, improving accessibility and keyboard navigation support.
+Use the `button` prop to style the accordion summary as a design system button and replace the default marker.
 
 <CanvasWithCodePen of={AccordionStories.AccordionButton} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionStories.Inverted}></StoryHeading>
+
+Use the `inverted` prop on dark backgrounds such as the primary surface. It follows the same boolean API as the other components and also applies to `button` accordions.
+
+<CanvasWithCodePen of={AccordionStories.Inverted} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionStories.Basic}>List</StoryHeading>
+
+For FAQ-style rows, use [`ds-accordion-list`](?path=/docs/components-structure-accordion-list-variants-overview--overview). It is a separate component, not a prop of `ds-accordion`.
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AccordionStories.Basic}>Heading level</StoryHeading>
+
+The summary is rendered as a heading, `h3` by default. Set `summary-level` so the accordions fit the outline of your page, for example `summary-level="h2"` below an `h1`. See the [Accessibility](?path=/docs/components-structure-accordion-accessibility--accessibility) page.
 
 {/* ------------------------------------------------------ */}
 

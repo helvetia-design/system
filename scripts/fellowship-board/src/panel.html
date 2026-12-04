@@ -403,6 +403,15 @@
         background: transparent;
         cursor: pointer;
       }
+      .who:has(+ .retro) {
+        grid-column: 2;
+      }
+      .retro {
+        grid-column: 3;
+        justify-self: end;
+        padding: 1px 8px;
+        font-size: 10.5px;
+      }
       .clear:hover {
         color: var(--fg);
         background: var(--orca-accent);
@@ -531,9 +540,47 @@
         return `${Math.floor(s / 3600)}h ago`
       }
 
-      function card(item) {
+      function span(ms) {
+        const m = Math.floor(ms / 60000)
+        if (m < 1) return '<1m'
+        return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`
+      }
+
+      /** "for 12m" while working (ticks with the 30 s refresh), "took 12m" once it moved on. */
+      function took(item) {
+        if (!item.startedAt || item.status === 'todo') return ''
+        return item.status === 'working'
+          ? `for ${span(Date.now() - item.startedAt)}`
+          : `took ${span(item.at - item.startedAt)}`
+      }
+
+      /** Copies `/ds-retro <ref>` for pasting into the chat: Orca cannot prompt a chat session. */
+      function retro(ref, action) {
+        const command = `/ds-retro ${ref}`
+        return h(
+          'button',
+          {
+            'class': 'clear retro',
+            'type': 'button',
+            'aria-label': `Copy ${command} to review ${action}`,
+            'title': `Copy ${command}, then paste it into the chat`,
+            'onclick': e => {
+              const button = e.currentTarget
+              navigator.clipboard
+                .writeText(command)
+                .then(() => (button.textContent = 'Copied ✓'))
+                // No clipboard in this frame: show the command to copy by hand.
+                .catch(() => (button.textContent = command))
+            },
+          },
+          '⧉ /retro',
+        )
+      }
+
+      function card(item, ref) {
         const [emoji, name] = AGENTS[item.agent] || ['•', item.agent]
-        const when = item.status !== 'todo' ? ago(item.at) : ''
+        const tokens = item.tokens ? `${(item.tokens / 1000).toFixed(1)}k tokens` : ''
+        const when = [item.status !== 'todo' ? ago(item.at) : '', took(item), tokens].filter(Boolean).join(' · ')
         return h(
           'div',
           { 'class': 'card', 'data-status': item.status },
@@ -541,6 +588,7 @@
           h('div', { class: 'action' }, item.action),
           h('span', { class: 'chip' }, LABEL[item.status] || item.status),
           h('div', { class: 'who' }, name + (when ? ` · ${when}` : '')),
+          item.status === 'done' ? retro(ref, item.action) : null,
           item.info && item.status !== 'todo' ? h('div', { class: 'info' }, item.info) : null,
         )
       }
@@ -649,7 +697,7 @@
                   'div',
                   { class: 'items' + (parallel ? ' parallel' : '') },
                   parallel ? h('div', { class: 'parallel-tag' }, `∥ ${step.items.length} in parallel`) : null,
-                  step.items.map(card),
+                  step.items.map((item, i) => card(item, parallel ? `${n + 1}.${i + 1}` : `${n + 1}`)),
                 ),
               )
             }),

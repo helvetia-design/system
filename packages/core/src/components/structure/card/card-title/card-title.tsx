@@ -62,7 +62,13 @@ export class CardTitle implements DsComponentInterface {
   render() {
     return (
       <Host>
-        <ds-heading level={this.level} visualLevel={this.visualLevel} space="none" inverted={this.inverted}>
+        <ds-heading
+          part="card-title"
+          level={this.level}
+          visualLevel={this.visualLevel}
+          space="none"
+          inverted={this.inverted}
+        >
           <slot></slot>
         </ds-heading>
       </Host>

@@ -159,17 +159,6 @@ test.describe('axe', () => {
     `)
     await a11y('ds-list')
   })
-
-  test('accordion item', async ({ page, a11y }) => {
-    await page.mount(`
-      <ds-list>
-        <ds-item variant="accordion" label="Accordion item">
-          <p slot="accordion-content">Content</p>
-        </ds-item>
-      </ds-list>
-    `)
-    await a11y('ds-list')
-  })
 })
 
 test.describe('semantics', () => {

@@ -147,4 +147,30 @@ Pick one color per context. Different colors for the same kind of progress sugge
   ]}
 />
 
+### Full width
+
+The track is rounded by default, for a bar inside the content. Set `full-width` only on a bar that spans the whole screen width, where it has a square outer edge.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Rounded bar inside the content',
+      content: <ds-progress-bar value="50"></ds-progress-bar>,
+      description: 'The default rounded track sits within the content width',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Full width bar inside the content',
+      content: (
+        <div className="ds-stack has-space-xs">
+          <ds-text>Uploading contract.pdf</ds-text>
+          <ds-progress-bar value="50" full-width></ds-progress-bar>
+        </div>
+      ),
+      description: 'The square edges clash with rounded content; keep full-width for edge-to-edge bars',
+    },
+  ]}
+/>
+
 <Footer />
