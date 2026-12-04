@@ -196,7 +196,7 @@ export function TokenGraph({
                 nodesDraggable={false}
                 onNodeClick={(_event, node) => onTokenClick(node.id)}
                 fitView
-                colorMode="dark"
+                forceColorMode="dark"
               >
                 <Background />
                 <Controls />

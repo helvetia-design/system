@@ -64,6 +64,9 @@ targets, density, gestures, theming system and `ios`/`md` modes are wrong for us
 carries its own brand and UX. This system is desktop-oriented and styles through the token
 cascade.
 
+For interface, behavior and a11y (never visuals), the plan's Angular Material notes (ADR 0040) apply; a component
+with a popup renders a bottom `ds-drawer` on touch viewports (ADR 0041, model `ds-hint`).
+
 A precedent inside this repo always beats both — if `ds-modal` already solves focus return,
 copy `ds-modal`.
 
