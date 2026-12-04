@@ -18,8 +18,7 @@ import { BUTTON_TARGETS, type ButtonTarget } from '../../actions/button/button.i
  * Card groups related content together in a contained, visually distinct container with optional header and footer.
  *
  * @slot - The main card content.
- * @slot header - Content displayed in the card header.
- * @slot footer - Content displayed in the card footer.
+ * @slot picture - Image shown above the card, used with image-teaser.
  * @part card - The card container element.
  * @part link - The link stretched over the whole card, only rendered if `href` is set.
  * @attachment ds-badge top-right - Optional badge as the first child of the default slot, centered on the card's top-right corner.
@@ -158,7 +157,7 @@ export class Card implements DsComponentInterface {
   readonly a11yLabel: string = ''
 
   private get colorTypeClass(): string {
-    return !hasValue(this.color) ? '' : `${this.inverted ? 'primary' : this.color}`
+    return this.inverted ? 'primary' : (this.color ?? '')
   }
 
   /**
@@ -179,7 +178,7 @@ export class Card implements DsComponentInterface {
           [`is-image-teaser`]: isImageTeaser,
           [`is-image-teaser-${this.imageTeaser}`]: isImageTeaser,
           [`is-dense`]: this.dense,
-          [`is-${this.colorTypeClass}`]: hasValue(this.color),
+          [`is-${this.colorTypeClass}`]: hasValue(this.colorTypeClass),
           [`has-space-${this.space}`]: hasValue(this.space),
           [`is-fullheight`]: this.fullheight,
           [`is-flat`]: !!this.flat,

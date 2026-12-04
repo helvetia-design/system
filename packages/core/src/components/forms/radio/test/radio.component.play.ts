@@ -56,11 +56,149 @@ test.describe('disabled', () => {
 })
 
 test.describe('readonly', () => {
-  test('native input should be disabled when readonly', async ({ page }) => {
+  test('native input should stay enabled and focusable when readonly', async ({ page }) => {
     await page.mount(`<ds-radio value="option-1" readonly>Option 1</ds-radio>`)
     const radio = new DsRadio(page.locator('ds-radio'))
 
-    await radio.assertToBeDisabled()
+    await expect(radio.nativeInput).toBeEnabled()
+    await expect(radio.nativeInput).not.toHaveAttribute('aria-disabled', /.*/)
+    await page.keyboard.press('Tab')
+    await expect(radio.nativeInput).toBeFocused()
+  })
+
+  test('should not check on click of the input or the label, nor on space', async ({ page }) => {
+    await page.mount(`<ds-radio value="option-1" readonly>Option 1</ds-radio>`)
+    const radio = new DsRadio(page.locator('ds-radio'))
+    const changeSpy = await radio.el.spyOnEvent('dsChange')
+
+    await radio.nativeInput.click()
+    await radio.el.locator('#slot').click()
+    await radio.nativeInput.focus()
+    await page.keyboard.press('Space')
+
+    await radio.assertToBeUnchecked()
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not look disabled', async ({ page }) => {
+    await page.mount(`<ds-radio value="option-1" readonly>Option 1</ds-radio>`)
+    const host = page.locator('ds-radio')
+
+    await expect(host).not.toHaveClass(/is-disabled/)
+    await expect(host.locator('label')).toHaveCSS('cursor', 'default')
+    await expect(host.locator('input')).toHaveCSS('cursor', 'default')
+  })
+
+  test('should not give hover feedback', async ({ page }) => {
+    await page.mount(`<ds-radio value="option-1" readonly>Option 1</ds-radio>`)
+    const label = page.locator('ds-radio').locator('label')
+    const input = page.locator('ds-radio').locator('input')
+    const style = () =>
+      page.evaluate(() => {
+        const root = document.querySelector('ds-radio')!.shadowRoot!
+        const i = root.querySelector('input')!
+        const l = root.querySelector('label')!
+        return [getComputedStyle(l).color, getComputedStyle(i).borderColor, getComputedStyle(i).backgroundColor]
+      })
+    const before = await style()
+
+    await label.hover()
+    expect(await style()).toEqual(before)
+    await expect(input).toBeVisible()
+  })
+
+  test('should expose group readonly semantics on the fieldset', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group name="heroes" label="Label" value="steve-rogers" readonly>
+        <ds-radio value="steve-rogers">Steve Rogers</ds-radio>
+        <ds-radio value="tony-stark">Tony Stark</ds-radio>
+      </ds-radio-group>
+    `)
+    const fieldset = page.locator('ds-radio-group').locator('fieldset')
+
+    await expect(fieldset).toHaveAttribute('role', 'radiogroup')
+    await expect(fieldset).toHaveAttribute('aria-readonly', 'true')
+  })
+
+  test('should keep role group and no aria-readonly on an editable radio group', async ({ page }) => {
+    await page.mount(GROUP)
+    const fieldset = page.locator('ds-radio-group').locator('fieldset')
+
+    await expect(fieldset).toHaveAttribute('role', 'group')
+    await expect(fieldset).not.toHaveAttribute('aria-readonly', /.*/)
+  })
+
+  test('should keep one tab stop on the checked radio in a readonly group', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group name="heroes" label="Label" value="tony-stark" readonly>
+        <ds-radio value="steve-rogers">Steve Rogers</ds-radio>
+        <ds-radio value="tony-stark">Tony Stark</ds-radio>
+        <ds-radio value="black-widow">Black Widow</ds-radio>
+      </ds-radio-group>
+    `)
+    const tony = new DsRadio(page.locator('ds-radio[value="tony-stark"]'))
+
+    await page.keyboard.press('Tab')
+    await expect(tony.nativeInput).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('ds-radio[value="steve-rogers"] input')).not.toBeFocused()
+    await expect(page.locator('ds-radio[value="black-widow"] input')).not.toBeFocused()
+  })
+
+  test('should move focus with arrow keys but never change the value in a readonly group', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group name="heroes" label="Label" value="steve-rogers" readonly>
+        <ds-radio value="steve-rogers">Steve Rogers</ds-radio>
+        <ds-radio value="tony-stark">Tony Stark</ds-radio>
+        <ds-radio value="black-widow">Black Widow</ds-radio>
+      </ds-radio-group>
+    `)
+    const group = page.locator('ds-radio-group')
+    const changeSpy = await group.spyOnEvent('dsChange')
+    const steve = new DsRadio(page.locator('ds-radio[value="steve-rogers"]'))
+    const tony = new DsRadio(page.locator('ds-radio[value="tony-stark"]'))
+
+    await steve.nativeInput.focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(tony.nativeInput).toBeFocused()
+    await page.keyboard.press('Space')
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(group).toHaveJSProperty('value', 'steve-rogers')
+    await steve.assertToBeChecked()
+    await tony.assertToBeUnchecked()
+  })
+
+  test('should not change the value when a radio of a readonly group is clicked', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group name="heroes" label="Label" value="steve-rogers" readonly>
+        <ds-radio value="steve-rogers">Steve Rogers</ds-radio>
+        <ds-radio value="tony-stark">Tony Stark</ds-radio>
+      </ds-radio-group>
+    `)
+    const group = page.locator('ds-radio-group')
+    const changeSpy = await group.spyOnEvent('dsChange')
+    const tony = new DsRadio(page.locator('ds-radio[value="tony-stark"]'))
+
+    await tony.nativeInput.click()
+    await tony.el.locator('#slot').click()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(group).toHaveJSProperty('value', 'steve-rogers')
+    await tony.assertToBeUnchecked()
+  })
+
+  test('should still submit the value of a readonly group with the form', async ({ page }) => {
+    await page.mount(`
+      <form>
+        <ds-radio-group name="heroes" label="Label" value="tony-stark" readonly>
+          <ds-radio value="steve-rogers">Steve Rogers</ds-radio>
+          <ds-radio value="tony-stark">Tony Stark</ds-radio>
+        </ds-radio-group>
+      </form>
+    `)
+
+    expect(await getFormEntries(page)).toEqual([['heroes', 'tony-stark']])
   })
 })
 
@@ -191,7 +329,7 @@ test.describe('radio-group', () => {
     expect(changeSpy).toHaveReceivedEventDetail('tony-stark')
   })
 
-  test('should skip a readonly radio on arrow key navigation', async ({ page }) => {
+  test('should move focus onto a readonly radio on arrow key navigation without selecting it', async ({ page }) => {
     await page.mount(`
       <ds-radio-group name="heroes" label="Label">
         <ds-radio value="steve-rogers">Steve Rogers</ds-radio>
@@ -207,8 +345,9 @@ test.describe('radio-group', () => {
     await steve.nativeInput.focus()
     await page.keyboard.press('ArrowDown')
 
+    await expect(tony.nativeInput).toBeFocused()
     await tony.assertToBeUnchecked()
-    expect(changeSpy).toHaveReceivedEventDetail('black-widow')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should keep a radio readonly that is readonly on its own', async ({ page }) => {
@@ -224,7 +363,7 @@ test.describe('radio-group', () => {
     const tony = new DsRadio(page.locator('ds-radio[value="tony-stark"]'))
 
     await expect(steve.nativeInput).toBeEnabled()
-    await tony.assertToBeDisabled()
+    await expect(tony.nativeInput).toBeEnabled()
 
     await tony.el.dispatchEvent('click')
 
@@ -243,13 +382,13 @@ test.describe('radio-group', () => {
     const steve = new DsRadio(page.locator('ds-radio[value="steve-rogers"]'))
     const tony = new DsRadio(page.locator('ds-radio[value="tony-stark"]'))
 
-    await steve.assertToBeDisabled()
-    await tony.assertToBeDisabled()
+    await expect(steve.el.locator('label')).toHaveCSS('cursor', 'default')
+    await expect(tony.el.locator('label')).toHaveCSS('cursor', 'default')
 
     await group.evaluate((el: HTMLDsRadioGroupElement) => (el.readonly = false))
     await page.waitForChanges()
-    await expect(steve.nativeInput).toBeEnabled()
-    await tony.assertToBeDisabled()
+    await expect(steve.el.locator('label')).toHaveCSS('cursor', 'pointer')
+    await expect(tony.el.locator('label')).toHaveCSS('cursor', 'default')
   })
 
   test('should prevent page scrolling on arrow keys', async ({ page }) => {
@@ -597,5 +736,91 @@ test.describe('label prop', () => {
     const radio = new DsRadio(page.locator('ds-radio'))
 
     await expect(radio.nativeInput).toHaveAccessibleName('Slotted')
+  })
+})
+
+test.describe('host accessibility semantics', () => {
+  test('should not put aria-checked, aria-disabled or aria-invalid on the role-less host', async ({ page }) => {
+    await page.mount(`<ds-radio value="option-1" checked disabled invalid>Option 1</ds-radio>`)
+    const host = page.locator('ds-radio')
+
+    await expect(host).not.toHaveAttribute('aria-checked', /.*/)
+    await expect(host).not.toHaveAttribute('aria-disabled', /.*/)
+    await expect(host).not.toHaveAttribute('aria-invalid', /.*/)
+  })
+
+  test('should keep the state on the native input', async ({ page }) => {
+    await page.mount(`<ds-radio value="option-1" checked invalid>Option 1</ds-radio>`)
+    const radio = new DsRadio(page.locator('ds-radio'))
+
+    await expect(radio.nativeInput).toBeChecked()
+    await expect(radio.nativeInput).toHaveAttribute('aria-invalid', 'true')
+  })
+})
+
+test.describe('tile gutter', () => {
+  test('should use the tile gutter token as the container gap', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.mount(`
+      <style>:root { --ds-radio-tile-gutter: 40px; }</style>
+      <ds-radio-group tile cols="2" label="Label">
+        <ds-radio value="a">A</ds-radio>
+        <ds-radio value="b">B</ds-radio>
+      </ds-radio-group>
+    `)
+    const gap = await page
+      .locator('ds-radio-group')
+      .locator('#container')
+      .evaluate(el => getComputedStyle(el).columnGap)
+
+    expect(gap).toBe('40px')
+  })
+})
+
+test.describe('tile color in disabled and invalid state', () => {
+  for (const state of ['disabled', 'invalid']) {
+    test(`should ignore tile-color on a checked ${state} tile`, async ({ page }) => {
+      await page.mount(`
+        <ds-radio id="base" tile checked ${state} value="a">A</ds-radio>
+        <ds-radio id="purple" tile tile-color="purple" checked ${state} value="b">B</ds-radio>
+        <ds-radio id="hidden" tile hide-trigger checked ${state} value="c">C</ds-radio>
+      `)
+      const background = (id: string) =>
+        page
+          .locator(`#${id}`)
+          .locator('label')
+          .evaluate(el => getComputedStyle(el).backgroundColor)
+
+      const base = await background('base')
+      expect(await background('purple')).toBe(base)
+      expect(await background('hidden')).toBe(base)
+
+      await page.locator('#base').locator('label').hover({ force: true })
+      const baseHover = await background('base')
+      await page.locator('#purple').locator('label').hover({ force: true })
+      expect(await background('purple')).toBe(baseHover)
+    })
+  }
+})
+
+test.describe('tile hint reserve', () => {
+  test('should reserve inline-end space for the hint so the label does not run under it', async ({ page }) => {
+    await page.mount(`
+      <div style="width: 240px">
+        <ds-radio id="plain" tile value="a">A reasonably long label that wraps onto several lines</ds-radio>
+        <ds-radio id="hinted" tile value="b">A reasonably long label that wraps onto several lines<ds-hint slot="hint">Hint</ds-hint></ds-radio>
+      </div>
+    `)
+    const labelWidth = (id: string) =>
+      page
+        .locator(`#${id}`)
+        .locator('#slot')
+        .evaluate(el => {
+          const style = getComputedStyle(el)
+          return el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        })
+
+    // hint trigger (24px) + radio gap (0.5rem)
+    expect((await labelWidth('plain')) - (await labelWidth('hinted'))).toBe(32)
   })
 })

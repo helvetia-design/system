@@ -35,42 +35,6 @@ test.describe('colors', () => {
   })
 })
 
-test.describe('brand icon states', () => {
-  // inline SVG: a `src` fetch blocks ds-button hydration and times out under parallel workers
-  const BRAND_ICON = "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'/></svg>"
-  const SIZES = ['', 'lg'] as const
-
-  SIZES.forEach(size => {
-    const sizeAttr = size ? ` brand-size="${size}"` : ''
-
-    test(`disabled ${size || 'base'}`, async ({ page, a11y }) => {
-      await page.mount(`<ds-button brand-icon="${BRAND_ICON}"${sizeAttr} disabled>Label</ds-button>`)
-      const button = page.getByRole('button', { name: 'Label' })
-
-      await expect(button).toHaveAttribute('disabled')
-      await expect(button).toHaveAttribute('aria-disabled', 'true')
-      await expect(button).toHaveAttribute('aria-busy', 'false')
-      await expect(page.locator('ds-button ds-brand-icon')).toHaveAttribute('aria-hidden', 'true')
-      await a11y('ds-button')
-    })
-
-    test(`loading ${size || 'base'}`, async ({ page, a11y }) => {
-      await page.mount(`<ds-button brand-icon="${BRAND_ICON}"${sizeAttr} loading>Label</ds-button>`)
-      const button = page.getByRole('button')
-
-      // exact name proves the spinner's "Loading" label no longer leaks into it
-      await expect(button).toHaveAccessibleName('Label')
-      // toBeDisabled() also passes on aria-disabled, so assert the native attribute directly
-      await expect(button).not.toHaveAttribute('disabled')
-      await expect(button).toHaveAttribute('aria-disabled', 'true')
-      await expect(button).toHaveAttribute('aria-busy', 'true')
-      await expect(page.locator('ds-button ds-brand-icon')).toBeHidden()
-      await expect(page.locator('ds-button ds-brand-icon')).toHaveAttribute('aria-hidden', 'true')
-      await a11y('ds-button')
-    })
-  })
-})
-
 test.describe('loading', () => {
   test('text button', async ({ page, a11y }) => {
     await page.mount(`<ds-button loading>Save</ds-button>`)

@@ -107,6 +107,54 @@ test.describe('component', () => {
     await expect(page.locator('ds-card')).toHaveClass(/(^|\s)is-primary(\s|$)/)
   })
 
+  test('should apply the primary class when inverted without a color', async ({ page }) => {
+    await page.mount(`<ds-card inverted>Card content</ds-card>`)
+
+    await expect(page.locator('ds-card')).toHaveClass(/(^|\s)is-primary(\s|$)/)
+  })
+
+  test('should not render landmark roles in header and actions', async ({ page }) => {
+    await page.mount(`
+      <ds-card>
+        <ds-card-header>Header</ds-card-header>
+        <ds-card-actions><ds-button>OK</ds-button></ds-card-actions>
+      </ds-card>
+    `)
+
+    await expect(page.locator('ds-card-header')).not.toHaveAttribute('role', /.+/)
+    await expect(page.locator('ds-card-actions')).not.toHaveAttribute('role', /.+/)
+    await expect(page.getByRole('banner')).toHaveCount(0)
+    await expect(page.getByRole('contentinfo')).toHaveCount(0)
+  })
+
+  test('should expose title and subtitle parts', async ({ page }) => {
+    await page.mount(`
+      <ds-card>
+        <ds-card-title>T</ds-card-title>
+        <ds-card-subtitle>S</ds-card-subtitle>
+      </ds-card>
+    `)
+
+    await expect(page.locator('ds-card-title [part="card-title"]')).toHaveCount(1)
+    await expect(page.locator('ds-card-subtitle [part="card-subtitle"]')).toHaveCount(1)
+  })
+
+  test('should style the bold and inverted subtitle', async ({ page }) => {
+    await page.mount(`
+      <ds-card>
+        <ds-card-subtitle>Plain</ds-card-subtitle>
+        <ds-card-subtitle bold inverted>Strong</ds-card-subtitle>
+      </ds-card>
+    `)
+
+    const part = (n: number) => page.locator('ds-card-subtitle').nth(n).locator('[part="card-subtitle"]')
+    const read = (n: number) => part(n).evaluate(el => getComputedStyle(el))
+    const plain = await read(0)
+    const strong = await read(1)
+    expect(strong.fontWeight).not.toBe(plain.fontWeight)
+    expect(strong.color).not.toBe(plain.color)
+  })
+
   test('should not map legacy colors', async ({ page }) => {
     await page.mount(`<ds-card color="purple-3">Card content</ds-card>`)
 

@@ -188,4 +188,21 @@ test.describe('component', () => {
       await dsAccordion.assertToBeOpen()
     })
   })
+
+  test('should paint the icon of an inverted button in the button text color', async ({ page }) => {
+    await page.mount(`
+      <div class="bg-primary p-base">
+        <ds-accordion inverted button button-label-open="Close" button-label-close="Open">
+          <p slot="content">Content</p>
+        </ds-accordion>
+      </div>
+    `)
+    const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+    const icon = dsAccordion.marker.locator('svg path').first()
+
+    const textColor = await dsAccordion.summary.evaluate(el => getComputedStyle(el).color)
+    const iconColor = await icon.evaluate(el => getComputedStyle(el).fill)
+
+    expect(iconColor).toBe(textColor)
+  })
 })

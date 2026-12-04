@@ -1,6 +1,7 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
-@use '../../../vars' as vars;
 @use '../../../typography' as typo;
+@use 'inverted' as accordion-inverted;
+@use 'accordion.mixin' as accordion-shared;
 
 @forward '../../actions/button/button.style';
 
@@ -25,21 +26,12 @@
  * @prop --accordion-summary-color-hover: Summary text color on hover.
  * @prop --accordion-summary-color-active: Summary text color when pressed.
  * @prop --accordion-radius: Border radius used for the focus ring outline.
+ * @prop --accordion-marker-color: Color of the expand/collapse marker icon (non-button mode).
+ *
+ * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
  */
 
-:host {
-  @include vars.focus(accordion);
-  @include vars.local(accordion-header-min-height, var(--ds-accordion-header-min-height));
-  @include vars.local(accordion-marker-size, var(--ds-accordion-marker-size));
-  @include vars.local(accordion-marker-width, var(--ds-accordion-marker-width));
-
-  @include vars.local(accordion-summary-color, var(--ds-accordion-summary-color-base));
-  @include vars.local(accordion-summary-gap, var(--ds-accordion-summary-gap));
-  @include typo.local(accordion-summary, 'accordion-summary-typo');
-  @include vars.local(accordion-summary-color-hover, var(--ds-accordion-summary-color-hover));
-  @include vars.local(accordion-summary-color-active, var(--ds-accordion-summary-color-active));
-  @include vars.local(accordion-radius, var(--ds-accordion-radius));
-}
+@include accordion-shared.variables();
 
 /**
   * Basic Component Styles
@@ -47,133 +39,10 @@
   * Define here the component styles using the mixin to support host and non-host mode for hybrid components.
   */
 
-:host {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  position: relative;
-}
+@include accordion-shared.base();
 
 //
-// Header
-:host #header {
-  min-height: var(--_accordion-header-min-height);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-// Summary
-:host #summary:not(.ds-button) {
-  @include unselectable();
-
-  cursor: pointer;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--_accordion-summary-gap);
-  background: inherit;
-  border: none;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  outline: none;
-
-  color: var(--_accordion-summary-color);
-  @include typo.apply(accordion-summary);
-
-  &.has-marker-left {
-    #marker {
-      order: -1;
-    }
-  }
-
-  @include hover {
-    &:hover,
-    &.is-hovered {
-      color: var(--_accordion-summary-color-hover);
-      ds-icon {
-        --icon-color: var(--_accordion-summary-color-hover);
-      }
-    }
-  }
-
-  &:active,
-  &.is-pressed {
-    color: var(--_accordion-summary-color-active);
-    ds-icon {
-      --icon-color: var(--_accordion-summary-color-active);
-    }
-  }
-
-  &:has(#toggle:focus-visible),
-  &.is-focused {
-    &:not(:active) {
-      &:before {
-        @include vars.focus-styles(accordion);
-
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 1;
-        border-radius: var(--_accordion-radius);
-      }
-    }
-  }
-}
-
-// Toggle button: stretched, invisible hit area behind the label (a sibling of the slot)
-:host #toggle {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: inherit;
-  background: transparent;
-  appearance: none;
-  cursor: pointer;
-  outline: none;
-}
-
-:host #summary #label,
-:host #summary #marker {
-  position: relative;
-}
-
-:host #summary.ds-button:has(#toggle:focus-visible):not(:active) {
-  @include focus-shadow(var(--_button-focus-shadow));
-}
-
-:host(.is-disabled) #toggle {
-  cursor: default;
-}
-
-:host(.is-disabled) #summary:not(.ds-button) {
-  cursor: default;
-  pointer-events: none;
-}
-
-//
-// Summary Label
-:host #label {
-  @include font-smoothing();
-
-  display: block;
-
-  &:not(.is-button) {
-    flex: 1;
-    text-align: left;
-  }
-}
-
+// Summary as a title and visual levels
 :host(.is-title) {
   @include typo.mod(accordion-summary, 'accordion-summary-title-typo');
 }
@@ -199,70 +68,9 @@
 }
 
 //
-// Summary Marker
-:host(:not(.is-button)) #marker {
-  min-width: var(--_accordion-marker-size);
-  width: var(--_accordion-marker-width);
-  height: var(--_accordion-marker-size);
-  cursor: pointer;
+// Inverted
+:host(.is-inverted) {
+  @include accordion-inverted.inverted;
 }
 
-:host(:not(.is-button)[open]:not([open=' false '])) {
-  #marker {
-    // ds-token-check: intentional — fixed marker geometry, not brand-themeable
-    transform: rotate(180deg);
-  }
-
-  #marker.has-marker-plus {
-    // ds-token-check: intentional — fixed marker geometry, not brand-themeable
-    transform: rotate(45deg);
-  }
-}
-
-/**
- * Animation: smooth open/close
- * --------------------------------
- * - Animates the `#content` element inside the shadow DOM
- */
-
-:root {
-  interpolate-size: allow-keywords;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :host(.is-animated) #marker {
-    transition: transform 300ms ease;
-  }
-
-  :host(.is-animated) #content {
-    display: grid;
-    grid-template-rows: 0fr;
-    overflow: hidden;
-    transition:
-      content-visibility 0.3s,
-      grid-template-rows 0.3s;
-    transition-behavior: allow-discrete;
-  }
-
-  :host(.is-animated) #content > #inner {
-    min-height: 0;
-    transition: visibility 0.3s;
-    visibility: hidden;
-  }
-
-  :host(.is-animated[open]:not([open=' false '])) #content {
-    grid-template-rows: 1fr;
-  }
-
-  :host(.is-animated[open]:not([open=' false '])) #content > #inner {
-    visibility: visible;
-  }
-
-  :host(.is-animated[open]:not([open=' false ']):not(.is-animating)) #content {
-    overflow: visible;
-  }
-
-  :host(.is-animated.is-animating) #content {
-    overflow: hidden;
-  }
-}
+@include accordion-shared.animation();

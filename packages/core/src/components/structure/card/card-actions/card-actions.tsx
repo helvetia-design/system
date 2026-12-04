@@ -8,7 +8,6 @@ import { DsComponentInterface } from '@global'
  * Card actions renders a container for action buttons or controls at the end of a card.
  *
  * @slot - Action buttons or controls.
- * @part card-actions - The card actions container element.
  */
 @Component({
   tag: 'ds-card-actions',
@@ -30,7 +29,7 @@ export class CardActions implements DsComponentInterface {
    */
 
   /**
-   * The value of the button, which is submitted with the form data.
+   * Horizontal alignment of the action buttons from tablet up.
    */
   @Prop()
   @OneOf(CARD_ACTIONS_ALIGNMENTS)

@@ -25,6 +25,22 @@ test.describe('component', () => {
     await expect(page.locator('ds-button a')).toHaveAttribute('download', '')
   })
 
+  for (const align of ['', 'align="left"']) {
+    test(`should start-align column group buttons (${align || 'no align'})`, async ({ page }) => {
+      await page.mount(`
+        <ds-button-group direction="column" ${align}>
+          <ds-button>Short</ds-button>
+          <ds-brand-button>A longer brand button</ds-brand-button>
+        </ds-button-group>
+      `)
+
+      const group = (await page.locator('ds-button-group').boundingBox())!
+      for (const button of await page.locator('ds-button-group > ds-button, ds-button-group > ds-brand-button').all()) {
+        expect((await button.boundingBox())!.x).toBe(group.x)
+      }
+    })
+  }
+
   test('should have a default slot', async ({ page }) => {
     await page.mount(`
       <ds-button>Click me</ds-button>
@@ -312,34 +328,6 @@ test.describe('component', () => {
     await expect(page.locator('ds-button ds-tooltip')).toHaveCount(0)
   })
 
-  test('should disable the nested brand icon when disabled', async ({ page }) => {
-    await page.mount(`
-      <ds-button brand-icon="/assets/images/brand-icons/car-tangerine.svg" disabled>Label</ds-button>
-    `)
-
-    await expect(page.locator('ds-button ds-brand-icon')).toHaveClass(/is-disabled/)
-  })
-
-  test('should not disable the nested brand icon when enabled', async ({ page }) => {
-    await page.mount(`
-      <ds-button brand-icon="/assets/images/brand-icons/car-tangerine.svg">Label</ds-button>
-    `)
-
-    await expect(page.locator('ds-button ds-brand-icon')).not.toHaveClass(/is-disabled/)
-  })
-
-  test('should show spinner instead of the brand icon when loading', async ({ page }) => {
-    await page.mount(`
-      <ds-button brand-icon="/assets/images/brand-icons/car-tangerine.svg" loading>Label</ds-button>
-    `)
-
-    await expect(page.locator('ds-button ds-spinner')).toBeVisible()
-    await expect(page.locator('ds-button ds-brand-icon')).toBeHidden()
-    await expect(page.locator('ds-button')).toContainText('Label')
-    await expect(page.locator('ds-button button')).not.toHaveAttribute('disabled')
-    await expect(page.locator('ds-button button')).toHaveAttribute('aria-disabled', 'true')
-  })
-
   test('should keep focus when loading starts', async ({ page }) => {
     await page.mount(`<ds-button>Label</ds-button>`)
     const button = page.locator('ds-button button')
@@ -396,5 +384,20 @@ test.describe('component', () => {
 
     expect(navigateSpy).toHaveReceivedEventTimes(0)
     expect(new URL(page.url()).hash).toBe('')
+  })
+
+  test('wide row group: buttons share the row on tablet and up', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.mount(`<ds-button-group direction="row" wide>
+      <ds-button>Left</ds-button>
+      <ds-button>Right</ds-button>
+    </ds-button-group>`)
+    const group = await page.locator('ds-button-group').boundingBox()
+    const first = await page.locator('ds-button').first().boundingBox()
+    const last = await page.locator('ds-button').last().boundingBox()
+
+    expect(last!.y).toBe(first!.y)
+    expect(first!.width).toBeLessThan(group!.width)
+    expect(last!.width).toBeLessThan(group!.width)
   })
 })

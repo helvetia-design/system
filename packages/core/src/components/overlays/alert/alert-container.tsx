@@ -197,6 +197,7 @@ export class AlertContainer implements DsComponentInterface {
               alertId={alert.alertId}
               visible={alert.visible}
               heading={alert.heading}
+              headingLevel={alert.headingLevel}
               message={alert.message}
               color={alert.color as any}
               duration={alert.duration}

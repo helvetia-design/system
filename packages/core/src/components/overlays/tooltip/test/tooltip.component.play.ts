@@ -63,6 +63,43 @@ test.describe('component', () => {
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
   })
 
+  test('should not present immediately on trigger hover, only after the delay', async ({ page }) => {
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    await page.evaluate(() => {
+      const w = window as any
+      document.querySelector('#my-trigger')!.addEventListener('mouseenter', () => (w.__enterAt = performance.now()))
+      document
+        .querySelector('ds-tooltip')!
+        .addEventListener('dsWillAnimate', () => (w.__presentAt ??= performance.now()))
+    })
+
+    await page.locator('#my-trigger').hover()
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false')
+
+    const elapsed = await page.evaluate(() => (window as any).__presentAt - (window as any).__enterAt)
+    expect(elapsed).toBeGreaterThanOrEqual(450)
+  })
+
+  test('should never present when the pointer leaves the trigger before the delay', async ({ page }) => {
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    const willSpy = await dsTooltip.el.spyOnEvent('dsWillAnimate')
+
+    await page.locator('#my-trigger').hover()
+    await page.mouse.move(128, 128)
+    // eslint-disable-next-line playwright/no-wait-for-timeout -- proving a pending present was cancelled needs elapsed time
+    await page.waitForTimeout(700)
+
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
+    expect(willSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should present instantly on keyboard focus', async ({ page }) => {
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+
+    await page.locator('#my-trigger').focus()
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false', { timeout: 300 })
+  })
+
   test('should hide on Escape while presented by hover', async ({ page }) => {
     const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
 
@@ -172,6 +209,7 @@ test.describe('component', () => {
 
     // Simulates hovering the trigger, which starts a position tracker.
     await trigger.hover()
+    await expect(page.locator('ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
     const deltaAfterHover = await page.evaluate(() => (window as any).__listenerDelta)
     expect(deltaAfterHover).toBeGreaterThan(0)
 
