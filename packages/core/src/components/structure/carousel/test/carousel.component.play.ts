@@ -86,6 +86,26 @@ test.describe('slide variant — swipe', () => {
   })
 })
 
+test.describe('tile variant — dragging', () => {
+  test('toggles is-dragging on the track while the pointer is down', async ({ page }) => {
+    await page.mount(`
+      <ds-carousel variant="tile" controls="large" style="width:300px">
+        <ds-carousel-item name="p1">Item 1</ds-carousel-item>
+        <ds-carousel-item name="p2">Item 2</ds-carousel-item>
+      </ds-carousel>
+    `)
+    const track = page.locator('ds-carousel .carousel-track')
+    const box = (await track.boundingBox())!
+
+    await page.mouse.move(box.x + 20, box.y + 10)
+    await page.mouse.down()
+    await expect(track).toHaveClass(/is-dragging/)
+
+    await page.mouse.up()
+    await expect(track).not.toHaveClass(/is-dragging/)
+  })
+})
+
 test.describe('tile variant — initial state', () => {
   test('selects the first item by default', async ({ page }) => {
     await page.mount(`
@@ -202,15 +222,99 @@ test.describe('tile variant — itemsPerView string', () => {
 })
 
 test.describe('image variant — below controls', () => {
-  test('prev is disabled at start, next scrolls forward and becomes focusable', async ({ page }) => {
+  test('next scrolls the track forward and enables prev', async ({ page }) => {
     await page.mount(`<ds-carousel controls="large-below" style="width:300px">${ITEMS}</ds-carousel>`)
     const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const track = page.locator('ds-carousel .carousel-track')
 
     await expect(carousel.scrollBtnBelow('prev')).toHaveAttribute('aria-disabled', 'true')
     await expect(carousel.scrollBtnBelow('next')).not.toHaveAttribute('aria-disabled', 'true')
 
+    await carousel.scrollBtnBelow('next').click()
+
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await carousel.assertItemSelected('s2')
+    await expect(carousel.scrollBtnBelow('prev')).not.toHaveAttribute('aria-disabled', 'true')
+  })
+
+  test('prev scrolls back after next and is disabled again at the start', async ({ page }) => {
+    await page.mount(`<ds-carousel controls="large-below" style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const track = page.locator('ds-carousel .carousel-track')
+
+    await carousel.scrollBtnBelow('next').click()
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await expect(carousel.scrollBtnBelow('prev')).not.toHaveAttribute('aria-disabled', 'true')
+
+    await carousel.scrollBtnBelow('prev').click()
+
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBe(0)
+    await expect(carousel.scrollBtnBelow('prev')).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  test('next button is focusable', async ({ page }) => {
+    await page.mount(`<ds-carousel controls="large-below" style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+
     await carousel.scrollBtnBelow('next').focus()
     await expect(carousel.scrollBtnBelow('next')).toBeFocused()
+  })
+})
+
+test.describe('tile variant — side arrows', () => {
+  test('next and prev scroll the track in both directions', async ({ page }) => {
+    const items = [1, 2, 3, 4, 5, 6]
+      .map(i => `<ds-carousel-item name="t${i}"><div style="height:100px">Item ${i}</div></ds-carousel-item>`)
+      .join('')
+    await page.mount(
+      `<ds-carousel variant="tile" controls="large" items-per-view="2" style="width:300px">${items}</ds-carousel>`,
+    )
+    const track = page.locator('ds-carousel .carousel-track')
+
+    await page.locator('ds-carousel .scroll-btn--next').click()
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+
+    await page.locator('ds-carousel .scroll-btn--prev').click()
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBe(0)
+  })
+})
+
+test.describe('variant switch at runtime', () => {
+  const ITEMS_6 = [1, 2, 3, 4, 5, 6]
+    .map(i => `<ds-carousel-item name="s${i}"><div style="height:100px">Item ${i}</div></ds-carousel-item>`)
+    .join('')
+
+  test('slide to tile tracks scroll position for the arrows', async ({ page }) => {
+    await page.mount(
+      `<ds-carousel controls="large-below" items-per-view="2" style="width:300px">${ITEMS_6}</ds-carousel>`,
+    )
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    await carousel.assertItemSelected('s1')
+
+    await carousel.el.evaluate((el: HTMLDsCarouselElement) => (el.variant = 'tile'))
+    await expect(carousel.scrollBtnBelow('next')).not.toHaveAttribute('aria-disabled', 'true')
+    await expect(carousel.scrollBtnBelow('prev')).toHaveAttribute('aria-disabled', 'true')
+    await settle(page)
+
+    await page.locator('ds-carousel .carousel-track').evaluate(el => el.scrollTo({ left: 40, behavior: 'instant' }))
+
+    await expect(carousel.scrollBtnBelow('prev')).not.toHaveAttribute('aria-disabled', 'true')
+  })
+
+  test('tile to slide selects the slide scrolled into view', async ({ page }) => {
+    await page.mount(`<ds-carousel variant="tile" items-per-view="1" style="width:300px">${ITEMS_6}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    await carousel.assertItemSelected('s1')
+
+    await carousel.el.evaluate((el: HTMLDsCarouselElement) => (el.variant = 'slide'))
+    await page.waitForChanges()
+    const spy = await carousel.el.spyOnEvent('dsChange')
+    await page
+      .locator('ds-carousel .carousel-track')
+      .evaluate(el => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }))
+
+    await expect.poll(() => carousel.el.evaluate((el: HTMLDsCarouselElement) => el.value)).toBe('s6')
+    expect(spy).toHaveReceivedEventDetail({ value: 's6' })
   })
 })
 

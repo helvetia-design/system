@@ -40,6 +40,12 @@ export const emitToggle = (
   else emitters.dsClosed.emit(detail)
 }
 
+const markerIconName = (marker: AccordionMarker | undefined, open: boolean) => {
+  if (marker === 'plus') return 'plus'
+  if (marker === 'plus-minus') return open ? 'minus' : 'plus'
+  return 'caret-down'
+}
+
 export const renderMarker = (marker: AccordionMarker | undefined, open: boolean) => (
   <ds-icon
     id="marker"
@@ -48,6 +54,6 @@ export const renderMarker = (marker: AccordionMarker | undefined, open: boolean)
       'has-marker-plus': marker === 'plus' || (marker === 'plus-minus' && !open),
       'has-marker-minus': marker === 'plus-minus' && open,
     }}
-    name={marker === 'plus' ? 'plus' : marker !== 'plus-minus' ? 'caret-down' : open ? 'minus' : 'plus'}
+    name={markerIconName(marker, open)}
   ></ds-icon>
 )
