@@ -257,7 +257,7 @@ test.describe('debounce', () => {
     const input = new DsNumberInput(page.locator('ds-number-input'))
     const changeSpy = await input.el.spyOnEvent('dsChange')
 
-    await input.nativeInput.pressSequentially('123')
+    await input.fill('123')
     await input.blur()
 
     expect(changeSpy).toHaveReceivedEventTimes(0)
@@ -272,7 +272,7 @@ test.describe('debounce', () => {
 
     await input.el.evaluate((el: HTMLDsNumberInputElement) => (el.debounce = 1000))
     await page.waitForChanges()
-    await input.nativeInput.pressSequentially('123')
+    await input.fill('123')
     await input.blur()
 
     expect(changeSpy).toHaveReceivedEventTimes(0)

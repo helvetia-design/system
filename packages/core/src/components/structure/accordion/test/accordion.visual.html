@@ -225,6 +225,20 @@
             <div slot="content" class="s-bg-1 s-height-4rem"></div>
           </ds-accordion>
         </section>
+
+        <!-- Inverted -->
+        <section data-testid="inverted">
+          <span>Inverted</span>
+          <div class="bg-primary p-base">
+            <ds-accordion inverted>
+              <span slot="summary">Standalone inverted</span>
+              <p slot="content">Content.</p>
+            </ds-accordion>
+            <ds-accordion inverted button button-label-open="Close" button-label-close="Open">
+              <p slot="content">Content.</p>
+            </ds-accordion>
+          </div>
+        </section>
       </main>
     </ds-root>
   </body>

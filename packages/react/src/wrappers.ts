@@ -7,9 +7,11 @@
  */
 export {
   DsAccordion,
+  DsAccordionList,
   DsAppFooter,
   DsAppNavbar,
   DsBadge,
+  DsBrandButton,
   DsBrandIcon,
   DsButton,
   DsButtonGroup,

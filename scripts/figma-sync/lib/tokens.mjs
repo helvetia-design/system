@@ -165,7 +165,9 @@ export function computeTokenDiff(base, brand) {
       const brandSerialized = JSON.stringify(brandVal.$value)
       const baseSerialized = JSON.stringify(baseVal.$value)
       if (brandSerialized !== baseSerialized) {
-        result[key] = brandVal
+        // brand files never carry Base's shared $description (ds-manage-brand)
+        const { $description, ...rest } = brandVal
+        result[key] = $description === baseVal.$description ? rest : brandVal
       }
     } else {
       const nested = computeTokenDiff(baseVal, brandVal)

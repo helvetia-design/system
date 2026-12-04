@@ -128,3 +128,19 @@ export const AccordionButton = Story({
   },
 })
 AccordionButton.storyName = '🧩 Accordion Button'
+
+export const Inverted = Story({
+  args: {
+    inverted: true,
+  },
+  ...withRender(
+    ({ slotSummary, slotContent, ...args }) => `
+<div class="bg-primary p-base">
+  <ds-accordion ${props(args, 'ds-accordion')}>
+    <div slot="summary">${slotSummary}</div>
+    <div slot="content" class="py-base">${slotContent}</div>
+  </ds-accordion>
+</div>`,
+  ),
+})
+Inverted.storyName = '🧩 Inverted'

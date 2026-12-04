@@ -18,6 +18,9 @@ const DEFAULT_OFFSET = 8
 /** Grace period that lets the pointer travel from the trigger onto the tooltip (WCAG 1.4.13 hoverable). */
 const HOVER_DISMISS_DELAY = 100
 
+/** Pause before a hover presents the tooltip, so a pointer merely passing over the trigger does not flash it. Focus and `open` stay instant. */
+const HOVER_PRESENT_DELAY = 500
+
 /**
  * Tooltip displays contextual information when users hover over, focus on, or tap a trigger element.
  *
@@ -36,7 +39,8 @@ export class Tooltip implements DsComponentInterface {
   private cleanup?: () => void
   private trigger: HTMLElement | undefined
   private dismissTimer: ReturnType<typeof setTimeout> | undefined
-  private handlePresent = () => this.present()
+  private presentTimer: ReturnType<typeof setTimeout> | undefined
+  private handleHoverEnter = () => this.scheduleHoverPresent()
   // Pointer-initiated or programmatic focus (e.g. a dialog's initial focus) must not pop the tooltip; keyboard focus does.
   private handleFocus = () => {
     if (this.trigger?.matches(':focus-visible')) this.present()
@@ -139,6 +143,7 @@ export class Tooltip implements DsComponentInterface {
 
   disconnectedCallback(): void {
     this.clearDismissTimer()
+    this.clearPresentTimer()
 
     if (this.cleanup) {
       this.cleanup()
@@ -147,7 +152,7 @@ export class Tooltip implements DsComponentInterface {
 
     if (this.trigger) {
       this.removeDescribedBy(this.trigger)
-      this.trigger.removeEventListener('mouseenter', this.handlePresent)
+      this.trigger.removeEventListener('mouseenter', this.handleHoverEnter)
       this.trigger.removeEventListener('focus', this.handleFocus)
       this.trigger.removeEventListener('mouseleave', this.handleDelayedDismiss)
       this.trigger.removeEventListener('blur', this.handleDismiss)
@@ -183,6 +188,7 @@ export class Tooltip implements DsComponentInterface {
     if (!trigger || !this.containerEl || this.disabled) return false
 
     this.clearDismissTimer()
+    this.clearPresentTimer()
 
     this.dsWillAnimate.emit(true)
 
@@ -212,6 +218,7 @@ export class Tooltip implements DsComponentInterface {
     if (!this.containerEl) return false
 
     this.clearDismissTimer()
+    this.clearPresentTimer()
 
     this.dsWillAnimate.emit(false)
 
@@ -281,7 +288,7 @@ export class Tooltip implements DsComponentInterface {
     this.trigger = trigger
     this.addDescribedBy(trigger)
 
-    trigger.addEventListener('mouseenter', this.handlePresent)
+    trigger.addEventListener('mouseenter', this.handleHoverEnter)
     trigger.addEventListener('focus', this.handleFocus)
     trigger.addEventListener('mouseleave', this.handleDelayedDismiss)
     trigger.addEventListener('blur', this.handleDismiss)
@@ -311,8 +318,23 @@ export class Tooltip implements DsComponentInterface {
     return (trigger.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
   }
 
+  private scheduleHoverPresent(): void {
+    this.clearDismissTimer()
+    // Re-entering while already presented (during the dismiss grace period) keeps it open without a new delay.
+    if (this.presented) return
+
+    this.clearPresentTimer()
+    this.presentTimer = setTimeout(() => this.present(), HOVER_PRESENT_DELAY)
+  }
+
+  private clearPresentTimer(): void {
+    clearTimeout(this.presentTimer)
+    this.presentTimer = undefined
+  }
+
   private scheduleDismiss(): void {
     this.clearDismissTimer()
+    this.clearPresentTimer()
     if (!this.presented) return
 
     this.dismissTimer = setTimeout(() => {

@@ -52,7 +52,9 @@ which is the worst kind of token bug.
 
 ## Adding a new brand
 
-1. Create `<BrandName>.tokens.json` with only its overrides.
+1. Create `<BrandName>.tokens.json` with only its overrides. Every non-Helvetia brand sets
+   `🧩 Component.Spinner.Logo.Enabled` to `0` — another company's brand must not show the
+   Helvetia logo.
 2. Register it in the build (`src/config.brand.ts`).
 3. Add its four export paths to `packages/tokens/package.json` `exports`
    (`./css/<brand>`, `./css/<brand>-override`).

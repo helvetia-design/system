@@ -4,7 +4,7 @@ Migrate every `bal-button` usage to `ds-button`, and every `bal-button-group` us
 
 Both legacy tags are migrated together, not separately. Each group styles its own children by tag or class: `bal-button-group` sizes `.bal-button` children (full width on mobile for `direction` `auto` and `column`), and `ds-button-group` does the same through `::slotted(ds-button)` and `::slotted(.ds-button)`. Rewriting the children while leaving a `bal-button-group` parent — or the reverse — silently drops that layout, because neither group recognises the other's children. Parent and children are always rewritten in the same pass.
 
-`brandIcon` and `brandSize` are new `ds-button` capabilities with no legacy counterpart. Leave them unset; do not invent values for them.
+The brand icon tile is a separate new component, `ds-brand-button`, with no legacy counterpart. Do not map any `bal-button` to it; do not invent values for it.
 
 ## 1. Scan
 
@@ -107,7 +107,6 @@ Still rewrite the tag — the button keeps working, and a `(dsClick)` or `onDsCl
 | `icon`, `iconRight` | same | Copy the value, then apply the icon name rule from `shared/icons.md`. |
 | `name`, `value` | same | Copy as-is. `ds-button`'s `value` is `string` where the legacy prop was `string \| number`. An HTML attribute is already a string and needs nothing; rewrite only the bound numeric forms, so React `value={7}` becomes `value="7"` and Angular `[value]="7"` becomes `value="7"`. A non-literal `value` binding: HTML copies it unchanged. React and Angular copy it when the expression's type only admits strings. Otherwise apply Unmapped props and handlers (`SKILL.md`). Flag per the named-submit-button section above. |
 | `hovered`, `pressed` | _(no equivalent)_ | Internal legacy props. Drop both silently. |
-| _(none — new props)_ | `brandIcon`, `brandSize` | New capabilities, nothing to migrate from legacy. Leave unset. |
 
 `bal-button` renders an `<a>` when `href` is anything other than `undefined`, including `href=""`. `ds-button` renders an `<a>` only when `href` is non-empty, so a literal `href=""` becomes a `<button>` instead of an empty link. Rewrite it unchanged and mention each `href=""` occurrence.
 

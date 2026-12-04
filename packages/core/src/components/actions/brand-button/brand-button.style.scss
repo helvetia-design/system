@@ -1,0 +1,42 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../hybrid' as hybrid;
+@use '../../../vars' as vars;
+
+$use-host: false !default;
+$name: brand-button;
+$css-selector: ('.ds-button.ds-brand-button');
+
+/**
+ * Variables
+ * --------------------------------
+ * Define here the css variables for the component to be able to use it in host or non-host mode
+ * These variables can be used in the component styles below and later on be overridden in themes.
+ */
+
+@include vars.hybrid($name, $css-selector, $use-host) {
+  @include vars.local(brand-button-padding, var(--ds-brand-button-padding));
+}
+
+/**
+  * Basic Component Styles
+  * --------------------------------
+  * Icon above the label, on top of the `.ds-button` base styles.
+  */
+
+@include hybrid.styles($css-selector, $use-host) {
+  flex-direction: column;
+  text-align: center;
+  padding: var(--_brand-button-padding);
+
+  // Spinner replaces the brand icon while loading: same footprint so height does not jump
+  ds-spinner {
+    --spinner-logo-size: var(--ds-brand-button-spinner-size-base);
+    // the logo spinner's line box is taller than its logo (descender gap), pin the host to the icon height
+    height: var(--ds-brand-button-spinner-size-base);
+  }
+
+  &.has-icon-lg ds-spinner {
+    --spinner-logo-size: var(--ds-brand-button-spinner-size-lg);
+    height: var(--ds-brand-button-spinner-size-lg);
+  }
+}
