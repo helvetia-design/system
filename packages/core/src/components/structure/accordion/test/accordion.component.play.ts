@@ -126,6 +126,52 @@ test.describe('component', () => {
     expect(spy).toHaveReceivedEventTimes(0)
   })
 
+  test.describe('toggle button', () => {
+    const markup = `
+      <ds-accordion>
+        <span slot="summary">Title</span>
+        <span slot="content">Content</span>
+      </ds-accordion>
+    `
+
+    test('a click that targets the toggle button opens and closes', async ({ page }) => {
+      await page.mount(markup)
+      const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+
+      // assistive tech activates the button directly; pointer clicks land on the label above it
+      await dsAccordion.toggle.dispatchEvent('click')
+      await dsAccordion.assertToBeOpen()
+
+      await dsAccordion.toggle.dispatchEvent('click')
+      await dsAccordion.assertToBeClosed()
+    })
+
+    test('clicking the summary opens and closes', async ({ page }) => {
+      await page.mount(markup)
+      const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+
+      await dsAccordion.summary.click()
+      await dsAccordion.assertToBeOpen()
+
+      await dsAccordion.summary.click()
+      await dsAccordion.assertToBeClosed()
+    })
+
+    for (const key of ['Enter', 'Space'] as const) {
+      test(`${key} on the focused toggle button opens and closes`, async ({ page }) => {
+        await page.mount(markup)
+        const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+
+        await dsAccordion.toggle.focus()
+        await page.keyboard.press(key)
+        await dsAccordion.assertToBeOpen()
+
+        await page.keyboard.press(key)
+        await dsAccordion.assertToBeClosed()
+      })
+    }
+  })
+
   test.describe('nested interactive summary', () => {
     const markup = `
       <ds-accordion>

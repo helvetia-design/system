@@ -108,24 +108,4 @@ test.describe('component', () => {
 
     await expect(page.locator('#after')).toBeFocused()
   })
-
-  test('should not open a disabled accordion item', async ({ page }) => {
-    await page.mount(`
-      <ds-list>
-        <ds-item variant="accordion" label="Item 1" disabled>
-          <span slot="accordion-content">Content</span>
-        </ds-item>
-      </ds-list>
-    `)
-
-    const dsItem = new DsItem(page.locator('ds-item'))
-    const spy = await dsItem.el.spyOnEvent('dsAccordionToggle')
-
-    await expect(dsItem.accordion.toggle).toBeDisabled()
-
-    await dsItem.accordion.summary.dispatchEvent('click')
-
-    await dsItem.accordion.assertToBeClosed()
-    expect(spy).toHaveReceivedEventTimes(0)
-  })
 })

@@ -131,8 +131,8 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Tab')
     await expect(t).toBeFocused()
     const ring = await t.evaluate(el => {
-      // focus ring is drawn on the summary wrapper around the toggle button
-      const s = getComputedStyle(el.parentElement!, '::before')
+      // ds-accordion-list's summary is the button itself, the ring is drawn on it
+      const s = getComputedStyle(el, '::before')
       return { outline: `${s.outlineStyle} ${s.outlineWidth}`, boxShadow: s.boxShadow }
     })
     const hasOutline = !ring.outline.startsWith('none') && !ring.outline.endsWith(' 0px')

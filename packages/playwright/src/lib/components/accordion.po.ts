@@ -14,7 +14,7 @@ export class DsAccordion extends PageObject {
     // `.first()`: a nested ds-accordion in the content slot also matches; the host's own shadow part comes first.
     this.header = el.locator('[part="header"]').first()
     this.summary = el.locator('[part="summary"]').first()
-    this.toggle = el.locator('button[aria-expanded]')
+    this.toggle = el.locator('button[aria-expanded]').first()
     this.marker = el.locator('[part="marker"]').first()
     this.content = el.locator('[part="content"]').first()
   }

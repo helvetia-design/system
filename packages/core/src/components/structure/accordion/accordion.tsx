@@ -235,7 +235,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
     if (this.disabled) return
 
     // ignore clicks on nested interactive elements to allow them in the summary
-    if (isNestedInteractiveClick(event)) return
+    if (isNestedInteractiveClick(event, this.toggleEl)) return
 
     this.setOpen(open)
   }
