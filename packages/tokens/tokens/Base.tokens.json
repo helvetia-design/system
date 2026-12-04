@@ -20981,6 +20981,18 @@
             ]
           }
         },
+        "Hint": {
+          "Reserve": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Gap.XL}",
+            "$description": "Inline-end space a tile's label keeps free for the hint trigger: the 24px trigger plus the 8px radio gap (32px at 16px root).",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
         "Gutter": {
           "$type": "dimension",
           "$value": "{📱 Device.↔️ Space.Base}",
