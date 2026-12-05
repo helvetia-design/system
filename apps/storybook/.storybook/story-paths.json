@@ -177,6 +177,7 @@
   "components-media-logo-usage": "components/media/logo/2-Usage.mdx",
   "components-media-logo-variants": "components/media/logo/3-Variants.mdx",
   "components-media-overview": "components/media/00-overview.mdx",
+  "components-media-picture-picture": "components/media/picture/1-Overview.mdx",
   "components-media-shape-accessibility": "components/media/shape/5-Accessibility.mdx",
   "components-media-shape-shape": "components/media/shape/1-Overview.mdx",
   "components-media-shape-styling": "components/media/shape/4-Styling.mdx",

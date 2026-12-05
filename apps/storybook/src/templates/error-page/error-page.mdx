@@ -16,12 +16,12 @@ import * as ErrorPageStories from './error-page.stories'
 
 <StoryHeading of={ErrorPageStories.Basic} hidden></StoryHeading>
 
-<Banner section={'Templates/ErrorPages'} label={'Not Found'} />
-
-<Lead>
-  404 Not Found is the most common error page, but the template can be used for any error state (e.g., 500 Internal
-  Server Error, 403 Forbidden) by simply changing the content.
-</Lead>
+<Banner section={'Templates/ErrorPages'} label={'Not Found'}>
+  <Lead>
+    404 Not Found is the most common error page, but the template can be used for any error state (e.g., 500 Internal
+    Server Error, 403 Forbidden) by simply changing the content.
+  </Lead>
+</Banner>
 
 <CanvasWithCodePen of={ErrorPageStories.Basic} sourceState="shown" />
 

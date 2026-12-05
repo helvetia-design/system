@@ -16,6 +16,12 @@ addons.setConfig({
     collapsedRoots: ['foundation', 'css-utilities', 'components', 'tokens', 'development', 'contributing'],
     filters: {
       cssOnly: item => !item.name.startsWith('🌍'),
+      // Component sub-pages are reached through the banner tabs; keep them out of search and sidebar
+      componentSubPages: item =>
+        !(
+          item.type === 'docs' &&
+          /^Components\/.+\/(Usage|Variants(\/Overview)?|Styling|Accessibility|Testing)$/.test(item.title)
+        ),
     },
   },
 })
