@@ -34,7 +34,11 @@ test.describe('dsChange', () => {
     const segment = new DsSegment(page.locator('ds-segment'))
     const changeSpy = await segment.el.spyOnEvent('dsChange')
 
+    await segment.itemInput('strawberry').click({ force: true })
+
     await segment.assertToBeDisabled()
+    await segment.assertSelectedValue('apple')
+    await expect(segment.el).toHaveJSProperty('value', 'apple')
     expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
@@ -78,6 +82,50 @@ test.describe('value', () => {
     const segment = new DsSegment(page.locator('ds-segment'))
 
     await segment.assertNoSelection()
+  })
+})
+
+test.describe('iconOnly', () => {
+  test('should name an icon-only item by its label and description', async ({ page }) => {
+    await page.mount(`
+      <ds-segment name="payment" label="Payment" icon-only>
+        <ds-segment-item value="card" label="Card" description="Pay by card" icon="edit"></ds-segment-item>
+        <ds-segment-item value="invoice" label="Invoice" icon="edit"></ds-segment-item>
+      </ds-segment>
+    `)
+    const segment = new DsSegment(page.locator('ds-segment'))
+
+    await expect(segment.itemLabel('card')).toHaveAttribute('aria-label', 'Card, Pay by card')
+    await expect(segment.itemLabel('card')).toHaveAttribute('title', 'Card, Pay by card')
+    await expect(segment.itemLabel('invoice')).toHaveAttribute('aria-label', 'Invoice')
+    await expect(segment.itemLabel('invoice')).toHaveAttribute('title', 'Invoice')
+  })
+})
+
+test.describe('pill', () => {
+  test('should draw the selection with the pill only while an item is selected', async ({ page }) => {
+    await page.mount(`<ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+    const group = segment.el.locator('#group')
+
+    await expect(group).toHaveClass(/has-pill/)
+
+    await segment.el.evaluate((el: HTMLDsSegmentElement) => (el.value = undefined))
+    await page.waitForChanges()
+
+    await expect(group).not.toHaveClass(/has-pill/)
+  })
+
+  test('should keep the label drawing the selection while the segment has no layout', async ({ page }) => {
+    await page.mount(`<div hidden><ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment></div>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+    const group = segment.el.locator('#group')
+
+    await expect(group).not.toHaveClass(/has-pill/)
+
+    await page.locator('div[hidden]').evaluate(el => el.removeAttribute('hidden'))
+
+    await expect(group).toHaveClass(/has-pill/)
   })
 })
 

@@ -77,6 +77,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   private initialValue: string | null = null
   private committedValue: string | null = null
   private initialResolvedCountry: string | undefined = undefined
+  private sortedCountries: { country: CountryOption; name: string }[] | undefined
   private disconnectInvalidTextSlotWatcher?: () => void
 
   inputId = `ds-phone-input-${PhoneInputIds++}`
@@ -140,7 +141,8 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
 
   @Watch('countries')
   protected countriesChanged() {
-    this.syncCountryFromProps({ emit: false })
+    this.sortedCountries = undefined
+    this.syncCountryFromProps()
   }
 
   /**
@@ -162,7 +164,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
     if (this.skipCountryWatch) {
       return
     }
-    this.syncCountryFromProps({ emit: false })
+    this.syncCountryFromProps()
   }
 
   /**
@@ -321,7 +323,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
 
   @Listen('click', { capture: true, target: 'document' })
   listenToClick(ev: MouseEvent) {
-    if ((this.isDisabled || this.readonly) && ev.target === this.el) {
+    if (this.isInteractionBlocked && ev.target === this.el) {
       stopEventBubbling(ev)
     }
 
@@ -330,7 +332,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
     }
   }
 
-  @Listen('reset', { target: 'document' })
+  @Listen('reset', { capture: true, target: 'document' })
   listenToReset(ev: UIEvent) {
     const form = ev.target as HTMLElement
     if (form?.contains(this.el)) {
@@ -350,6 +352,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   @Method()
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
+    this.sortedCountries = undefined
     this.language = state.language
     this.region = state.region
   }
@@ -386,14 +389,14 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
 
   private handleTriggerClick = (ev: MouseEvent) => {
     ev.preventDefault()
-    if (this.isDisabled || this.readonly) {
+    if (this.isInteractionBlocked) {
       return
     }
     this.pickerOpen ? this.closePicker() : this.openPicker()
   }
 
   private handleTriggerKeyDown = (ev: KeyboardEvent) => {
-    if (this.isDisabled || this.readonly) {
+    if (this.isInteractionBlocked) {
       return
     }
     if (isEnterKey(ev) || isSpaceKey(ev) || isArrowDownKey(ev)) {
@@ -548,13 +551,16 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
     return this.disabled || this.fieldsetDisabled
   }
 
+  private get isInteractionBlocked(): boolean {
+    return this.isDisabled || this.readonly
+  }
+
   private initializeFromProps() {
     const available = this.getAvailableCountries()
     let next = this.normalizeCode(this.country)
 
     if (next && !this.isCountryAvailable(next, available)) {
-      this.warnCountryMismatch(next, available)
-      next = available[0]?.code
+      next = this.resolveAvailableCountry(next, available)
       this.setInternalCountry(next, { emit: false, reformat: false })
     }
 
@@ -563,8 +569,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
       if (seed && this.isCountryAvailable(seed, available)) {
         next = seed
       } else if (seed) {
-        this.warnCountryMismatch(seed, available)
-        next = available[0]?.code
+        next = this.resolveAvailableCountry(seed, available)
       }
     }
 
@@ -585,19 +590,17 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
     }
   }
 
-  private syncCountryFromProps(options: { emit: boolean }) {
+  private syncCountryFromProps() {
     const available = this.getAvailableCountries()
-    let next = this.normalizeCode(this.country)
+    const next = this.normalizeCode(this.country)
 
     if (next && !this.isCountryAvailable(next, available)) {
-      this.warnCountryMismatch(next, available)
-      next = available[0]?.code
-      this.setInternalCountry(next, { emit: false, reformat: true })
+      this.setInternalCountry(this.resolveAvailableCountry(next, available), { emit: false, reformat: true })
       return
     }
 
     if (next !== this.resolvedCountry) {
-      this.applyCountry(next, { emit: options.emit, reformat: true })
+      this.applyCountry(next, { emit: false, reformat: true })
     }
   }
 
@@ -622,8 +625,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   private selectCountry(code: string, options: { emit: boolean }) {
     const available = this.getAvailableCountries()
     if (!this.isCountryAvailable(code, available)) {
-      this.warnCountryMismatch(code, available)
-      code = available[0]?.code ?? code
+      code = this.resolveAvailableCountry(code, available) ?? code
     }
     this.setInternalCountry(code, { emit: options.emit, reformat: true })
   }
@@ -692,19 +694,24 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   }
 
   private getVisibleCountries(): CountryOption[] {
-    const available = this.getAvailableCountries()
-    const filtered = available.filter(country =>
-      matchesCountryQuery(country, getCountryName(country.code, this.language), this.filterQuery),
-    )
-    const allowList = parseCountriesProp(this.countries)
-    if (allowList) {
-      return filtered
+    return this.getSortedCountries()
+      .filter(({ country, name }) => matchesCountryQuery(country, name, this.filterQuery))
+      .map(({ country }) => country)
+  }
+
+  private getSortedCountries(): { country: CountryOption; name: string }[] {
+    if (!this.sortedCountries) {
+      const named = this.getAvailableCountries().map(country => ({
+        country,
+        name: getCountryName(country.code, this.language),
+      }))
+      if (!parseCountriesProp(this.countries)) {
+        const collator = new Intl.Collator(this.language)
+        named.sort((a, b) => collator.compare(a.name, b.name))
+      }
+      this.sortedCountries = named
     }
-    return filtered
-      .slice()
-      .sort((a, b) =>
-        getCountryName(a.code, this.language).localeCompare(getCountryName(b.code, this.language), this.language),
-      )
+    return this.sortedCountries
   }
 
   private isCountryAvailable(code: string, available: CountryOption[]): boolean {
@@ -716,13 +723,18 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
     return trimmed ? trimmed : undefined
   }
 
+  private resolveAvailableCountry(code: string, available: CountryOption[]): string | undefined {
+    this.warnCountryMismatch(code, available)
+    return available[0]?.code
+  }
+
   private warnCountryMismatch(code: string, available: CountryOption[]) {
     const fallback = available[0]?.code
     console.warn(`[ds-phone-input] \`country\` "${code}" is not in \`countries\`. Falling back to "${fallback ?? ''}".`)
   }
 
   private openPicker() {
-    if (this.isDisabled || this.readonly || this.pickerOpen) {
+    if (this.isInteractionBlocked || this.pickerOpen) {
       return
     }
     this.filterQuery = ''
@@ -779,10 +791,10 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
     const isInvalid = this.invalid || this.hasInvalidTextSlotContent
     const i18n = i18nDsPhoneInput[this.language]
     const available = this.getAvailableCountries()
-    const visible = this.getVisibleCountries()
+    const visible = this.pickerOpen ? this.getVisibleCountries() : []
     const selected = available.find(country => country.code === this.resolvedCountry)
     const selectedName = selected ? getCountryName(selected.code, this.language) : ''
-    const pickerDisabled = this.isDisabled || this.readonly
+    const pickerDisabled = this.isInteractionBlocked
     const inputPlaceholder = this.placeholder || getExamplePlaceholder(this.resolvedCountry)
 
     return (

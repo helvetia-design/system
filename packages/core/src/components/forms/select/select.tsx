@@ -332,7 +332,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
   @Listen('click', { capture: true, target: 'document' })
   listenToClick(ev: MouseEvent) {
     this.picker?.rememberDocumentClick(ev)
-    if ((this.isDisabled || this.readonly) && ev.target === this.el) {
+    if (this.isInteractionBlocked && ev.target === this.el) {
       stopEventBubbling(ev)
     }
   }
@@ -375,7 +375,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
     this.language = state.language
     this.region = state.region
     if (this.searchable) {
-      this.picker?.updateSearchPlaceholder(state.language)
+      this.picker?.updateSearchTexts(state.language)
     }
   }
 
@@ -447,6 +447,10 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
     return this.disabled || this.fieldsetDisabled
   }
 
+  private get isInteractionBlocked(): boolean {
+    return this.isDisabled || this.readonly
+  }
+
   // `slim-select` (the picker library) uses `MutationObserver` unconditionally during setup —
   // unavailable in Node's SSR mock-doc (`@helvetia-design/core/hydrate`). The picker only matters for
   // user interaction, which SSR output can't have, so skip it there. Called from `componentDidLoad`
@@ -460,6 +464,8 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
       shadowRoot: this.el.shadowRoot,
       triggerId: this.selectId,
       ariaLabel: this.inheritedAttributes['aria-label'],
+      title: this.inheritedAttributes['title'],
+      tabindex: this.inheritedAttributes['tabindex'],
       language: this.language,
       placeholder: this.placeholder,
       searchable: this.searchable,
@@ -538,7 +544,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
   }
 
   private syncDisabledState() {
-    this.picker?.setDisabled(this.isDisabled || this.readonly)
+    this.picker?.setDisabled(this.isInteractionBlocked)
   }
 
   /**
@@ -569,7 +575,6 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
           aria-hidden="true"
           tabindex={-1}
           ref={el => (this.selectEl = el as HTMLSelectElement)}
-          {...this.inheritedAttributes}
         />
         {/* Slim-select mounts its dropdown content here via contentLocation */}
         <div

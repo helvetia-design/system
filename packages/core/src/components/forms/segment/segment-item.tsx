@@ -5,11 +5,6 @@ import { Logger, type LogInstance, debounce, Type } from '@utils'
 
 /**
  * Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.
- *
- * @slot - The segment item label content.
- * @slot helper - The helper or hint text below the item.
- * @part segment-item - The segment item container element.
- * @part native - The native HTML input element.
  */
 @Component({
   tag: 'ds-segment-item',
