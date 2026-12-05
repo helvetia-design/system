@@ -121,16 +121,6 @@ test.describe('component', () => {
   })
 
   test.describe('methods', () => {
-    test('should clear files with clear() method', async ({ page }) => {
-      await page.mount(`<ds-file-upload label="Upload" has-file-list="false"></ds-file-upload>`)
-      const component = new DsFileUpload(page.locator('ds-file-upload'))
-
-      await component.clear()
-
-      const input = component.input
-      expect(input).toBeDefined()
-    })
-
     test('should set focus with setFocus() method', async ({ page }) => {
       await page.mount(`<ds-file-upload label="Upload"></ds-file-upload>`)
       const component = new DsFileUpload(page.locator('ds-file-upload'))
@@ -191,25 +181,25 @@ test.describe('component', () => {
   })
 
   test.describe('color variant', () => {
-    test('should render with primary color', async ({ page }) => {
+    test('should render the primary color without a status class', async ({ page }) => {
       await page.mount(`<ds-file-upload label="Upload" color="primary"></ds-file-upload>`)
       const component = new DsFileUpload(page.locator('ds-file-upload'))
 
-      await expect(component.el).toHaveAttribute('color', 'primary')
+      await expect(component.el).not.toHaveClass(/is-(success|warning|danger)/)
     })
 
-    test('should render with success color', async ({ page }) => {
+    test('should render the success color as is-success', async ({ page }) => {
       await page.mount(`<ds-file-upload label="Upload" color="success"></ds-file-upload>`)
       const component = new DsFileUpload(page.locator('ds-file-upload'))
 
-      await expect(component.el).toHaveAttribute('color', 'success')
+      await expect(component.el).toHaveClass(/is-success/)
     })
 
-    test('should render with warning color', async ({ page }) => {
+    test('should render the warning color as is-warning', async ({ page }) => {
       await page.mount(`<ds-file-upload label="Upload" color="warning"></ds-file-upload>`)
       const component = new DsFileUpload(page.locator('ds-file-upload'))
 
-      await expect(component.el).toHaveAttribute('color', 'warning')
+      await expect(component.el).toHaveClass(/is-warning/)
     })
   })
 })
@@ -313,5 +303,50 @@ test.describe('form association', () => {
     expect(await readFileNames(page)).toEqual(['init.txt'])
     await expect(component.fileList).toContainText('init.txt')
     await expect(component.fileList).not.toContainText('a.txt')
+  })
+
+  test('should not submit files of a disabled file upload', async ({ page }) => {
+    await page.mount(formMarkup)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.input.setInputFiles(files)
+    await page.waitForChanges()
+    await component.el.evaluate((el: HTMLDsFileUploadElement) => {
+      el.disabled = true
+    })
+    await page.waitForChanges()
+
+    await expect(component.el).toHaveAttribute('disabled', '')
+    expect(await readFileNames(page)).toEqual([])
+  })
+
+  test('should reflect the disabled prop as an attribute', async ({ page }) => {
+    await page.mount(`<ds-file-upload label="Upload"></ds-file-upload>`)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.el.evaluate((el: HTMLDsFileUploadElement) => (el.disabled = true))
+    await page.waitForChanges()
+
+    await expect(component.el).toHaveAttribute('disabled', '')
+  })
+
+  test('should not mutate the previously emitted dsChange detail when a file is removed', async ({ page }) => {
+    await page.mount(formMarkup)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+    await component.el.evaluate((el: HTMLDsFileUploadElement) => {
+      const details: File[][] = []
+      el.addEventListener('dsChange', ev => details.push((ev as CustomEvent<File[]>).detail))
+      ;(window as unknown as { dsChangeDetails: File[][] }).dsChangeDetails = details
+    })
+
+    await component.input.setInputFiles(files)
+    await page.waitForChanges()
+    await component.fileList.locator('li').first().locator('ds-button').click()
+    await page.waitForChanges()
+
+    const lengths = await page.evaluate(() =>
+      (window as unknown as { dsChangeDetails: File[][] }).dsChangeDetails.map(detail => detail.length),
+    )
+    expect(lengths).toEqual([2, 1])
   })
 })

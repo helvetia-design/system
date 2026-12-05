@@ -437,3 +437,35 @@ test.describe('native form', () => {
     await date.assertValue('13.07.2026')
   })
 })
+
+test.describe('form reset', () => {
+  const mount = (page: DsPage) =>
+    page.mount(`
+      <form id="own"><ds-datepicker name="field" label="Date"></ds-datepicker></form>
+      <form id="other"><input name="other" /></form>
+    `)
+
+  test('should keep a partially typed date when an unrelated form is reset', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.type('13.07.20')
+    await resetForm(page, '#other')
+    await page.waitForChanges()
+
+    await date.assertValue('13.07.20__')
+  })
+
+  test('should clear a typed date when its own form is reset', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.type('13.07.2026')
+    await date.blur()
+    await resetForm(page, '#own')
+    await page.waitForChanges()
+
+    await expect(date.el).not.toHaveAttribute('value')
+    await date.assertValue('')
+  })
+})
