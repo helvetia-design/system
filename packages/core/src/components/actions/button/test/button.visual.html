@@ -77,11 +77,40 @@
 
       <!-- Badge -->
       <section data-testid="badge">
-        <span>Badge</span>
-        <ds-button>
-          <ds-badge>42</ds-badge>
-          Button
-        </ds-button>
+        <span>Badge (inline after the label)</span>
+        <div class="ds-stack as-row">
+          <ds-button>Primary<ds-badge size="sm" value="42" label="42 unread"></ds-badge></ds-button>
+          <ds-button color="secondary">Secondary<ds-badge size="sm" value="42" label="42 unread"></ds-badge></ds-button>
+          <ds-button color="tertiary">Tertiary<ds-badge size="sm" value="42" label="42 unread"></ds-badge></ds-button>
+          <ds-button color="ghost">Ghost<ds-badge size="sm" value="42" label="42 unread"></ds-badge></ds-button>
+          <ds-button color="primary" size="sm"
+            >Small<ds-badge size="sm" value="7" label="7 unread"></ds-badge
+          ></ds-button>
+          <ds-button color="primary" size="lg"
+            >Large<ds-badge size="sm" value="7" label="7 unread"></ds-badge
+          ></ds-button>
+        </div>
+        <div class="ds-stack as-row">
+          <ds-button>Danger badge<ds-badge size="sm" color="danger" value="3" label="3 alerts"></ds-badge></ds-button>
+          <ds-button color="secondary"
+            >Danger badge<ds-badge size="sm" color="danger" value="3" label="3 alerts"></ds-badge
+          ></ds-button>
+          <ds-button>Dot<ds-badge size="sm" label="New"></ds-badge></ds-button>
+          <ds-button>Icon<ds-badge size="sm" icon="bell" label="Alert"></ds-badge></ds-button>
+        </div>
+        <div class="ds-stack as-row">
+          <ds-button disabled>Disabled<ds-badge size="sm" value="42" label="42 unread"></ds-badge></ds-button>
+          <ds-button loading>Loading<ds-badge size="sm" value="42" label="42 unread"></ds-badge></ds-button>
+        </div>
+        <div class="ds-stack as-row s-bg-inverted">
+          <ds-button inverted>Inverted<ds-badge size="sm" value="42" label="42 unread"></ds-badge></ds-button>
+          <ds-button color="secondary" inverted
+            >Inverted<ds-badge size="sm" value="42" label="42 unread"></ds-badge
+          ></ds-button>
+          <ds-button color="ghost" inverted
+            >Inverted<ds-badge size="sm" color="danger" value="3" label="3 alerts"></ds-badge
+          ></ds-button>
+        </div>
       </section>
 
       <!-- Link -->

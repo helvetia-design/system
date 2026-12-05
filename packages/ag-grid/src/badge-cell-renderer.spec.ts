@@ -5,12 +5,13 @@ import { createBadgeCellRenderer } from './badge-cell-renderer'
 const params = (value: unknown) => ({ value }) as ICellRendererParams
 
 describe('createBadgeCellRenderer', () => {
-  it('renders the value inside a ds-badge without forcing a size, matching the ds-badge default', () => {
+  it('passes the cell value as the ds-badge `value` (it has no default slot) without forcing a size', () => {
     const renderer = createBadgeCellRenderer()
     const cell = renderer(params(2))
 
     const badge = cell.querySelector('ds-badge')
-    expect(badge?.textContent).toBe('2')
+    expect(badge?.getAttribute('value')).toBe('2')
+    expect(badge?.textContent).toBe('')
     expect(badge?.hasAttribute('size')).toBe(false)
     expect(badge?.hasAttribute('color')).toBe(false)
     expect(badge?.hasAttribute('icon')).toBe(false)
@@ -37,6 +38,18 @@ describe('createBadgeCellRenderer', () => {
 
     expect(renderer(params(1)).querySelector('ds-badge')?.getAttribute('color')).toBe('warning')
     expect(renderer(params(3)).querySelector('ds-badge')?.getAttribute('color')).toBe('danger')
+  })
+
+  it('applies a static label as the accessible text', () => {
+    const renderer = createBadgeCellRenderer({ label: '2 open claims' })
+
+    expect(renderer(params(2)).querySelector('ds-badge')?.getAttribute('label')).toBe('2 open claims')
+  })
+
+  it('derives the label from the params via a function', () => {
+    const renderer = createBadgeCellRenderer({ label: cellParams => `${cellParams.value} open claims` })
+
+    expect(renderer(params(3)).querySelector('ds-badge')?.getAttribute('label')).toBe('3 open claims')
   })
 
   it('applies a static icon', () => {

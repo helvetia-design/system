@@ -20,6 +20,7 @@ import {
   isDescendant,
   isOutside,
   ListenToResize,
+  hasValue,
   Type,
   watchInvalidTextSlot,
   setFormValue,
@@ -379,6 +380,8 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
           description: item.description,
           icon: item.icon,
           svg: item.svg,
+          badge: item.badge,
+          badgeLabel: item.badgeLabel,
         }
       })
       this.updateLayout()
@@ -465,42 +468,60 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
       >
         <div id="group">
           <div id="pill"></div>
-          {this.items.map(item => (
-            <label
-              key={item.value}
-              class={{
-                'is-selected': item.value === this.value,
-              }}
-              aria-invalid={isInvalid ? 'true' : null}
-              aria-disabled={this.isDisabled ? 'true' : null}
-              {...(this.iconOnly
-                ? {
-                    'aria-label': `${item.label}${item.description ? `- ${item.description}` : ''}`,
-                    'title': `${item.label}${item.description ? `- ${item.description}` : ''}`,
-                  }
-                : {})}
-            >
-              <input
-                type="radio"
-                name={this.name}
-                disabled={this.isDisabled}
-                readOnly={this.readonly}
-                value={item.value}
-                checked={item.value === this.value}
-                onClick={ev => this.handleInputClick(ev, item.value)}
-                onChange={() => this.handleInputChange(item.value)}
+          {this.items.map(item => {
+            // After the text, in the flow (icon-only: floating at the end, there is no text to overlap)
+            const badge = hasValue(item.badge) ? (
+              <ds-badge
+                class={{ 'is-floating': this.iconOnly }}
+                size="sm"
+                value={item.badge}
+                label={item.badgeLabel}
+              ></ds-badge>
+            ) : (
+              ''
+            )
+
+            return (
+              <label
+                key={item.value}
+                class={{
+                  'is-selected': item.value === this.value,
+                }}
                 aria-invalid={isInvalid ? 'true' : null}
-              />
-              {item.icon && <ds-icon name={item.icon}></ds-icon>}
-              {item.svg && <ds-icon svg={item.svg}></ds-icon>}
-              {!this.iconOnly && (
-                <span id="content">
-                  <span class="ds-label">{item.label}</span>
-                  {item.description && <span class="description">{item.description}</span>}
-                </span>
-              )}
-            </label>
-          ))}
+                aria-disabled={this.isDisabled ? 'true' : null}
+                {...(this.iconOnly
+                  ? {
+                      'aria-label': `${item.label}${item.description ? `- ${item.description}` : ''}${hasValue(item.badge) ? ` ${item.badgeLabel || item.badge}` : ''}`,
+                      'title': `${item.label}${item.description ? `- ${item.description}` : ''}`,
+                    }
+                  : {})}
+              >
+                <input
+                  type="radio"
+                  name={this.name}
+                  disabled={this.isDisabled}
+                  readOnly={this.readonly}
+                  value={item.value}
+                  checked={item.value === this.value}
+                  onClick={ev => this.handleInputClick(ev, item.value)}
+                  onChange={() => this.handleInputChange(item.value)}
+                  aria-invalid={isInvalid ? 'true' : null}
+                />
+                {item.icon && <ds-icon name={item.icon}></ds-icon>}
+                {item.svg && <ds-icon svg={item.svg}></ds-icon>}
+                {!this.iconOnly && (
+                  <span id="content">
+                    <span class="ds-label">
+                      {item.label}
+                      {badge}
+                    </span>
+                    {item.description && <span class="description">{item.description}</span>}
+                  </span>
+                )}
+                {this.iconOnly && badge}
+              </label>
+            )
+          })}
         </div>
         <div>
           <slot onSlotchange={() => this.handleSlotChange()}></slot>

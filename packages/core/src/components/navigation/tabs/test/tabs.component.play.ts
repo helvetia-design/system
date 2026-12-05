@@ -1,4 +1,4 @@
-import { DsTabs, expect, test } from '@helvetia-design/playwright'
+import { DsBadge, DsTabs, expect, test } from '@helvetia-design/playwright'
 import type { Page } from '@playwright/test'
 
 const PANELS = `
@@ -198,6 +198,29 @@ test.describe('moved in the DOM', () => {
     await dsTabs.el.locator('[part="tablist"]').evaluate(el => el.scrollTo({ left: el.scrollWidth }))
 
     await expect(dsTabs.el).toHaveClass(/can-scroll-left/)
+  })
+})
+
+test.describe('inline badge', () => {
+  // seam 15
+  test('a badge without color sits inline after the label and is tinted', async ({ page }) => {
+    await page.mount(
+      `<ds-tabs><ds-tab name="a">Inbox<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-tab><ds-tab-panel for="a">A</ds-tab-panel></ds-tabs>`,
+    )
+    const badge = new DsBadge(page.locator('ds-badge'))
+
+    await badge.assertInlineIn(page.locator('ds-tab'))
+    await badge.assertTinted()
+  })
+
+  test('color="danger" keeps the solid badge', async ({ page }) => {
+    await page.mount(
+      `<ds-tabs><ds-tab name="a">Inbox<ds-badge size="sm" color="danger" value="3" label="3 unread"></ds-badge></ds-tab><ds-tab-panel for="a">A</ds-tab-panel></ds-tabs>`,
+    )
+    const badge = new DsBadge(page.locator('ds-badge'))
+
+    await badge.assertInlineIn(page.locator('ds-tab'))
+    await badge.assertSolid()
   })
 })
 

@@ -3,6 +3,7 @@ import {
   Banner,
   BannerTabs,
   CanvasTabs,
+  CanvasWithCodePen,
   Footer,
   StoryHeading,
 } from '../../../../.storybook/blocks'
@@ -20,26 +21,66 @@ import { TAG_DOC_CONFIG, getTagTabs } from './tag.doc-config'
 {/* STORIES */}
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={TagStories.Colors}></StoryHeading>
+
+Use `color` to pick `grey` (default), `primary`, or a `-light` or `-dark` tone of purple, red, yellow and green. `white` is for very dark backgrounds. A tag names what something is — for a state use [`ds-status-label`](?path=/docs/components-indicators-status-label-status-label--status-label).
+
+<CanvasTabs htmlOf={TagStories.ColorsHtml} of={TagStories.Colors} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={TagStories.Sizes}></StoryHeading>
+
+`sm` (24px), `base` (32px, default) and `lg` (48px). `md` still works as a deprecated alias of `base` and logs a warning. `lg` is display-only: text and icon, no `closable`, `selectable` or `count`.
+
+<CanvasTabs htmlOf={TagStories.SizesHtml} of={TagStories.Sizes} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={TagStories.WithIcon}></StoryHeading>
+
+The `icon` prop puts an icon left of the text. The icon is decorative, the tag always keeps its text.
+
+<CanvasWithCodePen of={TagStories.WithIcon} />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={TagStories.Closable}></StoryHeading>
 
-Closable tags that can be removed by the user, providing a way to manage and dismiss tags as needed.
+A `closable` tag shows a remove button on the right and emits `dsCloseClick`. You remove the tag and move focus to the next one. Only on `base`: it is ignored on `sm`, `lg`, `selectable` and `count` tags, with a console warning.
 
-<CanvasTabs htmlOf={TagStories.ClosableHtml} of={TagStories.Closable} />
+<CanvasWithCodePen of={TagStories.Closable} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={TagStories.Selectable}></StoryHeading>
+
+A `selectable` tag is a toggle button. It flips `selected` on click and emits `dsChange` with the new value. Selected is blue with a check on the right. It is ignored on `lg` and when `count` is set.
+
+<CanvasWithCodePen of={TagStories.Selectable} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={TagStories.Count}></StoryHeading>
+
+`count` adds a flush number segment at the right end. A tag with `count` cannot be `selectable` or `closable`, and `lg` has no count.
+
+<CanvasWithCodePen of={TagStories.Count} />
 
 {/* ------------------------------------------------------ */}
 
 <StoryHeading of={TagStories.TagGroup}></StoryHeading>
 
-Grouping related tags together using the `TagGroup` component for better organization and visual hierarchy.
+Group related tags with `ds-tag-group` for spacing and layout.
 
 <CanvasTabs htmlOf={TagStories.TagGroupHtml} of={TagStories.TagGroup} />
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={TagStories.Colors}></StoryHeading>
+<StoryHeading of={TagStories.Truncated}></StoryHeading>
 
-Use `color` property to apply different color variants to the tag, indicating various statuses or categories.
+Text never wraps. When it does not fit, it ends with an ellipsis, the tag becomes focusable and a tooltip shows the full text.
 
-<CanvasTabs htmlOf={TagStories.ColorsHtml} of={TagStories.Colors} />
+<CanvasWithCodePen of={TagStories.Truncated} />
 
 <Footer />

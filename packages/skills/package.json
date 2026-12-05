@@ -1,7 +1,7 @@
 {
   "name": "@helvetia-design/skills",
   "version": "0.2.0",
-  "description": "Installer CLI that copies Claude Code skills for migrating from the Baloise Design System to the Helvetia Design System.",
+  "description": "Installer CLI that copies Claude Code skills for migrating to the Helvetia Design System: from the Baloise Design System, and from Helvetia 0.x to v1.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/helvetia-design/system.git"

@@ -95,6 +95,32 @@ $_max-items: 8;
         --icon-mb: 0.25rem;
       }
 
+      // Badge sits inline after the label text and follows the segment text color at 20%, nothing else.
+      .ds-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--_segment-item-icon-gap);
+      }
+
+      ds-badge {
+        --badge-color-background: color-mix(
+          in srgb,
+          currentColor var(--ds-segment-item-badge-color-background-mix),
+          transparent
+        );
+        --badge-color-text: currentColor;
+        --badge-icon-color: currentColor;
+      }
+
+      // Icon-only has no text: the badge floats at the end
+      ds-badge.is-floating {
+        position: absolute;
+        inset-inline-end: var(--_segment-item-px);
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
       #content {
         display: grid;
       }
@@ -361,21 +387,21 @@ $_max-items: 8;
 
 @mixin _invalid-vars() {
   // Form field label + description
-  --mod-segment-description-color: var(--ds-alias-text-color-danger-dark);
+  --mod-segment-description-color: var(--ds-segment-invalid-description-color);
 
   // Item text — unselected
-  --mod-segment-item-unselected-color-base: var(--ds-alias-text-color-danger-dark);
-  --mod-segment-item-unselected-color-hover: var(--ds-alias-text-color-danger);
-  --mod-segment-item-unselected-color-active: var(--ds-alias-text-color-danger-darker);
+  --mod-segment-item-unselected-color-base: var(--ds-segment-invalid-item-color-unselected-base);
+  --mod-segment-item-unselected-color-hover: var(--ds-segment-invalid-item-color-unselected-hover);
+  --mod-segment-item-unselected-color-active: var(--ds-segment-invalid-item-color-unselected-active);
 
   // Item text — selected (white on danger pill)
-  --mod-segment-item-selected-color-base: var(--ds-alias-text-color-white);
-  --mod-segment-item-selected-color-hover: var(--ds-alias-text-color-white);
-  --mod-segment-item-selected-color-active: var(--ds-alias-text-color-white);
+  --mod-segment-item-selected-color-base: var(--ds-segment-invalid-item-color-selected-base);
+  --mod-segment-item-selected-color-hover: var(--ds-segment-invalid-item-color-selected-hover);
+  --mod-segment-item-selected-color-active: var(--ds-segment-invalid-item-color-selected-active);
 
   // Sliding pill
-  --mod-segment-background: var(--ds-alias-surface-danger-lighter);
-  --mod-segment-item-selected-background: var(--ds-alias-surface-danger-dark);
+  --mod-segment-background: var(--ds-segment-invalid-background);
+  --mod-segment-item-selected-background: var(--ds-segment-invalid-item-selected-background);
 }
 
 @mixin _disabled-vars() {

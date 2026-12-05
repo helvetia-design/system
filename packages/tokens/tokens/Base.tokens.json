@@ -1999,6 +1999,26 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "SM": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.8}",
+          "$description": "Diameter of a small status dot such as the sm badge dot (8px at 16px root).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "LG": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.12}",
+          "$description": "Diameter of a large status dot such as the lg badge dot (12px at 16px root).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
         }
       },
       "Counter": {
@@ -7618,7 +7638,7 @@
         "Color": {
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🔗 Alias.🎨 Surface.OnDangerDarker}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:987",
               "com.figma.scopes": [
@@ -7628,7 +7648,7 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Red}",
+            "$value": "{🔗 Alias.🎨 Surface.DangerDarker}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:988",
               "com.figma.scopes": [
@@ -7642,7 +7662,7 @@
         "Color": {
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🔗 Alias.🎨 Surface.OnSuccessDarker}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:989",
               "com.figma.scopes": [
@@ -7652,7 +7672,7 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Green}",
+            "$value": "{🔗 Alias.🎨 Surface.SuccessDarker}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:990",
               "com.figma.scopes": [
@@ -7666,7 +7686,7 @@
         "Color": {
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🔗 Alias.🎨 Surface.OnWarningDark}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:991",
               "com.figma.scopes": [
@@ -7676,7 +7696,7 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.YellowLight}",
+            "$value": "{🔗 Alias.🎨 Surface.WarningDark}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:992",
               "com.figma.scopes": [
@@ -7690,7 +7710,7 @@
         "Color": {
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🔗 Alias.🎨 Surface.OnDangerDarker}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:993",
               "com.figma.scopes": [
@@ -7700,7 +7720,7 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Red}",
+            "$value": "{🔗 Alias.🎨 Surface.DangerDarker}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:994",
               "com.figma.scopes": [
@@ -7714,7 +7734,7 @@
         "Color": {
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Grey}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Disabled}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:995",
               "com.figma.scopes": [
@@ -7738,7 +7758,7 @@
         "SM": {
           "Height": {
             "$type": "dimension",
-            "$value": "{🔗 Alias.🔤 Text.Size.XS}",
+            "$value": "{🌐 Global.📏 Dimension.Space.24}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:997",
               "com.figma.scopes": [
@@ -7758,7 +7778,7 @@
           },
           "Icon": {
             "$type": "dimension",
-            "$value": "{🌐 Global.📏 Dimension.Size.0}",
+            "$value": "{🌐 Global.📏 Dimension.Size.14}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:999",
               "com.figma.scopes": [
@@ -7778,12 +7798,31 @@
           },
           "Gap": {
             "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Gap.None}",
+            "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1001",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
+            }
+          },
+          "Label": {
+            "Typo": {
+              "$type": "typography",
+              "$value": {
+                "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
+                "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+                "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Single}",
+                "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
+                "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+                "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+              },
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
             }
           }
         },
@@ -7800,7 +7839,7 @@
           },
           "Icon": {
             "$type": "dimension",
-            "$value": "{🌐 Global.📏 Dimension.Size.14}",
+            "$value": "{🌐 Global.📏 Dimension.Size.16}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1003",
               "com.figma.scopes": [
@@ -7810,7 +7849,7 @@
           },
           "Gap": {
             "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+            "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1004",
               "com.figma.scopes": [
@@ -7820,7 +7859,7 @@
           },
           "Padding": {
             "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+            "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1005",
               "com.figma.scopes": [
@@ -7830,7 +7869,7 @@
           },
           "Height": {
             "$type": "dimension",
-            "$value": "{🌐 Global.📏 Dimension.Size.24}",
+            "$value": "{🌐 Global.📏 Dimension.Space.32}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1006",
               "com.figma.scopes": [
@@ -7843,7 +7882,7 @@
               "$type": "typography",
               "$value": {
                 "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
-                "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+                "fontSize": "{📱 Device.🔤 Text.Size.Base}",
                 "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
                 "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Single}",
                 "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
@@ -7880,7 +7919,7 @@
           },
           "Gap": {
             "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+            "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1015",
               "com.figma.scopes": [
@@ -7890,7 +7929,7 @@
           },
           "Padding": {
             "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+            "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1016",
               "com.figma.scopes": [
@@ -7900,7 +7939,7 @@
           },
           "Height": {
             "$type": "dimension",
-            "$value": "{🌐 Global.📏 Dimension.Size.32}",
+            "$value": "{🌐 Global.📏 Dimension.Space.48}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1017",
               "com.figma.scopes": [
@@ -7913,7 +7952,7 @@
               "$type": "typography",
               "$value": {
                 "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
-                "fontSize": "{📱 Device.🔤 Text.Size.LG}",
+                "fontSize": "{📱 Device.🔤 Text.Size.XL}",
                 "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
                 "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Single}",
                 "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
@@ -7938,12 +7977,78 @@
           },
           "Icon": {
             "$type": "dimension",
-            "$value": "{🌐 Global.📏 Dimension.Size.18}",
+            "$value": "{🌐 Global.📏 Dimension.Size.24}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1018",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
+            }
+          }
+        },
+        "XS": {
+          "Height": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Space.20}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Padding": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Icon": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.📏 Size.Icon.XS}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Radius": {
+            "$type": "number",
+            "$value": "{🔗 Alias.🔵 Radius.Rounded}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Gap": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Label": {
+            "Typo": {
+              "$type": "typography",
+              "$value": {
+                "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
+                "fontSize": "{📱 Device.🔤 Text.Size.XS}",
+                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+                "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Single}",
+                "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
+                "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+                "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+              },
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
             }
           }
         }
@@ -7952,7 +8057,7 @@
         "Color": {
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnPrimaryLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.OnInfoDarker}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1026",
               "com.figma.scopes": [
@@ -7962,9 +8067,209 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.PrimaryLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.InfoDarker}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1027",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Primary": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Primary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Purple": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Purple}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPurple}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Red": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Red}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnRed}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Yellow": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Yellow}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnYellow}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Green": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Green}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnGreen}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "LightBlue": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryLighter}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPrimaryLighter}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Invalid": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Done": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Green}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnGreen}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Dot": {
+        "SM": {
+          "Size": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.📏 Size.Dot.SM}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "LG": {
+          "Size": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.📏 Size.Dot.LG}",
+            "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
@@ -10342,6 +10647,22 @@
             ]
           }
         }
+      },
+      "Badge": {
+        "Color": {
+          "Background": {
+            "Mix": {
+              "$type": "string",
+              "$value": "20%",
+              "$description": "Share of the button text color mixed into its inline badge fill.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "BrandButton": {
@@ -11107,7 +11428,7 @@
     "Close": {
       "Radius": {
         "$type": "dimension",
-        "$value": "{🔗 Alias.🔵 Radius.Rounded}",
+        "$value": "{🔗 Alias.🔵 Radius.Base}",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:1446",
           "com.figma.scopes": [
@@ -18522,6 +18843,518 @@
         }
       }
     },
+    "StatusLabel": {
+      "Radius": {
+        "$type": "dimension",
+        "$value": "{🔗 Alias.🔵 Radius.Rounded}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "Size": {
+        "XS": {
+          "Height": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Space.20}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Padding": {
+            "X": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "Gap": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Icon": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.📏 Size.Icon.XS}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Label": {
+            "Typo": {
+              "$type": "typography",
+              "$value": {
+                "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
+                "fontSize": "{📱 Device.🔤 Text.Size.XS}",
+                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+                "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Single}",
+                "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
+                "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+                "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+              },
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "SM": {
+          "Height": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Space.24}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Padding": {
+            "X": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "Gap": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Icon": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Size.14}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Label": {
+            "Typo": {
+              "$type": "typography",
+              "$value": {
+                "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
+                "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+                "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Single}",
+                "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
+                "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+                "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+              },
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "Base": {
+          "Height": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Space.32}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Padding": {
+            "X": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "Gap": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Icon": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Size.16}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Label": {
+            "Typo": {
+              "$type": "typography",
+              "$value": {
+                "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
+                "fontSize": "{📱 Device.🔤 Text.Size.Base}",
+                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+                "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Single}",
+                "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
+                "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+                "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+              },
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Grey": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Grey}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Info": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.InfoLighter}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Info}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Success": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Success}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Warning": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.WarningLighter}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Warning}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Danger": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "PrimaryDark": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Primary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "PurpleLight": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.PurpleLight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPurpleLight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "PurpleDark": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.PurpleDark}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPurpleDark}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "RedLight": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.RedLight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnRedLight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "RedDark": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Red.5}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "YellowLight": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.YellowLight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnYellowLight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "YellowDark": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Yellow.5}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "GreenLight": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.GreenLight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnGreenLight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "GreenDark": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.GreenDark}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnGreenDark}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Badge": {
+        "Target": {
+          "Size": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.📏 Size.Control.Indicator}",
+            "$description": "Minimum target size of an interactive badge (WCAG 2.5.8).",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      }
+    },
     "Toast": {
       "Primary": {
         "Color": {
@@ -19023,18 +19856,6 @@
           }
         }
       },
-      "Close": {
-        "Gap": {
-          "$type": "dimension",
-          "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
-          "$extensions": {
-            "com.figma.variableId": "VariableID:13:2489",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        }
-      },
       "Size": {
         "Base": {
           "Gap": {
@@ -19057,16 +19878,6 @@
                   "ALL_SCOPES"
                 ]
               }
-            },
-            "Y": {
-              "$type": "dimension",
-              "$value": "{🔗 Alias.↔️ Space.Padding.2XS}",
-              "$extensions": {
-                "com.figma.variableId": "VariableID:13:2492",
-                "com.figma.scopes": [
-                  "ALL_SCOPES"
-                ]
-              }
             }
           },
           "Label": {
@@ -19075,7 +19886,7 @@
               "$value": {
                 "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
                 "fontSize": "{📱 Device.🔤 Text.Size.Base}",
-                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
                 "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
                 "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
                 "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
@@ -19091,6 +19902,44 @@
                   "textDecoration": "VariableID:13:2498",
                   "textTransform": "VariableID:13:2499"
                 },
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "Height": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Space.32}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Icon": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Size.16}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Radius": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.🔵 Radius.MD}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Close": {
+            "Icon": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.📏 Size.Icon.XS}",
+              "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
@@ -19112,19 +19961,9 @@
           "Padding": {
             "X": {
               "$type": "dimension",
-              "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
+              "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:2501",
-                "com.figma.scopes": [
-                  "ALL_SCOPES"
-                ]
-              }
-            },
-            "Y": {
-              "$type": "dimension",
-              "$value": "{🔗 Alias.↔️ Space.Padding.None}",
-              "$extensions": {
-                "com.figma.variableId": "VariableID:13:2502",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
@@ -19158,67 +19997,32 @@
                 ]
               }
             }
-          }
-        },
-        "MD": {
-          "Gap": {
+          },
+          "Height": {
             "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Gap.2XS}",
+            "$value": "{🌐 Global.📏 Dimension.Space.24}",
             "$extensions": {
-              "com.figma.variableId": "VariableID:13:2510",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
           },
-          "Padding": {
-            "X": {
-              "$type": "dimension",
-              "$value": "{🔗 Alias.↔️ Space.Padding.Base}",
-              "$extensions": {
-                "com.figma.variableId": "VariableID:13:2511",
-                "com.figma.scopes": [
-                  "ALL_SCOPES"
-                ]
-              }
-            },
-            "Y": {
-              "$type": "dimension",
-              "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
-              "$extensions": {
-                "com.figma.variableId": "VariableID:13:2512",
-                "com.figma.scopes": [
-                  "ALL_SCOPES"
-                ]
-              }
+          "Icon": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Size.14}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
             }
           },
-          "Label": {
-            "Typo": {
-              "$type": "typography",
-              "$value": {
-                "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
-                "fontSize": "{📱 Device.🔤 Text.Size.Base}",
-                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
-                "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
-                "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
-                "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
-                "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
-              },
-              "$extensions": {
-                "com.figma.variableId": {
-                  "fontFamily": "VariableID:13:2513",
-                  "fontSize": "VariableID:13:2514",
-                  "fontWeight": "VariableID:13:2515",
-                  "lineHeight": "VariableID:13:2516",
-                  "letterSpacing": "VariableID:13:2517",
-                  "textDecoration": "VariableID:13:2518",
-                  "textTransform": "VariableID:13:2519"
-                },
-                "com.figma.scopes": [
-                  "ALL_SCOPES"
-                ]
-              }
+          "Radius": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.🔵 Radius.Base}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
             }
           }
         },
@@ -19236,19 +20040,9 @@
           "Padding": {
             "X": {
               "$type": "dimension",
-              "$value": "{🔗 Alias.↔️ Space.Padding.MD}",
+              "$value": "{🔗 Alias.↔️ Space.Padding.Base}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:2521",
-                "com.figma.scopes": [
-                  "ALL_SCOPES"
-                ]
-              }
-            },
-            "Y": {
-              "$type": "dimension",
-              "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
-              "$extensions": {
-                "com.figma.variableId": "VariableID:13:2522",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
@@ -19260,8 +20054,8 @@
               "$type": "typography",
               "$value": {
                 "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
-                "fontSize": "{📱 Device.🔤 Text.Size.Base}",
-                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+                "fontSize": "{📱 Device.🔤 Text.Size.LG}",
+                "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
                 "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
                 "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
                 "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
@@ -19281,6 +20075,33 @@
                   "ALL_SCOPES"
                 ]
               }
+            }
+          },
+          "Height": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Space.48}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Icon": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Size.18}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Radius": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.🔵 Radius.LG}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
             }
           }
         }
@@ -19302,30 +20123,6 @@
             "$value": "{🔗 Alias.🎨 Surface.Primary}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2531",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
-      "Purple": {
-        "Color": {
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2532",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Purple}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2533",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
@@ -19357,30 +20154,6 @@
           }
         }
       },
-      "Red": {
-        "Color": {
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2536",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Red}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2537",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
       "RedLight": {
         "Color": {
           "Text": {
@@ -19398,30 +20171,6 @@
             "$value": "{🔗 Alias.🎨 Surface.RedLight}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2539",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
-      "Green": {
-        "Color": {
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2540",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Green}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2541",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
@@ -19453,30 +20202,6 @@
           }
         }
       },
-      "Yellow": {
-        "Color": {
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2544",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Yellow}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2545",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
       "YellowLight": {
         "Color": {
           "Text": {
@@ -19499,40 +20224,6 @@
               ]
             }
           }
-        }
-      },
-      "Default": {
-        "Color": {
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2548",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Grey}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2549",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
-      "Radius": {
-        "$type": "dimension",
-        "$value": "{🔗 Alias.🔵 Radius.Rounded}",
-        "$extensions": {
-          "com.figma.variableId": "VariableID:13:2487",
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
         }
       },
       "PurpleDark": {
@@ -19631,102 +20322,6 @@
           }
         }
       },
-      "Danger": {
-        "Color": {
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.DangerLighter}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2558",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2559",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
-      "Warning": {
-        "Color": {
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.WarningLighter}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2560",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Warning}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2561",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
-      "Info": {
-        "Color": {
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Info}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2562",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.InfoLighter}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2563",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
-      "Success": {
-        "Color": {
-          "Text": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Success}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2564",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2565",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
       "Disabled": {
         "Color": {
           "Text": {
@@ -19744,6 +20339,272 @@
             "$value": "{🔗 Alias.🔤 Text.Color.Grey}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2567",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Grey": {
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$extensions": {
+              "com.figma.variableId": "VariableID:13:2548",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Grey}",
+            "$extensions": {
+              "com.figma.variableId": "VariableID:13:2549",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "White": {
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.White}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Selected": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Primary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "Count": {
+        "Grey": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.GreyDark}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "White": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "PurpleLight": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Purple}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "RedLight": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Red}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "YellowLight": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Yellow}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "GreenLight": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Green}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "Dark": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🌐 Global.🌈 Color.BlackAlpha.20}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.White}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "Primary": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🌐 Global.🌈 Color.WhiteAlpha.20}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.White}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "Padding": {
+          "X": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+            "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
@@ -19972,6 +20833,22 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "Badge": {
+          "Color": {
+            "Background": {
+              "Mix": {
+                "$type": "string",
+                "$value": "20%",
+                "$description": "Share of the segment item text color mixed into its inline badge fill.",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            }
+          }
         }
       },
       "Gap": {
@@ -20034,6 +20911,101 @@
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
+        }
+      },
+      "Invalid": {
+        "Description": {
+          "Color": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Background": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Item": {
+          "Color": {
+            "Unselected": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              },
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            },
+            "Selected": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.White}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              },
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.White}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.White}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            }
+          },
+          "Selected": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.DangerDarkest}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
         }
       }
     },
@@ -23995,19 +24967,6 @@
             ]
           }
         },
-        "Badge": {
-          "Size": {
-            "$type": "dimension",
-            "$value": "{🔗 Alias.🔤 Text.Size.XS}",
-            "$description": "Reference size used to offset a slotted badge.",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2987",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        },
         "Inverted": {
           "Selected": {
             "Typo": {
@@ -24129,6 +25088,22 @@
                       "ALL_SCOPES"
                     ]
                   }
+                }
+              }
+            }
+          }
+        },
+        "Badge": {
+          "Color": {
+            "Background": {
+              "Mix": {
+                "$type": "string",
+                "$value": "20%",
+                "$description": "Share of the tab text color mixed into its inline badge fill.",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
                 }
               }
             }
@@ -30044,6 +31019,25 @@
             ]
           }
         },
+        "20": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.2,
+            "hex": "#FFFFFF"
+          },
+          "$description": "White at 20% — count segment on a primary surface.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "24": {
           "$type": "color",
           "$value": {
@@ -30084,6 +31078,25 @@
             ]
           }
         },
+        "40": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.4,
+            "hex": "#FFFFFF"
+          },
+          "$description": "White at 40% — spinner track on a dark surface.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "50": {
           "$type": "color",
           "$value": {
@@ -30099,25 +31112,6 @@
           "$description": "White at 50% — hovered divider/indicator on a dark surface.",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3627",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        },
-        "40": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              1,
-              1,
-              1
-            ],
-            "alpha": 0.4,
-            "hex": "#FFFFFF"
-          },
-          "$description": "White at 40% — spinner track on a dark surface.",
-          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
@@ -30138,6 +31132,27 @@
             "hex": "#000D6E"
           },
           "$description": "Primary at 20% — spinner track that tints any surface it sits on.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "BlackAlpha": {
+        "20": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.2,
+            "hex": "#000000"
+          },
+          "$description": "Black at 20% — darkens any surface it sits on by 20%.",
           "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"

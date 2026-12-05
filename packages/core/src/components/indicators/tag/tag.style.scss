@@ -19,12 +19,18 @@ $host-selector: ('#tag');
 @include vars.hybrid($name, $css-selector, $use-host) {
   @include vars.local(tag-gap, var(--ds-tag-size-base-gap));
   @include vars.local(tag-px, var(--ds-tag-size-base-padding-x));
-  @include vars.local(tag-py, var(--ds-tag-size-base-padding-y));
-  @include vars.local(tag-radius, var(--ds-tag-radius));
-  @include vars.local(tag-color, var(--ds-tag-default-color-text));
-  @include vars.local(tag-bg, var(--ds-tag-default-color-background));
+  @include vars.local(tag-px-end, var(--_tag-px));
+  @include vars.local(tag-height, var(--ds-tag-size-base-height));
+  @include vars.local(tag-icon-size, var(--ds-tag-size-base-icon));
+  @include vars.local(tag-close-icon-size, var(--ds-tag-size-base-close-icon));
+  @include vars.local(tag-radius, var(--ds-tag-size-base-radius));
+  @include vars.local(tag-color, var(--ds-tag-grey-color-text));
+  @include vars.local(tag-bg, var(--ds-tag-grey-color-background));
+  @include vars.local(tag-focus-color, var(--ds-alias-interaction-focus-color-base));
+  @include vars.local(tag-count-color, var(--ds-tag-count-grey-color-text));
+  @include vars.local(tag-count-bg, var(--ds-tag-count-grey-color-background));
+  @include vars.local(tag-count-px, var(--ds-tag-count-padding-x));
   @include typo.local(tag, 'tag-size-base-label-typo');
-  @include vars.local(tag-close-mr, calc(var(--ds-tag-close-gap) * -1));
 }
 
 /**
@@ -38,29 +44,43 @@ $host-selector: ('#tag');
 
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   vertical-align: bottom;
   box-sizing: border-box;
+  max-width: 100%;
+  min-width: var(--_tag-height);
+  height: var(--_tag-height);
   gap: var(--_tag-gap);
-  width: fit-content;
 
-  padding-block: var(--_tag-py);
-  padding-inline: var(--_tag-px);
+  padding-inline-start: var(--_tag-px);
+  padding-inline-end: var(--_tag-px-end);
   border-radius: var(--_tag-radius);
+  // Shape stays visible in forced colors
+  outline: 1px solid transparent;
+  outline-offset: -1px;
 
   color: var(--_tag-color);
   background-color: var(--_tag-bg);
 
   @include typo.apply(tag);
 
-  > .ds-close,
-  > ds-close {
-    --close-mr: var(--_tag-close-mr);
+  ds-icon {
+    --icon-size: var(--_tag-icon-size);
+    --icon-inner-size: var(--_tag-icon-size);
+    flex-shrink: 0;
   }
 }
 
 @include hybrid.styles($css-selector, $use-host) {
   @include basic();
+
+  // CSS-only: static look only (no icon, count, selectable, closable or tooltip — they need markup or JS)
+  display: inline-block;
+  justify-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  line-height: var(--_tag-height);
 }
 
 @include hybrid.host($use-host) {
@@ -68,12 +88,124 @@ $host-selector: ('#tag');
     @include basic();
   }
 
-  :host::part(label) {
-    display: inline-flex;
-    justify-content: center;
+  #label {
+    min-width: 0;
+    // clip only sideways: `hidden` would also cut descenders and the dot of "i" at the tight line-height
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:focus-visible {
+      // outline survives forced colors; inset so overflow:hidden does not clip it
+      outline: calc(var(--ds-alias-interaction-focus-size-inner-inset) * 1px) solid var(--_tag-focus-color);
+      outline-offset: calc(var(--ds-alias-interaction-focus-size-inner-inset) * -1px);
+    }
+  }
+
+  :host(.is-selectable) {
+    padding-inline: 0;
+  }
+
+  button {
+    appearance: none;
+    box-sizing: border-box;
+    display: flex;
     align-items: center;
-    vertical-align: middle;
     gap: var(--_tag-gap);
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    margin: 0;
+    padding-block: 0;
+    padding-inline-start: var(--_tag-px);
+    padding-inline-end: var(--_tag-px-end);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    text-align: start;
+
+    // Hover and press feedback: the same fill the count segment uses
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background: var(--_tag-count-bg);
+    }
+
+    &:focus-visible {
+      outline: calc(var(--ds-alias-interaction-focus-size-inner-inset) * 1px) solid var(--_tag-focus-color);
+      outline-offset: calc(var(--ds-alias-interaction-focus-size-inner-inset) * -1px);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .sr-only {
+    @include sr-only;
+  }
+
+  :host(.has-count),
+  :host(.is-closable) {
+    --mod-tag-px-end: 0;
+  }
+
+  // The remove button is a flush segment at the right end, like the count: full height, the tag's outer
+  // corners, count padding. Hover and active fill with the count segment color.
+  ds-close {
+    display: flex;
+    align-self: stretch;
+    flex-shrink: 0;
+    --close-size-icon: var(--_tag-close-icon-size);
+    --close-p: 0px;
+    // ds-token-check: intentional — transparent is a fixed CSS keyword, not a themeable value
+    --close-color-background: transparent;
+    --close-color-background-hover: var(--_tag-count-bg);
+    --close-color-background-active: var(--_tag-count-bg);
+  }
+
+  ds-close::part(button) {
+    box-sizing: content-box;
+    width: auto;
+    height: auto;
+    padding-inline: var(--_tag-count-px);
+    // All four corners: hover/active fill and the box-shadow focus ring follow the tag's radius
+    border-radius: var(--_tag-radius);
+  }
+
+  // Flush segment at the right end: full height, the tag's outer corners
+  [part='count'] {
+    display: inline-flex;
+    align-items: center;
+    align-self: stretch;
+    flex-shrink: 0;
+    padding-inline: var(--_tag-count-px);
+    border-start-end-radius: var(--_tag-radius);
+    border-end-end-radius: var(--_tag-radius);
+    background-color: var(--_tag-count-bg);
+    color: var(--_tag-count-color);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    :host(.is-selected) {
+      outline-width: 2px;
+    }
+
+    :host(.is-disabled) {
+      color: GrayText;
+      outline-color: GrayText;
+      --icon-color: GrayText;
+    }
+
+    [part='count'] {
+      border-inline-start: 1px solid CanvasText;
+    }
   }
 }
 
@@ -86,65 +218,71 @@ $host-selector: ('#tag');
 //
 // Colors
 // --------------------------------
+// $count: count segment palette per color (light tags = own level 3 + blue number, dark = 20% darker + white, primary = white 20%)
 $colors: (
-  'primary',
-  'disabled',
-  'success',
-  'info',
-  'warning',
-  'danger',
-  'purple',
-  'red',
-  'yellow',
-  'green',
-  'purple-dark',
-  'red-dark',
-  'yellow-dark',
-  'green-dark',
-  'purple-light',
-  'red-light',
-  'yellow-light',
-  'green-light'
+  'grey': 'grey',
+  'white': 'white',
+  'primary': 'primary',
+  'purple-light': 'purple-light',
+  'red-light': 'red-light',
+  'yellow-light': 'yellow-light',
+  'green-light': 'green-light',
+  'purple-dark': 'dark',
+  'red-dark': 'dark',
+  'yellow-dark': 'dark',
+  'green-dark': 'dark',
 );
 
-@mixin color($color) {
+@mixin color($color, $count) {
   --icon-color: var(--ds-tag-#{$color}-color-text);
   --mod-tag-color: var(--ds-tag-#{$color}-color-text);
   --mod-tag-bg: var(--ds-tag-#{$color}-color-background);
+  --mod-tag-count-color: var(--ds-tag-count-#{$count}-color-text);
+  --mod-tag-count-bg: var(--ds-tag-count-#{$count}-color-background);
   --close-color-icon: var(--ds-tag-#{$color}-color-text);
 }
 
-@each $color in $colors {
+@each $color, $count in $colors {
   @include hybrid.styles($css-selector, $use-host) {
     &.is-#{$color} {
-      @include color($color);
+      @include color($color, $count);
     }
   }
 
   @include hybrid.host($use-host) {
     :host(.is-#{$color}) {
-      @include color($color);
+      @include color($color, $count);
     }
   }
 }
 
-$close-inverted: ('primary', 'disabled', 'purple-dark', 'red-dark', 'yellow-dark', 'green-dark');
+$close-inverted: ('primary', 'purple-dark', 'red-dark', 'yellow-dark', 'green-dark');
 
 @each $color in $close-inverted {
-  @include hybrid.styles($css-selector, $use-host) {
-    &.is-#{$color} {
-      --close-color-background-hover: var(--ds-close-inverted-color-background-hover);
-      --close-color-background-active: var(--ds-close-inverted-color-background-active);
-      --close-color-focus: var(--ds-alias-interaction-focus-color-inverted);
-    }
-  }
-
   @include hybrid.host($use-host) {
     :host(.is-#{$color}) {
-      --close-color-background-hover: var(--ds-close-inverted-color-background-hover);
-      --close-color-background-active: var(--ds-close-inverted-color-background-active);
       --close-color-focus: var(--ds-alias-interaction-focus-color-inverted);
+      --mod-tag-focus-color: var(--ds-alias-interaction-focus-color-inverted);
     }
+  }
+}
+
+@include hybrid.host($use-host) {
+  // Selected: blue with a white check on the right; the count segment follows the primary rule
+  :host(.is-selected) {
+    --icon-color: var(--ds-tag-selected-color-icon);
+    --mod-tag-color: var(--ds-tag-selected-color-text);
+    --mod-tag-bg: var(--ds-tag-selected-color-background);
+    --mod-tag-count-color: var(--ds-tag-count-primary-color-text);
+    --mod-tag-count-bg: var(--ds-tag-count-primary-color-background);
+    --mod-tag-focus-color: var(--ds-alias-interaction-focus-color-inverted);
+  }
+
+  // Disabled is a state look, not a color
+  :host(.is-disabled) {
+    --icon-color: var(--ds-tag-disabled-color-text);
+    --mod-tag-color: var(--ds-tag-disabled-color-text);
+    --mod-tag-bg: var(--ds-tag-disabled-color-background);
   }
 }
 
@@ -152,54 +290,26 @@ $close-inverted: ('primary', 'disabled', 'purple-dark', 'red-dark', 'yellow-dark
 // Sizes
 // --------------------------------
 
-@mixin sizeSmall() {
-  --mod-tag-gap: var(--ds-tag-size-sm-gap);
-  --mod-tag-py: var(--ds-tag-size-sm-padding-y);
-  --mod-tag-px: var(--ds-tag-size-sm-padding-x);
-  @include typo.mod(tag, 'tag-size-sm-label-typo');
-
-  > .ds-close,
-  > ds-close {
-    --close-padding: var(--ds-close-padding-sm);
-    --close-size-icon: var(--ds-close-size-sm);
-  }
+@mixin size($size) {
+  --mod-tag-gap: var(--ds-tag-size-#{$size}-gap);
+  --mod-tag-px: var(--ds-tag-size-#{$size}-padding-x);
+  --mod-tag-height: var(--ds-tag-size-#{$size}-height);
+  --mod-tag-icon-size: var(--ds-tag-size-#{$size}-icon);
+  --mod-tag-radius: var(--ds-tag-size-#{$size}-radius);
+  @include typo.mod(tag, 'tag-size-#{$size}-label-typo');
 }
 
-@mixin sizeMedium() {
-  --mod-tag-gap: var(--ds-tag-size-md-gap);
-  --mod-tag-py: var(--ds-tag-size-md-padding-y);
-  --mod-tag-px: var(--ds-tag-size-md-padding-x);
-  @include typo.mod(tag, 'tag-size-md-label-typo');
-}
+@each $size in ('sm', 'lg') {
+  @include hybrid.styles($css-selector, $use-host) {
+    &.is-#{$size} {
+      @include size($size);
+    }
+  }
 
-@mixin sizeLarge() {
-  --mod-tag-gap: var(--ds-tag-size-lg-gap);
-  --mod-tag-py: var(--ds-tag-size-lg-padding-y);
-  --mod-tag-px: var(--ds-tag-size-lg-padding-x);
-  @include typo.mod(tag, 'tag-size-lg-label-typo');
-}
-
-@include hybrid.styles($css-selector, $use-host) {
-  &.is-sm {
-    @include sizeSmall();
-  }
-  &.is-md {
-    @include sizeMedium();
-  }
-  &.is-lg {
-    @include sizeLarge();
-  }
-}
-
-@include hybrid.host($use-host) {
-  :host(.is-sm) {
-    @include sizeSmall();
-  }
-  :host(.is-md) {
-    @include sizeMedium();
-  }
-  :host(.is-lg) {
-    @include sizeLarge();
+  @include hybrid.host($use-host) {
+    :host(.is-#{$size}) {
+      @include size($size);
+    }
   }
 }
 

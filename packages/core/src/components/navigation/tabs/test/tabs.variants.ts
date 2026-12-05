@@ -7,6 +7,7 @@ export const VARIANTS = [
   'no-border',
   'fullwidth-icons',
   'badge',
+  'badge-inverted',
   'brand-icons',
   'vertical',
   'vertical-cols',

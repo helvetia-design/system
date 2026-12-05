@@ -2,7 +2,7 @@
 
 Migrate every `bal-badge` usage to `ds-badge`. Init has already added the `@helvetia-design/*` packages. This task rewrites usages only.
 
-The legacy folder has no child elements. Rewrite `bal-badge` only. Leave slotted content in place.
+The legacy folder has no child elements. Rewrite `bal-badge` only. The slotted number moves into the `value` prop.
 
 ## 1. Scan
 
@@ -36,25 +36,23 @@ Edit each finding yourself, using the mapping below. Read the whole element when
 
 | old (`bal-badge`) | new (`ds-badge`) | handling |
 | --- | --- | --- |
-| `icon` | `icon` | Copy as-is, including `icon=""` and the `'...'` form, then apply the icon name rule from `shared/icons.md` to a non-empty literal. |
+| slotted number or text | `value` | The default slot is gone. `<bal-badge>3</bal-badge>` becomes `<ds-badge value="3" label="…">`. Move a literal into `value`. Angular `{{ count }}` becomes `[value]="count"`, React `{count}` becomes `value={count}`. When the slot holds more than one expression or element, leave it and report it. A number above 99 shows as `99+` (`max`, default 99). |
+| `label` (new) | `label` | A badge that shows a number needs `label`, a visually hidden text such as "3 unread messages" (the DS has no strings of its own). Add `label=""` with a `TODO` for the consumer and report every badge that shows a number, or the console warns. |
+| `icon` | `icon` | Copy as-is, including `icon=""` and the `'...'` form, then apply the icon name rule from `shared/icons.md` to a non-empty literal. Legacy hid the slotted text when `icon` was set, so delete the slotted text. `ds-badge` shows the icon at every size. |
 | `size` omitted or `size=""` | omit `size` | Leave `size` unset. Both render the base size. |
-| `size="small"` / `small` (boolean) | `size="sm"` | Rewrite to the short value. HTML and Angular: write `size="sm"`. React: write `size="sm"`. Also rewrite `size='small'`, `size={"small"}`, and `size={'small'}`. |
+| `size="small"` / `small` (boolean) | `size="sm"` | Legacy `small` was an empty dot. Rewrite to `size="sm"` and delete the slotted content and the `icon`, which renders the 8px dot. Also rewrite `size='small'`, `size={"small"}` and `size={'small'}`. |
 | `size="large"` / `large` (boolean) | `size="lg"` | Rewrite to the short value, same forms as above. |
-| `color` omitted or `color=""` | omit `color` | Leave `color` unset. Both render the same default background, which is visually identical to `danger` (same token value on both sides). |
-| `color="grey"` | `color="disabled"` | Rename. `ds-badge`'s own stylesheet documents `disabled` as the same grey-on-light-grey palette `grey` used. Also rewrite `color='grey'`, `color={"grey"}`, and `color={'grey'}`. |
-| `color="danger"` / `color="red"` | `color="danger"` | Both were aliases for the same background token in the legacy component. Collapse either spelling to `danger`. |
+| `color` omitted or `color=""` | omit `color` | Leave `color` unset. Both render the default `danger` look. |
+| `color="grey"` | `color="disabled"` | Rename. Also rewrite `color='grey'`, `color={"grey"}`, and `color={'grey'}`. |
+| `color="danger"` / `color="red"` | `color="danger"` | Both were aliases in the legacy component. `ds-badge` also has its own `red`, a different look. Collapse either spelling to `danger`. |
 | `color="warning"` / `color="yellow"` | `color="warning"` | Same as above: `yellow` was an alias for `warning`. Collapse to `warning`. |
 | `color="success"` / `color="green"` | `color="success"` | Same as above: `green` was an alias for `success`. Collapse to `success`. |
-| `color="purple"` | _(no equivalent)_ | Legacy used `purple` as its only "info"-like accent. `ds-badge` has no `purple`. It has an `info` color, but whether `purple` maps to it is not decided. Drop the attribute and mention each one in the report. |
-| `color` not a string literal | see handling | Do not guess a runtime color. HTML: leave the expression. React and Angular: keep it when the expression's type only admits `disabled`, `info`, `danger`, `warning` or `success`. Otherwise apply Unmapped props and handlers (`SKILL.md`). Say in the report that these are the only styled colors now. |
-| `position="card"` / `position="button"` / `position="tabs"` | same | Copy as-is, including the `'...'`, `{"..."}`, and `{'...'}` forms. All three values are unchanged. |
-| _(none)_ | `pulse` | New prop. Nothing to migrate from. Leave it unset. |
+| `color="purple"` | `color="purple"` | Copy as-is. `ds-badge` has a `purple` color now. |
+| `color` not a string literal | see handling | Do not guess a runtime color. HTML: leave the expression. React and Angular: keep it when the expression's type only admits `danger`, `info`, `success`, `warning`, `primary`, `purple`, `red`, `yellow`, `green`, `light-blue`, `disabled`, `invalid` or `done`. Otherwise apply Unmapped props and handlers (`SKILL.md`). Say in the report that these are the accepted colors. |
+| `position="card"` / `position="button"` / `position="tabs"` | _(removed)_ | Delete the attribute in every form. A badge in a `ds-button` or `ds-tab` sits inline after the label by itself. For `card`, move the badge to `<ds-badge slot="badge">` inside the `ds-card` (top-right corner) and report it. |
+| _(none)_ | `pulse` | Not a legacy prop. Leave it unset. |
 
-### Icon and text now render together
-
-Legacy `bal-badge` hid the slotted text whenever `icon` was set — the component doc comment says so directly ("If a icon is present text should be hidden"), and at `size="small"` it hid both the icon and the text, showing an empty dot. `ds-badge` has no such hiding logic: the slot content and the icon always render side by side, except at `size="sm"`, which hides everything (matching the old `small` dot).
-
-So for every finding where `icon` is set and the size is not `small`/`sm`, the migrated badge will show the slotted text next to the icon where before only the icon was visible. Do not invent a hidden-span workaround to restore the old look. Rewrite the tag and props as described above, and mention every one of these findings in the report so the consumer can decide whether to remove the now-visible text.
+The status use of a badge (a badge that says "Open" or "Paid") belongs to `ds-status-label`, not `ds-badge`. Report every badge whose slotted text is a word instead of a count.
 
 ### Tags and imports
 
@@ -76,15 +74,17 @@ Write the report as `shared/report.md` describes, with the per-file summary unde
 
 Needs your attention when found:
 
-1. Every dropped `color="purple"`.
-2. Every badge with an `icon` whose slotted text now renders next to the icon, where only the icon showed before. The consumer decides whether to remove the now visible text.
-3. Every `color` left as a non-literal expression, with the framework outcome (left in HTML, kept or removed (Unmapped) in React and Angular) and the note that `disabled`, `info`, `danger`, `warning`, and `success` are the only styled colors now.
+1. Every badge that shows a number: it needs a `label` (accessible text) and has a `TODO`.
+2. Every `position` that was deleted, with the card badges that must move to `slot="badge"`.
+3. Every badge whose slot content could not move into `value`, and every badge whose slotted text is a word (use `ds-status-label`).
+4. Every `color` left as a non-literal expression, with the framework outcome (left in HTML, kept or removed (Unmapped) in React and Angular) and the list of accepted colors.
 
 Coverage only, written to the file:
 
-4. Every `color="grey"` renamed to `color="disabled"`.
-5. Every `color="red"`, `"yellow"` or `"green"` collapsed to `"danger"`, `"warning"` or `"success"`.
-6. Every `size="small"` or `"large"` rewritten to `"sm"` or `"lg"`.
+5. Every `color="grey"` renamed to `color="disabled"`.
+6. Every `color="red"`, `"yellow"` or `"green"` collapsed to `"danger"`, `"warning"` or `"success"`.
+7. Every `size="small"` (now a dot) or `"large"` rewritten to `"sm"` or `"lg"`.
+8. Every slotted text deleted because `icon` is set.
 
 Leave every change unstaged for the consumer to review, including `ds-migration-report.md`. Stop. Do not run `git add` or `git commit`.
 
