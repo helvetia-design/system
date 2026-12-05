@@ -8,6 +8,6 @@ New `ds-status-label` for states; `ds-tag` and `ds-badge` are reworked, one pill
 - Badge: the number goes in `value` (no more default slot), with new `label` and `max`, new colors and an `xs` size. The `position` prop is removed.
 - Card: new `badge` and `label` slots, placed with `labelPosition`.
 - Button, tabs and segment: a badge sits inline after the label. Segment items get `badge` and `badgeLabel`.
-- Close: new `action` (`close` or `remove`) and `subject`.
+- Close: new `action` (`close` or `remove`) and `subject`; corners now match the button (no circle).
 - Removed tag tokens: `--ds-tag-radius`, `--ds-tag-default-*`, `--ds-tag-close-gap`, and the `md` and old color tokens.
 - See the migration guide "Tag, Status label and Badge".

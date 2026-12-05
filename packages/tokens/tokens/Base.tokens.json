@@ -11360,7 +11360,7 @@
     "Close": {
       "Radius": {
         "$type": "dimension",
-        "$value": "{🔗 Alias.🔵 Radius.Rounded}",
+        "$value": "{🔗 Alias.🔵 Radius.Base}",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:1446",
           "com.figma.scopes": [
