@@ -282,7 +282,7 @@ export namespace Components {
     interface DsAppFooter {
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: AppFooterContainer;
         /**
@@ -316,7 +316,7 @@ export namespace Components {
         "closeSidebar": () => Promise<void>;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: AppNavbarContainer;
         /**
@@ -789,7 +789,10 @@ export namespace Components {
          */
         "controls": CarouselControls;
         /**
-          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
+          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1
+          * @md :2
+          * @lg :3
+          * @xl :4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major.
           * @default 'auto'
          */
         "itemsPerView": number | 'auto' | string;
@@ -869,6 +872,8 @@ export namespace Components {
           * @default 1
          */
         "cols": CheckboxGroupColumns;
+        "colsLg"?: CheckboxGroupColumns;
+        "colsMd"?: CheckboxGroupColumns;
         /**
           * @default 1
          */
@@ -960,12 +965,21 @@ export namespace Components {
          */
         "cols": CheckboxGroupColumns;
         /**
+          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+         */
+        "colsLg"?: CheckboxGroupColumns;
+        /**
+          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+         */
+        "colsMd"?: CheckboxGroupColumns;
+        /**
           * Defines the column size for mobile and bigger like the grid.
           * @default 1
          */
         "colsMobile": CheckboxGroupColumns;
         /**
           * Defines the column size for tablet and bigger like the grid.
+          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
           * @default 1
          */
         "colsTablet": CheckboxGroupColumns;
@@ -1441,10 +1455,9 @@ export namespace Components {
         "closable": boolean;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
-          * @default 'default'
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
-        "container": DrawerContainer;
+        "container"?: DrawerContainer;
         /**
           * Closes the drawer.
          */
@@ -2557,6 +2570,8 @@ export namespace Components {
           * @default 1
          */
         "cols": RadioGroupColumns;
+        "colsLg"?: RadioGroupColumns;
+        "colsMd"?: RadioGroupColumns;
         /**
           * @default 1
          */
@@ -2662,12 +2677,21 @@ export namespace Components {
          */
         "cols": RadioGroupColumns;
         /**
+          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+         */
+        "colsLg"?: RadioGroupColumns;
+        /**
+          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+         */
+        "colsMd"?: RadioGroupColumns;
+        /**
           * Defines the column size for mobile and bigger like the grid.
           * @default 1
          */
         "colsMobile": RadioGroupColumns;
         /**
           * Defines the column size for tablet and bigger like the grid.
+          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
           * @default 1
          */
         "colsTablet": RadioGroupColumns;
@@ -3088,7 +3112,7 @@ export namespace Components {
      */
     interface DsSheet {
         /**
-          * Defines the content width of the sheet. Leave unset for the default width, or use `'fluid'` for full width, or `'compact'` for a narrow layout.
+          * Defines the content width of the sheet. Leave unset or use `'page'` for the default width, `'full'` for full width, or `'narrow'` for a narrow layout. The values `'fluid'` and `'compact'` are deprecated, use `'full'` and `'narrow'`. Removed in next major.
          */
         "containerSize"?: SheetContainerSize;
     }
@@ -5639,7 +5663,7 @@ declare namespace LocalJSX {
      */
     interface DsAppFooter {
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: AppFooterContainer;
         /**
@@ -5672,7 +5696,7 @@ declare namespace LocalJSX {
      */
     interface DsAppNavbar {
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: AppNavbarContainer;
         /**
@@ -6194,7 +6218,10 @@ declare namespace LocalJSX {
          */
         "controls"?: CarouselControls;
         /**
-          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
+          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1
+          * @md :2
+          * @lg :3
+          * @xl :4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major.
           * @default 'auto'
          */
         "itemsPerView"?: number | 'auto' | string;
@@ -6282,6 +6309,8 @@ declare namespace LocalJSX {
           * @default 1
          */
         "cols"?: CheckboxGroupColumns;
+        "colsLg"?: CheckboxGroupColumns;
+        "colsMd"?: CheckboxGroupColumns;
         /**
           * @default 1
          */
@@ -6389,12 +6418,21 @@ declare namespace LocalJSX {
          */
         "cols"?: CheckboxGroupColumns;
         /**
+          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+         */
+        "colsLg"?: CheckboxGroupColumns;
+        /**
+          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+         */
+        "colsMd"?: CheckboxGroupColumns;
+        /**
           * Defines the column size for mobile and bigger like the grid.
           * @default 1
          */
         "colsMobile"?: CheckboxGroupColumns;
         /**
           * Defines the column size for tablet and bigger like the grid.
+          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
           * @default 1
          */
         "colsTablet"?: CheckboxGroupColumns;
@@ -6916,8 +6954,7 @@ declare namespace LocalJSX {
          */
         "closable"?: boolean;
         /**
-          * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`. Matches the `ds-container` sizing variants.
-          * @default 'default'
+          * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`. Matches the `ds-container` sizing variants. The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
          */
         "container"?: DrawerContainer;
         /**
@@ -8097,6 +8134,8 @@ declare namespace LocalJSX {
           * @default 1
          */
         "cols"?: RadioGroupColumns;
+        "colsLg"?: RadioGroupColumns;
+        "colsMd"?: RadioGroupColumns;
         /**
           * @default 1
          */
@@ -8208,12 +8247,21 @@ declare namespace LocalJSX {
          */
         "cols"?: RadioGroupColumns;
         /**
+          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+         */
+        "colsLg"?: RadioGroupColumns;
+        /**
+          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+         */
+        "colsMd"?: RadioGroupColumns;
+        /**
           * Defines the column size for mobile and bigger like the grid.
           * @default 1
          */
         "colsMobile"?: RadioGroupColumns;
         /**
           * Defines the column size for tablet and bigger like the grid.
+          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
           * @default 1
          */
         "colsTablet"?: RadioGroupColumns;
@@ -8719,7 +8767,7 @@ declare namespace LocalJSX {
      */
     interface DsSheet {
         /**
-          * Defines the content width of the sheet. Leave unset for the default width, or use `'fluid'` for full width, or `'compact'` for a narrow layout.
+          * Defines the content width of the sheet. Leave unset or use `'page'` for the default width, `'full'` for full width, or `'narrow'` for a narrow layout. The values `'fluid'` and `'compact'` are deprecated, use `'full'` and `'narrow'`. Removed in next major.
          */
         "containerSize"?: SheetContainerSize;
     }
@@ -9828,6 +9876,8 @@ declare namespace LocalJSX {
         "hideTrigger": boolean;
         "cols": CheckboxGroupColumns;
         "colsTablet": CheckboxGroupColumns;
+        "colsMd": CheckboxGroupColumns;
+        "colsLg": CheckboxGroupColumns;
         "colsMobile": CheckboxGroupColumns;
     }
     interface DsCheckboxGroupAttributes {
@@ -9836,6 +9886,8 @@ declare namespace LocalJSX {
         "cols": CheckboxGroupColumns;
         "colsMobile": CheckboxGroupColumns;
         "colsTablet": CheckboxGroupColumns;
+        "colsMd": CheckboxGroupColumns;
+        "colsLg": CheckboxGroupColumns;
         "control": boolean;
         "description": string;
         "disabled": boolean;
@@ -10149,6 +10201,8 @@ declare namespace LocalJSX {
         "cols": RadioGroupColumns;
         "colsMobile": RadioGroupColumns;
         "colsTablet": RadioGroupColumns;
+        "colsMd": RadioGroupColumns;
+        "colsLg": RadioGroupColumns;
         "disabled": boolean;
         "groupDisabled": boolean;
         "groupReadonly": boolean;
@@ -10170,6 +10224,8 @@ declare namespace LocalJSX {
         "cols": RadioGroupColumns;
         "colsMobile": RadioGroupColumns;
         "colsTablet": RadioGroupColumns;
+        "colsMd": RadioGroupColumns;
+        "colsLg": RadioGroupColumns;
         "description": string;
         "disabled": boolean;
         "invalid": boolean;

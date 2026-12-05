@@ -1,6 +1,7 @@
 import { Config } from 'style-dictionary'
+import { ROOT_FONT_SIZE_PX } from './css-value.js'
 
-const basePxFontSize = 16
+const basePxFontSize = ROOT_FONT_SIZE_PX
 const mode = 'Base'
 
 // Shared with config.brand.ts — a brand's css platform must transform every token type the same

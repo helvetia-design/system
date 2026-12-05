@@ -1183,9 +1183,36 @@
       }
     },
     "📐 Breakpoint": {
+      "SM": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.0}"
+      },
+      "MD": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.6}"
+      },
+      "LG": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.2}"
+      },
+      "XL": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}"
+      },
+      "FluidMin": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.7}",
+        "$description": "Viewport width where fluid tokens sit at their min value."
+      },
+      "FluidMax": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}",
+        "$description": "Viewport width where fluid tokens reach their max value."
+      },
       "Tablet": {
         "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.1}",
+        "$value": "{🔗 Alias.📐 Breakpoint.MD}",
+        "$description": "Deprecated — use MD. Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:169",
           "com.figma.scopes": [
@@ -1195,7 +1222,8 @@
       },
       "Desktop": {
         "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.2}",
+        "$value": "{🔗 Alias.📐 Breakpoint.LG}",
+        "$description": "Deprecated — use LG. Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:170",
           "com.figma.scopes": [
@@ -1206,7 +1234,7 @@
       "DesktopLG": {
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Breakpoint.3}",
-        "$description": "HighDefinition",
+        "$description": "Deprecated — use XL (1280 step dropped). Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:171",
           "com.figma.scopes": [
@@ -1216,8 +1244,8 @@
       },
       "DesktopXL": {
         "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}",
-        "$description": "Widescreen",
+        "$value": "{🔗 Alias.📐 Breakpoint.XL}",
+        "$description": "Deprecated — use XL. Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:172",
           "com.figma.scopes": [
@@ -1228,7 +1256,7 @@
       "Desktop2XL": {
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Breakpoint.5}",
-        "$description": "FullHD",
+        "$description": "Deprecated — use XL (1920 step dropped). Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:173",
           "com.figma.scopes": [
@@ -1257,7 +1285,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
         },
         "Default": {
           "$type": "dimension",
@@ -1267,13 +1296,45 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Page. Removed in next major."
         },
         "Fluid": {
           "$type": "string",
-          "$value": "{🌐 Global.📏 Dimension.Container.Full}",
+          "$value": "{🔗 Alias.🗃️ Container.Width.Full}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:177",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          },
+          "$description": "Deprecated — use Container.Width.Full. Removed in next major."
+        },
+        "Page": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Container.7}",
+          "$description": "Max content width of the page container (default).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Narrow": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Container.6}",
+          "$description": "Max content width of the narrow container (reading width).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Full": {
+          "$type": "string",
+          "$value": "{🌐 Global.📏 Dimension.Container.Full}",
+          "$description": "Full-width container, no max width.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
@@ -2152,6 +2213,10 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "Display": {
+          "$type": "number",
+          "$value": "{🌐 Global.🔤 Font.LineHeight.5}"
         }
       },
       "Weight": {
@@ -6383,6 +6448,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.20}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.20}",
+            "max": "{🌐 Global.📏 Dimension.Space.24}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.20}",
             "tablet": "{🌐 Global.📏 Dimension.Space.20}",
@@ -6403,6 +6476,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.24}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.24}",
+            "max": "{🌐 Global.📏 Dimension.Space.32}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.24}",
             "tablet": "{🌐 Global.📏 Dimension.Space.24}",
@@ -6423,6 +6504,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.32}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.32}",
+            "max": "{🌐 Global.📏 Dimension.Space.48}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.32}",
             "tablet": "{🌐 Global.📏 Dimension.Space.40}",
@@ -6443,6 +6532,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.48}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.48}",
+            "max": "{🌐 Global.📏 Dimension.Space.64}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.48}",
             "tablet": "{🌐 Global.📏 Dimension.Space.56}",
@@ -6463,6 +6560,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.56}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.56}",
+            "max": "{🌐 Global.📏 Dimension.Space.96}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.56}",
             "tablet": "{🌐 Global.📏 Dimension.Space.72}",
@@ -6483,6 +6588,14 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Space.64}",
         "$extensions": {
+          "com.helvetia.fluid": {
+            "min": "{🌐 Global.📏 Dimension.Space.64}",
+            "max": "{🌐 Global.📏 Dimension.Space.128}",
+            "step": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
           "com.helvetia.responsive": {
             "mobile": "{🌐 Global.📏 Dimension.Space.64}",
             "tablet": "{🌐 Global.📏 Dimension.Space.96}",
@@ -6598,6 +6711,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.16}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.16}",
+              "max": "{🌐 Global.🔤 Font.Size.18}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.16}",
               "tablet": "{🌐 Global.🔤 Font.Size.18}",
@@ -6638,6 +6759,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.24}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.24}",
+              "max": "{🌐 Global.🔤 Font.Size.32}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.24}",
               "tablet": "{🌐 Global.🔤 Font.Size.32}",
@@ -6658,6 +6787,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.28}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.28}",
+              "max": "{🌐 Global.🔤 Font.Size.40}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.28}",
               "tablet": "{🌐 Global.🔤 Font.Size.40}",
@@ -6678,6 +6815,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.32}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.32}",
+              "max": "{🌐 Global.🔤 Font.Size.48}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.32}",
               "tablet": "{🌐 Global.🔤 Font.Size.48}",
@@ -6698,6 +6843,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.48}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.48}",
+              "max": "{🌐 Global.🔤 Font.Size.80}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.48}",
               "tablet": "{🌐 Global.🔤 Font.Size.80}",
@@ -6718,6 +6871,14 @@
           "$type": "dimension",
           "$value": "{🌐 Global.🔤 Font.Size.20}",
           "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.🔤 Font.Size.20}",
+              "max": "{🌐 Global.🔤 Font.Size.24}",
+              "step": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.🔤 Font.Size.20}",
               "tablet": "{🌐 Global.🔤 Font.Size.24}",
@@ -6775,6 +6936,78 @@
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
+        },
+        "$description": "Deprecated — use Container.Gutter.Page / Narrow / Full. Removed in next major."
+      },
+      "Gutter": {
+        "Page": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.16}",
+          "$description": "Inline padding of the page container, fluid 16→64 px.",
+          "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.📏 Dimension.Space.16}",
+              "max": "{🌐 Global.📏 Dimension.Space.64}",
+              "step": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "com.helvetia.responsive": {
+              "mobile": "{🌐 Global.📏 Dimension.Space.16}",
+              "tablet": "{🌐 Global.📏 Dimension.Space.32}",
+              "desktop": "{🌐 Global.📏 Dimension.Space.64}"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Narrow": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.16}",
+          "$description": "Inline padding of the narrow container, fluid 16→48 px.",
+          "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.📏 Dimension.Space.16}",
+              "max": "{🌐 Global.📏 Dimension.Space.48}",
+              "step": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "com.helvetia.responsive": {
+              "mobile": "{🌐 Global.📏 Dimension.Space.16}",
+              "tablet": "{🌐 Global.📏 Dimension.Space.28}",
+              "desktop": "{🌐 Global.📏 Dimension.Space.48}"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Full": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.16}",
+          "$description": "Inline padding of the full container, fluid 16→32 px.",
+          "$extensions": {
+            "com.helvetia.fluid": {
+              "min": "{🌐 Global.📏 Dimension.Space.16}",
+              "max": "{🌐 Global.📏 Dimension.Space.32}",
+              "step": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "com.helvetia.responsive": {
+              "mobile": "{🌐 Global.📏 Dimension.Space.16}",
+              "tablet": "{🌐 Global.📏 Dimension.Space.24}",
+              "desktop": "{🌐 Global.📏 Dimension.Space.32}"
+            },
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
         }
       }
     }
@@ -6989,7 +7222,8 @@
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
-        }
+        },
+        "$description": "Deprecated — use Container.Gutter.Page. Removed in next major."
       },
       "PaddingY": {
         "$type": "dimension",
@@ -7010,7 +7244,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Page. Removed in next major."
         },
         "Fluid": {
           "$type": "string",
@@ -7020,7 +7255,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Full. Removed in next major."
         },
         "Compact": {
           "$type": "dimension",
@@ -7030,7 +7266,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
         }
       }
     },
@@ -7449,7 +7686,7 @@
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
             "fontSize": "{📱 Device.🔤 Text.Size.4XL}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
-            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Display}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
             "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
             "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
@@ -7475,7 +7712,7 @@
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
             "fontSize": "{📱 Device.🔤 Text.Size.5XL}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
-            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Display}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
             "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
             "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
@@ -7501,7 +7738,7 @@
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
             "fontSize": "{📱 Device.🔤 Text.Size.4XL}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Light}",
-            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Display}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
             "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
             "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
@@ -7527,7 +7764,7 @@
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
             "fontSize": "{📱 Device.🔤 Text.Size.5XL}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Light}",
-            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Display}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
             "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
             "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
@@ -16703,7 +16940,8 @@
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated — use Container.Gutter.Page. Removed in next major."
           }
         },
         "Brand": {
@@ -17495,7 +17733,8 @@
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated — use Container.Width.Page. Removed in next major."
             },
             "Fluid": {
               "$type": "string",
@@ -17505,7 +17744,8 @@
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated — use Container.Width.Full. Removed in next major."
             },
             "Compact": {
               "$type": "dimension",
@@ -17515,7 +17755,8 @@
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
             }
           }
         },
@@ -17826,7 +18067,7 @@
       },
       "MarginInline": {
         "$type": "dimension",
-        "$value": "{📱 Device.🗃️ Container.Space}",
+        "$value": "{🧩 Component.Container.Gutter.Page}",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:2334",
           "com.figma.scopes": [
@@ -17853,7 +18094,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Page. Removed in next major."
         },
         "Fluid": {
           "$type": "string",
@@ -17863,7 +18105,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Full. Removed in next major."
         },
         "Compact": {
           "$type": "dimension",
@@ -17873,7 +18116,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
         }
       }
     },
@@ -25997,9 +26241,14 @@
       },
       "Padding": {
         "$type": "dimension",
-        "$value": "{📱 Device.↔️ Space.MD}",
+        "$value": "{🌐 Global.📏 Dimension.Space.20}",
+        "$description": "Popup panel padding. Stays stepped, not fluid: half of Closable.PaddingEnd.",
         "$extensions": {
-          "com.figma.variableId": "VariableID:13:3264",
+          "com.helvetia.responsive": {
+            "mobile": "{🌐 Global.📏 Dimension.Space.20}",
+            "tablet": "{🌐 Global.📏 Dimension.Space.20}",
+            "desktop": "{🌐 Global.📏 Dimension.Space.24}"
+          },
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
@@ -26155,7 +26404,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Page. Removed in next major."
         },
         "Fluid": {
           "$type": "string",
@@ -26165,7 +26415,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Full. Removed in next major."
         },
         "Compact": {
           "$type": "dimension",
@@ -26175,7 +26426,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated — use Container.Width.Narrow. Removed in next major."
         }
       }
     },
@@ -27579,6 +27831,72 @@
           ]
         }
       }
+    },
+    "Container": {
+      "Width": {
+        "Page": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🗃️ Container.Width.Page}",
+          "$description": "Max content width of the page (default) container variant.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Narrow": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🗃️ Container.Width.Narrow}",
+          "$description": "Max content width of the narrow container variant.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Full": {
+          "$type": "string",
+          "$value": "{🔗 Alias.🗃️ Container.Width.Full}",
+          "$description": "Max content width of the full container variant.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "Gutter": {
+        "Page": {
+          "$type": "dimension",
+          "$value": "{📱 Device.🗃️ Container.Gutter.Page}",
+          "$description": "Inline padding of the page (default) container variant (fluid).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Narrow": {
+          "$type": "dimension",
+          "$value": "{📱 Device.🗃️ Container.Gutter.Narrow}",
+          "$description": "Inline padding of the narrow container variant (fluid).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Full": {
+          "$type": "dimension",
+          "$value": "{📱 Device.🗃️ Container.Gutter.Full}",
+          "$description": "Inline padding of the full container variant (fluid).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      }
     }
   },
   "🌐 Global": {
@@ -27692,12 +28010,27 @@
         }
       },
       "Breakpoint": {
+        "0": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        "6": {
+          "$type": "dimension",
+          "$value": {
+            "value": 768,
+            "unit": "px"
+          }
+        },
         "1": {
           "$type": "dimension",
           "$value": {
             "value": 769,
             "unit": "px"
           },
+          "$description": "Deprecated — use Breakpoint.6 (768). Removed in next major.",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3487",
             "com.figma.scopes": [
@@ -27755,6 +28088,13 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        },
+        "7": {
+          "$type": "dimension",
+          "$value": {
+            "value": 360,
+            "unit": "px"
           }
         }
       },
@@ -27819,6 +28159,32 @@
           },
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3496",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "6": {
+          "$type": "dimension",
+          "$value": {
+            "value": 800,
+            "unit": "px"
+          },
+          "$description": "800 px. Narrow container content width.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "7": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1400,
+            "unit": "px"
+          },
+          "$description": "1400 px. Page container content width.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
@@ -30609,6 +30975,10 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "5": {
+          "$type": "number",
+          "$value": 1.1
         }
       },
       "LetterSpacing": {

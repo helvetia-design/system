@@ -326,11 +326,11 @@ $stack-space: ('3xs', '2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl');
   &.has-space-none {
     gap: 0;
 
-    @include tablet {
+    @include from-md {
       gap: 0;
     }
 
-    @include desktop {
+    @include from-lg {
       gap: 0;
     }
   }
@@ -340,11 +340,11 @@ $stack-space: ('3xs', '2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl');
   &.has-space-col-none {
     column-gap: 0;
 
-    @include tablet {
+    @include from-md {
       column-gap: 0;
     }
 
-    @include desktop {
+    @include from-lg {
       column-gap: 0;
     }
   }
@@ -354,11 +354,11 @@ $stack-space: ('3xs', '2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl');
   &.has-space-row-none {
     row-gap: 0;
 
-    @include tablet {
+    @include from-md {
       row-gap: 0;
     }
 
-    @include desktop {
+    @include from-lg {
       row-gap: 0;
     }
   }

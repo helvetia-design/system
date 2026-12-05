@@ -198,3 +198,93 @@ test('should expose aria-expanded on the hamburger in both states', async ({ pag
 
   await expect(navbar.hamburger).toHaveAttribute('aria-expanded', 'true')
 })
+
+test.describe('deprecated container value', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  test('should warn once and render the narrow gutter for container="compact"', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('ds-app-navbar')) warnings.push(msg.text())
+    })
+    await page.mount(`<ds-app-navbar container="compact"><a href="/" slot="brand">Logo</a></ds-app-navbar>`)
+    const container = page.locator('ds-app-navbar #container')
+    await expect(container).toHaveClass(/is-narrow/)
+    await expect(container).toHaveCSS('padding-left', '48px')
+    expect(warnings).toHaveLength(1)
+  })
+})
+
+test.describe('deprecated --app-navbar-max-width', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  test('should still be the whole max-width, gutter included', async ({ page }) => {
+    await page.mount(
+      `<ds-app-navbar style="--app-navbar-max-width: 700px"><a href="/" slot="brand">Logo</a></ds-app-navbar>`,
+    )
+    await expect(page.locator('ds-app-navbar #container')).toHaveCSS('max-width', '700px')
+  })
+})
+
+test.describe('container values', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  const mount = (container: string) => `<ds-app-navbar ${container}><a href="/" slot="brand">Logo</a></ds-app-navbar>`
+
+  for (const [value, cls] of [
+    ['default', 'is-page'],
+    ['fluid', 'is-full'],
+  ] as const) {
+    test(`should map deprecated container="${value}" to ${cls} and warn once`, async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('ds-app-navbar')) warnings.push(msg.text())
+      })
+      await page.mount(mount(`container="${value}"`))
+      await expect(page.locator('ds-app-navbar #container')).toHaveClass(new RegExp(cls))
+      expect(warnings).toHaveLength(1)
+    })
+  }
+
+  test('should render the full gutter for container="full"', async ({ page }) => {
+    await page.mount(mount('container="full"'))
+    const container = page.locator('ds-app-navbar #container')
+    await expect(container).toHaveClass(/is-full/)
+    await expect(container).toHaveCSS('padding-left', '32px')
+  })
+
+  test('should warn and re-map when container changes at runtime', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('ds-app-navbar')) warnings.push(msg.text())
+    })
+    await page.mount(mount('container="page"'))
+    await page.locator('ds-app-navbar').evaluate(el => ((el as any).container = 'fluid'))
+    await expect(page.locator('ds-app-navbar #container')).toHaveClass(/is-full/)
+    expect(warnings).toHaveLength(1)
+  })
+
+  test('should use the --app-navbar-p fallback as the gutter', async ({ page }) => {
+    await page.mount(`<ds-app-navbar style="--app-navbar-p: 7px"><a href="/" slot="brand">Logo</a></ds-app-navbar>`)
+    await expect(page.locator('ds-app-navbar #container')).toHaveCSS('padding-left', '7px')
+  })
+})
+
+// S13 — sidebar (touch) mode flips at lg (1024px)
+for (const [width, sidebar] of [
+  [1023, true],
+  [1024, false],
+] as const) {
+  test(`should ${sidebar ? '' : 'not '}be in sidebar mode at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.mount(`
+      <ds-app-navbar>
+        <a href="/" slot="brand">Logo</a>
+        <a href="/about" slot="menu-start">About</a>
+      </ds-app-navbar>
+    `)
+
+    const navbar = page.locator('ds-app-navbar')
+    await (sidebar ? expect(navbar).toHaveClass(/is-sidebar-mode/) : expect(navbar).not.toHaveClass(/is-sidebar-mode/))
+  })
+}

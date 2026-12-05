@@ -1,5 +1,6 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
+@use '../../structure/container/container.mixin' as container;
 
 /**
  * @prop --sheet-background: Background color of the sheet panel (defaults to white).
@@ -9,9 +10,9 @@
  * @prop --sheet-z-index: Stacking level of the sheet (defaults to the sticky z-index).
  * @prop --sheet-margin-inline: Inline margin between the sheet panel and the viewport edges.
  * @prop --sheet-padding: Inner padding of the sheet panel.
- * @prop --sheet-width-default: Max width of the sheet panel in its default size.
- * @prop --sheet-width-fluid: Max width of the sheet panel when `container-size="fluid"`.
- * @prop --sheet-width-compact: Max width of the sheet panel when `container-size="compact"`.
+ * @prop --sheet-width-default: @deprecated Use the container width tokens. Max width for the `page` (default) variant.
+ * @prop --sheet-width-fluid: @deprecated Use the container width tokens. Max width for the `full` (fluid) variant.
+ * @prop --sheet-width-compact: @deprecated Use the container width tokens. Max width for the `narrow` (compact) variant.
  */
 
 // ─── Variables ────────────────────────────────────────────────────────────────
@@ -23,10 +24,9 @@
   @include vars.local(sheet-position-bottom, var(--ds-sheet-position-bottom));
   @include vars.local(sheet-z-index, var(--ds-sheet-z-index));
   @include vars.local(sheet-margin-inline, var(--ds-sheet-margin-inline));
-  @include vars.local(sheet-padding, var(--ds-sheet-padding));
-  @include vars.local(sheet-width-default, var(--ds-sheet-width-default));
-  @include vars.local(sheet-width-fluid, var(--ds-sheet-width-fluid));
-  @include vars.local(sheet-width-compact, var(--ds-sheet-width-compact));
+  // Public --sheet-padding is the whole padding when set; unset → block padding + container gutter.
+  @include vars.local(sheet-padding);
+  --_sheet-py: var(--ds-sheet-padding);
 
   display: block;
   position: fixed;
@@ -42,21 +42,19 @@
 :host .ds-container {
   margin-block: 0;
   margin-inline: var(--_sheet-margin-inline);
-  max-width: var(--_sheet-width-default);
 
-  @include desktop {
+  @include from-lg {
     margin-inline: auto;
   }
   background-color: var(--_sheet-background);
   border-radius: var(--_sheet-radius);
   box-shadow: var(--_sheet-shadow);
-  padding: var(--_sheet-padding);
 
-  &.is-fluid {
-    max-width: var(--_sheet-width-fluid);
-  }
+  @include container.container-variants(
+    $max: '--sheet-width-default',
+    $max-narrow: '--sheet-width-compact',
+    $max-full: '--sheet-width-fluid'
+  );
 
-  &.is-compact {
-    max-width: var(--_sheet-width-compact);
-  }
+  padding: var(--_sheet-padding, var(--_sheet-py) var(--_container-px));
 }

@@ -25,8 +25,8 @@ import {
 
 <Banner label="Grid" section="Foundation" color="yellow">
   <Lead>
-    The Helvetia Design System grid system is a fully responsive and 12 column layout system with six default breakpoints
-    and five container layouts.
+    The Helvetia Design System grid system is a fully responsive and 12 column layout system with four default breakpoints
+    and three container layouts.
   </Lead>
 </Banner>
 
@@ -42,31 +42,20 @@ import GridOverview from '../assets/images/foundations/grid/overview.svg'
 
 Every webpage is accessed by different screen sizes and resolutions. To create a responsive webpage use the defined breakpoints.
 
-The are 6 breakpoints:
+There are 4 breakpoints, named by size. Build mobile first and add styles from the breakpoint you need.
 
 <Markdown>
   {`
-| Breakpoint          | min-width |
-| ------------------- | --------- |
-| **Mobile**          | 0px       |
-| **Tablet**          | 769px     |
-| **Desktop**         | 1024px    |
-| **High-Definition** | 1280px    |
-| **Widescreen**      | 1440px    |
-| **FullHD**          | 1920px    |
+| Breakpoint | min-width |
+| ---------- | --------- |
+| **sm**     | 0px       |
+| **md**     | 768px     |
+| **lg**     | 1024px    |
+| **xl**     | 1440px    |
 `}
 </Markdown>
 
-### Breakpoint Ranges
-
-<Markdown>
-  {`
-| Breakpoint  | min-width          | Description                      |
-| ----------- | ------------------ | -------------------------------- |
-| **Touch**   | 0px to 1023px      | Combines mobile and tablet       |
-| **Desktop** | 1024px to infinity | Combines all desktop breakpoints |
-`}
-</Markdown>
+The old names (Mobile, Tablet, Desktop, High-Definition, Widescreen, FullHD) and the 1280px and 1920px steps are deprecated and removed in the next major. See the migration table on the Breakpoints page. In the grid, `@md:`, `@lg:` and `@xl:` column classes follow the width of the grid, not the viewport. Utility classes such as `md:p-lg` follow the viewport.
 
 ## Containers
 
@@ -80,11 +69,11 @@ import LayoutOverview from '../assets/images/foundations/layout/layout.svg'
 
 <Markdown>
   {`
-| Container   | Usage                                                       | max-width |
-| ----------- | ----------------------------------------------------------- | --------- |
-| **default** | Default container for the most use cases.                   | 1496px    |
-| **compact** | Should be used for sales funnels and small forms.           | 896px     |
-| **fluid**   | For large application to use the whole width of the screen. | 100%      |
+| Container  | Usage                                                       | Content max width | Gutter       |
+| ---------- | ----------------------------------------------------------- | ----------------- | ------------ |
+| **page**   | Default container for the most use cases.                   | 1400px            | 16px to 64px |
+| **narrow** | Should be used for sales funnels and small forms.           | 800px             | 16px to 48px |
+| **full**   | For large application to use the whole width of the screen. | none              | 16px to 32px |
 `}
 </Markdown>
 
@@ -113,6 +102,10 @@ import Grid from '../assets/images/foundations/grid/grid.svg'
     <LinkCard
       pageTitle="CSS Utilities/Grid/Grid System"
       description="Determines how flex lines are distributed between and around items"
+    />
+    <LinkCard
+      pageTitle="Development/Migrations/Breakpoints and Fluid"
+      description="Move from the old breakpoint names, prefixes and container variants to the new ones."
     />
   </LinkCards>
 </Footer>

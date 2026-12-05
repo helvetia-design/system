@@ -1,26 +1,43 @@
 import type { VariantObject } from 'unocss'
+import {
+  DsAliasBreakpointMd,
+  DsAliasBreakpointLg,
+  DsAliasBreakpointXl,
+  DsAliasBreakpointTablet,
+  DsAliasBreakpointDesktop,
+  DsAliasBreakpointDesktopLg,
+  DsAliasBreakpointDesktopXl,
+  DsAliasBreakpointDesktop2Xl,
+} from '@helvetia-design/tokens'
 
 interface BreakpointDef {
   min?: string
   max?: string
 }
 
-const breakpoints: Record<string, BreakpointDef> = {
-  'mobile': { max: '768px' },
-  'tablet': { min: '769px' },
-  'tablet-only': { min: '769px', max: '1023px' },
-  'touch': { max: '1023px' },
-  'desktop': { min: '1024px' },
-  'desktop-only': { min: '1024px', max: '1279px' },
-  'desktop-lg': { min: '1280px' },
-  'desktop-xl': { min: '1440px' },
-  'desktop-2xl': { min: '1920px' },
+// Token px -> em, so queries follow the user's default font size (same as the SCSS bp() function).
+const em = (px: number) => `${px / 16}em`
+
+// md/lg/xl are the size-named prefixes. The rest is deprecated, removed in next major.
+export const breakpoints: Record<string, BreakpointDef> = {
+  'md': { min: em(DsAliasBreakpointMd) },
+  'lg': { min: em(DsAliasBreakpointLg) },
+  'xl': { min: em(DsAliasBreakpointXl) },
+  'mobile': { max: em(DsAliasBreakpointTablet) },
+  'tablet': { min: em(DsAliasBreakpointTablet) },
+  'tablet-only': { min: em(DsAliasBreakpointTablet), max: em(DsAliasBreakpointDesktop) },
+  'touch': { max: em(DsAliasBreakpointDesktop) },
+  'desktop': { min: em(DsAliasBreakpointDesktop) },
+  'desktop-only': { min: em(DsAliasBreakpointDesktop), max: em(DsAliasBreakpointDesktopLg) },
+  'desktop-lg': { min: em(DsAliasBreakpointDesktopLg) },
+  'desktop-xl': { min: em(DsAliasBreakpointDesktopXl) },
+  'desktop-2xl': { min: em(DsAliasBreakpointDesktop2Xl) },
 }
 
 function mediaQuery({ min, max }: BreakpointDef): string {
-  if (min && max) return `screen and (min-width: ${min}) and (max-width: ${max})`
-  if (min) return `screen and (min-width: ${min})`
-  return `screen and (max-width: ${max})`
+  if (min && max) return `screen and (width >= ${min}) and (width < ${max})`
+  if (min) return `screen and (width >= ${min})`
+  return `screen and (width < ${max})`
 }
 
 export const responsiveVariants: VariantObject[] = Object.entries(breakpoints).map(([name, def]) => ({

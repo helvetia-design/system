@@ -363,7 +363,7 @@
   align-items: flex-start;
   gap: var(--_tabs-vertical-gap);
 
-  @include mobile {
+  @include until-md {
     gap: var(--_tabs-vertical-gap-mobile);
   }
 }

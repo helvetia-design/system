@@ -5,7 +5,7 @@
     display: grid;
     gap: var(--ds-checkbox-group-gap-stacked);
 
-    @include tablet() {
+    @include from-md() {
       display: flex;
       gap: var(--ds-checkbox-group-gap-inline);
     }

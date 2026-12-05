@@ -159,6 +159,10 @@ $focus-overhang: 7px;
   position: relative;
 }
 
+:host(.is-tile) .carousel-track.has-container-widths {
+  container: ds-carousel / inline-size;
+}
+
 :host(.is-tile) .carousel-track {
   flex: 1;
   min-width: 0;

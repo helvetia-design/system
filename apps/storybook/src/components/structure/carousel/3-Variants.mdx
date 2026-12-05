@@ -60,8 +60,9 @@ product tiles with brand icons. Use `steps` to control how many items scroll per
 <StoryHeading of={CarouselStories.ItemsPerView}></StoryHeading>
 
 In the `tile` variant, `items-per-view` divides the width equally. A number applies at every width. A string sets it per
-breakpoint with the same prefixes as `ds-col`: `"1 tablet:2 desktop:3"` shows one item, two from the tablet and three
-from the desktop breakpoint. Resize the window to see it change.
+breakpoint with the prefixes `@md:`, `@lg:` and `@xl:`: `"1 @md:2 @lg:3"` shows one item, two from 48em and three from 64em
+of the carousel's own width, not the viewport. Resize the window to see it change. Only values that use these prefixes make the track respond to its own width. The viewport-based `tablet:` and
+`desktop:` prefixes still follow the viewport, are deprecated and warn once.
 
 <CanvasTabs htmlOf={CarouselStories.ItemsPerViewHtml} of={CarouselStories.ItemsPerView} />
 

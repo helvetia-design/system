@@ -140,7 +140,7 @@
 
 // ─── Mobile: smaller circle and font ─────────────────────────────────────────
 
-@include mobile {
+@include until-md {
   .circle {
     width: var(--_steps-circle-size-sm);
     height: var(--_steps-circle-size-sm);
@@ -242,7 +242,7 @@
   white-space: normal;
 }
 
-@include mobile {
+@include until-md {
   :host(.is-navigation) ::slotted(a) {
     @include typo.apply-token('steps-step-typo-sm');
   }

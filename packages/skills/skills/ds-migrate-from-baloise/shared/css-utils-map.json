@@ -18,10 +18,13 @@
       "desktop-xl",
       "focus",
       "hover",
+      "lg",
+      "md",
       "mobile",
       "tablet",
       "tablet-only",
-      "touch"
+      "touch",
+      "xl"
     ],
     "identical": [
       {

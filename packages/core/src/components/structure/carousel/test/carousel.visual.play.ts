@@ -1,4 +1,4 @@
-import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { expectScreenshot, fluidViewportTests, screenshot, test } from '@helvetia-design/playwright'
 import { TAG, VARIANTS } from './carousel.variants'
 
 const image = screenshot(TAG)
@@ -14,4 +14,6 @@ test.describe('host', () => {
       await expectScreenshot(el, image(variant))
     })
   })
+
+  fluidViewportTests(['product', 'slides-with-dots', 'responsive-items-per-view'], n => image(`fluid-${n}`))
 })

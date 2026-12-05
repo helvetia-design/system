@@ -564,6 +564,25 @@
           <div class="ds-form-col tablet:is-3 desktop:is-3 s-bg-3 p-sm text-align-center">full / half / various</div>
         </div>
       </section>
+
+      <!-- Container-based: @md:/@lg:/@xl: follow the form width -->
+      <section data-testid="container-responsive">
+        <span>Container (Full, md half, lg third, xl quarter)</span>
+        <div class="ds-form">
+          <div class="ds-form-col @md:is-6 @lg:is-4 @xl:is-3 s-bg-1 p-sm text-align-center">
+            full / half / third / quarter
+          </div>
+          <div class="ds-form-col @md:is-6 @lg:is-4 @xl:is-3 s-bg-2 p-sm text-align-center">
+            full / half / third / quarter
+          </div>
+          <div class="ds-form-col @md:is-6 @lg:is-4 @xl:is-3 s-bg-3 p-sm text-align-center">
+            full / half / third / quarter
+          </div>
+          <div class="ds-form-col @md:is-6 @lg:is-4 @xl:is-3 s-bg-1 p-sm text-align-center">
+            full / half / third / quarter
+          </div>
+        </div>
+      </section>
     </main>
   </body>
 </html>

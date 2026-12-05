@@ -8,6 +8,9 @@
         "$TURBO_ROOT$/apps/storybook/public/assets/css/*.tokens.css",
         "$TURBO_ROOT$/apps/storybook/public/assets/css/*.override.css"
       ]
+    },
+    "test": {
+      "dependsOn": ["$TURBO_EXTENDS$", "build"]
     }
   }
 }

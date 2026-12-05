@@ -14,6 +14,7 @@ export const HOST_VARIANTS = [
   'field-invalid-slot',
   'tile-basic',
   'tile-columns',
+  'tile-columns-md-lg',
   'tile-invalid',
   'tile-disabled',
   'tile-stack',

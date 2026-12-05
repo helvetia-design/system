@@ -9,6 +9,7 @@ import {
   OneOf,
   Type,
   raf,
+  warnOnce,
   prefersReducedMotion,
   scrollBehavior,
 } from '@utils'
@@ -58,6 +59,8 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   @State() private canScrollLeft = false
   @State() private canScrollRight = false
   @State() private dragging = false
+  // only `@md:`/`@lg:`/`@xl:` values need the track as size container; legacy-only values stay viewport-based
+  @State() private containerWidths = false
 
   /**
    * PUBLIC PROPERTY API
@@ -79,7 +82,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   readonly variant: CarouselVariant = 'slide'
 
   /**
-   * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
+   * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1 @md:2 @lg:3 @xl:4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major.
    */
   @Prop()
   readonly itemsPerView: number | 'auto' | string = 'auto'
@@ -409,6 +412,10 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  private warnPrefix(message: string) {
+    warnOnce(this.el, `[ds-carousel] ${message}`)
+  }
+
   private getItems(): HTMLDsCarouselItemElement[] {
     return directChildren<HTMLDsCarouselItemElement>(this.el, byTagName('DS-CAROUSEL-ITEM'))
   }
@@ -417,12 +424,33 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     const items = this.getItems()
     this.itemCount = items.length
 
-    // "1 tablet:2 desktop:3": bare token = base, `tablet:`/`desktop:` = from that breakpoint up
-    const widths: Record<string, string | undefined> = { '': undefined, '-tablet': undefined, '-desktop': undefined }
-    for (const token of String(this.itemsPerView).trim().split(/\s+/)) {
-      const [, bp = '', n] = token.match(/^(?:(tablet|desktop):)?(\d+(?:\.\d+)?)$/) ?? []
-      if (n) widths[bp && `-${bp}`] = n
+    // "1 @md:2 @lg:3": bare token = base, `@md:`/`@lg:`/`@xl:` = from that container width up (legacy `tablet:`/`desktop:` = viewport)
+    const widths: Record<string, string | undefined> = {
+      '': undefined,
+      '-md': undefined,
+      '-lg': undefined,
+      '-xl': undefined,
+      '-tablet': undefined,
+      '-desktop': undefined,
     }
+    for (const token of String(this.itemsPerView).trim().split(/\s+/)) {
+      const [, bp = '', n] = token.match(/^(?:(@md|@lg|@xl|md|lg|xl|tablet|desktop):)?(\d+(?:\.\d+)?)$/) ?? []
+      if (!n) continue
+      const legacy = bp === 'tablet' || bp === 'desktop'
+      if (bp && !bp.startsWith('@') && !legacy) {
+        // bare md:/lg:/xl: mean viewport elsewhere; here only container width exists, so ignore instead of guessing
+        this.warnPrefix(`items-per-view "${bp}:" is ignored. Use "@${bp}:" (container width).`)
+        continue
+      }
+      widths[bp && `-${bp.replace('@', '')}`] = n
+      if (legacy) {
+        this.warnPrefix(
+          `items-per-view "${bp}:" is deprecated. Use "${bp === 'tablet' ? '@md' : '@lg'}:". Removed in next major.`,
+        )
+      }
+    }
+
+    this.containerWidths = ['-md', '-lg', '-xl'].some(k => widths[k])
 
     items.forEach((item, i) => {
       item.index = i + 1
@@ -565,7 +593,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
 
     const track = (
       <div
-        class={{ 'carousel-track': true, 'is-dragging': this.dragging }}
+        class={{ 'carousel-track': true, 'is-dragging': this.dragging, 'has-container-widths': this.containerWidths }}
         part="track"
         role="region"
         aria-label={this.label || i18n.scrollLeft}

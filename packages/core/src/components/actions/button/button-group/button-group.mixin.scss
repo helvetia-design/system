@@ -25,7 +25,7 @@
   //
   // Mobile everything is stretched
   // --------------------------------
-  @include mobile {
+  @include until-md {
     ::slotted(.ds-button:not(.is-square)),
     .ds-button:not(.is-square) {
       flex: 1 1 auto;
@@ -69,7 +69,7 @@
     // Column default is start-aligned; `is-center`/`is-right` override below
     --mod-buttons-align-items: flex-start;
 
-    @include mobile {
+    @include until-md {
       ::slotted(.ds-button),
       .ds-button,
       ::slotted(ds-button),
@@ -80,7 +80,7 @@
       }
     }
 
-    @include tablet {
+    @include from-md {
       &.is-center,
       &.is-centered {
         --mod-buttons-align-items: center;
@@ -99,7 +99,7 @@
   //
   // Direction Row
   // --------------------------------
-  @include tablet {
+  @include from-md {
     &.as-row.is-center,
     &.as-row.is-centered,
     &.is-center:not(.as-col),
@@ -121,7 +121,7 @@
   //
   // Wide
   // --------------------------------
-  @include tablet {
+  @include from-md {
     &.is-wide {
       // basis auto + width 100% makes every tile fill a wrapped line; basis 0 shares the row (column keeps auto)
       &:not(.as-col):not(.as-col-reverse) {

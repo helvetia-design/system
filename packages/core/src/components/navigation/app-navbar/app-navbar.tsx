@@ -11,6 +11,8 @@ import {
   ListenToResize,
   type ResizeObserver,
   OneOf,
+  resolveContainer,
+  warnDeprecatedContainer,
   Type,
   ariaBooleanToString,
 } from '@utils'
@@ -58,7 +60,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
 
-  @State() isTouch = dsBreakpoints.isTouch
+  @State() isTouch = !dsBreakpoints.isLg
   @State() isSidebarOpen = false
   @State() isOverflowing = false
 
@@ -100,12 +102,18 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
   readonly light: boolean = false
 
   /**
-   * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.
+   * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.
    * Matches the `ds-container` sizing variants.
+   * The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
    */
   @Prop()
   @OneOf(APP_NAVBAR_CONTAINERS)
   readonly container?: AppNavbarContainer
+
+  @Watch('container')
+  containerChanged(value?: string) {
+    warnDeprecatedContainer(this.el, 'ds-app-navbar', value)
+  }
 
   /**
    * Emitted when the sidebar menu starts opening
@@ -138,6 +146,10 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
     this.focusHandler.connect()
   }
 
+  componentWillLoad(): void {
+    warnDeprecatedContainer(this.el, 'ds-app-navbar', this.container)
+  }
+
   componentDidLoad(): void {
     this.checkAppNavbarOverflow()
   }
@@ -156,7 +168,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    this.isTouch = breakpoints.touch
+    this.isTouch = !breakpoints.lg
     const isSidebarMode = this.isTouch || this.isOverflowing
     if (!isSidebarMode && this.isSidebarOpen) {
       this.setIsSidebarOpen(false)
@@ -352,8 +364,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
           <div
             id="container"
             class={{
-              'is-fluid': this.container === 'fluid',
-              'is-compact': this.container === 'compact',
+              [`is-${resolveContainer(this.container)}`]: !!this.container,
             }}
             ref={el => (this.containerEl = el as HTMLDivElement | null)}
           >

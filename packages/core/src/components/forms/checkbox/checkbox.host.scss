@@ -188,7 +188,7 @@ $brand-icon-tile-colors: ('green', 'red', 'yellow', 'purple');
   }
 }
 
-@include tablet {
+@include from-md {
   :host(.is-tile.has-cols-2) {
     flex: 0 0 calc(50% - calc(var(--_checkbox-tile-gutter) * 1 / 2));
   }
@@ -200,7 +200,7 @@ $brand-icon-tile-colors: ('green', 'red', 'yellow', 'purple');
   }
 }
 
-@include mobile {
+@include until-md {
   :host(.is-tile.has-cols-2-mobile) {
     flex: 0 0 calc(50% - calc(var(--_checkbox-tile-gutter) * 1 / 2));
   }
@@ -212,26 +212,26 @@ $brand-icon-tile-colors: ('green', 'red', 'yellow', 'purple');
   }
 }
 
-@include tablet {
-  :host(.is-tile.has-cols-2-tablet) {
+@include from-md {
+  :host(.is-tile.has-cols-2-md) {
     flex: 0 0 calc(50% - calc(var(--_checkbox-tile-gutter) * 1 / 2));
   }
-  :host(.is-tile.has-cols-3-tablet) {
+  :host(.is-tile.has-cols-3-md) {
     flex: 0 0 calc(33.3333333333% - calc(var(--_checkbox-tile-gutter) * 2 / 3));
   }
-  :host(.is-tile.has-cols-4-tablet) {
+  :host(.is-tile.has-cols-4-md) {
     flex: 0 0 calc(25% - calc(var(--_checkbox-tile-gutter) * 3 / 4));
   }
 }
 
-@include desktop {
-  :host(.is-tile.has-cols-2-desktop) {
+@include from-lg {
+  :host(.is-tile.has-cols-2-lg) {
     flex: 0 0 calc(50% - calc(var(--_checkbox-tile-gutter) * 1 / 2));
   }
-  :host(.is-tile.has-cols-3-desktop) {
+  :host(.is-tile.has-cols-3-lg) {
     flex: 0 0 calc(33.3333333333% - calc(var(--_checkbox-tile-gutter) * 2 / 3));
   }
-  :host(.is-tile.has-cols-4-desktop) {
+  :host(.is-tile.has-cols-4-lg) {
     flex: 0 0 calc(25% - calc(var(--_checkbox-tile-gutter) * 3 / 4));
   }
 }

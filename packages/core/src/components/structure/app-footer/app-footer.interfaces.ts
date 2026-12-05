@@ -1,4 +1,6 @@
-export const APP_FOOTER_CONTAINERS = ['default', 'fluid', 'compact'] as const
+import { CONTAINER_VARIANTS } from '@utils'
+
+export const APP_FOOTER_CONTAINERS = [...CONTAINER_VARIANTS] as const
 export type AppFooterContainer = (typeof APP_FOOTER_CONTAINERS)[number]
 
 export interface AppFooterLink {

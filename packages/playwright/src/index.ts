@@ -1,6 +1,7 @@
 export * from './lib/components'
 export * from './lib/devices'
 export * from './lib/extend'
+export * from './lib/functions/fluid-viewports'
 export * from './lib/functions/motion'
 export * from './lib/functions/target-size'
 export * from './lib/matchers'

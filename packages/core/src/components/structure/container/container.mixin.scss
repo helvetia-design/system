@@ -1,0 +1,40 @@
+@use '../../../vars' as vars;
+
+/**
+ * Container variants shared by ds-container, app-navbar, app-footer, drawer and sheet.
+ * Declares the gutter and max content width per variant (page is the default) and applies
+ * both at all viewport widths. The gutter is re-declared per element because the body-level
+ * `--_container-px` resolves once, at body.
+ */
+// Legacy public override (deprecated) wins over the token when set; no-op when $legacy is null.
+// A legacy max-width is the whole box width (as before), so it wraps the full calc, not the content width.
+@function legacy($legacy, $token) {
+  @if $legacy {
+    @return var(#{$legacy}, #{$token});
+  }
+  @return $token;
+}
+
+@mixin container-variants($px: null, $max: null, $max-narrow: null, $max-full: null) {
+  $_total: calc(var(--_container-max-width) + 2 * var(--_container-px));
+
+  @include vars.local(container-max-width, var(--ds-container-width-page));
+  @include vars.local(container-px, legacy($px, var(--ds-container-gutter-page)));
+
+  max-width: legacy($max, $_total);
+  padding-inline: var(--_container-px);
+
+  &.is-narrow,
+  &.is-compact {
+    --mod-container-max-width: var(--ds-container-width-narrow);
+    max-width: #{legacy($max-narrow, $_total)};
+    --mod-container-px: #{legacy($px, var(--ds-container-gutter-narrow))};
+  }
+
+  &.is-full,
+  &.is-fluid {
+    --mod-container-max-width: var(--ds-container-width-full);
+    max-width: #{legacy($max-full, $_total)};
+    --mod-container-px: #{legacy($px, var(--ds-container-gutter-full))};
+  }
+}
