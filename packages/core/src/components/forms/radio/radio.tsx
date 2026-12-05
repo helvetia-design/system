@@ -384,8 +384,7 @@ export class Radio implements DsComponentInterface {
       return
     }
 
-    const element = ev.target as HTMLAnchorElement
-    if (element.href) {
+    if ((ev.target as HTMLElement).closest?.('a[href]')) {
       return
     }
 

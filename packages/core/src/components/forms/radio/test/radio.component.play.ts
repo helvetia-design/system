@@ -393,10 +393,10 @@ test.describe('radio-group', () => {
 
   test('should prevent page scrolling on arrow keys', async ({ page }) => {
     await page.mount(GROUP)
-    const steve = page.locator('ds-radio[value="steve-rogers"]')
+    const steve = new DsRadio(page.locator('ds-radio[value="steve-rogers"]'))
 
-    const defaultPrevented = await steve.evaluate(el => {
-      const ev = new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true, cancelable: true })
+    const defaultPrevented = await steve.nativeInput.evaluate(el => {
+      const ev = new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true, composed: true, cancelable: true })
       el.dispatchEvent(ev)
       return ev.defaultPrevented
     })
@@ -736,6 +736,95 @@ test.describe('label prop', () => {
     const radio = new DsRadio(page.locator('ds-radio'))
 
     await expect(radio.nativeInput).toHaveAccessibleName('Slotted')
+  })
+})
+
+test.describe('links in the label', () => {
+  test('radio should follow a link when nested content inside the link is clicked', async ({ page }) => {
+    await page.mount(`<ds-radio value="a">I accept the <a href="#terms"><strong>terms</strong></a></ds-radio>`)
+    const radio = new DsRadio(page.locator('ds-radio'))
+    const changeSpy = await radio.el.spyOnEvent('dsChange')
+
+    await page.locator('ds-radio strong').click()
+
+    expect(await page.evaluate(() => location.hash)).toBe('#terms')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('radio-group should follow a link when nested content inside the link is clicked', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group name="terms" label="Label">
+        <ds-radio value="a">I accept the <a href="#terms"><strong>terms</strong></a></ds-radio>
+        <ds-radio value="b">Decline</ds-radio>
+      </ds-radio-group>
+    `)
+    const changeSpy = await page.locator('ds-radio-group').spyOnEvent('dsChange')
+
+    await page.locator('ds-radio strong').click()
+
+    expect(await page.evaluate(() => location.hash)).toBe('#terms')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('slotted hint in radio-group', () => {
+  const HINT_GROUP = `
+    <ds-radio-group name="heroes" label="Label">
+      <ds-radio value="a">A<button type="button" slot="hint">Info</button></ds-radio>
+      <ds-radio value="b">B</ds-radio>
+    </ds-radio-group>
+  `
+
+  test('should not select the radio when its hint is clicked', async ({ page }) => {
+    await page.mount(HINT_GROUP)
+    const changeSpy = await page.locator('ds-radio-group').spyOnEvent('dsChange')
+
+    await page.locator('button[slot="hint"]').click()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await new DsRadio(page.locator('ds-radio[value="a"]')).assertToBeUnchecked()
+  })
+
+  test('should not change the value on arrow keys or Space when the hint is focused', async ({ page }) => {
+    await page.mount(HINT_GROUP)
+    const changeSpy = await page.locator('ds-radio-group').spyOnEvent('dsChange')
+
+    await page.locator('button[slot="hint"]').focus()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Space')
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not change the value when a ds-hint is clicked or used with the keyboard', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group name="heroes" label="Label">
+        <ds-radio value="a">A<ds-hint slot="hint">Hint</ds-hint></ds-radio>
+        <ds-radio value="b">B</ds-radio>
+      </ds-radio-group>
+    `)
+    const changeSpy = await page.locator('ds-radio-group').spyOnEvent('dsChange')
+    const trigger = page.locator('ds-hint button').first()
+
+    await trigger.click()
+    await trigger.focus()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Space')
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await new DsRadio(page.locator('ds-radio[value="a"]')).assertToBeUnchecked()
+  })
+
+  test('should still move the selection with arrow keys from the native input', async ({ page }) => {
+    await page.mount(HINT_GROUP)
+    const a = new DsRadio(page.locator('ds-radio[value="a"]'))
+    const b = new DsRadio(page.locator('ds-radio[value="b"]'))
+
+    await a.select()
+    await a.nativeInput.focus()
+    await page.keyboard.press('ArrowDown')
+
+    await b.assertToBeChecked()
   })
 })
 
