@@ -1,6 +1,16 @@
 import { Component, Element, Event, EventEmitter, h, Host, Listen, Prop } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, stopEventBubbling, byTagName, directChildren, OneOf, Type } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  stopEventBubbling,
+  byTagName,
+  directChildren,
+  linkItemsToPanels,
+  nextRovingIndex,
+  OneOf,
+  Type,
+} from '@utils'
 import { DsComponentInterface } from '@global'
 import { STEPS_COLORS, StepsColor, StepsChangeDetail } from '../steps.interfaces'
 
@@ -39,7 +49,7 @@ export class Steps implements DsComponentInterface {
   readonly color?: StepsColor
 
   /**
-   * Accessible label for the navigation landmark (navigation variant only).
+   * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
    */
   @Prop()
   @Type('string')
@@ -66,6 +76,11 @@ export class Steps implements DsComponentInterface {
 
   private steplistEl?: HTMLElement
 
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
   componentDidLoad() {
     this.setup()
   }
@@ -73,11 +88,6 @@ export class Steps implements DsComponentInterface {
   componentDidUpdate() {
     this.updateChildren()
   }
-
-  /**
-   * PROPERTY VALIDATION
-   * ------------------------------------------------------
-   */
 
   /**
    * PUBLIC LISTENERS
@@ -124,17 +134,9 @@ export class Steps implements DsComponentInterface {
       } else {
         step.index = 0
       }
-
-      if (!isNav && step.name) {
-        if (!step.id) step.id = `ds-step-${stepIds++}`
-        const panel = panels.find(p => p.for === step.name)
-        if (panel) {
-          if (!panel.id) panel.id = `ds-step-panel-${stepIds++}`
-          step.setAttribute('aria-controls', panel.id)
-          panel.setAttribute('aria-labelledby', step.id)
-        }
-      }
     })
+
+    if (!isNav) linkItemsToPanels(steps, panels, 'ds-step', () => stepIds++)
 
     if (!isNav && !this.value) {
       const first = steps.find((s: HTMLDsStepElement) => !s.hidden && !s.disabled)
@@ -191,23 +193,10 @@ export class Steps implements DsComponentInterface {
     if (this.isNavigation()) return
     const focusable = this.getSteps().filter(s => !s.disabled && !s.hidden)
     const currentIndex = focusable.findIndex(s => s.name === this.value)
-
-    const isForward = this.vertical ? ev.key === 'ArrowDown' : ev.key === 'ArrowRight'
-    const isBackward = this.vertical ? ev.key === 'ArrowUp' : ev.key === 'ArrowLeft'
-
-    if (ev.key === 'Home') {
-      ev.preventDefault()
-      this.activateStep(focusable[0]?.name)
-    } else if (ev.key === 'End') {
-      ev.preventDefault()
-      this.activateStep(focusable[focusable.length - 1]?.name)
-    } else if (isForward) {
-      ev.preventDefault()
-      this.activateStep(focusable[(currentIndex + 1) % focusable.length]?.name)
-    } else if (isBackward) {
-      ev.preventDefault()
-      this.activateStep(focusable[(currentIndex - 1 + focusable.length) % focusable.length]?.name)
-    }
+    const nextIndex = nextRovingIndex(ev, focusable.length, currentIndex, this.vertical)
+    if (nextIndex === undefined) return
+    ev.preventDefault()
+    this.activateStep(focusable[nextIndex].name)
   }
 
   private handleSlotChange = () => {
@@ -254,6 +243,7 @@ export class Steps implements DsComponentInterface {
           id="steplist"
           part="steplist"
           role="tablist"
+          aria-label={this.label || undefined}
           aria-orientation={this.vertical ? 'vertical' : undefined}
           onKeyDown={this.handleKeyDown}
           ref={slotRef}

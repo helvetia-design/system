@@ -2305,7 +2305,7 @@ export namespace Components {
          */
         "size"?: PaginationSize;
         /**
-          * If 'true, the pagination will be sticky to the top
+          * If `true`, the pagination will be sticky to the top.
           * @default false
          */
         "sticky": boolean;
@@ -3435,7 +3435,7 @@ export namespace Components {
          */
         "color"?: StepsColor;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
           * @default ''
          */
         "label": string;
@@ -3518,7 +3518,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
           * @default ''
          */
         "label": string;
@@ -7832,7 +7832,7 @@ declare namespace LocalJSX {
          */
         "size"?: PaginationSize;
         /**
-          * If 'true, the pagination will be sticky to the top
+          * If `true`, the pagination will be sticky to the top.
           * @default false
          */
         "sticky"?: boolean;
@@ -9084,7 +9084,7 @@ declare namespace LocalJSX {
          */
         "color"?: StepsColor;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
           * @default ''
          */
         "label"?: string;
@@ -9174,7 +9174,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
           * @default ''
          */
         "label"?: string;

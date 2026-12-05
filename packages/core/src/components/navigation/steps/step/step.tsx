@@ -1,7 +1,7 @@
 import { Component, Element, Event, EventEmitter, h, Host, Prop } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
-import { Logger, type LogInstance, Required, Type } from '@utils'
+import { Logger, type LogInstance, onActivationKey, Required, Type } from '@utils'
 
 /**
  * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
@@ -116,10 +116,6 @@ export class Step implements DsComponentInterface {
    * Emitted when the user clicks this step (panels mode only).
    */
   @Event() dsStepSelect!: EventEmitter<{ name: string }>
-  /**
-   * PROPERTY VALIDATION
-   * ------------------------------------------------------
-   */
 
   /**
    * EVENT HANDLERS
@@ -134,10 +130,7 @@ export class Step implements DsComponentInterface {
 
   private handleKeyDown = (ev: KeyboardEvent) => {
     if (this.disabled) return
-    if (ev.key === 'Enter' || ev.key === ' ') {
-      ev.preventDefault()
-      this.dsStepSelect.emit({ name: this.name })
-    }
+    onActivationKey(ev, () => this.dsStepSelect.emit({ name: this.name }))
   }
 
   /**
