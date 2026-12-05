@@ -9,6 +9,7 @@ import {
   OneOf,
   Type,
   raf,
+  prefersReducedMotion,
   scrollBehavior,
 } from '@utils'
 import {
@@ -365,7 +366,8 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
       } else {
         el.scrollTo({ left: this.dragStartScrollLeft, behavior: scrollBehavior() })
       }
-    } else {
+    } else if (!prefersReducedMotion()) {
+      // under reduced motion there is no glide: stay where the drag ended
       this.applyMomentum(velocity)
     }
   }

@@ -238,10 +238,6 @@
   transform: var(--_snackbar-animation-end-transform);
 }
 
-:host(.is-ready.is-visible) {
-  transition-timing-function: var(--ds-alias-motion-easing-enter);
-}
-
 /**
   * Variants and States
   * --------------------------------

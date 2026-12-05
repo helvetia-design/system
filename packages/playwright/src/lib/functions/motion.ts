@@ -1,7 +1,25 @@
+import type { Locator } from '@playwright/test'
 import type { DsPage } from '../types'
 
 /** Properties that move or resize — under reduced motion none of them may transition. */
-export const MOVEMENT = ['transform', 'translate', 'scale', 'rotate', 'width', 'height', 'grid-template-rows']
+export const MOVEMENT_PROPERTIES = [
+  'transform',
+  'translate',
+  'scale',
+  'rotate',
+  'width',
+  'height',
+  'grid-template-rows',
+]
+
+/**
+ * Document plus every nested shadow root — `document.getAnimations()` leaves shadow trees out, so each root is
+ * asked. A source string because `page.evaluate` serializes its callback and cannot close over module scope.
+ */
+const ROOTS_SOURCE = `(function roots(root) {
+  return [root, ...[...root.querySelectorAll('*')].flatMap(el => (el.shadowRoot ? roots(el.shadowRoot) : []))]
+})`
+type Roots = (root: Document | ShadowRoot) => (Document | ShadowRoot)[]
 
 /**
  * Mounts `html` with `config.animated` on. The test fixture turns it off, which strips the
@@ -25,15 +43,11 @@ export async function mountAnimated(page: DsPage, html: string) {
  */
 export function recordMotion(page: DsPage, ms = 500): Promise<string[]> {
   return page.evaluate(
-    duration =>
+    ([duration, src]) =>
       new Promise<string[]>(resolve => {
+        const roots = new Function(`return ${src}`)() as Roots
         const seen = new Set<string>()
         const end = performance.now() + duration
-        // document.getAnimations() leaves out shadow trees, so every shadow root is asked too
-        const roots = (root: Document | ShadowRoot): (Document | ShadowRoot)[] => [
-          root,
-          ...[...root.querySelectorAll('*')].flatMap(el => (el.shadowRoot ? roots(el.shadowRoot) : [])),
-        ]
         const identity = /^(none|(translate[XY3d]*|scale)\((0px|1)(, (0px|1))*\)|matrix\(1, 0, 0, 1, 0, 0\))$/
         const noOp = (a: any) => {
           if (!a.transitionProperty) return false
@@ -52,7 +66,7 @@ export function recordMotion(page: DsPage, ms = 500): Promise<string[]> {
         }
         requestAnimationFrame(tick)
       }),
-    ms,
+    [ms, ROOTS_SOURCE] as const,
   )
 }
 
@@ -61,13 +75,34 @@ export function recordMotion(page: DsPage, ms = 500): Promise<string[]> {
  * scan sees the settled state rather than text half-way through a fade-in.
  */
 export async function waitForMotionEnd(page: DsPage) {
-  await page.waitForFunction(() => {
-    const roots = (root: Document | ShadowRoot): (Document | ShadowRoot)[] => [
-      root,
-      ...[...root.querySelectorAll('*')].flatMap(el => (el.shadowRoot ? roots(el.shadowRoot) : [])),
-    ]
+  await page.waitForFunction(src => {
+    const roots = new Function(`return ${src}`)() as Roots
     return roots(document).every(root =>
       root.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity),
     )
-  })
+  }, ROOTS_SOURCE)
+}
+
+/**
+ * Elapsed ms between starting `action` and `host` firing `name`. Lower-bound only: the clock starts when the
+ * listener is registered, a round trip before the action — so assert `>=` a token, never an upper bound.
+ */
+export async function timeEvent(host: Locator, name: string, action: () => Promise<unknown>): Promise<number> {
+  // resolve the element first: a lazy locator.evaluate would still be looking it up when the action fires
+  const handle = await host.elementHandle()
+  const elapsed = handle!.evaluate(
+    (el, n) =>
+      new Promise<number>(resolve => {
+        const start = performance.now()
+        el.addEventListener(n, () => resolve(performance.now() - start), { once: true })
+      }),
+    name,
+  )
+  await action()
+  return elapsed
+}
+
+/** The effective (cascaded, reduced-motion switch included) value of a custom property on `el`. */
+export function resolvedToken(el: Locator, property: string): Promise<string> {
+  return el.evaluate((node, p) => getComputedStyle(node).getPropertyValue(p).trim(), property)
 }

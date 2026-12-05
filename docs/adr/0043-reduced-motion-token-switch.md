@@ -50,6 +50,6 @@ rules, each with its own idea of what "reduced" means. Some components ignored t
 - A consumer override of `--toast-animation-transition`/`--snackbar-animation-transition` with
   literal durations bypasses the 100ms cap (the transform pin still applies).
 - The three AppNavbar duration tokens became `duration` aliases and lost their Figma variable ids;
-  the next sync deletes the two with a baseline entry, the third needs a manual cleanup in Figma.
+  all three have a baseline entry, so the next sync deletes them; no manual Figma cleanup.
 - The token audit reports literal times and easings in `transition*`/`animation*` under a
   `motion` category.

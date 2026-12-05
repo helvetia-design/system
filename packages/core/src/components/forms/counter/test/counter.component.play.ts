@@ -254,10 +254,18 @@ test.describe('motion', () => {
 
     await counter.increase()
 
-    const nodes = await counter.el.evaluate(async el => {
-      await new Promise(requestAnimationFrame)
-      return el.shadowRoot!.querySelectorAll('[part="value"] > span').length
-    })
-    expect(nodes).toBe(1)
+    expect(await counter.valueNodesNextFrame()).toBe(1)
+  })
+
+  test('follows an overridden --counter-value-animation-duration, not the moderate alias', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.mount(
+      `<ds-counter label="Label" value="3" style="--counter-value-animation-duration: 0ms"></ds-counter>`,
+    )
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await counter.increase()
+
+    expect(await counter.valueNodesNextFrame()).toBe(1)
   })
 })

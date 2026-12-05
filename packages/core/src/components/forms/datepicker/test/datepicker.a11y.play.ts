@@ -1,4 +1,11 @@
-import { DsDatepicker, MOVEMENT, expect, recordMotion, test, waitForMotionEnd } from '@helvetia-design/playwright'
+import {
+  DsDatepicker,
+  MOVEMENT_PROPERTIES,
+  expect,
+  recordMotion,
+  test,
+  waitForMotionEnd,
+} from '@helvetia-design/playwright'
 
 test('basic', async ({ page, a11y }) => {
   await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
@@ -45,7 +52,7 @@ test('with picker open', async ({ page, a11y }) => {
 
 test.describe('motion', () => {
   // dropdown motion: scale/slide and the fade — all of it is off under reduce, only colour may transition
-  const DROPDOWN = [...MOVEMENT, 'opacity']
+  const DROPDOWN = [...MOVEMENT_PROPERTIES, 'opacity']
   const MOTION_CASES = [
     { reducedMotion: 'reduce', animates: false },
     { reducedMotion: 'no-preference', animates: true },

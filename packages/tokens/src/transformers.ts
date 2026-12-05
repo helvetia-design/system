@@ -144,8 +144,10 @@ export const registerCustomTransformers = (sd: typeof StyleDictionary) => {
     filter: token => token.$type === 'duration',
     transform: token => {
       const value = token.$value ?? token.value
-      // already a CSS string when a transitive pass re-runs on a resolved reference
-      if (typeof value === 'string' && /^\d*\.?\d+m?s$/.test(value)) return value
+      // already a CSS string when a transitive pass re-runs on a resolved reference — never a hand-written string
+      const original = token.original?.$value ?? token.original?.value
+      const isReference = typeof original === 'string' && /^\{.+\}$/.test(original)
+      if (isReference && typeof value === 'string' && /^\d*\.?\d+m?s$/.test(value)) return value
       const css = durationValueToCss(value)
       if (css === null) {
         throw new Error(

@@ -327,4 +327,20 @@ test.describe('motion', () => {
     await page.mount(`<ds-carousel variant="tile">${ITEMS}</ds-carousel>`)
     await expect(page.locator('ds-carousel .carousel-track')).toHaveCSS('scroll-behavior', 'auto')
   })
+
+  test('under reduced motion a tile drag does not glide on after release', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-carousel variant="tile" style="width:300px">${ITEMS}</ds-carousel>`)
+    await settle(page)
+    const track = page.locator('ds-carousel .carousel-track')
+    const box = (await track.boundingBox())!
+    await page.mouse.move(box.x + 250, box.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 150, box.y + 20, { steps: 3 })
+    await page.mouse.move(box.x + 50, box.y + 20, { steps: 3 })
+    await page.mouse.up()
+    const atRelease = await track.evaluate(el => el.scrollLeft)
+    await track.evaluate(() => new Promise(r => setTimeout(r, 300)))
+    expect(await track.evaluate(el => el.scrollLeft)).toBe(atRelease)
+  })
 })

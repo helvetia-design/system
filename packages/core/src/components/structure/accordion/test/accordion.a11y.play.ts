@@ -1,5 +1,5 @@
 import {
-  MOVEMENT,
+  MOVEMENT_PROPERTIES,
   mountAnimated,
   recordMotion,
   DsAccordion,
@@ -129,7 +129,7 @@ test.describe('contrast inverted', () => {
 test.describe('motion', () => {
   const MARKUP = `<ds-accordion><span slot="summary">Details</span><p slot="content"><a href="#more">More</a></p></ds-accordion>`
   // Expand/collapse properties: none of them may run under reduce.
-  const EXPAND = [...MOVEMENT, 'content-visibility', 'visibility']
+  const EXPAND = [...MOVEMENT_PROPERTIES, 'content-visibility', 'visibility']
 
   test('reduce: keyboard toggle opens instantly, focus ring inside is not clipped', async ({ page, a11y }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -172,24 +172,35 @@ test.describe('motion', () => {
     await expect(page.getByRole('link', { name: 'More' })).toBeHidden()
   })
 
-  // Stale if the preference flips while open: content would stay clipped.
-  test('reduce: is-animating does not stay set after a toggle (setOpen waits for a transitionend that never comes)', async ({
-    page,
-  }) => {
+  // Stale if the preference flips while open: content would stay clipped. Assert after the toggle has rendered.
+  test('reduce: is-animating is never set by a toggle, content is not clipped once open', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await mountAnimated(page, MARKUP)
-    await page.getByRole('button', { name: 'Details' }).click()
-    await expect(page.locator('ds-accordion')).not.toHaveClass(/is-animating/)
+    const host = page.locator('ds-accordion')
+    const summary = page.getByRole('button', { name: 'Details' })
+    await summary.click()
+    await expect(summary).toHaveAttribute('aria-expanded', 'true')
+    await page.waitForChanges()
+    await expect(host).not.toHaveClass(/is-animating/)
+    await expect(host.locator('#content')).toHaveCSS('overflow', 'visible')
   })
 
-  test('no-preference: content expands and is-animating clears afterwards', async ({ page }) => {
+  // Control for the reduce test: the same assertions observe is-animating when motion runs.
+  test('no-preference: is-animating is set during the expand and cleared after', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await mountAnimated(page, MARKUP)
+    await mountAnimated(
+      page,
+      MARKUP.replace('<ds-accordion>', '<ds-accordion style="--ds-alias-motion-duration-moderate: 600ms">'),
+    )
     const host = page.locator('ds-accordion')
-    await page.getByRole('button', { name: 'Details' }).focus()
+    const summary = page.getByRole('button', { name: 'Details' })
+    await summary.focus()
 
     const motion = recordMotion(page)
     await page.keyboard.press('Enter')
+    await expect(summary).toHaveAttribute('aria-expanded', 'true')
+    await expect(host).toHaveClass(/is-animating/)
+    await expect(host.locator('#content')).toHaveCSS('overflow', 'hidden')
     expect(await motion).toContain('grid-template-rows')
     await expect(host).not.toHaveClass(/is-animating/)
     await expect(host.locator('#content')).toHaveCSS('overflow', 'visible')

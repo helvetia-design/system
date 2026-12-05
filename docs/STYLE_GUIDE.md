@@ -138,13 +138,13 @@ Document all seven canonical custom properties per text part:
 Never type a literal duration or easing in a `transition`/`animation`. Use the alias motion tokens and
 pick the pattern from [Foundation/Motion](../apps/storybook/src/foundation/motion.mdx):
 
-| Pattern      | Duration                              | Easing                          |
-| ------------ | ------------------------------------- | ------------------------------- |
-| State change | `--ds-alias-motion-duration-fast`     | `--ds-alias-motion-easing-move` |
-| Fade         | `--ds-alias-motion-duration-base`     | `enter` open / `exit` closed    |
-| Expand       | `--ds-alias-motion-duration-moderate` | `move`                          |
-| Slide        | `moderate` (or `slow`)                | `enter` open / `exit` closed    |
-| Progress     | literal loop period                   | `linear`                        |
+| Pattern      | Duration                                                      | Easing                          |
+| ------------ | ------------------------------------------------------------- | ------------------------------- |
+| State change | `--ds-alias-motion-duration-fast`                             | `--ds-alias-motion-easing-move` |
+| Fade         | `--ds-alias-motion-duration-base`                             | `enter` open / `exit` closed    |
+| Expand       | `--ds-alias-motion-duration-moderate`                         | `move`                          |
+| Slide        | `moderate` (or `slow`)                                        | `enter` open / `exit` closed    |
+| Progress     | `moderate` (bar fill) or literal loop period (spinner, badge) | `linear`                        |
 
 - **Reduced motion:** the token CSS already caps `base` and up at 100ms. Remove movement yourself with
   `@include reduced-motion { … }` or `@include fade-fallback($duration, $easing) { <pin transform> }`

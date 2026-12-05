@@ -167,6 +167,8 @@ function extractUsages(file, dsRoot) {
 function classify(token, familyKebab, siblingNames, allComponentNames, definedTokens, sharedOwners = []) {
   if (!definedTokens.has(token)) return 'missing'
   if (token.startsWith('--ds-global-')) return 'global'
+  // Motion aliases are cross-cutting by design (ADR 0043): no Component motion tokens exist.
+  if (token.startsWith('--ds-alias-motion-')) return 'alias-motion'
   if (token.startsWith('--ds-alias-')) return 'alias'
   if (token.startsWith('--ds-device-')) return 'device'
 
@@ -530,7 +532,11 @@ const HARDCODED_SKIP_VALUES = new Set(['none', 'inherit', 'initial', 'unset', 'a
 // --ds-alias-motion-* token. Loops and timing that sit outside the scale carry
 // a `// ds-token-check: intentional — …` comment directly above.
 const MOTION_TIME_RE = /(^|[\s(,])-?\d*\.?\d+m?s\b/
-const MOTION_EASING_RE = /\b(ease(-in|-out|-in-out)?|linear|step-start|step-end)\b|\b(cubic-bezier|steps)\(/
+// Keywords must stand alone, so an animation name such as `fade-linear` does not match.
+const MOTION_EASING_RE =
+  /(?<![\w-])(ease(-in|-out|-in-out)?|linear|step-start|step-end)(?![\w-])|(?<![\w-])(cubic-bezier|steps)\(/
+// Custom properties and Sass variables that carry a motion value (e.g. `--toast-animation-transition`).
+const MOTION_VAR_NAME_RE = /^(--|\$).*(transition|animation|duration|easing)/
 
 // Removes every var(...) (nested parens included) so only literal parts remain.
 function stripVars(value) {
@@ -575,7 +581,11 @@ function isMarkedIntentional(decl) {
 // `visibility 0ms linear <delay>` is the discrete show/hide idiom: allowed when its delay is a token.
 function findMotionLiteral(value) {
   for (const entry of splitTopLevelCommas(value)) {
-    if (/^visibility\s/.test(entry) && entry.includes('var(--')) continue
+    if (
+      /^visibility\s+0m?s\s+linear\s+var\(--/.test(entry) &&
+      /^visibility\s+0m?s\s+linear$/.test(stripVars(entry).trim())
+    )
+      continue
     const literal = stripVars(entry)
     if (MOTION_TIME_RE.test(literal) || MOTION_EASING_RE.test(literal)) return entry
   }
@@ -607,7 +617,8 @@ function findHardcodedDeclarations(scssFiles, dsRoot) {
 
     root.walkDecls(decl => {
       const value = decl.value.trim()
-      if (/^(transition|animation)/.test(decl.prop)) {
+      const isMotionProp = /^(transition|animation)/.test(decl.prop)
+      if (isMotionProp || MOTION_VAR_NAME_RE.test(decl.prop)) {
         const literal = findMotionLiteral(value)
         if (literal && !isMarkedIntentional(decl)) {
           findings.push({
@@ -618,7 +629,8 @@ function findHardcodedDeclarations(scssFiles, dsRoot) {
             category: 'motion',
           })
         }
-        return
+        // A motion-named custom property without a motion literal (e.g. `--x-animation-end-opacity`) still gets the checks below.
+        if (isMotionProp || literal) return
       }
       if (value.includes('var(--')) return
       if (HARDCODED_SKIP_VALUES.has(value)) return

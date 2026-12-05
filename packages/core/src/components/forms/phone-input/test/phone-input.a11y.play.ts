@@ -1,4 +1,11 @@
-import { DsPhoneInput, MOVEMENT, expect, recordMotion, test, waitForMotionEnd } from '@helvetia-design/playwright'
+import {
+  DsPhoneInput,
+  MOVEMENT_PROPERTIES,
+  expect,
+  recordMotion,
+  test,
+  waitForMotionEnd,
+} from '@helvetia-design/playwright'
 
 test('default', async ({ page, a11y }) => {
   await page.mount(`<ds-phone-input label="Phone number" initial-country="CH"></ds-phone-input>`)
@@ -112,7 +119,7 @@ test('warning', async ({ page, a11y }) => {
 
 test.describe('motion', () => {
   // dropdown motion: scale/slide and the fade — all of it is off under reduce, only colour may transition
-  const DROPDOWN = [...MOVEMENT, 'opacity']
+  const DROPDOWN = [...MOVEMENT_PROPERTIES, 'opacity']
   const MOTION_CASES = [
     { reducedMotion: 'reduce', animates: false },
     { reducedMotion: 'no-preference', animates: true },

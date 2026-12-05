@@ -347,6 +347,7 @@
 
   // Reduced motion: air-datepicker.css animates view changes and cell backgrounds — switch them off.
   @include reduced-motion {
+    // ds-token-check: intentional — third-party transition vars, no JS waits on them
     --adp-transition-duration: 0ms;
     --adp-overlay-transition-duration: 0ms;
   }

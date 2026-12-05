@@ -56,6 +56,13 @@
       --toast-animation-end-opacity: 1;
       --toast-animation-end-transform: translateY(0);
 
+      // Entering uses the enter easing; the exit easing above applies when leaving.
+      &.is-visible {
+        --toast-animation-transition:
+          transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter),
+          opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter);
+      }
+
       // Reduced motion: fade only, nothing slides.
       @include reduced-motion {
         --toast-animation-start-transform: translateY(0);
@@ -89,6 +96,13 @@
 
       --snackbar-animation-end-opacity: 1;
       --snackbar-animation-end-transform: translateX(0);
+
+      // Entering uses the enter easing; the exit easing above applies when leaving.
+      &.is-visible {
+        --snackbar-animation-transition:
+          transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter),
+          opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter);
+      }
 
       // Reduced motion: fade only, nothing slides.
       @include reduced-motion {

@@ -1,4 +1,12 @@
-import { DsModal, expect, test, type DsPage } from '@helvetia-design/playwright'
+import {
+  DsModal,
+  expect,
+  mountAnimated,
+  resolvedToken,
+  test,
+  timeEvent,
+  type DsPage,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-modal with sub-components', async ({ page }) => {
@@ -576,49 +584,34 @@ test.describe('moved in the DOM', () => {
 // Wall-clock upper bounds are flaky under parallel load, so: a long override proves the token is read,
 // and under reduce the resolved token proves the cap.
 test.describe('motion', () => {
-  const mountAnimated = async (page: DsPage, hostStyle = '') => {
-    await page.mount(`<div id="host"></div>`)
-    await page.waitForFunction(() => (window as any).dsAppReady)
-    await page.evaluate(style => {
-      ;(window as any).DesignSystem.config.animated = true
-      document.querySelector('#host')!.innerHTML =
-        `<ds-modal style="${style}"><ds-modal-body>Body</ds-modal-body></ds-modal>`
-    }, hostStyle)
+  const mountModal = async (page: DsPage, hostStyle = '') => {
+    await mountAnimated(page, `<ds-modal style="${hostStyle}"><ds-modal-body>Body</ds-modal-body></ds-modal>`)
+    return new DsModal(page.locator('ds-modal'))
   }
 
-  const timeOpenAndDismiss = (page: DsPage) =>
-    page.evaluate(async () => {
-      const el = document.querySelector('ds-modal') as any
-      const until = (name: string, action: () => unknown) =>
-        new Promise<number>(resolve => {
-          const start = performance.now()
-          el.addEventListener(name, () => resolve(performance.now() - start), { once: true })
-          action()
-        })
-      const present = await until('dsDidPresent', () => el.present())
-      const dismiss = await until('dsDidDismiss', () => el.dismiss())
-      const dialog = el.shadowRoot.querySelector('dialog') as HTMLDialogElement
-      const moderate = getComputedStyle(el).getPropertyValue('--ds-alias-motion-duration-moderate').trim()
-      return { present, dismiss, moderate, open: dialog.open, inert: document.body.matches(':has(dialog:modal)') }
-    })
+  // present, then dismiss — the elapsed ms of each Did* event
+  const timeOpenAndDismiss = async (modal: DsModal) => ({
+    present: await timeEvent(modal.el, 'dsDidPresent', () => modal.present()),
+    dismiss: await timeEvent(modal.el, 'dsDidDismiss', () => modal.dismiss()),
+  })
 
   test('Did* events fire after the moderate token duration', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await mountAnimated(page, '--ds-alias-motion-duration-moderate: 600ms')
-    const { present, dismiss, open } = await timeOpenAndDismiss(page)
+    const modal = await mountModal(page, '--ds-alias-motion-duration-moderate: 600ms')
+    const { present, dismiss } = await timeOpenAndDismiss(modal)
     expect(present).toBeGreaterThanOrEqual(600)
     expect(dismiss).toBeGreaterThanOrEqual(600)
-    expect(open).toBe(false)
+    expect(await modal.dialogOpen()).toBe(false)
   })
 
   test('under reduced motion Did* events fire after the 100ms cap and the dialog is released', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await mountAnimated(page)
-    const { present, dismiss, moderate, open, inert } = await timeOpenAndDismiss(page)
-    expect(moderate).toBe('100ms')
+    const modal = await mountModal(page)
+    const { present, dismiss } = await timeOpenAndDismiss(modal)
+    expect(await resolvedToken(modal.el, '--ds-alias-motion-duration-moderate')).toBe('100ms')
     expect(present).toBeGreaterThanOrEqual(100)
     expect(dismiss).toBeGreaterThanOrEqual(100)
-    expect(open).toBe(false)
-    expect(inert).toBe(false)
+    expect(await modal.dialogOpen()).toBe(false)
+    expect(await modal.dialogIsModal()).toBe(false)
   })
 })

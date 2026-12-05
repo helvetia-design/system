@@ -146,9 +146,14 @@ test.describe('component', () => {
   test.describe('is-animating', () => {
     const MARKUP = `<ds-accordion><span slot="summary">Details</span><p slot="content"><a href="#more">More</a></p></ds-accordion>`
     // Click, wait two frames for the render, fire `fire` inside the page, wait two more, report the class.
-    const toggleAndFire = async (page: any, fire: string) => {
+    const toggleAndFire = async (page: any, fire: string, duration?: string) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' })
       await mountAnimated(page, MARKUP)
+      if (duration)
+        await page.evaluate(
+          (d: string) => document.documentElement.style.setProperty('--ds-alias-motion-duration-moderate', d),
+          duration,
+        )
       return page.locator('ds-accordion').evaluate(async (host: HTMLElement, fire: string) => {
         const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
         host.shadowRoot!.querySelector<HTMLElement>('#summary')!.click()
@@ -166,6 +171,15 @@ test.describe('component', () => {
         `host.querySelector('a').dispatchEvent(new TransitionEvent('transitionend', { bubbles: true, composed: true }))`,
       )
       expect(r).toEqual({ before: true, after: true })
+    })
+
+    test('never sets is-animating when the transition duration is 0', async ({ page }) => {
+      const r = await toggleAndFire(
+        page,
+        `document.documentElement.style.removeProperty('--ds-alias-motion-duration-moderate')`,
+        '0ms',
+      )
+      expect(r.before).toBe(false)
     })
 
     test('clears is-animating when the content transition is cancelled', async ({ page }) => {

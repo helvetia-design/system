@@ -1,4 +1,12 @@
-import { DsPage, DsSelect, MOVEMENT, expect, recordMotion, test, waitForMotionEnd } from '@helvetia-design/playwright'
+import {
+  DsPage,
+  DsSelect,
+  MOVEMENT_PROPERTIES,
+  expect,
+  recordMotion,
+  test,
+  waitForMotionEnd,
+} from '@helvetia-design/playwright'
 
 const COUNTRY_OPTIONS = [
   { label: 'Switzerland', value: 'ch' },
@@ -105,7 +113,7 @@ test('with aria-label override', async ({ page, a11y }) => {
 
 test.describe('motion', () => {
   // dropdown motion: scale/slide and the fade — all of it is off under reduce, only colour may transition
-  const DROPDOWN = [...MOVEMENT, 'opacity']
+  const DROPDOWN = [...MOVEMENT_PROPERTIES, 'opacity']
   const MOTION_CASES = [
     { reducedMotion: 'reduce', animates: false },
     { reducedMotion: 'no-preference', animates: true },

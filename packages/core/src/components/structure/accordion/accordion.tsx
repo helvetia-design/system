@@ -241,7 +241,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   }
 
   private setOpen(open: boolean) {
-    this.isAnimating = startsExpandTransition(this.animated)
+    this.isAnimating = startsExpandTransition(this.animated, this.el)
 
     this.open = open
 

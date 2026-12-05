@@ -21,13 +21,14 @@ import { Banner, Footer, Lead, LinkCard, LinkCards, TokensMotion } from '../../.
 
 - **Calm.** Soft curves, no bounce or overshoot.
 - **Simple.** Only motion that explains a change. One thing moves at a time. Fade and slide.
-- **Quick.** Interface motion stays under 400ms.
+- **Quick.** Interface motion is 400ms or less.
 - **Respectful.** Reduced motion is honored everywhere.
 
 ## Duration
 
 Six named steps. `slower` is for rare brand moments only. Under `prefers-reduced-motion: reduce` every step from `base`
-up becomes 100ms. Durations never become 0, so `transitionend` still fires.
+up becomes 100ms. The reduced durations never drop below 100ms, so `transitionend` still fires. Some components remove the
+transition entirely, see [Reduced motion](#reduced-motion).
 
 <TokensMotion group="Duration" />
 
@@ -44,11 +45,11 @@ Pick a pattern instead of inventing a speed.
 
 | Pattern      | Duration          | Easing       | Used by                                           |
 | ------------ | ----------------- | ------------ | ------------------------------------------------- |
-| State change | `fast`            | `move`       | button, link, input, checkbox, radio, toggle      |
+| State change | `fast`/`base`     | `move`       | button, link, input, checkbox, radio, toggle, segment |
 | Fade         | `base`            | `enter/exit` | tooltip, popup                                    |
 | Expand       | `moderate`        | `move`       | accordion, dropdowns                              |
-| Slide        | `moderate`/`slow` | `enter/exit` | toast, snackbar, modal, drawer, sidebar           |
-| Progress     | loop              | `linear`     | spinner, progress bar                             |
+| Slide        | `moderate`/`slow` | `enter/exit` | toast, snackbar, modal, drawer, app navbar sidebar |
+| Progress     | `moderate` fill, literal loop period | `linear` | progress bar (fill, `moderate`), spinner and badge (literal loop period) |
 
 Show/hide elements use `exit` on the closed state and `enter` on the open state:
 
@@ -72,11 +73,11 @@ has to do is remove movement:
 
 | Pattern      | Under reduced motion                                                                    |
 | ------------ | --------------------------------------------------------------------------------------- |
-| State change | Color and opacity stay. Moving parts (checkbox mark, radio dot, toggle knob) don't move. |
+| State change | Color and opacity stay. Moving parts (checkbox mark, radio dot, toggle knob, segment indicator) don't move. |
 | Fade         | Capped at 100ms.                                                                        |
 | Expand       | Opens instantly (dropdowns, accordion).                                                 |
-| Slide        | Nothing travels, the element fades in place.                                            |
-| Progress     | The spinner turns more slowly. The badge pulse is off.                                  |
+| Slide        | Nothing travels, the element fades in place. The app navbar sidebar panel appears in place while its backdrop fades. |
+| Progress     | The spinner turns more slowly. The badge pulse is off. The progress bar fill has no transition. |
 
 The styles package ships two mixins for this:
 

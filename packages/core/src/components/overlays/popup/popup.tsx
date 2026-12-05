@@ -462,9 +462,10 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     this.isOpen = false
     this.removeFromOpenStack()
 
+    // captured before the wait: the panel may hide (and drop focus) while we wait
+    const focusWasInside = this.isFocusInside()
     if (this.animated) await wait(motionDurationMs(this.el, 'base'))
 
-    const focusWasInside = this.isFocusInside()
     if (this.shouldTrapFocus) {
       this.focusHandler.disable({ returnFocus: focusWasInside })
       if (focusWasInside) this.focusHandler.restoreFocus()

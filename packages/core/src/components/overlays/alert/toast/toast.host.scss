@@ -205,10 +205,6 @@
   transform: var(--_toast-animation-end-transform);
 }
 
-:host(.is-ready.is-visible) {
-  transition-timing-function: var(--ds-alias-motion-easing-enter);
-}
-
 //
 // Progress Bar
 // -------------------------------

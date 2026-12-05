@@ -484,7 +484,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
   private animateValueChange(next: number) {
     if (next === this.value) return
     // the slide only runs under `prefers-reduced-motion: no-preference` (counter.host.scss)
-    const duration = prefersReducedMotion() ? 0 : motionDurationMs(this.el, 'moderate')
+    const duration = prefersReducedMotion() ? 0 : motionDurationMs(this.el, '--_counter-value-animation-duration')
     if (duration === 0) return
     this.previousValue = this.value
     this.valueDirection = next > this.value ? 'increase' : 'decrease'

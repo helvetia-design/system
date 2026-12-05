@@ -1,4 +1,4 @@
-import { expect, mountAnimated, recordMotion, test } from '@helvetia-design/playwright'
+import { DsModal, expect, mountAnimated, recordMotion, test, timeEvent } from '@helvetia-design/playwright'
 
 test('closed modal', async ({ page, a11y }) => {
   await page.mount(`
@@ -81,27 +81,19 @@ test.describe('motion', () => {
         `<button id="trigger" onclick="document.querySelector('ds-modal').present()">Open</button>
         <ds-modal><ds-modal-header>Title</ds-modal-header><ds-modal-body><button>Inside</button></ds-modal-body></ds-modal>`,
       )
-      const once = (name: string) =>
-        page.evaluate(
-          n => new Promise(r => document.querySelector('ds-modal')!.addEventListener(n, r, { once: true })),
-          name,
-        )
+      const modal = new DsModal(page.locator('ds-modal'))
       const trigger = page.locator('#trigger')
       await trigger.focus()
 
-      const presented = once('dsDidPresent')
       const motion = recordMotion(page)
-      await page.keyboard.press('Enter')
-      await presented
-      expect(await page.evaluate(() => document.querySelector('ds-modal')!.contains(document.activeElement))).toBe(true)
+      await timeEvent(modal.el, 'dsDidPresent', () => page.keyboard.press('Enter'))
+      expect(await modal.hasFocusWithin()).toBe(true)
       expect((await motion).includes('transform')).toBe(slides)
       await a11y('ds-modal')
 
-      const dismissed = once('dsDidDismiss')
-      await page.keyboard.press('Escape')
-      await dismissed
+      await timeEvent(modal.el, 'dsDidDismiss', () => page.keyboard.press('Escape'))
       await expect(trigger).toBeFocused()
-      expect(await page.locator('ds-modal').evaluate(el => el.shadowRoot!.querySelector('dialog')!.open)).toBe(false)
+      expect(await modal.dialogOpen()).toBe(false)
     })
   })
 })

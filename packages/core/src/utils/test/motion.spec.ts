@@ -20,6 +20,18 @@ describe('motionDurationMs', () => {
     expect(motionDurationMs(document.documentElement, 'moderate')).toBe(expected)
   })
 
+  test('reads a custom property when given one', () => {
+    document.documentElement.style.setProperty('--_x', '0.2s')
+    expect(motionDurationMs(document.documentElement, '--_x')).toBe(200)
+    document.documentElement.style.removeProperty('--_x')
+  })
+
+  test('returns 0 on the server (no window)', () => {
+    vi.stubGlobal('window', undefined)
+    expect(motionDurationMs(document.documentElement, 'moderate')).toBe(0)
+    vi.unstubAllGlobals()
+  })
+
   test('returns 0 when the token is not loaded', () => {
     expect(motionDurationMs(document.body, 'slow')).toBe(0)
   })

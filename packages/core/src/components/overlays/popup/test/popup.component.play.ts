@@ -1,4 +1,13 @@
-import { DsModal, DsPopup, expect, test, type DsPage } from '@helvetia-design/playwright'
+import {
+  DsModal,
+  DsPopup,
+  expect,
+  mountAnimated,
+  resolvedToken,
+  test,
+  timeEvent,
+  type DsPage,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-popup closed by default', async ({ page }) => {
@@ -539,33 +548,28 @@ test.describe('accessible name', () => {
 // Focus waits for the effective base token, including the reduced-motion switch in the token CSS.
 // A long override proves the token is read; under reduce the resolved token proves the cap.
 test.describe('motion', () => {
+  const mountPopup = async (page: DsPage, hostStyle = '') => {
+    await mountAnimated(
+      page,
+      `<button id="trigger" data-popup="popup">Open</button>
+      <ds-popup id="popup" label="Popup" backdrop closable style="${hostStyle}"><button id="inner">Inner</button></ds-popup>`,
+    )
+    await page.locator('#trigger').focus()
+    return { popup: new DsPopup(page.locator('ds-popup')), trigger: page.locator('#trigger') }
+  }
+
   const openAndEscape = async (page: DsPage, hostStyle = '') => {
-    await page.mount(`<div id="host"></div>`)
-    await page.waitForFunction(() => (window as any).dsAppReady)
-    return page.evaluate(async style => {
-      ;(window as any).DesignSystem.config.animated = true
-      document.querySelector('#host')!.innerHTML = `
-        <button id="trigger" data-popup="popup">Open</button>
-        <ds-popup id="popup" label="Popup" backdrop closable style="${style}"><button id="inner">Inner</button></ds-popup>`
-      await customElements.whenDefined('ds-popup')
-      const popup = document.querySelector('ds-popup') as any
-      await popup.componentOnReady()
-      const trigger = document.querySelector('#trigger') as HTMLButtonElement
-      const until = (name: string, action: () => unknown) =>
-        new Promise<number>(resolve => {
-          const start = performance.now()
-          popup.addEventListener(name, () => resolve(performance.now() - start), { once: true })
-          action()
-        })
-      trigger.focus()
-      const present = await until('dsDidPresent', () => trigger.click())
-      const focusInside = popup.contains(document.activeElement)
-      const dismiss = await until('dsDidDismiss', () =>
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
-      )
-      const base = getComputedStyle(popup).getPropertyValue('--ds-alias-motion-duration-base').trim()
-      return { present, dismiss, base, focusInside, focusReturned: document.activeElement === trigger }
-    }, hostStyle)
+    const { popup, trigger } = await mountPopup(page, hostStyle)
+    const present = await timeEvent(popup.el, 'dsDidPresent', () => trigger.click())
+    const focusInside = await popup.hasFocusWithin()
+    const dismiss = await timeEvent(popup.el, 'dsDidDismiss', () => page.keyboard.press('Escape'))
+    return {
+      present,
+      dismiss,
+      focusInside,
+      base: await resolvedToken(popup.el, '--ds-alias-motion-duration-base'),
+      focusReturned: await trigger.evaluate(el => el === document.activeElement),
+    }
   }
 
   test('focus enters after the base token duration and returns on Escape', async ({ page }) => {
