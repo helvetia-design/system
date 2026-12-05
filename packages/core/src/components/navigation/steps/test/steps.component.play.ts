@@ -318,8 +318,8 @@ test.describe('panels variant — ARIA wiring', () => {
     for (const name of ['a', 'b', 'c']) {
       const stepId = await steps.step(name).getAttribute('id')
       const panelId = await steps.panel(name).getAttribute('id')
-      expect(stepId).toBeTruthy()
-      expect(panelId).toBeTruthy()
+      await expect(steps.step(name)).toHaveAttribute('id', /^ds-step-\d+$/)
+      await expect(steps.panel(name)).toHaveAttribute('id', /^ds-step-panel-\d+$/)
       await expect(steps.step(name)).toHaveAttribute('aria-controls', panelId!)
       await expect(steps.panel(name)).toHaveAttribute('aria-labelledby', stepId!)
     }
