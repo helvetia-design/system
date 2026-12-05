@@ -178,4 +178,20 @@ test.describe('dialog accessible name', () => {
     await expect(page.locator('ds-hint ds-drawer')).toBeAttached()
     await expect(page.getByRole('dialog', { name: 'Label text' })).toBeVisible()
   })
+
+  for (const [width, kind] of [
+    [767, 'drawer'],
+    [1024, 'popup'],
+  ] as const) {
+    test(`should open as ${kind} at ${width}px`, { tag: '@touch' }, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.mount(`<ds-hint label="Label text">Body.</ds-hint>`)
+      const dsHint = new DsHint(page.locator('ds-hint'))
+      await dsHint.trigger.tap()
+
+      await dsHint.assertToBeOpen()
+      if (kind === 'drawer') await expect(page.locator('ds-hint ds-drawer')).toBeAttached()
+      else await expect(page.locator('ds-hint ds-drawer')).toHaveCount(0)
+    })
+  }
 })

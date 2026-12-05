@@ -265,7 +265,7 @@ TileBasic.storyName = '🧩 Tile Basic'
 export const TileColumns = Story({
   ...withRender(
     () => `
-<ds-radio-group name="tile-columns" label="Label" description="Description" tile tile-color="purple" cols="3" cols-tablet="2" value="2">
+<ds-radio-group name="tile-columns" label="Label" description="Description" tile tile-color="purple" cols="3" cols-md="2" value="2">
   <ds-radio value="1">Value 1</ds-radio>
   <ds-radio value="2">Value 2</ds-radio>
   <ds-radio value="3">Value 3</ds-radio>

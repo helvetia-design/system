@@ -9,7 +9,7 @@ const MIN_REM_PX = 1.5 * 16
 const noHorizontalScroll = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth
 
 test.describe('1.4.4 resize text', () => {
-  test('every fluid token is clamp(rem, rem + vw, rem) with max ≤ 2.5 × min', async ({ page }) => {
+  test('every fluid token is clamp(rem, rem + vw, rem); text sizes have max ≤ 2.5 × min', async ({ page }) => {
     const css = await (await page.request.get('/assets/tokens/base.tokens.css')).text()
     const clamps = [...css.matchAll(/--([\w-]+):\s*clamp\(([^;]+)\);/g)]
     expect(clamps.length).toBeGreaterThan(0)
@@ -17,6 +17,8 @@ test.describe('1.4.4 resize text', () => {
       // px anywhere would stop the bound from following the browser font size
       const match = /^([\d.]+)rem, ([\d.]+)rem \+ ([\d.]+)vw, ([\d.]+)rem$/.exec(args)
       expect(match, `${name}: ${args}`).not.toBeNull()
+      // 1.4.4 covers text only (brief gate decision 8); space and gutters may scale further
+      if (!name.includes('text-size')) continue
       const [min, max] = [Number(match![1]), Number(match![4])]
       expect(max, `${name} max ≤ 2.5 × min`).toBeLessThanOrEqual(2.5 * min)
     }

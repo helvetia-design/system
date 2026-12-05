@@ -568,3 +568,79 @@ test.describe('native form', () => {
     expect(await getFormEntries(page)).toEqual([['heroes', 'steve-rogers']])
   })
 })
+
+test.describe('colsMd / colsLg', () => {
+  const mountTiles = async (page: DsPage, attrs: string) => {
+    await page.mount(`
+      <div style="width: 100%">
+        <ds-checkbox-group control label="Label" tile ${attrs}>
+          <ds-checkbox value="1">One</ds-checkbox>
+          <ds-checkbox value="2">Two</ds-checkbox>
+          <ds-checkbox value="3">Three</ds-checkbox>
+        </ds-checkbox-group>
+      </div>
+    `)
+  }
+  const ratio = (page: DsPage) =>
+    page.locator('ds-checkbox >> nth=0').evaluate((el: HTMLElement) => {
+      const parent = el.parentElement as HTMLElement
+      return Math.round((el.getBoundingClientRect().width / parent.getBoundingClientRect().width) * 100)
+    })
+
+  test('cols-md applies from 768px', async ({ page }) => {
+    await mountTiles(page, 'cols-md="2"')
+    await page.setViewportSize({ width: 767, height: 800 })
+    expect(await ratio(page)).toBeGreaterThan(90)
+    await page.setViewportSize({ width: 768, height: 800 })
+    expect(await ratio(page)).toBeLessThan(52)
+  })
+
+  test('cols-lg applies from 1024px on top of cols-md', async ({ page }) => {
+    await mountTiles(page, 'cols-md="2" cols-lg="3"')
+    await page.setViewportSize({ width: 1023, height: 800 })
+    expect(await ratio(page)).toBeLessThan(52)
+    expect(await ratio(page)).toBeGreaterThan(45)
+    await page.setViewportSize({ width: 1024, height: 800 })
+    expect(await ratio(page)).toBeLessThan(35)
+  })
+
+  test('cols-tablet still works (deprecated)', async ({ page }) => {
+    await mountTiles(page, 'cols-tablet="2"')
+    await page.setViewportSize({ width: 800, height: 800 })
+    expect(await ratio(page)).toBeLessThan(52)
+  })
+
+  test('cols-md wins over cols-tablet', async ({ page }) => {
+    await mountTiles(page, 'cols-tablet="3" cols-md="2"')
+    await page.setViewportSize({ width: 800, height: 800 })
+    expect(await ratio(page)).toBeGreaterThan(45)
+    expect(await ratio(page)).toBeLessThan(52)
+  })
+
+  test('cols-tablet warns once per instance', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => msg.type() === 'warning' && warnings.push(msg.text()))
+    await mountTiles(page, 'cols-tablet="2"')
+    await page.waitForChanges()
+    expect(warnings.filter(w => w.includes('colsTablet'))).toHaveLength(1)
+    expect(warnings.find(w => w.includes('colsTablet'))).toContain('colsMd')
+  })
+
+  test('cols-tablet set at runtime warns once', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => msg.type() === 'warning' && warnings.push(msg.text()))
+    await mountTiles(page, '')
+    await page.locator('ds-checkbox-group').evaluate((el: any) => (el.colsTablet = 2))
+    await page.waitForChanges()
+    await page.locator('ds-checkbox-group').evaluate((el: any) => (el.colsTablet = 3))
+    await page.waitForChanges()
+    expect(warnings.filter(w => w.includes('colsTablet'))).toHaveLength(1)
+  })
+
+  test('standalone tile maps cols-md / cols-lg to host classes', async ({ page }) => {
+    await page.mount(`<ds-checkbox tile cols-md="2" cols-lg="3" value="1">One</ds-checkbox>`)
+    const el = page.locator('ds-checkbox')
+    await expect(el).toHaveClass(/has-cols-2-md/)
+    await expect(el).toHaveClass(/has-cols-3-lg/)
+  })
+})

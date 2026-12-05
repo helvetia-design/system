@@ -382,7 +382,7 @@
 
   display: none;
 
-  @include tablet() {
+  @include from-md() {
     display: block;
   }
 }

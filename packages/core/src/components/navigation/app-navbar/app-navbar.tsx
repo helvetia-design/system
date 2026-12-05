@@ -60,7 +60,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
 
-  @State() isTouch = dsBreakpoints.isTouch
+  @State() isTouch = !dsBreakpoints.isLg
   @State() isSidebarOpen = false
   @State() isOverflowing = false
 
@@ -168,7 +168,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    this.isTouch = breakpoints.touch
+    this.isTouch = !breakpoints.lg
     const isSidebarMode = this.isTouch || this.isOverflowing
     if (!isSidebarMode && this.isSidebarOpen) {
       this.setIsSidebarOpen(false)

@@ -142,3 +142,19 @@ test.describe('live region', () => {
     expect(await component.heading.evaluate(el => el.tagName)).toBe('H2')
   })
 })
+
+// S13 — collapsed (mobile) layout flips at md (768px)
+test.describe('breakpoint', () => {
+  for (const [width, collapsed] of [
+    [767, true],
+    [768, false],
+  ] as const) {
+    test(`should ${collapsed ? '' : 'not '}render the collapsed button at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.mount(`<ds-snackbar heading="My Snackbar">Content</ds-snackbar>`)
+
+      const button = page.getByRole('button', { name: 'My Snackbar' })
+      await (collapsed ? expect(button).toBeVisible() : expect(button).toHaveCount(0))
+    })
+  }
+})

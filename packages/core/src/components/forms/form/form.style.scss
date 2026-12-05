@@ -9,8 +9,11 @@
  * @variant is-one-quarter - Form column width of 25% (3 out of 12 columns).
  * @variant is-three-quarters - Form column width of 75% (9 out of 12 columns).
  * @variant is-full - Form column width of 100% (full width).
- * @variant tablet:is-* - Responsive tablet breakpoint sizing variants for form columns.
- * @variant desktop:is-* - Responsive desktop breakpoint sizing variants for form columns.
+ * @variant @md:is-* - Using any `@md:`/`@lg:`/`@xl:` class makes the form a size container, so it needs a definite inline width. Sizing variants for form columns from 48em of the form's container width.
+ * @variant @lg:is-* - Sizing variants for form columns from 64em of the form's container width.
+ * @variant @xl:is-* - Sizing variants for form columns from 90em of the form's container width.
+ * @variant tablet:is-* - Deprecated, removed in next major. Viewport-based, use `@md:is-*`.
+ * @variant desktop:is-* - Deprecated, removed in next major. Viewport-based, use `@lg:is-*`.
  */
 
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
@@ -103,9 +106,41 @@
   margin-bottom: 1.375rem;
 }
 
+@mixin col-container-variants($p) {
+  @for $i from 1 through 11 {
+    &.\@#{$p}\:is-#{$i} {
+      flex: 0 0 calc(#{$i} / 12 * 100%);
+    }
+  }
+  &.\@#{$p}\:is-12,
+  &.\@#{$p}\:is-full,
+  &.\@#{$p}\:is-fullwidth {
+    flex: 0 0 100%;
+  }
+  &.\@#{$p}\:is-half {
+    flex: 0 0 calc(6 / 12 * 100%);
+  }
+  &.\@#{$p}\:is-one-third {
+    flex: 0 0 calc(4 / 12 * 100%);
+  }
+  &.\@#{$p}\:is-two-thirds {
+    flex: 0 0 calc(8 / 12 * 100%);
+  }
+  &.\@#{$p}\:is-one-quarter {
+    flex: 0 0 calc(3 / 12 * 100%);
+  }
+  &.\@#{$p}\:is-three-quarters {
+    flex: 0 0 calc(9 / 12 * 100%);
+  }
+}
+
 //
 // Form + Grid
 // --------------------------------
+
+.ds-form:has(.ds-form-col:is([class*='@md:'], [class*='@lg:'], [class*='@xl:'])) {
+  container: ds-form / inline-size; // size container only when @md:/@lg:/@xl: is used
+}
 
 .ds-form {
   display: flex;
@@ -292,6 +327,17 @@
       &.desktop\:is-three-quarters {
         flex: 0 0 calc(9 / 12 * 100%);
       }
+    }
+
+    // @md:/@lg:/@xl: follow the width of the surrounding `.ds-form`, not the viewport
+    @include container-md(ds-form) {
+      @include col-container-variants('md');
+    }
+    @include container-lg(ds-form) {
+      @include col-container-variants('lg');
+    }
+    @include container-xl(ds-form) {
+      @include col-container-variants('xl');
     }
   }
 }

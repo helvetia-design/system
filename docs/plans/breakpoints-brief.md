@@ -65,3 +65,5 @@ Plan approved 2026-12-04 (`docs/plans/components/breakpoints-plan.md`), all reco
 6. Figma moves to two modes only in the next major.
 7. (S2, 2026-12-04) Component tokens that reference a fluid Device token go fluid (same endpoints as their old steps). Exception: the decision-5 list stays stepped — `Popup.Padding` gets its own stepped value matching `Popup.Closable.PaddingEnd`.
 8. (S3, 2026-12-04, orchestrator — confirm in PR) The 2.5× max/min rule (WCAG 1.4.4) applies to fluid **text** tokens only; container gutters 16→64 / 16→48 are space, not text.
+9. (S4, 2026-12-04) Checkbox/radio (+ groups) get `colsMd` / `colsLg`; `colsTablet` deprecated, maps to `colsMd`.
+10. (S4, 2026-12-04) Overrides decision 3: `md:`/`lg:`/`xl:` = viewport (utility classes, any viewport API); `@md:`/`@lg:`/`@xl:` = container width (grid `.ds-col`, form `.ds-form-col`, carousel `items-per-view`). Tailwind v4 convention; fixes "same prefix, two meanings". Unreleased, so plain rename.

@@ -19839,8 +19839,20 @@
           "mutable": false,
           "attr": "items-per-view",
           "reflectToAttr": false,
-          "docs": "Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `\"1 tablet:2 desktop:3\"`.",
+          "docs": "Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `\"1",
           "docsTags": [
+            {
+              "name": "md",
+              "text": ":2"
+            },
+            {
+              "name": "lg",
+              "text": ":3"
+            },
+            {
+              "name": "xl",
+              "text": ":4\"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major."
+            },
             {
               "name": "default",
               "text": "'auto'"
@@ -23593,6 +23605,98 @@
           "setter": false
         },
         {
+          "name": "colsLg",
+          "type": "1 | 2 | 3 | 4 | undefined",
+          "complexType": {
+            "original": "CheckboxGroupColumns",
+            "resolved": "1 | 2 | 3 | 4 | undefined",
+            "references": {
+              "CheckboxGroupColumns": {
+                "location": "import",
+                "path": "../checkbox.interfaces",
+                "id": "src/components/forms/checkbox/checkbox.interfaces.ts::CheckboxGroupColumns",
+                "referenceLocation": "CheckboxGroupColumns"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "cols-lg",
+          "reflectToAttr": false,
+          "docs": "Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "1",
+              "type": "number"
+            },
+            {
+              "value": "2",
+              "type": "number"
+            },
+            {
+              "value": "3",
+              "type": "number"
+            },
+            {
+              "value": "4",
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "colsMd",
+          "type": "1 | 2 | 3 | 4 | undefined",
+          "complexType": {
+            "original": "CheckboxGroupColumns",
+            "resolved": "1 | 2 | 3 | 4 | undefined",
+            "references": {
+              "CheckboxGroupColumns": {
+                "location": "import",
+                "path": "../checkbox.interfaces",
+                "id": "src/components/forms/checkbox/checkbox.interfaces.ts::CheckboxGroupColumns",
+                "referenceLocation": "CheckboxGroupColumns"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "cols-md",
+          "reflectToAttr": false,
+          "docs": "Defines the column size from the `md` breakpoint (48em) and bigger like the grid.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "1",
+              "type": "number"
+            },
+            {
+              "value": "2",
+              "type": "number"
+            },
+            {
+              "value": "3",
+              "type": "number"
+            },
+            {
+              "value": "4",
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "colsMobile",
           "type": "1 | 2 | 3 | 4",
           "complexType": {
@@ -23662,11 +23766,16 @@
           "docs": "Defines the column size for tablet and bigger like the grid.",
           "docsTags": [
             {
+              "name": "deprecated",
+              "text": "Use `colsMd`. Removed in the next major. When both are set, `colsMd` wins."
+            },
+            {
               "name": "default",
               "text": "1"
             }
           ],
           "default": "1",
+          "deprecation": "Use `colsMd`. Removed in the next major. When both are set, `colsMd` wins.",
           "values": [
             {
               "value": "1",
@@ -54312,6 +54421,98 @@
           "setter": false
         },
         {
+          "name": "colsLg",
+          "type": "1 | 2 | 3 | 4 | undefined",
+          "complexType": {
+            "original": "RadioGroupColumns",
+            "resolved": "1 | 2 | 3 | 4 | undefined",
+            "references": {
+              "RadioGroupColumns": {
+                "location": "import",
+                "path": "../radio.interfaces",
+                "id": "src/components/forms/radio/radio.interfaces.ts::RadioGroupColumns",
+                "referenceLocation": "RadioGroupColumns"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "cols-lg",
+          "reflectToAttr": false,
+          "docs": "Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "1",
+              "type": "number"
+            },
+            {
+              "value": "2",
+              "type": "number"
+            },
+            {
+              "value": "3",
+              "type": "number"
+            },
+            {
+              "value": "4",
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "colsMd",
+          "type": "1 | 2 | 3 | 4 | undefined",
+          "complexType": {
+            "original": "RadioGroupColumns",
+            "resolved": "1 | 2 | 3 | 4 | undefined",
+            "references": {
+              "RadioGroupColumns": {
+                "location": "import",
+                "path": "../radio.interfaces",
+                "id": "src/components/forms/radio/radio.interfaces.ts::RadioGroupColumns",
+                "referenceLocation": "RadioGroupColumns"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "cols-md",
+          "reflectToAttr": false,
+          "docs": "Defines the column size from the `md` breakpoint (48em) and bigger like the grid.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "1",
+              "type": "number"
+            },
+            {
+              "value": "2",
+              "type": "number"
+            },
+            {
+              "value": "3",
+              "type": "number"
+            },
+            {
+              "value": "4",
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "colsMobile",
           "type": "1 | 2 | 3 | 4",
           "complexType": {
@@ -54381,11 +54582,16 @@
           "docs": "Defines the column size for tablet and bigger like the grid.",
           "docsTags": [
             {
+              "name": "deprecated",
+              "text": "Use `colsMd`. Removed in the next major. When both are set, `colsMd` wins."
+            },
+            {
               "name": "default",
               "text": "1"
             }
           ],
           "default": "1",
+          "deprecation": "Use `colsMd`. Removed in the next major. When both are set, `colsMd` wins.",
           "values": [
             {
               "value": "1",

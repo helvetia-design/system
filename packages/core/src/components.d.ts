@@ -789,7 +789,10 @@ export namespace Components {
          */
         "controls": CarouselControls;
         /**
-          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
+          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1
+          * @md :2
+          * @lg :3
+          * @xl :4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major.
           * @default 'auto'
          */
         "itemsPerView": number | 'auto' | string;
@@ -869,6 +872,8 @@ export namespace Components {
           * @default 1
          */
         "cols": CheckboxGroupColumns;
+        "colsLg"?: CheckboxGroupColumns;
+        "colsMd"?: CheckboxGroupColumns;
         /**
           * @default 1
          */
@@ -960,12 +965,21 @@ export namespace Components {
          */
         "cols": CheckboxGroupColumns;
         /**
+          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+         */
+        "colsLg"?: CheckboxGroupColumns;
+        /**
+          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+         */
+        "colsMd"?: CheckboxGroupColumns;
+        /**
           * Defines the column size for mobile and bigger like the grid.
           * @default 1
          */
         "colsMobile": CheckboxGroupColumns;
         /**
           * Defines the column size for tablet and bigger like the grid.
+          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
           * @default 1
          */
         "colsTablet": CheckboxGroupColumns;
@@ -2556,6 +2570,8 @@ export namespace Components {
           * @default 1
          */
         "cols": RadioGroupColumns;
+        "colsLg"?: RadioGroupColumns;
+        "colsMd"?: RadioGroupColumns;
         /**
           * @default 1
          */
@@ -2661,12 +2677,21 @@ export namespace Components {
          */
         "cols": RadioGroupColumns;
         /**
+          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+         */
+        "colsLg"?: RadioGroupColumns;
+        /**
+          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+         */
+        "colsMd"?: RadioGroupColumns;
+        /**
           * Defines the column size for mobile and bigger like the grid.
           * @default 1
          */
         "colsMobile": RadioGroupColumns;
         /**
           * Defines the column size for tablet and bigger like the grid.
+          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
           * @default 1
          */
         "colsTablet": RadioGroupColumns;
@@ -6193,7 +6218,10 @@ declare namespace LocalJSX {
          */
         "controls"?: CarouselControls;
         /**
-          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
+          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1
+          * @md :2
+          * @lg :3
+          * @xl :4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major.
           * @default 'auto'
          */
         "itemsPerView"?: number | 'auto' | string;
@@ -6281,6 +6309,8 @@ declare namespace LocalJSX {
           * @default 1
          */
         "cols"?: CheckboxGroupColumns;
+        "colsLg"?: CheckboxGroupColumns;
+        "colsMd"?: CheckboxGroupColumns;
         /**
           * @default 1
          */
@@ -6388,12 +6418,21 @@ declare namespace LocalJSX {
          */
         "cols"?: CheckboxGroupColumns;
         /**
+          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+         */
+        "colsLg"?: CheckboxGroupColumns;
+        /**
+          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+         */
+        "colsMd"?: CheckboxGroupColumns;
+        /**
           * Defines the column size for mobile and bigger like the grid.
           * @default 1
          */
         "colsMobile"?: CheckboxGroupColumns;
         /**
           * Defines the column size for tablet and bigger like the grid.
+          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
           * @default 1
          */
         "colsTablet"?: CheckboxGroupColumns;
@@ -8095,6 +8134,8 @@ declare namespace LocalJSX {
           * @default 1
          */
         "cols"?: RadioGroupColumns;
+        "colsLg"?: RadioGroupColumns;
+        "colsMd"?: RadioGroupColumns;
         /**
           * @default 1
          */
@@ -8206,12 +8247,21 @@ declare namespace LocalJSX {
          */
         "cols"?: RadioGroupColumns;
         /**
+          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+         */
+        "colsLg"?: RadioGroupColumns;
+        /**
+          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+         */
+        "colsMd"?: RadioGroupColumns;
+        /**
           * Defines the column size for mobile and bigger like the grid.
           * @default 1
          */
         "colsMobile"?: RadioGroupColumns;
         /**
           * Defines the column size for tablet and bigger like the grid.
+          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
           * @default 1
          */
         "colsTablet"?: RadioGroupColumns;
@@ -9826,6 +9876,8 @@ declare namespace LocalJSX {
         "hideTrigger": boolean;
         "cols": CheckboxGroupColumns;
         "colsTablet": CheckboxGroupColumns;
+        "colsMd": CheckboxGroupColumns;
+        "colsLg": CheckboxGroupColumns;
         "colsMobile": CheckboxGroupColumns;
     }
     interface DsCheckboxGroupAttributes {
@@ -9834,6 +9886,8 @@ declare namespace LocalJSX {
         "cols": CheckboxGroupColumns;
         "colsMobile": CheckboxGroupColumns;
         "colsTablet": CheckboxGroupColumns;
+        "colsMd": CheckboxGroupColumns;
+        "colsLg": CheckboxGroupColumns;
         "control": boolean;
         "description": string;
         "disabled": boolean;
@@ -10147,6 +10201,8 @@ declare namespace LocalJSX {
         "cols": RadioGroupColumns;
         "colsMobile": RadioGroupColumns;
         "colsTablet": RadioGroupColumns;
+        "colsMd": RadioGroupColumns;
+        "colsLg": RadioGroupColumns;
         "disabled": boolean;
         "groupDisabled": boolean;
         "groupReadonly": boolean;
@@ -10168,6 +10224,8 @@ declare namespace LocalJSX {
         "cols": RadioGroupColumns;
         "colsMobile": RadioGroupColumns;
         "colsTablet": RadioGroupColumns;
+        "colsMd": RadioGroupColumns;
+        "colsLg": RadioGroupColumns;
         "description": string;
         "disabled": boolean;
         "invalid": boolean;

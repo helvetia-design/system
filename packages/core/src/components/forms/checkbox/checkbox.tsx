@@ -23,6 +23,8 @@ import {
   Required,
   setFormValue,
   Type,
+  resolveColsMd,
+  warnDeprecatedColsTablet,
 } from '@utils'
 import {
   CheckboxLabelPosition,
@@ -215,6 +217,25 @@ export class Checkbox implements DsComponentInterface {
   @OneOf(CHECKBOX_GROUP_COLUMNS)
   readonly colsTablet: CheckboxGroupColumns = 1
 
+  @Watch('colsTablet')
+  colsTabletChanged(value?: number) {
+    if (!this.el.closest('ds-checkbox-group')) warnDeprecatedColsTablet(this.el, 'ds-checkbox', value)
+  }
+
+  /**
+   * @internal
+   */
+  @Prop()
+  @OneOf(CHECKBOX_GROUP_COLUMNS)
+  readonly colsMd?: CheckboxGroupColumns
+
+  /**
+   * @internal
+   */
+  @Prop()
+  @OneOf(CHECKBOX_GROUP_COLUMNS)
+  readonly colsLg?: CheckboxGroupColumns
+
   /**
    * @internal
    */
@@ -248,6 +269,7 @@ export class Checkbox implements DsComponentInterface {
   }
 
   componentWillLoad() {
+    if (!this.el.closest('ds-checkbox-group')) warnDeprecatedColsTablet(this.el, 'ds-checkbox', this.colsTablet)
     this.updateFormValue()
     this.inheritAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
   }
@@ -364,7 +386,9 @@ export class Checkbox implements DsComponentInterface {
           'has-label-left': this.labelPosition === 'left',
           'has-label-top': this.labelPosition === 'top',
           [`has-cols-${this.cols}`]: this.tile && this.cols > 1,
-          [`has-cols-${this.colsTablet}-tablet`]: this.tile && this.colsTablet > 1,
+          [`has-cols-${resolveColsMd(this.colsMd, this.colsTablet)}-md`]:
+            this.tile && resolveColsMd(this.colsMd, this.colsTablet) > 1,
+          [`has-cols-${this.colsLg}-lg`]: this.tile && (this.colsLg ?? 1) > 1,
           [`has-cols-${this.colsMobile}-mobile`]: this.tile && this.colsMobile > 1,
         }}
         onClick={this.handleClick}

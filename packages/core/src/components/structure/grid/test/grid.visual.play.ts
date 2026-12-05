@@ -1,4 +1,4 @@
-import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { expectScreenshot, fluidViewportTests, screenshot, test } from '@helvetia-design/playwright'
 
 const TAG = 'grid'
 const VARIANTS = [
@@ -36,3 +36,6 @@ for (const width of [767, 768, 1023, 1024]) {
     })
   })
 }
+
+// fluid viewports; `fluid-` prefix keeps names clear of the responsive-<width> baselines above
+fluidViewportTests(['responsive', 'container-width', 'col-sizes'], n => image(`fluid-${n}`))

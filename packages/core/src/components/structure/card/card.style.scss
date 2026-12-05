@@ -437,8 +437,11 @@ $spaces: ('sm', 'lg');
     max-width: fit-content;
   }
 
+  // The wide teaser steps follow the card's own width, so containment is limited to these variants.
   &.is-wide {
-    @include tablet() {
+    container: ds-card / inline-size;
+
+    @include container-md(ds-card) {
       .ds-card {
         width: 75%;
         margin-left: calc(var(--_card-gap) * 2);
@@ -460,7 +463,7 @@ $spaces: ('sm', 'lg');
       }
     }
 
-    @include desktop() {
+    @include container-lg(ds-card) {
       .ds-card {
         width: 50%;
       }
@@ -477,29 +480,35 @@ $spaces: ('sm', 'lg');
     max-width: fit-content;
   }
 
+  :host(.is-image-teaser-wide-left),
+  :host(.is-image-teaser-wide-center),
+  :host(.is-image-teaser-wide-right) {
+    container: ds-card / inline-size;
+  }
+
   :host(.is-image-teaser-wide-left) #card,
   :host(.is-image-teaser-wide-center) #card,
   :host(.is-image-teaser-wide-right) #card {
-    @include tablet() {
+    @include container-md(ds-card) {
       width: 75%;
       margin-left: calc(var(--_card-gap) * 2);
       margin-right: calc(var(--_card-gap));
     }
 
-    @include desktop() {
+    @include container-lg(ds-card) {
       width: 50%;
     }
   }
 
   :host(.is-image-teaser-wide-center) #card {
-    @include tablet() {
+    @include container-md(ds-card) {
       margin-left: auto;
       margin-right: auto;
     }
   }
 
   :host(.is-image-teaser-wide-right) #card {
-    @include tablet() {
+    @include container-md(ds-card) {
       margin-left: auto;
       margin-right: calc(var(--_card-gap) * 2);
     }

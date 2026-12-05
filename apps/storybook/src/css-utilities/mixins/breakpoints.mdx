@@ -54,8 +54,11 @@ Queries use `em`, so they follow the user's default font size. The breakpoint to
 | \`from-md\`, \`from-lg\`, \`from-xl\`        | From the breakpoint up           |
 | \`until-md\`, \`until-lg\`, \`until-xl\`     | Below the breakpoint             |
 | \`md-only\`, \`lg-only\`                   | Between two breakpoints          |
+| \`container-md\`, \`container-lg\`, \`container-xl\` | From the breakpoint up, measured on a named ancestor container, e.g. \`@include container-md(ds-grid)\` |
 `}
 </Markdown>
+
+The class prefixes follow the same split. `md:`, `lg:` and `xl:` on a utility class read the viewport, like `from-md`. `@md:`, `@lg:` and `@xl:` on a grid column, form column or carousel `items-per-view` read the width of that component, like `container-md`.
 
 The file `@helvetia-design/styles/scss/mixins` provides the mixins without any styles.
 
@@ -82,6 +85,10 @@ The 1280px (High-Definition) and 1920px (FullHD) steps are dropped from the new 
 
 <Footer>
   <LinkCards>
+    <LinkCard
+      pageTitle="Development/Migrations/Breakpoints and Fluid"
+      description="Move from the old breakpoint names, prefixes and container variants to the new ones."
+    />
     <LinkCard
       pageTitle="Foundation/Grid"
       description="The Helvetia Design System grid system is a fully responsive and 12 column layout system with four default breakpoints and five container layouts"

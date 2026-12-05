@@ -81,7 +81,7 @@
       --snackbar-animation-end-opacity: 1;
       --snackbar-animation-end-transform: translateX(0);
 
-      @include tablet {
+      @include from-md {
         min-width: var(--ds-snackbar-width);
         max-width: var(--ds-snackbar-width);
         width: var(--ds-snackbar-width);

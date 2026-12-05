@@ -48,6 +48,23 @@
   }
 }
 
+// Container queries — `$name` is the `container-name` of the ancestor; omit it to query the nearest container.
+@mixin container-md($name: null) {
+  @container #{$name} (width >= #{bp($ds-alias-breakpoint-md)}) {
+    @content;
+  }
+}
+@mixin container-lg($name: null) {
+  @container #{$name} (width >= #{bp($ds-alias-breakpoint-lg)}) {
+    @content;
+  }
+}
+@mixin container-xl($name: null) {
+  @container #{$name} (width >= #{bp($ds-alias-breakpoint-xl)}) {
+    @content;
+  }
+}
+
 // --- Deprecated: kept until the next major. Use from-md/lg/xl, until-md/lg/xl, md-only, lg-only. ---
 
 /// @deprecated Use `from-md, from-lg or from-xl`. Removed in next major.

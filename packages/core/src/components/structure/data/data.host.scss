@@ -28,7 +28,7 @@
 
 // Tablet and up: horizontal layout with multiple columns
 :host(.is-horizontal) .data-container {
-  @include tablet {
+  @include from-md {
     // ds-token-check: intentional — grid column wrap threshold, layout not theme
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }

@@ -68,12 +68,24 @@ To stretch the inner element of a column use the CSS class `h-full`.
 
 ## Responsive
 
-Tailored responsive options are at your disposal for customizations according to screen size.
-Simply append a responsive breakpoint keyword with a dash, like `tablet:align-content-start`, to apply the corresponding responsive class.
-
-<CssResponsiveTable all />
+Add the prefixes `@md:`, `@lg:` and `@xl:` to a column size or offset, like `@md:is-6`, to change it from 48em, 64em and 90em.
+The prefixes follow the width of the grid, not the viewport, so the same grid lays out the same way in a narrow
+sidebar and on a full page. Resize the window to see the columns change.
 
 <CanvasWithCodePen of={GridSystemStories.Responsive} />
+
+Using any `@md:`, `@lg:` or `@xl:` class makes the grid a size container. A size container needs a definite inline width and cannot
+shrink to fit its content, so a grid in a flex row or an inline-sized parent can collapse. Give the parent a width, or keep the
+old prefixes there. The `em` in a container query is relative to the container's font size.
+
+The prefixes `mobile:`, `tablet:`, `touch:`, `desktop:`, `widescreen:`, `fullhd:` and the `is-desktop` class still work, but they
+follow the viewport and are deprecated. They are removed in the next major release. See the migration page for the new names.
+
+### Utility classes
+
+Utility classes on a column, like `md:align-content-start` (no `@`), follow the viewport instead of the grid.
+
+<CssResponsiveTable all />
 
 <Footer>
   <LinkCards>
@@ -84,6 +96,10 @@ Simply append a responsive breakpoint keyword with a dash, like `tablet:align-co
     <LinkCard
       pageTitle="Tokens/All Tokens"
       description="Design tokens serve as the definitive source for naming and storing design choices."
+    />
+    <LinkCard
+      pageTitle="Development/Migrations/Breakpoints and Fluid"
+      description="Move from the old breakpoint names, prefixes and container variants to the new ones."
     />
     <LinkCard
       pageTitle="CSS Utilities/Mixins/Breakpoints"

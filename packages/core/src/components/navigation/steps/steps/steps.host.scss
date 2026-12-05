@@ -148,7 +148,7 @@
   z-index: 0;
 }
 
-@include mobile {
+@include until-md {
   :host(.is-vertical) #steplist::before {
     left: calc(var(--_steps-circle-size-sm) / 2);
     top: calc(var(--_steps-circle-size-sm) / 2);

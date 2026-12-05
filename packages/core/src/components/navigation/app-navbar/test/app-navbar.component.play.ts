@@ -269,3 +269,22 @@ test.describe('container values', () => {
     await expect(page.locator('ds-app-navbar #container')).toHaveCSS('padding-left', '7px')
   })
 })
+
+// S13 — sidebar (touch) mode flips at lg (1024px)
+for (const [width, sidebar] of [
+  [1023, true],
+  [1024, false],
+] as const) {
+  test(`should ${sidebar ? '' : 'not '}be in sidebar mode at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.mount(`
+      <ds-app-navbar>
+        <a href="/" slot="brand">Logo</a>
+        <a href="/about" slot="menu-start">About</a>
+      </ds-app-navbar>
+    `)
+
+    const navbar = page.locator('ds-app-navbar')
+    await (sidebar ? expect(navbar).toHaveClass(/is-sidebar-mode/) : expect(navbar).not.toHaveClass(/is-sidebar-mode/))
+  })
+}
