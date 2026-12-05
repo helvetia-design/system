@@ -177,14 +177,14 @@ export class Counter implements DsComponentInterface, FieldInterface {
   readonly invalidText: string = ''
 
   /**
-   * The minimum value the counter can take.
+   * The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.
    */
   @Prop()
   @Type('number')
   readonly min: number = 0
 
   /**
-   * The maximum value the counter can take.
+   * The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.
    */
   @Prop()
   @Type('number')
@@ -376,16 +376,16 @@ export class Counter implements DsComponentInterface, FieldInterface {
 
   private handleIncrease = () => {
     if (this.isDisabled || this.readonly) return
-    const next = stepPlus(this.value, this.effectiveStep())
-    if (next > this.max) return
+    const next = clampValue(stepPlus(this.value, this.effectiveStep()), this.min, this.max)
+    if (next === this.value) return
     this.commit(next)
     this.dsIncrease.emit(next)
   }
 
   private handleDecrease = () => {
     if (this.isDisabled || this.readonly) return
-    const next = stepMinus(this.value, this.effectiveStep())
-    if (next < this.min) return
+    const next = clampValue(stepMinus(this.value, this.effectiveStep()), this.min, this.max)
+    if (next === this.value) return
     this.commit(next)
     this.dsDecrease.emit(next)
   }
