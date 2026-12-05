@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import compression from 'compression'
 import express from 'express'
 import { renderToString } from '@helvetia-design/core/hydrate'
@@ -496,12 +497,131 @@ async function renderPage(): Promise<string> {
 `
 }
 
+// ─── SSR vs CSR demo ──────────────────────────────────────────────────────────
+// Same markup per page; `ssr` runs it through renderToString, `csr` ships it raw
+// and lets the lazy loader render every ds-* in the browser.
+
+// Inline in <head> so observers start before anything paints.
+const metricsScript = `<script>
+(() => {
+  const m = { fcp: '…', lcp: '…', cls: 0, hydrated: '…' }
+  const ms = v => Math.round(v) + ' ms'
+  const draw = () => {
+    const el = document.getElementById('demo-metrics')
+    if (el) el.textContent = 'FCP ' + m.fcp + ' · LCP ' + m.lcp + ' · CLS ' + m.cls.toFixed(3) + ' · all ds-* ready ' + m.hydrated
+  }
+  new PerformanceObserver(l => l.getEntries().forEach(e => { if (e.name === 'first-contentful-paint') { m.fcp = ms(e.startTime); draw() } })).observe({ type: 'paint', buffered: true })
+  new PerformanceObserver(l => { const e = l.getEntries().at(-1); m.lcp = ms(e.startTime); draw() }).observe({ type: 'largest-contentful-paint', buffered: true })
+  new PerformanceObserver(l => { l.getEntries().forEach(e => { if (!e.hadRecentInput) m.cls += e.value }); draw() }).observe({ type: 'layout-shift', buffered: true })
+  addEventListener('DOMContentLoaded', async () => {
+    draw()
+    const els = [...document.querySelectorAll('*')].filter(el => el.localName.startsWith('ds-'))
+    await Promise.all([...new Set(els.map(el => el.localName))].map(t => customElements.whenDefined(t)))
+    await Promise.all(els.map(el => el.componentOnReady?.()))
+    m.hydrated = ms(performance.now()) + ' (' + els.length + ' els)'
+    draw()
+  })
+})()
+</script>`
+
+const metricsBadge = `<div id="demo-metrics" role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;padding:8px 16px;font:14px/1.4 monospace;background:#000;color:#fff"></div>`
+
+function head(title: string, extra = ''): string {
+  return `<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${title}</title>
+    ${extra}
+    <link rel="stylesheet" href="/assets/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/design-system.min.css" />
+  </head>`
+}
+
+function shell(title: string, body: string): string {
+  return `<!doctype html>
+<html lang="en">
+  ${head(title, metricsScript)}
+  <body>
+    ${body}
+    ${metricsBadge}
+    <script type="module" src="/assets/design-system/design-system.esm.js"></script>
+  </body>
+</html>
+`
+}
+
+const demoIndex = `<!doctype html>
+<html lang="en">
+  ${head('SSR vs CSR demo')}
+  <body>
+    <main class="ds-container">
+      <h1 class="ds-heading">SSR vs CSR demo</h1>
+      <p class="ds-text">Same page, rendered on the server (SSR) or in the browser (CSR). Compare the badge at the bottom of each page.</p>
+      <p class="ds-text">Best seen with DevTools → Performance → CPU 4× slowdown + Network "Slow 4G", cache disabled. Add <code>?repeat=10</code> for a bigger page.</p>
+      <table class="ds-table">
+        <thead><tr><th>Authoring</th><th>SSR (shadow DOM)</th><th>SSR (scoped)</th><th>CSR</th></tr></thead>
+        <tbody>
+          <tr><td>Web components (&lt;ds-button&gt;)</td><td><a class="ds-link" href="/demo/wc/ssr">/demo/wc/ssr</a></td><td><a class="ds-link" href="/demo/wc/scoped">/demo/wc/scoped</a></td><td><a class="ds-link" href="/demo/wc/csr">/demo/wc/csr</a></td></tr>
+          <tr><td>CSS classes (.ds-button)</td><td><a class="ds-link" href="/demo/css/ssr">/demo/css/ssr</a></td><td><a class="ds-link" href="/demo/css/scoped">/demo/css/scoped</a></td><td><a class="ds-link" href="/demo/css/csr">/demo/css/csr</a></td></tr>
+        </tbody>
+      </table>
+      <p class="ds-text">Known: ds-card and ds-tabs SSR markup differs slightly from the browser render (#326), so they can shift on hydration.</p>
+    </main>
+  </body>
+</html>
+`
+
+const DEMO_STYLES = ['wc', 'css'] as const
+// scoped = SSR without shadow roots: each component's CSS emitted once in <head>
+const DEMO_MODES = ['ssr', 'scoped', 'csr'] as const
+type DemoStyle = (typeof DEMO_STYLES)[number]
+type DemoMode = (typeof DEMO_MODES)[number]
+const isDemoStyle = (v: string): v is DemoStyle => (DEMO_STYLES as readonly string[]).includes(v)
+const isDemoMode = (v: string): v is DemoMode => (DEMO_MODES as readonly string[]).includes(v)
+
+async function renderDemo(style: DemoStyle, mode: DemoMode, repeat: number): Promise<string> {
+  const page = await readFile(new URL(`./pages/${style}.html`, import.meta.url), 'utf8')
+  const fragment = page.replace(/<!--repeat-start-->([\s\S]*)<!--repeat-end-->/, (_, main: string) =>
+    main.repeat(repeat),
+  )
+  const title = `${style.toUpperCase()} · ${mode.toUpperCase()}`
+  if (mode === 'csr') return shell(title, fragment)
+  if (mode === 'scoped') {
+    // full document: scoped mode puts the component CSS into <head>, which a fragment render drops
+    return (
+      (await renderToString(shell(title, fragment), { fullDocument: true, serializeShadowRoot: 'scoped' })).html ?? ''
+    )
+  }
+  const { html } = await renderToString(fragment, {
+    fullDocument: false,
+    serializeShadowRoot: 'declarative-shadow-dom',
+  })
+  return shell(title, html ?? '')
+}
+
 const app = express()
 
 app.use(compression())
 
 app.get('/', async (_req, res) => {
   res.type('html').send(await renderPage())
+})
+
+app.get('/demo', (_req, res) => {
+  res.type('html').send(demoIndex)
+})
+
+app.get('/demo/:style/:mode', async (req, res) => {
+  const { style, mode } = req.params
+  if (!isDemoStyle(style) || !isDemoMode(mode)) {
+    res.sendStatus(404)
+    return
+  }
+  // capped so a typo can't make the server render forever
+  // explicit bound check (not Math.min) so CodeQL sees the guard (js/resource-exhaustion)
+  const n = Number(req.query.repeat)
+  const repeat = n >= 1 && n <= 50 ? Math.floor(n) : 1
+  res.type('html').send(await renderDemo(style, mode, repeat))
 })
 
 // `pnpm copy-assets` stages everything the client needs — the design-system JS

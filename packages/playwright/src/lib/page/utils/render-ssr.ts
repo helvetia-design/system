@@ -1,11 +1,12 @@
 import type { RenderToString } from './mount-ssr'
+import { ssrMode } from './ssr-mode'
 
-/** Renders `html` with `renderToString` and fails on render errors or when no component rendered server-side. */
+/** Renders `html` with `renderToString` in the project's SSR mode (see `ssrMode()`) and fails on render errors or when no component rendered server-side. */
 export const renderSsr = async (renderToString: RenderToString, html: string, url: string, caller: string) => {
   const rendered = await renderToString(html, {
     fullDocument: true,
     url,
-    serializeShadowRoot: 'declarative-shadow-dom',
+    serializeShadowRoot: ssrMode(),
   })
   if (!('diagnostics' in rendered)) {
     throw new Error(`${caller}: renderToString unexpectedly returned a stream`)

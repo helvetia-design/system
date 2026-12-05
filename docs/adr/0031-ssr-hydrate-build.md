@@ -8,6 +8,8 @@ Date: 2026-09-09
 
 Accepted
 
+Amended by [ADR 0042](0042-scoped-ssr-for-non-react-consumers.md): non-React consumers use scoped SSR.
+
 ## Context
 
 `@helvetia-design/react` is client-only: `@stencil/react-output-target` emits
