@@ -10,9 +10,9 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
   }}
 />
 
-<Banner label="Media" color="purple" />
-
-<Lead>Media components display icons, images, logos and other visual assets.</Lead>
+<Banner label="Media" color="purple">
+  <Lead>Media components display icons, images, logos and other visual assets.</Lead>
+</Banner>
 
 <GridComponents>
   <GridComponent
@@ -50,6 +50,16 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
     pageTitle="Components/Media/Logo"
   >
     <ds-logo size="lg"></ds-logo>
+  </GridComponent>
+  <GridComponent
+    label="Picture"
+    description="Picture styles the native picture element with rounded corners and a responsive, cover-fitted image."
+    fullwidth
+    pageTitle="Components/Media/Picture"
+  >
+    <picture style={{ display: 'block', width: '140px', margin: '0 auto' }}>
+      <img src="/assets/images/placeholder-square.png" alt="" />
+    </picture>
   </GridComponent>
   <GridComponent
     scale="0.8"

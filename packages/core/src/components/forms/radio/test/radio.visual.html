@@ -341,6 +341,92 @@
           </ds-radio>
         </ds-radio-group>
       </section>
+
+      <!-- Hint: label position right / left / top -->
+      <section data-testid="hint-right">
+        <span>Hint Right</span>
+        <ds-radio name="hint-right" value="1" label-position="right">
+          Unchecked
+          <ds-hint slot="hint">Hint</ds-hint>
+        </ds-radio>
+        <ds-radio name="hint-right" value="2" label-position="right" checked>
+          Checked
+          <ds-hint slot="hint">Hint</ds-hint>
+        </ds-radio>
+      </section>
+
+      <section data-testid="hint-left">
+        <span>Hint Left</span>
+        <ds-radio name="hint-left" value="1" label-position="left">
+          Unchecked
+          <ds-hint slot="hint">Hint</ds-hint>
+        </ds-radio>
+        <ds-radio name="hint-left" value="2" label-position="left" checked>
+          Checked
+          <ds-hint slot="hint">Hint</ds-hint>
+        </ds-radio>
+      </section>
+
+      <section data-testid="hint-top">
+        <span>Hint Top</span>
+        <ds-radio name="hint-top" value="1" label-position="top">
+          Unchecked
+          <ds-hint slot="hint">Hint</ds-hint>
+        </ds-radio>
+        <ds-radio name="hint-top" value="2" label-position="top" checked>
+          Checked
+          <ds-hint slot="hint">Hint</ds-hint>
+        </ds-radio>
+      </section>
+
+      <!-- Tile with hint -->
+      <section data-testid="tile-hint">
+        <span>Tile Hint</span>
+        <ds-radio-group label="Label" description="Description" tile value="2">
+          <ds-radio name="tile-hint" value="1">
+            Value 1
+            <ds-hint slot="hint">Hint</ds-hint>
+          </ds-radio>
+          <ds-radio name="tile-hint" value="2">
+            Value 2
+            <ds-hint slot="hint">Hint</ds-hint>
+          </ds-radio>
+        </ds-radio-group>
+      </section>
+
+      <!-- Checked tile with tile-color, disabled / invalid: must look like the base tile -->
+      <section data-testid="tile-color-disabled">
+        <span>Tile Color Disabled</span>
+        <ds-radio-group label="Label" description="Description" tile value="1" disabled>
+          <ds-radio name="tile-color-disabled" value="1" tile-color="purple">Purple</ds-radio>
+          <ds-radio name="tile-color-disabled" value="2" tile-color="purple">Purple unchecked</ds-radio>
+        </ds-radio-group>
+      </section>
+
+      <section data-testid="tile-color-invalid">
+        <span>Tile Color Invalid</span>
+        <ds-radio-group label="Label" description="Description" tile value="1" invalid>
+          <ds-radio name="tile-color-invalid" value="1" tile-color="purple">Purple</ds-radio>
+          <ds-radio name="tile-color-invalid" value="2" tile-color="purple">Purple unchecked</ds-radio>
+        </ds-radio-group>
+      </section>
+
+      <!-- Readonly: looks enabled, no hover -->
+      <section data-testid="field-readonly-checked">
+        <span>Field Readonly Checked</span>
+        <ds-radio-group label="Label" description="Description" readonly value="2">
+          <ds-radio name="field-readonly-checked" value="1">Radio 1</ds-radio>
+          <ds-radio name="field-readonly-checked" value="2">Radio 2</ds-radio>
+        </ds-radio-group>
+      </section>
+
+      <section data-testid="field-readonly-unchecked">
+        <span>Field Readonly Unchecked</span>
+        <ds-radio-group label="Label" description="Description" readonly>
+          <ds-radio name="field-readonly-unchecked" value="1">Radio 1</ds-radio>
+          <ds-radio name="field-readonly-unchecked" value="2">Radio 2</ds-radio>
+        </ds-radio-group>
+      </section>
     </main>
   </body>
 </html>

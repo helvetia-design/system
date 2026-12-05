@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, CanvasWithCodePen, Footer, Lead } from '../../../../.storybook/blocks'
+import * as PictureStories from './picture.stories'
+
+<Meta title="Components/Media/Picture/Picture" name="Picture" />
+
+<Banner label="Picture" section="Components / Picture" color="purple">
+  <Lead>Rounded, responsive images. The design system styles the native `picture` element, no class needed.</Lead>
+</Banner>
+
+The **Picture** is a CSS-only pattern. There is no `ds-picture` web component: any `<picture>` with an `<img>` inside is
+styled automatically. The image fills the width of the `picture` (`width: 100%`, `height: auto`, `object-fit: cover`)
+and both elements get the same corner radius, so the image never overflows the rounded corners.
+
+<CanvasWithCodePen of={PictureStories.Basic} sourceState="shown" />
+
+## Small radius
+
+Add `is-sm` to the `picture` for the smaller corner radius.
+
+<CanvasWithCodePen of={PictureStories.Small} sourceState="shown" />
+
+## Styling
+
+The radius comes from `--ds-picture-size-base-radius`, or `--ds-picture-size-sm-radius` with `is-sm`. To override it on
+one element, set `--picture-radius`:
+
+```html
+<picture style="--picture-radius: 0">
+  <img src="/assets/images/placeholder.png" alt="Family house with a garden" />
+</picture>
+```
+
+## Usage
+
+- Size the `picture`, not the `img`. Set a width on it (or place it in a grid column or a card); the image follows.
+- Always give the `img` a meaningful `alt`, or `alt=""` when the image is purely decorative.
+- To show a picture at the top of a card, see the Images section on the [Card variants](?path=/docs/components-structure-card-variants-overview--overview) page.
+
+<Footer />

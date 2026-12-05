@@ -38,6 +38,15 @@ Stacked rows do not announce that they belong together. Wrap them in `ds-list > 
 </ds-list>
 ```
 
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves between row summaries in DOM order. Content of a closed row is hidden and skipped. Content of an open row, such as links, is reached after its summary. A `disabled` row is skipped. |
+| `Enter` / `Space` | Opens or closes the row and keeps focus on the summary. On a nested row it leaves the parent row open. |
+
+There is no arrow-key navigation between rows. Activating an interactive element slotted into a summary (a link, button, input, `ds-toggle` or `ds-checkbox`) does not toggle the row.
+
 ## Conformance
 
 This page describes the patterns the component supports. It does not claim WCAG 2.2 AA conformance, and no per-criterion verification for the accordion list, including the `inverted` look, is linked here yet.

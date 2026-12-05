@@ -1,8 +1,8 @@
-import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks'
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 import {
   Banner,
   BannerTabs,
-  CanvasTabs,
+  CanvasWithCodePen,
   Footer,
   StoryHeading,
 } from '../../../../.storybook/blocks'
@@ -20,6 +20,34 @@ import { LOGO_DOC_CONFIG, getLogoTabs } from './logo.doc-config'
 {/* STORIES */}
 {/* ------------------------------------------------------ */}
 
-> WIP coming soon
+<StoryHeading of={LogoStories.Brands}></StoryHeading>
+
+Use `brand` to pick the Helvetia or Baloise logo. Without it, the logo follows the active brand mode.
+
+<CanvasWithCodePen of={LogoStories.Brands} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LogoStories.Sizes}></StoryHeading>
+
+Use `size` to switch between `sm` and `lg`. Without `size`, the logo uses the base size.
+
+<CanvasWithCodePen of={LogoStories.Sizes} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LogoStories.Inverted}></StoryHeading>
+
+Set `inverted` when the logo sits on a dark background.
+
+<CanvasWithCodePen of={LogoStories.Inverted} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LogoStories.Animated}></StoryHeading>
+
+Set `animated` to play the logo animation.
+
+<CanvasWithCodePen of={LogoStories.Animated} sourceState="shown" />
 
 <Footer />

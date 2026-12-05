@@ -10,9 +10,9 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
   }}
 />
 
-<Banner label="Structure" color="purple" />
-
-<Lead>Structure components define layout, containers and the organization of content on the page.</Lead>
+<Banner label="Structure" color="purple">
+  <Lead>Structure components define layout, containers and the organization of content on the page.</Lead>
+</Banner>
 
 <GridComponents>
   <GridComponent
@@ -28,6 +28,22 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
         crust.
       </div>
     </ds-accordion>
+  </GridComponent>
+  <GridComponent
+    scale="0.8"
+    label="Accordion List"
+    description="Accordion list shows expandable rows for FAQs and similar lists of questions and answers."
+    fullwidth
+    pageTitle="Components/Structure/Accordion List"
+  >
+    <ds-accordion-list group="overview">
+      <span slot="summary">How do I calculate the sum insured?</span>
+      <p slot="content">Add up the replacement value of all your belongings.</p>
+    </ds-accordion-list>
+    <ds-accordion-list group="overview">
+      <span slot="summary">Which belongings are covered?</span>
+      <p slot="content">Furniture, clothing, electronics and other household items.</p>
+    </ds-accordion-list>
   </GridComponent>
   <GridComponent
     scale="0.5"
