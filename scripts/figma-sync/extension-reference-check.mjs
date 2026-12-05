@@ -98,9 +98,9 @@ async function main() {
 
   const tokensDir = process.env.TOKENS_DIR_OVERRIDE ?? 'packages/tokens/tokens'
   const findings = findRemovedExtensionReferences({
-    extensionTokens: flattenTokens(extensionTree),
-    baseTokens: flattenTokens(loadBaseTokenFile()),
-    headTokens: flattenTokens(loadTokenFile(join(tokensDir, 'Base.tokens.json'))),
+    extensionTokens: flattenTokens(extensionTree, [], true),
+    baseTokens: flattenTokens(loadBaseTokenFile(), [], true),
+    headTokens: flattenTokens(loadTokenFile(join(tokensDir, 'Base.tokens.json')), [], true),
   })
 
   console.log(`Found ${findings.length} removed extension reference(s).`)

@@ -1,4 +1,11 @@
-import { DsPhoneInput, expect, test } from '@helvetia-design/playwright'
+import {
+  DsPhoneInput,
+  MOVEMENT_PROPERTIES,
+  expect,
+  recordMotion,
+  test,
+  waitForMotionEnd,
+} from '@helvetia-design/playwright'
 
 test('default', async ({ page, a11y }) => {
   await page.mount(`<ds-phone-input label="Phone number" initial-country="CH"></ds-phone-input>`)
@@ -26,6 +33,8 @@ test('open country picker', async ({ page, a11y }) => {
   await page.mount(`<ds-phone-input label="Phone number" initial-country="CH"></ds-phone-input>`)
   const phone = new DsPhoneInput(page.locator('ds-phone-input'))
   await phone.open()
+  // scan the settled list, not the options half-way through the fade-in
+  await waitForMotionEnd(page)
   await a11y('ds-phone-input')
 })
 
@@ -101,4 +110,37 @@ test('success', async ({ page, a11y }) => {
 test('warning', async ({ page, a11y }) => {
   await page.mount(`<ds-phone-input label="Phone number" initial-country="CH" color="warning"></ds-phone-input>`)
   await a11y('ds-phone-input')
+})
+
+/**
+ * MOTION — under reduced motion the country picker opens instantly (motion-plan gate 4; 2.3.3)
+ * ─────────────────────────────────────────────────────
+ */
+
+test.describe('motion', () => {
+  // dropdown motion: scale/slide and the fade — all of it is off under reduce, only colour may transition
+  const DROPDOWN = [...MOVEMENT_PROPERTIES, 'opacity']
+  const MOTION_CASES = [
+    { reducedMotion: 'reduce', animates: false },
+    { reducedMotion: 'no-preference', animates: true },
+  ] as const
+
+  MOTION_CASES.forEach(({ reducedMotion, animates }) => {
+    test(`${reducedMotion}: keyboard opens the picker ${animates ? 'animated' : 'instantly'}, focus in the filter`, async ({
+      page,
+      a11y,
+    }) => {
+      await page.emulateMedia({ reducedMotion })
+      await page.mount(`<ds-phone-input label="Phone number" initial-country="CH"></ds-phone-input>`)
+      const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+      await phone.trigger.focus()
+
+      const motion = recordMotion(page)
+      await page.keyboard.press('Enter')
+      await expect(phone.filter).toBeFocused()
+      await expect(phone.listbox).toBeVisible()
+      expect((await motion).some(p => DROPDOWN.includes(p))).toBe(animates)
+      await a11y('ds-phone-input')
+    })
+  })
 })

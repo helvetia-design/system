@@ -1,4 +1,4 @@
-import { test } from '@helvetia-design/playwright'
+import { DsCounter, expect, recordMotion, test } from '@helvetia-design/playwright'
 
 test('default', async ({ page, a11y }) => {
   await page.mount(`<ds-counter label="Label" description="Description"></ds-counter>`)
@@ -48,4 +48,33 @@ test('warning', async ({ page, a11y }) => {
 test('with min/max/step', async ({ page, a11y }) => {
   await page.mount(`<ds-counter label="Label" min="0" max="10" step="1" value="5"></ds-counter>`)
   await a11y('ds-counter')
+})
+
+/**
+ * MOTION — under reduced motion the value swaps instantly (2.3.3)
+ * ─────────────────────────────────────────────────────
+ * The single rendered value node is covered by counter.component.play.ts › motion.
+ */
+
+test.describe('motion', () => {
+  const MOTION_CASES = [
+    { reducedMotion: 'reduce', slides: false },
+    { reducedMotion: 'no-preference', slides: true },
+  ] as const
+
+  MOTION_CASES.forEach(({ reducedMotion, slides }) => {
+    test(`${reducedMotion}: ArrowUp ${slides ? 'slides' : 'swaps'} the value, focus stays`, async ({ page, a11y }) => {
+      await page.emulateMedia({ reducedMotion })
+      await page.mount(`<ds-counter label="Label" value="3"></ds-counter>`)
+      const counter = new DsCounter(page.locator('ds-counter'))
+      await page.keyboard.press('Tab')
+
+      const motion = recordMotion(page)
+      await page.keyboard.press('ArrowUp')
+      await expect(counter.valueDisplay).toContainText('4')
+      expect((await motion).some(name => name.startsWith('ds-counter-value'))).toBe(slides)
+      expect(await page.evaluate(() => document.activeElement?.localName)).toBe('ds-counter')
+      await a11y('ds-counter')
+    })
+  })
 })

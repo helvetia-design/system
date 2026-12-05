@@ -517,8 +517,7 @@ button.ds-image-link {
 
   img {
     display: block;
-    // ds-token-check: intentional — image zoom motion
-    transition: all 0.4s ease-out;
+    transition: transform var(--ds-alias-motion-duration-slow) var(--ds-alias-motion-easing-enter);
 
     @include hover {
       &:hover,
@@ -530,6 +529,16 @@ button.ds-image-link {
     &:active,
     &.is-pressed {
       transform: scale(1.1);
+    }
+
+    // Reduced motion: no zoom at all.
+    @include reduced-motion {
+      &:hover,
+      &.is-hovered,
+      &:active,
+      &.is-pressed {
+        transform: none;
+      }
     }
   }
 }

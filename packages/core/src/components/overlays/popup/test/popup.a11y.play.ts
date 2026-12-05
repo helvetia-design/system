@@ -1,4 +1,4 @@
-import { test } from '@helvetia-design/playwright'
+import { DsPopup, expect, mountAnimated, resolvedToken, test, type DsPage } from '@helvetia-design/playwright'
 
 test('closed popup', async ({ page, a11y }) => {
   await page.mount(`
@@ -48,4 +48,64 @@ test('open popup with backdrop', async ({ page, a11y }) => {
   `)
   await page.evaluate(() => (document.getElementById('popup') as any).present())
   await a11y('ds-popup')
+})
+
+/**
+ * MOTION — keyboard open/close under reduced motion (2.3.3, 2.4.3, 4.1.2)
+ * ─────────────────────────────────────────────────────
+ * Focus timing against the token is covered by popup.component.play.ts › motion; this adds the
+ * keyboard path, aria-expanded ordering and the open-state scan.
+ */
+
+test.describe('motion', () => {
+  // Time the aria-expanded flip and dsDidPresent on the page clock: the state must not wait for the fade.
+  const openWithKeyboard = async (page: DsPage, hostStyle = '') => {
+    await mountAnimated(
+      page,
+      `<button id="trigger" data-popup="popup">Open</button>
+      <ds-popup id="popup" label="Popup" closable style="${hostStyle}"><button id="inner">Inner</button></ds-popup>`,
+    )
+    const popup = new DsPopup(page.locator('ds-popup'))
+    const trigger = page.locator('#trigger')
+    await trigger.focus()
+    const order = page.evaluate(
+      () =>
+        new Promise<{ expanded: number; present: number }>(resolve => {
+          const t = { expanded: 0, present: 0 }
+          const trig = document.querySelector('#trigger')!
+          new MutationObserver(() => {
+            if (!t.expanded && trig.getAttribute('aria-expanded') === 'true') t.expanded = performance.now()
+          }).observe(trig, { attributes: true })
+          document
+            .querySelector('ds-popup')!
+            .addEventListener('dsDidPresent', () => resolve({ ...t, present: performance.now() }), { once: true })
+        }),
+    )
+    await page.keyboard.press('Enter')
+    return { popup, trigger, ...(await order), base: await resolvedToken(popup.el, '--ds-alias-motion-duration-base') }
+  }
+
+  test('no-preference: aria-expanded flips at transition start, not after the 600ms fade', async ({ page, a11y }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const r = await openWithKeyboard(page, '--ds-alias-motion-duration-base: 600ms')
+    expect(r.base).toBe('600ms')
+    expect(r.expanded).toBeGreaterThan(0)
+    expect(r.expanded).toBeLessThan(r.present - 400)
+    expect(await r.popup.hasFocusWithin()).toBe(true)
+    await a11y('ds-popup')
+  })
+
+  test('reduce: aria-expanded flips before focus moves in, Escape returns focus', async ({ page, a11y }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const r = await openWithKeyboard(page)
+    expect(r.base).toBe('100ms')
+    expect(r.expanded).toBeGreaterThan(0)
+    expect(r.expanded).toBeLessThanOrEqual(r.present)
+    expect(await r.popup.hasFocusWithin()).toBe(true)
+    await a11y('ds-popup')
+
+    await page.keyboard.press('Escape')
+    await expect(r.trigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(r.trigger).toBeFocused()
+  })
 })
