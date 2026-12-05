@@ -417,6 +417,28 @@ test.describe('form reset', () => {
     await phone.assertValue('+41791234567')
     await phone.assertNationalNumber('79 123 45 67')
   })
+
+  test('should clear value, attribute and form value when reset and the control started empty', async ({ page }) => {
+    await page.mount(`
+      <form>
+        <ds-phone-input name="phone" label="Phone number" initial-country="CH"></ds-phone-input>
+        <button type="reset" data-testid="reset">Reset</button>
+      </form>
+    `)
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+
+    await phone.fill('791234567')
+    await phone.blur()
+    await phone.assertValue('+41791234567')
+
+    await page.getByTestId('reset').click()
+    await page.waitForChanges()
+
+    await phone.assertNationalNumber('')
+    await expect(phone.el).toHaveJSProperty('value', null)
+    await expect(phone.el).not.toHaveAttribute('value')
+    expect(await getFormEntries(page)).toEqual([])
+  })
 })
 
 test.describe('required attribute', () => {
