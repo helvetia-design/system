@@ -10,6 +10,8 @@ import {
 } from '@global'
 import {
   ariaBooleanToString,
+  byTagName,
+  directChildren,
   getSlottedText,
   inheritAttributes,
   Logger,
@@ -363,7 +365,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    */
 
   private hasSlottedBadge() {
-    return !!this.el.querySelector(':scope > ds-badge')
+    return directChildren(this.el, byTagName('DS-BADGE')).length > 0
   }
 
   private get isDisabled() {

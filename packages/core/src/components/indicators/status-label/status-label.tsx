@@ -1,7 +1,7 @@
 import { Component, Element, h, Host, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
-import { Logger, type LogInstance, hasValue, ListenToResize, OneOf, Type } from '@utils'
+import { directChildren, Logger, type LogInstance, hasValue, ListenToResize, OneOf, Type } from '@utils'
 import {
   STATUS_LABEL_COLORS,
   STATUS_LABEL_SIZES,
@@ -143,7 +143,7 @@ export class StatusLabel implements DsComponentInterface {
   }
 
   private checkBadges = () => {
-    const slotted = Array.from(this.el.querySelectorAll(':scope > [slot="badge"]'))
+    const slotted = directChildren(this.el, child => child.getAttribute('slot') === 'badge')
     if (slotted.length > 1) {
       console.warn('[ds-status-label] Only one badge fits the `badge` slot.')
     }
