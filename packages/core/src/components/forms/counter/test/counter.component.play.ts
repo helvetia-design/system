@@ -245,3 +245,27 @@ test.describe('required attribute', () => {
     await expect(counter.el).toHaveJSProperty('required', false)
   })
 })
+
+test.describe('motion', () => {
+  test('under reduced motion a step renders a single value node in the next frame', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-counter label="Label" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await counter.increase()
+
+    expect(await counter.valueNodesNextFrame()).toBe(1)
+  })
+
+  test('follows an overridden --counter-value-animation-duration, not the moderate alias', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.mount(
+      `<ds-counter label="Label" value="3" style="--counter-value-animation-duration: 0ms"></ds-counter>`,
+    )
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await counter.increase()
+
+    expect(await counter.valueNodesNextFrame()).toBe(1)
+  })
+})

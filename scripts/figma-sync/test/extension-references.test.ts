@@ -106,6 +106,24 @@ describe('findRemovedExtensionReferences', () => {
       ['Ext.Zeta', 'Core.A'],
     ])
   })
+
+  it('sees code-only motion tokens on both sides when walked with includeCodeOnly', () => {
+    // A core number token retyped to code-only duration still exists, and an extension duration is checked.
+    const extensionTokens = flattenTokens(
+      { Ext: { Fast: { $type: 'duration', $value: '{Core.Slow}' }, Nav: { $type: 'number', $value: '{Core.Nav}' } } },
+      [],
+      true,
+    )
+    const baseTokens = flattenTokens(
+      { Core: { Nav: { $type: 'number', $value: 300 }, Slow: { $type: 'duration', $value: '300ms' } } },
+      [],
+      true,
+    )
+    const headTokens = flattenTokens({ Core: { Nav: { $type: 'duration', $value: '{Core.Slow}' } } }, [], true)
+    expect(findRemovedExtensionReferences({ extensionTokens, baseTokens, headTokens })).toEqual([
+      { extensionTokenPath: ['Ext', 'Fast'], referencePath: ['Core', 'Slow'] },
+    ])
+  })
 })
 
 describe('collectReferencePaths', () => {

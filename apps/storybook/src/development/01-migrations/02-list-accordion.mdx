@@ -1,0 +1,116 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, Footer, InfoQuote, Lead, WarningQuote } from '../../../.storybook/blocks'
+
+<Meta title="Development/Migrations/List accordion" name="List accordion" />
+
+<Banner label="List accordion" section="Development/Migrations">
+  <Lead>
+    `ds-item` and `ds-list` no longer have an accordion. Accordion rows are `ds-accordion-list`. This
+    breaking change ships in the next major release, without a deprecation period.
+  </Lead>
+</Banner>
+
+<br />
+
+<InfoQuote>
+**Let a skill do the search**
+
+`npx @helvetia-design/skills add ds-migrate-to-v1` installs a Claude Code skill that scans your app for every change on this page, asks before it rewrites, and writes a report for your review. It never commits.
+</InfoQuote>
+
+<WarningQuote>
+**Nothing warns at build time**
+
+A `ds-item` with `variant="accordion"` is now a plain item. It no longer opens and its `accordion-content` slot is not rendered. Search your code for `accordion` next to `ds-item` and `ds-list` before you ship.
+</WarningQuote>
+
+## What is removed
+
+| On `ds-item` and `ds-list`                                                      | Now                                                                    |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `variant="accordion"`                                                           | A [`ds-accordion-list`](?path=/docs/components-structure-accordion-list-variants-overview--overview) row |
+| `accordionGroup`, `accordionMarker`, `accordionMarkerPosition`, `accordionOpen` | `group`, `marker`, `marker-position`, `open` on the row                |
+| `dsAccordionToggle`, `dsAccordionOpened`, `dsAccordionClosed`                   | `dsToggle`, `dsOpened`, `dsClosed` on the row                          |
+| `slot="accordion-content"`                                                      | `slot="content"`                                                       |
+| `slot="icon"`, `label`, `description` of the accordion item                     | Children of `slot="summary"`                                           |
+| Parts `accordion` and `accordion-content`                                       | `ds-accordion-list::part(accordion)` and `::part(content)`             |
+| `ds-list` variants `accordion` and `nested-accordion`                           | Stacked rows, see below                                                |
+| CSS-only `<details>` in `ul.ds-list`                                            | No replacement yet                                                     |
+| `--ds-list-item-accordion-padding-y`                                            | Removed, no replacement                                                |
+
+## Rows are stacked
+
+A row is a standalone component. Drop the `ds-list` when every item is an accordion, and write the rows one after the other. The label becomes the `summary` slot.
+
+```html
+<!-- Before -->
+<ds-list>
+  <ds-item variant="accordion" label="Coverage" accordion-marker="plus" accordion-group="faq">
+    <p slot="accordion-content">Details</p>
+  </ds-item>
+</ds-list>
+
+<!-- After -->
+<ds-accordion-list marker="plus" group="faq" summary-level="h5">
+  <span slot="summary">Coverage</span>
+  <p slot="content">Details</p>
+</ds-accordion-list>
+```
+
+The old label was an `h5`, the new `summary-level` default is `h3`. Set `summary-level` so the rows fit the heading outline of your page.
+
+## Mixed lists
+
+When accordion items sit next to normal items, keep the `ds-list` and wrap each row in `<li>`. `size="lg"` and `inverted` still cascade to both.
+
+```html
+<ds-list>
+  <ds-item label="Policy number" description="12.345.678"></ds-item>
+  <li>
+    <ds-accordion-list>
+      <span slot="summary">Coverage</span>
+      <p slot="content">Details</p>
+    </ds-accordion-list>
+  </li>
+</ds-list>
+```
+
+## Summary with icon and description
+
+Put the icon, the label and the description into one wrapper in the `summary` slot, then apply the same wrapper to every row.
+
+```html
+<ds-accordion-list>
+  <span slot="summary" class="flex align-items-center gap-normal">
+    <ds-icon name="info"></ds-icon>
+    Coverage
+  </span>
+  <p slot="content">Details</p>
+</ds-accordion-list>
+```
+
+## Nested rows
+
+A nested row goes directly into the `content` slot of the parent row. It is indented by the component. A nested `ds-list` goes in `<section slot="content">`, never `slot="content"` on the `ds-list` itself.
+
+```html
+<ds-accordion-list>
+  <span slot="summary">Coverage</span>
+  <ds-accordion-list slot="content">
+    <span slot="summary">Details</span>
+    <p slot="content">More</p>
+  </ds-accordion-list>
+</ds-accordion-list>
+```
+
+## Events and parts
+
+```html
+<!-- Before -->
+<ds-item variant="accordion" (dsAccordionToggle)="onToggle($event)"></ds-item>
+
+<!-- After -->
+<ds-accordion-list (dsToggle)="onToggle($event)"></ds-accordion-list>
+```
+
+<Footer />

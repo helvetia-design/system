@@ -177,7 +177,8 @@ $colors: (
     background: var(--_badge-pulse-color);
     opacity: 0;
     pointer-events: none;
-    animation: pulse 2s 2;
+    // ds-token-check: intentional — loop period, outside the motion scale (motion-brief)
+    animation: pulse 2s var(--ds-alias-motion-easing-linear) 2;
   }
 }
 

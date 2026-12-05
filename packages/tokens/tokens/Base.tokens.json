@@ -1399,6 +1399,74 @@
         }
       }
     },
+    "🎞️ Motion": {
+      "Duration": {
+        "Instant": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.0}",
+          "$description": "No motion."
+        },
+        "Fast": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.100}",
+          "$description": "State change (hover, focus, checked). Unchanged under reduced motion."
+        },
+        "Base": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.200}",
+          "$description": "Fade (tooltip, popup). 100ms under reduced motion.",
+          "$extensions": {
+            "com.helvetia.reducedMotion": "{🌐 Global.🎞️ Motion.Duration.100}"
+          }
+        },
+        "Moderate": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.300}",
+          "$description": "Expand and slide (accordion, dropdowns, toast, modal, drawer). 100ms under reduced motion.",
+          "$extensions": {
+            "com.helvetia.reducedMotion": "{🌐 Global.🎞️ Motion.Duration.100}"
+          }
+        },
+        "Slow": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.400}",
+          "$description": "Large slide or zoom. 100ms under reduced motion.",
+          "$extensions": {
+            "com.helvetia.reducedMotion": "{🌐 Global.🎞️ Motion.Duration.100}"
+          }
+        },
+        "Slower": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.600}",
+          "$description": "Rare brand moments only. 100ms under reduced motion.",
+          "$extensions": {
+            "com.helvetia.reducedMotion": "{🌐 Global.🎞️ Motion.Duration.100}"
+          }
+        }
+      },
+      "Easing": {
+        "Enter": {
+          "$type": "cubicBezier",
+          "$value": "{🌐 Global.🎞️ Motion.Easing.Decelerate}",
+          "$description": "Element enters or opens."
+        },
+        "Exit": {
+          "$type": "cubicBezier",
+          "$value": "{🌐 Global.🎞️ Motion.Easing.Accelerate}",
+          "$description": "Element exits or closes."
+        },
+        "Move": {
+          "$type": "cubicBezier",
+          "$value": "{🌐 Global.🎞️ Motion.Easing.Standard}",
+          "$description": "Element moves or changes state on screen."
+        },
+        "Linear": {
+          "$type": "cubicBezier",
+          "$value": "{🌐 Global.🎞️ Motion.Easing.Linear}",
+          "$description": "Loops and progress only."
+        }
+      }
+    },
     "🌫️ Opacity": {
       "Hidden": {
         "$type": "number",
@@ -17031,14 +17099,8 @@
         },
         "Hamburger": {
           "TransitionDuration": {
-            "$type": "string",
-            "$value": "0.2s",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2212",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
+            "$type": "duration",
+            "$value": "{🔗 Alias.🎞️ Motion.Duration.Fast}"
           },
           "Radius": {
             "$type": "dimension",
@@ -17093,14 +17155,8 @@
             }
           },
           "SlideDuration": {
-            "$type": "string",
-            "$value": "300ms",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2218",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
+            "$type": "duration",
+            "$value": "{🔗 Alias.🎞️ Motion.Duration.Moderate}"
           },
           "BackdropColor": {
             "$type": "color",
@@ -17428,14 +17484,8 @@
               }
             },
             "TransitionDuration": {
-              "$type": "string",
-              "$value": "0.2s",
-              "$extensions": {
-                "com.figma.variableId": "VariableID:13:2260",
-                "com.figma.scopes": [
-                  "ALL_SCOPES"
-                ]
-              }
+              "$type": "duration",
+              "$value": "{🔗 Alias.🎞️ Motion.Duration.Fast}"
             },
             "Color": {
               "Base": {
@@ -32019,6 +32069,100 @@
               "ALL_SCOPES"
             ]
           }
+        }
+      }
+    },
+    "🎞️ Motion": {
+      "Duration": {
+        "0": {
+          "$type": "duration",
+          "$value": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "$description": "0ms raw duration."
+        },
+        "100": {
+          "$type": "duration",
+          "$value": {
+            "value": 100,
+            "unit": "ms"
+          },
+          "$description": "100ms raw duration."
+        },
+        "200": {
+          "$type": "duration",
+          "$value": {
+            "value": 200,
+            "unit": "ms"
+          },
+          "$description": "200ms raw duration."
+        },
+        "300": {
+          "$type": "duration",
+          "$value": {
+            "value": 300,
+            "unit": "ms"
+          },
+          "$description": "300ms raw duration."
+        },
+        "400": {
+          "$type": "duration",
+          "$value": {
+            "value": 400,
+            "unit": "ms"
+          },
+          "$description": "400ms raw duration."
+        },
+        "600": {
+          "$type": "duration",
+          "$value": {
+            "value": 600,
+            "unit": "ms"
+          },
+          "$description": "600ms raw duration."
+        }
+      },
+      "Easing": {
+        "Decelerate": {
+          "$type": "cubicBezier",
+          "$value": [
+            0,
+            0,
+            0.2,
+            1
+          ],
+          "$description": "Decelerate curve: fast start, soft landing."
+        },
+        "Accelerate": {
+          "$type": "cubicBezier",
+          "$value": [
+            0.4,
+            0,
+            1,
+            1
+          ],
+          "$description": "Accelerate curve: soft start, fast exit."
+        },
+        "Standard": {
+          "$type": "cubicBezier",
+          "$value": [
+            0.2,
+            0,
+            0,
+            1
+          ],
+          "$description": "Standard curve for on-screen movement."
+        },
+        "Linear": {
+          "$type": "cubicBezier",
+          "$value": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "$description": "Linear curve."
         }
       }
     }

@@ -75,6 +75,15 @@ describe('flattenTokens', () => {
     ])
   })
 
+  it('skips motion tokens (duration, cubicBezier, transition) — motion is code-only', () => {
+    const tokens = flattenTokens({
+      Motion: { $type: 'duration', $value: { value: 100, unit: 'ms' } },
+      Easing: { $type: 'cubicBezier', $value: [0, 0, 1, 1] },
+      Brand: { $type: 'color', $value: '#000d6e' },
+    })
+    expect(tokens.map(t => t.path)).toEqual([['Brand']])
+  })
+
   it('carries variableId and scopes from the flat-keyed $extensions', () => {
     const [white] = flattenTokens(base)
     expect(white.variableId).toBe('VariableID:1:1')

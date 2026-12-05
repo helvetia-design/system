@@ -149,8 +149,41 @@ describe('skills add', () => {
     const { code, stderr } = await install(cwd, ['add', '--unknown'])
 
     expect(code).toBe(1)
-    expect(stderr.text).toBe('Usage: skills add [--force]\n')
+    expect(stderr.text).toBe('Usage: skills add [<skill>] [--force]\n')
     expect(existsSync(join(cwd, '.claude'))).toBe(false)
+  })
+})
+
+describe('skills add <skill>', () => {
+  it('installs ds-migrate-to-v1 by name, without touching the default skill', async () => {
+    const cwd = createScratchDir()
+    const { code, stdout } = await install(cwd, ['add', 'ds-migrate-to-v1'])
+
+    expect(code).toBe(0)
+    expect(stdout.text).toMatch(/Copied ds-migrate-to-v1 to /)
+    expect(existsSync(join(cwd, '.claude', 'skills', 'ds-migrate-to-v1', 'SKILL.md'))).toBe(true)
+    expect(existsSync(join(cwd, '.claude', 'skills', SKILL_DIR))).toBe(false)
+  })
+
+  it('accepts --force before or after the skill name', async () => {
+    const cwd = createScratchDir()
+    expect((await install(cwd, ['add', '--force', 'ds-migrate-to-v1'])).code).toBe(0)
+    expect((await install(cwd, ['add', 'ds-migrate-to-v1', '--force'])).code).toBe(0)
+  })
+
+  it('fails on an unknown skill and lists the available ones', async () => {
+    const cwd = createScratchDir()
+    const { code, stderr } = await install(cwd, ['add', 'nope'])
+
+    expect(code).toBe(1)
+    expect(stderr.text).toMatch(/Unknown skill "nope"\. Available skills: .*ds-migrate-from-baloise.*ds-migrate-to-v1/)
+    expect(existsSync(join(cwd, '.claude'))).toBe(false)
+  })
+
+  it('rejects a path-like skill name and a second skill name', async () => {
+    const cwd = createScratchDir()
+    expect((await install(cwd, ['add', '../x'])).code).toBe(1)
+    expect((await install(cwd, ['add', 'a', 'b'])).stderr.text).toBe('Usage: skills add [<skill>] [--force]\n')
   })
 })
 

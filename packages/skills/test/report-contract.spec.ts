@@ -134,6 +134,37 @@ describe.each(components)('components/%s/migration.md Report', name => {
   })
 })
 
+const v1Dir = fileURLToPath(new URL('../skills/ds-migrate-to-v1/', import.meta.url))
+const v1Counts: Record<string, { attention: number; coverage: number }> = {
+  'list-accordion': { attention: 9, coverage: 4 },
+  'tag-status-label-badge': { attention: 9, coverage: 4 },
+}
+
+describe.each(Object.keys(v1Counts))('ds-migrate-to-v1 changes/%s.md Report', name => {
+  const report = section(readFileSync(`${v1Dir}changes/${name}.md`, 'utf8'), '## 4. Report')
+
+  it('keeps the expected number of attention and coverage items, numbered from 1 without gaps', () => {
+    const { attention, coverage } = buckets(report)
+    const numbers = numberedItems(report).map(item => item.number)
+
+    expect({ attention: attention.length, coverage: coverage.length }).toEqual(v1Counts[name])
+    expect(numbers).toEqual(numbers.map((_, index) => index + 1))
+  })
+
+  it('ends with the unstaged and done paragraphs and points at ds-v1-migration-report.md', () => {
+    const lastItem = [...report.matchAll(/^\d+\. .+$/gm)].at(-1)
+    const rest = report.slice((lastItem?.index ?? 0) + (lastItem?.[0].length ?? 0))
+    const paragraphs = rest
+      .split(/\n{2,}/)
+      .map(paragraph => paragraph.trim())
+      .filter(Boolean)
+
+    expect(paragraphs).toHaveLength(2)
+    expect(paragraphs[0]).toMatch(/^Leave every change unstaged/)
+    expect(paragraphs[1]).toMatch(/^Done when every numbered item has its line in `ds-v1-migration-report\.md`/)
+  })
+})
+
 describe('Report items the issue requires by name', () => {
   function singleLine(text: string, start: string) {
     const lines = text.split('\n').filter(line => line.startsWith(start))

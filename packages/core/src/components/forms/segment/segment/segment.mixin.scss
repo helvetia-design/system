@@ -141,7 +141,7 @@ $_max-items: 8;
         mask-repeat: no-repeat;
         mask-position: center;
         opacity: 0;
-        transition: opacity 160ms ease-in-out;
+        transition: opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
       }
 
       @include hover {
@@ -191,8 +191,8 @@ $_max-items: 8;
         cursor: pointer;
         outline: none;
         transition-property: box-shadow;
-        transition-duration: 0.2s;
-        transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+        transition-duration: var(--ds-alias-motion-duration-base);
+        transition-timing-function: var(--ds-alias-motion-easing-enter);
 
         &:focus-visible {
           border-radius: inherit;
@@ -212,7 +212,7 @@ $_max-items: 8;
         background-color: var(--_segment-divider-color);
         // ds-token-check: intentional — binary visibility toggle, not a themeable opacity
         opacity: 1;
-        transition: opacity 160ms ease;
+        transition: opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
         z-index: -1;
       }
 
@@ -239,8 +239,12 @@ $_max-items: 8;
           border-radius: inherit;
           clip-path: inset(0 round var(--_segment-radius));
           transition:
-            transform 160ms cubic-bezier(0.4, 0, 0.2, 1),
-            clip-path 80ms ease;
+            transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move),
+            clip-path var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+
+          @include reduced-motion {
+            transition: none;
+          }
         }
 
         // does not work with :has() alone, needs the extra :last-of-type to target the correct element
