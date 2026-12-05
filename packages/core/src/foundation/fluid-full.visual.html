@@ -1,0 +1,117 @@
+<!doctype html>
+<html dir="ltr" lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <title>Fluid – full app</title>
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+  </head>
+  <body>
+    <ds-root>
+      <header>
+        <ds-app-navbar container="full">
+          <a href="/" slot="brand"><ds-logo inverted></ds-logo></a>
+          <a href="#" slot="menu-start" aria-current="page">Übersicht</a>
+          <a href="#" slot="menu-start">Verträge</a>
+          <a href="#" slot="menu-start">Schäden</a>
+          <ds-button class="touch:hidden" slot="actions" icon="call" no-wrap>0800 123 456</ds-button>
+        </ds-app-navbar>
+      </header>
+      <main class="ds-container is-full py-2xl md:py-3xl">
+        <h1 class="ds-heading is-1 mb-lg">Übersicht</h1>
+
+        <ds-tabs>
+          <ds-tab name="portfolio">Portfolio</ds-tab>
+          <ds-tab name="claims">Schäden</ds-tab>
+          <ds-tab-panel for="portfolio">
+            <div class="ds-grid is-multiline gap-md lg:gap-lg py-lg">
+              <div class="ds-col @md:is-6 @xl:is-3">
+                <ds-card
+                  ><ds-card-content
+                    ><p class="ds-heading is-3">12</p>
+                    Aktive Verträge</ds-card-content
+                  ></ds-card
+                >
+              </div>
+              <div class="ds-col @md:is-6 @xl:is-3">
+                <ds-card
+                  ><ds-card-content
+                    ><p class="ds-heading is-3">CHF 4'820</p>
+                    Jahresprämie</ds-card-content
+                  ></ds-card
+                >
+              </div>
+              <div class="ds-col @md:is-6 @xl:is-3">
+                <ds-card
+                  ><ds-card-content
+                    ><p class="ds-heading is-3">2</p>
+                    Offene Schäden</ds-card-content
+                  ></ds-card
+                >
+              </div>
+              <div class="ds-col @md:is-6 @xl:is-3">
+                <ds-card
+                  ><ds-card-content
+                    ><p class="ds-heading is-3">98%</p>
+                    Zufriedenheit</ds-card-content
+                  ></ds-card
+                >
+              </div>
+            </div>
+
+            <div class="ds-grid is-multiline gap-lg">
+              <div class="ds-col @lg:is-8">
+                <table class="ds-table is-wide is-striped">
+                  <thead>
+                    <tr>
+                      <th>Police</th>
+                      <th>Produkt</th>
+                      <th>Prämie</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>H-1042</td>
+                      <td>Hausrat</td>
+                      <td>CHF 189.–</td>
+                    </tr>
+                    <tr>
+                      <td>M-2210</td>
+                      <td>Motorfahrzeug</td>
+                      <td>CHF 1'240.–</td>
+                    </tr>
+                    <tr>
+                      <td>V-3305</td>
+                      <td>Säule 3a</td>
+                      <td>CHF 3'392.–</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="ds-col @lg:is-4">
+                <ds-card>
+                  <ds-card-header><ds-card-title>Adresse ändern</ds-card-title></ds-card-header>
+                  <ds-card-content>
+                    <div class="ds-form">
+                      <div class="ds-form-col @md:is-6"><ds-input label="Strasse"></ds-input></div>
+                      <div class="ds-form-col @md:is-6"><ds-input label="Ort"></ds-input></div>
+                    </div>
+                  </ds-card-content>
+                  <ds-card-actions><ds-button>Speichern</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+            </div>
+          </ds-tab-panel>
+          <ds-tab-panel for="claims">Keine neuen Meldungen.</ds-tab-panel>
+        </ds-tabs>
+      </main>
+      <ds-app-footer container="full"></ds-app-footer>
+    </ds-root>
+  </body>
+</html>
