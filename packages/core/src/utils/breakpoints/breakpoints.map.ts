@@ -8,8 +8,11 @@ import {
 
 // matchMedia in em agrees with the CSS breakpoints when the user changes the default font size (1em = 16px).
 // shortcut: innerWidth fallback ignores font-size, only for jsdom/SSR.
+// A real matchMedia always matches `width >= 0em`; Stencil's SSR mock window never matches anything.
+const hasRealMatchMedia = (win: Window) =>
+  typeof win.matchMedia === 'function' && win.matchMedia('(width >= 0em)').matches
 const from = (px: number) => (win: Window) =>
-  typeof win.matchMedia === 'function' ? win.matchMedia(`(width >= ${px / 16}em)`).matches : win.innerWidth >= px
+  hasRealMatchMedia(win) ? win.matchMedia(`(width >= ${px / 16}em)`).matches : win.innerWidth >= px
 
 const isMd = from(DsAliasBreakpointMd)
 const isLg = from(DsAliasBreakpointLg)

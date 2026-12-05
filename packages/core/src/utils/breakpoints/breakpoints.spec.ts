@@ -38,4 +38,10 @@ describe('breakpoints', () => {
     expect(() => detect()).not.toThrow()
     expect(detect()).toMatchObject({ md: true, lg: true, xl: false })
   })
+
+  test('falls back to innerWidth when matchMedia never matches (Stencil SSR mock window)', () => {
+    setViewport(1366, false)
+    window.matchMedia = (() => ({ matches: false })) as any
+    expect(detect()).toMatchObject({ md: true, lg: true, xl: false, touch: false, desktop: true })
+  })
 })
