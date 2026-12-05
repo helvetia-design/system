@@ -133,6 +133,28 @@ Document all seven canonical custom properties per text part:
  * @prop --<component>[-<part>]-text-transform - Text transform of <part>.
 ```
 
+### Motion
+
+Never type a literal duration or easing in a `transition`/`animation`. Use the alias motion tokens and
+pick the pattern from [Foundation/Motion](../apps/storybook/src/foundation/motion.mdx):
+
+| Pattern      | Duration                                                      | Easing                          |
+| ------------ | ------------------------------------------------------------- | ------------------------------- |
+| State change | `--ds-alias-motion-duration-fast`                             | `--ds-alias-motion-easing-move` |
+| Fade         | `--ds-alias-motion-duration-base`                             | `enter` open / `exit` closed    |
+| Expand       | `--ds-alias-motion-duration-moderate`                         | `move`                          |
+| Slide        | `moderate` (or `slow`)                                        | `enter` open / `exit` closed    |
+| Progress     | `moderate` (bar fill) or literal loop period (spinner, badge) | `linear`                        |
+
+- **Reduced motion:** the token CSS already caps `base` and up at 100ms. Remove movement yourself with
+  `@include reduced-motion { … }` or `@include fade-fallback($duration, $easing) { <pin transform> }`
+  from the styles package. Dropdowns and the accordion open instantly.
+- **JS waits** read the token: `wait(motionDurationMs(this.el, 'moderate'))`, never `wait(300)`.
+  Programmatic scrolling uses `behavior: scrollBehavior()`. Both come from `@utils`.
+- **Loops and timing stay literal** (spinner period, badge pulse, tooltip delay, toast countdown) and
+  carry `// ds-token-check: intentional — <reason>`. `visibility 0ms linear <token>` is allowed for
+  discrete show/hide.
+
 ### Class Management — Use JSX, Not DOM Mutation
 
 Always manage classes through JSX class binding. Never use `classList.add()`, `classList.remove()`, or `classList.toggle()` unless there's a critical performance reason.

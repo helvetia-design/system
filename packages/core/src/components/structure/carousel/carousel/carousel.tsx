@@ -10,6 +10,8 @@ import {
   Type,
   raf,
   warnOnce,
+  prefersReducedMotion,
+  scrollBehavior,
 } from '@utils'
 import {
   DsComponentInterface,
@@ -246,7 +248,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     const el = this.trackEl
     if (!el) return
     if (this.variant === 'slide') {
-      el.scrollBy({ left: -(el.clientWidth * this.steps), behavior: 'smooth' })
+      el.scrollBy({ left: -(el.clientWidth * this.steps), behavior: scrollBehavior() })
       return
     }
     const items = this.getItems()
@@ -255,14 +257,14 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     if (!target) return
     const fadeWidth = this.getFadeWidthPx()
     const dx = target.getBoundingClientRect().left - el.getBoundingClientRect().left - fadeWidth
-    el.scrollBy({ left: dx, behavior: 'smooth' })
+    el.scrollBy({ left: dx, behavior: scrollBehavior() })
   }
 
   private scrollNext = () => {
     const el = this.trackEl
     if (!el) return
     if (this.variant === 'slide') {
-      el.scrollBy({ left: el.clientWidth * this.steps, behavior: 'smooth' })
+      el.scrollBy({ left: el.clientWidth * this.steps, behavior: scrollBehavior() })
       return
     }
     const items = this.getItems()
@@ -271,7 +273,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     if (!target) return
     const fadeWidth = this.getFadeWidthPx()
     const dx = target.getBoundingClientRect().left - el.getBoundingClientRect().left - fadeWidth
-    el.scrollBy({ left: dx, behavior: 'smooth' })
+    el.scrollBy({ left: dx, behavior: scrollBehavior() })
   }
 
   private getFirstVisibleIndex(items: HTMLDsCarouselItemElement[], trackEl: HTMLElement): number {
@@ -361,13 +363,14 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
       // current mid-drag scrollLeft — scrollNext/scrollPrev scroll by a relative clientWidth, which
       // would overshoot past the neighboring slide since the drag already moved partway there.
       if (velocity > 0.3 || travelDx < -(slideWidth * 0.25)) {
-        el.scrollTo({ left: this.dragStartScrollLeft + slideWidth, behavior: 'smooth' })
+        el.scrollTo({ left: this.dragStartScrollLeft + slideWidth, behavior: scrollBehavior() })
       } else if (velocity < -0.3 || travelDx > slideWidth * 0.25) {
-        el.scrollTo({ left: this.dragStartScrollLeft - slideWidth, behavior: 'smooth' })
+        el.scrollTo({ left: this.dragStartScrollLeft - slideWidth, behavior: scrollBehavior() })
       } else {
-        el.scrollTo({ left: this.dragStartScrollLeft, behavior: 'smooth' })
+        el.scrollTo({ left: this.dragStartScrollLeft, behavior: scrollBehavior() })
       }
-    } else {
+    } else if (!prefersReducedMotion()) {
+      // under reduced motion there is no glide: stay where the drag ended
       this.applyMomentum(velocity)
     }
   }
@@ -493,7 +496,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     this.isInternalValueChange = false
   }
 
-  private scrollToActive(behavior: ScrollBehavior = 'smooth') {
+  private scrollToActive(behavior: ScrollBehavior = scrollBehavior()) {
     const items = this.getItems()
     const active = items.find(i => i.name === this.value)
     if (!active) return

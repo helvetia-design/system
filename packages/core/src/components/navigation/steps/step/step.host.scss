@@ -38,8 +38,8 @@
   // ds-token-check: intentional — line-height 1 centers the glyph in the fixed-size circle
   line-height: 1;
   transition:
-    background-color 180ms ease,
-    color 180ms ease;
+    background-color var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move),
+    color var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
   cursor: pointer;
 }
 
@@ -92,7 +92,7 @@
   max-width: 100%;
   color: var(--_steps-step-color);
   @include typo.apply(steps-step);
-  transition: color 180ms ease;
+  transition: color var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
 }
 
 :host(.is-selected) .step-label {
@@ -126,7 +126,7 @@
   border-radius: var(--_steps-connector-radius);
   background-color: var(--_steps-connector-color);
   z-index: 0;
-  transition: background-color 180ms ease;
+  transition: background-color var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
 }
 
 :host(.is-filled) .connector {
@@ -215,7 +215,7 @@
   max-width: 100%;
   color: var(--_steps-step-color);
   @include typo.apply(steps-step);
-  transition: color 180ms ease;
+  transition: color var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
   outline: none;
 }
 

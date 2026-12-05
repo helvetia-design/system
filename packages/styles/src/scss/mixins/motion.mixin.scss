@@ -1,0 +1,27 @@
+/// Applies @content only when the user asks for reduced motion.
+/// Durations are already capped by the token CSS; use this to remove movement (translate, scale, size).
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+/// Fade fallback for slide/scale: under reduced motion only opacity transitions, and @content pins
+/// the closed-state transform to the open-state value so nothing travels.
+/// $extra: optional extra transition entries, e.g. `visibility 0ms linear <delay>`.
+@mixin fade-fallback(
+  $duration: var(--ds-alias-motion-duration-fast),
+  $easing: var(--ds-alias-motion-easing-move),
+  $extra: null
+) {
+  @include reduced-motion {
+    @if $extra {
+      transition:
+        opacity $duration $easing,
+        $extra;
+    } @else {
+      transition: opacity $duration $easing;
+    }
+    @content;
+  }
+}

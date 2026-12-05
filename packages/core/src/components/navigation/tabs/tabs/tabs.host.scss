@@ -177,7 +177,7 @@
   pointer-events: none;
   z-index: 1;
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 }
 
 :host(.has-overflow) .tablist-outer::before {
@@ -218,12 +218,17 @@
   pointer-events: none;
   cursor: default;
   transition:
-    width 120ms ease,
-    min-width 120ms ease,
-    margin 120ms ease,
-    opacity 120ms ease,
-    background-color 120ms ease,
-    color 120ms ease;
+    width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    min-width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    margin var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    background-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+
+  // Reduced motion: no size change, color and opacity only.
+  @include reduced-motion {
+    transition-property: opacity, background-color, color;
+  }
 }
 
 // Show both buttons at full size whenever any overflow exists (prevents asymmetric jumps)
@@ -294,6 +299,10 @@
   overflow-x: scroll;
   overflow-y: clip;
   scroll-behavior: smooth;
+
+  @include reduced-motion {
+    scroll-behavior: auto;
+  }
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -313,8 +322,12 @@
   border-bottom: var(--_tabs-indicator-selected-base);
   pointer-events: none;
   transition:
-    transform 250ms ease,
-    width 250ms ease;
+    transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move),
+    width var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move);
+
+  @include reduced-motion {
+    transition: none;
+  }
 }
 
 :host(.is-vertical) #tablist .indicator {
@@ -326,8 +339,12 @@
   border-bottom: none;
   border-left: var(--_tabs-indicator-selected-base);
   transition:
-    transform 250ms ease,
-    height 250ms ease;
+    transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move),
+    height var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move);
+
+  @include reduced-motion {
+    transition: none;
+  }
 }
 
 // Fullwidth

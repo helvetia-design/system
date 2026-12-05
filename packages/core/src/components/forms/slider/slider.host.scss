@@ -179,9 +179,9 @@
     pointer-events: none;
     transform: translate(-50%, 4px);
     transition:
-      opacity 120ms cubic-bezier(0.4, 0, 1, 1),
-      transform 120ms cubic-bezier(0.4, 0, 1, 1),
-      visibility 0ms linear 120ms;
+      opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit),
+      transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit),
+      visibility 0ms linear var(--ds-alias-motion-duration-base);
     will-change: opacity, transform;
   }
 
@@ -195,14 +195,27 @@
     pointer-events: auto;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms cubic-bezier(0, 0, 0.2, 1),
-      transform 200ms cubic-bezier(0, 0, 0.2, 1),
-      visibility 0ms linear 0ms;
+      opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-enter),
+      transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-enter),
+      visibility 0ms linear var(--ds-alias-motion-duration-instant);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .noUi-tooltip {
-      transition: none !important;
+  // Reduced motion: nouislider.css slides the handle to a tapped position — jump instead.
+  .noUi-state-tap .noUi-connect,
+  .noUi-state-tap .noUi-origin {
+    @include reduced-motion {
+      transition: none;
+    }
+  }
+
+  // Reduced motion: fade only, no fly-in.
+  .noUi-tooltip {
+    @include fade-fallback(
+      var(--ds-alias-motion-duration-base),
+      var(--ds-alias-motion-easing-exit),
+      visibility 0ms linear var(--ds-alias-motion-duration-base)
+    ) {
+      transform: translate(-50%, 0);
     }
   }
 }

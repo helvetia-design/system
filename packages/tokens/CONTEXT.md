@@ -280,6 +280,15 @@ the viewport instead of stepping at breakpoints.
 - **Legacy:** `com.helvetia.responsive` and the `-mobile/-tablet/-desktop` vars stay (plain values, not clamps), as do the JS `*Mobile/*Desktop` exports and the Figma 3-mode sync, until the next major.
 - **Helper:** `fluidValueToCss(min, max, range, step)` in `css-value.ts` returns `{clamp, rounded}`.
 
+### Reduced-motion switch
+
+An alias duration token that changes under reduced motion carries
+`$extensions["com.helvetia.reducedMotion"]: "{🌐 Global.🎞️ Motion.Duration.100}"`. Both CSS formatters
+(`ds/css/variables-responsive`, `ds/css/variables-brand`) append a final
+`@media (prefers-reduced-motion: reduce)` block that re-points every such token to its reference, so
+`base` and up become 100ms in every base, brand and override file. The block is always last; the build
+throws on an unresolvable reference. See [ADR-0043](../../docs/adr/0043-reduced-motion-token-switch.md).
+
 ### Token Categories
 
 Common categories in the Alias layer:
@@ -292,6 +301,7 @@ Common categories in the Alias layer:
 - **Z-Index** (deep, masked, sticky, navigation, popup, modal, toast, tooltip)
 - **Shadow** (box, text)
 - **Breakpoint** (tablet, desktop, desktop-lg, etc.)
+- **Motion** (`Duration` instant/fast/base/moderate/slow/slower as DTCG `duration`, `Easing` enter/exit/move/linear as DTCG `cubicBezier`; Global + Alias only). Durations output as `ms` (`ds/duration` transform). **Not synced to Figma** — the sync skips `duration`/`cubicBezier`/`transition` by type. See [Reduced-motion switch](#reduced-motion-switch).
 
 ### JSON Structure
 

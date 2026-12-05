@@ -404,6 +404,22 @@ export const fluidValueToCss = (
   return { clamp, rounded: `round(${clamp}, ${step.value}${step.unit})` }
 }
 
+export const REDUCED_MOTION_EXTENSION_KEY = 'com.helvetia.reducedMotion'
+
+/** DTCG duration `{ value, unit }` → `100ms` / `0.2s` (units kept as authored, never converted). */
+export const durationValueToCss = (value: unknown): string | null => {
+  if (!value || typeof value !== 'object') return null
+  const { value: n, unit } = value as { value?: unknown; unit?: unknown }
+  if (typeof n !== 'number' || !Number.isFinite(n) || (unit !== 'ms' && unit !== 's')) return null
+  return `${n}${unit}`
+}
+
+/** DTCG cubicBezier `[x1, y1, x2, y2]` → `cubic-bezier(x1, y1, x2, y2)` (same string as SD's `cubicBezier/css`). */
+export const cubicBezierValueToCss = (value: unknown): string | null =>
+  Array.isArray(value) && value.length === 4 && value.every(n => typeof n === 'number' && Number.isFinite(n))
+    ? `cubic-bezier(${value.join(', ')})`
+    : null
+
 /**
  * Turns a resolved DTCG token value into a CSS-ready string, for the live token preview
  * (`apps/toky`) to send as a `--ds-*` custom property value. Mirrors the `ds/color/rgba` /
@@ -446,6 +462,12 @@ export const resolvedValueToCss = (value: unknown, type: string, path: string[])
   }
   if (type === 'border') {
     return borderValueToCss(value)
+  }
+  if (type === 'duration') {
+    return durationValueToCss(value)
+  }
+  if (type === 'cubicBezier') {
+    return cubicBezierValueToCss(value)
   }
   if (type === 'string' && typeof value === 'string') {
     return value

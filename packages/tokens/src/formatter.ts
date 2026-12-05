@@ -7,6 +7,7 @@ import {
   ROOT_FONT_SIZE_PX,
   toPx,
   type FluidExtension,
+  REDUCED_MOTION_EXTENSION_KEY,
   RESPONSIVE_DIMENSION_EXTENSION_KEY,
   fluidValueToCss,
   TYPOGRAPHY_CSS_SUFFIXES,
@@ -383,6 +384,53 @@ function fluidSupportsBlock(
   )
 }
 
+/**
+ * Clones every token carrying the `com.helvetia.reducedMotion` extension with its value re-pointed
+ * at the extension's reference — `var(--…)` when outputting references, else the referenced
+ * token's resolved value. Style Dictionary never resolves `$extensions`, so it's looked up here;
+ * an unresolvable reference throws instead of silently dropping the reduce switch
+ * (docs/adr/0043-reduced-motion-token-switch.md).
+ */
+function reducedMotionTokens(tokens: TransformedToken[], referenceSyntax: ReferenceSyntax): TransformedToken[] {
+  const reduceTokens = tokens.filter(token => token.original?.$extensions?.[REDUCED_MOTION_EXTENSION_KEY] !== undefined)
+  if (reduceTokens.length === 0) return []
+  const valueByPath = new Map(tokens.map(token => [token.path.join('.'), token.value]))
+  return reduceTokens.map(token => {
+    const ref = token.original.$extensions[REDUCED_MOTION_EXTENSION_KEY]
+    const match = typeof ref === 'string' ? /^\{(.+)\}$/.exec(ref) : null
+    if (!match || !valueByPath.has(match[1])) {
+      throw new Error(
+        `Unresolvable ${REDUCED_MOTION_EXTENSION_KEY} reference ${JSON.stringify(ref)} on "${token.path.join('.')}".`,
+      )
+    }
+    const value = referenceSyntax ? wrapReference(match[1], referenceSyntax) : valueByPath.get(match[1])
+    return { ...token, value, $value: value, original: { ...token.original, $value: value } }
+  })
+}
+
+/** The final `@media (prefers-reduced-motion: reduce)` block; last in the file so it wins. Empty when no token opts in. */
+function reducedMotionBlock(
+  tokens: TransformedToken[],
+  selector: string,
+  dictionary: Dictionary,
+  outputReferences: Parameters<typeof formattedVariables>[0]['outputReferences'],
+): string {
+  const reduceTokens = reducedMotionTokens(tokens, outputReferences ? 'css' : false)
+  if (reduceTokens.length === 0) return ''
+  return (
+    '\n/* Reduced motion */\n' +
+    '@media (prefers-reduced-motion: reduce) {\n' +
+    `${selector} {\n` +
+    formattedVariables({
+      format: propertyFormatNames.css,
+      dictionary: { ...dictionary, allTokens: reduceTokens } as Dictionary,
+      outputReferences,
+      usesDtcg: true,
+    }) +
+    '\n}\n}\n'
+  )
+}
+
 export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
   /**
    * CSS Responsive Formatter
@@ -488,6 +536,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         `\n}` +
         `\n}\n` +
         fluidSupportsBlock(':host,\n:root', dictionary, fluid.rounded, outputReferences) +
+        reducedMotionBlock(dictionary.allTokens, ':host,\n:root', dictionary, outputReferences) +
         '\n'
       )
     },
@@ -588,6 +637,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         `\n}` +
         `\n}\n` +
         fluidSupportsBlock(selector, dictionary, fluid.rounded, outputReferences) +
+        reducedMotionBlock(dictionary.allTokens, selector, dictionary, outputReferences) +
         '\n'
       )
     },

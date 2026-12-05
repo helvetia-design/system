@@ -18,7 +18,7 @@ const deviceVarsByBlock = (css: string) => {
   const mediaStart = css.indexOf('@media')
   const names = (chunk: string) => [...chunk.matchAll(/^\s*(--ds-device-[\w-]+):/gm)].map(m => m[1]).sort()
   blocks.base = names(mediaStart === -1 ? css : css.slice(0, mediaStart))
-  for (const m of css.matchAll(/@media ([^{]+)\{([\s\S]*?)\n\}\n/g)) blocks[m[1].trim()] = names(m[2])
+  for (const m of css.matchAll(/@media (\(width[^{]+)\{([\s\S]*?)\n\}\n/g)) blocks[m[1].trim()] = names(m[2])
   return blocks
 }
 

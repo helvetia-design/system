@@ -1,6 +1,16 @@
 import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, stopEventBubbling, byTagName, directChildren, OneOf, Type, raf } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  stopEventBubbling,
+  byTagName,
+  directChildren,
+  OneOf,
+  Type,
+  raf,
+  scrollBehavior,
+} from '@utils'
 import {
   DsComponentInterface,
   DsConfigObserver,
@@ -231,7 +241,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
     const selected = this.getTabs().find(t => t.name === this.value)
     if (!selected) return
     selected.focus()
-    selected.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+    selected.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior() })
   }
 
   private initCarousel() {
@@ -288,12 +298,12 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
 
   private scrollPrev = () => {
     const el = this.tablistEl
-    if (el) el.scrollBy({ left: -(el.clientWidth / 2), behavior: 'smooth' })
+    if (el) el.scrollBy({ left: -(el.clientWidth / 2), behavior: scrollBehavior() })
   }
 
   private scrollNext = () => {
     const el = this.tablistEl
-    if (el) el.scrollBy({ left: el.clientWidth / 2, behavior: 'smooth' })
+    if (el) el.scrollBy({ left: el.clientWidth / 2, behavior: scrollBehavior() })
   }
 
   /**
