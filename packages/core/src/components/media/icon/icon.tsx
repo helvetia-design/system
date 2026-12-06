@@ -2,16 +2,7 @@ import { Component, Element, h, Host, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import camelCase from 'lodash/camelCase'
 import upperFirst from 'lodash/upperFirst'
-import {
-  sanitizeSvg,
-  fetchSvg,
-  normalizeDeprecatedTShirtSize,
-  Logger,
-  type LogInstance,
-  hasValue,
-  OneOf,
-  Type,
-} from '@utils'
+import { SvgSource, normalizeDeprecatedTShirtSize, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
 import { DsComponentInterface } from '@global'
 import { DsConfigObserver, DsConfigState, DsIcons, defaultConfig, ListenToConfig } from '@global'
 import { ICON_COLORS, ICON_SIZES, type IconColor, type IconSize } from './icon.interfaces'
@@ -36,14 +27,14 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
 
   @Element() el!: HTMLStencilElement
 
-  private _fetchedSrc = ''
+  private svgSource = new SvgSource()
 
   @State() icons: DsIcons = defaultConfig.icons
   @State() svgContent = ''
 
   /**
-   * PUBLIC API
-   * ------------------------------------------------------
+   * PUBLIC PROPERTY API
+   * ─────────────────────────────────────────────────────
    */
 
   /**
@@ -111,7 +102,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   readonly shadow: boolean = false
 
   /**
-   * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+   * If `true` the icon uses the disabled color. It has no effect on interaction.
    */
   @Prop()
   @Type('boolean')
@@ -125,23 +116,24 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   readonly invalid: boolean = false
 
   /**
-   * LIFE CYCLE
-   * ------------------------------------------------------
+   * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+   */
+  @Prop()
+  @Type('string')
+  readonly a11yLabel?: string
+
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
    */
 
-  connectedCallback() {
-    // generateSvgContent is async; for src-based icons the first render shows nothing
-    // while the fetch is in flight. The @State update triggers a follow-up render.
+  componentWillRender() {
     this.generateSvgContent(this.name)
   }
 
-  async componentWillRender(): Promise<void> {
-    await this.generateSvgContent(this.name)
-  }
-
   /**
-   * LISTENERS
-   * ------------------------------------------------------
+   * PUBLIC METHODS
+   * ─────────────────────────────────────────────────────
    */
 
   /**
@@ -151,15 +143,15 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
     this.icons = state.icons
-    await this.generateSvgContent(this.name)
+    this.generateSvgContent(this.name)
   }
 
   /**
    * PRIVATE METHODS
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = async (iconName: string | undefined) => {
+  private generateSvgContent = (iconName: string | undefined) => {
     const hasIcons = Object.keys(this.icons).length > 0
 
     if (hasIcons && iconName && iconName.length > 0) {
@@ -178,31 +170,25 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
       }
     }
 
-    if (this.src && this.src !== this._fetchedSrc) {
-      this._fetchedSrc = this.src
-      this.svgContent = await fetchSvg(this.src)
-      return
-    }
-
-    if (this.svg) {
-      const sanitized = sanitizeSvg(this.svg)
-      if (sanitized !== this.svgContent) {
-        this.svgContent = sanitized
-      }
-    }
+    this.svgSource.update(this.src, this.svg, markup => (this.svgContent = markup))
   }
 
   /**
    * RENDER
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
   render() {
     const size = normalizeDeprecatedTShirtSize(this.size) || ''
 
+    const a11yLabel = this.a11yLabel?.trim()
+    const hasA11yLabel = hasValue(a11yLabel)
+
     return (
       <Host
-        aria-hidden="true"
+        role={hasA11yLabel ? 'img' : undefined}
+        aria-label={hasA11yLabel ? a11yLabel : undefined}
+        aria-hidden={hasA11yLabel ? undefined : 'true'}
         class={{
           'is-filled': !this.svg && !this.src,
           [`is-${this.color}`]: hasValue(this.color),

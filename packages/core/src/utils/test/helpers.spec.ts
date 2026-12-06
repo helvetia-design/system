@@ -1,4 +1,4 @@
-import { debounceEvent, getAppRoot, getRootElement, waitForDesignSystem } from '../helpers'
+import { debounceEvent, getAppRoot, getRootElement, rOnLoad, waitForDesignSystem } from '../helpers'
 import type { EventEmitter } from '@stencil/core'
 
 const createDoc = (...tags: string[]) => {
@@ -85,5 +85,55 @@ describe('debounceEvent', () => {
     vi.advanceTimersByTime(1)
     expect(emit).toHaveBeenCalledTimes(1)
     expect(emit).toHaveBeenCalledWith('value')
+  })
+})
+
+describe('rOnLoad', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  test('calls back without a load listener once the document is complete', () => {
+    vi.useFakeTimers()
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('complete')
+    const addEventListener = vi.spyOn(window, 'addEventListener')
+    const callback = vi.fn()
+
+    rOnLoad(callback, 32)
+    vi.advanceTimersByTime(32)
+
+    expect(callback).toHaveBeenCalledOnce()
+    expect(addEventListener).not.toHaveBeenCalledWith('load', expect.anything(), expect.anything())
+    expect(addEventListener).not.toHaveBeenCalledWith('load', expect.anything())
+  })
+
+  test('removes the load listener when the timeout fires first', () => {
+    vi.useFakeTimers()
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+    const addEventListener = vi.spyOn(window, 'addEventListener')
+    const removeEventListener = vi.spyOn(window, 'removeEventListener')
+    const callback = vi.fn()
+
+    rOnLoad(callback, 32)
+    vi.advanceTimersByTime(32)
+
+    expect(callback).toHaveBeenCalledOnce()
+    const listener = addEventListener.mock.calls.find(([type]) => type === 'load')?.[1]
+    expect(listener).toBeDefined()
+    expect(removeEventListener).toHaveBeenCalledWith('load', listener)
+  })
+
+  test('calls back once on load before the timeout', () => {
+    vi.useFakeTimers()
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+    const callback = vi.fn()
+
+    rOnLoad(callback, 32)
+    window.dispatchEvent(new Event('load'))
+    window.dispatchEvent(new Event('load'))
+    vi.advanceTimersByTime(32)
+
+    expect(callback).toHaveBeenCalledOnce()
   })
 })

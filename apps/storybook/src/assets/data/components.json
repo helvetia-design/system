@@ -9358,17 +9358,43 @@
       },
       "props": [
         {
+          "name": "a11yLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "color",
           "type": "\"green\" | \"purple\" | \"red\" | \"yellow\" | undefined",
           "complexType": {
-            "original": "IconColor",
+            "original": "BrandIconColor",
             "resolved": "\"green\" | \"purple\" | \"red\" | \"yellow\" | undefined",
             "references": {
-              "IconColor": {
+              "BrandIconColor": {
                 "location": "import",
                 "path": "./brand-icon.interfaces",
-                "id": "src/components/media/brand-icon/brand-icon.interfaces.ts::IconColor",
-                "referenceLocation": "IconColor"
+                "id": "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconColor",
+                "referenceLocation": "BrandIconColor"
               }
             }
           },
@@ -9420,7 +9446,7 @@
           "mutable": false,
           "attr": "disabled",
           "reflectToAttr": false,
-          "docs": "If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.",
+          "docs": "If `true` the icon uses the disabled color. It has no effect on interaction.",
           "docsTags": [
             {
               "name": "default",
@@ -9471,14 +9497,14 @@
           "name": "size",
           "type": "\"lg\" | \"sm\" | undefined",
           "complexType": {
-            "original": "IconSize",
+            "original": "BrandIconSize",
             "resolved": "\"lg\" | \"sm\" | undefined",
             "references": {
-              "IconSize": {
+              "BrandIconSize": {
                 "location": "import",
                 "path": "./brand-icon.interfaces",
-                "id": "src/components/media/brand-icon/brand-icon.interfaces.ts::IconSize",
-                "referenceLocation": "IconSize"
+                "id": "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconSize",
+                "referenceLocation": "BrandIconSize"
               }
             }
           },
@@ -26517,6 +26543,11 @@
             "name": "decrease",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "valueNodesNextFrame",
+            "params": [],
+            "docs": "Waits out a macrotask tick so `dsChange`'s debounced (setTimeout(0)) emit has actually run before the returned promise resolves. / async increase() { await this.increaseButton.click() await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0))) } async decrease() { await this.decreaseButton.click() await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0))) } /** Value nodes rendered one frame later — 2 while a slide is in flight, 1 once settled or under reduced motion."
           }
         ],
         "assertions": [
@@ -31770,7 +31801,28 @@
             "docs": ""
           }
         ],
-        "actions": [],
+        "actions": [
+          {
+            "name": "present",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dismiss",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dialogOpen",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page."
+          },
+          {
+            "name": "dialogIsModal",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page. */ async dialogOpen() { return this.dialog.evaluate((d: HTMLDialogElement) => d.open) } /** Whether the dialog is in the top layer as modal (makes the rest of the page inert)."
+          }
+        ],
         "assertions": [
           {
             "name": "assertToBeOpen",
@@ -35994,6 +36046,32 @@
       },
       "props": [
         {
+          "name": "a11yLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "color",
           "type": "\"danger\" | \"grey\" | \"info\" | \"primary\" | \"success\" | \"warning\" | undefined",
           "complexType": {
@@ -36066,7 +36144,7 @@
           "mutable": false,
           "attr": "disabled",
           "reflectToAttr": false,
-          "docs": "If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.",
+          "docs": "If `true` the icon uses the disabled color. It has no effect on interaction.",
           "docsTags": [
             {
               "name": "default",
@@ -41831,10 +41909,6 @@
       "docs": "Logo displays animated Baloise or Helvetia brand logos with customizable size, responsive sizing, and an inverted variant for dark backgrounds.",
       "docsTags": [
         {
-          "name": "slot",
-          "text": "- Optional label or caption text."
-        },
-        {
           "name": "part",
           "text": "animated - The animated logo container element."
         }
@@ -42043,12 +42117,7 @@
           "docs": "Easing function of the logo animation."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "Optional label or caption text."
-        }
-      ],
+      "slots": [],
       "parts": [
         {
           "name": "animated",
@@ -43029,6 +43098,26 @@
             "name": "clickClose",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "present",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dismiss",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dialogOpen",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page."
+          },
+          {
+            "name": "dialogIsModal",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page. */ async dialogOpen() { return this.dialog.evaluate((d: HTMLDialogElement) => d.open) } /** Whether the dialog is in the top layer as modal (makes the rest of the page inert)."
           }
         ],
         "assertions": [
@@ -46700,10 +46789,6 @@
       "docs": "Pagination provides navigation controls for moving between pages of content with customizable size, alignment, and layout.",
       "docsTags": [
         {
-          "name": "slot",
-          "text": "- Optional custom content or labels."
-        },
-        {
           "name": "part",
           "text": "navigation - The nav landmark wrapping all pagination controls."
         },
@@ -47309,12 +47394,7 @@
           "docs": "Text transform of the current-page value."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "Optional custom content or labels."
-        }
-      ],
+      "slots": [],
       "parts": [
         {
           "name": "ellipsis",
@@ -51508,27 +51588,23 @@
         },
         {
           "name": "slot",
-          "text": "helper - The helper or hint text below the radio."
-        },
-        {
-          "name": "slot",
           "text": "hint - A `ds-hint` shown alongside the label. In tile layout it is positioned in the top right corner."
         },
         {
           "name": "part",
-          "text": "label - The label wrapper element."
+          "text": "label - The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "part",
-          "text": "input - The native HTML input element."
+          "text": "input - The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "part",
-          "text": "slot - The content slot wrapper."
+          "text": "slot - The label text: the default slot content, or the `label` prop when the slot is empty."
         },
         {
           "name": "part",
-          "text": "hint - The hint slot wrapper."
+          "text": "hint - The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         }
       ],
       "encapsulation": "shadow",
@@ -51576,7 +51652,7 @@
           "mutable": true,
           "attr": "checked",
           "reflectToAttr": true,
-          "docs": "If `true`, the checkbox is selected.",
+          "docs": "If `true`, the radio is selected.",
           "docsTags": [
             {
               "name": "default",
@@ -51800,7 +51876,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -51829,7 +51905,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.",
           "docsTags": [
             {
               "name": "default",
@@ -51972,7 +52048,7 @@
           },
           "signature": "setFocus() => Promise<void>",
           "parameters": [],
-          "docs": "Sets the focus on the checkbox input element.",
+          "docs": "Sets the focus on the radio input element.",
           "docsTags": []
         }
       ],
@@ -51995,7 +52071,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle loses focus.",
+          "docs": "Emitted when the radio loses focus.",
           "docsTags": []
         },
         {
@@ -52037,7 +52113,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle has focus.",
+          "docs": "Emitted when the radio has focus.",
           "docsTags": []
         }
       ],
@@ -52137,16 +52213,16 @@
         {
           "name": "--radio-tile-gutter",
           "docs": "Gutter between tile columns."
+        },
+        {
+          "name": "--radio-tile-hint-reserve",
+          "docs": "Inline-end space reserved for the hint in a tile, so the label does not run under it."
         }
       ],
       "slots": [
         {
           "name": "",
           "docs": "The radio label content."
-        },
-        {
-          "name": "helper",
-          "docs": "The helper or hint text below the radio."
         },
         {
           "name": "hint",
@@ -52156,19 +52232,19 @@
       "parts": [
         {
           "name": "hint",
-          "docs": "The hint slot wrapper."
+          "docs": "The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         },
         {
           "name": "input",
-          "docs": "The native HTML input element."
+          "docs": "The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "label",
-          "docs": "The label wrapper element."
+          "docs": "The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "slot",
-          "docs": "The content slot wrapper."
+          "docs": "The label text: the default slot content, or the `label` prop when the slot is empty."
         }
       ],
       "customStates": [],
@@ -52633,6 +52709,33 @@
             "Radio",
             "Tile",
             "Padding"
+          ]
+        },
+        {
+          "name": "🧩 Component / Radio / Tile / Hint / Reserve",
+          "cssVarName": "--ds-radio-tile-hint-reserve",
+          "value": "{🔗 Alias.↔️ Space.Gap.XL}",
+          "nativeValue": "{\"value\":2,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-32",
+              "figmaName": "Global / Dimension / Space / 32"
+            },
+            {
+              "cssVar": "--ds-space-gap-xl",
+              "figmaName": "Alias / Space / Gap / XL"
+            },
+            {
+              "cssVar": "--ds-radio-tile-hint-reserve",
+              "figmaName": "Component / Radio / Tile / Hint / Reserve"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Radio",
+            "Tile",
+            "Hint",
+            "Reserve"
           ]
         },
         {
@@ -54088,6 +54191,46 @@
         {
           "name": "slot",
           "text": "invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "slot",
+          "text": "label - Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "slot",
+          "text": "description - Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "slot",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "slot",
+          "text": "end - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "inner - The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "part",
+          "text": "label - The group legend."
+        },
+        {
+          "name": "part",
+          "text": "control - The container that lays out the radios."
+        },
+        {
+          "name": "part",
+          "text": "description - The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "part",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "end - Not supported in a radio group."
         }
       ],
       "encapsulation": "shadow",
@@ -54179,7 +54322,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the input. The default value is `primary`.",
+          "docs": "Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.",
           "docsTags": [
             {
               "name": "default",
@@ -54587,7 +54730,7 @@
           "mutable": false,
           "attr": "loading",
           "reflectToAttr": true,
-          "docs": "Shows a loading indicator at the end of the input and replaces the end slot content.",
+          "docs": "Shows a loading indicator at the end of the group.",
           "docsTags": [
             {
               "name": "default",
@@ -54645,7 +54788,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -54674,7 +54817,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.",
           "docsTags": [
             {
               "name": "default",
@@ -54739,7 +54882,7 @@
           "mutable": false,
           "attr": "tile-color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the tile checkbox.",
+          "docs": "Defines the color of the tile radio.",
           "docsTags": [],
           "values": [
             {
@@ -54958,11 +55101,52 @@
           "docs": "The radio items to display inside the group."
         },
         {
+          "name": "description",
+          "docs": "Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
           "name": "invalid-text",
           "docs": "Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "label",
+          "docs": "Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
         }
       ],
-      "parts": [],
+      "parts": [
+        {
+          "name": "control",
+          "docs": "The container that lays out the radios."
+        },
+        {
+          "name": "description",
+          "docs": "The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
+          "name": "inner",
+          "docs": "The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "label",
+          "docs": "The group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
+        }
+      ],
       "customStates": [],
       "listeners": [
         {
@@ -82525,13 +82709,13 @@
       "docstring": "",
       "path": "src/components/indicators/tag/tag.interfaces.ts"
     },
-    "src/components/media/brand-icon/brand-icon.interfaces.ts::IconSize": {
-      "declaration": "export type IconSize = (typeof BRAND_ICON_SIZES)[number] | undefined",
+    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconSize": {
+      "declaration": "export type BrandIconSize = (typeof BRAND_ICON_SIZES)[number] | undefined",
       "docstring": "",
       "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
     },
-    "src/components/media/brand-icon/brand-icon.interfaces.ts::IconColor": {
-      "declaration": "export type IconColor = (typeof BRAND_ICON_COLORS)[number] | undefined",
+    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconColor": {
+      "declaration": "export type BrandIconColor = (typeof BRAND_ICON_COLORS)[number] | undefined",
       "docstring": "",
       "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
     },

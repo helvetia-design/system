@@ -15,6 +15,25 @@ import { ICON_DOC_CONFIG, getIconTabs } from './icon.doc-config'
   tabs={getIconTabs('accessibility')}
 />
 
+## Decorative and meaningful icons
+
+An icon is decorative by default. The host renders with `aria-hidden="true"`, so screen readers skip it. You do not need to set `aria-hidden` yourself.
+
+```html
+<ds-icon name="download"></ds-icon>
+<span>Download</span>
+```
+
+Set `a11yLabel` only when the icon stands alone and carries meaning, for example a status icon without visible text. The host then gets `role="img"` and `aria-label`, and loses `aria-hidden`. The label names the meaning, not the shape ("Warning", not "Triangle").
+
+```html
+<ds-icon name="alert-triangle" a-1-1y-label="Warning"></ds-icon>
+```
+
+`invalid` and `disabled` only change the color. When a labelled icon shows such a state, put the state into the label, for example `a-1-1y-label="Error: invalid IBAN"`.
+
+The attribute name is `a-1-1y-label`, the form Stencil generates for the `a11yLabel` property. In React and Angular, use the `a11yLabel` property. Do not set `a11yLabel` on an icon inside a button that has its own accessible name. Put the name on the button instead.
+
 ## Guidelines
 
 <A11yGuidelines
@@ -39,10 +58,10 @@ import { ICON_DOC_CONFIG, getIconTabs } from './icon.doc-config'
     },
     {
       type: 'do',
-      title: 'Decorative Icon Aria Hiding',
+      title: 'Label Meaningful Icons',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          Mark purely decorative icons with <code>aria-hidden="true"</code> so screen readers skip them.
+          Set <code>a11yLabel</code> on a standalone icon that carries meaning, such as a status icon without visible text.
         </p>
       ),
     },

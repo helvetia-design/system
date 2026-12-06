@@ -7,6 +7,25 @@ import { BRAND_ICON_DOC_CONFIG, getBrandIconTabs } from './brand-icon.doc-config
 <Banner label={'Accessibility'} section={BRAND_ICON_DOC_CONFIG.section} color={BRAND_ICON_DOC_CONFIG.color} />
 <BannerTabs of={BrandIconStories} tabs={getBrandIconTabs('accessibility')} />
 
+## Decorative by default
+
+A brand icon is decorative by default. The host renders with `aria-hidden="true"`, so screen readers skip it. You do not need to set `aria-hidden` yourself. Put a visible text label next to the icon.
+
+```html
+<ds-brand-icon tile color="green" src="/assets/images/brand-icons/car-green.svg"></ds-brand-icon>
+<span>Car insurance</span>
+```
+
+Set `a11yLabel` only when the icon stands alone and carries meaning without visible text. The host then gets `role="img"` and `aria-label`, and loses `aria-hidden`.
+
+```html
+<ds-brand-icon color="green" src="/assets/images/brand-icons/car-green.svg" a-1-1y-label="Car insurance"></ds-brand-icon>
+```
+
+`invalid` and `disabled` only change the color. When a labelled icon shows such a state, put the state into the label, for example `a-1-1y-label="Car insurance, not available"`.
+
+The attribute name is `a-1-1y-label`, the form Stencil generates for the `a11yLabel` property. In React and Angular, use the `a11yLabel` property.
+
 ## Guidelines
 
 <A11yGuidelines
@@ -16,8 +35,8 @@ import { BRAND_ICON_DOC_CONFIG, getBrandIconTabs } from './brand-icon.doc-config
       title: 'Pair with a Visible Label',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          The icon renders with <code>aria-hidden="true"</code> and is not announced to screen readers. Always place a
-          visible text label next to it so the represented category is available to everyone.
+          By default the icon is hidden from screen readers. Always place a visible text label next to it so the
+          represented category is available to everyone.
         </p>
       ),
     },

@@ -30,10 +30,23 @@ import { LOGO_BRANDS, LOGO_SIZES, LogoBrand, LogoSize } from './logo.interfaces'
 
 type LogoAnimationFunction = (el: HTMLElement, color: string, loop?: boolean) => AnimationItem
 
+let animationModule: Promise<typeof import('./logo.animation')> | undefined
+
+const loadAnimationModule = () => {
+  if (!animationModule) {
+    animationModule = import('./logo.animation').catch(error => {
+      animationModule = undefined
+      throw error
+    })
+  }
+  return animationModule
+}
+
+type AnimationBuild = { key: string; element: HTMLDivElement }
+
 /**
  * Logo displays animated Baloise or Helvetia brand logos with customizable size, responsive sizing, and an inverted variant for dark backgrounds.
  *
- * @slot - Optional label or caption text.
  * @part animated - The animated logo container element.
  */
 @Component({
@@ -55,10 +68,11 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
   @State() doesConfigAllowAnimation = true
   @State() configBrand: LogoBrand = 'helvetia'
 
-  private animationItem!: AnimationItem
+  private animationItem?: AnimationItem
   private animatedLogoElement!: HTMLDivElement
   private animationFunction?: LogoAnimationFunction
   private hostAriaLabel?: string
+  private lastBuild?: AnimationBuild
 
   /**
    * PUBLIC PROPERTY API
@@ -120,16 +134,19 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
   }
 
   componentDidUpdate() {
-    this.resetAnimation()
+    if (this.hasAnimationInputChanged()) {
+      void this.resetAnimation()
+    }
   }
 
   componentDidLoad() {
-    this.resetAnimation()
+    void this.resetAnimation()
   }
 
   disconnectedCallback() {
     if (this.el && !this.el.isConnected) {
       this.destroyAnimation()
+      this.lastBuild = undefined
     }
   }
 
@@ -167,26 +184,43 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
     return this.doesConfigAllowAnimation && this.animated
   }
 
-  private async resetAnimation() {
-    this.destroyAnimation()
-    if (this.animated) {
-      await this.loadAnimation()
-
-      if (this.animationFunction) {
-        this.destroyAnimation()
-
-        this.animationItem = this.animationFunction(this.animatedLogoElement, this.getColor(), false)
-      }
-    }
+  private get animationKey() {
+    return `${this.animated}|${this.doesConfigAllowAnimation}|${this.getColor()}`
   }
 
-  private async loadAnimation(): Promise<void> {
+  private hasAnimationInputChanged() {
+    return this.lastBuild?.key !== this.animationKey || this.lastBuild.element !== this.animatedLogoElement
+  }
+
+  private async resetAnimation() {
+    this.destroyAnimation()
+    const build = { key: this.animationKey, element: this.animatedLogoElement }
+    this.lastBuild = build
+    if (!this.animated) {
+      return
+    }
+
+    try {
+      await this.loadAnimation()
+    } catch (error) {
+      this.log('failed to load the logo animation', error)
+      return
+    }
+
+    if (this.lastBuild !== build || !this.el.isConnected || !this.animationFunction) {
+      return
+    }
+    this.destroyAnimation()
+    this.animationItem = this.animationFunction(this.animatedLogoElement, this.getColor(), false)
+  }
+
+  private loadAnimation(): Promise<void> {
     return new Promise((resolve, reject) => {
       if (this.animationFunction) {
         return resolve()
       } else {
-        rOnLoad(async () => {
-          import('./logo.animation')
+        rOnLoad(() => {
+          loadAnimationModule()
             .then(module => {
               this.animationFunction = module.animate
               resolve()
@@ -198,9 +232,8 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
   }
 
   private destroyAnimation() {
-    if (this.animated && this.animationItem && this.animationItem.destroy) {
-      this.animationItem.destroy()
-    }
+    this.animationItem?.destroy()
+    this.animationItem = undefined
     if (this.animatedLogoElement) {
       this.animatedLogoElement.innerHTML = ''
     }
