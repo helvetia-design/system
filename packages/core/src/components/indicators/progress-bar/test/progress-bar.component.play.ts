@@ -68,6 +68,24 @@ test.describe('component', () => {
     })
   })
 
+  test('should default to color primary and background dark', async ({ page }) => {
+    await page.mount(`<ds-progress-bar value="50"></ds-progress-bar>`)
+    const bar = new DsProgressBar(page.locator('ds-progress-bar'))
+
+    await expect(bar.el).toHaveClass(/\bis-primary\b/)
+    await expect(bar.el).toHaveClass(/\bis-dark\b/)
+  })
+
+  test('should apply only the given color and background classes', async ({ page }) => {
+    await page.mount(`<ds-progress-bar value="50" color="red" background="light"></ds-progress-bar>`)
+    const bar = new DsProgressBar(page.locator('ds-progress-bar'))
+
+    await expect(bar.el).toHaveClass(/\bis-red\b/)
+    await expect(bar.el).toHaveClass(/\bis-light\b/)
+    await expect(bar.el).not.toHaveClass(/\bis-primary\b/)
+    await expect(bar.el).not.toHaveClass(/\bis-dark\b/)
+  })
+
   test('should emit line width and is-full in server-rendered markup', async () => {
     const { html } = (await renderToString('<ds-progress-bar value="100"></ds-progress-bar>')) as { html: string }
 

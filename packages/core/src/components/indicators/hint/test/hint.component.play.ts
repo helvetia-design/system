@@ -81,6 +81,32 @@ test.describe('component', () => {
     await dsHint.assertToBeClosed()
   })
 
+  test('should have changed the panel state when toggle() resolves', async ({ page }) => {
+    await page.mount(`
+      <ds-hint>
+        <ds-hint-title>Title</ds-hint-title>
+        <ds-hint-text>Body.</ds-hint-text>
+      </ds-hint>
+    `)
+
+    const states = await page.evaluate(async () => {
+      const hint = document.querySelector('ds-hint') as any
+      const popup = hint.shadowRoot.querySelector('ds-popup') as any
+      const delayed = (open: boolean) => async () => {
+        await new Promise(resolve => setTimeout(resolve, 50))
+        popup.open = open
+      }
+      Object.defineProperty(popup, 'present', { value: delayed(true) })
+      Object.defineProperty(popup, 'dismiss', { value: delayed(false) })
+      await hint.toggle()
+      const afterFirst = popup.open
+      await hint.toggle()
+      return { afterFirst, afterSecond: popup.open }
+    })
+
+    expect(states).toEqual({ afterFirst: true, afterSecond: false })
+  })
+
   test('should set aria-expanded to true when open', async ({ page }) => {
     await page.mount(`
       <ds-hint>
