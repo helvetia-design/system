@@ -190,4 +190,35 @@ test.describe('component', () => {
       expect(r).toEqual({ before: true, after: false })
     })
   })
+
+  test('should style the button-mode summary as disabled', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion button button-label-close="Open" button-label-open="Close"></ds-accordion>
+      <ds-accordion button button-label-close="Open" button-label-open="Close" disabled></ds-accordion>
+    `)
+
+    const enabled = new DsAccordion(page.locator('ds-accordion >> nth=0'))
+    const disabled = new DsAccordion(page.locator('ds-accordion >> nth=1'))
+
+    await expect(disabled.summary).toHaveClass(/is-disabled/)
+    await expect(enabled.summary).not.toHaveClass(/is-disabled/)
+    // The disabled style changes the text color, not the background.
+    const color = (d: DsAccordion) => d.summary.evaluate(el => getComputedStyle(el).color)
+    expect(await color(disabled)).not.toBe(await color(enabled))
+  })
+
+  test('should colour the plain disabled summary and marker differently from the enabled one', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion><span slot="summary">Title</span><span slot="content">Content</span></ds-accordion>
+      <ds-accordion disabled><span slot="summary">Title</span><span slot="content">Content</span></ds-accordion>
+    `)
+    const enabled = new DsAccordion(page.locator('ds-accordion >> nth=0'))
+    const disabled = new DsAccordion(page.locator('ds-accordion >> nth=1'))
+    const text = (d: DsAccordion) => d.summary.evaluate(el => getComputedStyle(el).color)
+    const marker = (d: DsAccordion) =>
+      d.marker.evaluate(el => getComputedStyle(el).getPropertyValue('--icon-color').trim())
+
+    expect(await text(disabled)).not.toBe(await text(enabled))
+    expect(await marker(disabled)).not.toBe(await marker(enabled))
+  })
 })

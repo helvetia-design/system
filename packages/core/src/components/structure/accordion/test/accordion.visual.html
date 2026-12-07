@@ -239,6 +239,26 @@
             </ds-accordion>
           </div>
         </section>
+        <!-- Disabled -->
+        <section data-testid="disabled">
+          <span>Disabled</span>
+          <ds-accordion disabled>
+            <div slot="summary">Disabled closed</div>
+            <div slot="content" class="s-bg-1 s-height-4rem"></div>
+          </ds-accordion>
+          <ds-accordion disabled open>
+            <div slot="summary">Disabled open</div>
+            <div slot="content" class="s-bg-1 s-height-4rem"></div>
+          </ds-accordion>
+          <ds-accordion disabled button button-label-open="Close" button-label-close="Open">
+            <p slot="content">Content.</p>
+          </ds-accordion>
+          <div class="bg-primary p-base">
+            <ds-accordion disabled inverted button button-label-open="Close" button-label-close="Open">
+              <p slot="content">Content.</p>
+            </ds-accordion>
+          </div>
+        </section>
       </main>
     </ds-root>
   </body>

@@ -221,7 +221,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross. `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
          */
         "marker"?: AccordionMarker;
         /**
@@ -5579,7 +5579,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross. `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
          */
         "marker"?: AccordionMarker;
         /**
