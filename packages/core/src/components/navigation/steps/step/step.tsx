@@ -8,7 +8,7 @@ import {
   defaultConfig,
   type DsLanguage,
 } from '@global'
-import { Logger, type LogInstance, Required, Type } from '@utils'
+import { Logger, type LogInstance, Required, Type, byTagName, directChildren } from '@utils'
 import { i18nDsStep } from './step.i18n'
 
 /**
@@ -201,7 +201,7 @@ export class Step implements DsComponentInterface, DsConfigObserver {
    */
 
   private getLink(): HTMLAnchorElement | null {
-    return this.el.querySelector<HTMLAnchorElement>(':scope > a')
+    return directChildren<HTMLAnchorElement>(this.el, byTagName('A'))[0] ?? null
   }
 
   /** Disables the slotted link in navigation mode, remembering only what this method changed. */
@@ -237,7 +237,7 @@ export class Step implements DsComponentInterface, DsConfigObserver {
   }
 
   private hasPanels(): boolean {
-    return !!this.el.parentElement?.querySelector(':scope > ds-step-panel')
+    return !!this.el.parentElement && directChildren(this.el.parentElement, byTagName('DS-STEP-PANEL')).length > 0
   }
 
   private fallbackLabel(): string {
