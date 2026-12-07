@@ -1,4 +1,4 @@
-import { test } from '@helvetia-design/playwright'
+import { DsModal, expect, mountAnimated, recordMotion, test, timeEvent } from '@helvetia-design/playwright'
 
 test('closed modal', async ({ page, a11y }) => {
   await page.mount(`
@@ -59,4 +59,41 @@ test('open fullscreen modal not closable', async ({ page, a11y }) => {
     </ds-modal>
   `)
   await a11y('ds-modal')
+})
+
+/**
+ * MOTION — focus and dialog state hold under reduced motion; the dialog fades in place (2.3.3, 2.4.3)
+ * ─────────────────────────────────────────────────────
+ * Did* timing against the token is covered by modal.component.play.ts › motion.
+ */
+
+test.describe('motion', () => {
+  const MOTION_CASES = [
+    { reducedMotion: 'reduce', slides: false },
+    { reducedMotion: 'no-preference', slides: true },
+  ] as const
+
+  MOTION_CASES.forEach(({ reducedMotion, slides }) => {
+    test(`${reducedMotion}: focus moves in on open and returns to the trigger on Escape`, async ({ page, a11y }) => {
+      await page.emulateMedia({ reducedMotion })
+      await mountAnimated(
+        page,
+        `<button id="trigger" onclick="document.querySelector('ds-modal').present()">Open</button>
+        <ds-modal><ds-modal-header>Title</ds-modal-header><ds-modal-body><button>Inside</button></ds-modal-body></ds-modal>`,
+      )
+      const modal = new DsModal(page.locator('ds-modal'))
+      const trigger = page.locator('#trigger')
+      await trigger.focus()
+
+      const motion = recordMotion(page)
+      await timeEvent(modal.el, 'dsDidPresent', () => page.keyboard.press('Enter'))
+      expect(await modal.hasFocusWithin()).toBe(true)
+      expect((await motion).includes('transform')).toBe(slides)
+      await a11y('ds-modal')
+
+      await timeEvent(modal.el, 'dsDidDismiss', () => page.keyboard.press('Escape'))
+      await expect(trigger).toBeFocused()
+      expect(await modal.dialogOpen()).toBe(false)
+    })
+  })
 })

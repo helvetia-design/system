@@ -71,6 +71,15 @@ import { TIME_INPUT_DOC_CONFIG, getTimeInputTabs } from './time-input.doc-config
   ]}
 />
 
+## Keyboard
+
+The time input is CSS for a native `<input type="time">`. It adds no key handling, so keyboard behaviour is the browser's and differs between browsers.
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus into and out of the input. A `disabled` input is skipped. |
+| Arrow keys, digits | Native time segment editing, as implemented by the browser. |
+
 ## References
 
 - [MDN: HTML input type="time"](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/time) - Native time input behavior and browser support

@@ -128,7 +128,7 @@ $focus-overhang: 7px;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 
   @include hover {
     &:hover {
@@ -164,6 +164,10 @@ $focus-overhang: 7px;
   min-width: 0;
   gap: var(--_carousel-gap);
   scroll-behavior: smooth;
+
+  @include reduced-motion {
+    scroll-behavior: auto;
+  }
   // A scroll container clips to its padding box on both axes, cutting the 5px tile
   // focus-shadow at every edge. Pad for the ring and cancel it with a negative margin,
   // so only the clip boundary grows — tile positions stay put.
@@ -182,7 +186,7 @@ $focus-overhang: 7px;
   pointer-events: none;
   z-index: 1;
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 }
 
 // Offsets follow the track's clip edge, which the focus overhang pushes outward.
@@ -249,12 +253,17 @@ $focus-overhang: 7px;
   pointer-events: none;
   cursor: default;
   transition:
-    width 120ms ease,
-    min-width 120ms ease,
-    margin 120ms ease,
-    opacity 120ms ease,
-    background-color 120ms ease,
-    color 120ms ease;
+    width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    min-width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    margin var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    background-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+
+  // Reduced motion: no size change, color and opacity only.
+  @include reduced-motion {
+    transition-property: opacity, background-color, color;
+  }
 }
 
 // Disabled look — visible but muted, not interactive
@@ -319,8 +328,8 @@ $focus-overhang: 7px;
   justify-content: center;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    color 120ms ease;
+    background-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+    color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 
   @include hover {
     &:hover {

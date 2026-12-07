@@ -201,8 +201,12 @@
     height: var(--_toggle-tick-size);
     background: var(--_toggle-unchecked-base-color-tick);
     border-radius: var(--_toggle-radius);
-    transition: transform 0.3s ease-in-out;
+    transition: transform var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
     z-index: 1;
+
+    @include reduced-motion {
+      transition: none;
+    }
   }
 
   #{$wrapper} input[type='checkbox']:checked::before {
@@ -222,7 +226,7 @@
     left: 5px;
     width: var(--_toggle-icon-size);
     height: var(--_toggle-icon-size);
-    transition: opacity 0.3s ease-in-out;
+    transition: opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
     // ds-token-check: intentional — binary show/hide, not a themeable opacity
     opacity: 0;
     z-index: 0;
