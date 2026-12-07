@@ -294,6 +294,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
               [`is-${this.buttonColor}`]: !!this.buttonColor,
               [`is-${this.buttonSize}`]: !!this.buttonSize,
               'is-inverted': isButton && this.inverted,
+              'is-disabled': isButton && this.disabled,
               'has-marker-left': this.markerPosition === 'left',
             }}
           >
