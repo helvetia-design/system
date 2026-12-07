@@ -15,6 +15,7 @@ export interface FormControlInterface<Value extends NonNullable<unknown> | null 
   readonly: boolean
   focused: boolean
   value: Value
+  name: string
   // Events
   dsClick: EventEmitter<MouseEvent>
   dsFocus: EventEmitter<FocusEvent>
@@ -72,6 +73,7 @@ export class FormControl<Value extends NonNullable<unknown> | null = string | nu
       this.resetHandlerTimer = setTimeout(() => {
         if (this.nativeEl) {
           this.nativeEl.value = this.component.value as any
+          this.syncFileFormValue()
         }
       })
     }
@@ -89,7 +91,7 @@ export class FormControl<Value extends NonNullable<unknown> | null = string | nu
   componentDidLoad() {
     this.inputValue = this.component.value
     this.committedValue = this.component.value
-    setFormValue(this.component.internals, toControlValue(this.inputValue))
+    setFormValue(this.component.internals, this.getFormValue(this.inputValue))
   }
 
   /**
@@ -121,6 +123,7 @@ export class FormControl<Value extends NonNullable<unknown> | null = string | nu
 
   onInput = (_ev: InputEvent) => {
     this.inputValue = (this.nativeEl?.value || null) as Value
+    this.syncFileFormValue()
     this.component.dsInput.emit(this.inputValue || undefined)
   }
 
@@ -144,7 +147,30 @@ export class FormControl<Value extends NonNullable<unknown> | null = string | nu
     if (!this.component.focused) {
       this.committedValue = this.component.value
     }
-    setFormValue(this.component.internals, toControlValue(this.component.value))
+    setFormValue(this.component.internals, this.getFormValue(this.component.value))
+  }
+
+  private isFileInput = (): boolean => this.nativeEl?.type === 'file'
+
+  private getFileFormData = (): FormData => {
+    const data = new FormData()
+    const files = (this.nativeEl as HTMLInputElement).files
+    const name = this.component.name
+    if (files?.length) {
+      Array.from(files).forEach(file => data.append(name, file))
+    } else {
+      data.append(name, new File([], ''))
+    }
+    return data
+  }
+
+  private getFormValue = (value: unknown): ControlValue =>
+    this.isFileInput() ? this.getFileFormData() : toControlValue(value)
+
+  private syncFileFormValue = (): void => {
+    if (this.isFileInput()) {
+      setFormValue(this.component.internals, this.getFileFormData())
+    }
   }
 
   setBlur = async (): Promise<void> => {
