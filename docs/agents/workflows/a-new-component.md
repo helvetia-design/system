@@ -8,11 +8,11 @@ deprecation first (Workflow E).
 ```text
 0 grill the human           →  docs/plans/components/<name>-brief.md
 1 plan ∥ a11y-plan          →  ⛔ GATE: plan approved by a human
-2 implement                 →  3 tokens  (only if step 2 reported gaps)
+2 implement (tdd)           →  3 tokens  (only if step 2 reported gaps)
                                ⛔ GATE: human opens test/<name>.visual.html
-4 test ∥ a11y-test ∥ docs      (parallel, disjoint files)
-5 token-audit ∥ a11y-audit  →  6 repair, routed by owner
-7 a11y-verify ∥ validate    →  8 changeset (minor)  →  9 📣 pr-body ∥ reply → ⛔ GATE → post  →  human reviews and commits
+4 coverage-review + visual ∥ a11y-test ∥ docs   (parallel, disjoint files)
+5 token-audit ∥ a11y-audit ∥ polish-audit ∥ code-review  →  6 repair, routed by owner
+7 a11y-verify ∥ validate    →  8 changeset (minor)  →  9 🗺️ pr-body ∥ reply → ⛔ GATE → post  →  human reviews and commits
 
 step 7 failures loop back to step 6
 ```
@@ -60,6 +60,12 @@ stops a planner designing for the complete domain.
 Skip it only for a change whose shape is already settled — a prop added to a shipped component,
 a plan being re-run after a rejected gate. A new component is never that.
 
+**Starting from a spec (`spec #N`, from Workflow L).** The spec is the settled shape: read it
+(`gh issue view N`) instead of re-grilling, and write the brief from it — Implementation
+Decisions and Testing Decisions as decisions, Out of Scope as the out-of-scope list. Grill only
+what the spec leaves open, including the always-ask checklist rows it does not answer. The
+plan's first line is `Spec: #N`; the PR closes it (`ds-pr-body`).
+
 **1 · Plan** — `ds-plan-component` ∥ `ds-a11y-plan`, both pointed at the brief. Each writes its own file under
 `docs/plans/components/`, nothing else — no shared writes. The keyboard map does not depend on the prop
 list, so these genuinely run at the same time.
@@ -71,8 +77,9 @@ step was supposed to catch everything in. And
 when the component mirrors a pattern that already ships, the a11y-expert audits the model and
 plans the **delta** rather than re-deriving the whole pattern.
 
-The architect also checks [shadcn/ui](https://ui.shadcn.com/docs/components) for the matching
-component as prior art on API shape — see "External prior art" below.
+The architect also checks [Angular Material](https://material.angular.dev/components/categories)
+(interface, features, a11y — ADR 0040) and [shadcn/ui](https://ui.shadcn.com/docs/components)
+(visual design) for the matching component — see "External prior art" below.
 
 > **Gate.** A human approves the plan before any code is written. The engineer must not
 > design the component itself.
@@ -87,10 +94,14 @@ At the gate the orchestrator, from the planners' summaries only:
 Every agent from step 2 on reads **brief → plan → a11y plan**, in that order, and the brief wins
 where they differ. The orchestrator's dispatch names that order; it does not restate decisions.
 
-**2 · Implement** — `ds-implement-component`. Writes component source, the `index.ts`
-export, and `test/<name>.visual.html` (plus `.style.html` for a CSS-only/hybrid component).
+**2 · Implement** — `ds-implement-component`, test-first: setup (empty component + PO
+skeleton), then one red → green `tdd` cycle per seam in the plan's `## Test seams`, starting
+with "renders with defaults". Writes component source, `.spec.ts`, `.component.play.ts`, the
+Page Object, the `index.ts` export, and `test/<name>.visual.html` (plus `.style.html` for a
+CSS-only/hybrid component). Reports red and green output per seam; no refactoring inside the
+loop — that is step 5 → 6.
 Then `ds-framework-wrappers` for the React lists and, for a form component, the Angular
-wrapper. Creates an _empty_ Storybook folder and generates no tests. It **reads tokens and
+wrapper. Creates an _empty_ Storybook folder. It **reads tokens and
 never creates them**: a missing token is referenced by the name it should have, with no
 fallback and nothing hardcoded, and reported as a blocking handoff.
 
@@ -107,11 +118,11 @@ the engineer's SCSS reference can follow.
 **4 · Build out — three in parallel.** The three file sets are disjoint, so one dispatch each,
 no second round:
 
-| Agent                  | Skill                   | Writes                                                                                      |
-| ---------------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
-| test-engineer          | `ds-test-component`     | unit, interaction, visual, SSR, PO; Angular + React integration tests for a form component³ |
-| documentation-engineer | `ds-document-component` | `apps/storybook/src/**`                                                                     |
-| a11y-expert            | `ds-a11y-test`          | `.a11y.play.ts` — axe + keyboard/focus/ARIA state                                           |
+| Agent                  | Skill                   | Writes                                                                                                                            |
+| ---------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| test-engineer          | `ds-test-component`     | coverage review of step 2's tests (findings only); visual, SSR, variants; Angular + React integration tests for a form component³ |
+| documentation-engineer | `ds-document-component` | `apps/storybook/src/**`                                                                                                           |
+| a11y-expert            | `ds-a11y-test`          | `.a11y.play.ts` — axe + keyboard/focus/ARIA state                                                                                 |
 
 The a11y-expert may start before the Page Object exists: it uses local locators and reports
 the PO gap rather than waiting or editing `.po.ts`.
@@ -133,14 +144,21 @@ added to one and not the other produces a missing-baseline failure rather than a
 renders as plain classed HTML with no shadow root to hydrate, so there is nothing for an SSR
 test to assert (`form`, `link`, `table`, `grid`, `picture`, `time-input` have none).
 
-It writes neither the fixture nor `.a11y.play.ts`, and it errors out if the fixture is missing,
-which keeps the gate above from being skipped.
+It writes neither the fixture, the behavior tests, the PO nor `.a11y.play.ts`, and it errors
+out if the fixture is missing, which keeps the gate above from being skipped.
 
-**5 · Review — parallel, read-only.** `ds-audit-tokens` ∥ `ds-a11y-audit`. Both produce
-findings files and converge on one repair round. (A `code-reviewer` agent joins here once
-`ds-review-component` exists.)
+**Coverage review** — before generating, the test-engineer reviews the engineer's `.spec.ts`,
+`.component.play.ts` and PO read-only: every plan seam tested, every reachable state and enum
+variant covered, no `tdd` anti-pattern, mounted through the PO. No numeric threshold. Gaps are
+findings, routed to step 6 with the audits — the engineer fixes its own tests.
 
-**6 · Repair** — route findings by owner: source → component-engineer (`ds-repair-component`),
+**5 · Review — parallel, read-only.** `ds-audit-tokens` ∥ `ds-a11y-audit` ∥ `ds-ui-polish-audit`
+(🧙, report only) ∥ the `code-review`
+skill (mattpocock-skills), run by the orchestrator on the diff: Standards against
+`docs/STYLE_GUIDE.md` and `docs/ARCHITECTURE.md`, Spec against the brief and plan (or spec #N).
+The audits produce findings files; `code-review` reports inline. All converge on one repair round.
+
+**6 · Repair** — route findings by owner: source and behavior-test gaps → component-engineer (`ds-repair-component`),
 tokens → token-engineer (`ds-manage-tokens`). Both verify each finding before acting; an
 invalid finding is reported as `INVALID` with its reason, not silently applied.
 
@@ -149,3 +167,5 @@ the suites. Report axe-clean and WCAG 2.2 AA conformance as separate claims.
 
 **8 · Ship** — `ds-changeset`, minor. **The run's only changeset**, covering every package the
 run touched (core, tokens, angular, react); no earlier step writes one.
+
+**Optional · Retro** — the orchestrator's last line is "Type `/retro` to review how this run went." `retro` is user-invoked only (mattpocock-skills); no agent runs it.

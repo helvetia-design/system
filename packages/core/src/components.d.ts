@@ -148,6 +148,11 @@ export namespace Components {
         "buttonWide": boolean;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
+          * If `true`, the user cannot open or close the accordion.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
           * The name of the group the accordion belongs to. Accordions with the same group name will automatically close when another accordion in the same group is opened.
           * @default ''
          */
@@ -658,10 +663,10 @@ export namespace Components {
          */
         "controls": CarouselControls;
         /**
-          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally.
+          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
           * @default 'auto'
          */
-        "itemsPerView": number | 'auto';
+        "itemsPerView": number | 'auto' | string;
         /**
           * Accessible label for the carousel region.
           * @default ''
@@ -686,6 +691,10 @@ export namespace Components {
      * Carousel Item is a single slide or product tile inside a ds-carousel.
      */
     interface DsCarouselItem {
+        /**
+          * Alternative text of the image in image-variant slides. Leave empty for decorative images.
+         */
+        "alt"?: string;
         /**
           * Set by ds-carousel. The carousel variant this item is part of.
           * @default 'slide'
@@ -747,6 +756,14 @@ export namespace Components {
           * @default false
          */
         "disabled": boolean;
+        /**
+          * @default false
+         */
+        "groupDisabled": boolean;
+        /**
+          * @default false
+         */
+        "groupReadonly": boolean;
         /**
           * If `true` and `tile` is set, the checkbox box is visually hidden. The tile remains fully clickable and keyboard-accessible.
           * @default false
@@ -1344,6 +1361,9 @@ export namespace Components {
           * @default 'primary'
          */
         "color": InputColor;
+        /**
+          * LISTENERS ------------------------------------------------------
+         */
         "configChanged": (state: { language: DsLanguage; region: DsRegion; }) => Promise<void>;
         /**
           * The description of the file upload, displayed below the drop zone.
@@ -1428,11 +1448,11 @@ export namespace Components {
         "value": File[];
     }
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface DsHeading {
         /**
-          * The actual heading level used in the HTML markup.
+          * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
          */
         "autoLevel"?: HeadingVisualLevel;
         /**
@@ -1460,7 +1480,7 @@ export namespace Components {
          */
         "space"?: HeadingSpace;
         /**
-          * If `true` the heading gets displayed slimmer.
+          * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
           * @default false
          */
         "subtitle": boolean;
@@ -1901,6 +1921,10 @@ export namespace Components {
      * Logo displays animated Baloise or Helvetia brand logos with customizable size, responsive sizing, and an inverted variant for dark backgrounds.
      */
     interface DsLogo {
+        /**
+          * Accessible label for the logo. Defaults to an `aria-label` set on the host, then to the brand name.
+         */
+        "a11yLabel"?: string;
         /**
           * Defines if the animation should be active
           * @default false
@@ -2348,6 +2372,11 @@ export namespace Components {
          */
         "open": boolean;
         /**
+          * ARIA role applied to the panel and the aria-haspopup value set on the trigger. Use "dialog" for rich content, "listbox" or "menu" for interactive option lists.
+          * @default 'dialog'
+         */
+        "panelRole": PopupRole;
+        /**
           * Preferred placement of the popup relative to the trigger.
           * @default 'bottom'
          */
@@ -2356,11 +2385,6 @@ export namespace Components {
           * Opens the popup.
          */
         "present": () => Promise<void>;
-        /**
-          * ARIA role applied to the panel. Controls focus-trap behaviour and the aria-haspopup value set on the trigger. Use "dialog" for rich content, "listbox" or "menu" for interactive option lists.
-          * @default 'dialog'
-         */
-        "role": PopupRole;
         /**
           * Toggles the popup open or closed.
          */
@@ -2377,7 +2401,7 @@ export namespace Components {
         "trigger": HTMLElement | undefined;
     }
     /**
-     * Progress bar displays a visual indicator of progress or completion for a task or operation with percentage and label.
+     * Progress bar displays a track with a filled line that shows the completion of a task as a percentage value.
      */
     interface DsProgressBar {
         /**
@@ -2407,7 +2431,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked": boolean;
@@ -2428,6 +2452,14 @@ export namespace Components {
           * @default false
          */
         "disabled": boolean;
+        /**
+          * @default false
+         */
+        "groupDisabled": boolean;
+        /**
+          * @default false
+         */
+        "groupReadonly": boolean;
         /**
           * If `true` and `tile` is set, the radio circle is visually hidden. The tile remains fully clickable and keyboard-accessible.
           * @default false
@@ -2454,12 +2486,12 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
           * @default false
          */
         "required": boolean;
@@ -2469,7 +2501,7 @@ export namespace Components {
         "setBlur": () => Promise<void>;
         "setButtonTabindex": (value: number) => Promise<void>;
         /**
-          * Sets the focus on the checkbox input element.
+          * Sets the focus on the radio input element.
          */
         "setFocus": () => Promise<void>;
         /**
@@ -2502,7 +2534,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color": InputColor;
@@ -2558,7 +2590,7 @@ export namespace Components {
          */
         "labelPosition": RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading": boolean;
@@ -2568,12 +2600,12 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
           * @default true
          */
         "required": boolean;
@@ -2584,7 +2616,7 @@ export namespace Components {
          */
         "tile": boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -3068,7 +3100,7 @@ export namespace Components {
          */
         "actionTarget": ButtonTarget;
         /**
-          * @default crypto.randomUUID() as string
+          * @default createAlertId()
          */
         "alertId": string;
         /**
@@ -3088,6 +3120,7 @@ export namespace Components {
           * Defines the color of the element Color type primary is deprecated, please use info instead.
          */
         "color"?: SnackbarColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * Defines the heading of the notification.
           * @default ''
@@ -3153,7 +3186,7 @@ export namespace Components {
      */
     interface DsStack {
         /**
-          * Defines the text positioning like center, right or default to start.
+          * Defines the text positioning like center, right or default to start. `stretch` makes children fill the cross axis.
          */
         "align"?: StackAlignment;
         "alignment"?: StackAlignment;
@@ -3630,7 +3663,7 @@ export namespace Components {
          */
         "actionTarget": ButtonTarget;
         /**
-          * @default crypto.randomUUID() as string
+          * @default createAlertId()
          */
         "alertId": string;
         /**
@@ -4381,7 +4414,7 @@ declare global {
         new (): HTMLDsFileUploadElement;
     };
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface HTMLDsHeadingElement extends Components.DsHeading, HTMLStencilElement {
     }
@@ -4669,7 +4702,7 @@ declare global {
         new (): HTMLDsPopupElement;
     };
     /**
-     * Progress bar displays a visual indicator of progress or completion for a task or operation with percentage and label.
+     * Progress bar displays a track with a filled line that shows the completion of a task as a percentage value.
      */
     interface HTMLDsProgressBarElement extends Components.DsProgressBar, HTMLStencilElement {
     }
@@ -5280,6 +5313,11 @@ declare namespace LocalJSX {
          */
         "buttonWide"?: boolean;
         /**
+          * If `true`, the user cannot open or close the accordion.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
           * The name of the group the accordion belongs to. Accordions with the same group name will automatically close when another accordion in the same group is opened.
           * @default ''
          */
@@ -5817,10 +5855,10 @@ declare namespace LocalJSX {
          */
         "controls"?: CarouselControls;
         /**
-          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally.
+          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
           * @default 'auto'
          */
-        "itemsPerView"?: number | 'auto';
+        "itemsPerView"?: number | 'auto' | string;
         /**
           * Accessible label for the carousel region.
           * @default ''
@@ -5850,6 +5888,10 @@ declare namespace LocalJSX {
      */
     interface DsCarouselItem {
         /**
+          * Alternative text of the image in image-variant slides. Leave empty for decorative images.
+         */
+        "alt"?: string;
+        /**
           * Set by ds-carousel. The carousel variant this item is part of.
           * @default 'slide'
          */
@@ -5869,7 +5911,7 @@ declare namespace LocalJSX {
          */
         "navigation"?: boolean;
         /**
-          * Emitted when the user clicks this item (product variant).
+          * Emitted when the user clicks or presses Enter or Space on a tile item.
          */
         "onDsCarouselItemSelect"?: (event: DsCarouselItemCustomEvent<{ name: string }>) => void;
         /**
@@ -5918,6 +5960,14 @@ declare namespace LocalJSX {
           * The `id` of a `<form>` element to associate this element with.
          */
         "form"?: string;
+        /**
+          * @default false
+         */
+        "groupDisabled"?: boolean;
+        /**
+          * @default false
+         */
+        "groupReadonly"?: boolean;
         /**
           * If `true` and `tile` is set, the checkbox box is visually hidden. The tile remains fully clickable and keyboard-accessible.
           * @default false
@@ -6593,6 +6643,10 @@ declare namespace LocalJSX {
          */
         "dropZoneLabel"?: string;
         /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
           * If `true` below the drop-zone area it generates a file list.
           * @default true
          */
@@ -6684,11 +6738,11 @@ declare namespace LocalJSX {
         "value"?: File[];
     }
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface DsHeading {
         /**
-          * The actual heading level used in the HTML markup.
+          * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
          */
         "autoLevel"?: HeadingVisualLevel;
         /**
@@ -6716,7 +6770,7 @@ declare namespace LocalJSX {
          */
         "space"?: HeadingSpace;
         /**
-          * If `true` the heading gets displayed slimmer.
+          * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
           * @default false
          */
         "subtitle"?: boolean;
@@ -7173,6 +7227,10 @@ declare namespace LocalJSX {
      * Logo displays animated Baloise or Helvetia brand logos with customizable size, responsive sizing, and an inverted variant for dark backgrounds.
      */
     interface DsLogo {
+        /**
+          * Accessible label for the logo. Defaults to an `aria-label` set on the host, then to the brand name.
+         */
+        "a11yLabel"?: string;
         /**
           * Defines if the animation should be active
           * @default false
@@ -7662,15 +7720,15 @@ declare namespace LocalJSX {
          */
         "open"?: boolean;
         /**
+          * ARIA role applied to the panel and the aria-haspopup value set on the trigger. Use "dialog" for rich content, "listbox" or "menu" for interactive option lists.
+          * @default 'dialog'
+         */
+        "panelRole"?: PopupRole;
+        /**
           * Preferred placement of the popup relative to the trigger.
           * @default 'bottom'
          */
         "placement"?: PopupPlacement;
-        /**
-          * ARIA role applied to the panel. Controls focus-trap behaviour and the aria-haspopup value set on the trigger. Use "dialog" for rich content, "listbox" or "menu" for interactive option lists.
-          * @default 'dialog'
-         */
-        "role"?: PopupRole;
         /**
           * Override the automatic focus-trap behaviour. When undefined, trapping is enabled when `backdrop` is `true` and disabled otherwise.
           * @default undefined
@@ -7683,7 +7741,7 @@ declare namespace LocalJSX {
         "trigger"?: HTMLElement | undefined;
     }
     /**
-     * Progress bar displays a visual indicator of progress or completion for a task or operation with percentage and label.
+     * Progress bar displays a track with a filled line that shows the completion of a task as a percentage value.
      */
     interface DsProgressBar {
         /**
@@ -7712,7 +7770,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked"?: boolean;
@@ -7737,6 +7795,14 @@ declare namespace LocalJSX {
           * The `id` of a `<form>` element to associate this element with.
          */
         "form"?: string;
+        /**
+          * @default false
+         */
+        "groupDisabled"?: boolean;
+        /**
+          * @default false
+         */
+        "groupReadonly"?: boolean;
         /**
           * If `true` and `tile` is set, the radio circle is visually hidden. The tile remains fully clickable and keyboard-accessible.
           * @default false
@@ -7763,7 +7829,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the radio loses focus.
          */
         "onDsBlur"?: (event: DsRadioCustomEvent<RadioBlurDetail>) => void;
         /**
@@ -7771,16 +7837,16 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsRadioCustomEvent<RadioChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the radio has focus.
          */
         "onDsFocus"?: (event: DsRadioCustomEvent<RadioFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
           * @default false
          */
         "required"?: boolean;
@@ -7813,7 +7879,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color"?: InputColor;
@@ -7872,7 +7938,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading"?: boolean;
@@ -7894,12 +7960,12 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsRadioGroupCustomEvent<RadioGroupFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
           * @default true
          */
         "required"?: boolean;
@@ -7909,7 +7975,7 @@ declare namespace LocalJSX {
          */
         "tile"?: boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -8475,7 +8541,7 @@ declare namespace LocalJSX {
          */
         "actionTarget"?: ButtonTarget;
         /**
-          * @default crypto.randomUUID() as string
+          * @default createAlertId()
          */
         "alertId"?: string;
         /**
@@ -8564,7 +8630,7 @@ declare namespace LocalJSX {
      */
     interface DsStack {
         /**
-          * Defines the text positioning like center, right or default to start.
+          * Defines the text positioning like center, right or default to start. `stretch` makes children fill the cross axis.
          */
         "align"?: StackAlignment;
         "alignment"?: StackAlignment;
@@ -9075,7 +9141,7 @@ declare namespace LocalJSX {
          */
         "actionTarget"?: ButtonTarget;
         /**
-          * @default crypto.randomUUID() as string
+          * @default createAlertId()
          */
         "alertId"?: string;
         /**
@@ -9256,6 +9322,7 @@ declare namespace LocalJSX {
 
     interface DsAccordionAttributes {
         "open": boolean;
+        "disabled": boolean;
         "group": string;
         "summaryLevel": AccordionSummaryLevel;
         "summaryVisualLevel": AccordionSummaryLevel;
@@ -9387,6 +9454,7 @@ declare namespace LocalJSX {
         "name": string;
         "selected": boolean;
         "src": string;
+        "alt": string;
     }
     interface DsCheckboxAttributes {
         "name": string;
@@ -9395,6 +9463,8 @@ declare namespace LocalJSX {
         "value": string;
         "checked": boolean;
         "disabled": boolean;
+        "groupDisabled": boolean;
+        "groupReadonly": boolean;
         "readonly": boolean;
         "required": boolean;
         "autoInvalidOff": boolean;
@@ -9633,6 +9703,7 @@ declare namespace LocalJSX {
         "brand": LogoBrand;
         "inverted": boolean;
         "size": LogoSize;
+        "a11yLabel": string;
     }
     interface DsModalAttributes {
         "open": boolean;
@@ -9706,7 +9777,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "placement": PopupPlacement;
         "offset": number;
-        "role": PopupRole;
+        "panelRole": PopupRole;
         "closable": boolean;
         "backdropDismiss": boolean;
         "backdrop": boolean;
@@ -9727,6 +9798,8 @@ declare namespace LocalJSX {
         "colsMobile": RadioGroupColumns;
         "colsTablet": RadioGroupColumns;
         "disabled": boolean;
+        "groupDisabled": boolean;
+        "groupReadonly": boolean;
         "invalid": boolean;
         "label": string;
         "labelPosition": RadioLabelPosition;
@@ -10223,7 +10296,7 @@ declare module "@stencil/core" {
              */
             "ds-file-upload": LocalJSX.IntrinsicElements["ds-file-upload"] & JSXBase.HTMLAttributes<HTMLDsFileUploadElement>;
             /**
-             * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+             * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
              */
             "ds-heading": LocalJSX.IntrinsicElements["ds-heading"] & JSXBase.HTMLAttributes<HTMLDsHeadingElement>;
             /**
@@ -10309,7 +10382,7 @@ declare module "@stencil/core" {
              */
             "ds-popup": LocalJSX.IntrinsicElements["ds-popup"] & JSXBase.HTMLAttributes<HTMLDsPopupElement>;
             /**
-             * Progress bar displays a visual indicator of progress or completion for a task or operation with percentage and label.
+             * Progress bar displays a track with a filled line that shows the completion of a task as a percentage value.
              */
             "ds-progress-bar": LocalJSX.IntrinsicElements["ds-progress-bar"] & JSXBase.HTMLAttributes<HTMLDsProgressBarElement>;
             /**

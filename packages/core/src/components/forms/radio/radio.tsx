@@ -26,6 +26,7 @@ import {
   OneOf,
   Type,
   setFormValue,
+  hasDefaultSlotContent,
 } from '@utils'
 import { FOCUS_KEYS } from '../../structure/root/root.focus.util'
 import {
@@ -46,12 +47,11 @@ import { HTMLStencilElement } from '@stencil/core/internal'
  * Radio renders a radio button form control for selecting one option from a group with optional label and help text.
  *
  * @slot - The radio label content.
- * @slot helper - The helper or hint text below the radio.
  * @slot hint - A `ds-hint` shown alongside the label. In tile layout it is positioned in the top right corner.
- * @part label - The label wrapper element.
- * @part input - The native HTML input element.
- * @part slot - The content slot wrapper.
- * @part hint - The hint slot wrapper.
+ * @part label - The clickable row (a bordered box in tile layout) that holds the control, its label and the hint.
+ * @part input - The radio circle, a native `input[type=radio]` that shows a dot when checked.
+ * @part slot - The label text: the default slot content, or the `label` prop when the slot is empty.
+ * @part hint - The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout.
  */
 @Component({
   tag: 'ds-radio',
@@ -78,6 +78,7 @@ export class Radio implements DsComponentInterface {
   @State() focused = false
   @State() wasFocused = false
   @State() buttonTabindex?: number
+  @State() private fieldsetDisabled = false
 
   private initialValue = false
 
@@ -94,7 +95,7 @@ export class Radio implements DsComponentInterface {
   readonly autoInvalidOff: boolean = false
 
   /**
-   * If `true`, the checkbox is selected.
+   * If `true`, the radio is selected.
    */
   @Prop({ mutable: true, reflect: true })
   @Type('boolean')
@@ -134,6 +135,20 @@ export class Radio implements DsComponentInterface {
   readonly disabled: boolean = false
 
   /**
+   * @internal
+   */
+  @Prop()
+  @Type('boolean')
+  readonly groupDisabled: boolean = false
+
+  /**
+   * @internal
+   */
+  @Prop()
+  @Type('boolean')
+  readonly groupReadonly: boolean = false
+
+  /**
    * If `true` the component gets a invalid style.
    */
   @Prop({ reflect: true })
@@ -162,14 +177,14 @@ export class Radio implements DsComponentInterface {
   readonly name: string = this.inputId
 
   /**
-   * If `true` the element can not mutated, meaning the user can not edit the control.
+   * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
    */
   @Prop({ reflect: true })
   @Type('boolean')
   readonly readonly: boolean = false
 
   /**
-   * If `true`, the user must fill in a value before submitting a form.
+   * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -209,7 +224,7 @@ export class Radio implements DsComponentInterface {
   @Prop({ mutable: true, reflect: true }) value?: any | null
 
   /**
-   * Emitted when the toggle loses focus.
+   * Emitted when the radio loses focus.
    */
   @Event() dsBlur!: EventEmitter<RadioBlurDetail>
 
@@ -219,7 +234,7 @@ export class Radio implements DsComponentInterface {
   @Event() dsChange!: EventEmitter<RadioChangeDetail>
 
   /**
-   * Emitted when the toggle has focus.
+   * Emitted when the radio has focus.
    */
   @Event() dsFocus!: EventEmitter<RadioFocusDetail>
 
@@ -258,6 +273,10 @@ export class Radio implements DsComponentInterface {
     this.el.removeEventListener('mousedown', this.handlePointerDown)
   }
 
+  formDisabledCallback(disabled: boolean) {
+    this.fieldsetDisabled = disabled
+  }
+
   /**
    * PUBLIC LISTENERS
    * ─────────────────────────────────────────────────────
@@ -266,7 +285,7 @@ export class Radio implements DsComponentInterface {
   @Listen('click', { capture: true, target: 'document' })
   listenToClick(ev: UIEvent) {
     if (
-      (this.disabled || this.readonly) &&
+      (this.isDisabled || this.isReadonly) &&
       ev.target &&
       (ev.target === this.el || isDescendant(this.el, ev.target as HTMLElement))
     ) {
@@ -280,7 +299,7 @@ export class Radio implements DsComponentInterface {
    */
 
   /**
-   * Sets the focus on the checkbox input element.
+   * Sets the focus on the radio input element.
    */
   @Method()
   async setFocus() {
@@ -333,12 +352,18 @@ export class Radio implements DsComponentInterface {
   }
 
   private handleChange = (ev: Event): void => {
+    if (this.isReadonly) {
+      // a readonly radio never changes its value
+      ev.preventDefault()
+      ;(ev.target as HTMLInputElement).checked = this.checked
+      return
+    }
     this.checked = (ev.target as HTMLInputElement).checked
     this.dsChange.emit(this.checked)
   }
 
   private handleFocus = (ev: FocusEvent) => {
-    if (this.disabled || this.readonly) return
+    if (this.isDisabled) return
 
     if (this.keyboardMode) {
       this.focused = true
@@ -349,13 +374,13 @@ export class Radio implements DsComponentInterface {
   }
 
   private handleBlur = (ev: FocusEvent) => {
-    if (this.disabled || this.readonly) return
+    if (this.isDisabled) return
     this.focused = false
     this.dsBlur.emit(ev)
   }
 
   private handleClick = (ev: MouseEvent) => {
-    if (this.disabled) {
+    if (this.isDisabled || this.isReadonly) {
       return
     }
 
@@ -393,6 +418,14 @@ export class Radio implements DsComponentInterface {
     setFormValue(this.internals, !this.group && this.checked ? (this.value as string) : null)
   }
 
+  private get isDisabled(): boolean {
+    return this.disabled || this.fieldsetDisabled || this.groupDisabled
+  }
+
+  private get isReadonly(): boolean {
+    return this.readonly || this.groupReadonly
+  }
+
   private get group(): HTMLDsRadioGroupElement | null {
     return this.el.closest('ds-radio-group')
   }
@@ -428,13 +461,12 @@ export class Radio implements DsComponentInterface {
 
     return (
       <Host
-        aria-disabled={this.disabled ? 'true' : null}
-        aria-checked={`${this.checked}`}
-        aria-invalid={this.invalid ? 'true' : null}
         class={{
-          'is-disabled': this.disabled || this.readonly,
+          'is-disabled': this.isDisabled,
+          'is-readonly': this.isReadonly && !this.isDisabled,
           'is-invalid': this.invalid,
           'is-checked': this.checked,
+          'has-hint': this.hasHint(),
           'is-tile': this.tile,
           [`has-tile-${this.tileColor}`]: this.tile && hasValue(this.tileColor),
           'hide-trigger': this.tile && this.hideTrigger,
@@ -455,8 +487,8 @@ export class Radio implements DsComponentInterface {
             value={value}
             tabindex={this.buttonTabindex}
             checked={this.checked}
-            disabled={this.disabled || this.readonly}
-            required={this.required}
+            disabled={this.isDisabled}
+            required={this.required && !this.isReadonly}
             aria-invalid={this.invalid ? 'true' : null}
             onChange={ev => this.handleChange(ev)}
             onFocus={this.handleFocus}
@@ -466,6 +498,7 @@ export class Radio implements DsComponentInterface {
           />
           <div id="slot" part="slot">
             <slot></slot>
+            {!hasDefaultSlotContent(this.el) && this.label}
           </div>
           {this.hasHint() && (
             <div id="hint" part="hint">

@@ -1,4 +1,4 @@
-export type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'span' | 'p'
+import type { HeadingTag } from './heading.interfaces'
 
 export const HEADING_TAG_MAP: { [key: string]: HeadingTag } = {
   'display': 'h1',
@@ -10,14 +10,6 @@ export const HEADING_TAG_MAP: { [key: string]: HeadingTag } = {
   'h5': 'h5',
   'span': 'span',
   'p': 'p',
-  '5xl': 'h1',
-  '4xl': 'h1',
-  '3xl': 'h1',
-  '2xl': 'h1',
-  'xl': 'h2',
-  'lg': 'h3',
-  'md': 'h4',
-  'base': 'h5',
 }
 
 export type HeadingSize = '5xl' | '4xl' | '3xl' | '2xl' | 'xl' | 'lg' | 'md' | 'base'
