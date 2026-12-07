@@ -1,6 +1,7 @@
 import { getDecimalSeparator, getThousandSeparator, formatLocaleNumber, parseLocaleNumber } from '../number'
 
-const thousandSeparator = new Intl.NumberFormat('de-CH').format(11111).replace(/\p{Number}/gu, '')
+// ICU versions differ in the de-CH group separator: U+2019 or an ASCII apostrophe.
+const DE_CH_GROUP = /^[’']$/
 
 describe('number', () => {
   describe('getDecimalSeparator', () => {
@@ -11,22 +12,38 @@ describe('number', () => {
 
   describe('getThousandSeparator', () => {
     test('should return the correct thousand separator in the given locale', () => {
-      expect(getThousandSeparator()).toBe(thousandSeparator)
+      expect(getThousandSeparator()).toMatch(DE_CH_GROUP)
     })
   })
 
   describe('formatLocaleNumber', () => {
     test('should format the number into the given locale', () => {
-      expect(formatLocaleNumber(1000.4231, 2)).toBe(`1${thousandSeparator}000.42`)
-      expect(formatLocaleNumber(1000.42)).toBe(`1${thousandSeparator}000.42`)
+      expect(formatLocaleNumber(1000.4231, 2)).toMatch(/^1[’']000\.42$/)
+      expect(formatLocaleNumber(1000.42)).toMatch(/^1[’']000\.42$/)
     })
   })
 
   describe('parseLocaleNumber', () => {
     test('should parse the locale number into the native number', () => {
-      expect(parseLocaleNumber(`1${thousandSeparator}000.42`)).toBe(1000.42)
+      expect(parseLocaleNumber(formatLocaleNumber(1000.42))).toBe(1000.42)
       expect(parseLocaleNumber('')).toBe(NaN)
       expect(parseLocaleNumber('-1')).toBe(-1)
+    })
+  })
+
+  describe('with a configured de-DE locale', () => {
+    beforeEach(() => {
+      ;(window as any).DesignSystem = { config: { locale: 'de-DE' } }
+    })
+    afterEach(() => {
+      delete (window as any).DesignSystem
+    })
+
+    test('should use the de-DE separators', () => {
+      expect(getDecimalSeparator()).toBe(',')
+      expect(getThousandSeparator()).toBe('.')
+      expect(formatLocaleNumber(1000.4231, 2)).toBe('1.000,42')
+      expect(parseLocaleNumber('1.000,42')).toBe(1000.42)
     })
   })
 })

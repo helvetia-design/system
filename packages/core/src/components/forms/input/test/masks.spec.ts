@@ -220,13 +220,36 @@ describe.each([
 })
 
 describe.each([
-  { name: 'BasicContractNumber', mask: new BasicContractNumber() },
-  { name: 'ContractNumber', mask: new ContractNumber() },
-])('$name onInput leading zero', ({ mask }) => {
+  { name: 'BasicContractNumber', mask: new BasicContractNumber(), long: '98/7.654.321' },
+  { name: 'ContractNumber', mask: new ContractNumber(), long: '98/7.654.321-9' },
+])('$name onInput leading zero', ({ mask, long }) => {
   test('single zero', () => {
     const { ev, target } = inputEvent('0')
     mask.onInput(ev)
     expect(target.value).toStrictEqual('')
+  })
+  test('strips the zero before the digits that follow', () => {
+    const { ev, target } = inputEvent('0987')
+    mask.onInput(ev)
+    expect(target.value).toStrictEqual('98/7')
+  })
+  test('strips the zero before cutting at the max length', () => {
+    const { ev, target } = inputEvent('098765432198')
+    mask.onInput(ev)
+    expect(target.value).toStrictEqual(long)
+  })
+})
+
+describe('ClaimNumber onInput', () => {
+  test('keeps a trailing x and uppercases it', () => {
+    const { ev, target } = inputEvent('7300121716x')
+    new ClaimNumber().onInput(ev)
+    expect(target.value).toStrictEqual('73/001217/16.X')
+  })
+  test('strips other letters', () => {
+    const { ev, target } = inputEvent('73a0')
+    new ClaimNumber().onInput(ev)
+    expect(target.value).toStrictEqual('73/0')
   })
 })
 
@@ -269,6 +292,7 @@ describe('ClaimNumber onKeydown', () => {
   })
   test('rejects X before the last position', () => {
     expect(keydown(mask, { key: 'X' }, '73').stopPropagation).toHaveBeenCalled()
+    expect(keydown(mask, { key: 'X' }, '730077281').stopPropagation).toHaveBeenCalled()
   })
   test('rejects other letters', () => {
     expect(keydown(mask, { key: 'a' }, '7300772816').stopPropagation).toHaveBeenCalled()

@@ -77,9 +77,11 @@ describe('File Size Utils', () => {
 
 describe('File Validation Utils', () => {
   let testFile: File
+  let stateFile: File
 
   beforeEach(() => {
     testFile = new File(['test'], 'test.pdf', { type: 'application/pdf' })
+    stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
   })
 
   describe('validateFileArray', () => {
@@ -132,7 +134,6 @@ describe('File Validation Utils', () => {
     })
 
     it('should reject bundle that exceeds maxBundleSize', () => {
-      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
       const result = validateFileArray([stateFile], [testFile], {
         maxBundleSize: stateFile.size + testFile.size - 1,
       })
@@ -143,7 +144,6 @@ describe('File Validation Utils', () => {
     })
 
     it('should accept a bundle that exactly reaches maxBundleSize', () => {
-      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
       const result = validateFileArray([stateFile], [testFile], {
         maxBundleSize: stateFile.size + testFile.size,
       })
@@ -153,7 +153,6 @@ describe('File Validation Utils', () => {
     })
 
     it('should reject when exceeding maxFiles', () => {
-      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
       const result = validateFileArray([stateFile], [testFile], {
         maxFiles: 1,
       })
@@ -164,7 +163,6 @@ describe('File Validation Utils', () => {
     })
 
     it('should accept a file that exactly reaches maxFiles', () => {
-      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
       const result = validateFileArray([stateFile], [testFile], {
         maxFiles: 2,
       })
@@ -227,7 +225,6 @@ describe('File Validation Utils', () => {
     })
 
     it('should preserve state when validating', () => {
-      const stateFile = new File(['state'], 'state.txt', { type: 'text/plain' })
       const state = [stateFile]
       const result = validateFileArray(state, [testFile], {})
 
