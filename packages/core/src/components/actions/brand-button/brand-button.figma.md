@@ -1,45 +1,42 @@
 # brand-button → Figma mapping
 
-> **Status: realigned (07.12.2026)** — set renamed `BrandButton` in place (set key + 40 variant keys unchanged, 13 / 13 instances resolve), doc frame header / lanes / Anatomy / Measurements updated, review `pass` (`brand-button.figma-validation.md`); header `review-status` = `review` until the human re-approves. `ds-brand-button` (`brand-button.tsx`, merged #494) is the
-> code component of the former Figma-only `ButtonBrandIcon` set; this file replaces
-> `button/button-brand-icon.figma.md` (deleted). Brief: `docs/plans/components/ds-button-brand-icon-brief.md`
-> § "Realign to ds-brand-button", decisions 19–25 (override everything earlier); plan:
-> `docs/plans/components/ds-button-brand-icon-figma-plan.md`. Token check: `brand-button.token-check.md`.
->
-> Set, variant keys, doc frame, Anatomy and Measurements are reused in place (keys kept, decision 19).
-> Measured on the dev server 03.12.2026 against `ds-button brand-icon`; `ds-brand-button` renders the
-> same `.ds-button` stylesheet with `--ds-brand-button-padding` in place of the old brand padding
-> (same values, ids 13:1341 / 13:1342) — measurements carried over unchanged.
+> **Status:** set built, Measurements drawn and reviewed (see Notes → Open items). Code: `brand-button.tsx`, `brand-button.style.scss`, `brand-button.host.scss` (forwards the
+> `.ds-button` stylesheet). Token check: `brand-button.token-check.md`. Validation:
+> `brand-button.figma-validation.md`.
 
 ```yaml
+figmaFileKey: NzMFv5HwO14Mmro8bWyvlO
 sets:
-  - name: BrandButton # code-derived (ds-brand-button); was ButtonBrandIcon — renamed in place 07.12.2026
+  - name: BrandButton
     figmaComponentKey: 8193ba2946cb1231efa102d0ce659a0c35b5c0e7
     figmaMasterNodeId: '6645:2413'
 figmaPage: Core / Actions
-figmaDocFrameNodeId: '7783:2918' # "Brand Button Documentation"; stack 6646:1621 in its Sets 7783:2928; Copy me 7783:2922 (instance 7813:2612); Anatomy 7783:2924; Measurements 7783:2925
-owner: null # family of one (no sub-components)
+figmaDocFrameNodeId: '7783:2918' # "Brand Button Documentation"
+figmaDocSections:
+  setStack: '6646:1621' # BrandButton stack inside Sets 7783:2928; size lane 6646:1625
+  sets: '7783:2928'
+  copyMe: '7783:2922' # instance 7813:2612
+  anatomy: '7783:2924' # diagram instances 7817:2363 (default), 7817:2370 (loading)
+  measurements: '7783:2925'
+owner: null # family of one
 
-anatomy: # every @part matches a part="…" in render() (brand-button.tsx:58–62); letters by dot position (ds-figma-anatomy 03.12.2026). Descriptions = Figma legend text, reused by Storybook ComponentParts.
+anatomy: # every @part matches a part="…" in render(); descriptions = Figma legend text (Storybook ComponentParts)
   - letter: A
     part: native
     presence: always
-    description: 'The native button or link element; stacks the brand icon above the label. Always present.' # part="native" brand-button.tsx:415
+    description: 'The native button or link element; stacks the brand icon above the label. Always present.' # brand-button.tsx:415
   - letter: B
     part: icon
     presence: always (hidden while loading)
-    description: 'The brand icon above the label. Always present; hidden while loading.' # part="icon" brand-button.tsx:442 (ds-brand-icon)
+    description: 'The brand icon above the label. Always present; hidden while loading.' # brand-button.tsx:442 (ds-brand-icon)
   - letter: C
     part: label
     presence: always
-    description: 'The text label wrapper. Always present.' # part="label" brand-button.tsx:449
+    description: 'The text label wrapper. Always present.' # brand-button.tsx:449
   - letter: D
     part: spinner
     presence: conditional (loading)
-    description: 'The loading spinner, shown in place of the brand icon. Only while loading.' # part="spinner" brand-button.tsx:438
-# Figma: Anatomy section 7783:2924 › diagram-area — instances 7817:2363 (default variant; markers A native, B icon, C label) and
-# 7817:2370 (loading variant 7803:2538; marker D spinner), label override "Car insurance" on both.
-# C sits on the label glyphs right of the icon (shared centre x), approved 03.12.2026 (gate 12).
+    description: 'The loading spinner, shown in place of the brand icon. Only while loading.' # brand-button.tsx:438
 
 props:
   - name: size
@@ -48,46 +45,46 @@ props:
     default: '(unset → base)'
     figmaProperty: size
     figmaPropertyType: variant
-    figmaOptions: [base, lg] # base = unset; 80 / 176 → BrandIcon/Size/{Base,LG} (brand-button.tsx:446)
-    note: 'Label typography, gap, radius are Button Base for both sizes (.ds-button has no size class here, brand-button.tsx:416–423).'
+    figmaOptions: [base, lg] # base = unset; drives ds-brand-icon size (brand-button.tsx:446) and .has-icon-lg spinner size (:420)
+    note: 'Label typography, gap and radius are Button Base for both sizes — the tile has no Button size class.'
   - name: color
     type: enum
     options: [purple, red, yellow, green] # BRAND_BUTTON_COLORS (brand-button.interfaces.ts:1)
     default: purple
     figmaProperty: color
     figmaPropertyType: variant
-    figmaOptions: [purple, red, yellow, green] # class is-brand-<color> → Button/Color/Brand<Color>/*; ds-brand-icon color=<color>
+    figmaOptions: [purple, red, yellow, green] # class is-brand-<color> (brand-button.tsx:419) → Button/Color/Brand<Color>/*; ds-brand-icon color=<color> (:447)
   - name: icon
     type: string # required; URL or raw <svg>
     figmaProperty: icon
-    figmaPropertyType: instance swap # default BrandIconCar (6627:694), preferred = the 4 brand glyphs; glyph nested directly (no BrandIcon wrapper)
+    figmaPropertyType: instance swap # icon#6645:0; default BrandIconCar 6627:694, preferred = the 4 brand glyphs
   - name: label # default slot, text only
     type: slot
     figmaProperty: label
-    figmaPropertyType: text
+    figmaPropertyType: text # label#6645:145
     node: label
-    default: Label # no `show label` (empty label = icon-only, a11yLabel required — not modeled)
+    default: Label # no `show label`: an empty label (a11yLabel required) is not modeled
   - name: disabled
     type: boolean
     default: false
     figmaProperty: disabled
-    figmaPropertyType: component state (blocked) # disabled=true only with state=default; glyph fills → BrandIcon/Color/Disabled/Level1–3 (brand-button.tsx:443)
+    figmaPropertyType: component state (blocked) # true only with state=default
   - name: loading
     type: boolean
     default: false
     figmaProperty: loading
-    figmaPropertyType: component state (blocked) # loading=true only with state=default, disabled=false; spinner replaces the icon at the icon size, label stays (brand-button.tsx:436–441)
+    figmaPropertyType: component state (blocked) # true only with state=default, disabled=false; spinner replaces the icon, label stays
   - name: '[excluded]'
     figmaPropertyType: excluded
     props: [elementType, href, target, rel, download, a11yControls, a11yCurrent, a11yLabel, a11yHaspopup]
-    note: 'no visual effect (element type, link and ARIA attributes); width = fit-content, consumer resizes via --button-width (behavior card).'
+    note: 'no visual effect (element type, link and ARIA attributes)'
 
 states:
   figmaProperty: state
-  options: [default, hover, active] # focus ignored (as Button)
+  options: [default, hover, active] # focus ignored
   sources:
-    hover: ':hover / .is-hovered (button.style.scss:120, forwarded by brand-button.host.scss:3)'
-    active: ':active / .is-pressed (button.style.scss:129)'
+    hover: ':hover / .is-hovered (button.style.scss, forwarded by brand-button.host.scss:3)'
+    active: ':active / .is-pressed (button.style.scss)'
   reactions: # per row with disabled=false, loading=false: 8 rows × 3 = 24
     - { from: default, trigger: ON_HOVER, to: hover }
     - { from: default, trigger: ON_PRESS, to: active }
@@ -107,19 +104,19 @@ componentStates:
       interactive: false,
       source: '.is-loading → Button disabled tokens; spinner in place of the icon (brand-button.tsx:422, :436–441; brand-button.style.scss:32–41)',
     }
-# Grid: rows size (base · lg) › color (4) = 8; columns state default · hover · active · disabled · loading = 40 variants (budget 500).
+# Grid: rows size (base · lg) › color (4) = 8; columns default · hover · active · disabled · loading = 40 variants.
 # Default variant: size=base, color=purple, state=default, disabled=false, loading=false, glyph BrandIconCar, label Label.
 
 figmaCheck:
   conditionalLayers:
-    - name: spinner # present only on loading=true; brand icon layer hidden there
+    - name: spinner # loading=true only; brand-icon layer hidden there
       when: { loading: ['true'] }
   allowedCombos: []
 
 nested:
-  - childTag: ds-brand-icon # glyphs nested directly, not the BrandIcon wrapper set
+  - childTag: ds-brand-icon # glyph components nested directly, not the BrandIcon wrapper set
     childMappingFile: ../../media/brand-icon/brand-icon.figma.md
-    figmaComponentKey: 8bcd39edd2f3b7d17f96b98e62793b7827660bd0 # BrandIcon set (reference); glyph library node 6627:685
+    figmaComponentKey: 8bcd39edd2f3b7d17f96b98e62793b7827660bd0 # BrandIcon set; glyph library node 6627:685
     glyphs:
       {
         BrandIconCar: '6627:694',
@@ -127,47 +124,56 @@ nested:
         BrandIconGarage: '6627:717',
         BrandIconLightBulb: '6627:729',
       }
-    size: 'w = h bound to BrandIcon/Size/<size>'
+    size: 'w = h bound to BrandIcon/Size/<Base|LG>'
     colorSource:
-      enabled: 'BrandIcon/Color/<Purple|Red|Yellow|Green>/Level1–3 per color'
+      enabled: 'BrandIcon/Color/<Purple|Red|Yellow|Green>/Level1–3'
       disabled: 'BrandIcon/Color/Disabled/Level1–3'
   - childTag: ds-spinner
     childMappingFile: ../../indicators/spinner/spinner.figma.md
     figmaComponentKey: 8c6b86b1d794f09808f16b3759bf486e6a1b83b8 # Spinner (logo)
-    note: 'loading=true only, in the icon position; scaled (rescale) to 80 / 176 — Figma ignores a size binding on the Spinner instance (button.figma.md Notes); code token BrandButton/Spinner/Size/* (interim BrandIcon/Size/*, decision 25); logo fill → Button/Color/Disabled/Base/Text.'
+    note: 'loading=true only, in the icon position; rescaled to 80 / 176 (Figma ignores a size binding on the Spinner instance); logo fill → Button/Color/Disabled/Base/Text.'
 
-variations: [] # no show boolean in the set → no Variations section
+variations: [] # no show boolean in the set
 
-tokens: # resolved locally (css-token-lookup.mjs, Base.tokens.json; re-checked 07.12.2026 against brand-button: all variableIds unchanged); libraryKey = Foundation variable key for importVariableByKeyAsync (search_design_system 03.12.2026, variableSetKey b563ad0f… = Design Tokens; every variableId re-checked against css-token-lookup.mjs, all current)
+tokens: # variableId from Base.tokens.json (css-token-lookup.mjs); libraryKey = DS - Foundation key (variableSetKey b563ad0f… = Design Tokens). All ids prefixed VariableID:.
   - {
       cssVar: --ds-brand-icon-size-base,
       figmaVariable: 🧩 Component/BrandIcon/Size/Base,
       variableId: 'VariableID:13:1619',
       libraryKey: 5d25bef34af6721039646f31d963055541ded2b5,
-    } # 80 — brand icon w = h, size=base (ds-brand-icon size unset, brand-button.tsx:446)
+    } # 80
   - {
       cssVar: --ds-brand-icon-size-lg,
       figmaVariable: 🧩 Component/BrandIcon/Size/LG,
       variableId: 'VariableID:13:1620',
       libraryKey: 6bd64dbbb2e8e36412e236d945045cf856a3deab,
-    } # 176 — brand icon w = h, size=lg
+    } # 176
   - {
       cssVar: --ds-brand-button-spinner-size-base,
       figmaVariable: 🧩 Component/BrandButton/Spinner/Size/Base,
-      variableId: null, # not synced yet (brief decision 25)
-      interimBinding: { figmaVariable: 🧩 Component/BrandIcon/Size/Base, variableId: 'VariableID:13:1619' },
+      variableId: null, # not synced to Figma yet; not bindable on the Spinner instance (rescaled, see nested)
     } # 80, aliases BrandIcon/Size/Base (brand-button.style.scss:33)
   - {
       cssVar: --ds-brand-button-spinner-size-lg,
       figmaVariable: 🧩 Component/BrandButton/Spinner/Size/LG,
-      variableId: null, # not synced yet (brief decision 25)
-      interimBinding: { figmaVariable: 🧩 Component/BrandIcon/Size/LG, variableId: 'VariableID:13:1620' },
+      variableId: null, # not synced to Figma yet; not bindable on the Spinner instance (rescaled, see nested)
     } # 176, aliases BrandIcon/Size/LG (brand-button.style.scss:39)
-  # TODO (brief decision 25): after the next full token sync gives BrandButton/Spinner/Size/{Base,LG} variable ids,
-  # record id + libraryKey here and rebind the 8 loading variants' spinner width / height from BrandIcon/Size/* to them.
+  - {
+      cssVar: --ds-brand-button-padding-mobile,
+      figmaVariable: 🧩 Component/BrandButton/Padding/Mobile, # Figma name: Button/BrandIcon/Padding/Mobile
+      variableId: 'VariableID:13:1341',
+      libraryKey: 54b643347b5630c3832d8ee67f67178a56024038,
+    } # 12, all four sides, static
+  - {
+      cssVar: --ds-brand-button-padding-tablet,
+      figmaVariable: 🧩 Component/BrandButton/Padding/Tablet, # Figma name: Button/BrandIcon/Padding/Tablet
+      variableId: 'VariableID:13:1342',
+      libraryKey: b5efec960d0e1752433294c17989c759f243e52d,
+      bind: false,
+    } # 24, not modeled (no /Device routing variable)
   - cssVar: --ds-button-size-base-label-typo
     figmaVariable: 🧩 Component/Button/Size/Base/Label/Typo/*
-    variableId: { fontFamily: 'VariableID:13:1309', fontSize: 'VariableID:13:1310', fontWeight: 'VariableID:13:1311' } # fontWeight binds via the text node's fontStyle; lineHeight 13:1312 (130 %) / textDecoration 13:1314 (NONE) / textTransform 13:1315 (ORIGINAL) literal (STRING vars, not bindable — PHASE-3-BUILD.md); letterSpacing → Alias row below, not the STRING 13:1313
+    variableId: { fontFamily: 'VariableID:13:1309', fontSize: 'VariableID:13:1310', fontWeight: 'VariableID:13:1311' } # fontWeight via the text node's fontStyle; lineHeight 13:1312 / textDecoration 13:1314 / textTransform 13:1315 are STRING vars, set literal
     libraryKey:
       {
         fontFamily: 7d1c52c987a8007487511c3f695e73089e5db9ce,
@@ -179,7 +185,7 @@ tokens: # resolved locally (css-token-lookup.mjs, Base.tokens.json; re-checked 0
       figmaVariable: 🔗 Alias/🔤 Text/LetterSpacing/Heading,
       variableId: 'VariableID:13:281',
       libraryKey: 824c7b05b0c436b5682f05e5c275d89961d86ed1,
-    } # FLOAT 0, setRangeBoundVariable (PIXELS) on every label (gate decision 11, ADR-0035); the typo token references it
+    } # FLOAT 0, setRangeBoundVariable (PIXELS) on every label; the typo token references it
   - {
       cssVar: --ds-button-size-base-gap,
       figmaVariable: 🧩 Component/Button/Size/Base/Gap,
@@ -197,22 +203,14 @@ tokens: # resolved locally (css-token-lookup.mjs, Base.tokens.json; re-checked 0
       figmaVariable: 🧩 Component/Button/Size/Base/MinHeight,
       variableId: 'VariableID:13:1305',
       libraryKey: 81de2660c92e49e35234fe84314f96c120a88ae6,
-      bind: false,
-    } # 48, never binds
+    } # 48, bound on the variant root; never reached (content is taller)
   - {
-      cssVar: --ds-brand-button-padding-mobile,
-      figmaVariable: 🧩 Component/BrandButton/Padding/Mobile, # Figma name still `Button/BrandIcon/Padding/Mobile` (token-check #3, rename on next sync)
-      variableId: 'VariableID:13:1341',
-      libraryKey: 54b643347b5630c3832d8ee67f67178a56024038,
-    } # 12, all 4 sides, static (known gap 1)
-  - {
-      cssVar: --ds-brand-button-padding-tablet,
-      figmaVariable: 🧩 Component/BrandButton/Padding/Tablet, # Figma name still `Button/BrandIcon/Padding/Tablet`
-      variableId: 'VariableID:13:1342',
-      libraryKey: b5efec960d0e1752433294c17989c759f243e52d,
-      bind: false,
-    } # 24, not modeled — no /Device routing variable
-  # Brand icon fills (Level1 / Level2 / Level3):
+      cssVar: --ds-button-size-base-min-width,
+      figmaVariable: 🧩 Component/Button/Size/Base/MinWidth,
+      variableId: 'VariableID:13:1306',
+      libraryKey: 2d3f080ac97869968ce5fa43ffa3912116eb2d61,
+    } # 48, bound on the variant root; never reached (content is wider)
+  # Brand icon glyph fills, [Level1, Level2, Level3]:
   - {
       figmaVariable: 🧩 Component/BrandIcon/Color/Purple/Level1–3,
       variableId: ['VariableID:13:1634', 'VariableID:13:1635', 'VariableID:13:1636'],
@@ -262,8 +260,9 @@ tokens: # resolved locally (css-token-lookup.mjs, Base.tokens.json; re-checked 0
           f0e10c349d40b00ea2b87d837ace97cd92c3df89,
           7bbf97b73f40d624b26e89e5c9a26cf9f0d42329,
         ],
-    } # on the 8 disabled variants
-  # Button colors per color × state — from `Button/*` (token-check #1: .ds-button stylesheet forwarded, brand-button.host.scss:3; class is-brand-<color>, brand-button.tsx:419); ids [Text, Background, Border color / width / style]:
+    } # the 8 disabled variants
+  # Tile colors per color × state, from the forwarded .ds-button stylesheet (token-check #1).
+  # ids [Text, Background, Border color, Border width, Border style]:
   - {
       figmaVariable: 🧩 Component/Button/Color/BrandPurple/Base/*,
       variableId: ['13:1088', '13:1089', '13:1090', '13:1091', '13:1092'],
@@ -315,16 +314,15 @@ tokens: # resolved locally (css-token-lookup.mjs, Base.tokens.json; re-checked 0
   - {
       figmaVariable: 🧩 Component/Button/Color/Disabled/Base/*,
       variableId: ['13:1208', '13:1209', '13:1210', '13:1211', '13:1212'],
-    } # disabled + loading; Text also = spinner logo fill
-# All ids above are `VariableID:<id>`. Gap: BrandButton/Spinner/Size/* unsynced → interim BrandIcon/Size/* (decision 25). Standing, accepted (23.11.2026): padding is responsive with no `/Device` id → static Mobile binding (known gap 2).
+    } # disabled + loading; Text = spinner logo fill
 
-measurements: # MEASURED on the dev server 03.12.2026 (playground.html, viewport 375 + 1024; all px = token px) — triage confirmed (gates 13, 15, 16); table numbers: 1 brand icon size, 2 spinner size, 3 padding, 4 gap, 5 border width (table only), 6 radius, 7 text
+measurements: # measured on the dev server (brand-button.visual.html, viewports 375 + 1024). Numbers 1–7 = drawn markers / table rows.
   drawnOption: base
-  drawnColor: purple # default kept: border = fill on all 4 brand colors (and disabled / loading) → no option shows the border (gate 15)
-  options: [base, lg] # sm column removed (gate 17)
+  drawnColor: purple # default; border = fill on every color option, so no option shows the border
+  options: [base, lg]
   behavior:
-    width: hug # wide: fill
-    overflow: wrap # label wraps, centred
+    width: hug # fit-content; fill only via the consumer's --button-width (no wide prop). Card caption: "Hug ↔ (Fill via --button-width) · Wraps"
+    overflow: wrap # label wraps, centred (overflow-wrap: anywhere)
   rows:
     - {
         property: Brand icon size,
@@ -340,14 +338,32 @@ measurements: # MEASURED on the dev server 03.12.2026 (playground.html, viewport
           },
       }
     - {
+        property: Spinner size,
+        kind: size,
+        group: fixed,
+        show: drawn,
+        instance: loading,
+        source: 'brand-button.style.scss:32–41',
+        note: 'table shows the code tokens; the Figma spinner is rescaled to 80 / 176 (= BrandIcon/Size/*), not variable-bound',
+        values:
+          {
+            base: { px: 80, token: 🧩 Component/BrandButton/Spinner/Size/Base },
+            lg: { px: 176, token: 🧩 Component/BrandButton/Spinner/Size/LG },
+          },
+      }
+    - {
         property: Padding,
         kind: spacing,
-        group: context-dependent, # measured 12 @375, 24 @1024 (--ds-brand-button-padding)
+        group: context-dependent,
         show: drawn,
         instance: main,
-        source: brand-button.style.scss:29,
-        note: 'all four sides; drawn once with the Mobile value 12 (gate 13, Figma binds Mobile only — known gap 1), table cell M 12 · T 24, no extra card; the 2 px border is its own row 5 (gate 16, replaces gate 14)',
-        values: { base: { px: { M: 12, T: 24 }, token: '🧩 Component/BrandButton/Padding/{Mobile,Tablet}' } },
+        source: 'brand-button.style.scss:29',
+        note: 'all four sides; drawn with the Mobile value 12, table cell "M 12 · T 24"',
+        values:
+          {
+            base: { px: { M: 12, T: 24 }, token: '🧩 Component/BrandButton/Padding/{Mobile,Tablet}' },
+            lg: { px: { M: 12, T: 24 }, token: '🧩 Component/BrandButton/Padding/{Mobile,Tablet}' },
+          },
       }
     - {
         property: Gap,
@@ -355,7 +371,7 @@ measurements: # MEASURED on the dev server 03.12.2026 (playground.html, viewport
         group: inner spacing,
         show: drawn,
         instance: main,
-        source: 'button.style.scss:39, :91',
+        source: 'button.style.scss (forwarded)',
         values: { base: { px: 8, token: 🧩 Component/Button/Size/Base/Gap } },
       }
     - {
@@ -363,21 +379,21 @@ measurements: # MEASURED on the dev server 03.12.2026 (playground.html, viewport
         kind: shape,
         group: fixed,
         show: table,
-        reason: 'gate 16 (replaces gate 14): invisible (border color = fill on every color option) but reserves 2 px (108 = 80 + 2×12 + 2×2) → table row 5 (shape, before Radius, as Button row 6), no drawn marker',
-        note: 'in the fill colour (table footnote: "Border width: in the fill colour.")',
+        reason: 'invisible (border color = fill) but reserves 2 px per side; table row only',
+        note: 'table footnote: in the fill colour',
         values:
           {
             base: { px: 2, token: 🧩 Component/Button/Color/BrandPurple/Base/Border/BorderWidth },
             lg: { px: 2, token: 🧩 Component/Button/Color/BrandPurple/Base/Border/BorderWidth },
           },
-      } # follows drawnColor
+      }
     - {
         property: Radius,
         kind: shape,
         group: fixed,
         show: drawn,
         instance: main,
-        source: button.style.scss:23,
+        source: 'button.style.scss (forwarded)',
         values: { base: { px: 4, token: 🧩 Component/Button/Size/Base/Radius } },
       }
     - {
@@ -386,7 +402,7 @@ measurements: # MEASURED on the dev server 03.12.2026 (playground.html, viewport
         group: typography,
         show: drawn,
         instance: main,
-        source: 'button.style.scss:22, :84',
+        source: 'button.style.scss (forwarded)',
         note: 'Base typography for every size',
         values:
           {
@@ -401,25 +417,11 @@ measurements: # MEASURED on the dev server 03.12.2026 (playground.html, viewport
           },
       }
     - {
-        property: Spinner size,
-        kind: size,
-        group: fixed,
-        show: drawn,
-        instance: loading,
-        source: brand-button.style.scss:32–41,
-        note: 'table token names = code tokens; Figma binding interim BrandIcon/Size/* (decision 25)',
-        values:
-          {
-            base: { px: 80, token: 🧩 Component/BrandButton/Spinner/Size/Base },
-            lg: { px: 176, token: 🧩 Component/BrandButton/Spinner/Size/LG },
-          },
-      }
-    - {
         property: Min height,
         kind: size,
         group: limit,
         show: skip,
-        reason: 'never binds: measured box 136.8 = 2 + 12 + 80 + 8 + 20.8 + 12 + 2 > 48 (finding)',
+        reason: 'never binds: tile 136.8 (base, mobile) = 2 + 12 + 80 + 8 + 20.8 + 12 + 2 > 48',
         values: { base: { px: 48, token: 🧩 Component/Button/Size/Base/MinHeight } },
       }
     - {
@@ -427,38 +429,32 @@ measurements: # MEASURED on the dev server 03.12.2026 (playground.html, viewport
         kind: size,
         group: limit,
         show: skip,
-        reason: 'never binds: 0px-wrapper probe → 108 = 2 + 12 + 80 + 12 + 2 > 48 (finding; min-width 48 measured = --ds-button-size-base-min-width, button.style.scss:41, :89)',
+        reason: 'pending code fix: in a container narrower than the tile it currently binds (0 px wrapper → tile 48 at 375 / 52 at 1024, icon overflows) — a code defect, not drawn',
+        values: { base: { px: 48, token: 🧩 Component/Button/Size/Base/MinWidth } },
       }
-    # derived, skipped: box 108 × 136.8 (base, mobile) / 228 × 256.8 (lg, tablet) — content + padding.
-    # behavior probe: 600 px → 108 (hug), 0 px → 108, long label in 160 px → wraps (h 220, no ellipsis), wide → fill.
+    # derived, skipped: tile 108 × 136.8 (base, 375) · 132 × 160.8 (base, 1024) · 204 × 232.8 (lg, 375) · 228 × 256.8 (lg, 1024).
+    # behavior probe: 600 px container → 108 / 132 (hug); --button-width: 100% → fills; long label in 160 px → wraps (no ellipsis).
 ```
 
 ## Notes
 
 ### Known Figma ⇄ code gaps (accepted — `ds-figma-review` must not "repair" these)
 
-1. **Padding tablet+**: static `BrandButton/Padding/Mobile` (12); tablet value 24 not modeled — no
-   `/Device` routing variable (user decision 23.11.2026, `docs/CODE_TO_FIGMA_TODOS.md`).
-2. **Figma variable names stale** (token-check #3): ids 13:1341 / 13:1342 are still named
-   `Button/BrandIcon/Padding/*` in Figma until the next full token sync renames them in place.
-3. **Spinner interim binding** (decision 25): spinner sized from `BrandIcon/Size/*` (same values)
-   until `BrandButton/Spinner/Size/*` has Figma ids — see the TODO in `tokens:`.
+1. **Padding tablet+ not modeled.** Figma binds `BrandButton/Padding/Mobile` (12) statically; code
+   switches to 24 from tablet, and there is no `/Device` routing variable for it.
+2. **Stale Figma variable names.** `VariableID:13:1341` / `13:1342` are still named
+   `Button/BrandIcon/Padding/{Mobile,Tablet}` in Figma; the next full token sync renames them in
+   place (token-check #3).
+3. **Spinner size not variable-bound.** Figma ignores a size binding on the Spinner instance, so the 8
+   loading variants rescale it to 80 / 176 (= `BrandIcon/Size/{Base,LG}`, the values
+   `BrandButton/Spinner/Size/*` aliases). `BrandButton/Spinner/Size/{Base,LG}` has no Figma id yet;
+   after the next full token sync, record its id + libraryKey in `tokens:`.
+
+### Open items
+
+- **Narrow container:** tile shrinks below its content and the icon overflows — code fix pending on
+  a separate branch; re-run `ds-figma-review` after it lands.
 
 ### Visual-test reference
 
 Snapshots `brand-button-{basic,colors,sizes,states,link,stress}` (`test/brand-button.visual.play.ts-snapshots`).
-
-### Guidelines copy
-
-The 03.12.2026 do's / don'ts were written for the old `ds-button brand-icon` API (in git history of
-`button/button-brand-icon.figma.md`). Decision 23: carry to the brand-button docs only if missing
-there — documentation-engineer.
-
-### History
-
-- **23.11.2026:** built as the third set of `button.figma.md` (`ButtonBrandIcon`, 144 variants).
-- **03.12.2026:** split into its own frame / mapping `button/button-brand-icon.figma.md` (brief gates
-  1–18): `sm` removed (40 variants), loading included, disabled glyph fills, axis `brand size`.
-- **07.12.2026:** realigned to the code component `ds-brand-button` (#494, brief decisions 19–25):
-  mapping moved here; set renamed `BrandButton`, axes `size` / `color` (purple · red · yellow · green) /
-  `icon`; keys kept.
