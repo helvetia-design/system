@@ -127,8 +127,12 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  componentWillLoad(): Promise<void> {
+    return this.generateSvgContent(this.name)
+  }
+
   componentWillRender() {
-    this.generateSvgContent(this.name)
+    void this.generateSvgContent(this.name)
   }
 
   /**
@@ -143,7 +147,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
     this.icons = state.icons
-    this.generateSvgContent(this.name)
+    await this.generateSvgContent(this.name)
   }
 
   /**
@@ -151,7 +155,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = (iconName: string | undefined) => {
+  private generateSvgContent = (iconName: string | undefined): Promise<void> => {
     const hasIcons = Object.keys(this.icons).length > 0
 
     if (hasIcons && iconName && iconName.length > 0) {
@@ -160,7 +164,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
         if (icon !== this.svgContent) {
           this.svgContent = icon
         }
-        return
+        return Promise.resolve()
       } else {
         console.error(
           `Icon "${iconName}" not found in design system configuration.`,
@@ -170,7 +174,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
       }
     }
 
-    this.svgSource.update(this.src, this.svg, markup => (this.svgContent = markup))
+    return this.svgSource.update(this.src, this.svg, markup => (this.svgContent = markup))
   }
 
   /**

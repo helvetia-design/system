@@ -94,8 +94,12 @@ export class BrandIcon implements DsComponentInterface {
    * ─────────────────────────────────────────────────────
    */
 
+  componentWillLoad(): Promise<void> {
+    return this.generateSvgContent()
+  }
+
   componentWillRender() {
-    this.generateSvgContent()
+    void this.generateSvgContent()
   }
 
   /**
@@ -104,7 +108,7 @@ export class BrandIcon implements DsComponentInterface {
    */
 
   private generateSvgContent = () => {
-    this.svgSource.update(this.src, this.svg, markup => (this.svgContent = markup))
+    return this.svgSource.update(this.src, this.svg, markup => (this.svgContent = markup))
   }
 
   /**

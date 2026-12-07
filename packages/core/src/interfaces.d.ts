@@ -66,6 +66,8 @@ import './components/segment/segment-item.interfaces'
 export * from './components'
 export * from './index'
 export { Attributes } from './utils/attributes'
+export type { IconColor, IconSize } from './components/media/brand-icon/brand-icon.interfaces'
+export type { IconColor as IconColor1, IconSize as IconSize1 } from './components/media/icon/icon.interfaces'
 
 export enum FileUploadRejectionReason {
   BAD_EXTENSION = 'BAD_EXTENSION',

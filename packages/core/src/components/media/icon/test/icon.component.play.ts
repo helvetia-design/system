@@ -65,13 +65,15 @@ test.describe('component', () => {
     await page.locator('ds-icon').evaluate((el: HTMLDsIconElement) => (el.src = '/a.svg'))
     await aRequested
     await page.locator('ds-icon').evaluate((el: HTMLDsIconElement) => (el.src = '/b.svg'))
+    await expect(dsIcon.inner.locator('#b')).toBeAttached()
     await releaseA()
 
+    await page.waitForChanges()
     await expect(dsIcon.inner.locator('#b')).toBeAttached()
     await expect(dsIcon.inner.locator('#a')).toHaveCount(0)
   })
 
-  test('renders before a slow src responds', async ({ page }) => {
+  test('waits for the src response before its first render', async ({ page }) => {
     let releaseSlow!: () => Promise<void>
     await page.route('**/slow.svg', (route: Route) => {
       releaseSlow = () => route.fulfill({ contentType: 'image/svg+xml', body: svgOf('slow') })
@@ -82,11 +84,11 @@ test.describe('component', () => {
       const el = document.createElement('ds-icon') as HTMLDsIconElement
       el.src = '/slow.svg'
       document.querySelector('#host')!.append(el)
-      const timeout = new Promise<boolean>(resolve => setTimeout(() => resolve(false), 2000))
+      const timeout = new Promise<boolean>(resolve => setTimeout(() => resolve(false), 1000))
       return Promise.race([el.componentOnReady().then(() => true), timeout])
     })
 
-    expect(readyBeforeResponse).toBe(true)
+    expect(readyBeforeResponse).toBe(false)
     await releaseSlow()
     await expect(page.locator('ds-icon [part="inner"] #slow')).toBeAttached()
   })
