@@ -9,6 +9,7 @@ import {
   OneOf,
   Type,
   raf,
+  watchSubtree,
   scrollBehavior,
 } from '@utils'
 import {
@@ -129,15 +130,21 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
   private tablistEl?: HTMLElement
   private indicatorEl?: HTMLElement
   private resizeObserver?: ResizeObserver
+  private stopWatching?: () => void
 
   connectedCallback() {
     // Reconnecting after a DOM move: componentDidLoad only runs once, but disconnectedCallback tore down the listeners.
-    if (this.tablistEl) this.initCarousel()
+    if (this.tablistEl) {
+      this.initCarousel()
+      this.observeCurrent()
+      this.updateChildren()
+    }
   }
 
   componentDidLoad() {
     this.setup()
     this.initCarousel()
+    this.observeCurrent()
     raf(() => this.moveIndicator(false))
   }
 
@@ -149,6 +156,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
 
   disconnectedCallback() {
     this.resizeObserver?.disconnect()
+    this.stopWatching?.()
     this.tablistEl?.removeEventListener('scroll', this.checkOverflow)
   }
 
@@ -242,6 +250,13 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
     if (!selected) return
     selected.focus()
     selected.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior() })
+  }
+
+  private observeCurrent() {
+    this.stopWatching?.()
+    this.stopWatching = watchSubtree(this.el, ['aria-current'], () => {
+      if (this.isNavigation()) this.updateChildren()
+    })
   }
 
   private initCarousel() {

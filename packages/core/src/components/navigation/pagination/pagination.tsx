@@ -112,6 +112,15 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
   @Type('boolean')
   readonly sticky: boolean = false
 
+  @Watch('sticky')
+  stickyChanged(newValue: boolean) {
+    if (newValue) {
+      this.applyStickyTop()
+    } else {
+      this.el.style.top = ''
+    }
+  }
+
   /**
    * The label for the next page button
    */
@@ -134,10 +143,8 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
   readonly top: number = 0
 
   @Watch('top')
-  topChanged(newValue: number) {
-    if (this.sticky) {
-      this.el.style.top = `${newValue}px`
-    }
+  topChanged() {
+    this.applyStickyTop()
   }
 
   /**
@@ -167,7 +174,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
   @Event({ eventName: 'dsChange' }) dsChangeEventEmitter!: EventEmitter<PaginationChangeDetail>
 
   componentWillLoad() {
-    this.topChanged(this.top)
+    this.applyStickyTop()
   }
 
   /**
@@ -220,6 +227,12 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
    * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
+
+  private applyStickyTop() {
+    if (this.sticky) {
+      this.el.style.top = `${this.top}px`
+    }
+  }
 
   private selectPage(pageNumber: number) {
     if (this.disabled || pageNumber === this.value) return
