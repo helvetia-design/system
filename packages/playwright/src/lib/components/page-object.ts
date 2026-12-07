@@ -13,6 +13,10 @@ export abstract class PageObject {
     await this.el.tap()
   }
 
+  async hasFocusWithin() {
+    return this.el.evaluate(el => el.contains(document.activeElement))
+  }
+
   async assertToBeVisible() {
     await expect(this.el).toBeVisible()
   }

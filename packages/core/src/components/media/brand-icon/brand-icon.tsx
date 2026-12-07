@@ -5,7 +5,7 @@ import { DsComponentInterface } from '@global'
 import { type IconColor, type IconSize, BRAND_ICON_SIZES, BRAND_ICON_COLORS } from './brand-icon.interfaces'
 
 /**
- * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+ * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
  *
  * @part inner - The SVG icon element wrapper.
  */

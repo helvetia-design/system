@@ -342,6 +342,16 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     this.datePicker?.updateMax(this.max, this.maxYearProp)
   }
 
+  @Watch('allowedDates')
+  protected allowedDatesChanged() {
+    this.datePicker?.updateAllowedDates(this.allowedDates)
+  }
+
+  @Watch('defaultDate')
+  protected defaultDateChanged() {
+    this.datePicker?.updateDefaultDate(this.defaultDate)
+  }
+
   /**
    * Emitted when the input loses focus.
    */

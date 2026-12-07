@@ -3,13 +3,13 @@ import { Banner, Footer, InfoQuote, Lead, LinkCard } from '../../../.storybook/b
 
 <Meta title="Development/Testing" name="Testing" />
 
-<Banner label="Testing" section="Development" />
-
-<Lead>
-  Test the Design System's web components inside your own Angular, React, or plain JS application with
-  `@helvetia-design/playwright` — a thin wrapper around Playwright that waits for components to be ready and
-  ships Page Objects for every component.
-</Lead>
+<Banner label="Testing" section="Development">
+  <Lead>
+    Test the Design System's web components inside your own Angular, React, or plain JS application with
+    `@helvetia-design/playwright` — a thin wrapper around Playwright that waits for components to be ready and
+    ships Page Objects for every component.
+  </Lead>
+</Banner>
 
 Design System components are asynchronous web components: they upgrade, render, and apply attribute
 changes after a tick. A plain Playwright test can race that upgrade and interact with the element too

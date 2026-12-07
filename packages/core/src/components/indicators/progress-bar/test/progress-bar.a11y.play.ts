@@ -1,4 +1,4 @@
-import { expect, test } from '@helvetia-design/playwright'
+import { expect, mountAnimated, test } from '@helvetia-design/playwright'
 import { PROGRESS_BAR_BACKGROUNDS as BACKGROUNDS, PROGRESS_BAR_COLORS as COLORS } from '../progress-bar.interfaces'
 import { i18nDsProgressBar } from '../progress-bar.i18n'
 
@@ -122,21 +122,18 @@ test.describe('accessible name', () => {
 })
 
 test.describe('motion', () => {
+  // The fill reads the moderate token; under reduce the transition is dropped entirely (transition: none).
   const MOTION_CASES = [
-    { reducedMotion: 'reduce', duration: '0s' },
-    { reducedMotion: 'no-preference', duration: '0.3s' },
+    { reducedMotion: 'reduce', hostStyle: '', duration: '0s' },
+    { reducedMotion: 'no-preference', hostStyle: '', duration: '0.3s' },
+    // a token override reaches the fill, so the duration really comes from the token
+    { reducedMotion: 'no-preference', hostStyle: '--ds-alias-motion-duration-moderate: 600ms', duration: '0.6s' },
   ] as const
 
-  MOTION_CASES.forEach(({ reducedMotion, duration }) => {
+  MOTION_CASES.forEach(({ reducedMotion, hostStyle, duration }) => {
     test(`line transition is ${duration} with reducedMotion ${reducedMotion}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion })
-      await page.mount(`<div id="host"></div>`)
-      await page.waitForFunction(() => (window as any).dsAppReady)
-      // the test harness disables config.animated; the transition only exists with .is-animated
-      await page.evaluate(() => {
-        ;(window as any).DesignSystem.config.animated = true
-        document.querySelector('#host')!.innerHTML = '<ds-progress-bar value="50"></ds-progress-bar>'
-      })
+      await mountAnimated(page, `<ds-progress-bar value="50" style="${hostStyle}"></ds-progress-bar>`)
       const line = page.locator('ds-progress-bar #line')
       await expect(line).toHaveClass(/is-animated/)
       await expect(line).toHaveCSS('transition-duration', duration)

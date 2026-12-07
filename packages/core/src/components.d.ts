@@ -444,7 +444,7 @@ export namespace Components {
         "target": ButtonTarget;
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface DsBrandIcon {
         /**
@@ -1163,12 +1163,12 @@ export namespace Components {
          */
         "label": string;
         /**
-          * The maximum value the counter can take.
+          * The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.
           * @default 10
          */
         "max": number;
         /**
-          * The minimum value the counter can take.
+          * The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.
           * @default 0
          */
         "min": number;
@@ -2213,12 +2213,12 @@ export namespace Components {
          */
         "label": string;
         /**
-          * The maximum value.
+          * The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.
           * @default ''
          */
         "max": string;
         /**
-          * The minimum value.
+          * The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.
           * @default ''
          */
         "min": string;
@@ -2228,7 +2228,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * When `true`, only positive numbers are accepted (blocks the minus sign).
+          * When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.
           * @default false
          */
         "onlyPositive": boolean;
@@ -4253,7 +4253,7 @@ declare global {
         new (): HTMLDsBrandButtonElement;
     };
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface HTMLDsBrandIconElement extends Components.DsBrandIcon, HTMLStencilElement {
     }
@@ -5833,7 +5833,7 @@ declare namespace LocalJSX {
         "target"?: ButtonTarget;
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface DsBrandIcon {
         /**
@@ -6611,12 +6611,12 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * The maximum value the counter can take.
+          * The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.
           * @default 10
          */
         "max"?: number;
         /**
-          * The minimum value the counter can take.
+          * The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.
           * @default 0
          */
         "min"?: number;
@@ -7735,12 +7735,12 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * The maximum value.
+          * The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.
           * @default ''
          */
         "max"?: string;
         /**
-          * The minimum value.
+          * The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.
           * @default ''
          */
         "min"?: string;
@@ -7774,7 +7774,7 @@ declare namespace LocalJSX {
          */
         "onDsKeyPress"?: (event: DsNumberInputCustomEvent<NumberInputKeyPressDetail>) => void;
         /**
-          * When `true`, only positive numbers are accepted (blocks the minus sign).
+          * When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.
           * @default false
          */
         "onlyPositive"?: boolean;
@@ -10570,7 +10570,7 @@ declare module "@stencil/core" {
              */
             "ds-brand-button": LocalJSX.IntrinsicElements["ds-brand-button"] & JSXBase.HTMLAttributes<HTMLDsBrandButtonElement>;
             /**
-             * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+             * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
              */
             "ds-brand-icon": LocalJSX.IntrinsicElements["ds-brand-icon"] & JSXBase.HTMLAttributes<HTMLDsBrandIconElement>;
             /**

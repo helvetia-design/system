@@ -55,10 +55,9 @@
 }
 
 :host #line.is-animated {
-  // ds-token-check: intentional — motion timing, no motion token layer
-  transition: width 300ms ease-in-out;
+  transition: width var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-linear);
 
-  @media (prefers-reduced-motion: reduce) {
+  @include reduced-motion {
     transition: none;
   }
 }
