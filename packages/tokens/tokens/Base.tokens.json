@@ -23316,6 +23316,26 @@
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Disabled": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Disabled}",
+            "$description": "Summary text color of a disabled accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "InvertedDisabled": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
+            "$description": "Summary text color of a disabled, inverted accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
           }
         },
         "Typo": {
@@ -23528,6 +23548,26 @@
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Disabled": {
+            "$type": "color",
+            "$value": "{🧩 Component.Icon.Color.Disabled}",
+            "$description": "Color of the expand/collapse marker of a disabled accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "InvertedDisabled": {
+            "$type": "color",
+            "$value": "{🧩 Component.Icon.Color.InvertedDisabled}",
+            "$description": "Color of the expand/collapse marker of a disabled, inverted accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
           }
         }
       },
@@ -23585,7 +23625,7 @@
             "MinHeight": {
               "$type": "dimension",
               "$value": "{🔗 Alias.📏 Size.Control.XL}",
-              "$description": "Minimum height of a list row inside a large list (`ds-list size=\"lg\"`).",
+              "$description": "Minimum height of a large list row (`ds-list size=\"lg\"` or `ds-accordion-list size=\"lg\"`).",
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
@@ -23617,7 +23657,7 @@
         "NestedIndent": {
           "$type": "dimension",
           "$value": "{📱 Device.↔️ Space.LG}",
-          "$description": "Left indent of a `ds-list` nested in the content of a list row.",
+          "$description": "Left indent of a `ds-list` or a `ds-accordion-list` nested in the content of a list row.",
           "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
@@ -23786,7 +23826,7 @@
               "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
               "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
             },
-            "$description": "Typography of a list row summary (`list`). Overrides `summary-title` and `summary-visual-level`.",
+            "$description": "Typography of a list row summary (`list`). Overrides the accordion summary typography.",
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
