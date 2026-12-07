@@ -50,10 +50,9 @@
   @include vars.local(counter-value-min-width, var(--ds-counter-value-min-width));
   @include typo.local(counter-value, 'counter-value-typo');
   @include vars.local(counter-value-color, var(--ds-form-default-color-label));
-  // Must match VALUE_ANIMATION_MS in counter.tsx, which clears the outgoing digit from the DOM once
-  // the animation finishes.
-  @include vars.local(counter-value-animation-duration, 260ms);
-  @include vars.local(counter-value-animation-easing, cubic-bezier(0.22, 1, 0.36, 1));
+  // counter.tsx reads this effective local var to clear the outgoing digit once the animation ends.
+  @include vars.local(counter-value-animation-duration, var(--ds-alias-motion-duration-moderate));
+  @include vars.local(counter-value-animation-easing, var(--ds-alias-motion-easing-move));
 }
 
 /**

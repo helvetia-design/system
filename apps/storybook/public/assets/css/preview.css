@@ -144,7 +144,7 @@ nav[aria-labelledby='table-of-contents'] {
 a.sbdocs-a:not(.button) {
   color: var(--ds-global-color-primary-5);
   font-size: inherit;
-  font-weight: var(--ds-link-font-weight) !important;
+  font-weight: var(--ds-link-typo-font-weight) !important;
   text-decoration: underline !important;
   text-underline-offset: 0.25rem !important;
   text-decoration-thickness: var(--ds-link-underline-width) !important;
@@ -234,7 +234,7 @@ a > code {
   border: 1px solid var(--ds-global-color-primary-1) !important;
   color: var(--ds-global-color-primary-5) !important;
 
-  font-weight: var(--ds-link-font-weight) !important;
+  font-weight: var(--ds-link-typo-font-weight) !important;
   text-decoration: underline !important;
   text-underline-offset: 0.25rem !important;
   text-decoration-thickness: var(--ds-link-underline-width) !important;
@@ -324,9 +324,9 @@ a > code {
 
 .sbdocs-preview-actions button,
 .sbdocs-preview-actions button span {
-  font-size: var(--ds-button-size-sm-font-size) !important;
-  font-family: var(--ds-button-size-sm-font-family) !important;
-  font-weight: var(--ds-button-size-sm-font-weight) !important;
+  font-size: var(--ds-button-size-sm-label-typo-font-size) !important;
+  font-family: var(--ds-button-size-sm-label-typo-font-family) !important;
+  font-weight: var(--ds-button-size-sm-label-typo-font-weight) !important;
   min-height: var(--ds-button-size-sm-min-height) !important;
   padding-block: var(--ds-button-size-sm-padding-x) !important;
   border-radius: var(--ds-button-size-sm-radius) !important;

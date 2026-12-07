@@ -1,22 +1,12 @@
 import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks'
-import {
-  Banner,
-  BannerTabs,
-  CanvasTabs,
-  CanvasWithCodePen,
-  Footer,
-  StoryHeading,
-} from '../../../../.storybook/blocks'
+import { Banner, BannerTabs, CanvasTabs, CanvasWithCodePen, Footer, StoryHeading } from '../../../../.storybook/blocks'
 import * as SpinnerStories from './spinner.stories'
 import { SPINNER_DOC_CONFIG, getSpinnerTabs } from './spinner.doc-config'
 
 <Meta title="Components/Indicators/Spinner/Variants/Overview" name="Overview" />
 <StoryHeading of={SpinnerStories.Basic} hidden></StoryHeading>
 <Banner label={'Variants'} section={SPINNER_DOC_CONFIG.section} color={SPINNER_DOC_CONFIG.color} />
-<BannerTabs
-  of={SpinnerStories}
-  tabs={getSpinnerTabs('variants')}
-/>
+<BannerTabs of={SpinnerStories} tabs={getSpinnerTabs('variants')} />
 
 {/* STORIES */}
 {/* ------------------------------------------------------ */}
@@ -26,6 +16,46 @@ import { SPINNER_DOC_CONFIG, getSpinnerTabs } from './spinner.doc-config'
 Spinner variants with labels, providing additional context or information about the loading state.
 
 <CanvasWithCodePen of={SpinnerStories.Label} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.Circle}></StoryHeading>
+
+The `circle` variation is a translucent track ring with a rotating quarter arc. Use it inside form inputs and in brands without the Helvetia logo. The default track is the primary color at 20%.
+
+<CanvasWithCodePen of={SpinnerStories.Circle} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.CircleLabelRight}></StoryHeading>
+
+Circle with a label to the right of the spinner, the default `label-position`.
+
+<CanvasWithCodePen of={SpinnerStories.CircleLabelRight} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.CircleLabelBottom}></StoryHeading>
+
+Circle with the label below the spinner, using `label-position="bottom"`.
+
+<CanvasWithCodePen of={SpinnerStories.CircleLabelBottom} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.CircleSizes}></StoryHeading>
+
+Circle in `md` (default) and `sm`. The `sm` circle has a thinner 3px stroke.
+
+<CanvasWithCodePen of={SpinnerStories.CircleSizes} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={SpinnerStories.CircleInverted}></StoryHeading>
+
+Circle with `inverted` for dark backgrounds: a white arc on a 40% white track. The default track tints whatever brand-colored surface it sits on, so only use `inverted` on dark surfaces.
+
+<CanvasWithCodePen of={SpinnerStories.CircleInverted} />
 
 {/* ------------------------------------------------------ */}
 

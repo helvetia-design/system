@@ -10,9 +10,9 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
   }}
 />
 
-<Banner label="Actions" color="purple" />
-
-<Lead>Components that trigger an action or event when a user interacts with them.</Lead>
+<Banner label="Actions" color="purple">
+  <Lead>Components that trigger an action or event when a user interacts with them.</Lead>
+</Banner>
 
 <GridComponents>
   <GridComponent
@@ -27,6 +27,17 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
         Secondary
       </ds-button>
     </ds-stack>
+  </GridComponent>
+  <GridComponent
+    scale="1"
+    label="Brand Button"
+    component="brand-button"
+    pageTitle="Components/Actions/BrandButton"
+    description="Brand-colored tile with a brand icon above its label, for choosing a product."
+  >
+    <ds-brand-button color="purple" icon="/assets/images/brand-icons/electric-car-ins-purple.svg">
+      Electric car
+    </ds-brand-button>
   </GridComponent>
   <GridComponent
     scale="1"

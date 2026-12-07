@@ -39,21 +39,20 @@
         {
           "name": "part",
           "text": "content - The content element that contains the collapsible content of the accordion."
+        },
+        {
+          "name": "variant",
+          "text": "is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface."
         }
       ],
       "encapsulation": "shadow",
-      "dependents": [
-        "ds-item"
-      ],
+      "dependents": [],
       "dependencies": [
         "ds-icon"
       ],
       "dependencyGraph": {
         "ds-accordion": [
           "ds-icon"
-        ],
-        "ds-item": [
-          "ds-accordion"
         ]
       },
       "props": [
@@ -389,6 +388,35 @@
           "values": [
             {
               "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "inverted",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "inverted",
+          "reflectToAttr": false,
+          "docs": "If `true`, the accordion uses an inverted color scheme for use on dark backgrounds such as the primary surface.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
             }
           ],
           "optional": false,
@@ -787,6 +815,10 @@
         {
           "name": "--accordion-radius",
           "docs": "Border radius used for the focus ring outline."
+        },
+        {
+          "name": "--accordion-marker-color",
+          "docs": "Color of the expand/collapse marker icon (non-button mode)."
         }
       ],
       "slots": [
@@ -914,6 +946,91 @@
             "Summary",
             "Color",
             "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Summary / Color / InvertedBase",
+          "cssVarName": "--ds-accordion-summary-color-invertedbase",
+          "value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-surface-onprimary",
+              "figmaName": "Alias / Surface / OnPrimary"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-invertedbase",
+              "figmaName": "Component / Accordion / Summary / Color / InvertedBase"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "InvertedBase"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Summary / Color / InvertedHover",
+          "cssVarName": "--ds-accordion-summary-color-invertedhover",
+          "value": "{🔗 Alias.🎬 Action.InvertedPrimary.Text.Hover}",
+          "nativeValue": "#A7D1FA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-sky-2",
+              "figmaName": "Global / Color / Sky / 2"
+            },
+            {
+              "cssVar": "--ds-action-invertedprimary-text-hover",
+              "figmaName": "Alias / Action / InvertedPrimary / Text / Hover"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-invertedhover",
+              "figmaName": "Component / Accordion / Summary / Color / InvertedHover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "InvertedHover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Summary / Color / InvertedActive",
+          "cssVarName": "--ds-accordion-summary-color-invertedactive",
+          "value": "{🔗 Alias.🎬 Action.InvertedPrimary.Text.Active}",
+          "nativeValue": "#56A7F5",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-sky-3",
+              "figmaName": "Global / Color / Sky / 3"
+            },
+            {
+              "cssVar": "--ds-action-invertedprimary-text-active",
+              "figmaName": "Alias / Action / InvertedPrimary / Text / Active"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-invertedactive",
+              "figmaName": "Component / Accordion / Summary / Color / InvertedActive"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "InvertedActive"
           ]
         },
         {
@@ -1180,6 +1297,68 @@
           ]
         },
         {
+          "name": "🧩 Component / Accordion / Marker / Color / Base",
+          "cssVarName": "--ds-accordion-marker-color-base",
+          "value": "{🧩 Component.Icon.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-icon-color-primary",
+              "figmaName": "Component / Icon / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-accordion-marker-color-base",
+              "figmaName": "Component / Accordion / Marker / Color / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Marker",
+            "Color",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Marker / Color / InvertedBase",
+          "cssVarName": "--ds-accordion-marker-color-invertedbase",
+          "value": "{🧩 Component.Icon.Color.Inverted}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-icon-color-inverted",
+              "figmaName": "Component / Icon / Color / Inverted"
+            },
+            {
+              "cssVar": "--ds-accordion-marker-color-invertedbase",
+              "figmaName": "Component / Accordion / Marker / Color / InvertedBase"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Marker",
+            "Color",
+            "InvertedBase"
+          ]
+        },
+        {
           "name": "🧩 Component / Accordion / ButtonEnd / Offset / Base",
           "cssVarName": "--ds-accordion-buttonend-offset-base",
           "value": "{🔗 Alias.📏 Size.Control.Base}",
@@ -1231,6 +1410,583 @@
             "ButtonEnd",
             "Offset",
             "SM"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Size / Base / MinHeight",
+          "cssVarName": "--ds-accordion-list-size-base-minheight",
+          "value": "{🔗 Alias.📏 Size.Control.LG}",
+          "nativeValue": "{\"value\":3.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-56",
+              "figmaName": "Global / Dimension / Space / 56"
+            },
+            {
+              "cssVar": "--ds-size-control-lg",
+              "figmaName": "Alias / Size / Control / LG"
+            },
+            {
+              "cssVar": "--ds-accordion-list-size-base-minheight",
+              "figmaName": "Component / Accordion / List / Size / Base / MinHeight"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Size",
+            "Base",
+            "MinHeight"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Size / Base / PaddingY",
+          "cssVarName": "--ds-accordion-list-size-base-paddingy",
+          "value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-padding-xs",
+              "figmaName": "Alias / Space / Padding / XS"
+            },
+            {
+              "cssVar": "--ds-accordion-list-size-base-paddingy",
+              "figmaName": "Component / Accordion / List / Size / Base / PaddingY"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Size",
+            "Base",
+            "PaddingY"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Size / LG / MinHeight",
+          "cssVarName": "--ds-accordion-list-size-lg-minheight",
+          "value": "{🔗 Alias.📏 Size.Control.XL}",
+          "nativeValue": "{\"value\":4.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-72",
+              "figmaName": "Global / Dimension / Space / 72"
+            },
+            {
+              "cssVar": "--ds-size-control-xl",
+              "figmaName": "Alias / Size / Control / XL"
+            },
+            {
+              "cssVar": "--ds-accordion-list-size-lg-minheight",
+              "figmaName": "Component / Accordion / List / Size / LG / MinHeight"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Size",
+            "LG",
+            "MinHeight"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Size / LG / PaddingY",
+          "cssVarName": "--ds-accordion-list-size-lg-paddingy",
+          "value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-padding-xs",
+              "figmaName": "Alias / Space / Padding / XS"
+            },
+            {
+              "cssVar": "--ds-accordion-list-size-lg-paddingy",
+              "figmaName": "Component / Accordion / List / Size / LG / PaddingY"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Size",
+            "LG",
+            "PaddingY"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / PaddingX",
+          "cssVarName": "--ds-accordion-list-paddingx",
+          "value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+          "nativeValue": "{\"value\":0.25,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-4",
+              "figmaName": "Global / Dimension / Space / 4"
+            },
+            {
+              "cssVar": "--ds-space-padding-2xs",
+              "figmaName": "Alias / Space / Padding / 2XS"
+            },
+            {
+              "cssVar": "--ds-accordion-list-paddingx",
+              "figmaName": "Component / Accordion / List / PaddingX"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "PaddingX"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / NestedIndent",
+          "cssVarName": "--ds-accordion-list-nestedindent",
+          "value": "{📱 Device.↔️ Space.LG}",
+          "nativeValue": "{\"value\":1.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-24",
+              "figmaName": "Global / Dimension / Space / 24"
+            },
+            {
+              "cssVar": "--ds-space-lg",
+              "figmaName": "Device / Space / LG"
+            },
+            {
+              "cssVar": "--ds-accordion-list-nestedindent",
+              "figmaName": "Component / Accordion / List / NestedIndent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "NestedIndent"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Content / PaddingY",
+          "cssVarName": "--ds-accordion-list-content-paddingy",
+          "value": "{🔗 Alias.↔️ Space.Padding.Base}",
+          "nativeValue": "{\"value\":1,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-16",
+              "figmaName": "Global / Dimension / Space / 16"
+            },
+            {
+              "cssVar": "--ds-space-padding-base",
+              "figmaName": "Alias / Space / Padding / Base"
+            },
+            {
+              "cssVar": "--ds-accordion-list-content-paddingy",
+              "figmaName": "Component / Accordion / List / Content / PaddingY"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Content",
+            "PaddingY"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Border / Width",
+          "cssVarName": "--ds-accordion-list-border-width",
+          "value": "{🔗 Alias.▭ Border.Width.Base}",
+          "nativeValue": "{\"value\":0.125,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-border-1",
+              "figmaName": "Global / Dimension / Border / 1"
+            },
+            {
+              "cssVar": "--ds-border-width-base",
+              "figmaName": "Alias / Border / Width / Base"
+            },
+            {
+              "cssVar": "--ds-accordion-list-border-width",
+              "figmaName": "Component / Accordion / List / Border / Width"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Border",
+            "Width"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Border / Base",
+          "cssVarName": "--ds-accordion-list-color-border-base",
+          "value": "{🔗 Alias.▭ Border.Color.GreyLight}",
+          "nativeValue": "#E8E8E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-2",
+              "figmaName": "Global / Color / Grey / 2"
+            },
+            {
+              "cssVar": "--ds-border-color-greylight",
+              "figmaName": "Alias / Border / Color / GreyLight"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-border-base",
+              "figmaName": "Component / Accordion / List / Color / Border / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Border",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Border / Hover",
+          "cssVarName": "--ds-accordion-list-color-border-hover",
+          "value": "{🔗 Alias.▭ Border.Color.PrimaryHover}",
+          "nativeValue": "#0014AA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-sky-5",
+              "figmaName": "Global / Color / Sky / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primaryhover",
+              "figmaName": "Alias / Border / Color / PrimaryHover"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-border-hover",
+              "figmaName": "Component / Accordion / List / Color / Border / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Border",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Border / Active",
+          "cssVarName": "--ds-accordion-list-color-border-active",
+          "value": "{🔗 Alias.▭ Border.Color.PrimaryActive}",
+          "nativeValue": "#000739",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
+            },
+            {
+              "cssVar": "--ds-border-color-primaryactive",
+              "figmaName": "Alias / Border / Color / PrimaryActive"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-border-active",
+              "figmaName": "Component / Accordion / List / Color / Border / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Border",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Border / InvertedBase",
+          "cssVarName": "--ds-accordion-list-color-border-invertedbase",
+          "value": "{🔗 Alias.▭ Border.Color.InvertedPrimary}",
+          "nativeValue": "#293485",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-4",
+              "figmaName": "Global / Color / Primary / 4"
+            },
+            {
+              "cssVar": "--ds-border-color-invertedprimary",
+              "figmaName": "Alias / Border / Color / InvertedPrimary"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-border-invertedbase",
+              "figmaName": "Component / Accordion / List / Color / Border / InvertedBase"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Border",
+            "InvertedBase"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Border / InvertedHover",
+          "cssVarName": "--ds-accordion-list-color-border-invertedhover",
+          "value": "{🔗 Alias.▭ Border.Color.InvertedPrimaryHover}",
+          "nativeValue": "#A7D1FA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-sky-2",
+              "figmaName": "Global / Color / Sky / 2"
+            },
+            {
+              "cssVar": "--ds-border-color-invertedprimaryhover",
+              "figmaName": "Alias / Border / Color / InvertedPrimaryHover"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-border-invertedhover",
+              "figmaName": "Component / Accordion / List / Color / Border / InvertedHover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Border",
+            "InvertedHover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Border / InvertedActive",
+          "cssVarName": "--ds-accordion-list-color-border-invertedactive",
+          "value": "{🔗 Alias.▭ Border.Color.InvertedPrimaryActive}",
+          "nativeValue": "#6672CC",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-sky-4",
+              "figmaName": "Global / Color / Sky / 4"
+            },
+            {
+              "cssVar": "--ds-border-color-invertedprimaryactive",
+              "figmaName": "Alias / Border / Color / InvertedPrimaryActive"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-border-invertedactive",
+              "figmaName": "Component / Accordion / List / Color / Border / InvertedActive"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Border",
+            "InvertedActive"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Background / Base",
+          "cssVarName": "--ds-accordion-list-color-background-base",
+          "value": "{🔗 Alias.🎨 Surface.Transparent}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-neutral",
+              "figmaName": "Global / Color / Neutral"
+            },
+            {
+              "cssVar": "--ds-surface-transparent",
+              "figmaName": "Alias / Surface / Transparent"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-background-base",
+              "figmaName": "Component / Accordion / List / Color / Background / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Background",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Background / Hover",
+          "cssVarName": "--ds-accordion-list-color-background-hover",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryLighter}",
+          "nativeValue": "#E5E7F0",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-1",
+              "figmaName": "Global / Color / Primary / 1"
+            },
+            {
+              "cssVar": "--ds-surface-primarylighter",
+              "figmaName": "Alias / Surface / PrimaryLighter"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-background-hover",
+              "figmaName": "Component / Accordion / List / Color / Background / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Background",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Background / Active",
+          "cssVarName": "--ds-accordion-list-color-background-active",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryLighter}",
+          "nativeValue": "#E5E7F0",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-1",
+              "figmaName": "Global / Color / Primary / 1"
+            },
+            {
+              "cssVar": "--ds-surface-primarylighter",
+              "figmaName": "Alias / Surface / PrimaryLighter"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-background-active",
+              "figmaName": "Component / Accordion / List / Color / Background / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Background",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Background / InvertedBase",
+          "cssVarName": "--ds-accordion-list-color-background-invertedbase",
+          "value": "{🔗 Alias.🎨 Surface.Transparent}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-neutral",
+              "figmaName": "Global / Color / Neutral"
+            },
+            {
+              "cssVar": "--ds-surface-transparent",
+              "figmaName": "Alias / Surface / Transparent"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-background-invertedbase",
+              "figmaName": "Component / Accordion / List / Color / Background / InvertedBase"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Background",
+            "InvertedBase"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Background / InvertedHover",
+          "cssVarName": "--ds-accordion-list-color-background-invertedhover",
+          "value": "{🔗 Alias.🎨 Surface.Transparent}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-neutral",
+              "figmaName": "Global / Color / Neutral"
+            },
+            {
+              "cssVar": "--ds-surface-transparent",
+              "figmaName": "Alias / Surface / Transparent"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-background-invertedhover",
+              "figmaName": "Component / Accordion / List / Color / Background / InvertedHover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Background",
+            "InvertedHover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Color / Background / InvertedActive",
+          "cssVarName": "--ds-accordion-list-color-background-invertedactive",
+          "value": "{🔗 Alias.🎨 Surface.Transparent}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-neutral",
+              "figmaName": "Global / Color / Neutral"
+            },
+            {
+              "cssVar": "--ds-surface-transparent",
+              "figmaName": "Alias / Surface / Transparent"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-background-invertedactive",
+              "figmaName": "Component / Accordion / List / Color / Background / InvertedActive"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Background",
+            "InvertedActive"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / List / Summary / Typo",
+          "cssVarName": "--ds-accordion-list-summary-typo",
+          "value": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Heading}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.Base}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Heading}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "nativeValue": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Heading}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.Base}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Heading}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-text-family-headingfontsize-device-text-size-basefontweight-alias-text-weight-boldlineheight-alias-text-lineheight-headingletterspacing-alias-text-letterspacing-texttextdecoration-alias-text-textdecoration-nonetexttransform-alias-text-texttransform-none",
+              "figmaName": "fontFamily Alias / Text / Family / HeadingfontSize Device / Text / Size / BasefontWeight Alias / Text / Weight / BoldlineHeight Alias / Text / LineHeight / HeadingletterSpacing Alias / Text / LetterSpacing / TexttextDecoration Alias / Text / TextDecoration / NonetextTransform Alias / Text / TextTransform / None"
+            },
+            {
+              "cssVar": "--ds-accordion-list-summary-typo",
+              "figmaName": "Component / Accordion / List / Summary / Typo"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Summary",
+            "Typo"
           ]
         },
         {
@@ -1304,6 +2060,575 @@
           }
         ]
       },
+      "type": "web-component"
+    },
+    {
+      "fileName": "accordion-list.tsx",
+      "tag": "ds-accordion-list",
+      "overview": "Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.\nStack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.\nWrap rows in `ds-list > li` only for list semantics or to size (`size=\"lg\"`) and invert them together.\nFor a standalone collapsible section use `ds-accordion`.",
+      "usage": {},
+      "docs": "Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.\nStack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.\nWrap rows in `ds-list > li` only for list semantics or to size (`size=\"lg\"`) and invert them together.\nFor a standalone collapsible section use `ds-accordion`.",
+      "docsTags": [
+        {
+          "name": "slot",
+          "text": "content - The collapsible content of the row, hidden by default and visible when the row is open. Put nested `ds-accordion-list` rows here with `slot=\"content\"`."
+        },
+        {
+          "name": "slot",
+          "text": "summary - The always visible summary of the row, which serves as the toggle button."
+        },
+        {
+          "name": "part",
+          "text": "accordion - The accordion container element."
+        },
+        {
+          "name": "part",
+          "text": "header - The header element that contains the summary and marker."
+        },
+        {
+          "name": "part",
+          "text": "summary - The summary element that serves as the toggle button."
+        },
+        {
+          "name": "part",
+          "text": "marker - The marker element that indicates the open/close state of the row."
+        },
+        {
+          "name": "part",
+          "text": "content - The content element that contains the collapsible content of the row."
+        },
+        {
+          "name": "variant",
+          "text": "is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it."
+        },
+        {
+          "name": "variant",
+          "text": "is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface."
+        }
+      ],
+      "encapsulation": "shadow",
+      "dependents": [],
+      "dependencies": [
+        "ds-icon"
+      ],
+      "dependencyGraph": {
+        "ds-accordion-list": [
+          "ds-icon"
+        ]
+      },
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "disabled",
+          "reflectToAttr": true,
+          "docs": "If `true`, the user cannot open or close the row.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "group",
+          "reflectToAttr": true,
+          "docs": "The name of the group the row belongs to. Rows and `ds-accordion` elements with the same group name\nautomatically close when another one in the same group is opened.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "inverted",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "inverted",
+          "reflectToAttr": false,
+          "docs": "If `true`, the row uses an inverted color scheme for use on dark backgrounds such as the primary surface.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "marker",
+          "type": "\"none\" | \"plus\" | \"plus-minus\" | undefined",
+          "complexType": {
+            "original": "AccordionMarker",
+            "resolved": "\"none\" | \"plus\" | \"plus-minus\" | undefined",
+            "references": {
+              "AccordionMarker": {
+                "location": "import",
+                "path": "../accordion/accordion.interfaces",
+                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionMarker",
+                "referenceLocation": "AccordionMarker"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "marker",
+          "reflectToAttr": false,
+          "docs": "The marker variant.\nIf `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`\na plus icon for closed and a minus icon for open state is used.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "none",
+              "type": "string"
+            },
+            {
+              "value": "plus",
+              "type": "string"
+            },
+            {
+              "value": "plus-minus",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "markerPosition",
+          "type": "\"left\" | \"right\" | undefined",
+          "complexType": {
+            "original": "AccordionMarkerPosition",
+            "resolved": "\"left\" | \"right\" | undefined",
+            "references": {
+              "AccordionMarkerPosition": {
+                "location": "import",
+                "path": "../accordion/accordion.interfaces",
+                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionMarkerPosition",
+                "referenceLocation": "AccordionMarkerPosition"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "marker-position",
+          "reflectToAttr": false,
+          "docs": "The position of the marker.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "left",
+              "type": "string"
+            },
+            {
+              "value": "right",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "open",
+          "reflectToAttr": true,
+          "docs": "If `true` the row is open.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "size",
+          "type": "\"lg\" | undefined",
+          "complexType": {
+            "original": "AccordionListSize",
+            "resolved": "\"lg\" | undefined",
+            "references": {
+              "AccordionListSize": {
+                "location": "import",
+                "path": "./accordion-list.interfaces",
+                "id": "src/components/structure/accordion-list/accordion-list.interfaces.ts::AccordionListSize",
+                "referenceLocation": "AccordionListSize"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "size",
+          "reflectToAttr": false,
+          "docs": "The size of the row. If not set, the size of an enclosing `ds-list` or the default (base) size is used.\nNested rows inherit the size of their parent row.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "lg",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "lg"
+          ]
+        },
+        {
+          "name": "summaryLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\"",
+          "complexType": {
+            "original": "AccordionSummaryLevel",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\"",
+            "references": {
+              "AccordionSummaryLevel": {
+                "location": "import",
+                "path": "../accordion/accordion.interfaces",
+                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionSummaryLevel",
+                "referenceLocation": "AccordionSummaryLevel"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "summary-level",
+          "reflectToAttr": false,
+          "docs": "The heading level of the summary",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h3'"
+            }
+          ],
+          "default": "'h3'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "dsClosed",
+          "detail": "{ group?: string | undefined; id: string; open: boolean; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "AccordionToggleDetail",
+            "resolved": "{ group?: string | undefined; id: string; open: boolean; }",
+            "references": {
+              "AccordionToggleDetail": {
+                "location": "import",
+                "path": "../accordion/accordion.interfaces",
+                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionToggleDetail",
+                "referenceLocation": "AccordionToggleDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the row is closed.",
+          "docsTags": []
+        },
+        {
+          "event": "dsOpened",
+          "detail": "{ group?: string | undefined; id: string; open: boolean; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "AccordionToggleDetail",
+            "resolved": "{ group?: string | undefined; id: string; open: boolean; }",
+            "references": {
+              "AccordionToggleDetail": {
+                "location": "import",
+                "path": "../accordion/accordion.interfaces",
+                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionToggleDetail",
+                "referenceLocation": "AccordionToggleDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the row is opened.",
+          "docsTags": []
+        },
+        {
+          "event": "dsToggle",
+          "detail": "{ group?: string | undefined; id: string; open: boolean; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "AccordionToggleDetail",
+            "resolved": "{ group?: string | undefined; id: string; open: boolean; }",
+            "references": {
+              "AccordionToggleDetail": {
+                "location": "import",
+                "path": "../accordion/accordion.interfaces",
+                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionToggleDetail",
+                "referenceLocation": "AccordionToggleDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the row is opened or closed.",
+          "docsTags": []
+        }
+      ],
+      "styles": [
+        {
+          "name": "--accordion-header-min-height",
+          "docs": "Minimum height of the header row."
+        },
+        {
+          "name": "--accordion-marker-size",
+          "docs": "Height and minimum width of the expand/collapse marker icon."
+        },
+        {
+          "name": "--accordion-marker-width",
+          "docs": "Width of the expand/collapse marker box."
+        },
+        {
+          "name": "--accordion-summary-color",
+          "docs": "Text color of the summary label."
+        },
+        {
+          "name": "--accordion-summary-gap",
+          "docs": "Gap between the summary label and the marker."
+        },
+        {
+          "name": "--accordion-summary-color-hover",
+          "docs": "Summary text color on hover."
+        },
+        {
+          "name": "--accordion-summary-color-active",
+          "docs": "Summary text color when pressed."
+        },
+        {
+          "name": "--accordion-radius",
+          "docs": "Border radius used for the focus ring outline."
+        },
+        {
+          "name": "--accordion-marker-color",
+          "docs": "Color of the expand/collapse marker icon."
+        },
+        {
+          "name": "--accordion-list-size-min-height",
+          "docs": "Minimum height of a list row."
+        },
+        {
+          "name": "--accordion-list-size-padding-y",
+          "docs": "Vertical padding of a list row summary."
+        },
+        {
+          "name": "--accordion-list-padding-x",
+          "docs": "Horizontal padding of a list row summary."
+        },
+        {
+          "name": "--accordion-list-content-padding-y",
+          "docs": "Vertical padding of slotted paragraph content in a list row."
+        },
+        {
+          "name": "--accordion-list-nested-indent",
+          "docs": "Left indent of rows nested in the row content."
+        },
+        {
+          "name": "--accordion-list-border-width",
+          "docs": "Thickness of the list row bottom border."
+        },
+        {
+          "name": "--accordion-list-color-border-base",
+          "docs": "Color of the list row bottom border."
+        },
+        {
+          "name": "--accordion-list-color-border-hover",
+          "docs": "Color of the list row bottom border on hover."
+        },
+        {
+          "name": "--accordion-list-color-border-active",
+          "docs": "Color of the list row bottom border when pressed."
+        },
+        {
+          "name": "--accordion-list-color-background-base",
+          "docs": "Background of a list row."
+        },
+        {
+          "name": "--accordion-list-color-background-hover",
+          "docs": "Background of a list row summary on hover."
+        },
+        {
+          "name": "--accordion-list-color-background-active",
+          "docs": "Background of a list row summary when pressed."
+        },
+        {
+          "name": "--accordion-list-summary-font-family",
+          "docs": "Font family of the list row summary."
+        },
+        {
+          "name": "--accordion-list-summary-font-weight",
+          "docs": "Font weight of the list row summary."
+        },
+        {
+          "name": "--accordion-list-summary-font-size",
+          "docs": "Responsive font size of the list row summary."
+        },
+        {
+          "name": "--accordion-list-summary-line-height",
+          "docs": "Line height of the list row summary."
+        },
+        {
+          "name": "--accordion-list-summary-letter-spacing",
+          "docs": "Letter spacing of the list row summary."
+        },
+        {
+          "name": "--accordion-list-summary-text-decoration",
+          "docs": "Text decoration of the list row summary."
+        },
+        {
+          "name": "--accordion-list-summary-text-transform",
+          "docs": "Text transform of the list row summary."
+        }
+      ],
+      "slots": [
+        {
+          "name": "",
+          "docs": "The default slot"
+        },
+        {
+          "name": "content",
+          "docs": "The collapsible content of the row, hidden by default and visible when the row is open. Put nested `ds-accordion-list` rows here with `slot=\"content\"`."
+        },
+        {
+          "name": "summary",
+          "docs": "The always visible summary of the row, which serves as the toggle button."
+        }
+      ],
+      "parts": [
+        {
+          "name": "accordion",
+          "docs": "The accordion container element."
+        },
+        {
+          "name": "content",
+          "docs": "The content element that contains the collapsible content of the row."
+        },
+        {
+          "name": "header",
+          "docs": "The header element that contains the summary and marker."
+        },
+        {
+          "name": "marker",
+          "docs": "The marker element that indicates the open/close state of the row."
+        },
+        {
+          "name": "summary",
+          "docs": "The summary element that serves as the toggle button."
+        }
+      ],
+      "customStates": [],
+      "listeners": [
+        {
+          "event": "dsOpened",
+          "target": "window",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "type": "web-component"
     },
     {
@@ -3542,9 +4867,17 @@
         {
           "name": "🧩 Component / AppNavbar / Default / Hamburger / TransitionDuration",
           "cssVarName": "--ds-appnavbar-default-hamburger-transitionduration",
-          "value": "0.2s",
-          "nativeValue": "0.2s",
+          "value": "{🔗 Alias.🎞️ Motion.Duration.Fast}",
+          "nativeValue": "{\"value\":100,\"unit\":\"ms\"}",
           "inheritance": [
+            {
+              "cssVar": "--ds-motion-duration-100",
+              "figmaName": "Global / Motion / Duration / 100"
+            },
+            {
+              "cssVar": "--ds-motion-duration-fast",
+              "figmaName": "Alias / Motion / Duration / Fast"
+            },
             {
               "cssVar": "--ds-appnavbar-default-hamburger-transitionduration",
               "figmaName": "Component / AppNavbar / Default / Hamburger / TransitionDuration"
@@ -3688,9 +5021,17 @@
         {
           "name": "🧩 Component / AppNavbar / Default / Sidebar / SlideDuration",
           "cssVarName": "--ds-appnavbar-default-sidebar-slideduration",
-          "value": "300ms",
-          "nativeValue": "300ms",
+          "value": "{🔗 Alias.🎞️ Motion.Duration.Moderate}",
+          "nativeValue": "{\"value\":300,\"unit\":\"ms\"}",
           "inheritance": [
+            {
+              "cssVar": "--ds-motion-duration-300",
+              "figmaName": "Global / Motion / Duration / 300"
+            },
+            {
+              "cssVar": "--ds-motion-duration-moderate",
+              "figmaName": "Alias / Motion / Duration / Moderate"
+            },
             {
               "cssVar": "--ds-appnavbar-default-sidebar-slideduration",
               "figmaName": "Component / AppNavbar / Default / Sidebar / SlideDuration"
@@ -4498,9 +5839,17 @@
         {
           "name": "🧩 Component / AppNavbar / Default / Menu / Item / TransitionDuration",
           "cssVarName": "--ds-appnavbar-default-menu-item-transitionduration",
-          "value": "0.2s",
-          "nativeValue": "0.2s",
+          "value": "{🔗 Alias.🎞️ Motion.Duration.Fast}",
+          "nativeValue": "{\"value\":100,\"unit\":\"ms\"}",
           "inheritance": [
+            {
+              "cssVar": "--ds-motion-duration-100",
+              "figmaName": "Global / Motion / Duration / 100"
+            },
+            {
+              "cssVar": "--ds-motion-duration-fast",
+              "figmaName": "Alias / Motion / Duration / Fast"
+            },
             {
               "cssVar": "--ds-appnavbar-default-menu-item-transitionduration",
               "figmaName": "Component / AppNavbar / Default / Menu / Item / TransitionDuration"
@@ -7172,11 +8521,821 @@
       "type": "web-component"
     },
     {
+      "fileName": "brand-button.tsx",
+      "tag": "ds-brand-button",
+      "overview": "Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.",
+      "usage": {},
+      "docs": "Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.",
+      "docsTags": [
+        {
+          "name": "slot",
+          "text": "- Label text, shown below the icon. Rendered inside a `<span part=\"label\">` wrapper."
+        },
+        {
+          "name": "part",
+          "text": "native - The native `<button>` or `<a>` element."
+        },
+        {
+          "name": "part",
+          "text": "icon - The brand icon above the label."
+        },
+        {
+          "name": "part",
+          "text": "spinner - The loading spinner shown in the icon's place when `loading` is true."
+        },
+        {
+          "name": "part",
+          "text": "label - The text label wrapper (`<span>`)."
+        }
+      ],
+      "encapsulation": "shadow",
+      "dependents": [],
+      "dependencies": [
+        "ds-spinner",
+        "ds-brand-icon"
+      ],
+      "dependencyGraph": {
+        "ds-brand-button": [
+          "ds-spinner",
+          "ds-brand-icon"
+        ]
+      },
+      "props": [
+        {
+          "name": "a11yControls",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-controls",
+          "reflectToAttr": false,
+          "docs": "Maps to `aria-controls` on the native element.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "a11yCurrent",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "a-1-1y-current",
+          "reflectToAttr": false,
+          "docs": "Maps to `aria-current` on the native element, e.g. `page`.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "a11yHaspopup",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "a-1-1y-haspopup",
+          "reflectToAttr": false,
+          "docs": "Maps to `aria-haspopup` on the native element.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "a11yLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-label",
+          "reflectToAttr": false,
+          "docs": "Maps to `aria-label` on the native element. Overrides the label text as accessible name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "color",
+          "type": "\"green\" | \"purple\" | \"red\" | \"yellow\"",
+          "complexType": {
+            "original": "BrandButtonColor",
+            "resolved": "\"green\" | \"purple\" | \"red\" | \"yellow\"",
+            "references": {
+              "BrandButtonColor": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonColor",
+                "referenceLocation": "BrandButtonColor"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "color",
+          "reflectToAttr": false,
+          "docs": "The brand color of the tile and its icon.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'purple'"
+            }
+          ],
+          "default": "'purple'",
+          "values": [
+            {
+              "value": "green",
+              "type": "string"
+            },
+            {
+              "value": "purple",
+              "type": "string"
+            },
+            {
+              "value": "red",
+              "type": "string"
+            },
+            {
+              "value": "yellow",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "purple",
+            "red",
+            "yellow",
+            "green"
+          ]
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "disabled",
+          "reflectToAttr": true,
+          "docs": "If `true`, the user cannot interact with the button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "download",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "download",
+          "reflectToAttr": false,
+          "docs": "Instructs browsers to download the URL instead of navigating to it.\nA value is used as the pre-filled file name.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "elementType",
+          "type": "\"button\" | \"reset\" | \"submit\"",
+          "complexType": {
+            "original": "ButtonElementType",
+            "resolved": "\"button\" | \"reset\" | \"submit\"",
+            "references": {
+              "ButtonElementType": {
+                "location": "import",
+                "path": "../button/button.interfaces",
+                "id": "src/components/actions/button/button.interfaces.ts::ButtonElementType",
+                "referenceLocation": "ButtonElementType"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "element-type",
+          "reflectToAttr": true,
+          "docs": "The type of button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'button'"
+            }
+          ],
+          "default": "'button'",
+          "values": [
+            {
+              "value": "button",
+              "type": "string"
+            },
+            {
+              "value": "reset",
+              "type": "string"
+            },
+            {
+              "value": "submit",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "href",
+          "reflectToAttr": false,
+          "docs": "Specifies the URL of the page the link goes to.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "icon",
+          "reflectToAttr": false,
+          "docs": "The brand icon shown above the label. Accepts either a URL to an SVG file or raw `<svg>` markup.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loading",
+          "reflectToAttr": true,
+          "docs": "If `true` a loading spinner replaces the icon.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "rel",
+          "reflectToAttr": false,
+          "docs": "Specifies the relationship of the target object to the link object.\nThe value is a space-separated list of [link types](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types).",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "size",
+          "type": "\"lg\" | undefined",
+          "complexType": {
+            "original": "BrandButtonSize",
+            "resolved": "\"lg\" | undefined",
+            "references": {
+              "BrandButtonSize": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonSize",
+                "referenceLocation": "BrandButtonSize"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "size",
+          "reflectToAttr": false,
+          "docs": "Size of the brand icon and tile. Unset renders the base size.",
+          "docsTags": [],
+          "values": [
+            {
+              "value": "lg",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "lg"
+          ]
+        },
+        {
+          "name": "target",
+          "type": "\"_blank\" | \"_parent\" | \"_self\" | \"_top\"",
+          "complexType": {
+            "original": "ButtonTarget",
+            "resolved": "\"_blank\" | \"_parent\" | \"_self\" | \"_top\"",
+            "references": {
+              "ButtonTarget": {
+                "location": "import",
+                "path": "../button/button.interfaces",
+                "id": "src/components/actions/button/button.interfaces.ts::ButtonTarget",
+                "referenceLocation": "ButtonTarget"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "target",
+          "reflectToAttr": false,
+          "docs": "Specifies where to display the linked URL.\nOnly applies when an `href` is provided.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'_self'"
+            }
+          ],
+          "default": "'_self'",
+          "values": [
+            {
+              "value": "_blank",
+              "type": "string"
+            },
+            {
+              "value": "_parent",
+              "type": "string"
+            },
+            {
+              "value": "_self",
+              "type": "string"
+            },
+            {
+              "value": "_top",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "configChanged",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(state: DsConfigState) => Promise<void>",
+            "parameters": [
+              {
+                "name": "state",
+                "type": "DsConfigState",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "DsConfigState": {
+                "location": "import",
+                "path": "@global",
+                "id": "src/global/index.ts::DsConfigState",
+                "referenceLocation": "DsConfigState"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "configChanged(state: DsConfigState) => Promise<void>",
+          "parameters": [
+            {
+              "name": "state",
+              "type": "DsConfigState",
+              "docs": ""
+            }
+          ],
+          "docs": "Applies the global config (language for the loading announcement).",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "dsBlur",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "BrandButtonBlurDetail",
+            "resolved": "void",
+            "references": {
+              "BrandButtonBlurDetail": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonBlurDetail",
+                "referenceLocation": "BrandButtonBlurDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the button loses focus.",
+          "docsTags": []
+        },
+        {
+          "event": "dsClick",
+          "detail": "MouseEvent",
+          "bubbles": true,
+          "complexType": {
+            "original": "BrandButtonClickDetail",
+            "resolved": "MouseEvent",
+            "references": {
+              "BrandButtonClickDetail": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonClickDetail",
+                "referenceLocation": "BrandButtonClickDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the button has been clicked.",
+          "docsTags": []
+        },
+        {
+          "event": "dsFocus",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "BrandButtonFocusDetail",
+            "resolved": "void",
+            "references": {
+              "BrandButtonFocusDetail": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonFocusDetail",
+                "referenceLocation": "BrandButtonFocusDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the button has focus.",
+          "docsTags": []
+        },
+        {
+          "event": "dsNavigate",
+          "detail": "MouseEvent",
+          "bubbles": true,
+          "complexType": {
+            "original": "BrandButtonNavigateDetail",
+            "resolved": "MouseEvent",
+            "references": {
+              "BrandButtonNavigateDetail": {
+                "location": "import",
+                "path": "./brand-button.interfaces",
+                "id": "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonNavigateDetail",
+                "referenceLocation": "BrandButtonNavigateDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the link has been clicked. Only with `href`.",
+          "docsTags": []
+        }
+      ],
+      "styles": [
+        {
+          "name": "--brand-button-padding",
+          "docs": "Padding of the brand button tile."
+        }
+      ],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Label text, shown below the icon. Rendered inside a `<span part=\"label\">` wrapper."
+        }
+      ],
+      "parts": [
+        {
+          "name": "icon",
+          "docs": "The brand icon above the label."
+        },
+        {
+          "name": "label",
+          "docs": "The text label wrapper (`<span>`)."
+        },
+        {
+          "name": "native",
+          "docs": "The native `<button>` or `<a>` element."
+        },
+        {
+          "name": "spinner",
+          "docs": "The loading spinner shown in the icon's place when `loading` is true."
+        }
+      ],
+      "customStates": [],
+      "listeners": [
+        {
+          "event": "click",
+          "target": "document",
+          "capture": true,
+          "passive": false
+        }
+      ],
+      "tokens": [
+        {
+          "name": "🧩 Component / BrandButton / Padding / Mobile",
+          "cssVarName": "--ds-brandbutton-padding-mobile",
+          "value": "{🔗 Alias.↔️ Space.Padding.SM}",
+          "nativeValue": "{\"value\":0.75,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-12",
+              "figmaName": "Global / Dimension / Space / 12"
+            },
+            {
+              "cssVar": "--ds-space-padding-sm",
+              "figmaName": "Alias / Space / Padding / SM"
+            },
+            {
+              "cssVar": "--ds-brandbutton-padding-mobile",
+              "figmaName": "Component / BrandButton / Padding / Mobile"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "BrandButton",
+            "Padding",
+            "Mobile"
+          ]
+        },
+        {
+          "name": "🧩 Component / BrandButton / Padding / Tablet",
+          "cssVarName": "--ds-brandbutton-padding-tablet",
+          "value": "{🔗 Alias.↔️ Space.Padding.MD}",
+          "nativeValue": "{\"value\":1.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-24",
+              "figmaName": "Global / Dimension / Space / 24"
+            },
+            {
+              "cssVar": "--ds-space-padding-md",
+              "figmaName": "Alias / Space / Padding / MD"
+            },
+            {
+              "cssVar": "--ds-brandbutton-padding-tablet",
+              "figmaName": "Component / BrandButton / Padding / Tablet"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "BrandButton",
+            "Padding",
+            "Tablet"
+          ]
+        },
+        {
+          "name": "🧩 Component / BrandButton / Spinner / Size / Base",
+          "cssVarName": "--ds-brandbutton-spinner-size-base",
+          "value": "{🧩 Component.BrandIcon.Size.Base}",
+          "nativeValue": "{\"value\":80,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-80",
+              "figmaName": "Global / Dimension / Size / 80"
+            },
+            {
+              "cssVar": "--ds-brandicon-size-base",
+              "figmaName": "Component / BrandIcon / Size / Base"
+            },
+            {
+              "cssVar": "--ds-brandbutton-spinner-size-base",
+              "figmaName": "Component / BrandButton / Spinner / Size / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "BrandButton",
+            "Spinner",
+            "Size",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / BrandButton / Spinner / Size / LG",
+          "cssVarName": "--ds-brandbutton-spinner-size-lg",
+          "value": "{🧩 Component.BrandIcon.Size.LG}",
+          "nativeValue": "{\"value\":176,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-176",
+              "figmaName": "Global / Dimension / Size / 176"
+            },
+            {
+              "cssVar": "--ds-brandicon-size-lg",
+              "figmaName": "Component / BrandIcon / Size / LG"
+            },
+            {
+              "cssVar": "--ds-brandbutton-spinner-size-lg",
+              "figmaName": "Component / BrandButton / Spinner / Size / LG"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "BrandButton",
+            "Spinner",
+            "Size",
+            "LG"
+          ]
+        }
+      ],
+      "pageObject": {
+        "class": "DsBrandButton",
+        "import": "@helvetia-design/playwright",
+        "locators": [],
+        "actions": [],
+        "assertions": [
+          {
+            "name": "assertToContainText",
+            "params": [
+              {
+                "name": "text",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          }
+        ]
+      },
+      "type": "web-component"
+    },
+    {
       "fileName": "brand-icon.tsx",
       "tag": "ds-brand-icon",
-      "overview": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "overview": "BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.",
       "usage": {},
-      "docs": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "docs": "BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.",
       "docsTags": [
         {
           "name": "part",
@@ -7185,12 +9344,12 @@
       ],
       "encapsulation": "shadow",
       "dependents": [
-        "ds-button",
+        "ds-brand-button",
         "ds-snackbar"
       ],
       "dependencies": [],
       "dependencyGraph": {
-        "ds-button": [
+        "ds-brand-button": [
           "ds-brand-icon"
         ],
         "ds-snackbar": [
@@ -8318,7 +10477,7 @@
         },
         {
           "name": "part",
-          "text": "icon - The leading icon wrapper (or the brand icon wrapper when `brandIcon` is set)."
+          "text": "icon - The leading icon wrapper."
         },
         {
           "name": "part",
@@ -8345,14 +10504,12 @@
       ],
       "dependencies": [
         "ds-spinner",
-        "ds-brand-icon",
         "ds-icon",
         "ds-tooltip"
       ],
       "dependencyGraph": {
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -8523,72 +10680,6 @@
           "required": false,
           "getter": false,
           "setter": false
-        },
-        {
-          "name": "brandIcon",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "brand-icon",
-          "reflectToAttr": false,
-          "docs": "A brand icon shown above the label instead of the regular leading/trailing icons.\nAccepts either a URL to an SVG file or raw `<svg>` markup.\nWhen set, `icon` and `iconRight` are ignored.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "''"
-            }
-          ],
-          "default": "''",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "brandSize",
-          "type": "\"lg\" | undefined",
-          "complexType": {
-            "original": "ButtonBrandSize",
-            "resolved": "\"lg\" | undefined",
-            "references": {
-              "ButtonBrandSize": {
-                "location": "import",
-                "path": "./button.interfaces",
-                "id": "src/components/actions/button/button.interfaces.ts::ButtonBrandSize",
-                "referenceLocation": "ButtonBrandSize"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "brand-size",
-          "reflectToAttr": false,
-          "docs": "Size of the brand icon. Unset renders the base size.",
-          "docsTags": [],
-          "values": [
-            {
-              "value": "lg",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "lg"
-          ]
         },
         {
           "name": "color",
@@ -9132,7 +11223,7 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": false,
-          "docs": "Size of the button. Ignored when `brandIcon` is set — use `brandSize` instead.",
+          "docs": "Size of the button.",
           "docsTags": [],
           "values": [
             {
@@ -9608,7 +11699,7 @@
       "parts": [
         {
           "name": "icon",
-          "docs": "The leading icon wrapper (or the brand icon wrapper when `brandIcon` is set)."
+          "docs": "The leading icon wrapper."
         },
         {
           "name": "icon-right",
@@ -14693,60 +16784,6 @@
           ]
         },
         {
-          "name": "🧩 Component / Button / BrandIcon / Padding / Mobile",
-          "cssVarName": "--ds-button-brandicon-padding-mobile",
-          "value": "{🔗 Alias.↔️ Space.Padding.SM}",
-          "nativeValue": "{\"value\":0.75,\"unit\":\"rem\"}",
-          "inheritance": [
-            {
-              "cssVar": "--ds-dimension-space-12",
-              "figmaName": "Global / Dimension / Space / 12"
-            },
-            {
-              "cssVar": "--ds-space-padding-sm",
-              "figmaName": "Alias / Space / Padding / SM"
-            },
-            {
-              "cssVar": "--ds-button-brandicon-padding-mobile",
-              "figmaName": "Component / Button / BrandIcon / Padding / Mobile"
-            }
-          ],
-          "path": [
-            "🧩 Component",
-            "Button",
-            "BrandIcon",
-            "Padding",
-            "Mobile"
-          ]
-        },
-        {
-          "name": "🧩 Component / Button / BrandIcon / Padding / Tablet",
-          "cssVarName": "--ds-button-brandicon-padding-tablet",
-          "value": "{🔗 Alias.↔️ Space.Padding.MD}",
-          "nativeValue": "{\"value\":1.5,\"unit\":\"rem\"}",
-          "inheritance": [
-            {
-              "cssVar": "--ds-dimension-space-24",
-              "figmaName": "Global / Dimension / Space / 24"
-            },
-            {
-              "cssVar": "--ds-space-padding-md",
-              "figmaName": "Alias / Space / Padding / MD"
-            },
-            {
-              "cssVar": "--ds-button-brandicon-padding-tablet",
-              "figmaName": "Component / Button / BrandIcon / Padding / Tablet"
-            }
-          ],
-          "path": [
-            "🧩 Component",
-            "Button",
-            "BrandIcon",
-            "Padding",
-            "Tablet"
-          ]
-        },
-        {
           "name": "🧩 Component / Button / Link / UnderlineOffset",
           "cssVarName": "--ds-button-link-underlineoffset",
           "value": "{🔗 Alias.🔤 Text.UnderlineOffset}",
@@ -14924,7 +16961,7 @@
       "docsTags": [
         {
           "name": "slot",
-          "text": "- One or more `ds-button` or `<button>` elements to group together."
+          "text": "- One or more `ds-button`, `ds-brand-button` or `<button>` elements to group together."
         },
         {
           "name": "part",
@@ -15098,7 +17135,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "One or more `ds-button` or `<button>` elements to group together."
+          "docs": "One or more `ds-button`, `ds-brand-button` or `<button>` elements to group together."
         }
       ],
       "parts": [
@@ -15124,11 +17161,7 @@
         },
         {
           "name": "slot",
-          "text": "header - Content displayed in the card header."
-        },
-        {
-          "name": "slot",
-          "text": "footer - Content displayed in the card footer."
+          "text": "picture - Image shown above the card, used with image-teaser."
         },
         {
           "name": "part",
@@ -15737,10 +17770,6 @@
           "docs": "Border radius of the card."
         },
         {
-          "name": "--card-p",
-          "docs": "Padding inside the card."
-        },
-        {
           "name": "--card-gap",
           "docs": "Gap between card sections."
         },
@@ -15749,20 +17778,20 @@
           "docs": "Box shadow of the card."
         },
         {
-          "name": "--card-header-background",
-          "docs": "Background color of the card header."
+          "name": "--card-pl",
+          "docs": "Left padding inside the card."
         },
         {
-          "name": "--card-header-p",
-          "docs": "Padding inside the header section."
+          "name": "--card-pr",
+          "docs": "Right padding inside the card."
         },
         {
-          "name": "--card-footer-background",
-          "docs": "Background color of the card footer."
+          "name": "--card-pt",
+          "docs": "Top padding inside the card."
         },
         {
-          "name": "--card-footer-p",
-          "docs": "Padding inside the footer section."
+          "name": "--card-pb",
+          "docs": "Bottom padding inside the card."
         }
       ],
       "slots": [
@@ -15771,16 +17800,8 @@
           "docs": "The main card content."
         },
         {
-          "name": "footer",
-          "docs": "Content displayed in the card footer."
-        },
-        {
-          "name": "header",
-          "docs": "Content displayed in the card header."
-        },
-        {
           "name": "picture",
-          "docs": ""
+          "docs": "Image shown above the card, used with image-teaser."
         }
       ],
       "parts": [
@@ -17175,10 +19196,6 @@
         {
           "name": "slot",
           "text": "- Action buttons or controls."
-        },
-        {
-          "name": "part",
-          "text": "card-actions - The card actions container element."
         }
       ],
       "encapsulation": "shadow",
@@ -17210,7 +19227,7 @@
           "mutable": false,
           "attr": "align",
           "reflectToAttr": false,
-          "docs": "The value of the button, which is submitted with the form data.",
+          "docs": "Horizontal alignment of the action buttons from tablet up.",
           "docsTags": [],
           "values": [
             {
@@ -17244,12 +19261,7 @@
           "docs": "Action buttons or controls."
         }
       ],
-      "parts": [
-        {
-          "name": "card-actions",
-          "docs": "The card actions container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -17264,10 +19276,6 @@
         {
           "name": "slot",
           "text": "- The card content (text, images, etc.)."
-        },
-        {
-          "name": "part",
-          "text": "card-content - The card content container element."
         }
       ],
       "encapsulation": "shadow",
@@ -17284,12 +19292,7 @@
           "docs": "The card content (text, images, etc.)."
         }
       ],
-      "parts": [
-        {
-          "name": "card-content",
-          "docs": "The card content container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -17297,17 +19300,13 @@
     {
       "fileName": "card-header.tsx",
       "tag": "ds-card-header",
-      "overview": "Card header renders the header section of a card with optional layout direction for title and image/icon.",
+      "overview": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "usage": {},
-      "docs": "Card header renders the header section of a card with optional layout direction for title and image/icon.",
+      "docs": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "docsTags": [
         {
           "name": "slot",
           "text": "- Header content (title, icon, image, etc.)."
-        },
-        {
-          "name": "part",
-          "text": "card-header - The card header container element."
         }
       ],
       "encapsulation": "shadow",
@@ -17366,12 +19365,7 @@
           "docs": "Header content (title, icon, image, etc.)."
         }
       ],
-      "parts": [
-        {
-          "name": "card-header",
-          "docs": "The card header container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -17379,9 +19373,9 @@
     {
       "fileName": "card-subtitle.tsx",
       "tag": "ds-card-subtitle",
-      "overview": "Card subtitle renders a subtitle heading for cards with an optional inverted style.",
+      "overview": "Card subtitle renders secondary text below the card title.",
       "usage": {},
-      "docs": "Card subtitle renders a subtitle heading for cards with an optional inverted style.",
+      "docs": "Card subtitle renders secondary text below the card title.",
       "docsTags": [
         {
           "name": "slot",
@@ -22356,7 +24350,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -23595,7 +25588,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -24810,7 +26802,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -29116,7 +31107,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -29835,7 +31825,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -33004,7 +34993,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -33893,6 +35881,7 @@
       "encapsulation": "shadow",
       "dependents": [
         "ds-accordion",
+        "ds-accordion-list",
         "ds-app-footer",
         "ds-app-navbar",
         "ds-badge",
@@ -33922,6 +35911,9 @@
       "dependencies": [],
       "dependencyGraph": {
         "ds-accordion": [
+          "ds-icon"
+        ],
+        "ds-accordion-list": [
           "ds-icon"
         ],
         "ds-app-footer": [
@@ -36769,9 +38761,9 @@
     {
       "fileName": "item.tsx",
       "tag": "ds-item",
-      "overview": "Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.",
+      "overview": "Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.",
       "usage": {},
-      "docs": "Item displays a list entry that supports plain content, accordion, link, and button variants with optional icon, label, and description slots.",
+      "docs": "Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.",
       "docsTags": [
         {
           "name": "slot",
@@ -36782,20 +38774,8 @@
           "text": "content - The main content of the item, displayed next to the label and description."
         },
         {
-          "name": "slot",
-          "text": "accordion-content - The content of the accordion, only applicable if `variant` is set to `accordion`."
-        },
-        {
           "name": "part",
           "text": "item - The main container of the item."
-        },
-        {
-          "name": "part",
-          "text": "accordion - The accordion element, only applicable if `variant` is set to `accordion`."
-        },
-        {
-          "name": "part",
-          "text": "accordion-content - The container of the accordion content, only applicable if `variant` is set to `accordion`."
         },
         {
           "name": "part",
@@ -36813,157 +38793,14 @@
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
-        "ds-accordion",
         "ds-icon"
       ],
       "dependencyGraph": {
         "ds-item": [
-          "ds-accordion",
-          "ds-icon"
-        ],
-        "ds-accordion": [
           "ds-icon"
         ]
       },
       "props": [
-        {
-          "name": "accordionGroup",
-          "type": "string",
-          "complexType": {
-            "original": "string",
-            "resolved": "string",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "accordion-group",
-          "reflectToAttr": false,
-          "docs": "The name of the group the accordion belongs to. Accordions with the same group name will automatically\nclose when another accordion in the same group is opened.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "''"
-            }
-          ],
-          "default": "''",
-          "values": [
-            {
-              "type": "string"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "accordionMarker",
-          "type": "\"none\" | \"plus\" | \"plus-minus\" | undefined",
-          "complexType": {
-            "original": "AccordionMarker",
-            "resolved": "\"none\" | \"plus\" | \"plus-minus\" | undefined",
-            "references": {
-              "AccordionMarker": {
-                "location": "import",
-                "path": "../../accordion/accordion.interfaces",
-                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionMarker",
-                "referenceLocation": "AccordionMarker"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "accordion-marker",
-          "reflectToAttr": false,
-          "docs": "The marker variant. Only applies if `variant` is set to `accordion`.\nIf `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`\na plus icon for closed and a minus icon for open state is used.",
-          "docsTags": [],
-          "values": [
-            {
-              "value": "none",
-              "type": "string"
-            },
-            {
-              "value": "plus",
-              "type": "string"
-            },
-            {
-              "value": "plus-minus",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "accordionMarkerPosition",
-          "type": "\"left\" | \"right\" | undefined",
-          "complexType": {
-            "original": "AccordionMarkerPosition",
-            "resolved": "\"left\" | \"right\" | undefined",
-            "references": {
-              "AccordionMarkerPosition": {
-                "location": "import",
-                "path": "../../accordion/accordion.interfaces",
-                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionMarkerPosition",
-                "referenceLocation": "AccordionMarkerPosition"
-              }
-            }
-          },
-          "mutable": false,
-          "attr": "accordion-marker-position",
-          "reflectToAttr": false,
-          "docs": "The position of the marker. Only applies if `variant` is set to `accordion`.",
-          "docsTags": [],
-          "values": [
-            {
-              "value": "left",
-              "type": "string"
-            },
-            {
-              "value": "right",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "accordionOpen",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "accordion-open",
-          "reflectToAttr": true,
-          "docs": "If `true` the accordion is open.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
         {
           "name": "actionIcon",
           "type": "\"default\" | \"download\" | \"link\" | \"link-external\" | undefined",
@@ -37440,10 +39277,10 @@
         },
         {
           "name": "variant",
-          "type": "\"accordion\" | \"button\" | \"default\" | \"link\"",
+          "type": "\"button\" | \"default\" | \"link\"",
           "complexType": {
             "original": "ItemVariant",
-            "resolved": "\"accordion\" | \"button\" | \"default\" | \"link\"",
+            "resolved": "\"button\" | \"default\" | \"link\"",
             "references": {
               "ItemVariant": {
                 "location": "import",
@@ -37466,10 +39303,6 @@
           "default": "'default'",
           "values": [
             {
-              "value": "accordion",
-              "type": "string"
-            },
-            {
               "value": "button",
               "type": "string"
             },
@@ -37489,76 +39322,12 @@
           "oneOfValues": [
             "default",
             "link",
-            "button",
-            "accordion"
+            "button"
           ]
         }
       ],
       "methods": [],
       "events": [
-        {
-          "event": "dsAccordionClosed",
-          "detail": "{ group?: string | undefined; id: string; open: boolean; }",
-          "bubbles": true,
-          "complexType": {
-            "original": "AccordionToggleDetail",
-            "resolved": "{ group?: string | undefined; id: string; open: boolean; }",
-            "references": {
-              "AccordionToggleDetail": {
-                "location": "import",
-                "path": "../../accordion/accordion.interfaces",
-                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionToggleDetail",
-                "referenceLocation": "AccordionToggleDetail"
-              }
-            }
-          },
-          "cancelable": true,
-          "composed": true,
-          "docs": "Emitted when the accordion is closed.",
-          "docsTags": []
-        },
-        {
-          "event": "dsAccordionOpened",
-          "detail": "{ group?: string | undefined; id: string; open: boolean; }",
-          "bubbles": true,
-          "complexType": {
-            "original": "AccordionToggleDetail",
-            "resolved": "{ group?: string | undefined; id: string; open: boolean; }",
-            "references": {
-              "AccordionToggleDetail": {
-                "location": "import",
-                "path": "../../accordion/accordion.interfaces",
-                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionToggleDetail",
-                "referenceLocation": "AccordionToggleDetail"
-              }
-            }
-          },
-          "cancelable": true,
-          "composed": true,
-          "docs": "Emitted when the accordion is opened.",
-          "docsTags": []
-        },
-        {
-          "event": "dsAccordionToggle",
-          "detail": "{ group?: string | undefined; id: string; open: boolean; }",
-          "bubbles": true,
-          "complexType": {
-            "original": "AccordionToggleDetail",
-            "resolved": "{ group?: string | undefined; id: string; open: boolean; }",
-            "references": {
-              "AccordionToggleDetail": {
-                "location": "import",
-                "path": "../../accordion/accordion.interfaces",
-                "id": "src/components/structure/accordion/accordion.interfaces.ts::AccordionToggleDetail",
-                "referenceLocation": "AccordionToggleDetail"
-              }
-            }
-          },
-          "cancelable": true,
-          "composed": true,
-          "docs": "Emitted when the accordion is toggled.",
-          "docsTags": []
-        },
         {
           "event": "dsClick",
           "detail": "MouseEvent",
@@ -37651,10 +39420,6 @@
           "docs": "Background of a clickable list item when active."
         },
         {
-          "name": "--list-item-accordion-py",
-          "docs": "Vertical padding applied to slotted paragraph content inside the accordion variant."
-        },
-        {
           "name": "--list-item-action-icon-size",
           "docs": "Size of the trailing action icon shown in link and button variants."
         },
@@ -37721,10 +39486,6 @@
           "docs": "The default slot"
         },
         {
-          "name": "accordion-content",
-          "docs": "The content of the accordion, only applicable if `variant` is set to `accordion`."
-        },
-        {
           "name": "content",
           "docs": "The main content of the item, displayed next to the label and description."
         },
@@ -37734,14 +39495,6 @@
         }
       ],
       "parts": [
-        {
-          "name": "accordion",
-          "docs": "The accordion element, only applicable if `variant` is set to `accordion`."
-        },
-        {
-          "name": "accordion-content",
-          "docs": "The container of the accordion content, only applicable if `variant` is set to `accordion`."
-        },
         {
           "name": "action-icon",
           "docs": "The action icon, only applicable if `variant` is set to `link` or `button`."
@@ -38396,11 +40149,11 @@
         },
         {
           "name": "variant",
-          "text": "is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item elements."
+          "text": "is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements."
         },
         {
           "name": "variant",
-          "text": "is-lg - Large size, increasing the minimum row height of descendant ds-item elements."
+          "text": "is-lg - Large size, increasing the minimum row height of descendant ds-item and ds-accordion-list elements."
         }
       ],
       "encapsulation": "shadow",
@@ -38419,7 +40172,7 @@
           "mutable": false,
           "attr": "inverted",
           "reflectToAttr": false,
-          "docs": "If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface.\nCascades to descendant `ds-item` elements.",
+          "docs": "If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface.\nCascades to descendant `ds-item` and `ds-accordion-list` elements.",
           "docsTags": [
             {
               "name": "default",
@@ -38484,7 +40237,7 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": false,
-          "docs": "The size of the list items. If not set, the default (base) size is used.\nCascades to descendant `ds-item` elements.",
+          "docs": "The size of the list items. If not set, the default (base) size is used.\nCascades to descendant `ds-item` and `ds-accordion-list` elements.",
           "docsTags": [],
           "values": [
             {
@@ -39907,33 +41660,6 @@
           ]
         },
         {
-          "name": "🧩 Component / List / Item / Accordion / PaddingY",
-          "cssVarName": "--ds-list-item-accordion-paddingy",
-          "value": "{🔗 Alias.↔️ Space.Padding.Base}",
-          "nativeValue": "{\"value\":1,\"unit\":\"rem\"}",
-          "inheritance": [
-            {
-              "cssVar": "--ds-dimension-space-16",
-              "figmaName": "Global / Dimension / Space / 16"
-            },
-            {
-              "cssVar": "--ds-space-padding-base",
-              "figmaName": "Alias / Space / Padding / Base"
-            },
-            {
-              "cssVar": "--ds-list-item-accordion-paddingy",
-              "figmaName": "Component / List / Item / Accordion / PaddingY"
-            }
-          ],
-          "path": [
-            "🧩 Component",
-            "List",
-            "Item",
-            "Accordion",
-            "PaddingY"
-          ]
-        },
-        {
           "name": "🧩 Component / List / Item / Action / IconSize",
           "cssVarName": "--ds-list-item-action-iconsize",
           "value": "{🧩 Component.Icon.Size.SM}",
@@ -40071,11 +41797,6 @@
           },
           {
             "name": "item",
-            "type": "Locator",
-            "docs": ""
-          },
-          {
-            "name": "accordionContent",
             "type": "Locator",
             "docs": ""
           }
@@ -40530,7 +42251,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -41441,7 +43161,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -48022,7 +49741,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -49168,6 +50886,35 @@
             "red",
             "green"
           ]
+        },
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "full-width",
+          "reflectToAttr": true,
+          "docs": "If `true` the bar spans the full screen width and the track has a square outer edge. By default the track\nis rounded, for a bar placed inside the content.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
         },
         {
           "name": "value",
@@ -62757,7 +64504,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -64253,6 +65999,7 @@
       ],
       "encapsulation": "shadow",
       "dependents": [
+        "ds-brand-button",
         "ds-button",
         "ds-checkbox-group",
         "ds-counter",
@@ -64270,6 +66017,9 @@
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ds-brand-button": [
+          "ds-spinner"
+        ],
         "ds-button": [
           "ds-spinner"
         ],
@@ -64501,7 +66251,7 @@
           "mutable": false,
           "attr": "variation",
           "reflectToAttr": false,
-          "docs": "Defines the look of the spinner",
+          "docs": "Defines the look of the spinner. `logo` falls back to `circle` for brands that disable the logo\n(`--ds-spinner-logo-enabled: 0`), even when set explicitly.",
           "docsTags": [
             {
               "name": "default",
@@ -64554,7 +66304,7 @@
         },
         {
           "name": "--spinner-circle-border-style",
-          "docs": "Border style of the circle border."
+          "docs": "Border style of the circle border. Has no effect since the circle is an svg ring."
         },
         {
           "name": "--spinner-label-gap",
@@ -64649,16 +66399,12 @@
         {
           "name": "🧩 Component / Spinner / Circle / Primary / Background",
           "cssVarName": "--ds-spinner-circle-primary-background",
-          "value": "{🔗 Alias.🎨 Surface.Grey}",
-          "nativeValue": "#E8E8E8",
+          "value": "{🌐 Global.🌈 Color.PrimaryAlpha.20}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-grey-2",
-              "figmaName": "Global / Color / Grey / 2"
-            },
-            {
-              "cssVar": "--ds-surface-grey",
-              "figmaName": "Alias / Surface / Grey"
+              "cssVar": "--ds-color-primaryalpha-20",
+              "figmaName": "Global / Color / PrimaryAlpha / 20"
             },
             {
               "cssVar": "--ds-spinner-circle-primary-background",
@@ -64703,16 +66449,12 @@
         {
           "name": "🧩 Component / Spinner / Circle / Inverted / Background",
           "cssVarName": "--ds-spinner-circle-inverted-background",
-          "value": "{🔗 Alias.🎨 Surface.White}",
+          "value": "{🌐 Global.🌈 Color.WhiteAlpha.40}",
           "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-white",
-              "figmaName": "Global / Color / White"
-            },
-            {
-              "cssVar": "--ds-surface-white",
-              "figmaName": "Alias / Surface / White"
+              "cssVar": "--ds-color-whitealpha-40",
+              "figmaName": "Global / Color / WhiteAlpha / 40"
             },
             {
               "cssVar": "--ds-spinner-circle-inverted-background",
@@ -64730,16 +66472,20 @@
         {
           "name": "🧩 Component / Spinner / Circle / Inverted / Progress",
           "cssVarName": "--ds-spinner-circle-inverted-progress",
-          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedPrimary}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-invertedprimary",
+              "figmaName": "Alias / Text / Color / InvertedPrimary"
             },
             {
               "cssVar": "--ds-spinner-circle-inverted-progress",
@@ -64803,12 +66549,12 @@
         {
           "name": "🧩 Component / Spinner / Circle / Thickness / SM",
           "cssVarName": "--ds-spinner-circle-thickness-sm",
-          "value": "{🌐 Global.📏 Dimension.Size.2}",
-          "nativeValue": "{\"value\":2,\"unit\":\"px\"}",
+          "value": "{🌐 Global.📏 Dimension.Size.3}",
+          "nativeValue": "{\"value\":3,\"unit\":\"px\"}",
           "inheritance": [
             {
-              "cssVar": "--ds-dimension-size-2",
-              "figmaName": "Global / Dimension / Size / 2"
+              "cssVar": "--ds-dimension-size-3",
+              "figmaName": "Global / Dimension / Size / 3"
             },
             {
               "cssVar": "--ds-spinner-circle-thickness-sm",
@@ -65080,6 +66826,24 @@
             "Logo",
             "Color",
             "Primary"
+          ]
+        },
+        {
+          "name": "🧩 Component / Spinner / Logo / Enabled",
+          "cssVarName": "--ds-spinner-logo-enabled",
+          "value": "1",
+          "nativeValue": "1",
+          "inheritance": [
+            {
+              "cssVar": "--ds-spinner-logo-enabled",
+              "figmaName": "Component / Spinner / Logo / Enabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Spinner",
+            "Logo",
+            "Enabled"
           ]
         }
       ],
@@ -71015,7 +72779,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ]
@@ -75688,7 +77451,6 @@
         ],
         "ds-button": [
           "ds-spinner",
-          "ds-brand-icon",
           "ds-icon",
           "ds-tooltip"
         ],
@@ -80148,18 +81910,18 @@
     }
   ],
   "typeLibrary": {
-    "src/components/actions/button/button.interfaces.ts::ButtonColor": {
-      "declaration": "\"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"link\" | \"tertiary\" | \"ghost\" | \"brand-purple\" | \"brand-red\" | \"brand-yellow\" | \"brand-green\" | \"info\"",
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonColor": {
+      "declaration": "\"purple\" | \"red\" | \"yellow\" | \"green\"",
       "docstring": "",
-      "path": "src/components/actions/button/button.interfaces.ts"
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonSize": {
+      "declaration": "export type BrandButtonSize = (typeof BRAND_BUTTON_SIZES)[number] | undefined",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
     },
     "src/components/actions/button/button.interfaces.ts::ButtonElementType": {
       "declaration": "\"reset\" | \"submit\" | \"button\"",
-      "docstring": "",
-      "path": "src/components/actions/button/button.interfaces.ts"
-    },
-    "src/components/actions/button/button.interfaces.ts::ButtonSize": {
-      "declaration": "export type ButtonSize = (typeof BUTTON_SIZES)[number] | undefined",
       "docstring": "",
       "path": "src/components/actions/button/button.interfaces.ts"
     },
@@ -80168,8 +81930,38 @@
       "docstring": "",
       "path": "src/components/actions/button/button.interfaces.ts"
     },
-    "src/components/actions/button/button.interfaces.ts::ButtonBrandSize": {
-      "declaration": "export type ButtonBrandSize = (typeof BUTTON_BRAND_SIZES)[number] | undefined",
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonClickDetail": {
+      "declaration": "export type BrandButtonClickDetail = MouseEvent",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonNavigateDetail": {
+      "declaration": "export type BrandButtonNavigateDetail = MouseEvent",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonFocusDetail": {
+      "declaration": "void",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/components/actions/brand-button/brand-button.interfaces.ts::BrandButtonBlurDetail": {
+      "declaration": "void",
+      "docstring": "",
+      "path": "src/components/actions/brand-button/brand-button.interfaces.ts"
+    },
+    "src/global/index.ts::DsConfigState": {
+      "declaration": "export interface DsConfigState {\n  brand: DsBrand\n  region: DsRegion\n  language: DsLanguage\n  allowedLanguages: DsLanguage[]\n  icons: DsIcons\n  fallbackLanguage: DsLanguage\n  logger: DsLogger\n  animated: boolean\n  legalLinks: DsLegalLinks\n  legalText: DsLegalText\n  socialLinks: DsSocialLinks\n  _generateHydrateForCustomElementsOutput: boolean\n}",
+      "docstring": "",
+      "path": "src/global/index.ts"
+    },
+    "src/components/actions/button/button.interfaces.ts::ButtonColor": {
+      "declaration": "\"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"link\" | \"tertiary\" | \"ghost\" | \"brand-purple\" | \"brand-red\" | \"brand-yellow\" | \"brand-green\" | \"info\"",
+      "docstring": "",
+      "path": "src/components/actions/button/button.interfaces.ts"
+    },
+    "src/components/actions/button/button.interfaces.ts::ButtonSize": {
+      "declaration": "export type ButtonSize = (typeof BUTTON_SIZES)[number] | undefined",
       "docstring": "",
       "path": "src/components/actions/button/button.interfaces.ts"
     },
@@ -80202,11 +81994,6 @@
       "declaration": "void",
       "docstring": "",
       "path": "src/components/actions/button/button.interfaces.ts"
-    },
-    "src/global/index.ts::DsConfigState": {
-      "declaration": "export interface DsConfigState {\n  brand: DsBrand\n  region: DsRegion\n  language: DsLanguage\n  allowedLanguages: DsLanguage[]\n  icons: DsIcons\n  fallbackLanguage: DsLanguage\n  logger: DsLogger\n  animated: boolean\n  legalLinks: DsLegalLinks\n  legalText: DsLegalText\n  socialLinks: DsSocialLinks\n  _generateHydrateForCustomElementsOutput: boolean\n}",
-      "docstring": "",
-      "path": "src/global/index.ts"
     },
     "src/components/actions/button/button.interfaces.ts::ButtonGroupAlignment": {
       "declaration": "export type ButtonGroupAlignment = (typeof BUTTON_GROUP_ALIGNMENTS)[number] | undefined",
@@ -80993,6 +82780,11 @@
       "docstring": "",
       "path": "src/components/structure/accordion/accordion.interfaces.ts"
     },
+    "src/components/structure/accordion-list/accordion-list.interfaces.ts::AccordionListSize": {
+      "declaration": "\"lg\"",
+      "docstring": "",
+      "path": "src/components/structure/accordion-list/accordion-list.interfaces.ts"
+    },
     "src/components/structure/app-footer/app-footer.interfaces.ts::AppFooterContainer": {
       "declaration": "\"default\" | \"fluid\" | \"compact\"",
       "docstring": "",
@@ -81129,7 +82921,7 @@
       "path": "src/components/structure/list/item/item.interfaces.ts"
     },
     "src/components/structure/list/item/item.interfaces.ts::ItemVariant": {
-      "declaration": "\"button\" | \"link\" | \"default\" | \"accordion\"",
+      "declaration": "\"button\" | \"link\" | \"default\"",
       "docstring": "",
       "path": "src/components/structure/list/item/item.interfaces.ts"
     },

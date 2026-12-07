@@ -1,4 +1,5 @@
 @use '../../../../reset';
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use './radio-group.mixin.scss' as group;
 @use '../../form/form.mixin' as form;
 @use '../../../../typography' as typo;
@@ -92,5 +93,10 @@
 :host(.is-tile) {
   #container {
     flex-wrap: wrap;
+
+    // The tile flex-basis in radio.host.scss subtracts the tile gutter, so the gap must use the same token.
+    @include tablet {
+      gap: var(--ds-radio-tile-gutter);
+    }
   }
 }

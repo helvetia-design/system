@@ -367,8 +367,8 @@
     background-color: transparent;
     touch-action: manipulation;
     transition-property: box-shadow;
-    transition-duration: 0.2s;
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    transition-duration: var(--ds-alias-motion-duration-fast);
+    transition-timing-function: var(--ds-alias-motion-easing-move);
   }
 }
 
@@ -425,7 +425,7 @@
   touch-action: manipulation;
   transition-property: translate, color, background-color, border-color, box-shadow, text-shadow;
   transition-duration: var(--_app-navbar-hamburger-transition-duration);
-  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  transition-timing-function: var(--ds-alias-motion-easing-move);
 
   &::-moz-focus-inner {
     border: 0;
@@ -474,11 +474,12 @@
   z-index: var(--_app-navbar-sidebar-z-index);
   pointer-events: none;
 
-  transition: visibility var(--_app-navbar-sidebar-slide-duration) ease;
+  transition: visibility var(--_app-navbar-sidebar-slide-duration) var(--ds-alias-motion-easing-exit);
 
   &.is-open {
     pointer-events: auto;
     visibility: visible;
+    transition-timing-function: var(--ds-alias-motion-easing-enter);
   }
 
   :host:not(.is-sidebar-mode) & {
@@ -511,11 +512,12 @@
   // ds-token-check: intentional — open/close fade
   opacity: 0;
   cursor: pointer;
-  transition: opacity var(--_app-navbar-sidebar-slide-duration) ease;
+  transition: opacity var(--_app-navbar-sidebar-slide-duration) var(--ds-alias-motion-easing-exit);
 }
 
 #sidebar.is-open #sidebar-backdrop {
   opacity: 1;
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
 }
 
 /**
@@ -539,11 +541,18 @@
   border-top: var(--_app-navbar-sidebar-panel-border-top);
 
   transform: translateX(100%);
-  transition: transform var(--_app-navbar-sidebar-slide-duration) ease;
+  transition: transform var(--_app-navbar-sidebar-slide-duration) var(--ds-alias-motion-easing-exit);
+
+  // Reduced motion: the panel appears in place while the backdrop fades.
+  @include reduced-motion {
+    transition: none;
+    transform: none;
+  }
 }
 
 #sidebar.is-open #sidebar-panel {
   transform: translateX(0);
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
 }
 
 /**
@@ -578,8 +587,8 @@
 
     touch-action: manipulation;
     transition-property: color, background-color, border-color, box-shadow;
-    transition-duration: 0.2s;
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    transition-duration: var(--ds-alias-motion-duration-fast);
+    transition-timing-function: var(--ds-alias-motion-easing-move);
 
     &::-moz-focus-inner {
       border: 0;
@@ -599,8 +608,8 @@
 
       touch-action: manipulation;
       transition-property: border-color, box-shadow;
-      transition-duration: 0.2s;
-      transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+      transition-duration: var(--ds-alias-motion-duration-fast);
+      transition-timing-function: var(--ds-alias-motion-easing-move);
       z-index: 1;
     }
 
@@ -717,13 +726,13 @@
       text-decoration: none;
       outline: none;
       white-space: nowrap;
-      transition: color 120ms ease;
+      transition: color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
       cursor: pointer;
 
       touch-action: manipulation;
       transition-property: box-shadow;
       transition-duration: var(--_app-navbar-menu-item-transition-duration);
-      transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+      transition-timing-function: var(--ds-alias-motion-easing-move);
 
       &::after {
         content: '';
@@ -735,7 +744,7 @@
         border-radius: var(--_app-navbar-menu-item-underline-border-radius);
         // ds-token-check: intentional — hidden indicator state
         background-color: transparent;
-        transition: background-color 120ms ease;
+        transition: background-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
       }
     }
 
@@ -780,7 +789,7 @@
     touch-action: manipulation;
     transition-property: box-shadow;
     transition-duration: var(--_app-navbar-menu-item-transition-duration);
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    transition-timing-function: var(--ds-alias-motion-easing-move);
 
     ::slotted(.ds-link[slot='menu-start']:focus-visible),
     ::slotted(a[slot='menu-start']:focus-visible) {

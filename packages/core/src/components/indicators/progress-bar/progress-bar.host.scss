@@ -34,6 +34,14 @@
   min-width: 0;
   height: var(--_progress-bar-height);
   background: var(--_progress-bar-background);
+  // clips the line to the rounded track; full-width resets the radius below
+  border-radius: var(--_progress-bar-radius);
+  overflow: hidden;
+}
+
+:host(.is-full-width) {
+  // ds-token-check: intentional — a full-width bar has no outer radius
+  border-radius: 0;
 }
 
 // Line element
@@ -48,10 +56,9 @@
 }
 
 :host #line.is-animated {
-  // ds-token-check: intentional — motion timing, no motion token layer
-  transition: width 300ms ease-in-out;
+  transition: width var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-linear);
 
-  @media (prefers-reduced-motion: reduce) {
+  @include reduced-motion {
     transition: none;
   }
 }

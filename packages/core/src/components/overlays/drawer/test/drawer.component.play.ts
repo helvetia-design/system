@@ -1,4 +1,12 @@
-import { DsDrawer, expect, test } from '@helvetia-design/playwright'
+import {
+  DsDrawer,
+  expect,
+  mountAnimated,
+  resolvedToken,
+  test,
+  timeEvent,
+  type DsPage,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-drawer closed by default', async ({ page }) => {
@@ -260,5 +268,41 @@ test.describe('accessible name', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.waitForChanges()
     expect(warnings).toHaveLength(1)
+  })
+})
+
+// Did* events wait for the effective motion token, including the reduced-motion switch in the token CSS.
+// Wall-clock upper bounds are flaky under parallel load, so: a long override proves the token is read,
+// and under reduce the resolved token proves the cap.
+test.describe('motion', () => {
+  const mountDrawer = async (page: DsPage, hostStyle = '') => {
+    await mountAnimated(page, `<ds-drawer style="${hostStyle}" label="Drawer"><p>Body</p></ds-drawer>`)
+    return new DsDrawer(page.locator('ds-drawer'))
+  }
+
+  // present, then dismiss — the elapsed ms of each Did* event
+  const timeOpenAndDismiss = async (drawer: DsDrawer) => ({
+    present: await timeEvent(drawer.el, 'dsDidPresent', () => drawer.present()),
+    dismiss: await timeEvent(drawer.el, 'dsDidDismiss', () => drawer.dismiss()),
+  })
+
+  test('Did* events fire after the moderate token duration', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const drawer = await mountDrawer(page, '--ds-alias-motion-duration-moderate: 600ms')
+    const { present, dismiss } = await timeOpenAndDismiss(drawer)
+    expect(present).toBeGreaterThanOrEqual(600)
+    expect(dismiss).toBeGreaterThanOrEqual(600)
+    expect(await drawer.dialogOpen()).toBe(false)
+  })
+
+  test('under reduced motion Did* events fire after the 100ms cap and the dialog is released', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const drawer = await mountDrawer(page)
+    const { present, dismiss } = await timeOpenAndDismiss(drawer)
+    expect(await resolvedToken(drawer.el, '--ds-alias-motion-duration-moderate')).toBe('100ms')
+    expect(present).toBeGreaterThanOrEqual(100)
+    expect(dismiss).toBeGreaterThanOrEqual(100)
+    expect(await drawer.dialogOpen()).toBe(false)
+    expect(await drawer.dialogIsModal()).toBe(false)
   })
 })

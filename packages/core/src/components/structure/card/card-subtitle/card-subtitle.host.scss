@@ -9,3 +9,11 @@
 
   grid-area: subtitle;
 }
+
+.is-bold {
+  font-weight: var(--ds-text-weight-bold);
+}
+
+.is-inverted {
+  color: var(--ds-text-color-inverted);
+}

@@ -50,10 +50,24 @@
       --toast-animation-start-opacity: 0;
       --toast-animation-start-transform: translateY(-120%);
 
-      --toast-animation-transition: transform 300ms ease, opacity 300ms ease;
+      --toast-animation-transition:
+        transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit),
+        opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit);
 
       --toast-animation-end-opacity: 1;
       --toast-animation-end-transform: translateY(0);
+
+      // Entering uses the enter easing; the exit easing above applies when leaving.
+      &.is-visible {
+        --toast-animation-transition:
+          transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter),
+          opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter);
+      }
+
+      // Reduced motion: fade only, nothing slides.
+      @include reduced-motion {
+        --toast-animation-start-transform: translateY(0);
+      }
     }
   }
 }
@@ -77,10 +91,24 @@
       --snackbar-animation-start-opacity: 0;
       --snackbar-animation-start-transform: translateX(120%);
 
-      --snackbar-animation-transition: transform 300ms ease, opacity 300ms ease;
+      --snackbar-animation-transition:
+        transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit),
+        opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit);
 
       --snackbar-animation-end-opacity: 1;
       --snackbar-animation-end-transform: translateX(0);
+
+      // Entering uses the enter easing; the exit easing above applies when leaving.
+      &.is-visible {
+        --snackbar-animation-transition:
+          transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter),
+          opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter);
+      }
+
+      // Reduced motion: fade only, nothing slides.
+      @include reduced-motion {
+        --snackbar-animation-start-transform: translateX(0);
+      }
 
       @include tablet {
         min-width: var(--ds-snackbar-width);

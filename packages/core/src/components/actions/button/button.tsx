@@ -10,6 +10,7 @@ import {
 } from '@global'
 import {
   ariaBooleanToString,
+  getSlottedText,
   inheritAttributes,
   Logger,
   type LogInstance,
@@ -20,12 +21,10 @@ import {
   Type,
 } from '@utils'
 import {
-  BUTTON_BRAND_SIZES,
   BUTTON_COLORS,
   BUTTON_ELEMENT_TYPES,
   BUTTON_SIZES,
   BUTTON_TARGETS,
-  type ButtonBrandSize,
   type ButtonColor,
   type ButtonElementType,
   type ButtonSize,
@@ -37,7 +36,6 @@ import {
   ButtonNavigateDetail,
 } from './button.interfaces'
 import { i18nDsSpinner } from '../../indicators/spinner/spinner.i18n'
-import { type IconColor } from '../../media/brand-icon/brand-icon.interfaces'
 import { TOOLTIP_PLACEMENTS, type TooltipPlacement } from '../../overlays/tooltip/tooltip.interfaces'
 
 /**
@@ -46,7 +44,7 @@ import { TOOLTIP_PLACEMENTS, type TooltipPlacement } from '../../overlays/toolti
  * @slot - Button label text and/or icon children. Rendered inside a `<span part="label">` wrapper.
  * @part native - The native `<button>` or `<a>` element.
  * @part spinner - The loading spinner shown when `loading` is true.
- * @part icon - The leading icon wrapper (or the brand icon wrapper when `brandIcon` is set).
+ * @part icon - The leading icon wrapper.
  * @part label - The text label wrapper (`<span>`).
  * @part icon-right - The trailing icon wrapper.
  * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
@@ -102,7 +100,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly disabled: boolean = false
 
   /**
-   * Size of the button. Ignored when `brandIcon` is set — use `brandSize` instead.
+   * Size of the button.
    */
   @Prop()
   @OneOf(BUTTON_SIZES)
@@ -213,22 +211,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   @Prop()
   @Type('string')
   readonly iconRight: string = ''
-
-  /**
-   * A brand icon shown above the label instead of the regular leading/trailing icons.
-   * Accepts either a URL to an SVG file or raw `<svg>` markup.
-   * When set, `icon` and `iconRight` are ignored.
-   */
-  @Prop()
-  @Type('string')
-  readonly brandIcon: string = ''
-
-  /**
-   * Size of the brand icon. Unset renders the base size.
-   */
-  @Prop()
-  @OneOf(BUTTON_BRAND_SIZES)
-  readonly brandSize: ButtonBrandSize
 
   /**
    * The label of the button will not break
@@ -387,29 +369,10 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
-  // light-DOM text without aria-hidden/hidden subtrees; not a full accessible-name computation
-  private getSlottedText(node: Node): string {
-    return Array.from(node.childNodes)
-      .map(child => {
-        if (child.nodeType === Node.TEXT_NODE) return child.textContent ?? ''
-        const el = child as Element
-        if (
-          el.nodeType !== Node.ELEMENT_NODE ||
-          el.getAttribute('aria-hidden') === 'true' ||
-          el.hasAttribute('hidden')
-        ) {
-          return ''
-        }
-        return this.getSlottedText(el)
-      })
-      .join('')
-      .replace(/\s+/g, ' ')
-  }
-
   // snapshot of "<accessible name>, <loading text>" taken when loading turns true; separator is language-neutral
   private getAnnouncement() {
     if (!this.loading) return ''
-    const text = this.getSlottedText(this.el).trim()
+    const text = getSlottedText(this.el).trim()
     const name = (this.getAriaLabel(text) || text).trim()
     const loading = i18nDsSpinner[this.language].loading
     return name ? `${name}, ${loading}` : loading
@@ -426,19 +389,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
 
   private get isIconInverted() {
     return this.inverted
-  }
-
-  private get hasBrandIcon() {
-    return hasValue(this.brandIcon)
-  }
-
-  private get isBrandIconSvg() {
-    return this.brandIcon.trim().startsWith('<')
-  }
-
-  private get brandIconColor(): IconColor {
-    const match = this.color.match(/^brand-(purple|red|yellow|green)$/)
-    return match ? (match[1] as IconColor) : undefined
   }
 
   private get leftIconAttrs() {
@@ -512,7 +462,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
 
   render() {
     const { elementType, download, href, rel, target, name, value } = this
-    const size = this.hasBrandIcon ? undefined : this.size || undefined
+    const size = this.size || undefined
     const TagType = !hasValue(this.href) ? 'button' : 'a'
     const attrs =
       TagType === 'button'
@@ -527,7 +477,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     const ariaAttributes = {
       // the internal tooltip replaces the native title tooltip when a11yTitle is set
       'title': this.a11yTitle ? undefined : this.inheritAttributes['title'],
-      'aria-label': this.getAriaLabel(this.getSlottedText(this.el).trim()),
+      'aria-label': this.getAriaLabel(getSlottedText(this.el).trim()),
       'aria-controls': this.a11yControls || this.inheritAttributes['aria-controls'],
       'aria-current': this.a11yCurrent || undefined,
       'aria-haspopup': this.a11yHaspopup || this.inheritAttributes['aria-haspopup'],
@@ -547,8 +497,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           [`is-square`]: this.square,
           [`has-shadow`]: this.shadow,
           [`has-no-wrap`]: this.noWrap,
-          [`has-brand-icon`]: this.hasBrandIcon,
-          [`has-brand-icon-lg`]: this.hasBrandIcon && this.brandSize === 'lg',
         }}
       >
         <TagType
@@ -571,24 +519,13 @@ export class Button implements DsComponentInterface, DsConfigObserver {
               aria-hidden="true"
               {...this.loadingAttrs}
               part="spinner"
-              size={this.hasBrandIcon ? undefined : 'sm'}
+              size="sm"
               deactivated={!this.loading}
             />
           ) : (
             ''
           )}
-          {this.hasBrandIcon ? (
-            // the spinner above replaces the brand icon while loading
-            <ds-brand-icon
-              {...(this.loading ? { style: { display: 'none' } } : {})}
-              part="icon"
-              disabled={this.isDisabled}
-              svg={this.isBrandIconSvg ? this.brandIcon : ''}
-              src={this.isBrandIconSvg ? '' : this.brandIcon}
-              size={this.brandSize}
-              color={this.brandIconColor}
-            />
-          ) : hasValue(this.icon) ? (
+          {hasValue(this.icon) ? (
             <ds-icon
               {...this.leftIconAttrs}
               part="icon"
@@ -604,7 +541,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           <span part="label">
             <slot />
           </span>
-          {!this.hasBrandIcon && hasValue(this.iconRight) ? (
+          {hasValue(this.iconRight) ? (
             <ds-icon
               {...this.leftRightAttrs}
               part="icon-right"

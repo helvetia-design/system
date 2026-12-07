@@ -45,7 +45,7 @@
   // ds-token-check: intentional — open/closed visibility toggle
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease;
+  transition: opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit);
 }
 
 :host(.is-open) [part='backdrop'] {
@@ -54,7 +54,11 @@
 }
 
 :host(.is-animated) [part='backdrop'] {
-  transition: opacity 200ms ease;
+  transition: opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit);
+}
+
+:host(.is-animated.is-open) [part='backdrop'] {
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
 }
 
 // ─── Panel ────────────────────────────────────────────────────────────────────
@@ -90,8 +94,12 @@
 
 :host(.is-animated) [part='panel'] {
   transition:
-    opacity 200ms ease,
-    visibility 200ms ease;
+    opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit),
+    visibility var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit);
+}
+
+:host(.is-animated.is-open) [part='panel'] {
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
 }
 
 // ─── Close button ────────────────────────────────────────────────────────────
@@ -129,13 +137,4 @@
 }
 [part='panel'][data-placement='left'] [part='arrow'] {
   right: calc(var(--_popup-arrow-size) / -2);
-}
-
-// ─── Reduced motion ───────────────────────────────────────────────────────────
-
-@media (prefers-reduced-motion: reduce) {
-  :host(.is-animated) [part='panel'],
-  :host(.is-animated) [part='backdrop'] {
-    transition: none !important;
-  }
 }
