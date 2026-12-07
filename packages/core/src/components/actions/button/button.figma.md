@@ -1,8 +1,8 @@
 # button → Figma mapping
 
 > **Status: done (19.11.2026)** — Phases 1–8 built and confirmed by the user — rebuild of the Button component in the DS Core
-> Components file, tokens from the DS Foundation library. Brand icon buttons: separate component,
-> see [`button-brand-icon.figma.md`](button-brand-icon.figma.md) (03.12.2026).
+> Components file, tokens from the DS Foundation library. Brand icon buttons are the separate
+> component `ds-brand-button` → [`../brand-button/brand-button.figma.md`](../brand-button/brand-button.figma.md) (07.12.2026).
 
 ```yaml
 sets: # default set first
@@ -14,7 +14,7 @@ sets: # default set first
     figmaComponentKey: 2bcb3a4a546b3ba7cfe8a346a2c6c781491d9694
     figmaMasterNodeId: '6277:1672'
     axes: [color, size]
-  # ButtonBrandIcon (8193ba29…, 6645:2413) moved to its own component + doc frame on 03.12.2026 → button-brand-icon.figma.md
+  # BrandButton set (8193ba29…, 6645:2413) belongs to ds-brand-button → ../brand-button/brand-button.figma.md
 figmaPage: Core / Actions
 figmaDocFrameNodeId: '6252:6'
 
@@ -27,7 +27,7 @@ anatomy: # letters follow the drawing, left to right (user decision 19.11.2026);
     description: 'The native `<button>` or `<a>` element.'
   - letter: C
     part: icon
-    description: 'The leading icon wrapper (or the brand icon wrapper when `brandIcon` is set).'
+    description: 'The leading icon wrapper.'
   - letter: D
     part: label
     description: 'The text label wrapper (`<span>`).'
@@ -113,14 +113,6 @@ props:
     figmaProperty: placement # on the exposed TooltipAnchor instance, not a Button variant axis (an axis would push Button to 936 variants)
     figmaPropertyType: nested variant (exposed TooltipAnchor) # user decision 19.11.2026
     figmaOptions: [bottom, top, right, left] # code default first
-  - name: brandIcon # replaces icon / iconRight; column layout (button.tsx:503, :539)
-    type: string
-    figmaPropertyType: separate component (button-brand-icon.figma.md) # `brand icon` instance swap on ButtonBrandIcon
-  - name: brandSize
-    type: enum
-    options: [lg] # BUTTON_BRAND_SIZES (button.interfaces.ts:21)
-    default: '(unset → BrandIcon/Size/Base)'
-    figmaPropertyType: separate component (button-brand-icon.figma.md) # merged into ButtonBrandIcon's `brand size` axis
   - name: disabled
     figmaPropertyType: component state (blocked) # disabled=true only with state=default
   - name: loading
@@ -211,7 +203,6 @@ nested:
     figmaComponentKey: d04070c1ade27f4f45c16b6f93329ab3325eb206
     iconSlot:
       codeProp: icon / iconRight # → INSTANCE_SWAP `icon`, `icon right`; glyphs nested directly
-      acceptsBrandIcon: true # brandIcon fills part="icon" in code (button.tsx:573); modeled in ButtonBrandIcon → button-brand-icon.figma.md
       size: follows button size — base 16 (Icon/Size/Base), sm 14 (Icon/Size/SM), lg 32 (Icon/Size/LG); padding per Icon/Padding/*
       colorSource:
         default: 'Button/Color/<color>/Base/Text (--icon-color)'
@@ -263,7 +254,7 @@ tokens: # names checked in the Foundation file (18.11.2026); 320 Button variable
   - { figmaVariable: '🧩 Component/Button/Link/Label/TextDecoration', resolved: true, bind: false } # underline, literal
   - { figmaVariable: '🧩 Component/Button/Link/UnderlineOffset', resolved: true, bind: false } # Figma has no bindable underline offset (setBoundVariable → "Unknown field", tested 20.11.2026) — literal textDecorationOffset on every color=link label; was AUTO (missing) until 20.11.2026
   - { figmaVariable: '🧩 Component/Button/Disabled/Label/TextDecoration', resolved: true, bind: false }
-# No breakpoint mixins in button.style.scss → no device: section. Brand-icon padding (static Mobile binding) → button-brand-icon.figma.md.
+# No breakpoint mixins in button.style.scss → no device: section.
 
 measurements: # confirmed by the user 18.11.2026, measured on the dev server (fresh build)
   drawnOption: base
@@ -424,8 +415,7 @@ measurements: # confirmed by the user 18.11.2026, measured on the dev server (fr
   The Variations entries row wraps (`layoutWrap`, `FILL`), and the tooltip entry's gap is 53px so
   the caption sits below the tooltip.
 - **Review 20.11.2026** (blind rebuild of this mapping, diffed against it): label default `Label`,
-  hover / press reactions, link underline offset, `wide`, `iconTurn` and `acceptsBrandIcon`
-  corrected above.
+  hover / press reactions, link underline offset, `wide` and `iconTurn` corrected above.
 - **Follow-up — ButtonGroup:** `ds-button-group` (`button-group/button-group.tsx`) is a wrapping
   sub-component of this family (`conventions/families.md` §1) and has no Figma set yet. Build it
   as its own `ButtonGroup` set (native slot of Button instances) in a separate run.
@@ -449,25 +439,12 @@ measurements: # confirmed by the user 18.11.2026, measured on the dev server (fr
 - **Code follow-up — link underline:** code renders the link label without underline: the
   `--mod-` value is set on `#button`, but the `--_` variable is resolved on `:host`. Figma keeps
   the underline (the token's intent).
-- **Code follow-up (23.11.2026) — closed:** disabled brand-icon button kept the colored icon; fixed in
-  code (`button.tsx:574` passes `disabled` to `ds-brand-icon`). Figma rebind tracked in
-  `button-brand-icon.figma.md`.
 - **Code follow-ups (review 20.11.2026):** the `loading` JSDoc says the label hides, but it stays;
   `inverted` on the nested icon has no effect; dead `is-circle` spinner overrides; padding / gap
   `0` are literals, not tokens.
 
 ## Brand icon
 
-`brandIcon` / `brandSize` are modeled by the separate `ButtonBrandIcon` component with its own doc
-frame (03.12.2026) → [`button-brand-icon.figma.md`](button-brand-icon.figma.md). The 23.11.2026
-Phase 2 proposal / build record (144 variants, `size` × `brand size` × `color`, loading excluded) is
-superseded there: one `brand size` axis (base · lg), loading included, disabled icon fills follow `disabled`.
-
-**Done in Figma (Button doc frame `6252:6`, 03.12.2026, ButtonBrandIcon build):** stack
-`6646:1621` moved out of `Sets` into the ButtonBrandIcon frame `7783:2918` (`Sets` keeps
-`Primary` / `Inverted`); Measurements lost the drawn `ButtonBrandIcon` instance (`6651:1628`), its
-10 spec markers / caption and table rows 4 _Brand icon_ / 7 _Brand padding_ — rows renumbered
-1–8 in table and drawing (Padding X 4, Gap 5, Border width 6, Radius 7, Text 8), drawing
-re-centred in `stage` (656 × 379), footnote's brand line removed. Re-reviewed 03.12.2026 (`button.figma-validation.md` Run 6):
-6f failed on centring (loading instance left where it shared a row with the brand instance) →
-both groups re-centred (centre 328) → pass; header `LAST UPDATED` → `03.12.2026`.
+`ds-button` has no brand props since #494: brand icon buttons are `ds-brand-button`, mapped in
+[`../brand-button/brand-button.figma.md`](../brand-button/brand-button.figma.md) (set `BrandButton`,
+own doc frame `7783:2918`). The Button doc frame `6252:6` holds no brand content (moved out 03.12.2026).

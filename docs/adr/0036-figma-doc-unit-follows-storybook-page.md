@@ -51,16 +51,3 @@ In Figma this means:
 - Adding or removing a `doc-config.ts` changes how the Figma library is structured; doing that means
   re-running the skill on the affected family.
 - Existing outputs (`card`, `button`) are regenerated, not migrated (the skill is still a POC).
-
-## Addendum (2026-12-03): Figma-only split sets
-
-`ButtonBrandIcon` is the first Figma-only component with its own documentation frame and mapping
-file (`packages/core/src/components/actions/button/button-brand-icon.figma.md`). It was split out of
-`Button` in Figma only: `ds-button` code is unchanged, there is no `ds-button-brand-icon` `.tsx` and
-no Storybook page of its own (its usage lives on the Button page, `BrandIcon` story). This is an
-exception to "one documentation frame per owner" and "one mapping file per `.tsx`". Approved
-2026-12-03.
-
-Check scripts (`check-mapping-coverage.mjs`, `figma-check-set.mjs`) find mapping files only as
-`<member>.figma.md` per `.tsx`, so they do not discover this file yet. It gets manual checks until
-the tooling is extended (issue pending).
