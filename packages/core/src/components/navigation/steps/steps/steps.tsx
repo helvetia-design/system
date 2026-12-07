@@ -66,6 +66,11 @@ export class Steps implements DsComponentInterface {
 
   private steplistEl?: HTMLElement
 
+  componentWillLoad() {
+    // Before the first render, so scoped SSR can place the steps into the named slot.
+    this.getSteps().forEach(step => step.setAttribute('slot', 'step'))
+  }
+
   componentDidLoad() {
     this.setup()
   }

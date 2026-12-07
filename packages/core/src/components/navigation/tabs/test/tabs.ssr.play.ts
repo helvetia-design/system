@@ -4,7 +4,6 @@ import {
   expectScreenshot,
   mountSsr,
   setupSsrVisualTest,
-  ssrMode,
   test,
   visualBaseline,
 } from '@helvetia-design/playwright'
@@ -32,18 +31,12 @@ const FIXME: Record<string, string> = {
   'vertical-cols': TALLER,
   'carousel': TALLER,
 }
-// Scoped SSR renders these differently from the shadow-DOM baseline.
-const SCOPED_FIXME: readonly string[] = ['brand-icons', 'navigation', 'navigation-vertical']
 const PAGE_URL = `/components/navigation/${TAG}/test/${TAG}.visual.html`
 
 test.describe('ssr', () => {
   VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
       test.fixme(variant in FIXME, FIXME[variant])
-      test.fixme(
-        ssrMode() === 'scoped' && SCOPED_FIXME.includes(variant),
-        'Scoped SSR differs from the baseline (#498)',
-      )
       const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
       const el = page.getByTestId(variant)
 

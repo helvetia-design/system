@@ -3,7 +3,6 @@ import {
   expectScreenshot,
   mountSsr,
   setupSsrVisualTest,
-  ssrMode,
   test,
   visualBaseline,
 } from '@helvetia-design/playwright'
@@ -12,8 +11,6 @@ import { TAG, VARIANTS } from './carousel.variants'
 
 const baseline = visualBaseline(TAG)
 const ssrBaseline = visualBaseline(TAG, `${TAG}.ssr.play.ts`)
-// Scoped SSR renders these differently from the shadow-DOM baseline.
-const SCOPED_FIXME: readonly string[] = ['brand-icons']
 const PAGE_URL = `/components/structure/${TAG}/test/${TAG}.visual.html`
 
 // The browser measures the overflow to show the controls, so the server markup has none.
@@ -22,10 +19,6 @@ const SSR_STATIC: readonly string[] = ['product', 'brand-icons']
 test.describe('ssr', () => {
   VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
-      test.fixme(
-        ssrMode() === 'scoped' && SCOPED_FIXME.includes(variant),
-        'Scoped SSR differs from the baseline (#498)',
-      )
       const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
       const el = page.getByTestId(variant)
 

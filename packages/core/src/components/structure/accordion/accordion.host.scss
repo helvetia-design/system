@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
@@ -57,6 +58,7 @@
 //
 // Header
 :host #header {
+  margin: 0; // global heading margins reach it in light DOM (scoped SSR)
   min-height: var(--_accordion-header-min-height);
   display: flex;
   justify-content: center;
@@ -177,7 +179,9 @@
   cursor: pointer;
 }
 
-:host(:not(.is-button)[open]:not([open=' false '])) {
+// Direct-child chains keep these state rules from reaching the internals of a nested accordion
+// (scoped SSR renders the nested accordion's markup inside this host's light DOM).
+:host(:not(.is-button)[open]:not([open=' false '])) > #header > #summary {
   #marker {
     // ds-token-check: intentional — fixed marker geometry, not brand-themeable
     transform: rotate(180deg);
@@ -220,19 +224,19 @@
     visibility: hidden;
   }
 
-  :host(.is-animated[open]:not([open=' false '])) #content {
+  :host(.is-animated[open]:not([open=' false '])) > #content {
     grid-template-rows: 1fr;
   }
 
-  :host(.is-animated[open]:not([open=' false '])) #content > #inner {
+  :host(.is-animated[open]:not([open=' false '])) > #content > #inner {
     visibility: visible;
   }
 
-  :host(.is-animated[open]:not([open=' false ']):not(.is-animating)) #content {
+  :host(.is-animated[open]:not([open=' false ']):not(.is-animating)) > #content {
     overflow: visible;
   }
 
-  :host(.is-animated.is-animating) #content {
+  :host(.is-animated.is-animating) > #content {
     overflow: hidden;
   }
 }

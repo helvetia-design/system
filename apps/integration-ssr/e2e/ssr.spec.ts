@@ -1,4 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
+import { ssrSerializeShadowRoot } from '@helvetia-design/core/ssr'
+
+// Mixed scoped mode: only the listed tags may keep a declarative shadow root.
+const dsdTags = (html: string) => [...html.matchAll(/<(ds-[a-z-]+)[^>]*>\s*<template shadowrootmode/g)].map(m => m[1])
+const SHADOW_DOM_TAGS: readonly string[] = ssrSerializeShadowRoot['declarative-shadow-dom'] ?? []
 
 test('server response is fully rendered HTML before any JS runs', async ({ request }) => {
   const response = await request.get('/')
@@ -42,9 +47,9 @@ const hydrated = async (page: Page, path: string) => {
   await expect(page.locator('#demo-metrics')).toContainText(/ready \d+ ms/, { timeout: 30_000 })
 }
 
-test('demo wc scoped: server response is scoped DSD-free HTML with head styles', async ({ request }) => {
+test('demo wc scoped: only listed tags keep DSD, head has styles', async ({ request }) => {
   const html = await (await request.get('/demo/wc/scoped')).text()
-  expect(html).not.toContain('shadowrootmode')
+  expect(dsdTags(html).filter(tag => !SHADOW_DOM_TAGS.includes(tag))).toEqual([])
   expect(html).toMatch(/<ds-button[\s>]/)
   expect(html).toMatch(/<head[\s\S]*<style[\s>][\s\S]*<\/head>/)
 })
@@ -129,9 +134,9 @@ test('demo index links all six pages', async ({ request }) => {
     for (const mode of ['ssr', 'scoped', 'csr']) expect(html).toContain(`href="/demo/${style}/${mode}"`)
 })
 
-test('demo css scoped: server response is scoped DSD-free HTML with head styles', async ({ request }) => {
+test('demo css scoped: only listed tags keep DSD, head has styles', async ({ request }) => {
   const html = await (await request.get('/demo/css/scoped')).text()
-  expect(html).not.toContain('shadowrootmode')
+  expect(dsdTags(html).filter(tag => !SHADOW_DOM_TAGS.includes(tag))).toEqual([])
   expect(html).toMatch(/<head[\s\S]*<style[\s>][\s\S]*<\/head>/)
 })
 
@@ -142,6 +147,16 @@ test('demo ?repeat is capped at 50 and falls back to 1', async ({ request }) => 
   expect(await count('?repeat=0')).toBe(1)
   expect(await count('?repeat=abc')).toBe(1)
 })
+
+// Stencil stops rendering after `maxHydrateCount` (default 300) components and leaves the rest as bare tags.
+for (const mode of ['ssr', 'scoped']) {
+  test(`demo wc ${mode}: every ds-heading is server-rendered at the maximum repeat`, async ({ request }) => {
+    const html = await (await request.get(`/demo/wc/${mode}?repeat=50`)).text()
+    const headings = html.match(/<ds-heading\b[^>]*>/g) ?? []
+    expect(headings.length).toBeGreaterThan(300)
+    expect(headings.filter(tag => !/\bhydrated\b/.test(tag))).toEqual([])
+  })
+}
 
 test('demo: unknown style or mode is 404', async ({ request }) => {
   expect((await request.get('/demo/foo/ssr')).status()).toBe(404)

@@ -34,4 +34,19 @@ describe('renderSsr mode', () => {
     expect(calls[0]).toMatchObject({ fullDocument: true, serializeShadowRoot: 'scoped' })
     expect(ssrMode()).toBe('scoped')
   })
+
+  it('passes a mixed per-tag config through and reports scoped', async () => {
+    const mixed = { 'default': 'scoped', 'declarative-shadow-dom': ['ds-tabs'] }
+    metadata = { serializeShadowRoot: mixed }
+    const { calls, renderToString } = fakeRender()
+    await renderSsr(renderToString, '<ds-tag></ds-tag>', 'http://x/', 'test')
+    expect(calls[0]).toMatchObject({ fullDocument: true, serializeShadowRoot: mixed })
+    expect(ssrMode()).toBe('scoped')
+  })
+
+  it('lifts the 300-component default so later components still render', async () => {
+    const { calls, renderToString } = fakeRender()
+    await renderSsr(renderToString, '<ds-tag></ds-tag>', 'http://x/', 'test')
+    expect(calls[0]).toMatchObject({ maxHydrateCount: Number.MAX_SAFE_INTEGER })
+  })
 })

@@ -1,9 +1,23 @@
 /**
- * `el.children` filtered by `predicate` — the `:scope > selector` pattern without `:scope`, which
+ * The slotted children of `el` filtered by `predicate` — the `:scope > selector` pattern without `:scope`, which
  * Stencil's mock-doc query engine (used during SSR) doesn't support.
+ * Scoped SSR has no shadow root: Stencil moves slotted nodes into the component's own markup, so they are
+ * no longer `el.children`; look for descendants whose closest `el` tag is `el` instead.
  */
 export const directChildren = <T extends Element = Element>(el: Element, predicate: (child: Element) => boolean): T[] =>
-  Array.from(el.children).filter(predicate) as T[]
+  (el.shadowRoot
+    ? Array.from(el.children)
+    : Array.from(el.querySelectorAll('*')).filter(child => child.closest(el.tagName) === el)
+  ).filter(predicate) as T[]
+
+/**
+ * Copies the Stencil scope classes (`sc-ds-x`) of `root` to every descendant. Scoped SSR styles only elements that
+ * carry them, which markup injected through `innerHTML` or a library lacks. With shadow DOM `root` has none.
+ */
+export const copyScopeClasses = (root: Element | null | undefined) => {
+  const scope = root?.className.split(' ').filter(c => /^sc-.*[^-]$/.test(c) && !/-[hs]$/.test(c)) ?? []
+  if (scope.length) root?.querySelectorAll('*').forEach(el => el.classList.add(...scope))
+}
 
 export const byTagName =
   (tagName: string) =>

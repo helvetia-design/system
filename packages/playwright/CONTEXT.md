@@ -189,7 +189,7 @@ Helpers:
 - `assertHydrated(page)` fails on console errors since `trackConsoleErrors(page)` and on leftover `c-id` attributes. `mountSsr()` uses it too.
 - `visualBaseline(tag, visualTestFile?)(name)` names the baseline of `screenshot(tag)(name)` in `<tag>.visual.play.ts`. The `🧬 SSR` projects resolve it through its `snapshotPathTemplate`, so no baseline is renamed.
 
-**Two server render modes.** The `🧬 SSR` project renders declarative shadow DOM, `🧬 SSR / Scoped` renders `serializeShadowRoot: 'scoped'` (ADR 0042). Both match the same `*.ssr.play.ts` files and compare against the same baselines. `renderSsr()` (used by `setupSsrVisualTest` and `mountSsr`) reads the mode from the project `metadata.serializeShadowRoot`, default DSD. `ssrMode()` returns it, inside a test body only. Mark a component that fails in one mode:
+**Two server render modes.** The `🧬 SSR` project renders declarative shadow DOM, `🧬 SSR / Scoped` renders the mixed config (`ssrSerializeShadowRoot` from `@helvetia-design/core/ssr`: scoped, with complex families as DSD; ADR 0042). Both match the same `*.ssr.play.ts` files and compare against the same baselines. `renderSsr()` (used by `setupSsrVisualTest` and `mountSsr`) passes the project `metadata.serializeShadowRoot` (a mode or a per-tag config) through, default DSD. `ssrMode()` returns `scoped` for a config whose default is scoped, inside a test body only. Mark a component that fails in one mode:
 
 ```typescript
 const SCOPED_FIXME: Record<string, string> = { closeable: 'shifts on hydration, #123' }
@@ -200,7 +200,7 @@ Never run `--update-snapshots` on `🧬 SSR / Scoped`.
 
 **Server needs the hydrate target.** The client only adopts server markup when the dev server was built with `DS_SSR_TESTING=true` (Stencil compiles the adoption code path only next to a `dist-hydrate-script` target). `playwright.config.mts` starts it that way, but `reuseExistingServer: true` reuses whatever already listens on :4000 — a plain `pnpm start` makes every variant fail with `assertHydrated: N leftover c-id attribute(s)`. Stop that server (or start with `DS_SSR_TESTING=true`). A prod build (CI) always has it. Baselines are linux PNGs: on macOS the first screenshot reports `snapshot doesn't exist` — run with `--ignore-snapshots` to check hydration only.
 
-**Scoped needs a prod-mode client build.** The Stencil dev runtime (`stencil build --dev`, what `pnpm start` serves) doesn't adopt scoped markup into the shadow root, so `🧬 SSR / Scoped` fails against it. Locally: `pnpm --filter @helvetia-design/core build`, serve `www` (`node web-server.js`) on another port, run with `BASE_URL`. CI is prod-mode. Consumers ship production builds, so they are unaffected.
+**Scoped needs HMR off.** With HMR the dev client appends component `<style>` elements into the shadow root, and Stencil only adopts scoped markup into an empty one. `stencil.config.ts` sets `devServer.reloadStrategy: 'pageReload'` under `DS_SSR_TESTING`, so a server started that way hydrates scoped markup. A plain `pnpm start` (HMR) does not; neither does it hydrate DSD markup (see above).
 
 The `variants.ts` file exists because Playwright does not allow a test file to import another test file.
 
@@ -217,7 +217,7 @@ await expectScreenshot(el, 'server')
 await ssr.hydrate()
 ```
 
-The held bundle blocks `domcontentloaded` and `load`. Use `page.mainFrame().goto()`, because the fixture's `page.goto()` waits for `document.fonts.ready`, which can stay pending while the bundle is held. `waitForServerMarkup()` waits for the parser, stylesheets, images, and fonts. `waitForChanges()` returns early while the bundle is held.
+The held bundle blocks `domcontentloaded` and `load`. Use `page.mainFrame().goto()`, because the fixture's `page.goto()` waits for `document.fonts.ready`, which can stay pending while the bundle is held. `waitForServerMarkup()` waits for the parser, stylesheets, images, and fonts. It polls on a timer and skips `document.fonts.ready` outside Chromium, so it also works in Firefox and WebKit. `waitForChanges()` returns early while the bundle is held.
 
 #### Components that finish rendering in the browser
 

@@ -119,7 +119,10 @@ export class Tab implements DsComponentInterface {
     if (this.navigation) {
       return (
         <Host role="none" class={hostClass}>
-          <slot />
+          {/* Scoped SSR matches `::slotted(a)` only below an element carrying the slot scope class, so the slot needs a parent. */}
+          <div class="link">
+            <slot />
+          </div>
         </Host>
       )
     }

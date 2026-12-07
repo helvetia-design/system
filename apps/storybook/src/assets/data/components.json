@@ -1,7 +1,7 @@
 {
   "compiler": {
     "name": "@stencil/core",
-    "version": "4.45.3",
+    "version": "4.45.5",
     "typescriptVersion": "5.8.3"
   },
   "components": [
@@ -1462,7 +1462,7 @@
             "parameters": [
               {
                 "name": "alert",
-                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
                 "docs": ""
               }
             ],
@@ -1490,7 +1490,7 @@
           "parameters": [
             {
               "name": "alert",
-              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
               "docs": ""
             }
           ],
@@ -41411,15 +41411,19 @@
         },
         {
           "name": "part",
-          "text": "section - The notification container element."
+          "text": "section - The notification surface: background, border, padding and the status icon."
         },
         {
           "name": "part",
-          "text": "close - The close button."
+          "text": "close - The close button, rendered when `closable` is set."
         },
         {
           "name": "part",
-          "text": "heading - The notification heading."
+          "text": "heading - The heading text, rendered when `heading` is set."
+        },
+        {
+          "name": "part",
+          "text": "content - The message content from the default slot."
         }
       ],
       "encapsulation": "shadow",
@@ -41519,7 +41523,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the element\nColor type primary is deprecated, please use info instead.",
+          "docs": "Defines the color of the element",
           "docsTags": [],
           "values": [
             {
@@ -41613,6 +41617,67 @@
           "setter": false
         },
         {
+          "name": "headingLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+          "complexType": {
+            "original": "HeadingTag",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+            "references": {
+              "HeadingTag": {
+                "location": "import",
+                "path": "../../structure/heading/heading.interfaces",
+                "id": "src/components/structure/heading/heading.interfaces.ts::HeadingTag",
+                "referenceLocation": "HeadingTag"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h2'"
+            }
+          ],
+          "default": "'h2'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            },
+            {
+              "value": "p",
+              "type": "string"
+            },
+            {
+              "value": "span",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "noIcon",
           "type": "boolean",
           "complexType": {
@@ -41659,7 +41724,7 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": false,
-          "docs": "Defines the size of the notification, sm or md.",
+          "docs": "Defines the size of the notification. Unset is the base size; `sm` reduces the padding.",
           "docsTags": [],
           "values": [
             {
@@ -41826,6 +41891,14 @@
           "docs": "Width of the icon column."
         },
         {
+          "name": "--notification-icon-inset",
+          "docs": "Space between the card's left border and the icon, and between the icon and the text."
+        },
+        {
+          "name": "--notification-brand-icon-top",
+          "docs": "Top offset of a slotted brand icon."
+        },
+        {
           "name": "--notification-p",
           "docs": "Padding inside the notification."
         },
@@ -41843,15 +41916,19 @@
       "parts": [
         {
           "name": "close",
-          "docs": "The close button."
+          "docs": "The close button, rendered when `closable` is set."
+        },
+        {
+          "name": "content",
+          "docs": "The message content from the default slot."
         },
         {
           "name": "heading",
-          "docs": "The notification heading."
+          "docs": "The heading text, rendered when `heading` is set."
         },
         {
           "name": "section",
-          "docs": "The notification container element."
+          "docs": "The notification surface: background, border, padding and the status icon."
         }
       ],
       "customStates": [],
@@ -43700,6 +43777,86 @@
           ]
         },
         {
+          "name": "🧩 Component / Notification / Icon / Inset / SM",
+          "cssVarName": "--ds-notification-icon-inset-sm",
+          "value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-padding-xs",
+              "figmaName": "Alias / Space / Padding / XS"
+            },
+            {
+              "cssVar": "--ds-notification-icon-inset-sm",
+              "figmaName": "Component / Notification / Icon / Inset / SM"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Icon",
+            "Inset",
+            "SM"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Icon / Inset / Base",
+          "cssVarName": "--ds-notification-icon-inset-base",
+          "value": "{🔗 Alias.↔️ Space.Padding.SM}",
+          "nativeValue": "{\"value\":0.75,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-12",
+              "figmaName": "Global / Dimension / Space / 12"
+            },
+            {
+              "cssVar": "--ds-space-padding-sm",
+              "figmaName": "Alias / Space / Padding / SM"
+            },
+            {
+              "cssVar": "--ds-notification-icon-inset-base",
+              "figmaName": "Component / Notification / Icon / Inset / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Icon",
+            "Inset",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / BrandIcon / Top",
+          "cssVarName": "--ds-notification-brandicon-top",
+          "value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-padding-xs",
+              "figmaName": "Alias / Space / Padding / XS"
+            },
+            {
+              "cssVar": "--ds-notification-brandicon-top",
+              "figmaName": "Component / Notification / BrandIcon / Top"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "BrandIcon",
+            "Top"
+          ]
+        },
+        {
           "name": "🧩 Component / Notification / Close / Size",
           "cssVarName": "--ds-notification-close-size",
           "value": "{🔗 Alias.📏 Size.Icon.Base}",
@@ -43737,6 +43894,11 @@
           },
           {
             "name": "heading",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "liveRegion",
             "type": "Locator",
             "docs": ""
           }
@@ -62857,6 +63019,67 @@
           "setter": false
         },
         {
+          "name": "headingLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+          "complexType": {
+            "original": "HeadingTag",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+            "references": {
+              "HeadingTag": {
+                "location": "import",
+                "path": "../../../structure/heading/heading.interfaces",
+                "id": "src/components/structure/heading/heading.interfaces.ts::HeadingTag",
+                "referenceLocation": "HeadingTag"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h2'"
+            }
+          ],
+          "default": "'h2'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            },
+            {
+              "value": "p",
+              "type": "string"
+            },
+            {
+              "value": "span",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "icon",
           "type": "string",
           "complexType": {
@@ -63956,6 +64179,11 @@
           },
           {
             "name": "actions",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "liveRegion",
             "type": "Locator",
             "docs": ""
           }
@@ -75722,6 +75950,67 @@
           "setter": false
         },
         {
+          "name": "headingLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+          "complexType": {
+            "original": "HeadingTag",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+            "references": {
+              "HeadingTag": {
+                "location": "import",
+                "path": "../../../structure/heading/heading.interfaces",
+                "id": "src/components/structure/heading/heading.interfaces.ts::HeadingTag",
+                "referenceLocation": "HeadingTag"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Defines the heading element of the notification. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h2'"
+            }
+          ],
+          "default": "'h2'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            },
+            {
+              "value": "p",
+              "type": "string"
+            },
+            {
+              "value": "span",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "icon",
           "type": "string",
           "complexType": {
@@ -77029,6 +77318,11 @@
           },
           {
             "name": "action",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "liveRegion",
             "type": "Locator",
             "docs": ""
           }
@@ -79880,7 +80174,7 @@
       "path": "src/components/actions/button/button.interfaces.ts"
     },
     "src/components/overlays/tooltip/tooltip.interfaces.ts::TooltipPlacement": {
-      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\"",
       "docstring": "",
       "path": "src/components/overlays/tooltip/tooltip.interfaces.ts"
     },
@@ -80395,7 +80689,7 @@
       "path": "src/components/indicators/badge/badge.interfaces.ts"
     },
     "src/components/overlays/popup/popup.interfaces.ts::PopupPlacement": {
-      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top-start\" | \"top-end\" | \"right-start\" | \"right-end\" | \"bottom-start\" | \"bottom-end\" | \"left-start\" | \"left-end\"",
+      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\" | \"top-start\" | \"top-end\" | \"right-start\" | \"right-end\" | \"bottom-start\" | \"bottom-end\" | \"left-start\" | \"left-end\"",
       "docstring": "",
       "path": "src/components/overlays/popup/popup.interfaces.ts"
     },
@@ -80550,7 +80844,7 @@
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::Alert": {
-      "declaration": "{\n  color?: AlertColors\n  heading: string\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
+      "declaration": "{\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -80563,6 +80857,11 @@
       "declaration": "\"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
       "docstring": "",
       "path": "src/components/overlays/alert/snackbar/snackbar.interfaces.ts"
+    },
+    "src/components/structure/heading/heading.interfaces.ts::HeadingTag": {
+      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+      "docstring": "",
+      "path": "src/components/structure/heading/heading.interfaces.ts"
     },
     "src/components/overlays/alert/snackbar/snackbar.interfaces.ts::SnackbarCloseClickDetail": {
       "declaration": "export type SnackbarCloseClickDetail = MouseEvent",
@@ -80805,7 +81104,7 @@
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
     "src/components/structure/heading/heading.interfaces.ts::HeadingSpace": {
-      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
+      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
@@ -80885,7 +81184,7 @@
       "path": "src/components/structure/text/text.interfaces.ts"
     },
     "src/components/structure/text/text.interfaces.ts::TextSpace": {
-      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
+      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
     }

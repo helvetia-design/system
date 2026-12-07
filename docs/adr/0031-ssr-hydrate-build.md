@@ -8,7 +8,7 @@ Date: 2026-09-09
 
 Accepted
 
-Amended by [ADR 0042](0042-scoped-ssr-for-non-react-consumers.md): non-React consumers use scoped SSR.
+Amended by [ADR 0042](0042-scoped-ssr-for-non-react-consumers.md): non-React consumers use scoped SSR. Amended by [ADR 0044](0044-shadow-root-reset-in-component-styles.md): the global style is no longer prepended to declarative shadow roots; the reset ships in each component style.
 
 ## Context
 
@@ -53,6 +53,12 @@ the follow-up tickets in
    `clientModule: './components.js'` is also set: the generator requires it
    whenever `hydrateModule` is set, so the server file can namespace-import
    the sibling client wrappers.
+
+   Amended: `hydrateModule` is `'@helvetia-design/core/ssr-hydrate'`, a thin
+   wrapper around `hydrate/` that defaults `maxHydrateCount` to unlimited. The
+   output target builds the `renderToString` options itself and cannot pass
+   it, and Stencil stops hydrating after 300 components (default), leaving
+   later ones, e.g. the `ds-heading` inside a `ds-card-title`, as bare tags.
 
 3. **Planned: `"node"` condition, not `"react-server"`, on
    `@helvetia-design/react`.** Next.js's SSR pass runs under the `"node"`

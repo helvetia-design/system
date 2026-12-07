@@ -13,7 +13,9 @@ import {
   Watch,
 } from '@stencil/core'
 import {
+  byTagName,
   deserializeBooleanAttribute,
+  directChildren,
   Logger,
   type LogInstance,
   stopEventBubbling,
@@ -367,8 +369,12 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
   private readItemsFromSlot() {
     const slot = this.el.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])')
 
-    if (slot) {
-      const assignedElements = slot?.assignedElements({ flatten: true }) || []
+    // Scoped SSR has no shadow root and no slot element: read the items from the light DOM instead.
+    const assignedElements = this.el.shadowRoot
+      ? slot?.assignedElements({ flatten: true })
+      : directChildren(this.el, byTagName('DS-SEGMENT-ITEM'))
+
+    if (assignedElements) {
       const segmentItems = assignedElements.filter(el => el.tagName.toLowerCase() === 'ds-segment-item')
 
       this.items = segmentItems.map(el => {
@@ -495,7 +501,7 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
               {item.svg && <ds-icon svg={item.svg}></ds-icon>}
               {!this.iconOnly && (
                 <span id="content">
-                  <span class="ds-label">{item.label}</span>
+                  <span>{item.label}</span>
                   {item.description && <span class="description">{item.description}</span>}
                 </span>
               )}

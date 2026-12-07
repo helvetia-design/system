@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import compression from 'compression'
 import express from 'express'
 import { renderToString } from '@helvetia-design/core/hydrate'
+import { ssrRenderOptions } from '@helvetia-design/core/ssr'
 
 // Server-rendered fragment: real markup for every ds-* custom element, already inside a
 // declarative shadow root, before any client-side JavaScript runs.
@@ -572,7 +573,7 @@ const demoIndex = `<!doctype html>
 `
 
 const DEMO_STYLES = ['wc', 'css'] as const
-// scoped = SSR without shadow roots: each component's CSS emitted once in <head>
+// scoped = SSR mostly without shadow roots: component CSS emitted once in <head>; complex families stay shadow DOM (@helvetia-design/core/ssr)
 const DEMO_MODES = ['ssr', 'scoped', 'csr'] as const
 type DemoStyle = (typeof DEMO_STYLES)[number]
 type DemoMode = (typeof DEMO_MODES)[number]
@@ -588,12 +589,12 @@ async function renderDemo(style: DemoStyle, mode: DemoMode, repeat: number): Pro
   if (mode === 'csr') return shell(title, fragment)
   if (mode === 'scoped') {
     // full document: scoped mode puts the component CSS into <head>, which a fragment render drops
-    return (
-      (await renderToString(shell(title, fragment), { fullDocument: true, serializeShadowRoot: 'scoped' })).html ?? ''
-    )
+    return (await renderToString(shell(title, fragment), ssrRenderOptions)).html ?? ''
   }
   const { html } = await renderToString(fragment, {
     fullDocument: false,
+    // Stencil stops after 300 components by default; ?repeat=50 needs thousands
+    maxHydrateCount: ssrRenderOptions.maxHydrateCount,
     serializeShadowRoot: 'declarative-shadow-dom',
   })
   return shell(title, html ?? '')
@@ -620,7 +621,7 @@ app.get('/demo/:style/:mode', async (req, res) => {
   // capped so a typo can't make the server render forever
   // explicit bound check (not Math.min) so CodeQL sees the guard (js/resource-exhaustion)
   const n = Number(req.query.repeat)
-  const repeat = n >= 1 && n <= 50 ? Math.floor(n) : 1
+  const repeat = n > 50 ? 50 : n >= 1 ? Math.floor(n) : 1
   res.type('html').send(await renderDemo(style, mode, repeat))
 })
 

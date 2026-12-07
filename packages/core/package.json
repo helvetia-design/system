@@ -41,6 +41,14 @@
       "import": "./loader/index.js",
       "require": "./loader/index.cjs.js"
     },
+    "./ssr": {
+      "types": "./ssr.d.mts",
+      "default": "./ssr.mjs"
+    },
+    "./ssr-hydrate": {
+      "types": "./ssr-hydrate.d.mts",
+      "default": "./ssr-hydrate.mjs"
+    },
     "./hydrate": {
       "types": "./hydrate/index.d.ts",
       "import": "./hydrate/index.mjs",
@@ -53,7 +61,11 @@
     "dist/",
     "docs/",
     "hydrate/",
-    "loader/"
+    "loader/",
+    "ssr-hydrate.d.mts",
+    "ssr-hydrate.mjs",
+    "ssr.d.mts",
+    "ssr.mjs"
   ],
   "scripts": {
     "build": "node ../../scripts/build-core.mjs",
