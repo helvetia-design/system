@@ -131,7 +131,7 @@ nested:
   - childTag: ds-spinner
     childMappingFile: ../../indicators/spinner/spinner.figma.md
     figmaComponentKey: 8c6b86b1d794f09808f16b3759bf486e6a1b83b8 # Spinner (logo)
-    note: 'loading=true only, in the icon position; rescaled to 80 / 176 (Figma ignores a size binding on the Spinner instance); logo fill → Button/Color/Disabled/Base/Text.'
+    note: 'loading=true only, in the icon position; rescaled to 80 / 176, not bound to BrandButton/Spinner/Size/* (a width/height binding resets the HUG instance to its 64 master size; FIXED + binding sizes the box but not the inner logo); logo fill → Button/Color/Disabled/Base/Text.'
 
 variations: [] # no show boolean in the set
 
@@ -151,22 +151,26 @@ tokens: # variableId from Base.tokens.json (css-token-lookup.mjs); libraryKey = 
   - {
       cssVar: --ds-brand-button-spinner-size-base,
       figmaVariable: 🧩 Component/BrandButton/Spinner/Size/Base,
-      variableId: null, # not synced to Figma yet; not bindable on the Spinner instance (rescaled, see nested)
-    } # 80, aliases BrandIcon/Size/Base (brand-button.style.scss:33)
+      variableId: 'VariableID:471:996',
+      libraryKey: ffbc07846cfc159751da436af4dcec2b93da6b5e,
+      bind: false,
+    } # 80, aliases BrandIcon/Size/Base (brand-button.style.scss:33); not bindable, rescaled (see nested)
   - {
       cssVar: --ds-brand-button-spinner-size-lg,
       figmaVariable: 🧩 Component/BrandButton/Spinner/Size/LG,
-      variableId: null, # not synced to Figma yet; not bindable on the Spinner instance (rescaled, see nested)
-    } # 176, aliases BrandIcon/Size/LG (brand-button.style.scss:39)
+      variableId: 'VariableID:471:997',
+      libraryKey: 0c3986e9edfeb15eafe5a07bd495bd8dbb7e9b9a,
+      bind: false,
+    } # 176, aliases BrandIcon/Size/LG (brand-button.style.scss:39); not bindable, rescaled (see nested)
   - {
       cssVar: --ds-brand-button-padding-mobile,
-      figmaVariable: 🧩 Component/BrandButton/Padding/Mobile, # Figma name: Button/BrandIcon/Padding/Mobile
+      figmaVariable: 🧩 Component/BrandButton/Padding/Mobile,
       variableId: 'VariableID:13:1341',
       libraryKey: 54b643347b5630c3832d8ee67f67178a56024038,
     } # 12, all four sides, static
   - {
       cssVar: --ds-brand-button-padding-tablet,
-      figmaVariable: 🧩 Component/BrandButton/Padding/Tablet, # Figma name: Button/BrandIcon/Padding/Tablet
+      figmaVariable: 🧩 Component/BrandButton/Padding/Tablet,
       variableId: 'VariableID:13:1342',
       libraryKey: b5efec960d0e1752433294c17989c759f243e52d,
       bind: false,
@@ -344,7 +348,7 @@ measurements: # measured on the dev server (brand-button.visual.html, viewports 
         show: drawn,
         instance: loading,
         source: 'brand-button.style.scss:32–41',
-        note: 'table shows the code tokens; the Figma spinner is rescaled to 80 / 176 (= BrandIcon/Size/*), not variable-bound',
+        note: 'table shows the code tokens; the Figma spinner is rescaled to 80 / 176 (= BrandButton/Spinner/Size/*), not variable-bound',
         values:
           {
             base: { px: 80, token: 🧩 Component/BrandButton/Spinner/Size/Base },
@@ -442,13 +446,11 @@ measurements: # measured on the dev server (brand-button.visual.html, viewports 
 
 1. **Padding tablet+ not modeled.** Figma binds `BrandButton/Padding/Mobile` (12) statically; code
    switches to 24 from tablet, and there is no `/Device` routing variable for it.
-2. **Stale Figma variable names.** `VariableID:13:1341` / `13:1342` are still named
-   `Button/BrandIcon/Padding/{Mobile,Tablet}` in Figma; the next full token sync renames them in
-   place (token-check #3).
-3. **Spinner size not variable-bound.** Figma ignores a size binding on the Spinner instance, so the 8
-   loading variants rescale it to 80 / 176 (= `BrandIcon/Size/{Base,LG}`, the values
-   `BrandButton/Spinner/Size/*` aliases). `BrandButton/Spinner/Size/{Base,LG}` has no Figma id yet;
-   after the next full token sync, record its id + libraryKey in `tokens:`.
+2. **Spinner size not variable-bound.** A width / height binding on the Spinner instance resets it
+   to its 64 master size (HUG wins); with FIXED sizing the box takes 80 / 176 but the inner logo
+   stays 64. A wrapper frame is not allowed (nested DS components stay plain instances), so the 8
+   loading variants rescale the instance to 80 / 176 — the values of
+   `BrandButton/Spinner/Size/{Base,LG}` (`VariableID:471:996` / `471:997`).
 
 ### Open items
 
