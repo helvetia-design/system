@@ -1,6 +1,6 @@
 # brand-button → Figma mapping
 
-> **Status:** set built, Measurements drawn and reviewed (see Notes → Open items). Code: `brand-button.tsx`, `brand-button.style.scss`, `brand-button.host.scss` (forwards the
+> **Status:** built, confirmed by dev (07.12.2026); awaiting UX designer sign-off; Measurements drawn and reviewed (see Notes → Open items). Code: `brand-button.tsx`, `brand-button.style.scss`, `brand-button.host.scss` (forwards the
 > `.ds-button` stylesheet). Token check: `brand-button.token-check.md`. Validation:
 > `brand-button.figma-validation.md`.
 
