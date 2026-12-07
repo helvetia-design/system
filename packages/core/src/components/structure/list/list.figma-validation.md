@@ -5,7 +5,7 @@
 > Run: 23.11.2026. File `NzMFv5HwO14Mmro8bWyvlO`, page `Core / Structure`, doc frame `6548:2182`. Read-only; no temporary instances on the `List` sets (4c: 0 icon slots).
 > Sets: List `6562:3252`, ListInverted `6562:3387`. Sub-component report: `item/item.figma-validation.md`.
 
-**Verdict: `blocked`** (family verdict = worst of both reports; `ds-item` is `blocked` too) — no failing check; 6e `not verified` (13 of 20 variations have no baselined snapshot until `/update-screenshots` runs). Re-run 2 (23.11.2026) after the `ds-item` repairs; step 0 re-run in full on the updated script (all `ds-list` rows unchanged: `pass`, numeric `review` = documented width 480 literal, now a `bind: false` entry in `tokens:`).
+**Verdict: `blocked`** (family verdict = worst of both reports; `ds-item` is `blocked` too) — no failing check; 6e partly verified 08.12.2026 (4 of 10 Item variations match `list-basic`; 6 variations plus `ListInverted` stay `not verified` because `list.visual.html` / `VARIANTS_HOST` has no case for them, so re-baselining cannot close the gap). Re-run 2 (23.11.2026) after the `ds-item` repairs; step 0 re-run in full on the updated script (all `ds-list` rows unchanged: `pass`, numeric `review` = documented width 480 literal, now a `bind: false` entry in `tokens:`).
 
 ## Step 0 — check scripts (rows copied unchanged)
 
@@ -108,9 +108,9 @@ Snapshots `list-basic` (3–4 rows, border between items, no hover) vs Figma `Li
 
 ### 6d — pass
 
-### 6e — not verified
+### 6e — partly verified (re-run 08.12.2026), rest not verified
 
-User decision 23.11.2026: continue to Phase 6 without `/update-screenshots`; re-run 6e once the baselines exist. See `item/item.figma-validation.md` 6e: 13 of 20 variations have no baselined snapshot until `/update-screenshots` runs.
+User decision 23.11.2026: continue to Phase 6 without `/update-screenshots`. Re-run 08.12.2026 after `ca55542d3`: that commit only re-baselined `list-ordered` / `list-download` (see their own reports, both `pass`). `List` has no Variations previews of its own. The `Item` variations are compared in `item/item.figma-validation.md` 6e: `show label`, `show description`, `show icon` and `show content` match `list-basic`. Still not verified, and with no test case to produce a baseline: `label size h1…h5`, `all on`, and `ListInverted` / `size=lg` (the `inverted` section is in `list.visual.html` but missing from `VARIANTS_HOST`). 0 mismatches, 0 repairs.
 
 ### 6f — pass
 

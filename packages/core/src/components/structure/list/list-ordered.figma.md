@@ -1,10 +1,10 @@
 # list-ordered → Figma mapping
 
-> **Status: built, Copy me done (07.12.2026); review blocked on a stale snapshot; documentation frames approved by human (08.12.2026).**
+> **Status: built, Copy me done (07.12.2026); review pass (6c re-run 08.12.2026 on the new baseline); documentation frames approved by human (08.12.2026).**
 > Own doc frame `ListOrdered Documentation` (`8446:8168`, cloned from the template, header filled) › `Sets` › `Primary`
 > (`8446:8179`); template `Component` set and `Inverted` stack deleted. Built straight to both sizes on the structure of the
-> approved `ListLinked` default. Review: `list-ordered.figma-validation.md` → **blocked** (6c: the `list-ordered` snapshot of
-> 23.09.2026 predates the current badge colours; needs `/update-screenshots`, user-invoked).
+> approved `ListLinked` default. Review: `list-ordered.figma-validation.md` → **pass** (6c re-run 08.12.2026 on the `ca55542d3` baseline; the stale
+> 23.09.2026 snapshot was the only blocker).
 > Checkpoint — Component set: **approved by human (08.12.2026)** (https://www.figma.com/design/NzMFv5HwO14Mmro8bWyvlO?node-id=8446-8168).
 > Checkpoint — 👉 Copy me (`8446:8172`): instance `8448:1432` of `size=base`, no override — **approved by human (08.12.2026)**.
 > Checkpoint — 📐 Anatomy (`8455:8692`): composition diagram built on human request (07.12.2026) — **approved by human (08.12.2026)**. 🔀 Variations: placeholder stays deleted (template expects it only for show booleans).
@@ -38,7 +38,7 @@ copyMe: { sectionNodeId: '8446:8172', instanceNodeId: '8448:1432' }
 sectionsDeleted: [variations] # no show boolean
 anatomySectionNodeId: '8455:8692'
 measurementsSectionNodeId: '8455:8746'
-validation: ./list-ordered.figma-validation.md # blocked (6c stale snapshot), 07.12.2026
+validation: ./list-ordered.figma-validation.md # pass (6c re-run on new baseline), 08.12.2026
 slotLayoutOverride: 'Item icon SLOT → HUG on the 8 nested Items (workaround for the FIXED 16×16 Item master slot)'
 defaultVariant: 'size=base'
 description: >-

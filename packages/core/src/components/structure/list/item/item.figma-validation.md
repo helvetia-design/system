@@ -6,7 +6,7 @@
 > Read-only; temporary instances for 4c: created 432, removed 432 (off the sets, same script).
 > Sets: Item `6551:3200`, ItemInverted `6555:2540`, ItemAccordion `6558:3886`, ItemAccordionInverted `6560:2893`.
 
-**Verdict: `blocked`** (family verdict: see `list.figma-validation.md`) — no failing check; 1 check `not verified` (6e: 13 of 20 variations have no baselined snapshot).
+**Verdict: `blocked`** (family verdict: see `list.figma-validation.md`) — no failing check; 6e partly verified 08.12.2026 (4 of 10 Item variations match `list-basic`). 6 are `not verified` because `list.visual.html` has no case for them (label size h1…h5, all on), and the `inverted` case is not in `VARIANTS_HOST`. See 6e.
 
 > History: run 1 (23.11.2026, morning) was `fail`: 4a (token list incomplete) and step 0 axis / combination rows (script limit with split sets). Both fixed (mapping file, script `axes:` / `figmaCheck.stateless`); this is re-run 2, full step 0 on the updated script. See "Repair log".
 
@@ -138,9 +138,16 @@ Screenshots (every vertical / horizontal grid line visible): Item `6553:2456`, I
 
 Hover / active / disabled and `inverted` are not in the snapshots (no `inverted` case in `list.visual.play.ts` `VARIANTS_HOST`) — skipped.
 
-### 6e — not verified
+### 6e — partly verified (re-run 08.12.2026), rest not verified
 
-Variations whose test case is in `list.visual.html` but not in the baselined snapshots: `show label · label size h1…h5`, `show description`, `show icon`, `show content`, `all on` (`list-basic`, 6 of 10 are new), `list-accordion` equivalents (7 of 10). `show label` (both previews) compare with the existing snapshot ✓ (label left, border; accordion caret). Needs `/update-screenshots` on the PR, then re-run.
+After the accordion split the Variations section (`6548:2187`) holds 10 `Item` previews (the `ItemAccordion` ones are deleted). The new baselines (`ca55542d3`) only changed `list-ordered` / `list-download`; `list-basic` (unchanged) is the only baseline with Item variations. Compared with `list-basic` Desktop linux:
+
+- `show label` ↔ Item 1: bold navy label, grey bottom border ✓
+- `show description` ↔ Item 2: regular navy description under the label ✓ (baseline also shows the label)
+- `show icon` ↔ Item 4: icon slot left of the text, text offset 32px (16 glyph + 16 gap) ✓; the Figma preview is blank because the slot `defaultFill: empty` (mapping decision, code `<slot name="icon">` renders only what is slotted)
+- `show content` ↔ Item 3: content slot in the text column ✓; Figma preview blank for the same reason
+
+**Not verified (6):** `show label · label size h1…h5` (5) and `all on` (1). These are missing because `list.visual.html` has **no case** for them — no `label-size` attribute anywhere in `test/`, and no item with icon, label, description and content together — so `/update-screenshots` will not produce them. `ItemInverted` is also unbaselined: the `inverted` section exists in `list.visual.html`, but `VARIANTS_HOST` in `list.variants.ts` leaves `inverted` out. Closing the gap needs new test cases (handoff to the component-engineer), not re-baselining. 0 mismatches, 0 repairs.
 
 ### 6f — pass
 

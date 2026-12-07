@@ -35,7 +35,7 @@ copyMe: { sectionNodeId: '8446:7525', instanceNodeId: '8448:840' }
 sectionsDeleted: [variations] # no show boolean
 anatomySectionNodeId: '8455:8274'
 measurementsSectionNodeId: '8455:8328'
-validation: ./list-download.figma-validation.md # pass, 07.12.2026
+validation: ./list-download.figma-validation.md # pass (6c re-run on new baseline), 08.12.2026
 defaultVariant: 'size=base'
 description: >-
   List of downloadable files — a `ds-list` with `ds-item variant="button" action-icon="download"` items: a file-type icon

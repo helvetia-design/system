@@ -1,6 +1,6 @@
 # list → Figma mapping
 
-> **Status: Phase 8 built, Measurements approved by human (08.12.2026)** — Anatomy and Copy me confirmed by user. Measurements: main instance `List` (320 wide, link Item with label + description) + extra instance `List (label only)` for Min height; Sizes table 10 rows (base · lg); Behavior card `Fill ↔ · Wraps`. Phase 4 verdict `blocked` (only 6e `not verified`: 13 of 20 variations have no baseline); user chose to continue without `/update-screenshots` (23.11.2026), re-run 6e after the baselines exist. Earlier: Phase 3 built — all six sets, the Variations section and the node ids below are in Figma. Earlier: Phase 2 signed off (23.11.2026) — grouping in `item/item.figma.md` → "Phase 2 proposal"; ItemAccordion built from own layers (not a nested Accordion instance), `accordionMarker` / `accordionMarkerPosition` excluded, `link` and `button` kept as separate options. Snapshot cases added to `test/list.visual.html` (blocks `basic`, `accordion`); baselines need `/update-screenshots`. Earlier: draft Phase 1, 23.11.2026 — family `ds-list` (owner) + `ds-item` (contained sub-component).
+> **Status: Phase 8 built, Measurements approved by human (08.12.2026)** — Anatomy and Copy me confirmed by user. Measurements: main instance `List` (320 wide, link Item with label + description) + extra instance `List (label only)` for Min height; Sizes table 10 rows (base · lg); Behavior card `Fill ↔ · Wraps`. Phase 4 verdict `blocked` (6e re-run 08.12.2026: 4 of 10 Item variations match `list-basic`; label size h1…h5, all on and `ListInverted` have no case in `test/list.visual.html` / `VARIANTS_HOST`, so they need new test cases, not `/update-screenshots`). Earlier: Phase 3 built — all six sets, the Variations section and the node ids below are in Figma. Earlier: Phase 2 signed off (23.11.2026) — grouping in `item/item.figma.md` → "Phase 2 proposal"; ItemAccordion built from own layers (not a nested Accordion instance), `accordionMarker` / `accordionMarkerPosition` excluded, `link` and `button` kept as separate options. Snapshot cases added to `test/list.visual.html` (blocks `basic`, `accordion`); baselines need `/update-screenshots`. Earlier: draft Phase 1, 23.11.2026 — family `ds-list` (owner) + `ds-item` (contained sub-component).
 > Item props, tokens, states and slots live in `item/item.figma.md`; this file holds the owner's props,
 > the merged anatomy, the family measurements and the variations.
 >
@@ -245,61 +245,61 @@ variations: # covered set: Item, never …Inverted
             caption: 'show label',
             props: { show label: true },
             snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6548:2346',
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9223',
           } # test case 'Item 1'
         - {
             caption: 'show label · label size h1',
             props: { show label: true, label size: h1 },
-            snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6548:2349',
+            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9230',
           }
         - {
             caption: 'show label · label size h2',
             props: { show label: true, label size: h2 },
-            snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9156',
+            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9242',
           }
         - {
             caption: 'show label · label size h3',
             props: { show label: true, label size: h3 },
-            snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9164',
+            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9254',
           }
         - {
             caption: 'show label · label size h4',
             props: { show label: true, label size: h4 },
-            snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9172',
+            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9266',
           }
         - {
             caption: 'show label · label size h5',
             props: { show label: true, label size: h5 },
-            snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9180',
+            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9278',
           }
         - {
             caption: 'show description',
             props: { show description: true },
             snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9188',
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9290',
           }
         - {
             caption: 'show icon',
             props: { show icon: true },
             snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9196',
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9297',
           }
         - {
             caption: 'show content',
             props: { show content: true },
             snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9204',
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9304',
           } # test case 'Item 3' (content slot)
         - {
             caption: 'all on',
             props: { show label: true, show description: true, show icon: true, show content: true },
-            snapshot: list-basic,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9212',
+            snapshot: none, # no all-on case in test/list.visual.html (08.12.2026)
+            nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9311',
           }
 ```
 
