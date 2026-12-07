@@ -11,6 +11,7 @@ import {
   OneOf,
   Type,
   raf,
+  scrollBehavior,
 } from '@utils'
 import {
   DsComponentInterface,
@@ -235,7 +236,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
     const selected = this.getTabs().find(t => t.name === this.value)
     if (!selected) return
     selected.focus()
-    selected.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+    selected.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior() })
   }
 
   private initCarousel() {
@@ -292,12 +293,12 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
 
   private scrollPrev = () => {
     const el = this.tablistEl
-    if (el) el.scrollBy({ left: -(el.clientWidth / 2), behavior: 'smooth' })
+    if (el) el.scrollBy({ left: -(el.clientWidth / 2), behavior: scrollBehavior() })
   }
 
   private scrollNext = () => {
     const el = this.tablistEl
-    if (el) el.scrollBy({ left: el.clientWidth / 2, behavior: 'smooth' })
+    if (el) el.scrollBy({ left: el.clientWidth / 2, behavior: scrollBehavior() })
   }
 
   /**

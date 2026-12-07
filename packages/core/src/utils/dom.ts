@@ -69,3 +69,14 @@ export const linkItemsToPanels = (
     }
   })
 }
+
+const INTERACTIVE_CONTENT_SELECTOR =
+  'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])'
+
+/**
+ * Whether the click landed on interactive content slotted into `host`, ignoring ancestors outside it.
+ */
+export const isSlottedInteractiveClick = (ev: Event, host: Element): boolean => {
+  const match = (ev.target as Element | null)?.closest?.(INTERACTIVE_CONTENT_SELECTOR)
+  return !!match && match !== host && host.contains(match)
+}

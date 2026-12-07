@@ -187,7 +187,7 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
   --ss-icon-spacing: 10px;
 
   // Misc
-  --ss-animation-timing: 0.2s;
+  --ss-animation-timing: var(--ds-alias-motion-duration-moderate);
   --ss-border-radius: var(--_select-radius);
   --ss-modal-z-index: 1000001;
 }
@@ -348,7 +348,8 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
     max-height: 300px;
     height: auto;
 
-    @media (prefers-reduced-motion: reduce) {
+    // Reduced motion: the dropdown opens instantly.
+    @include reduced-motion {
       transition: none !important;
       animation: none !important;
     }
@@ -547,7 +548,11 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
     margin-inline: var(--ss-icon-spacing);
     @include mask-icon($select-icon-arrow);
     background-color: var(--_select-icon-color);
-    transition: transform var(--ss-animation-timing) ease-in-out;
+    transition: transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
+
+    @include reduced-motion {
+      transition: none;
+    }
 
     path {
       display: none;

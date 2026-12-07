@@ -120,8 +120,8 @@
   border-radius: var(--ds-alias-radius-base);
   touch-action: manipulation;
   transition-property: box-shadow;
-  transition-duration: 0.2s;
-  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  transition-duration: var(--ds-alias-motion-duration-fast);
+  transition-timing-function: var(--ds-alias-motion-easing-move);
 }
 
 @mixin focus-styles($name) {

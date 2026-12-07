@@ -68,7 +68,8 @@ switches between `openMenu` and `closeMenu` (`app-navbar.i18n.ts`).
 
 All CSS custom properties are documented as `@prop` in `app-navbar.host.scss`. The sidebar
 ones are `--app-navbar-sidebar-*`: max width, slide duration, backdrop color and opacity, panel
-and item styles.
+and item styles. Under `prefers-reduced-motion` the motion tokens cap the sidebar fade at
+100ms and the panel no longer slides (it appears in place).
 
 ## Out of scope
 

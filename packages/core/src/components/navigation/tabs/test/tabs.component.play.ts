@@ -1,4 +1,5 @@
 import { DsTabs, expect, test } from '@helvetia-design/playwright'
+import type { Page } from '@playwright/test'
 
 const PANELS = `
   <ds-tab name="a">Tab A</ds-tab>
@@ -235,6 +236,50 @@ test.describe('moved in the DOM', () => {
     await dsTabs.el.locator('[part="tablist"]').evaluate(el => el.scrollTo({ left: el.scrollWidth }))
 
     await expect(dsTabs.el).toHaveClass(/can-scroll-left/)
+  })
+})
+
+test.describe('motion', () => {
+  const spyScrollBehavior = (page: Page) =>
+    page.evaluate(() => {
+      const calls: (ScrollBehavior | undefined)[] = ((window as any).scrollCalls = [])
+      for (const method of ['scrollBy', 'scrollIntoView'] as const) {
+        const original = Element.prototype[method] as any
+        ;(Element.prototype as any)[method] = function (this: Element, ...args: any[]) {
+          calls.push(args[0]?.behavior)
+          return original.apply(this, args)
+        }
+      }
+    })
+  const scrollCalls = (page: Page) => page.evaluate(() => (window as any).scrollCalls)
+
+  test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }))
+
+  test('under reduced motion the scroll buttons jump instead of smooth-scrolling', async ({ page }) => {
+    const tabs = Array.from({ length: 10 }, (_, i) => `<ds-tab name="t${i}">Tab number ${i}</ds-tab>`).join('')
+    await page.mount(`<ds-tabs style="width:240px">${tabs}</ds-tabs>`)
+    const dsTabs = new DsTabs(page.locator('ds-tabs'))
+    await expect(dsTabs.el).toHaveClass(/can-scroll-right/)
+    await spyScrollBehavior(page)
+
+    await dsTabs.el.locator('.scroll-btn--next').click()
+
+    expect(await scrollCalls(page)).toEqual(['auto'])
+    await expect(dsTabs.el.locator('[part="tablist"]')).toHaveCSS('scroll-behavior', 'auto')
+  })
+
+  test('under reduced motion keyboard selection scrolls the tab into view without smooth-scrolling', async ({
+    page,
+  }) => {
+    await page.mount(`<ds-tabs>${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+    await tabs.selectTab('a')
+    await spyScrollBehavior(page)
+
+    await page.keyboard.press('ArrowRight')
+
+    await tabs.assertTabSelected('b')
+    expect(await scrollCalls(page)).toEqual(['auto'])
   })
 })
 

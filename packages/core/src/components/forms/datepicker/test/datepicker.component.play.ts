@@ -208,6 +208,51 @@ test.describe('min / max', () => {
   })
 })
 
+test.describe('runtime prop changes', () => {
+  test('should accept a typed date before min when min-year allows it', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Label" min="2024-06-15" min-year="2020"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    const changeSpy = await date.el.spyOnEvent('dsChange')
+
+    await date.type('01.01.2023')
+    await date.blur()
+    await page.waitForChanges()
+
+    expect(changeSpy).toHaveReceivedEventDetail('2023-01-01')
+    await date.assertValue('01.01.2023')
+  })
+
+  test('should disable calendar dates when allowedDates changes after load', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Label" value="2026-07-13"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+      el.allowedDates = iso => iso !== '2026-07-20'
+    })
+    await page.waitForChanges()
+    await date.triggerButton.click()
+
+    await expect(
+      date.el.locator('.air-datepicker-cell.-day-[data-year="2026"][data-month="6"][data-date="20"]'),
+    ).toHaveClass(/-disabled-/)
+  })
+
+  test('should open on the new defaultDate when it changes after load', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Label"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+      el.defaultDate = '2031-05-10'
+    })
+    await page.waitForChanges()
+    await date.triggerButton.click()
+
+    await expect(
+      date.el.locator('.air-datepicker-cell.-day-[data-year="2031"][data-month="4"][data-date="10"]'),
+    ).toBeVisible()
+  })
+})
+
 test.describe('pick', () => {
   test('should select date via picker and emit dsChange', async ({ page }) => {
     await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
