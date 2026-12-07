@@ -51,7 +51,7 @@ Legend: ✅ done · ⬜ open
 | 1     | `ds-badge`        | Indicators | `ds-icon`                                                                 | ⬜    | ⬜           | ⬜              |
 | 1     | `ds-app-navbar`   | Navigation | `ds-icon`                                                                 | ⬜    | ⬜           | ⬜              |
 | 1     | `ds-pagination`   | Navigation | `ds-icon`                                                                 | ⬜    | ⬜           | ⬜              |
-| 1     | `ds-steps`        | Navigation | `ds-icon`                                                                 | ⬜    | ⬜           | ⬜              |
+| 1     | `ds-steps`        | Navigation | `ds-icon`                                                                 | ✅    | ⬜           | ⬜              |
 | 1     | `ds-tabs`         | Navigation | `ds-icon`                                                                 | ⬜    | ⬜           | ⬜              |
 | 1     | `ds-accordion`    | Structure  | `ds-icon`                                                                 | ⬜    | ⬜           | ⬜              |
 | 1     | `ds-app-footer`   | Structure  | `ds-divider`, `ds-icon`, `ds-logo`                                        | ⬜    | ⬜           | ⬜              |
