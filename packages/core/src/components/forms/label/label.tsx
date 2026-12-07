@@ -39,7 +39,7 @@ export class Label implements DsComponentInterface, DsConfigObserver {
 
   /**
    * PUBLIC PROPERTY API
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   /**
@@ -111,7 +111,7 @@ export class Label implements DsComponentInterface, DsConfigObserver {
 
   /**
    * PUBLIC LISTENERS
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   /**
@@ -126,7 +126,7 @@ export class Label implements DsComponentInterface, DsConfigObserver {
 
   /**
    * RENDER
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   render() {

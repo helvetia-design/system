@@ -106,6 +106,7 @@ export class Checkbox implements DsComponentInterface {
    * submitted with the checkbox's name.
    */
   @Prop()
+  @Type(['string', 'number'])
   readonly value: string | number = 'on'
 
   @Watch('value')

@@ -17,7 +17,7 @@ import { Logger, type LogInstance, Type } from '@utils'
   styleUrl: 'select-option.host.scss',
   shadow: true,
 })
-export class SelectOption implements DsComponentInterface {
+export class DsSelectOption implements DsComponentInterface {
   log!: LogInstance
   @Logger('select-option')
   createLogger(log: LogInstance) {

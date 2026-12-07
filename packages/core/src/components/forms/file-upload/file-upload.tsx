@@ -84,7 +84,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   /**
    * PUBLIC PROPERTY API
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   /**
@@ -281,7 +281,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   /**
    * LIFECYCLE
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   componentWillLoad() {
@@ -311,7 +311,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   /**
    * LISTENERS
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   @Method()
@@ -323,7 +323,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   /**
    * PUBLIC METHODS
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   /**
@@ -345,7 +345,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   /**
    * PRIVATE METHODS
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   private get isInteractionBlocked(): boolean {
@@ -407,8 +407,8 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   }
 
   /**
-   * EVENT HANDLERS
-   * ─────────────────────────────────────────────────────
+   * HANDLERS
+   * ------------------------------------------------------
    */
 
   private handleDragenter = (ev: Event) => {
@@ -476,7 +476,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   /**
    * RENDER
-   * ─────────────────────────────────────────────────────
+   * ------------------------------------------------------
    */
 
   render() {

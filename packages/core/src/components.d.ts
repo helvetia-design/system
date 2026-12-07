@@ -1488,7 +1488,7 @@ export namespace Components {
          */
         "color": InputColor;
         /**
-          * LISTENERS ─────────────────────────────────────────────────────
+          * LISTENERS ------------------------------------------------------
          */
         "configChanged": (state: { language: DsLanguage; region: DsRegion; }) => Promise<void>;
         /**
