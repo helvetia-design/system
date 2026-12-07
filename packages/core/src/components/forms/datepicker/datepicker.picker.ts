@@ -37,6 +37,8 @@ export interface DatepickerConfig {
 // guards `min`/`max`, which are consumer-supplied props that may be malformed.
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
+const isIsoDate = (value: string | undefined): value is string => value !== undefined && ISO_DATE_PATTERN.test(value)
+
 export function checkIsWithinRange(
   iso: string,
   min: string | undefined,
@@ -47,14 +49,21 @@ export function checkIsWithinRange(
 ): boolean {
   if (minYear !== undefined && iso < `${String(minYear).padStart(4, '0')}-01-01`) return false
   if (maxYear !== undefined && iso > `${String(maxYear).padStart(4, '0')}-12-31`) return false
-  if (min && ISO_DATE_PATTERN.test(min) && iso < min) return false
-  if (max && ISO_DATE_PATTERN.test(max) && iso > max) return false
+  if (minYear === undefined && isIsoDate(min) && iso < min) return false
+  if (maxYear === undefined && isIsoDate(max) && iso > max) return false
   if (allowedDates && !allowedDates(iso)) return false
   return true
 }
 
 function createDayLabelFormat(language: DsLanguage): Intl.DateTimeFormat {
   return new Intl.DateTimeFormat(language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+}
+
+function setMonthOffsetClamped(target: Date, from: Date, delta: number) {
+  target.setDate(1)
+  target.setMonth(from.getMonth() + delta)
+  const daysInMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
+  target.setDate(Math.min(from.getDate(), daysInMonth))
 }
 
 export class DatepickerController {
@@ -65,6 +74,7 @@ export class DatepickerController {
   private readonly today = new Date()
   private startDate = new Date()
   private skipFocusOnNextRender = false
+  private pendingKeyboardTarget: Date | undefined
   private gridObserver: MutationObserver | undefined
   private navObserver: MutationObserver | undefined
   private config: DatepickerConfig
@@ -95,10 +105,7 @@ export class DatepickerController {
     if (!this.airDatepicker) return
     if (!value) {
       this.airDatepicker.clear({ silent: true })
-      if (this.config.defaultDate) {
-        const date = isoToNativeDate(this.config.defaultDate)
-        if (date) this.airDatepicker.setViewDate(date)
-      }
+      this.showDefaultDate()
       return
     }
     const date = isoToNativeDate(value)
@@ -118,7 +125,21 @@ export class DatepickerController {
     this.airDatepicker?.update({
       locale: this.getLocale(),
       dateFormat: getDisplayFormat(region),
+      navTitles: this.getNavTitles(),
     })
+    this.updateNavigationButtonLabels()
+  }
+
+  updateAllowedDates(allowedDates: ((iso: string) => boolean) | undefined) {
+    this.config = { ...this.config, allowedDates }
+    // An empty update re-runs onRenderCell, which reads allowedDates from this.config.
+    this.renderWithoutStealingFocus(() => this.airDatepicker?.update({}))
+  }
+
+  updateDefaultDate(defaultDate: string | undefined) {
+    this.config = { ...this.config, defaultDate }
+    if (!this.airDatepicker || this.airDatepicker.selectedDates.length > 0) return
+    this.renderWithoutStealingFocus(() => this.showDefaultDate())
   }
 
   updateMin(min: string | undefined, minYear: number | undefined) {
@@ -138,8 +159,7 @@ export class DatepickerController {
   destroy() {
     this.config.shadowRoot.removeEventListener('keydown', this.handleTab as EventListener, true)
     this.titleBtn?.removeEventListener('click', this.forceTitleClickToYear)
-    this.prevBtn?.removeEventListener('click', this.handlePrevNextClick)
-    this.nextBtn?.removeEventListener('click', this.handlePrevNextClick)
+    this.navEl?.removeEventListener('click', this.handleNavClick, true)
     const body = this.config.popupHostEl.querySelector('.air-datepicker-body--cells')
     body?.removeEventListener('keydown', this.handleGridKeydown as EventListener)
     this.gridObserver?.disconnect()
@@ -154,16 +174,13 @@ export class DatepickerController {
    */
 
   private init() {
-    const { popupHostEl, language, region } = this.config
+    const { popupHostEl, region } = this.config
 
     // SSR serializes the server-side air-datepicker DOM; mock-doc has no replaceChildren().
     while (popupHostEl.firstChild) popupHostEl.removeChild(popupHostEl.firstChild)
 
     this.airDatepicker = new AirDatepicker<HTMLDivElement>(popupHostEl, {
-      navTitles: {
-        days: `<button id="switch"><strong>MMMM yyyy</strong><span class="sr-only">${i18nDsDatepicker[language].switchToYearView}</span><ds-icon name="caret-down"></ds-icon></button>`,
-        months: `<button id="switch"><strong>yyyy</strong><span class="sr-only">${i18nDsDatepicker[language].switchToYearView}</span><ds-icon name="caret-down"></ds-icon></button>`,
-      },
+      navTitles: this.getNavTitles(),
       prevHtml:
         '<button id="previous"><ds-icon name="caret-left"></ds-icon></button><div id="previous-disabled"><ds-icon name="caret-left"></ds-icon></div>',
       nextHtml:
@@ -221,8 +238,8 @@ export class DatepickerController {
       },
     })
 
-    this.prevBtn?.addEventListener('click', this.handlePrevNextClick)
-    this.nextBtn?.addEventListener('click', this.handlePrevNextClick)
+    // Delegated, because air-datepicker's update() replaces the prev/next buttons.
+    this.navEl?.addEventListener('click', this.handleNavClick, true)
 
     this.syncFromValue(this.config.initialValue)
     this.setupGridObserver()
@@ -254,9 +271,11 @@ export class DatepickerController {
     body.removeEventListener('keydown', this.handleGridKeydown as EventListener)
     body.addEventListener('keydown', this.handleGridKeydown as EventListener)
 
+    const keyboardTarget = this.pendingKeyboardTarget
+    this.pendingKeyboardTarget = undefined
     const selected = this.airDatepicker?.selectedDates[0] ?? null
     const defaultDateObj = !selected && this.config.defaultDate ? isoToNativeDate(this.config.defaultDate) : null
-    this.setActiveCell(selected ?? defaultDateObj ?? this.today, focusOnDate)
+    this.setActiveCell(keyboardTarget ?? selected ?? defaultDateObj ?? this.today, focusOnDate)
   }
 
   private updateNavigationButtonLabels() {
@@ -290,6 +309,10 @@ export class DatepickerController {
     }
 
     return Array.from(popupHostEl.querySelectorAll(selector))
+  }
+
+  private get navEl() {
+    return this.config.popupHostEl.querySelector<HTMLElement>('.air-datepicker-nav')
   }
 
   private get prevBtn() {
@@ -405,12 +428,12 @@ export class DatepickerController {
         years: () => newDate.setFullYear(current.getFullYear() - (current.getFullYear() % 10) + 9),
       },
       PageUp: {
-        days: () => newDate.setMonth(current.getMonth() - 1),
+        days: () => setMonthOffsetClamped(newDate, current, -1),
         months: () => newDate.setFullYear(current.getFullYear() - 1),
         years: () => newDate.setFullYear(current.getFullYear() - 10),
       },
       PageDown: {
-        days: () => newDate.setMonth(current.getMonth() + 1),
+        days: () => setMonthOffsetClamped(newDate, current, 1),
         months: () => newDate.setFullYear(current.getFullYear() + 1),
         years: () => newDate.setFullYear(current.getFullYear() + 10),
       },
@@ -425,9 +448,14 @@ export class DatepickerController {
 
     if (monthChanged) {
       this.skipFocusOnNextRender = false
+      this.pendingKeyboardTarget = newDate
       this.airDatepicker?.setViewDate(newDate)
       raf(() => {
         this.setActiveCell(newDate, true)
+        // Drops the target when setViewDate caused no grid render to consume it.
+        raf(() => {
+          if (this.pendingKeyboardTarget === newDate) this.pendingKeyboardTarget = undefined
+        })
       })
     } else {
       this.setActiveCell(newDate, true)
@@ -489,8 +517,25 @@ export class DatepickerController {
     }
   }
 
-  private handlePrevNextClick = () => {
-    this.skipFocusOnNextRender = true
+  private handleNavClick = (e: Event) => {
+    if ((e.target as Element | null)?.closest('[data-action="prev"], [data-action="next"]')) {
+      this.skipFocusOnNextRender = true
+    }
+  }
+
+  private renderWithoutStealingFocus(render: () => void) {
+    const grid = this.config.popupHostEl.querySelector('.air-datepicker-body--cells')
+    if (grid?.contains(this.config.shadowRoot.activeElement)) {
+      this.pendingKeyboardTarget = this.startDate
+    } else {
+      this.skipFocusOnNextRender = true
+    }
+    render()
+  }
+
+  private showDefaultDate() {
+    const date = this.config.defaultDate ? isoToNativeDate(this.config.defaultDate) : null
+    if (date) this.airDatepicker?.setViewDate(date)
   }
 
   private reorderNavigation() {
@@ -562,6 +607,14 @@ export class DatepickerController {
     this.navObserver.observe(nav, { childList: true, subtree: true })
   }
 
+  private getNavTitles() {
+    const switchToYearView = i18nDsDatepicker[this.config.language].switchToYearView
+    return {
+      days: `<button id="switch"><strong>MMMM yyyy</strong><span class="sr-only">${switchToYearView}</span><ds-icon name="caret-down"></ds-icon></button>`,
+      months: `<button id="switch"><strong>yyyy</strong><span class="sr-only">${switchToYearView}</span><ds-icon name="caret-down"></ds-icon></button>`,
+    }
+  }
+
   private getLocale(): Partial<AirDatepickerLocale> {
     const localeMap: Partial<Record<DsLanguage, Partial<AirDatepickerLocale>>> = {
       de: localeDe,
@@ -580,13 +633,13 @@ export class DatepickerController {
 
   private getMinDate(): Date | undefined {
     if (this.config.minYear !== undefined) return new Date(this.config.minYear, 0, 1)
-    if (this.config.min) return isoToNativeDate(this.config.min) ?? undefined
+    if (isIsoDate(this.config.min)) return isoToNativeDate(this.config.min) ?? undefined
     return undefined
   }
 
   private getMaxDate(): Date | undefined {
     if (this.config.maxYear !== undefined) return new Date(this.config.maxYear, 11, 31)
-    if (this.config.max) return isoToNativeDate(this.config.max) ?? undefined
+    if (isIsoDate(this.config.max)) return isoToNativeDate(this.config.max) ?? undefined
     return undefined
   }
 }

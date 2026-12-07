@@ -25,6 +25,8 @@ import {
   OneOf,
   Type,
   setFormValue,
+  motionDurationMs,
+  prefersReducedMotion,
 } from '@utils'
 import { defaultConfig, DsComponentInterface, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
 import { Field, FieldInterface } from '../input/field.util'
@@ -42,9 +44,6 @@ import { i18nDsCounter } from './counter.i18n'
 import { clampValue, stepMinus, stepPlus } from './counter.utils'
 
 const STEP_FALLBACK = 1
-
-// Must match the CSS animation duration in counter.host.scss (`.value-slide` `animation-duration`).
-const VALUE_ANIMATION_MS = 260
 
 /**
  * Counter renders a numeric value flanked by decrease and increase buttons.
@@ -88,7 +87,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
   @State() region: DsRegion = defaultConfig.region
 
   /**
-   * The value the animation is transitioning away from. Set for the duration of `VALUE_ANIMATION_MS`
+   * The value the animation is transitioning away from. Set for the moderate motion duration
    * after a step, then cleared so the outgoing digit is removed from the DOM again.
    */
   @State() previousValue: number | null = null
@@ -179,14 +178,14 @@ export class Counter implements DsComponentInterface, FieldInterface {
   readonly invalidText: string = ''
 
   /**
-   * The minimum value the counter can take.
+   * The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.
    */
   @Prop()
   @Type('number')
   readonly min: number = 0
 
   /**
-   * The maximum value the counter can take.
+   * The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.
    */
   @Prop()
   @Type('number')
@@ -376,16 +375,16 @@ export class Counter implements DsComponentInterface, FieldInterface {
 
   private handleIncrease = () => {
     if (this.isInactive) return
-    const next = stepPlus(this.value, this.effectiveStep())
-    if (next > this.max) return
+    const next = clampValue(stepPlus(this.value, this.effectiveStep()), this.min, this.max)
+    if (next === this.value) return
     this.commit(next)
     this.dsIncrease.emit(next)
   }
 
   private handleDecrease = () => {
     if (this.isInactive) return
-    const next = stepMinus(this.value, this.effectiveStep())
-    if (next < this.min) return
+    const next = clampValue(stepMinus(this.value, this.effectiveStep()), this.min, this.max)
+    if (next === this.value) return
     this.commit(next)
     this.dsDecrease.emit(next)
   }
@@ -500,13 +499,16 @@ export class Counter implements DsComponentInterface, FieldInterface {
   // kept around just long enough to animate, then dropped so it doesn't linger in the DOM/a11y tree.
   private animateValueChange(next: number) {
     if (next === this.value) return
+    // the slide only runs under `prefers-reduced-motion: no-preference` (counter.host.scss)
+    const duration = prefersReducedMotion() ? 0 : motionDurationMs(this.el, '--_counter-value-animation-duration')
+    if (duration === 0) return
     this.previousValue = this.value
     this.valueDirection = next > this.value ? 'increase' : 'decrease'
     clearTimeout(this.valueAnimationTimer)
     this.valueAnimationTimer = setTimeout(() => {
       this.previousValue = null
       this.valueDirection = null
-    }, VALUE_ANIMATION_MS)
+    }, duration)
   }
 
   /**

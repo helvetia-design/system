@@ -95,3 +95,11 @@ test.describe('live region', () => {
     expect(await component.heading.evaluate(el => el.tagName)).toBe('H2')
   })
 })
+
+test.describe('motion', () => {
+  test('a consumer --toast-animation-transition keeps its easing when visible', async ({ page }) => {
+    await page.mount(`<ds-toast heading="T" style="--toast-animation-transition: opacity 1s linear">Content</ds-toast>`)
+    await expect(page.locator('ds-toast')).toHaveClass(/is-visible/)
+    await expect(page.locator('ds-toast')).toHaveCSS('transition-timing-function', 'linear')
+  })
+})

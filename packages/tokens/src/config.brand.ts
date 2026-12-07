@@ -1,8 +1,18 @@
 import { readFileSync, writeFileSync, unlinkSync } from 'fs'
 import { Config } from 'style-dictionary'
 import { BASE_CSS_TRANSFORMS } from './config.base.js'
+import { REDUCED_MOTION_EXTENSION_KEY } from './css-value.js'
 
 const basePxFontSize = 16
+
+function withBaseReducedMotion(baseVal: unknown, brandLeaf: Record<string, unknown>): Record<string, unknown> {
+  const baseSwitch = (baseVal as { $extensions?: Record<string, unknown> } | undefined)?.$extensions?.[
+    REDUCED_MOTION_EXTENSION_KEY
+  ]
+  const brandExtensions = (brandLeaf.$extensions ?? {}) as Record<string, unknown>
+  if (baseSwitch === undefined || REDUCED_MOTION_EXTENSION_KEY in brandExtensions) return brandLeaf
+  return { ...brandLeaf, $extensions: { ...brandExtensions, [REDUCED_MOTION_EXTENSION_KEY]: baseSwitch } }
+}
 
 /**
  * Recursively merges a brand's token tree onto Base's, returning the COMPLETE tree — every
@@ -27,8 +37,9 @@ export function mergeTokenTree(base: Record<string, unknown>, brand: Record<stri
       continue
     }
     if ('$value' in (brandVal as Record<string, unknown>)) {
-      // Token leaf — the brand's own node wins outright.
-      result[key] = brandVal
+      // Token leaf — the brand's own node wins outright, except Base's reduced-motion switch
+      // carries over unless the brand sets its own (ADR 0043), so an overridden duration keeps it.
+      result[key] = withBaseReducedMotion(baseVal, brandVal as Record<string, unknown>)
     } else {
       // Group node — recurse so every sibling token, changed or not, ends up in the result.
       result[key] = mergeTokenTree((baseVal ?? {}) as Record<string, unknown>, brandVal as Record<string, unknown>)

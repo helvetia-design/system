@@ -94,7 +94,7 @@ apps/storybook/
           <component>.stories.ts      # Story definitions
           <component>.mdx             # MDX documentation (Overview, Usage, Variants, Styling, Accessibility, Testing)
     css-utilities/         # Utility class reference (spacing, typography, background, flexbox, ...)
-    foundation/            # Brand foundations: color, typography, spacing, grid, elevation, iconography
+    foundation/            # Brand foundations: color, typography, spacing, grid, elevation, motion, iconography
     tokens/                # Design token explainer pages (All Tokens, Design Tokens Explained, Use Tokens in Code, Component Variables)
     development/00-guides/ # Getting started, components, forms, i18n, theming, testing guides
     templates/             # Full-page reference templates (e.g. error pages)

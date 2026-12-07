@@ -68,8 +68,8 @@ a.is-link:not(.ds-button),
   text-decoration-thickness: var(--_link-underline-width);
 
   transition-property: color, background-color, border-color, box-shadow;
-  transition-duration: 0.2s;
-  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  transition-duration: var(--ds-alias-motion-duration-fast);
+  transition-timing-function: var(--ds-alias-motion-easing-move);
 
   &::-moz-focus-inner {
     border: 0;

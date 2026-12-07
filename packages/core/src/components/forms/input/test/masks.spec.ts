@@ -1,3 +1,4 @@
+import { InputMaskUtil } from '../input.mask'
 import { BasicContractNumber } from '../masks/basic-contract-number'
 import { BeEnterpriseNumber } from '../masks/be-enterprise-number'
 import { BeIBAN } from '../masks/be-iban'
@@ -306,5 +307,17 @@ describe('DigitMask onInput cursor', () => {
     new OfferNumber().onInput(ev)
     expect(target.value).toStrictEqual('12/3.456.789')
     expect(target.selectionStart).toBe(2)
+  })
+})
+
+describe('InputMaskUtil', () => {
+  test('stops formatting after the formatter is removed', () => {
+    const util = new InputMaskUtil({})
+    util.setFormatter(new ContractNumber())
+    util.setFormatter(undefined)
+    const { ev, target } = inputEvent('123')
+    util.onInput(ev)
+    expect(target.value).toStrictEqual('123')
+    expect(util.format('123')).toBeUndefined()
   })
 })

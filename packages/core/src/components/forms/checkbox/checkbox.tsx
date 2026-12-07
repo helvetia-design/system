@@ -23,6 +23,7 @@ import {
   Required,
   setFormValue,
   Type,
+  isSlottedInteractiveClick,
 } from '@utils'
 import {
   CheckboxLabelPosition,
@@ -288,8 +289,7 @@ export class Checkbox implements DsComponentInterface {
       return
     }
 
-    const element = ev.target as HTMLAnchorElement
-    if (element.href) {
+    if (isSlottedInteractiveClick(ev, this.el)) {
       return
     }
 

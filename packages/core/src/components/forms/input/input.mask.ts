@@ -10,9 +10,7 @@ export class InputMaskUtil {
   constructor(private component: InputMaskInterface) {}
 
   setFormatter(formatter: InputMaskFormatterInterface | undefined) {
-    if (formatter) {
-      this.formatter = formatter
-    }
+    this.formatter = formatter
   }
 
   format(value: string | null) {
