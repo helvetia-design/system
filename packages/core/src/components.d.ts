@@ -3354,7 +3354,11 @@ export namespace Components {
         "useWrap": boolean;
     }
     /**
-     * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
+     * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
+     * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
+     * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
+     * its link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's
+     * accessible name, so it is hidden visually (not removed) on mobile.
      */
     interface DsStep {
         /**
@@ -3362,6 +3366,7 @@ export namespace Components {
           * @default 0
          */
         "activeIndex": number;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true`, the step cannot be selected.
           * @default false
@@ -3388,10 +3393,15 @@ export namespace Components {
          */
         "invalid": boolean;
         /**
-          * Visible text label displayed below the circle.
+          * Visible text label displayed below the circle. It is the accessible name of the tab in panels mode, so set it there; without it a visually hidden "Step n" is used and a warning is logged. Unused in navigation mode (the slotted `<a>` is the label).
           * @default ''
          */
         "label": string;
+        /**
+          * Set by ds-steps on the last visible step, which has no connector to a next step.
+          * @default false
+         */
+        "last": boolean;
         /**
           * Unique name that links this step to a ds-step-panel[for] of the same value.
          */
@@ -3428,14 +3438,17 @@ export namespace Components {
     }
     /**
      * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
+     * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+     * when no step has it.
      */
     interface DsSteps {
         /**
           * Accent color applied to inactive circles and connector lines.
          */
         "color"?: StepsColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label of the tablist (panels variant) or the navigation landmark (navigation variant). The navigation landmark falls back to a translated "Steps".
           * @default ''
          */
         "label": string;
@@ -5146,7 +5159,11 @@ declare global {
         "dsStepSelect": { name: string };
     }
     /**
-     * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
+     * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
+     * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
+     * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
+     * its link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's
+     * accessible name, so it is hidden visually (not removed) on mobile.
      */
     interface HTMLDsStepElement extends Components.DsStep, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsStepElementEventMap>(type: K, listener: (this: HTMLDsStepElement, ev: DsStepCustomEvent<HTMLDsStepElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5176,6 +5193,8 @@ declare global {
     }
     /**
      * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
+     * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+     * when no step has it.
      */
     interface HTMLDsStepsElement extends Components.DsSteps, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsStepsElementEventMap>(type: K, listener: (this: HTMLDsStepsElement, ev: DsStepsCustomEvent<HTMLDsStepsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -8999,7 +9018,11 @@ declare namespace LocalJSX {
         "useWrap"?: boolean;
     }
     /**
-     * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
+     * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
+     * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
+     * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
+     * its link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's
+     * accessible name, so it is hidden visually (not removed) on mobile.
      */
     interface DsStep {
         /**
@@ -9033,10 +9056,15 @@ declare namespace LocalJSX {
          */
         "invalid"?: boolean;
         /**
-          * Visible text label displayed below the circle.
+          * Visible text label displayed below the circle. It is the accessible name of the tab in panels mode, so set it there; without it a visually hidden "Step n" is used and a warning is logged. Unused in navigation mode (the slotted `<a>` is the label).
           * @default ''
          */
         "label"?: string;
+        /**
+          * Set by ds-steps on the last visible step, which has no connector to a next step.
+          * @default false
+         */
+        "last"?: boolean;
         /**
           * Unique name that links this step to a ds-step-panel[for] of the same value.
          */
@@ -9077,6 +9105,8 @@ declare namespace LocalJSX {
     }
     /**
      * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
+     * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+     * when no step has it.
      */
     interface DsSteps {
         /**
@@ -9084,7 +9114,7 @@ declare namespace LocalJSX {
          */
         "color"?: StepsColor;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label of the tablist (panels variant) or the navigation landmark (navigation variant). The navigation landmark falls back to a translated "Steps".
           * @default ''
          */
         "label"?: string;
@@ -10316,6 +10346,7 @@ declare namespace LocalJSX {
         "invalid": boolean;
         "label": string;
         "name": string;
+        "last": boolean;
         "navigation": boolean;
         "selected": boolean;
         "vertical": boolean;
@@ -10821,7 +10852,11 @@ declare module "@stencil/core" {
              */
             "ds-stack": LocalJSX.IntrinsicElements["ds-stack"] & JSXBase.HTMLAttributes<HTMLDsStackElement>;
             /**
-             * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
+             * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
+             * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
+             * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
+             * its link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's
+             * accessible name, so it is hidden visually (not removed) on mobile.
              */
             "ds-step": LocalJSX.IntrinsicElements["ds-step"] & JSXBase.HTMLAttributes<HTMLDsStepElement>;
             /**
@@ -10830,6 +10865,8 @@ declare module "@stencil/core" {
             "ds-step-panel": LocalJSX.IntrinsicElements["ds-step-panel"] & JSXBase.HTMLAttributes<HTMLDsStepPanelElement>;
             /**
              * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
+             * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+             * when no step has it.
              */
             "ds-steps": LocalJSX.IntrinsicElements["ds-steps"] & JSXBase.HTMLAttributes<HTMLDsStepsElement>;
             /**
