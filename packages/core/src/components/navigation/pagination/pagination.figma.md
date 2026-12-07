@@ -1,7 +1,6 @@
 # pagination → Figma mapping
 
-> **Status: done (19.11.2026)** — Phases 1–8 built and confirmed by the user; validation pass (one accepted deviation: base caret 16px). Decisions from earlier
-> runs: `.claude/skills/ds-code-to-figma/rebuild-decisions.md` → "Pagination".
+> **Status: done (19.11.2026)** — Phases 1–8 built and confirmed by the user; validation pass (one accepted deviation: base caret 16px).
 
 ```yaml
 sets: # default set first
@@ -62,10 +61,10 @@ props:
   - name: align
     type: enum
     options: [end, start]
-    figmaPropertyType: excluded # only visible when the consumer stretches the host (rebuild-decisions.md)
+    figmaPropertyType: excluded # only visible when the consumer stretches the host
   - name: value
     type: number
-    figmaPropertyType: excluded # content — representative content per set (rebuild-decisions.md)
+    figmaPropertyType: excluded # content — representative content per set
   - name: totalPages
     type: number
     figmaPropertyType: excluded # content; picks dot row vs. counter → set split
@@ -191,8 +190,6 @@ measurements: # confirmed by the user 19.11.2026 (dots sets added on user reques
 Case: **top-level split** (rule 1, `variant` + `totalPages` change the layers) → 3 sets, each a
 2-axis grid. No `state` axis (no interaction styles in `pagination.host.scss`; Buttons keep their
 own `state` per instance), so `disabled` (blocked component state) is the column axis.
-`rebuild-decisions.md` recorded `state = default · disabled`; the current mapping table puts
-component states in their own `disabled: false / true` axis instead.
 
 ```
 Pagination            disabled=false     disabled=true
@@ -213,7 +210,7 @@ Count: 2 × 2 + 2 + 2 = **8** (≤ 500).
 - **Generated text, no property:** page numbers (Button label per instance), "…", counter
   `10` / `/` / `20`.
 - **Content:** Pagination `value=5, totalPages=10, pageRange=1`; PaginationDots `value=10,
-totalPages=20`; PaginationDotsRow `value=2, totalPages=3` (`rebuild-decisions.md`).
+totalPages=20`; PaginationDotsRow `value=2, totalPages=3`.
 - **Buttons:** Button instances, `square` instance override. previous / next: `color=ghost`,
   `show label` off, `show icon` on, `icon` = `IconCaretLeft` / `IconCaretRight`. page: label = page
   number, active page `color=primary`, others `ghost`. `size` = Pagination size; dots sets `sm`.
