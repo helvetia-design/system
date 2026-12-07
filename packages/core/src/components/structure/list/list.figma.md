@@ -3,6 +3,10 @@
 > **Status: Phase 8 built, awaiting Measurements confirmation (23.11.2026)** — Anatomy and Copy me confirmed by user. Measurements: main instance `List` (320 wide, link Item with label + description) + extra instance `List (label only)` for Min height; Sizes table 10 rows (base · lg); Behavior card `Fill ↔ · Wraps`. Phase 4 verdict `blocked` (only 6e `not verified`: 13 of 20 variations have no baseline); user chose to continue without `/update-screenshots` (23.11.2026), re-run 6e after the baselines exist. Earlier: Phase 3 built — all six sets, the Variations section and the node ids below are in Figma. Earlier: Phase 2 signed off (23.11.2026) — grouping in `item/item.figma.md` → "Phase 2 proposal"; ItemAccordion built from own layers (not a nested Accordion instance), `accordionMarker` / `accordionMarkerPosition` excluded, `link` and `button` kept as separate options. Snapshot cases added to `test/list.visual.html` (blocks `basic`, `accordion`); baselines need `/update-screenshots`. Earlier: draft Phase 1, 23.11.2026 — family `ds-list` (owner) + `ds-item` (contained sub-component).
 > Item props, tokens, states and slots live in `item/item.figma.md`; this file holds the owner's props,
 > the merged anatomy, the family measurements and the variations.
+>
+> **07.12.2026:** `variant="accordion"` removed from `ds-item` (#441). Mapping cleaned (anatomy, measurements, variations,
+> slot). Still in Figma, to redo there: the `ItemAccordion*` sets and their Variations preview (`6560:9148`), the "List (accordion
+> item)" Anatomy instance with callouts B4–B6 (now only B4 `item`), the "Accordion padding Y" row of the Measurements Sizes table.
 
 ```yaml
 sets: # filled in by Phase 3 — default set first
@@ -15,14 +19,14 @@ sets: # filled in by Phase 3 — default set first
 figmaPage: Core / Structure
 figmaDocFrameNodeId: '6548:2182'
 
-anatomy: # merged list for the family; DOM order of render(). All 7 @part tags match a part="…" in render().
+anatomy: # merged list for the family; DOM order of render(). All 5 @part tags match a part="…" in render().
   - letter: A
     part: list
     description: 'The native HTML list element (ol or ul).'
-  - letter: B # sub-component entry; B1…B6 = its @parts, numbered left to right in the Phase 7 drawing. Two instances in the diagram: "List (link item)" carries A, B, B1–B3; "List (accordion item)" carries B4–B6. Legend shows shortened descriptions (no "only applicable if…" clauses) to fit 656px.
+  - letter: B # sub-component entry; B1…B4 = its @parts, numbered left to right in the Phase 7 drawing. "List (link item)" carries A, B, B1–B4. Legend shows shortened descriptions (no "only applicable if…" clauses) to fit 656px.
     subComponent: ds-item
     part: Item (ds-item)
-    description: 'Item displays a list entry that supports plain content, accordion, link, and button variants.'
+    description: 'Item displays a list entry that supports plain content, link, and button variants.'
   - {
       letter: B1,
       subComponent: ds-item,
@@ -41,19 +45,7 @@ anatomy: # merged list for the family; DOM order of render(). All 7 @part tags m
       part: action-icon,
       description: 'The action icon, only applicable if `variant` is set to `link` or `button`.',
     }
-  - {
-      letter: B4,
-      subComponent: ds-item,
-      part: accordion,
-      description: 'The accordion element, only applicable if `variant` is set to `accordion`.',
-    }
-  - { letter: B5, subComponent: ds-item, part: item, description: 'The main container of the item.' }
-  - {
-      letter: B6,
-      subComponent: ds-item,
-      part: accordion-content,
-      description: 'The container of the accordion content, only applicable if `variant` is set to `accordion`.',
-    }
+  - { letter: B4, subComponent: ds-item, part: item, description: 'The main container of the item.' }
 anatomySectionNodeId: '6548:2188'
 
 props:
@@ -85,7 +77,7 @@ nested:
 slots:
   - codeSlot: '' # default slot: li-like items
     figmaSlot: items # lowercase
-    preferred: [Item, ItemAccordion] # ListInverted's slot prefers ItemInverted, ItemAccordionInverted
+    preferred: [Item] # ListInverted's slot prefers ItemInverted
     figmaPropertyKey: 'items#6562:0'
     defaultFill: "3 × Item (variant=default, size matches the List) — show label and show description on; labels Item 1, Item 2, Item 3, set through each instance's text properties (built 23.11.2026; ListInverted uses ItemInverted)"
 
@@ -164,15 +156,6 @@ measurements:
       values:
         base: { px: 1, token: 🧩 Component/List/Item/ContentGap }
         lg: { px: 1, token: 🧩 Component/List/Item/ContentGap }
-    - property: Accordion padding Y
-      set: Item
-      kind: spacing
-      group: inner spacing
-      show: table
-      reason: 'Only visible on slotted <p> inside accordion content (an accordion instance); user confirmed table-only to avoid an extra drawn card (23.11.2026).'
-      source: item.host.scss:263
-      values:
-        base: { px: 16, token: 🧩 Component/List/Item/Accordion/PaddingY } # px read from the built paragraph frame (Space/Padding/Base)
     - property: Border width
       set: Item
       kind: shape
@@ -228,7 +211,7 @@ measurements:
       values:
         base: { px: 0 }
 
-variations: # covered sets: Item and ItemAccordion (rule-1 splits), never …Inverted
+variations: # covered set: Item, never …Inverted
   figmaSectionNodeId: '6548:2187'
   sets:
     - set: Item
@@ -294,74 +277,11 @@ variations: # covered sets: Item and ItemAccordion (rule-1 splits), never …Inv
             snapshot: list-basic,
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9212',
           }
-    - set: ItemAccordion
-      previewNodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148'
-      entries:
-        - {
-            caption: 'show label',
-            props: { show label: true },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9127',
-          }
-        - {
-            caption: 'show label · label size h4',
-            props: { show label: true, label size: h4 },
-            snapshot: list-nested-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9130',
-          } # label-level h4
-        - {
-            caption: 'show label · label size h1',
-            props: { show label: true, label size: h1 },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9315',
-          }
-        - {
-            caption: 'show label · label size h2',
-            props: { show label: true, label size: h2 },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9323',
-          }
-        - {
-            caption: 'show label · label size h3',
-            props: { show label: true, label size: h3 },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9331',
-          }
-        - {
-            caption: 'show label · label size h5',
-            props: { show label: true, label size: h5 },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9339',
-          }
-        - {
-            caption: 'show description',
-            props: { show description: true },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9347',
-          }
-        - {
-            caption: 'show icon',
-            props: { show icon: true },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9355',
-          }
-        - {
-            caption: 'show content',
-            props: { show content: true },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9363',
-          }
-        - {
-            caption: 'all on',
-            props: { show label: true, show description: true, show icon: true, show content: true },
-            snapshot: list-accordion,
-            nodeId: 'I6548:2187;2192:7515;2192:5066;6560:9148;2192:7499;6560:9371',
-          }
 ```
 
 Notes:
 
 - **Family:** `ds-list` owns the Storybook page; `ds-item` has only `item.stories.ts` and no `doc-config.ts`, so it is a contained sub-component.
-- **Nested:** `ds-accordion` (`../accordion/accordion.figma.md`, set key `d13c3342…`) and `ds-icon` (`../../media/icon/icon.figma.md`) are other families and exist; `ds-badge` is only slotted by consumers.
-- **Unresolved for Phase 2:** the `show label` / `show description` defaults, whether `variant=accordion` becomes a variant value or a top-level split (it nests `ds-accordion` instead of the `#item` layers), and whether label-size aliases (`3xl`…`base`) collapse to `h1`…`h5`.
+- **Nested:** `ds-icon` (`../../media/icon/icon.figma.md`) is another family and exists; `ds-badge` is only slotted by consumers.
+- **Unresolved for Phase 2:** the `show label` / `show description` defaults, and whether label-size aliases (`3xl`…`base`) collapse to `h1`…`h5`.
 - **Code drift to report, not fix:** label sizes borrow `--ds-heading-level-N-*` tokens (marked "intentional reuse" in `item.host.scss`).

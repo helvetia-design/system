@@ -2,6 +2,9 @@
 
 > **Status: Phase 3 built, awaiting documentation-frame approval (23.11.2026)** — contained sub-component of `ds-list`. Anatomy, measurements and
 > variations live in `../list.figma.md`.
+>
+> **07.12.2026:** `variant="accordion"` removed from `ds-item` (#441, the use case moved to `ds-accordion`). Mapping cleaned; the
+> `ItemAccordion` (`6558:3886`) and `ItemAccordionInverted` (`6560:2893`) sets are still in Figma and must be deleted there.
 
 ```yaml
 owner: ../list.figma.md
@@ -9,30 +12,22 @@ sets: # filled in by Phase 3 — default set first
   - name: Item
     figmaComponentKey: 153da16d8a1626963119019a39a496adc1568281
     figmaMasterNodeId: '6551:3200'
-    axes: [variant, size, label size] # variant props this set has (figma-check-set.mjs); no `open`
+    axes: [variant, size, label size] # variant props this set has (figma-check-set.mjs)
   - name: ItemInverted # inverted mirror of the owner's split
     figmaComponentKey: e099546db5eca5d3f3cc8670925639559e08d2b7
     figmaMasterNodeId: '6555:2540'
     axes: [variant, size, label size]
-  - name: ItemAccordion # rule 1: own layers (item row, marker, accordion-content), not a nested Accordion instance
-    figmaComponentKey: c1265a34b0ab56e72e54e246cb861605b1026939
-    figmaMasterNodeId: '6558:3886'
-    axes: [open, size, label size] # no `variant`
-  - name: ItemAccordionInverted
-    figmaComponentKey: bb5f21143d814a2211e36f2652602ed1e9838fb6
-    figmaMasterNodeId: '6560:2893'
-    axes: [open, size, label size]
 figmaPage: Core / Structure
 figmaDocFrameNodeId: '6548:2182' # = the owner's "List Documentation" frame
 
 props:
   - name: variant
     type: enum
-    options: [default, link, button, accordion]
+    options: [default, link, button]
     default: default
     figmaProperty: variant
-    figmaPropertyType: variant # default · link · button re-skin the same layers (PROPOSED, Phase 2)
-    figmaOptions: [default, link, button] # `accordion` → top-level split ItemAccordion (rule 1), see Phase 2 proposal
+    figmaPropertyType: variant # default · link · button re-skin the same layers
+    figmaOptions: [default, link, button]
   - name: size
     type: enum
     options: [lg]
@@ -82,33 +77,17 @@ props:
     default: '(unset → caret-right)'
     figmaProperty: action icon
     figmaPropertyType: instance-swap # nested ds-icon, only for variant=link|button; see nested.iconSlot
-  - name: accordionOpen
-    type: boolean
-    default: false
-    figmaProperty: open
-    figmaPropertyType: variant # only variant=accordion; mirrors ds-accordion `open` — Phase 2 to confirm
-    figmaOptions: [false, true]
-  - name: accordionMarker
-    type: enum
-    options: ['', plus, plus-minus]
-    default: '(unset → caret-down)'
-    figmaPropertyType: nested-instance-prop # forwarded to the nested ds-accordion `marker` — Phase 2 decides whether to expose it
-  - name: accordionMarkerPosition
-    type: enum
-    options: [left, right]
-    default: '(unset → right)'
-    figmaPropertyType: nested-instance-prop # forwarded to ds-accordion `marker position`
   - name: '[excluded]'
     figmaPropertyType: excluded
-    props: [accordionGroup, download, href, rel, target]
+    props: [download, href, rel, target]
     note: 'behavior / link attributes, no visual effect'
 
 states:
   figmaProperty: state
   options: [default, hover, active] # focus ignored
   sources:
-    hover: ':hover / .is-hovered on #item (item.host.scss:206) — background, text, border and icon color; link, button and accordion only'
-    active: ':active / .is-pressed on #item (item.host.scss:226) — same properties; link, button and accordion only'
+    hover: ':hover / .is-hovered on #item (item.host.scss:206) — background, text, border and icon color; link and button only'
+    active: ':active / .is-pressed on #item (item.host.scss:226) — same properties; link and button only'
 componentStates:
   disabled:
     figmaProperty: disabled
@@ -129,10 +108,6 @@ nested:
         hover: 'List/Item/Color/Text/Hover'
         active: 'List/Item/Color/Text/Active'
         disabled: 'List/Item/Color/Text/Disabled'
-  - childTag: ds-accordion
-    childMappingFile: ../../accordion/accordion.figma.md
-    figmaComponentKey: d13c3342aa7aa7f21d6d6f94b317d22abe5c020e # accordion.figma.md → sets[0]
-    note: 'Only variant=accordion. #item is slotted into the accordion summary; the item overrides header/summary background and summary padding-right.'
 
 slots:
   - codeSlot: icon
@@ -142,9 +117,9 @@ slots:
     content: open # ds-icon, ds-badge (docs, tests)
     preferred: [Icon, Badge]
     defaultFill: empty
-    figmaPropertyKey: 'icon#6551:121' # ItemAccordion: icon#6558:97
-    showPropertyKey: 'show icon#6551:0' # ItemAccordion: show icon#6558:0
-    preferredNote: 'Icon wrapper set only. Badge is not in Figma yet, add it to the preferred instances once it is built (all four Item sets).'
+    figmaPropertyKey: 'icon#6551:121'
+    showPropertyKey: 'show icon#6551:0'
+    preferredNote: 'Icon wrapper set only. Badge is not in Figma yet, add it to the preferred instances once it is built (both Item sets).'
   - codeSlot: content # plus the default slot — same #content
     figmaSlot: content
     part: content # #content wrapper (no @part); label and description sit before it
@@ -152,16 +127,8 @@ slots:
     content: open # overrides/extends label + description (h5 + span in tests)
     preferred: []
     defaultFill: empty
-    figmaPropertyKey: 'content#6551:847' # ItemAccordion: content#6558:679
-    showPropertyKey: 'show content#6551:726' # ItemAccordion: show content#6558:582
-  - codeSlot: accordion-content
-    figmaSlot: accordion content
-    part: accordion-content
-    position: only child
-    content: open # slotted <p> or a nested ds-list (nested-accordion test)
-    preferred: [List] # ItemAccordionInverted: ListInverted
-    defaultFill: 'paragraph frame (padding Y = List/Item/Accordion/PaddingY) with one text node "Lorem ipsum dolor sit amet, consectetur adipisicing elit." — Text/Typo/Paragraph, Alias/Text/Color/Primary (InvertedPrimary in ItemAccordionInverted); same as the Accordion precedent, built on every open=true variant'
-    figmaPropertyKey: 'accordion content#6558:776' # ItemAccordion and ItemAccordionInverted only; shown by the open axis, no show boolean (hardcoded hidden on open=false)
+    figmaPropertyKey: 'content#6551:847'
+    showPropertyKey: 'show content#6551:726'
 
 device: none # no breakpoint mixins
 
@@ -191,11 +158,6 @@ tokens: # all names checked in Foundation 23.11.2026
   - { cssVar: --ds-list-item-content-gap, figmaVariable: 🧩 Component/List/Item/ContentGap, resolved: true } # 1
   - { cssVar: --ds-list-item-border-width, figmaVariable: 🧩 Component/List/Item/Border/Width, resolved: true } # 2
   - { cssVar: --ds-list-item-radius, figmaVariable: 🧩 Component/List/Item/Radius, resolved: true } # 12, on the border line → no visible radius
-  - {
-      cssVar: --ds-list-item-accordion-padding-y,
-      figmaVariable: 🧩 Component/List/Item/Accordion/PaddingY,
-      resolved: true,
-    }
   - { cssVar: --ds-list-item-action-icon-size, figmaVariable: 🧩 Component/List/Item/Action/IconSize, resolved: true } # 14
   # colors (base)
   - { cssVar: --ds-list-item-color-text-base, figmaVariable: 🧩 Component/List/Item/Color/Text/Base, resolved: true }
@@ -225,7 +187,7 @@ tokens: # all names checked in Foundation 23.11.2026
       figmaVariable: 🧩 Component/List/Item/Color/Border/Active,
       resolved: true,
     }
-  - { cssVar: --ds-list-item-background-base, figmaVariable: 🧩 Component/List/Item/Background/Base, resolved: true } # link / button / accordion header only
+  - { cssVar: --ds-list-item-background-base, figmaVariable: 🧩 Component/List/Item/Background/Base, resolved: true } # link / button only
   - { cssVar: --ds-list-item-background-hover, figmaVariable: 🧩 Component/List/Item/Background/Hover, resolved: true }
   - {
       cssVar: --ds-list-item-background-active,
@@ -285,37 +247,8 @@ tokens: # all names checked in Foundation 23.11.2026
       resolved: true,
     } # intentional reuse, applies to slotted badges only
   - { cssVar: --ds-badge-disabled-color-text, figmaVariable: 🧩 Component/Badge/Disabled/Color/Text, resolved: true }
-  # nested ds-accordion marker (ItemAccordion, ItemAccordionInverted) — the marker keeps the accordion's own tokens (see code drift in Notes)
-  - { cssVar: --ds-accordion-marker-width, figmaVariable: 🧩 Component/Accordion/Marker/Width, resolved: true }
-  - { cssVar: --ds-accordion-marker-size, figmaVariable: 🧩 Component/Accordion/Marker/Size, resolved: true }
-  - {
-      cssVar: --ds-accordion-summary-color-active,
-      figmaVariable: 🧩 Component/Accordion/Summary/Color/Active,
-      resolved: true,
-    }
-  - { cssVar: --ds-icon-padding-base, figmaVariable: 🧩 Component/Icon/Padding/Base, resolved: true } # marker padding
-  - { cssVar: --ds-icon-color-primary, figmaVariable: 🧩 Component/Icon/Color/Primary, resolved: true } # marker glyph default / disabled
-  # accordion-content default fill (paragraph text, Accordion precedent) — not component code, slot default only
-  - {
-      cssVar: --ds-text-typo-paragraph-font-size,
-      figmaVariable: 🧩 Component/Text/Typo/Paragraph/FontSize,
-      resolved: true,
-    }
-  - {
-      cssVar: --ds-text-typo-paragraph-font-weight,
-      figmaVariable: 🧩 Component/Text/Typo/Paragraph/FontWeight,
-      resolved: true,
-    }
-  - { cssVar: null, figmaVariable: 🔗 Alias/🔤 Text/Color/Primary, resolved: true } # slot default, ItemAccordion
-  - { cssVar: null, figmaVariable: 🔗 Alias/🔤 Text/Color/InvertedPrimary, resolved: true } # slot default, ItemAccordionInverted
   # literal, not bound: no variable exists; the item fills its list in code (width: fill), Figma sets show it at a fixed 480
-  - { cssVar: null, figmaVariable: null, literal: 'variant root width 480 (all four sets)', bind: false }
-  - {
-      cssVar: null,
-      figmaVariable: null,
-      literal: 'accordion-content width 480 (ItemAccordion, ItemAccordionInverted)',
-      bind: false,
-    }
+  - { cssVar: null, figmaVariable: null, literal: 'variant root width 480 (both sets)', bind: false }
   # focus — ignored as a state; focus tokens not bound
   # typography (composite tokens: FontFamily / FontSize / FontWeight / LineHeight / LetterSpacing / TextDecoration / TextTransform)
   - { cssVar: --ds-list-item-title-typo, figmaVariable: 🧩 Component/List/Item/Title/Typo/*, resolved: true } # label, label size=base
@@ -324,7 +257,7 @@ tokens: # all names checked in Foundation 23.11.2026
 
 completeness: # every node × every attribute has a token above; no gaps
   - node: root (host) # horizontal-feeling grid, 1 column; width fills the list
-    attributes: 'min height ✔ (size) · fill (variant link/button/accordion) ✔ Background/Base'
+    attributes: 'min height ✔ (size) · fill (variant link/button) ✔ Background/Base'
   - node: item (#item) # auto-layout row, align center
     attributes: 'padding X/Y ✔ · gap ✔ · border bottom 2px ✔ (width + color per state) · text color ✔ per state'
   - node: label
@@ -333,8 +266,6 @@ completeness: # every node × every attribute has a token above; no gaps
     attributes: 'family/size/weight/line-height/letter-spacing/decoration/transform ✔ Text/Typo/* · color ✔ inherits item text color (inherited-context binding: code sets no color on the part)'
   - node: action-icon
     attributes: 'size ✔ Action/IconSize · color ✔ per state (--icon-color)'
-  - node: accordion-content
-    attributes: 'border bottom 2px ✔ Border/Width + Color/Border/Base (:after)'
 ```
 
 Notes:
@@ -342,10 +273,9 @@ Notes:
 - **Disabled** also recolors slotted `ds-icon` / `ds-badge` (item.host.scss:319-335), not only the item's own parts.
 - **Code drift to report, not fix:** (1) `--ds-heading-level-N-font-size` reused for label sizes; (2) description has no explicit color — it inherits the item color; (3) `--list-item-content-min-height` is computed from base tokens (not the lg ones) — verify in Phase 4 that lg `content` min height does not matter visually.
 - **Phase 3 build notes (23.11.2026):**
-  - Reactions (hover → hover, press → active) are set on all four Item sets, `variant=default` has none (no hover/active).
-  - **Code drift to report, not fix:** the `ds-accordion` marker keeps its own colors. In `ItemAccordionInverted` the caret stays `Icon/Color/Primary` (default, active, disabled) and `Accordion/Summary/Color/Active`, only hover follows `List/Item/Inverted/Color/Text/Hover` (`--accordion-summary-color-hover`). On the dark surface that caret is dark on dark. The disabled item doesn't recolor the marker either.
-  - `action-icon` is only on `variant=link|button`; `ItemAccordion` has a `marker` frame with a 14px `IconCaretDown` (rotated 180° when `open=true`) instead.
-- **Open for Phase 2 (resolved, kept for the record):** variant vs top-level split for `accordion`; whether `accordion open` / `marker` / `marker position` are exposed on Item; the `show label` / `show description` defaults.
+  - Reactions (hover → hover, press → active) are set on both Item sets, `variant=default` has none (no hover/active).
+  - `action-icon` is only on `variant=link|button`.
+- **Open for Phase 2 (resolved, kept for the record):** the `show label` / `show description` defaults.
 
 ## Phase 2 proposal (23.11.2026) — signed off by the user (23.11.2026)
 
@@ -354,8 +284,6 @@ proposal:
   sets: # top-level splits
     - { name: Item, axes: 'variant · size · label size · state · disabled', variants: 120 }
     - { name: ItemInverted, axes: same as Item, variants: 120 } # rule 2, instantiated by ListInverted
-    - { name: ItemAccordion, axes: 'size · label size · open · state · disabled', variants: 96 } # rule 1: nests the accordion layers
-    - { name: ItemAccordionInverted, axes: same as ItemAccordion, variants: 96 } # rule 2
   componentProperties:
     text: [label (node label, "Label"), description (node description, "Description")]
     boolean: # all default to the code default (false); the List slot default fill turns them on
@@ -364,9 +292,8 @@ proposal:
       - { name: show icon, bindsTo: icon slot visible }
       - { name: show content, bindsTo: content slot visible }
     instanceSwap: [{ name: action icon, slotOf: ds-icon, sets: [Item, ItemInverted], onlyFor: 'variant=link|button' }]
-    slot: [icon, content, accordion content (ItemAccordion only)]
-  excluded: [labelLevel, accordionGroup, download, href, rel, target, accordionMarker, accordionMarkerPosition]
-  # accordionMarker / accordionMarkerPosition excluded: crossing them (4 × 2) would give 768 variants on ItemAccordion
+    slot: [icon, content]
+  excluded: [labelLevel, download, href, rel, target]
 ```
 
 Grid sketch — `Item` (columns = `state` then `disabled`; `default` variant has no hover/active, so its rows are sparse; code default first = top-left):
@@ -381,5 +308,3 @@ variant=link     size=base  label size=base   [x]     [x]    [x]      [x]
                  size=lg    …
 variant=button   (same as link)
 ```
-
-`ItemAccordion`: rows `open` (false, true) → `size` (base, lg) → `label size`, columns `default · hover · active · disabled` (24 rows × 4 = 96).

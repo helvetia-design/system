@@ -1,5 +1,7 @@
 # list → Figma validation (Phase 4)
 
+> **Stale since 07.12.2026:** `variant="accordion"` was removed from `ds-item` (#441). Every `ItemAccordion*` row below describes sets that no longer map to code. Re-run Phase 4 (`ds-figma-review`) once the Figma sets are deleted.
+>
 > Run: 23.11.2026. File `NzMFv5HwO14Mmro8bWyvlO`, page `Core / Structure`, doc frame `6548:2182`. Read-only; no temporary instances on the `List` sets (4c: 0 icon slots).
 > Sets: List `6562:3252`, ListInverted `6562:3387`. Sub-component report: `item/item.figma-validation.md`.
 
