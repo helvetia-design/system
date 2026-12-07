@@ -10378,7 +10378,8 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:996"
             }
           },
           "LG": {
@@ -10388,7 +10389,8 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:997"
             }
           }
         }
@@ -18517,7 +18519,8 @@
           "$value": 1,
           "$description": "1 shows the brand logo animation; 0 forces the circle variation — brands of other companies must not show the Helvetia logo.",
           "$extensions": {
-            "com.figma.scopes": []
+            "com.figma.scopes": [],
+            "com.figma.variableId": "VariableID:471:998"
           }
         }
       }
@@ -21039,7 +21042,8 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:999"
             }
           }
         },
@@ -23294,7 +23298,8 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:1000"
             }
           },
           "InvertedHover": {
@@ -23304,7 +23309,8 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:1001"
             }
           },
           "InvertedActive": {
@@ -23314,7 +23320,30 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:1002"
+            }
+          },
+          "Disabled": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Disabled}",
+            "$description": "Summary text color of a disabled accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.variableId": "VariableID:471:1003"
+            }
+          },
+          "InvertedDisabled": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
+            "$description": "Summary text color of a disabled, inverted accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.variableId": "VariableID:471:1004"
             }
           }
         },
@@ -23516,7 +23545,8 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:1005"
             }
           },
           "InvertedBase": {
@@ -23526,7 +23556,30 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:1006"
+            }
+          },
+          "Disabled": {
+            "$type": "color",
+            "$value": "{🧩 Component.Icon.Color.Disabled}",
+            "$description": "Color of the expand/collapse marker of a disabled accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.variableId": "VariableID:471:1007"
+            }
+          },
+          "InvertedDisabled": {
+            "$type": "color",
+            "$value": "{🧩 Component.Icon.Color.InvertedDisabled}",
+            "$description": "Color of the expand/collapse marker of a disabled, inverted accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.variableId": "VariableID:471:1008"
             }
           }
         }
@@ -23567,7 +23620,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1011"
               }
             },
             "PaddingY": {
@@ -23577,7 +23631,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1012"
               }
             }
           },
@@ -23585,11 +23640,12 @@
             "MinHeight": {
               "$type": "dimension",
               "$value": "{🔗 Alias.📏 Size.Control.XL}",
-              "$description": "Minimum height of a list row inside a large list (`ds-list size=\"lg\"`).",
+              "$description": "Minimum height of a large list row (`ds-list size=\"lg\"` or `ds-accordion-list size=\"lg\"`).",
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1013"
               }
             },
             "PaddingY": {
@@ -23599,7 +23655,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1014"
               }
             }
           }
@@ -23611,17 +23668,19 @@
           "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
-            ]
+            ],
+            "com.figma.variableId": "VariableID:471:1009"
           }
         },
         "NestedIndent": {
           "$type": "dimension",
           "$value": "{📱 Device.↔️ Space.LG}",
-          "$description": "Left indent of a `ds-list` nested in the content of a list row.",
+          "$description": "Left indent of a `ds-list` or a `ds-accordion-list` nested in the content of a list row.",
           "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
-            ]
+            ],
+            "com.figma.variableId": "VariableID:471:1010"
           }
         },
         "Content": {
@@ -23632,7 +23691,8 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:1015"
             }
           }
         },
@@ -23644,7 +23704,8 @@
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": "VariableID:471:1016"
             }
           }
         },
@@ -23657,7 +23718,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1017"
               }
             },
             "Hover": {
@@ -23667,7 +23729,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1018"
               }
             },
             "Active": {
@@ -23677,7 +23740,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1019"
               }
             },
             "InvertedBase": {
@@ -23687,7 +23751,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1020"
               }
             },
             "InvertedHover": {
@@ -23697,7 +23762,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1021"
               }
             },
             "InvertedActive": {
@@ -23707,7 +23773,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1022"
               }
             }
           },
@@ -23719,7 +23786,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1023"
               }
             },
             "Hover": {
@@ -23729,7 +23797,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1024"
               }
             },
             "Active": {
@@ -23739,7 +23808,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1025"
               }
             },
             "InvertedBase": {
@@ -23749,7 +23819,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1026"
               }
             },
             "InvertedHover": {
@@ -23759,7 +23830,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1027"
               }
             },
             "InvertedActive": {
@@ -23769,7 +23841,8 @@
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
-                ]
+                ],
+                "com.figma.variableId": "VariableID:471:1028"
               }
             }
           }
@@ -23786,11 +23859,20 @@
               "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
               "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
             },
-            "$description": "Typography of a list row summary (`list`). Overrides `summary-title` and `summary-visual-level`.",
+            "$description": "Typography of a list row summary (`list`). Overrides the accordion summary typography.",
             "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
-              ]
+              ],
+              "com.figma.variableId": {
+                "fontFamily": "VariableID:471:1029",
+                "fontSize": "VariableID:471:1030",
+                "fontWeight": "VariableID:471:1031",
+                "lineHeight": "VariableID:471:1032",
+                "letterSpacing": "VariableID:471:1033",
+                "textDecoration": "VariableID:471:1034",
+                "textTransform": "VariableID:471:1035"
+              }
             }
           }
         }
@@ -28156,7 +28238,8 @@
           "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
-            ]
+            ],
+            "com.figma.variableId": "VariableID:471:1036"
           }
         },
         "4": {
@@ -30084,6 +30167,26 @@
             ]
           }
         },
+        "40": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.4,
+            "hex": "#FFFFFF"
+          },
+          "$description": "White at 40% — spinner track on a dark surface.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.variableId": "VariableID:471:1037"
+          }
+        },
         "50": {
           "$type": "color",
           "$value": {
@@ -30099,25 +30202,6 @@
           "$description": "White at 50% — hovered divider/indicator on a dark surface.",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3627",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        },
-        "40": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              1,
-              1,
-              1
-            ],
-            "alpha": 0.4,
-            "hex": "#FFFFFF"
-          },
-          "$description": "White at 40% — spinner track on a dark surface.",
-          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
@@ -30141,7 +30225,8 @@
           "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
-            ]
+            ],
+            "com.figma.variableId": "VariableID:471:1038"
           }
         }
       }

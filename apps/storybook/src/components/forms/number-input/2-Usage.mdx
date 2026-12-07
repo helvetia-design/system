@@ -29,6 +29,10 @@ import { NUMBER_INPUT_DOC_CONFIG, getNumberInputTabs } from './number-input.doc-
 
 Always define min/max constraints when applicable. Users need to know the acceptable range.
 
+`min` and `max` clamp the value on blur. The user can type an out-of-range number until then. After blur, the displayed value, `value` and `dsChange` carry the clamped number. With `only-positive`, negative values are rejected from the keyboard and from paste.
+
+`min` and `max` are strings with "." as decimal mark and no grouping, like the native attribute. A bound that does not parse is ignored and logs a warning. With `decimal`, `min` rounds up and `max` rounds down to that many places. A `readonly` field is never clamped.
+
 <UsageExamples
   items={[
     {

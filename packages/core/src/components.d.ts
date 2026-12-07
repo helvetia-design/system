@@ -221,7 +221,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross. `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
          */
         "marker"?: AccordionMarker;
         /**
@@ -326,7 +326,7 @@ export namespace Components {
         "light": boolean;
         "listenToResize": () => Promise<void>;
         /**
-          * If `true` the navbar will open the sidebar menu.
+          * If `true` the navbar will open the sidebar menu. Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
           * @default false
          */
         "open": boolean;
@@ -567,7 +567,7 @@ export namespace Components {
          */
         "loading": boolean;
         /**
-          * The name of the button, which is submitted with the form data.
+          * The name of the button, which is submitted with the form data together with `value` when this button submits the form. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "name": string;
@@ -606,7 +606,7 @@ export namespace Components {
          */
         "tooltipPlacement": TooltipPlacement;
         /**
-          * The value of the button, which is submitted with the form data.
+          * The value of the button, which is submitted with the form data when this button submits the form and `name` is set. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "value": string;
@@ -1160,12 +1160,12 @@ export namespace Components {
          */
         "label": string;
         /**
-          * The maximum value the counter can take.
+          * The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.
           * @default 10
          */
         "max": number;
         /**
-          * The minimum value the counter can take.
+          * The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.
           * @default 0
          */
         "min": number;
@@ -2210,12 +2210,12 @@ export namespace Components {
          */
         "label": string;
         /**
-          * The maximum value.
+          * The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.
           * @default ''
          */
         "max": string;
         /**
-          * The minimum value.
+          * The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.
           * @default ''
          */
         "min": string;
@@ -2225,7 +2225,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * When `true`, only positive numbers are accepted (blocks the minus sign).
+          * When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.
           * @default false
          */
         "onlyPositive": boolean;
@@ -5579,7 +5579,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross. `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
          */
         "marker"?: AccordionMarker;
         /**
@@ -5697,7 +5697,7 @@ declare namespace LocalJSX {
          */
         "onDsMenuOpenStart"?: (event: DsAppNavbarCustomEvent<void>) => void;
         /**
-          * If `true` the navbar will open the sidebar menu.
+          * If `true` the navbar will open the sidebar menu. Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
           * @default false
          */
         "open"?: boolean;
@@ -5953,7 +5953,7 @@ declare namespace LocalJSX {
          */
         "loading"?: boolean;
         /**
-          * The name of the button, which is submitted with the form data.
+          * The name of the button, which is submitted with the form data together with `value` when this button submits the form. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "name"?: string;
@@ -6012,7 +6012,7 @@ declare namespace LocalJSX {
          */
         "tooltipPlacement"?: TooltipPlacement;
         /**
-          * The value of the button, which is submitted with the form data.
+          * The value of the button, which is submitted with the form data when this button submits the form and `name` is set. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "value"?: string;
@@ -6602,12 +6602,12 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * The maximum value the counter can take.
+          * The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.
           * @default 10
          */
         "max"?: number;
         /**
-          * The minimum value the counter can take.
+          * The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.
           * @default 0
          */
         "min"?: number;
@@ -7726,12 +7726,12 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * The maximum value.
+          * The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.
           * @default ''
          */
         "max"?: string;
         /**
-          * The minimum value.
+          * The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.
           * @default ''
          */
         "min"?: string;
@@ -7765,7 +7765,7 @@ declare namespace LocalJSX {
          */
         "onDsKeyPress"?: (event: DsNumberInputCustomEvent<NumberInputKeyPressDetail>) => void;
         /**
-          * When `true`, only positive numbers are accepted (blocks the minus sign).
+          * When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.
           * @default false
          */
         "onlyPositive"?: boolean;
