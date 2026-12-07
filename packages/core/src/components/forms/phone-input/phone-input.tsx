@@ -487,8 +487,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
       if (available.some(country => country.code === detected)) {
         this.setInternalCountry(detected, { emit: false, reformat: false })
       } else if (available[0]) {
-        this.warnCountryMismatch(detected, available)
-        this.setInternalCountry(available[0].code, { emit: false, reformat: false })
+        this.setInternalCountry(this.resolveAvailableCountry(detected, available), { emit: false, reformat: false })
       }
     }
 

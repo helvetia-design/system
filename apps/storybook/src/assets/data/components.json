@@ -56918,7 +56918,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted when the control loses focus.",
           "docsTags": []
         },
         {
@@ -57776,24 +57776,7 @@
       "overview": "Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.",
       "usage": {},
       "docs": "Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.",
-      "docsTags": [
-        {
-          "name": "slot",
-          "text": "- The segment item label content."
-        },
-        {
-          "name": "slot",
-          "text": "helper - The helper or hint text below the item."
-        },
-        {
-          "name": "part",
-          "text": "segment-item - The segment item container element."
-        },
-        {
-          "name": "part",
-          "text": "native - The native HTML input element."
-        }
-      ],
+      "docsTags": [],
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [],
@@ -57990,26 +57973,8 @@
           "docs": "Duration of state transition animations."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "The segment item label content."
-        },
-        {
-          "name": "helper",
-          "docs": "The helper or hint text below the item."
-        }
-      ],
-      "parts": [
-        {
-          "name": "native",
-          "docs": "The native HTML input element."
-        },
-        {
-          "name": "segment-item",
-          "docs": "The segment item container element."
-        }
-      ],
+      "slots": [],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -77102,7 +77067,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted when the control loses focus.",
           "docsTags": []
         },
         {
