@@ -39,16 +39,12 @@ import { HTMLStencilElement } from '@stencil/core/internal'
  *
  * @slot - The toggle label content.
  * @slot invalid-text - Overrides the `invalidText` prop with custom markup.
- * @slot start - Content placed before the toggle inside the field.
- * @slot end - Content placed after the toggle inside the field.
  * @part inner - The outer wrapper element rendered by the field.
  * @part control - The container around the label and the input.
- * @part start - The `start` slot element rendered by the field.
- * @part end - The `end` slot element rendered by the field.
  * @part label - The label element wrapping the toggle.
  * @part input - The native HTML checkbox input element.
  * @part slot - The content slot wrapper.
- * @part description - The invalid text element, rendered only when `invalid` or `invalidText` is set.
+ * @part description - The invalid text element, rendered when the toggle is invalid (`invalid` or `invalid-text` slot content) or `invalidText` is set.
  */
 @Component({
   tag: 'ds-toggle',
