@@ -87,6 +87,20 @@ describe('resolvedValueToCss', () => {
     expect(resolvedValueToCss(24, 'dimension', [])).toBeNull()
   })
 
+  it('renders a duration in ms, as authored — not converted to seconds', () => {
+    // dist/css/base.tokens.css: --ds-global-motion-duration-100: 100ms;
+    expect(
+      resolvedValueToCss({ value: 100, unit: 'ms' }, 'duration', ['🌐 Global', '🎞️ Motion', 'Duration', '100']),
+    ).toBe('100ms')
+    expect(resolvedValueToCss({ value: 100 }, 'duration', ['x'])).toBeNull()
+  })
+
+  it('renders a cubicBezier array as cubic-bezier()', () => {
+    // dist/css/base.tokens.css: --ds-global-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    expect(resolvedValueToCss([0.2, 0, 0, 1], 'cubicBezier', ['x'])).toBe('cubic-bezier(0.2, 0, 0, 1)')
+    expect(resolvedValueToCss([0, 1], 'cubicBezier', ['x'])).toBeNull()
+  })
+
   it('returns null for an unresolved/dangling reference', () => {
     expect(resolvedValueToCss(undefined, 'color', ['🔗 Alias', 'Broken'])).toBeNull()
   })

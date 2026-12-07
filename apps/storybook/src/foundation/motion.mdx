@@ -1,0 +1,116 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, Footer, Lead, LinkCard, LinkCards, TokensMotion } from '../../.storybook/blocks'
+
+<Meta
+  title="Foundation/Motion"
+  parameters={{
+    previewTabs: {
+      canvas: { hidden: true },
+    },
+  }}
+/>
+
+<Banner label="Motion" section="Foundation" color="yellow">
+  <Lead>
+    Motion is calm: soft curves, short durations, and only movement that explains a change. Every component uses the same
+    speeds and curves, and reduced motion is respected everywhere.
+  </Lead>
+</Banner>
+
+## Principles
+
+- **Calm.** Soft curves, no bounce or overshoot.
+- **Simple.** Only motion that explains a change. One thing moves at a time. Fade and slide.
+- **Quick.** Interface motion is 400ms or less.
+- **Respectful.** Reduced motion is honored everywhere.
+
+## Duration
+
+Six named steps. `slower` is for rare brand moments only. Under `prefers-reduced-motion: reduce` every step from `base`
+up becomes 100ms. The reduced durations never drop below 100ms, so `transitionend` still fires. Some components remove the
+transition entirely, see [Reduced motion](#reduced-motion).
+
+<TokensMotion group="Duration" />
+
+## Easing
+
+Four curves, named by intent. Use `enter` when something appears, `exit` when it leaves, `move` when it changes state or
+position on screen, and `linear` for loops and progress only.
+
+<TokensMotion group="Easing" />
+
+## Patterns
+
+Pick a pattern instead of inventing a speed.
+
+| Pattern      | Duration          | Easing       | Used by                                           |
+| ------------ | ----------------- | ------------ | ------------------------------------------------- |
+| State change | `fast`/`base`     | `move`       | button, link, input, checkbox, radio, toggle, segment |
+| Fade         | `base`            | `enter/exit` | tooltip, popup                                    |
+| Expand       | `moderate`        | `move`       | accordion, dropdowns                              |
+| Slide        | `moderate`/`slow` | `enter/exit` | toast, snackbar, modal, drawer, app navbar sidebar |
+| Progress     | `moderate` fill, literal loop period | `linear` | progress bar (fill, `moderate`), spinner and badge (literal loop period) |
+
+Show/hide elements use `exit` on the closed state and `enter` on the open state:
+
+```css
+.panel {
+  transition: opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit);
+}
+
+.panel.is-open {
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
+}
+```
+
+Delays and countdowns (tooltip show/hide delay, toast duration, auto-dismiss) are timing, not motion. They never use
+duration tokens and don't change under reduced motion.
+
+## Reduced motion
+
+The duration cap lives in the token CSS, so components don't need a media query for durations. What a component still
+has to do is remove movement:
+
+| Pattern      | Under reduced motion                                                                    |
+| ------------ | --------------------------------------------------------------------------------------- |
+| State change | Color and opacity stay. Moving parts (checkbox mark, radio dot, toggle knob, segment indicator) don't move. |
+| Fade         | Capped at 100ms.                                                                        |
+| Expand       | Opens instantly (dropdowns, accordion).                                                 |
+| Slide        | Nothing travels, the element fades in place. The app navbar sidebar panel appears in place while its backdrop fades. |
+| Progress     | The spinner turns more slowly. The badge pulse is off. The progress bar fill has no transition. |
+
+The styles package ships two mixins for this:
+
+```scss
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+
+.drawer {
+  transition:
+    opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit),
+    transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit);
+
+  // Under reduced motion: opacity only, and the closed state sits where the open state is.
+  @include fade-fallback(var(--ds-alias-motion-duration-moderate), var(--ds-alias-motion-easing-exit)) {
+    transform: translateY(0);
+  }
+}
+
+.chevron {
+  transition: transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+```
+
+Motion is code-only. The tokens are not synced to Figma.
+
+<Footer>
+  <LinkCards>
+    <LinkCard
+      pageTitle="Tokens/All Tokens"
+      description="Design tokens serve as the definitive source for naming and storing design choices."
+    />
+  </LinkCards>
+</Footer>

@@ -301,3 +301,46 @@ test.describe('image variant — alt text', () => {
     expect(warnings).toHaveLength(0)
   })
 })
+
+test.describe('motion', () => {
+  test('under reduced motion programmatic scrolling jumps instead of smooth-scrolling', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-carousel controls="large-below" style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    await settle(page)
+    await page.evaluate(() => {
+      const calls: (ScrollBehavior | undefined)[] = ((window as any).scrollCalls = [])
+      const scrollBy = Element.prototype.scrollBy
+      Element.prototype.scrollBy = function (this: Element, ...args: any[]) {
+        calls.push(args[0]?.behavior)
+        return (scrollBy as any).apply(this, args)
+      }
+    })
+
+    await carousel.scrollBtnBelow('next').click()
+
+    expect(await page.evaluate(() => (window as any).scrollCalls)).toEqual(['auto'])
+  })
+
+  test('under reduced motion the tile track does not smooth-scroll', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-carousel variant="tile">${ITEMS}</ds-carousel>`)
+    await expect(page.locator('ds-carousel .carousel-track')).toHaveCSS('scroll-behavior', 'auto')
+  })
+
+  test('under reduced motion a tile drag does not glide on after release', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-carousel variant="tile" style="width:300px">${ITEMS}</ds-carousel>`)
+    await settle(page)
+    const track = page.locator('ds-carousel .carousel-track')
+    const box = (await track.boundingBox())!
+    await page.mouse.move(box.x + 250, box.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 150, box.y + 20, { steps: 3 })
+    await page.mouse.move(box.x + 50, box.y + 20, { steps: 3 })
+    await page.mouse.up()
+    const atRelease = await track.evaluate(el => el.scrollLeft)
+    await track.evaluate(() => new Promise(r => setTimeout(r, 300)))
+    expect(await track.evaluate(el => el.scrollLeft)).toBe(atRelease)
+  })
+})

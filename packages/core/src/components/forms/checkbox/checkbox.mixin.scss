@@ -152,8 +152,8 @@
     cursor: pointer;
     outline: none;
     transition:
-      background 0.3s ease-in-out,
-      border-color 0.3s ease-in-out;
+      background var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+      border-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
   }
 
   #{$wrapper} input[type='checkbox']:disabled {
@@ -209,8 +209,13 @@
     mask-repeat: no-repeat;
     mask-position: center;
     transition:
-      opacity 0.3s ease-in-out,
-      transform 0.3s ease-in-out;
+      opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move),
+      transform var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+
+    @include reduced-motion {
+      transition-property: opacity;
+    }
+
     // ds-token-check: intentional — animation endpoints, not themeable values
     opacity: 0;
     transform: translateY(-0.5rem);
