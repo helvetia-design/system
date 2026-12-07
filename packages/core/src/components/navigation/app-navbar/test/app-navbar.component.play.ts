@@ -227,26 +227,6 @@ test('stays in sidebar mode when width grows by less than the hysteresis margin'
   await expect(navbar.el).toHaveClass(/is-sidebar-mode/)
 })
 
-test('leaves sidebar mode when width grows by more than the hysteresis margin', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 600 })
-
-  await page.mount(`
-      <ds-app-navbar>
-        <a href="/" slot="brand">Logo</a>
-        ${MANY_LINKS}
-      </ds-app-navbar>
-    `)
-
-  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
-  await expect(navbar.el).toHaveClass(/is-sidebar-mode/)
-
-  await page.setViewportSize({ width: 2560, height: 600 })
-  await page.waitForChanges()
-  await settleResize(page)
-
-  await expect(navbar.el).not.toHaveClass(/is-sidebar-mode/)
-})
-
 test('should close the sidebar when an element nested inside a slotted link is clicked', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 600 })
 

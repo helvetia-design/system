@@ -76,7 +76,7 @@ export const i18nControlLabel: I18n<I18nPaginationContolLabel> = {
     label: 'Sivujen navigointi',
     left: 'Edellinen sivu',
     right: 'Seuraava sivu',
-    counter: '{current}/{total}',
+    counter: 'sivu {current}, yhteensä {total}',
     page: 'Sivu {n}',
   },
 }
