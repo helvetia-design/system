@@ -1,8 +1,8 @@
 import { Element, Component, Method, h, Host, Prop, State } from '@stencil/core'
 import {
-  OVERLAY_ANIMATION_MS,
   raf,
   wait,
+  motionDurationMs,
   createPausableTimer,
   Logger,
   type LogInstance,
@@ -108,7 +108,7 @@ export class AlertContainer implements DsComponentInterface {
     this.clearTimer(id)
     this.alerts = this.alerts.map(n => (n.alertId === id ? { ...n, visible: false } : n))
 
-    await wait(OVERLAY_ANIMATION_MS)
+    await wait(motionDurationMs(this.el, 'moderate'))
     this.alerts = this.alerts.filter(n => n.alertId !== id)
   }
 
@@ -121,7 +121,7 @@ export class AlertContainer implements DsComponentInterface {
     ids.forEach(id => this.clearTimer(id))
     this.alerts = this.alerts.map(n => (ids.has(n.alertId) ? { ...n, visible: false } : n))
 
-    await wait(OVERLAY_ANIMATION_MS)
+    await wait(motionDurationMs(this.el, 'moderate'))
     this.alerts = this.alerts.filter(n => !ids.has(n.alertId))
   }
 
@@ -132,9 +132,12 @@ export class AlertContainer implements DsComponentInterface {
 
   private activeTimer(id: string, duration?: number | 'infinite') {
     if (typeof duration === 'number' && !this.alertTimers[id]) {
-      this.alertTimers[id] = createPausableTimer(() => {
-        this.removeAlert(id)
-      }, duration + OVERLAY_ANIMATION_MS)
+      this.alertTimers[id] = createPausableTimer(
+        () => {
+          this.removeAlert(id)
+        },
+        duration + motionDurationMs(this.el, 'moderate'),
+      )
     }
   }
 

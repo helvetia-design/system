@@ -1,6 +1,6 @@
 import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, wait, ScrollHandler, Type, OVERLAY_ANIMATION_MS, queueTransition } from '@utils'
+import { Logger, type LogInstance, wait, motionDurationMs, ScrollHandler, Type, queueTransition } from '@utils'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
 import { ModalPresentDetail, ModalDismissDetail } from './modal.interfaces'
 
@@ -231,7 +231,7 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
     this.scrollHandler.disable()
     this.isOpen = true
     if (this.animated) {
-      await wait(OVERLAY_ANIMATION_MS)
+      await wait(motionDurationMs(this.el, 'moderate'))
     }
     this.dsDidPresent.emit()
   }
@@ -245,7 +245,7 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
     this.dsWillDismiss.emit(detail)
     this.isOpen = false
     if (this.animated) {
-      await wait(OVERLAY_ANIMATION_MS)
+      await wait(motionDurationMs(this.el, 'moderate'))
     }
     this.dialogEl?.close()
     this.scrollHandler.enable()

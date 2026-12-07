@@ -6,10 +6,10 @@ import {
   type LogInstance,
   ScrollHandler,
   wait,
+  motionDurationMs,
   OneOf,
   Type,
   resolveDialogName,
-  OVERLAY_ANIMATION_MS,
   queueTransition,
 } from '@utils'
 import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerContainer } from './drawer.interfaces'
@@ -206,7 +206,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
     this.dialogEl?.showModal()
     this.scrollHandler.disable()
     this.isOpen = true
-    if (this.animated) await wait(OVERLAY_ANIMATION_MS)
+    if (this.animated) await wait(motionDurationMs(this.el, 'moderate'))
     this.dsDidPresent.emit()
   }
 
@@ -214,7 +214,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
     if (!this.dialogEl?.open) return
     this.dsWillDismiss.emit()
     this.isOpen = false
-    if (this.animated) await wait(OVERLAY_ANIMATION_MS)
+    if (this.animated) await wait(motionDurationMs(this.el, 'moderate'))
     this.dialogEl?.close()
     this.scrollHandler.enable()
     this.dsDidDismiss.emit()

@@ -362,3 +362,31 @@ test.describe('moved in the DOM', () => {
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false')
   })
 })
+
+// The reduced-motion switch in the token CSS reaches the component (0.2s → 0.1s).
+test.describe('motion', () => {
+  const MOTION_CASES = [
+    { reducedMotion: 'no-preference', duration: /^0\.2s/ },
+    { reducedMotion: 'reduce', duration: /^0\.1s/ },
+  ] as const
+
+  MOTION_CASES.forEach(({ reducedMotion, duration }) => {
+    test(`fade duration with reducedMotion ${reducedMotion}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion })
+      await page.mount(`
+        <button id="my-trigger">Hover over me</button>
+        <ds-tooltip reference="my-trigger">Tooltip content</ds-tooltip>
+      `)
+      await expect(page.locator('ds-tooltip [part="container"]')).toHaveCSS('transition-duration', duration)
+    })
+  })
+
+  test('under reduced motion the tooltip does not fly in', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" placement="top">Tooltip content</ds-tooltip>
+    `)
+    await expect(page.locator('ds-tooltip [part="container"]')).toHaveCSS('transform', 'none')
+  })
+})

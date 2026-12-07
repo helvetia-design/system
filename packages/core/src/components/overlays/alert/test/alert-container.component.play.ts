@@ -1,4 +1,4 @@
-import { expect, test, type DsPage, type E2ELocator } from '@helvetia-design/playwright'
+import { expect, resolvedToken, test, type DsPage, type E2ELocator } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -123,15 +123,62 @@ test.describe('animated', () => {
     const toast = container.locator(`#${id}`)
     await expect(toast).toHaveClass(/is-visible/)
 
+    const duration = parseFloat(await resolvedToken(container, '--ds-alias-motion-duration-moderate'))
+    expect(duration).toBeGreaterThan(50)
+
     await page.clock.install()
     await page.clock.pauseAt(new Date(Date.now() + 1000))
     await container.evaluate((el: HTMLDsAlertContainerElement, alertId) => void el.removeAlert(alertId), id)
 
     await page.clock.runFor(50)
     await expect(toast).not.toHaveClass(/is-visible/)
-    await page.clock.runFor(200)
+    await page.clock.runFor(duration - 100)
     await expect(toast).toHaveCount(1)
     await page.clock.runFor(100)
     await expect(toast).toHaveCount(0)
+  })
+})
+
+// removeAlert waits for the effective moderate token (a long override proves it is read);
+// under reduced motion toasts fade without sliding.
+test.describe('motion', () => {
+  const MOTION_CASES = [
+    {
+      reducedMotion: 'no-preference',
+      hostStyle: '--ds-alias-motion-duration-moderate: 600ms',
+      min: 600,
+      moderate: '600ms',
+      startTransform: 'translateY(-120%)',
+    },
+    // under reduce the token resolves to the 100ms cap
+    { reducedMotion: 'reduce', hostStyle: '', min: 100, moderate: '100ms', startTransform: 'translateY(0)' },
+  ] as const
+
+  MOTION_CASES.forEach(({ reducedMotion, hostStyle, min, moderate, startTransform }) => {
+    test(`toast removal waits for the token with reducedMotion ${reducedMotion}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion })
+      await page.mount(`<ds-alert-container type="toast" style="${hostStyle}"></ds-alert-container>`)
+      const container = page.locator('ds-alert-container')
+
+      const result = await container.evaluate(async (el: HTMLDsAlertContainerElement) => {
+        const id = await el.addAlert({ heading: 'Saved', message: 'm', duration: 5000 } as any)
+        let toast: HTMLElement | null = null
+        while (!(toast = el.shadowRoot!.querySelector('ds-toast'))) await new Promise(requestAnimationFrame)
+        await (toast as any).componentOnReady()
+        // the slide-in start position (a container-set custom property); pinned in place under reduce
+        const startTransform = getComputedStyle(toast).getPropertyValue('--toast-animation-start-transform').trim()
+        const countdown = toast.style.getPropertyValue('--toast-progress-duration')
+        const start = performance.now()
+        await el.removeAlert(id)
+        const moderate = getComputedStyle(el).getPropertyValue('--ds-alias-motion-duration-moderate').trim()
+        return { ms: performance.now() - start, startTransform, countdown, moderate }
+      })
+
+      expect(result.ms).toBeGreaterThanOrEqual(min)
+      expect(result.moderate).toBe(moderate)
+      expect(result.startTransform).toBe(startTransform)
+      expect(result.countdown).toBe('5000ms')
+      await expect(container.locator('ds-toast')).toHaveCount(0)
+    })
   })
 })

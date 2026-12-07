@@ -1,4 +1,12 @@
-import { DsModal, expect, test } from '@helvetia-design/playwright'
+import {
+  DsModal,
+  expect,
+  mountAnimated,
+  resolvedToken,
+  test,
+  timeEvent,
+  type DsPage,
+} from '@helvetia-design/playwright'
 import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
@@ -591,4 +599,41 @@ describeAnimatedDismiss({
   markup: `<ds-modal label="Dialog" open><ds-modal-header>Title</ds-modal-header><ds-modal-body>Body</ds-modal-body></ds-modal>`,
   PageObject: DsModal,
   nativeDialog: true,
+  step: 'moderate',
+})
+
+// Did* events wait for the effective motion token, including the reduced-motion switch in the token CSS.
+// Wall-clock upper bounds are flaky under parallel load, so: a long override proves the token is read,
+// and under reduce the resolved token proves the cap.
+test.describe('motion', () => {
+  const mountModal = async (page: DsPage, hostStyle = '') => {
+    await mountAnimated(page, `<ds-modal style="${hostStyle}"><ds-modal-body>Body</ds-modal-body></ds-modal>`)
+    return new DsModal(page.locator('ds-modal'))
+  }
+
+  // present, then dismiss — the elapsed ms of each Did* event
+  const timeOpenAndDismiss = async (modal: DsModal) => ({
+    present: await timeEvent(modal.el, 'dsDidPresent', () => modal.present()),
+    dismiss: await timeEvent(modal.el, 'dsDidDismiss', () => modal.dismiss()),
+  })
+
+  test('Did* events fire after the moderate token duration', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const modal = await mountModal(page, '--ds-alias-motion-duration-moderate: 600ms')
+    const { present, dismiss } = await timeOpenAndDismiss(modal)
+    expect(present).toBeGreaterThanOrEqual(600)
+    expect(dismiss).toBeGreaterThanOrEqual(600)
+    expect(await modal.dialogOpen()).toBe(false)
+  })
+
+  test('under reduced motion Did* events fire after the 100ms cap and the dialog is released', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const modal = await mountModal(page)
+    const { present, dismiss } = await timeOpenAndDismiss(modal)
+    expect(await resolvedToken(modal.el, '--ds-alias-motion-duration-moderate')).toBe('100ms')
+    expect(present).toBeGreaterThanOrEqual(100)
+    expect(dismiss).toBeGreaterThanOrEqual(100)
+    expect(await modal.dialogOpen()).toBe(false)
+    expect(await modal.dialogIsModal()).toBe(false)
+  })
 })

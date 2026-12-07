@@ -1,4 +1,13 @@
-import { DsModal, DsPopup, expect, test, type DsPage } from '@helvetia-design/playwright'
+import {
+  DsModal,
+  DsPopup,
+  expect,
+  mountAnimated,
+  resolvedToken,
+  test,
+  timeEvent,
+  type DsPage,
+} from '@helvetia-design/playwright'
 import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
@@ -617,6 +626,25 @@ test.describe('disconnect during open', () => {
     await new DsPopup(page.locator('#other')).assertToBeClosed()
   })
 
+  test('should not emit dsDidPresent when removed during the open animation', async ({ page }) => {
+    await mountAnimated(
+      page,
+      `<ds-popup id="popup" label="Popup" style="--ds-alias-motion-duration-base: 600ms"><p>Content</p></ds-popup>`,
+    )
+
+    const presented = await page.locator('#popup').evaluate(async (el: HTMLDsPopupElement) => {
+      let count = 0
+      el.addEventListener('dsDidPresent', () => count++)
+      void el.present()
+      await new Promise(resolve => setTimeout(resolve, 300))
+      el.remove()
+      await new Promise(resolve => setTimeout(resolve, 600))
+      return count
+    })
+
+    expect(presented).toBe(0)
+  })
+
   test('should open when removed during open and appended again later', async ({ page }) => {
     await removeWhilePositioning(page)
     const popup = new DsPopup(page.locator('#popup'))
@@ -634,4 +662,52 @@ describeAnimatedDismiss({
   markup: `<ds-popup id="popup" label="Popup" open><p>Content</p></ds-popup>`,
   PageObject: DsPopup,
   nativeDialog: false,
+  step: 'base',
+})
+
+// Focus waits for the effective base token, including the reduced-motion switch in the token CSS.
+// A long override proves the token is read; under reduce the resolved token proves the cap.
+test.describe('motion', () => {
+  const mountPopup = async (page: DsPage, hostStyle = '') => {
+    await mountAnimated(
+      page,
+      `<button id="trigger" data-popup="popup">Open</button>
+      <ds-popup id="popup" label="Popup" backdrop closable style="${hostStyle}"><button id="inner">Inner</button></ds-popup>`,
+    )
+    await page.locator('#trigger').focus()
+    return { popup: new DsPopup(page.locator('ds-popup')), trigger: page.locator('#trigger') }
+  }
+
+  const openAndEscape = async (page: DsPage, hostStyle = '') => {
+    const { popup, trigger } = await mountPopup(page, hostStyle)
+    const present = await timeEvent(popup.el, 'dsDidPresent', () => trigger.click())
+    const focusInside = await popup.hasFocusWithin()
+    const dismiss = await timeEvent(popup.el, 'dsDidDismiss', () => page.keyboard.press('Escape'))
+    return {
+      present,
+      dismiss,
+      focusInside,
+      base: await resolvedToken(popup.el, '--ds-alias-motion-duration-base'),
+      focusReturned: await trigger.evaluate(el => el === document.activeElement),
+    }
+  }
+
+  test('focus enters after the base token duration and returns on Escape', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const r = await openAndEscape(page, '--ds-alias-motion-duration-base: 600ms')
+    expect(r.present).toBeGreaterThanOrEqual(600)
+    expect(r.focusInside).toBe(true)
+    expect(r.dismiss).toBeGreaterThanOrEqual(600)
+    expect(r.focusReturned).toBe(true)
+  })
+
+  test('under reduced motion focus enters and returns after the 100ms cap', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const r = await openAndEscape(page)
+    expect(r.base).toBe('100ms')
+    expect(r.present).toBeGreaterThanOrEqual(100)
+    expect(r.focusInside).toBe(true)
+    expect(r.dismiss).toBeGreaterThanOrEqual(100)
+    expect(r.focusReturned).toBe(true)
+  })
 })

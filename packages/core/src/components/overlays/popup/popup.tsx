@@ -22,10 +22,10 @@ import {
   dsBrowser,
   isEscapeKey,
   wait,
+  motionDurationMs,
   OneOf,
   Type,
   resolveDialogName,
-  OVERLAY_ANIMATION_MS,
   queueTransition,
   positionFloating,
 } from '@utils'
@@ -449,7 +449,9 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
 
     // The panel stays visibility:hidden until the is-open class renders, and hidden elements cannot take focus.
     await new Promise<void>(resolve => writeTask(() => resolve()))
-    if (this.animated) await wait(OVERLAY_ANIMATION_MS)
+    if (!this.el.isConnected) return
+    if (this.animated) await wait(motionDurationMs(this.el, 'base'))
+    if (!this.el.isConnected) return
 
     if (this.shouldTrapFocus) this.enableFocusTrap(trigger)
     this.focusPanel()
@@ -472,9 +474,10 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     this.isOpen = false
     this.removeFromOpenStack()
 
-    if (this.animated) await wait(OVERLAY_ANIMATION_MS)
-
+    // captured before the wait: the panel may hide (and drop focus) while we wait
     const focusWasInside = this.isFocusInside()
+    if (this.animated) await wait(motionDurationMs(this.el, 'base'))
+
     if (this.shouldTrapFocus) {
       this.focusHandler.disable({ returnFocus: focusWasInside })
       if (focusWasInside) this.focusHandler.restoreFocus()

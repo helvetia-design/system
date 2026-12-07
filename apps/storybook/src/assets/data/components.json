@@ -4867,9 +4867,17 @@
         {
           "name": "🧩 Component / AppNavbar / Default / Hamburger / TransitionDuration",
           "cssVarName": "--ds-appnavbar-default-hamburger-transitionduration",
-          "value": "0.2s",
-          "nativeValue": "0.2s",
+          "value": "{🔗 Alias.🎞️ Motion.Duration.Fast}",
+          "nativeValue": "{\"value\":100,\"unit\":\"ms\"}",
           "inheritance": [
+            {
+              "cssVar": "--ds-motion-duration-100",
+              "figmaName": "Global / Motion / Duration / 100"
+            },
+            {
+              "cssVar": "--ds-motion-duration-fast",
+              "figmaName": "Alias / Motion / Duration / Fast"
+            },
             {
               "cssVar": "--ds-appnavbar-default-hamburger-transitionduration",
               "figmaName": "Component / AppNavbar / Default / Hamburger / TransitionDuration"
@@ -5013,9 +5021,17 @@
         {
           "name": "🧩 Component / AppNavbar / Default / Sidebar / SlideDuration",
           "cssVarName": "--ds-appnavbar-default-sidebar-slideduration",
-          "value": "300ms",
-          "nativeValue": "300ms",
+          "value": "{🔗 Alias.🎞️ Motion.Duration.Moderate}",
+          "nativeValue": "{\"value\":300,\"unit\":\"ms\"}",
           "inheritance": [
+            {
+              "cssVar": "--ds-motion-duration-300",
+              "figmaName": "Global / Motion / Duration / 300"
+            },
+            {
+              "cssVar": "--ds-motion-duration-moderate",
+              "figmaName": "Alias / Motion / Duration / Moderate"
+            },
             {
               "cssVar": "--ds-appnavbar-default-sidebar-slideduration",
               "figmaName": "Component / AppNavbar / Default / Sidebar / SlideDuration"
@@ -5823,9 +5839,17 @@
         {
           "name": "🧩 Component / AppNavbar / Default / Menu / Item / TransitionDuration",
           "cssVarName": "--ds-appnavbar-default-menu-item-transitionduration",
-          "value": "0.2s",
-          "nativeValue": "0.2s",
+          "value": "{🔗 Alias.🎞️ Motion.Duration.Fast}",
+          "nativeValue": "{\"value\":100,\"unit\":\"ms\"}",
           "inheritance": [
+            {
+              "cssVar": "--ds-motion-duration-100",
+              "figmaName": "Global / Motion / Duration / 100"
+            },
+            {
+              "cssVar": "--ds-motion-duration-fast",
+              "figmaName": "Alias / Motion / Duration / Fast"
+            },
             {
               "cssVar": "--ds-appnavbar-default-menu-item-transitionduration",
               "figmaName": "Component / AppNavbar / Default / Menu / Item / TransitionDuration"

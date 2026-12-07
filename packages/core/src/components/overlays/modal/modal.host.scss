@@ -86,14 +86,17 @@
 
 :host(.is-animated) dialog {
   transition:
-    opacity 300ms ease,
-    transform 300ms ease;
+    opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit),
+    transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit);
+
+  // Reduced motion: fade only, nothing travels.
+  @include fade-fallback(var(--ds-alias-motion-duration-moderate), var(--ds-alias-motion-easing-exit)) {
+    transform: translate(-50%, -50%);
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :host dialog {
-    transition: none !important;
-  }
+:host(.is-animated.is-open) dialog {
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
 }
 
 :host dialog::backdrop {
@@ -117,6 +120,12 @@
 
 :host(.is-fullscreen.is-open) dialog {
   transform: translateY(0);
+}
+
+:host(.is-animated.is-fullscreen) dialog {
+  @include reduced-motion {
+    transform: translateY(0);
+  }
 }
 
 // ─── Close button ─────────────────────────────────────────────────────────────

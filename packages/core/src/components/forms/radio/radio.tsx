@@ -27,6 +27,7 @@ import {
   Type,
   setFormValue,
   hasDefaultSlotContent,
+  isSlottedInteractiveClick,
 } from '@utils'
 import { FOCUS_KEYS } from '../../structure/root/root.focus.util'
 import {
@@ -384,8 +385,7 @@ export class Radio implements DsComponentInterface {
       return
     }
 
-    const element = ev.target as HTMLAnchorElement
-    if (element.href) {
+    if (isSlottedInteractiveClick(ev, this.el)) {
       return
     }
 
