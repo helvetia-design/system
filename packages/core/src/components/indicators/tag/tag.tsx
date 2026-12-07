@@ -28,6 +28,7 @@ import {
   defaultConfig,
 } from '@global'
 import { i18nDsClose } from '../../actions/close/close.i18n'
+import { i18nTag } from './tag.i18n'
 
 /**
  * Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.
@@ -140,6 +141,11 @@ export class Tag implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  private get closeLabel(): string {
+    if (!this.tagText) return i18nDsClose[this.language].close
+    return i18nTag[this.language].remove.replace('{text}', this.tagText)
+  }
+
   private readTagText(): void {
     this.tagText = getSlottedText(this.el).trim()
   }
@@ -167,7 +173,7 @@ export class Tag implements DsComponentInterface, DsConfigObserver {
         {this.closable && !this.disabled ? (
           <ds-close
             {...this.inheritedAttributesClose}
-            closeLabel={`${i18nDsClose[this.language].close} ${this.tagText}`.trim()}
+            closeLabel={this.closeLabel}
             onClick={(ev: MouseEvent) => this.dsCloseClick.emit(ev)}
           ></ds-close>
         ) : (

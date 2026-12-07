@@ -93,8 +93,12 @@ test.describe('component', () => {
       const hint = document.querySelector('ds-hint') as any
       const popup = hint.shadowRoot.querySelector('ds-popup') as any
       const delayed = (open: boolean) => async () => {
+        const settled = new Promise(resolve =>
+          popup.addEventListener(open ? 'dsDidPresent' : 'dsDidDismiss', resolve, { once: true }),
+        )
         await new Promise(resolve => setTimeout(resolve, 50))
         popup.open = open
+        await settled
       }
       Object.defineProperty(popup, 'present', { value: delayed(true) })
       Object.defineProperty(popup, 'dismiss', { value: delayed(false) })

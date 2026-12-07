@@ -42,44 +42,44 @@ test.describe('component', () => {
   test('should name the close button after the tag text', async ({ page }) => {
     await page.mount(`<ds-tag closable>Apple</ds-tag>`)
 
-    await expect(page.locator('ds-tag ds-close button')).toHaveAttribute('aria-label', 'Schliessen Apple')
+    await expect(page.locator('ds-tag ds-close button')).toHaveAttribute('aria-label', 'Apple entfernen')
   })
 
   test('should update the close button name when the tag text changes in place', async ({ page }) => {
     await page.mount(`<ds-tag closable>Apple</ds-tag>`)
     const button = page.locator('ds-tag ds-close button')
-    await expect(button).toHaveAttribute('aria-label', 'Schliessen Apple')
+    await expect(button).toHaveAttribute('aria-label', 'Apple entfernen')
 
     await page.evaluate(() => {
       ;(document.querySelector('ds-tag')!.firstChild as Text).data = 'Pear'
     })
 
-    await expect(button).toHaveAttribute('aria-label', 'Schliessen Pear')
+    await expect(button).toHaveAttribute('aria-label', 'Pear entfernen')
   })
 
   test('should update the close button name when text inside a nested element changes', async ({ page }) => {
     await page.mount(`<ds-tag closable><span>Apple</span></ds-tag>`)
     const button = page.locator('ds-tag ds-close button')
-    await expect(button).toHaveAttribute('aria-label', 'Schliessen Apple')
+    await expect(button).toHaveAttribute('aria-label', 'Apple entfernen')
 
     await page.evaluate(() => {
       ;(document.querySelector('ds-tag span')!.firstChild as Text).data = 'Pear'
     })
 
-    await expect(button).toHaveAttribute('aria-label', 'Schliessen Pear')
+    await expect(button).toHaveAttribute('aria-label', 'Pear entfernen')
   })
 
   test('should update the close button name when the language changes', async ({ page }) => {
     await page.mount(`<ds-tag closable>Apple</ds-tag>`)
     await page.waitForFunction(() => (window as any).dsAppReady)
     const button = page.locator('ds-tag ds-close button')
-    await expect(button).toHaveAttribute('aria-label', 'Schliessen Apple')
+    await expect(button).toHaveAttribute('aria-label', 'Apple entfernen')
 
     await page.evaluate(() => {
       ;(window as any).DesignSystem.config.language = 'fr'
     })
 
-    await expect(button).toHaveAttribute('aria-label', 'Fermer Apple')
+    await expect(button).toHaveAttribute('aria-label', 'Supprimer Apple')
   })
 
   test('should give every close button in a tag group its own name', async ({ page }) => {
@@ -94,7 +94,7 @@ test.describe('component', () => {
       .locator('ds-tag ds-close button')
       .evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')))
 
-    expect(labels).toEqual(['Schliessen Apple', 'Schliessen Pear'])
+    expect(labels).toEqual(['Apple entfernen', 'Pear entfernen'])
   })
 })
 
