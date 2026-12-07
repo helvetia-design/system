@@ -95,7 +95,7 @@
     "@stencil/angular-output-target": "1.6.0",
     "@stencil/react-output-target": "1.8.1",
     "@types/big.js": "^7.0.0",
-    "@types/lodash": "4.17.27",
+    "@types/lodash": "4.17.28",
     "@types/luxon": "3.7.6",
     "compression": "catalog:",
     "eslint": "catalog:",
