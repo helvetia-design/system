@@ -20,7 +20,7 @@ Legend: ✅ done · ⬜ open
 | 0     | `ds-label`        | Forms      | –                                                                         | ⬜    | ⬜           | ⬜              |
 | 0     | `ds-number-input` | Forms      | –                                                                         | ⬜    | ⬜           | ⬜              |
 | 0     | `ds-phone-input`  | Forms      | –                                                                         | ⬜    | ⬜           | ⬜              |
-| 0     | `ds-radio`        | Forms      | –                                                                         | ⬜    | ⬜           | ⬜              |
+| 0     | `ds-radio`        | Forms      | –                                                                         | ✅    | ⬜           | ⬜              |
 | 0     | `ds-select`       | Forms      | –                                                                         | ⬜    | ⬜           | ⬜              |
 | 0     | `ds-slider`       | Forms      | –                                                                         | ⬜    | ⬜           | ⬜              |
 | 0     | `ds-textarea`     | Forms      | –                                                                         | ⬜    | ⬜           | ⬜              |
