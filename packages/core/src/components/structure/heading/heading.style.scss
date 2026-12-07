@@ -300,22 +300,22 @@ $size-host-aliases: (
 
 @include hybrid.host($use-host) {
   :host(.has-space-all) {
-    --heading-mt: var(--_heading-margin);
-    --heading-mb: var(--_heading-margin);
+    --mod-heading-mt: var(--_heading-margin);
+    --mod-heading-mb: var(--_heading-margin);
   }
 
   :host(.has-space-top) {
-    --heading-mt: var(--_heading-margin);
-    --heading-mb: 0;
+    --mod-heading-mt: var(--_heading-margin);
+    --mod-heading-mb: 0;
   }
 
   :host(.has-space-bottom) {
-    --heading-mt: 0;
-    --heading-mb: var(--_heading-margin);
+    --mod-heading-mt: 0;
+    --mod-heading-mb: var(--_heading-margin);
   }
 
   :host(.has-space-none) {
-    --heading-mt: 0;
-    --heading-mb: 0;
+    --mod-heading-mt: 0;
+    --mod-heading-mb: 0;
   }
 }

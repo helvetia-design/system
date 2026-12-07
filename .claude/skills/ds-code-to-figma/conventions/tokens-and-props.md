@@ -1,19 +1,35 @@
 # Conventions — token resolution & prop analysis (Phase 1)
 
-Relevant to Phase 1's analysis. See `../CONVENTIONS.md` for the index and
-cross-phase rules.
+Relevant to Phase 1's analysis.
 
 ## Resolving tokens
 
-- **Resolve a CSS var to its Figma variable id locally, from `Base.tokens.json`, not by
-  enumerating Figma's variable collections.** Every token already pushed to Figma carries its
-  real variable id in `$extensions["com.figma.variableId"]` — `scripts/figma-sync/lib/css-token-lookup.mjs`
-  turns that into a direct `--ds-*` → id lookup with zero Figma API calls (see
-  `PHASE-1-ANALYZE.md` step 5). Reserve a live Figma search (`search_design_system`,
-  `get_variable_defs`) for the one case this can't cover: finding an existing token for a value
-  with no CSS-var binding at all (a hardcoded literal, or an inherited attribute) — and even then,
-  remember those tools only search published libraries, while the real tokens are local to the
-  component-library file.
+- **Resolve a CSS var to its token name locally, from `Base.tokens.json`.**
+  `scripts/figma-sync/lib/css-token-lookup.mjs` turns a `--ds-*` var into the token `path`; the
+  path joined with `/` is the Figma variable name in Foundation (`PHASE-1-ANALYZE.md` step 5).
+  The `com.figma.variableId` values in `Base.tokens.json` are Foundation's own variable ids
+  (written back by `scripts/figma-sync`); the component file sees library copies, so bind by
+  library key, not by that id.
+
+## Binding Foundation variables
+
+Tokens live in the **Foundation** library (`figma.config.json` → `foundationLibraryFileKey`,
+collections in `foundationVariableCollections`); components bind to them, never to a local
+variable collection of the component file.
+
+- **Get the library key with `search_design_system` from the component file**, by exact name,
+  only the names the component needs. Other libraries carry the same names: accept a hit only if
+  its `variableSetKey` is in `foundationVariableCollections`.
+- **Import by key, then bind:** `figma.variables.importVariableByKeyAsync(key)` returns the
+  library variable (`remote: true`, id `VariableID:<key>/<id>`), which binds like any variable.
+- Names follow the token path: `🔗 Alias/🔤 Text/Color/Primary`; a responsive token has one
+  variable per breakpoint (`<path>/Mobile`, `/Tablet`, `/Desktop`) and, when the token sync
+  created one, a routing variable `<path>/Device` in `Design Responsive Tokens`.
+- **Never create a variable** in Foundation or in the component file. A missing token or routing
+  variable is a hard stop: list it and ask the user to add it through the repo and the token
+  sync (stop and list, user decision 17.11.2026).
+- A remote alias resolves with `variable.resolveForConsumer(node)`; use it to read a value
+  (unbound text values, see `../PHASE-3-BUILD.md` → "Text property bindings"; paint colors).
 - **No visual attribute is ever assumed — every value on every Figma node needs an explicit,
   resolved design token, even if the component's own SCSS never sets that attribute at all.** An
   inherited attribute (e.g. `color`/`font-size` on a text part that relies on Shadow DOM
