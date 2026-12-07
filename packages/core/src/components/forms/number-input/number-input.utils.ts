@@ -85,6 +85,31 @@ export function toUserFormattedNumber(value: string, decimalPoints = 0, suffix =
   return isNaN(num) ? '' : formatLocaleNumber(num, decimalPoints) + formattedSuffix
 }
 
+// `toPrecision(12)` removes binary float noise (1.1 * 10 = 11.000000000000002) before rounding.
+const scaled = (value: number, factor: number): number => Number((value * factor).toPrecision(12))
+
+/**
+ * Clamps `value` to `[min, max]`. `min` rounds up and `max` rounds down to `decimalPoints`,
+ * so the result is always a number the field can display and always lies inside the range.
+ */
+export function clampToRange(
+  value: number,
+  min: number | undefined,
+  max: number | undefined,
+  decimalPoints = 0,
+): number {
+  const factor = 10 ** decimalPoints
+  if (min !== undefined) {
+    const lower = Math.ceil(scaled(min, factor)) / factor
+    if (value < lower) return lower
+  }
+  if (max !== undefined) {
+    const upper = Math.floor(scaled(max, factor)) / factor
+    if (value > upper) return upper
+  }
+  return value
+}
+
 export type ValidateKeyDownOptions = {
   decimal: number
   key: string

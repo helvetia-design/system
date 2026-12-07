@@ -1,6 +1,17 @@
 import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, stopEventBubbling, byTagName, directChildren, OneOf, Type, raf } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  stopEventBubbling,
+  byTagName,
+  directChildren,
+  OneOf,
+  Type,
+  raf,
+  watchSubtree,
+  scrollBehavior,
+} from '@utils'
 import {
   DsComponentInterface,
   DsConfigObserver,
@@ -119,15 +130,21 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
   private tablistEl?: HTMLElement
   private indicatorEl?: HTMLElement
   private resizeObserver?: ResizeObserver
+  private stopWatching?: () => void
 
   connectedCallback() {
     // Reconnecting after a DOM move: componentDidLoad only runs once, but disconnectedCallback tore down the listeners.
-    if (this.tablistEl) this.initCarousel()
+    if (this.tablistEl) {
+      this.initCarousel()
+      this.observeCurrent()
+      this.updateChildren()
+    }
   }
 
   componentDidLoad() {
     this.setup()
     this.initCarousel()
+    this.observeCurrent()
     raf(() => this.moveIndicator(false))
   }
 
@@ -139,6 +156,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
 
   disconnectedCallback() {
     this.resizeObserver?.disconnect()
+    this.stopWatching?.()
     this.tablistEl?.removeEventListener('scroll', this.checkOverflow)
   }
 
@@ -231,7 +249,14 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
     const selected = this.getTabs().find(t => t.name === this.value)
     if (!selected) return
     selected.focus()
-    selected.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+    selected.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior() })
+  }
+
+  private observeCurrent() {
+    this.stopWatching?.()
+    this.stopWatching = watchSubtree(this.el, ['aria-current'], () => {
+      if (this.isNavigation()) this.updateChildren()
+    })
   }
 
   private initCarousel() {
@@ -288,12 +313,12 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
 
   private scrollPrev = () => {
     const el = this.tablistEl
-    if (el) el.scrollBy({ left: -(el.clientWidth / 2), behavior: 'smooth' })
+    if (el) el.scrollBy({ left: -(el.clientWidth / 2), behavior: scrollBehavior() })
   }
 
   private scrollNext = () => {
     const el = this.tablistEl
-    if (el) el.scrollBy({ left: el.clientWidth / 2, behavior: 'smooth' })
+    if (el) el.scrollBy({ left: el.clientWidth / 2, behavior: scrollBehavior() })
   }
 
   /**

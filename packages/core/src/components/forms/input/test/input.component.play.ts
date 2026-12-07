@@ -263,4 +263,46 @@ test.describe('native form', () => {
 
     expect(await getFormEntries(page)).toEqual([['field', 'initial']])
   })
+
+  test.describe('type="file"', () => {
+    const mountFile = (page: DsPage) =>
+      page.mount(`<form><ds-input type="file" multiple name="docs" label="Files"></ds-input></form>`)
+
+    const fileEntries = (page: DsPage) =>
+      page.evaluate(() => {
+        const entries: [string, string][] = []
+        new FormData(document.querySelector('form') as HTMLFormElement).forEach((value, key) =>
+          entries.push([key, value instanceof File ? value.name : value]),
+        )
+        return entries
+      })
+
+    test('should submit the selected files instead of the fake path', async ({ page }) => {
+      await mountFile(page)
+      const control = new DsInput(page.locator('ds-input'))
+
+      await control.nativeInput.setInputFiles([
+        { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') },
+        { name: 'b.txt', mimeType: 'text/plain', buffer: Buffer.from('b') },
+      ])
+      await page.waitForChanges()
+
+      expect(await fileEntries(page)).toEqual([
+        ['docs', 'a.txt'],
+        ['docs', 'b.txt'],
+      ])
+    })
+
+    test('should submit no file after form.reset()', async ({ page }) => {
+      await mountFile(page)
+      const control = new DsInput(page.locator('ds-input'))
+
+      await control.nativeInput.setInputFiles([{ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') }])
+      await page.waitForChanges()
+      await resetForm(page)
+      await page.waitForChanges()
+
+      expect(await fileEntries(page)).toEqual([['docs', '']])
+    })
+  })
 })

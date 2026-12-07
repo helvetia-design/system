@@ -460,3 +460,181 @@ test.describe('RTL (F12)', () => {
     await expect(label).not.toHaveCSS('margin-right', '0px')
   })
 })
+
+test.describe('navigation variant — aria-current changes', () => {
+  const NAV = `
+    <ds-steps label="Checkout">
+      <ds-step name="a" label="Cart"><a href="/a" aria-current="step">Cart</a></ds-step>
+      <ds-step name="b" label="Shipping"><a href="/b">Shipping</a></ds-step>
+      <ds-step name="c" label="Payment"><a href="/c">Payment</a></ds-step>
+    </ds-steps>
+  `
+
+  test('follows aria-current when a router moves it to another link', async ({ page }) => {
+    await page.mount(NAV)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await page.evaluate(() => {
+      document.querySelector('a[href="/a"]')!.removeAttribute('aria-current')
+      document.querySelector('a[href="/c"]')!.setAttribute('aria-current', 'step')
+    })
+
+    await steps.assertStepSelected('c')
+    await steps.assertStepNotSelected('a')
+    await steps.assertStepFilled('a')
+    await steps.assertStepFilled('b')
+  })
+
+  test('follows aria-current when a router replaces the link node', async ({ page }) => {
+    await page.mount(NAV)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.href = '/b'
+      link.setAttribute('aria-current', 'step')
+      link.textContent = 'Shipping'
+      document.querySelector('a[href="/a"]')!.remove()
+      document.querySelector('ds-step[name="b"]')!.replaceChildren(link)
+    })
+
+    await steps.assertStepSelected('b')
+    await steps.assertStepNotSelected('a')
+  })
+
+  test('keeps following aria-current after being moved in the DOM', async ({ page }) => {
+    await page.mount(NAV)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await page.evaluate(() => {
+      const newParent = document.createElement('div')
+      document.body.appendChild(newParent)
+      newParent.appendChild(document.querySelector('ds-steps')!)
+    })
+    await page.waitForChanges()
+    await page.evaluate(() => {
+      document.querySelector('a[href="/a"]')!.removeAttribute('aria-current')
+      document.querySelector('a[href="/b"]')!.setAttribute('aria-current', 'step')
+    })
+
+    await steps.assertStepSelected('b')
+  })
+})
+
+test.describe('hidden toggled at runtime', () => {
+  test('renumbers steps and updates connector fill', async ({ page }) => {
+    await page.mount(`
+      <ds-steps label="Checkout">
+        <ds-step name="a" label="Cart"><a href="/a">Cart</a></ds-step>
+        <ds-step name="b" label="Shipping"><a href="/b">Shipping</a></ds-step>
+        <ds-step name="c" label="Payment"><a href="/c" aria-current="step">Payment</a></ds-step>
+      </ds-steps>
+    `)
+    const steps = new DsSteps(page.locator('ds-steps'))
+    await steps.assertStepNumber('c', 3)
+
+    await page.evaluate(() => {
+      ;(document.querySelector('ds-step[name="a"]') as HTMLDsStepElement).hidden = true
+    })
+
+    await steps.assertStepNumber('b', 1)
+    await steps.assertStepNumber('c', 2)
+    await steps.assertStepFilled('b')
+  })
+
+  test('renumbers back to 1..n when the step is shown again', async ({ page }) => {
+    await page.mount(`
+      <ds-steps label="Checkout">
+        <ds-step name="a" label="Cart" hidden><a href="/a">Cart</a></ds-step>
+        <ds-step name="b" label="Shipping"><a href="/b">Shipping</a></ds-step>
+        <ds-step name="c" label="Payment"><a href="/c" aria-current="step">Payment</a></ds-step>
+      </ds-steps>
+    `)
+    const steps = new DsSteps(page.locator('ds-steps'))
+    await steps.assertStepNumber('b', 1)
+
+    await page.evaluate(() => {
+      ;(document.querySelector('ds-step[name="a"]') as HTMLDsStepElement).hidden = false
+    })
+
+    await steps.assertStepNumber('a', 1)
+    await steps.assertStepNumber('b', 2)
+    await steps.assertStepNumber('c', 3)
+    await steps.assertStepFilled('b')
+  })
+
+  test('skips a disabled step when the selected step is hidden', async ({ page }) => {
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+    const spy = await steps.el.spyOnEvent('dsChange')
+    await steps.assertStepSelected('a')
+
+    await page.evaluate(() => {
+      ;(document.querySelector('ds-step[name="b"]') as HTMLDsStepElement).disabled = true
+      ;(document.querySelector('ds-step[name="a"]') as HTMLDsStepElement).hidden = true
+    })
+
+    await steps.assertStepSelected('c')
+    await steps.assertPanelVisible('c')
+    await steps.assertPanelHidden('a')
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('keeps value and shows no stale panel when no visible enabled step remains', async ({ page }) => {
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+    const spy = await steps.el.spyOnEvent('dsChange')
+    await steps.assertStepSelected('a')
+
+    await page.evaluate(() => {
+      for (const name of ['b', 'c']) {
+        ;(document.querySelector(`ds-step[name="${name}"]`) as HTMLDsStepElement).disabled = true
+      }
+      ;(document.querySelector('ds-step[name="a"]') as HTMLDsStepElement).hidden = true
+    })
+
+    await steps.assertPanelHidden('a')
+    await steps.assertPanelHidden('b')
+    await steps.assertPanelHidden('c')
+    await expect(steps.el).toHaveAttribute('value', 'a')
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('follows aria-current changes made while detached', async ({ page }) => {
+    await page.mount(`
+      <ds-steps label="Checkout">
+        <ds-step name="a" label="Cart"><a href="/a" aria-current="step">Cart</a></ds-step>
+        <ds-step name="b" label="Shipping"><a href="/b">Shipping</a></ds-step>
+      </ds-steps>
+    `)
+    const steps = new DsSteps(page.locator('ds-steps'))
+    await steps.assertStepSelected('a')
+
+    await page.evaluate(() => {
+      const el = document.querySelector('ds-steps')!
+      const parent = el.parentElement!
+      el.remove()
+      el.querySelector('a[href="/a"]')!.removeAttribute('aria-current')
+      el.querySelector('a[href="/b"]')!.setAttribute('aria-current', 'step')
+      parent.appendChild(el)
+    })
+
+    await steps.assertStepSelected('b')
+  })
+
+  test('moves value to the first visible enabled step when the selected step is hidden', async ({ page }) => {
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+    const spy = await steps.el.spyOnEvent('dsChange')
+    await steps.assertStepSelected('a')
+
+    await page.evaluate(() => {
+      ;(document.querySelector('ds-step[name="a"]') as HTMLDsStepElement).hidden = true
+    })
+
+    await steps.assertStepSelected('b')
+    await steps.assertPanelVisible('b')
+    await steps.assertPanelHidden('a')
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+})

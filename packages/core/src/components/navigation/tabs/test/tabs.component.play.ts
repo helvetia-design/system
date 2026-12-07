@@ -1,4 +1,5 @@
 import { DsTabs, expect, test } from '@helvetia-design/playwright'
+import type { Page } from '@playwright/test'
 
 const PANELS = `
   <ds-tab name="a">Tab A</ds-tab>
@@ -160,6 +161,94 @@ test.describe('navigation variant', () => {
     await tabs.assertTabSelected('first')
     await tabs.assertTabNotSelected('second')
   })
+
+  test('follows aria-current when a router moves it to another link', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      document.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('follows aria-current when a router replaces the link node', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.remove()
+      const link = document.createElement('a')
+      link.href = '/second'
+      link.setAttribute('aria-current', 'page')
+      link.textContent = 'Second'
+      const tab = document.querySelector('ds-tab[name="second"]')!
+      tab.replaceChildren(link)
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('keeps following aria-current after being moved in the DOM', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      const newParent = document.createElement('div')
+      document.body.appendChild(newParent)
+      newParent.appendChild(document.querySelector('ds-tabs')!)
+    })
+    await page.waitForChanges()
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      document.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('follows aria-current changes made while detached', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+    await tabs.assertTabSelected('first')
+
+    await page.evaluate(() => {
+      const el = document.querySelector('ds-tabs')!
+      const parent = el.parentElement!
+      el.remove()
+      el.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      el.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+      parent.appendChild(el)
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
 })
 
 test.describe('without ResizeObserver', () => {
@@ -197,5 +286,49 @@ test.describe('moved in the DOM', () => {
     await dsTabs.el.locator('[part="tablist"]').evaluate(el => el.scrollTo({ left: el.scrollWidth }))
 
     await expect(dsTabs.el).toHaveClass(/can-scroll-left/)
+  })
+})
+
+test.describe('motion', () => {
+  const spyScrollBehavior = (page: Page) =>
+    page.evaluate(() => {
+      const calls: (ScrollBehavior | undefined)[] = ((window as any).scrollCalls = [])
+      for (const method of ['scrollBy', 'scrollIntoView'] as const) {
+        const original = Element.prototype[method] as any
+        ;(Element.prototype as any)[method] = function (this: Element, ...args: any[]) {
+          calls.push(args[0]?.behavior)
+          return original.apply(this, args)
+        }
+      }
+    })
+  const scrollCalls = (page: Page) => page.evaluate(() => (window as any).scrollCalls)
+
+  test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }))
+
+  test('under reduced motion the scroll buttons jump instead of smooth-scrolling', async ({ page }) => {
+    const tabs = Array.from({ length: 10 }, (_, i) => `<ds-tab name="t${i}">Tab number ${i}</ds-tab>`).join('')
+    await page.mount(`<ds-tabs style="width:240px">${tabs}</ds-tabs>`)
+    const dsTabs = new DsTabs(page.locator('ds-tabs'))
+    await expect(dsTabs.el).toHaveClass(/can-scroll-right/)
+    await spyScrollBehavior(page)
+
+    await dsTabs.el.locator('.scroll-btn--next').click()
+
+    expect(await scrollCalls(page)).toEqual(['auto'])
+    await expect(dsTabs.el.locator('[part="tablist"]')).toHaveCSS('scroll-behavior', 'auto')
+  })
+
+  test('under reduced motion keyboard selection scrolls the tab into view without smooth-scrolling', async ({
+    page,
+  }) => {
+    await page.mount(`<ds-tabs>${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+    await tabs.selectTab('a')
+    await spyScrollBehavior(page)
+
+    await page.keyboard.press('ArrowRight')
+
+    await tabs.assertTabSelected('b')
+    expect(await scrollCalls(page)).toEqual(['auto'])
   })
 })

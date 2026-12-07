@@ -24,6 +24,7 @@ import {
   Type,
   watchInvalidTextSlot,
   setFormValue,
+  isSlottedInteractiveClick,
 } from '@utils'
 import { Field, FieldInterface } from '../../input/field.util'
 import { DsComponentInterface, defaultConfig, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
@@ -46,6 +47,16 @@ import { HTMLStencilElement } from '@stencil/core/internal'
  *
  * @slot - The radio items to display inside the group.
  * @slot invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`.
+ * @slot label - Overrides the `label` prop with custom markup for the group legend.
+ * @slot description - Overrides the `description` prop with custom markup.
+ * @slot start - Not supported in a radio group.
+ * @slot end - Not supported in a radio group.
+ * @part inner - The fieldset that groups the legend, the radios and the description.
+ * @part label - The group legend.
+ * @part control - The container that lays out the radios.
+ * @part description - The description, or the invalid text with an alert icon when invalid.
+ * @part start - Not supported in a radio group.
+ * @part end - Not supported in a radio group.
  */
 @Component({
   tag: 'ds-radio-group',
@@ -96,7 +107,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly autoInvalidOff: boolean = false
 
   /**
-   * Defines the color of the input. The default value is `primary`.
+   * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
    */
   @Prop()
   @OneOf(INPUT_COLORS)
@@ -166,7 +177,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly labelPosition: RadioLabelPosition = 'right'
 
   /**
-   * Shows a loading indicator at the end of the input and replaces the end slot content.
+   * Shows a loading indicator at the end of the group.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -180,14 +191,14 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly name: string = this.inputId
 
   /**
-   * If `true` the element can not mutated, meaning the user can not edit the control.
+   * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
    */
   @Prop({ reflect: true })
   @Type('boolean')
   readonly readonly: boolean = false
 
   /**
-   * If `true`, the user must fill in a value before submitting a form.
+   * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -213,7 +224,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly hideTrigger: boolean = false
 
   /**
-   * Defines the color of the tile checkbox.
+   * Defines the color of the tile radio.
    */
   @Prop()
   @OneOf(RADIO_TILE_COLORS)
@@ -351,12 +362,15 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
     }
 
     // Get all radios inside of the radio group and then
-    // filter out disabled and readonly radios since we need to skip those
-    const radios = this.getRadios().filter(radio => !isRadioDisabled(radio) && !isRadioReadonly(radio))
+    // filter out disabled radios since we need to skip those. Readonly radios stay focusable.
+    const radios = this.getRadios().filter(radio => !isRadioDisabled(radio))
     const targetRadio = ev.target.closest('ds-radio')
 
+    // Slotted content such as a hint trigger keeps its own keyboard behavior
+    const isNativeRadioInput = (ev.composedPath()[0] as HTMLInputElement | undefined)?.type === 'radio'
+
     // Only move the radio if the current focus is in the radio group
-    if (targetRadio && radios.includes(targetRadio)) {
+    if (targetRadio && isNativeRadioInput && radios.includes(targetRadio)) {
       const index = radios.findIndex(radio => radio === targetRadio)
       const current = radios[index]
 
@@ -379,7 +393,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         ev.preventDefault()
         next.setFocus()
 
-        if (!this.readonly) {
+        if (!this.readonly && !isRadioReadonly(next)) {
           this.value = next.value
           this.dsChange.emit(this.value)
         }
@@ -390,7 +404,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         // Prevent browsers from jumping to the bottom of the screen
         ev.preventDefault()
 
-        if (!this.readonly) {
+        if (!this.readonly && !isRadioReadonly(current)) {
           this.value = this.allowEmptySelection && this.value === current.value ? undefined : current.value
           this.dsChange.emit(this.value)
         }
@@ -435,12 +449,16 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   }
 
   private handleClick = (ev: Event) => {
-    const element = ev.target as HTMLAnchorElement
-    if (element.href) {
+    const target = ev.target as HTMLElement
+    if (isSlottedInteractiveClick(ev, this.el)) {
       return
     }
 
     ev.preventDefault()
+
+    if (target.closest?.('[slot="hint"]')) {
+      return
+    }
 
     const selectedRadio = ev.target && (ev.target as HTMLElement).closest('ds-radio')
     if (selectedRadio && !isRadioDisabled(selectedRadio) && !isRadioReadonly(selectedRadio)) {
@@ -526,6 +544,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
     return (
       <Field
         role="fieldset"
+        radiogroupReadonly={this.readonly}
         disabled={this.isDisabled}
         color={this.color}
         invalid={this.invalid || this.hasInvalidTextSlotContent}

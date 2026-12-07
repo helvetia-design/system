@@ -233,7 +233,7 @@
     content: '';
     background-color: var(--_toast-progress-bar-bg);
     border-bottom-left-radius: var(--_toast-radius);
-    animation: progress var(--_toast-progress-duration) linear forwards;
+    animation: progress var(--_toast-progress-duration) var(--ds-alias-motion-easing-linear) forwards;
   }
 }
 

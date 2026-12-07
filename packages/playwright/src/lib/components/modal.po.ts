@@ -36,4 +36,22 @@ export class DsModal extends PageObject {
     // also uses slot="header").
     await expect(this.el.locator('[slot="header"]')).toContainText(text)
   }
+
+  async present() {
+    await this.el.evaluate((el: any) => el.present())
+  }
+
+  async dismiss() {
+    await this.el.evaluate((el: any) => el.dismiss())
+  }
+
+  /** The native `<dialog>`'s `open` state — what actually blocks or releases the page. */
+  async dialogOpen() {
+    return this.dialog.evaluate((d: HTMLDialogElement) => d.open)
+  }
+
+  /** Whether the dialog is in the top layer as modal (makes the rest of the page inert). */
+  async dialogIsModal() {
+    return this.dialog.evaluate((d: HTMLDialogElement) => d.matches(':modal'))
+  }
 }

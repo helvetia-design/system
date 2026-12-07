@@ -4,6 +4,7 @@ import {
   borderValueToCss,
   colorValueToCss,
   dimensionValueToCss,
+  durationValueToCss,
   fontFamilyValueToCss,
   numberValueToCssSize,
   roundNumberValue,
@@ -126,6 +127,31 @@ export const registerCustomTransformers = (sd: typeof StyleDictionary) => {
       if (css === null) {
         throw new Error(
           `Invalid ${token.$type} value ${JSON.stringify(value)} on "${token.path?.join('.')}" — expected one of: ${allowed.join(', ')}.`,
+        )
+      }
+      return css
+    },
+  })
+
+  /**
+   * Transform DTCG duration tokens ({ value, unit }) to `100ms`. Replaces the stock 'time/seconds',
+   * which outputs seconds (`0.1s`); the house rule is that durations read the same in tokens and CSS.
+   */
+  sd.registerTransform({
+    type: `value`,
+    transitive: true,
+    name: `ds/duration`,
+    filter: token => token.$type === 'duration',
+    transform: token => {
+      const value = token.$value ?? token.value
+      // already a CSS string when a transitive pass re-runs on a resolved reference — never a hand-written string
+      const original = token.original?.$value ?? token.original?.value
+      const isReference = typeof original === 'string' && /^\{.+\}$/.test(original)
+      if (isReference && typeof value === 'string' && /^\d*\.?\d+m?s$/.test(value)) return value
+      const css = durationValueToCss(value)
+      if (css === null) {
+        throw new Error(
+          `Invalid duration value ${JSON.stringify(value)} on "${token.path?.join('.')}" — expected { "value": <number>, "unit": "ms" | "s" }.`,
         )
       }
       return css

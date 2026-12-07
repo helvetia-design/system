@@ -326,7 +326,7 @@ export namespace Components {
         "light": boolean;
         "listenToResize": () => Promise<void>;
         /**
-          * If `true` the navbar will open the sidebar menu.
+          * If `true` the navbar will open the sidebar menu. Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
           * @default false
          */
         "open": boolean;
@@ -444,7 +444,7 @@ export namespace Components {
         "target": ButtonTarget;
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface DsBrandIcon {
         /**
@@ -567,7 +567,7 @@ export namespace Components {
          */
         "loading": boolean;
         /**
-          * The name of the button, which is submitted with the form data.
+          * The name of the button, which is submitted with the form data together with `value` when this button submits the form. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "name": string;
@@ -606,7 +606,7 @@ export namespace Components {
          */
         "tooltipPlacement": TooltipPlacement;
         /**
-          * The value of the button, which is submitted with the form data.
+          * The value of the button, which is submitted with the form data when this button submits the form and `name` is set. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "value": string;
@@ -1160,12 +1160,12 @@ export namespace Components {
          */
         "label": string;
         /**
-          * The maximum value the counter can take.
+          * The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.
           * @default 10
          */
         "max": number;
         /**
-          * The minimum value the counter can take.
+          * The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.
           * @default 0
          */
         "min": number;
@@ -2210,12 +2210,12 @@ export namespace Components {
          */
         "label": string;
         /**
-          * The maximum value.
+          * The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.
           * @default ''
          */
         "max": string;
         /**
-          * The minimum value.
+          * The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.
           * @default ''
          */
         "min": string;
@@ -2225,7 +2225,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * When `true`, only positive numbers are accepted (blocks the minus sign).
+          * When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.
           * @default false
          */
         "onlyPositive": boolean;
@@ -2549,7 +2549,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked": boolean;
@@ -2604,12 +2604,12 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
           * @default false
          */
         "required": boolean;
@@ -2619,7 +2619,7 @@ export namespace Components {
         "setBlur": () => Promise<void>;
         "setButtonTabindex": (value: number) => Promise<void>;
         /**
-          * Sets the focus on the checkbox input element.
+          * Sets the focus on the radio input element.
          */
         "setFocus": () => Promise<void>;
         /**
@@ -2652,7 +2652,7 @@ export namespace Components {
          */
         "autoInvalidOff": boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color": InputColor;
@@ -2708,7 +2708,7 @@ export namespace Components {
          */
         "labelPosition": RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading": boolean;
@@ -2718,12 +2718,12 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
           * @default true
          */
         "required": boolean;
@@ -2734,7 +2734,7 @@ export namespace Components {
          */
         "tile": boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -4260,7 +4260,7 @@ declare global {
         new (): HTMLDsBrandButtonElement;
     };
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface HTMLDsBrandIconElement extends Components.DsBrandIcon, HTMLStencilElement {
     }
@@ -5716,7 +5716,7 @@ declare namespace LocalJSX {
          */
         "onDsMenuOpenStart"?: (event: DsAppNavbarCustomEvent<void>) => void;
         /**
-          * If `true` the navbar will open the sidebar menu.
+          * If `true` the navbar will open the sidebar menu. Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
           * @default false
          */
         "open"?: boolean;
@@ -5846,7 +5846,7 @@ declare namespace LocalJSX {
         "target"?: ButtonTarget;
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
      */
     interface DsBrandIcon {
         /**
@@ -5972,7 +5972,7 @@ declare namespace LocalJSX {
          */
         "loading"?: boolean;
         /**
-          * The name of the button, which is submitted with the form data.
+          * The name of the button, which is submitted with the form data together with `value` when this button submits the form. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "name"?: string;
@@ -6031,7 +6031,7 @@ declare namespace LocalJSX {
          */
         "tooltipPlacement"?: TooltipPlacement;
         /**
-          * The value of the button, which is submitted with the form data.
+          * The value of the button, which is submitted with the form data when this button submits the form and `name` is set. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "value"?: string;
@@ -6621,12 +6621,12 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * The maximum value the counter can take.
+          * The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.
           * @default 10
          */
         "max"?: number;
         /**
-          * The minimum value the counter can take.
+          * The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.
           * @default 0
          */
         "min"?: number;
@@ -7745,12 +7745,12 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * The maximum value.
+          * The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.
           * @default ''
          */
         "max"?: string;
         /**
-          * The minimum value.
+          * The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.
           * @default ''
          */
         "min"?: string;
@@ -7784,7 +7784,7 @@ declare namespace LocalJSX {
          */
         "onDsKeyPress"?: (event: DsNumberInputCustomEvent<NumberInputKeyPressDetail>) => void;
         /**
-          * When `true`, only positive numbers are accepted (blocks the minus sign).
+          * When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.
           * @default false
          */
         "onlyPositive"?: boolean;
@@ -8108,7 +8108,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * If `true`, the checkbox is selected.
+          * If `true`, the radio is selected.
           * @default false
          */
         "checked"?: boolean;
@@ -8167,7 +8167,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the radio loses focus.
          */
         "onDsBlur"?: (event: DsRadioCustomEvent<RadioBlurDetail>) => void;
         /**
@@ -8175,16 +8175,16 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsRadioCustomEvent<RadioChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the radio has focus.
          */
         "onDsFocus"?: (event: DsRadioCustomEvent<RadioFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.
           * @default false
          */
         "required"?: boolean;
@@ -8217,7 +8217,7 @@ declare namespace LocalJSX {
          */
         "autoInvalidOff"?: boolean;
         /**
-          * Defines the color of the input. The default value is `primary`.
+          * Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.
           * @default 'primary'
          */
         "color"?: InputColor;
@@ -8276,7 +8276,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: RadioLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the group.
           * @default false
          */
         "loading"?: boolean;
@@ -8298,12 +8298,12 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsRadioGroupCustomEvent<RadioGroupFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
         /**
-          * If `true`, the user must fill in a value before submitting a form.
+          * If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.
           * @default true
          */
         "required"?: boolean;
@@ -8313,7 +8313,7 @@ declare namespace LocalJSX {
          */
         "tile"?: boolean;
         /**
-          * Defines the color of the tile checkbox.
+          * Defines the color of the tile radio.
          */
         "tileColor"?: RadioTileColor;
         /**
@@ -10589,7 +10589,7 @@ declare module "@stencil/core" {
              */
             "ds-brand-button": LocalJSX.IntrinsicElements["ds-brand-button"] & JSXBase.HTMLAttributes<HTMLDsBrandButtonElement>;
             /**
-             * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+             * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
              */
             "ds-brand-icon": LocalJSX.IntrinsicElements["ds-brand-icon"] & JSXBase.HTMLAttributes<HTMLDsBrandIconElement>;
             /**

@@ -1,4 +1,4 @@
-import { DsSnackbar, expect, test } from '@helvetia-design/playwright'
+import { DsSnackbar, expect, mountAnimated, recordMotion, test } from '@helvetia-design/playwright'
 import type { Locator } from '@playwright/test'
 
 // The close label is localized (de: "Schliessen"), so read the real accessible name instead of matching /close/.
@@ -50,5 +50,36 @@ test.describe('live region', () => {
     expect(snapshot).not.toMatch(/Undo/)
     await expect(component.el.getByRole('button', { name: closeName })).toHaveCount(1)
     await expect(component.el.getByRole('button', { name: 'Undo' })).toHaveCount(1)
+  })
+})
+
+/**
+ * MOTION — under reduced motion the snackbar fades in place (2.3.3)
+ * ─────────────────────────────────────────────────────
+ * Removal timing and the toast countdown are covered by alert-container.component.play.ts › motion.
+ */
+
+test.describe('motion', () => {
+  const MOTION_CASES = [
+    { reducedMotion: 'reduce', slides: false },
+    { reducedMotion: 'no-preference', slides: true },
+  ] as const
+
+  MOTION_CASES.forEach(({ reducedMotion, slides }) => {
+    test(`${reducedMotion}: snackbar ${slides ? 'slides' : 'fades without sliding'} in`, async ({ page, a11y }) => {
+      await page.emulateMedia({ reducedMotion })
+      await mountAnimated(page, `<ds-alert-container type="snackbar"></ds-alert-container>`)
+      const motion = recordMotion(page)
+      await page
+        .locator('ds-alert-container')
+        .evaluate((el: HTMLDsAlertContainerElement) =>
+          el.addAlert({ heading: 'Saved', message: 'Your changes have been saved.', duration: 'infinite' } as any),
+        )
+      const motions = await motion
+      expect(motions).toContain('opacity')
+      expect(motions.includes('transform')).toBe(slides)
+      await expect(page.locator('ds-snackbar')).toBeVisible()
+      await a11y('ds-alert-container')
+    })
   })
 })

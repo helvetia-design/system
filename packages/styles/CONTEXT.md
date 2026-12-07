@@ -73,6 +73,14 @@ Breakpoints follow a mobile-first approach:
 
 Example: `.tablet:p-lg` applies padding-lg on tablet and up; base rules apply on mobile.
 
+### Motion mixins
+
+`scss/mixins` forwards `motion.mixin.scss`: `reduced-motion` wraps `@content` in
+`@media (prefers-reduced-motion: reduce)`, and `fade-fallback($duration, $easing, $extra)` makes a
+slide/scale transition opacity-only under reduced motion, with `@content` pinning the closed-state
+transform. Durations are already capped by the token CSS
+([ADR-0043](../../docs/adr/0043-reduced-motion-token-switch.md)); these mixins only remove movement.
+
 ### Token Integration
 
 All utility values come from design tokens. No hardcoded colors, sizes, or spacing in utilities:
