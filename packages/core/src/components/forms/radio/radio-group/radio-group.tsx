@@ -24,6 +24,7 @@ import {
   Type,
   watchInvalidTextSlot,
   setFormValue,
+  isSlottedInteractiveClick,
 } from '@utils'
 import { Field, FieldInterface } from '../../input/field.util'
 import { DsComponentInterface, defaultConfig, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
@@ -449,7 +450,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
 
   private handleClick = (ev: Event) => {
     const target = ev.target as HTMLElement
-    if (target.closest?.('a[href]')) {
+    if (isSlottedInteractiveClick(ev, this.el)) {
       return
     }
 

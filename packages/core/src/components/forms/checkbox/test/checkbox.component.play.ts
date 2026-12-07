@@ -580,4 +580,36 @@ test.describe('links in the label', () => {
     expect(await page.evaluate(() => location.hash)).toBe('#terms')
     expect(changeSpy).toHaveReceivedEventTimes(0)
   })
+
+  test('should not toggle when a slotted button is clicked', async ({ page }) => {
+    await page.mount(`<ds-checkbox>A <button type="button">btn</button></ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+    const changeSpy = await checkbox.el.spyOnEvent('dsChange')
+
+    await page.locator('ds-checkbox button').click()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await checkbox.assertToBeUnchecked()
+  })
+
+  test('should follow a link inside a slotted hint without toggling', async ({ page }) => {
+    await page.mount(`<ds-checkbox>A<span slot="hint"><a href="#more">more</a></span></ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+    const changeSpy = await checkbox.el.spyOnEvent('dsChange')
+
+    await page.locator('a[href="#more"]').click()
+
+    expect(await page.evaluate(() => location.hash)).toBe('#more')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await checkbox.assertToBeUnchecked()
+  })
+
+  test('should toggle when plain label text is clicked', async ({ page }) => {
+    await page.mount(`<ds-checkbox>Label text</ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+
+    await page.getByText('Label text').click()
+
+    await checkbox.assertToBeChecked()
+  })
 })

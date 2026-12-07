@@ -765,6 +765,48 @@ test.describe('links in the label', () => {
     expect(await page.evaluate(() => location.hash)).toBe('#terms')
     expect(changeSpy).toHaveReceivedEventTimes(0)
   })
+
+  test('radio should not be selected when a slotted button is clicked', async ({ page }) => {
+    await page.mount(`<ds-radio value="a">A <button type="button">btn</button></ds-radio>`)
+    const radio = new DsRadio(page.locator('ds-radio'))
+    const changeSpy = await radio.el.spyOnEvent('dsChange')
+
+    await page.locator('ds-radio button').click()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await radio.assertToBeUnchecked()
+  })
+
+  test('radio-group should not select when a slotted button is clicked', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group name="g" label="Label">
+        <ds-radio value="a">A <button type="button">btn</button></ds-radio>
+        <ds-radio value="b">B</ds-radio>
+      </ds-radio-group>
+    `)
+    const changeSpy = await page.locator('ds-radio-group').spyOnEvent('dsChange')
+
+    await page.locator('ds-radio button').click()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await new DsRadio(page.locator('ds-radio[value="a"]')).assertToBeUnchecked()
+  })
+
+  test('radio-group should follow a link inside a slotted hint without selecting', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group name="g" label="Label">
+        <ds-radio value="a">A<span slot="hint"><a href="#more">more</a></span></ds-radio>
+        <ds-radio value="b">B</ds-radio>
+      </ds-radio-group>
+    `)
+    const changeSpy = await page.locator('ds-radio-group').spyOnEvent('dsChange')
+
+    await page.locator('a[href="#more"]').click()
+
+    expect(await page.evaluate(() => location.hash)).toBe('#more')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await new DsRadio(page.locator('ds-radio[value="a"]')).assertToBeUnchecked()
+  })
 })
 
 test.describe('slotted hint in radio-group', () => {
