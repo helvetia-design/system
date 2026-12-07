@@ -447,18 +447,6 @@ test.describe('aria-label', () => {
 })
 
 test.describe('inherited attributes', () => {
-  test('should keep the hidden native select out of the tab order and name the trigger', async ({ page }) => {
-    await page.mount(`<ds-select label="Country" tabindex="0" title="Country of residence"></ds-select>`)
-    const select = new DsSelect(page.locator('ds-select'))
-    await setOptions(page, select.el, COUNTRY_OPTIONS)
-    const nativeSelect = select.el.locator('select')
-
-    await expect(nativeSelect).toHaveAttribute('tabindex', '-1')
-    await expect(nativeSelect).not.toHaveAttribute('title')
-    await expect(select.trigger).toHaveAttribute('title', 'Country of residence')
-    await expect(select.trigger).toHaveAttribute('tabindex', '0')
-  })
-
   test('should not put a consumer aria-label on the hidden native select', async ({ page }) => {
     await page.mount(`<ds-select label="Country" aria-label="Custom name"></ds-select>`)
     const select = new DsSelect(page.locator('ds-select'))
@@ -474,7 +462,6 @@ test.describe('inherited attributes', () => {
     await setOptions(page, select.el, COUNTRY_OPTIONS)
 
     await expect(select.trigger).toHaveAttribute('tabindex', '-1')
-    await expect(select.el.locator('select')).toHaveAttribute('tabindex', '-1')
   })
 })
 

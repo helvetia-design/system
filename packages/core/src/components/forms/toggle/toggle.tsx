@@ -170,6 +170,7 @@ export class Toggle implements DsComponentInterface {
    * submitted with the toggle's name.
    */
   @Prop()
+  @Type(['string', 'number'])
   readonly value: string | number = 'on'
 
   @Watch('value')

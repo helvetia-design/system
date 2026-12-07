@@ -32,7 +32,6 @@ export interface SelectPickerConfig {
   shadowRoot: ShadowRoot
   triggerId: string
   ariaLabel?: string
-  title?: string
   tabindex?: string
   language: DsLanguage
   placeholder: string
@@ -416,7 +415,6 @@ export class SelectPickerController {
     const ssMain = this.trigger
     if (ssMain) {
       ssMain.id = this.config.triggerId
-      if (this.config.title) ssMain.setAttribute('title', this.config.title)
       if (this.config.tabindex !== undefined) ssMain.setAttribute('tabindex', this.config.tabindex)
       if (this.config.ariaLabel) {
         ssMain.setAttribute('aria-label', this.config.ariaLabel)

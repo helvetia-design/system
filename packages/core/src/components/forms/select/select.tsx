@@ -464,7 +464,6 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
       shadowRoot: this.el.shadowRoot,
       triggerId: this.selectId,
       ariaLabel: this.inheritedAttributes['aria-label'],
-      title: this.inheritedAttributes['title'],
       tabindex: this.inheritedAttributes['tabindex'],
       language: this.language,
       placeholder: this.placeholder,
