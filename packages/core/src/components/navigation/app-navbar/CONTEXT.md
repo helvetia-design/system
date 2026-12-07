@@ -52,7 +52,7 @@ The navbar component (`ds-navbar`) uses a **three-section layout**:
 
 **Props:**
 
-- `open: boolean` (default `false`) — Controls mobile menu visibility; synchronized with internal state
+- `open: boolean` (default `false`) — Controls mobile menu visibility; synchronized with internal state. The component sets `open` to `false` when Escape, the backdrop or a link click closes the menu, so consumers holding `open` in framework state must update it from `dsMenuCloseEnd`, or the menu reopens on the next re-render
 
 **Methods:**
 
