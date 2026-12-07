@@ -62,7 +62,7 @@ test.describe('semantics', () => {
 
   test('section wrapper without accessible name is generic, not a region landmark', async ({ page }) => {
     const cdp = await page.context().newCDPSession(page)
-    // queryAXTree includes the start node itself; the only regions below are the accordion panels
+    // queryAXTree includes the start node itself
     const [self] = await axQuery(cdp, wrapper('default'))
     expect(self.role?.value).toBe('generic')
     expect(self.name?.value ?? '').toBe('')
@@ -79,7 +79,9 @@ test.describe('semantics', () => {
     for (const t of await triggers(page, 'default').all()) await expect(t).toHaveAccessibleName('Lorem ipsum dolor')
   })
 
-  test('open item exposes aria-expanded="true" and a labelled content region', async ({ page }) => {
+  test('open item exposes aria-expanded="true" and aria-controls resolves to its visible panel, no region', async ({
+    page,
+  }) => {
     const t = triggers(page, 'open')
     await expect(t.nth(0)).toHaveAttribute('aria-expanded', 'true')
     await expect(t.nth(1)).toHaveAttribute('aria-expanded', 'false')
@@ -89,7 +91,15 @@ test.describe('semantics', () => {
       .nth(0)
       .locator('[part="content"]')
     await expect(content).toBeVisible()
-    await expect(content).toHaveAccessibleName('Lorem ipsum dolor')
+    await expect(content).not.toHaveAttribute('role')
+    await expect(content).not.toHaveAttribute('aria-labelledby')
+
+    const panel = await t.nth(0).evaluate(button => {
+      const target = (button.getRootNode() as ShadowRoot).getElementById(button.getAttribute('aria-controls') ?? '')
+      return { part: target?.getAttribute('part') ?? null, visible: !!target && target.checkVisibility() }
+    })
+    expect(panel).toEqual({ part: 'content', visible: true })
+    await expect(page.locator(wrapper('open')).getByRole('region')).toHaveCount(0)
   })
 })
 
