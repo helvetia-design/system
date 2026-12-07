@@ -6,6 +6,7 @@ import {
   dsBrowser,
   dsDevice,
   debounce,
+  defaultLoggerConfig,
   rIC,
   rOnLoad,
   Logger,
@@ -26,7 +27,6 @@ import {
   DsSocialLinks,
   ListenToConfig,
   initializeDesignSystem,
-  defaultConfig,
   useDsConfig,
   updateDsAllowedLanguages,
   updateDsAnimated,
@@ -226,7 +226,7 @@ export class Root implements DsComponentInterface, DsConfigObserver {
     } else {
       const config = useDsConfig()
       if (config) {
-        config.logger = { ...defaultConfig.logger, components: [] }
+        config.logger = { ...defaultLoggerConfig, components: [] }
       }
     }
   }

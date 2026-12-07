@@ -1,6 +1,6 @@
-import { Component, Element, h, Host, Method, Prop, State } from '@stencil/core'
+import { Component, Element, h, Host, Prop } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { DsComponentInterface, DsConfigObserver, DsConfigState, defaultConfig, ListenToConfig } from '@global'
+import { DsComponentInterface } from '@global'
 import { Logger, type LogInstance, normalizeDeprecatedTShirtSize, hasValue, OneOf, Type } from '@utils'
 import {
   BADGE_SIZES,
@@ -23,7 +23,7 @@ import {
   styleUrl: 'badge.host.scss',
   shadow: true,
 })
-export class Badge implements DsComponentInterface, DsConfigObserver {
+export class Badge implements DsComponentInterface {
   log!: LogInstance
 
   @Logger('badge')
@@ -32,8 +32,6 @@ export class Badge implements DsComponentInterface, DsConfigObserver {
   }
 
   @Element() el!: HTMLStencilElement
-
-  @State() animated = defaultConfig.animated
 
   /**
    * PUBLIC PROPERTY API
@@ -76,20 +74,6 @@ export class Badge implements DsComponentInterface, DsConfigObserver {
   readonly pulse: boolean = false
 
   /**
-   * PUBLIC METHODS
-   * ─────────────────────────────────────────────────────
-   */
-
-  /**
-   * @internal define config for the component
-   */
-  @Method()
-  @ListenToConfig()
-  async configChanged(state: DsConfigState): Promise<void> {
-    this.animated = state.animated
-  }
-
-  /**
    * RENDER
    * ─────────────────────────────────────────────────────
    */
@@ -102,7 +86,7 @@ export class Badge implements DsComponentInterface, DsConfigObserver {
         class={{
           [`is-${this.color}`]: hasValue(this.color),
           [`is-${size}`]: hasValue(this.size),
-          'is-pulse': this.pulse && this.animated,
+          'is-pulse': this.pulse,
         }}
       >
         <span id="badge" part="badge">

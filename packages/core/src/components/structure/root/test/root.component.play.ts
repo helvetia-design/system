@@ -309,6 +309,21 @@ test.describe('focus handling', () => {
     await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
   })
 
+  test('removes ds-focused from the current element when the root is removed', async ({ page }) => {
+    await page.mount(`<button id="target">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.evaluate(async () => {
+      const root = document.querySelector('body > ds-root') as HTMLDsRootElement
+      const target = document.querySelector('#target') as HTMLElement
+      document.body.prepend(target)
+      await root.setFocus([target])
+      root.remove()
+    })
+
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+  })
+
   test('stops focus handling when removed and resumes it when re-attached', async ({ page }) => {
     await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
     const appRoot = page.locator('body > ds-root')
@@ -407,6 +422,13 @@ test.describe('runtime animated and logger changes', () => {
     await page.waitForFunction(() => (window as any).dsAppReady)
     await page.evaluate(() => {
       ;(document.querySelector('body > ds-root') as HTMLDsRootElement).logger = 'button'
+    })
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.logger)).toEqual({
+      components: ['button'],
+      event: true,
+      lifecycle: true,
+      render: true,
+      custom: true,
     })
     await page.evaluate(() => {
       ;(document.querySelector('body > ds-root') as HTMLDsRootElement).logger = ''
