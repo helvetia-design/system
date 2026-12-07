@@ -33,3 +33,28 @@ export const hasDefaultSlotContent = (el: Element): boolean =>
       ? (node.textContent?.trim().length ?? 0) > 0
       : node.nodeType === Node.ELEMENT_NODE && !(node as Element).hasAttribute('slot'),
   )
+
+// light-DOM text without aria-hidden/hidden subtrees; not a full accessible-name computation
+export const getSlottedText = (node: Node): string =>
+  Array.from(node.childNodes)
+    .map(child => {
+      if (child.nodeType === Node.TEXT_NODE) return child.textContent ?? ''
+      const el = child as Element
+      if (el.nodeType !== Node.ELEMENT_NODE || el.getAttribute('aria-hidden') === 'true' || el.hasAttribute('hidden')) {
+        return ''
+      }
+      return getSlottedText(el)
+    })
+    .join('')
+    .replace(/\s+/g, ' ')
+
+const INTERACTIVE_CONTENT_SELECTOR =
+  'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])'
+
+/**
+ * Whether the click landed on interactive content slotted into `host`, ignoring ancestors outside it.
+ */
+export const isSlottedInteractiveClick = (ev: Event, host: Element): boolean => {
+  const match = (ev.target as Element | null)?.closest?.(INTERACTIVE_CONTENT_SELECTOR)
+  return !!match && match !== host && host.contains(match)
+}

@@ -23,4 +23,4 @@ export const VARIANTS = [
 ]
 
 // host-only: no section in button.style.html
-export const HOST_VARIANTS = [...VARIANTS.filter(variant => variant !== 'html-tags'), 'brand-icons-states']
+export const HOST_VARIANTS = VARIANTS.filter(variant => variant !== 'html-tags')

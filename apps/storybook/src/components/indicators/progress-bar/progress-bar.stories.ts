@@ -30,6 +30,16 @@ export const Basic = Story({
 })
 Basic.storyName = '🧩 Basic'
 
+export const FullWidth = Story({
+  ...withRender(
+    () => `<div class="mb-md flex gap-sm flex-direction-column">
+  <ds-progress-bar value="50"></ds-progress-bar>
+  <ds-progress-bar value="50" full-width></ds-progress-bar>
+</div>`,
+  ),
+})
+FullWidth.storyName = '🧩 Full Width'
+
 export const DarkVariants = Story({
   ...withRender(
     () => `<div class="mb-md flex gap-sm flex-direction-column">

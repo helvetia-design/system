@@ -22,6 +22,3 @@ export interface NotificationCustomEvent<T> extends CustomEvent<T> {
 
 export type NotificationCloseClickDetail = MouseEvent
 export type NotificationCloseClick = NotificationCustomEvent<NotificationCloseClickDetail>
-
-export type NotificationActionClickDetail = MouseEvent
-export type NotificationActionClick = NotificationCustomEvent<NotificationActionClickDetail>

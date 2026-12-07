@@ -78,8 +78,8 @@ $host-selector: ('#button');
 
   touch-action: manipulation;
   transition-property: color, background-color, border-color, box-shadow, text-shadow;
-  transition-duration: 0.2s;
-  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  transition-duration: var(--ds-alias-motion-duration-fast);
+  transition-timing-function: var(--ds-alias-motion-easing-move);
 
   @include typo.apply(button);
 
@@ -157,46 +157,6 @@ $host-selector: ('#button');
   &.is-wide {
     width: 100%;
     flex: 1 1 auto;
-  }
-}
-
-//
-// Brand Icon
-// --------------------------------
-
-@mixin brand-icon() {
-  flex-direction: column;
-  text-align: center;
-}
-
-@include hybrid.host($use-host) {
-  :host(.has-brand-icon) {
-    @include brand-icon();
-
-    #button {
-      flex-direction: column;
-      text-align: center;
-      padding: var(--ds-button-brand-icon-padding);
-    }
-
-    // Spinner replaces the brand icon while loading: same footprint so height does not jump
-    ds-spinner {
-      --spinner-logo-size: var(--ds-brand-icon-size-base);
-      // the logo spinner's line box is taller than its logo (descender gap), pin the host to the icon height
-      height: var(--ds-brand-icon-size-base);
-    }
-  }
-
-  :host(.has-brand-icon-lg) ds-spinner {
-    --spinner-logo-size: var(--ds-brand-icon-size-lg);
-    height: var(--ds-brand-icon-size-lg);
-  }
-}
-
-@include hybrid.styles($css-selector, $use-host) {
-  &.has-brand-icon {
-    @include brand-icon();
-    padding: var(--ds-button-brand-icon-padding);
   }
 }
 

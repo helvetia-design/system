@@ -1,0 +1,63 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, Footer, UsageExamples } from '../../../../.storybook/blocks'
+import * as AccordionListStories from './accordion-list.stories'
+import { ACCORDION_LIST_DOC_CONFIG, getAccordionListTabs } from './accordion-list.doc-config'
+
+<Meta title="Components/Structure/Accordion List/Usage" name="Usage" />
+
+<Banner label={'Usage'} section={ACCORDION_LIST_DOC_CONFIG.section} color={ACCORDION_LIST_DOC_CONFIG.color} />
+
+<BannerTabs of={AccordionListStories} tabs={getAccordionListTabs('usage')} />
+
+## When to Use
+
+- Build an FAQ-style list of expandable rows
+- Show a list where each row hides detail, such as policies, claims or coverage options
+- Nest rows to expose a hierarchy, such as countries and their cities
+
+## When NOT to Use
+
+- For a standalone collapsible section outside a list: use [`ds-accordion`](?path=/docs/components-structure-accordion-accordion--accordion)
+- For an accordion that looks like a button or has a title style: use `ds-accordion` with its `button` or `summaryTitle` props
+- For rows that only link or show static content: use `ds-list` with `ds-item`, see [List](?path=/docs/components-structure-list-usage--usage)
+
+## Which tag to pick
+
+`ds-accordion-list` and `ds-accordion` share the same toggle behavior, slots, parts and events, and rows with the same `group` close each other across both tags. They differ in intent: `ds-accordion-list` is a stacked row with a bottom border, row padding and hover and active backgrounds. It has no `button`, `summaryTitle` or `summaryVisualLevel` props.
+
+## Do's and Don'ts
+
+### Row summaries
+
+A row summary is the only thing visible before opening. Write the question or topic in full.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Question as summary',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion-list>
+          <span slot="summary">Which belongings are covered?</span>
+          <p slot="content">Furniture, clothing and electronics in your home are covered.</p>
+        </ds-accordion-list>
+      ),
+      description: 'Readers know what they get before opening the row',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Vague summary',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion-list>
+          <span slot="summary">More info</span>
+          <p slot="content">Furniture, clothing and electronics in your home are covered.</p>
+        </ds-accordion-list>
+      ),
+      description: 'Gives no hint of the content, so every row has to be opened',
+    },
+  ]}
+/>
+
+<Footer />

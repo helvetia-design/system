@@ -7,6 +7,7 @@
   @include vars.local(buttons-direction, row);
   @include vars.local(buttons-gap, var(--ds-button-group-gap));
   @include vars.local(buttons-wrap, wrap);
+  @include vars.local(buttons-wide-basis, auto);
 
   display: flex;
   gap: var(--_buttons-gap);
@@ -22,7 +23,7 @@
   }
 
   //
-  // Mobile everything is strechtedˆ
+  // Mobile everything is stretched
   // --------------------------------
   @include mobile {
     ::slotted(.ds-button:not(.is-square)),
@@ -32,6 +33,11 @@
 
     ::slotted(ds-button:not(.is-square)),
     ds-button:not(.is-square) {
+      flex: 1 1 auto;
+    }
+
+    ::slotted(ds-brand-button),
+    ds-brand-button {
       flex: 1 1 auto;
     }
   }
@@ -60,11 +66,16 @@
   // --------------------------------
   &.as-col,
   &.as-col-reverse {
+    // Column default is start-aligned; `is-center`/`is-right` override below
+    --mod-buttons-align-items: flex-start;
+
     @include mobile {
       ::slotted(.ds-button),
       .ds-button,
       ::slotted(ds-button),
-      ds-button {
+      ds-button,
+      ::slotted(ds-brand-button),
+      ds-brand-button {
         width: 100%;
       }
     }
@@ -112,11 +123,18 @@
   // --------------------------------
   @include tablet {
     &.is-wide {
+      // basis auto + width 100% makes every tile fill a wrapped line; basis 0 shares the row (column keeps auto)
+      &:not(.as-col):not(.as-col-reverse) {
+        --mod-buttons-wide-basis: 0;
+      }
+
       ::slotted(.ds-button:not(.is-square)),
       .ds-button:not(.is-square),
       ::slotted(ds-button:not(.is-square)),
-      ds-button:not(.is-square) {
-        flex: 1 1 auto;
+      ds-button:not(.is-square),
+      ::slotted(ds-brand-button),
+      ds-brand-button {
+        flex: 1 1 var(--_buttons-wide-basis);
 
         --button-width: 100%;
       }

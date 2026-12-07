@@ -7,9 +7,11 @@ export class DsNotification extends PageObject {
   public readonly section: Locator
   public readonly close: DsClose
   public readonly heading: Locator
+  public readonly liveRegion: Locator
 
   constructor(el: E2ELocator) {
     super(el)
+    this.liveRegion = el.locator('[aria-live]')
     this.section = el.locator('[part="section"]')
     this.close = new DsClose(el.locator('[part="close"]') as E2ELocator)
     this.heading = el.locator('[part="heading"]')

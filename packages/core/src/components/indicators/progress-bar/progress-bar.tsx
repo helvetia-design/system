@@ -72,6 +72,14 @@ export class ProgressBar implements DsComponentInterface, DsConfigObserver {
   readonly value: number = 0
 
   /**
+   * If `true` the bar spans the full screen width and the track has a square outer edge. By default the track
+   * is rounded, for a bar placed inside the content.
+   */
+  @Prop({ reflect: true })
+  @Type('boolean')
+  readonly fullWidth: boolean = false
+
+  /**
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
@@ -142,6 +150,7 @@ export class ProgressBar implements DsComponentInterface, DsConfigObserver {
         aria-valuemin="0"
         aria-valuemax="100"
         class={{
+          'is-full-width': this.fullWidth,
           'is-light': hasValue(this.background) && this.background === 'light',
           'is-dark': !hasValue(this.background) || this.background === 'dark',
           'is-primary': !hasValue(this.color) || this.color === 'primary',

@@ -1,0 +1,84 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { A11yGuidelines, Banner, BannerTabs, Footer } from '../../../../.storybook/blocks'
+import * as BrandButtonStories from './brand-button.stories'
+import { BRAND_BUTTON_DOC_CONFIG, getBrandButtonTabs } from './brand-button.doc-config'
+
+<Meta title="Components/Actions/BrandButton/Accessibility" name="Accessibility" />
+<Banner label={'Accessibility'} section={BRAND_BUTTON_DOC_CONFIG.section} color={BRAND_BUTTON_DOC_CONFIG.color} />
+<BannerTabs of={BrandButtonStories} tabs={getBrandButtonTabs('accessibility')} />
+
+## Status
+
+The WCAG 2.2 AA criteria for this component have not been verified yet, so this page makes no conformance claim. The brand button renders a native `<button>`, or an `<a>` when `href` is set. The focus indicator is shared with `ds-button`, and two gaps in it (keyboard users on touch devices, such as a tablet with a keyboard or a touchscreen laptop, and forced-colors mode) are known and tracked repo-wide.
+
+## Guidelines
+
+<A11yGuidelines
+  items={[
+    {
+      type: 'do',
+      title: 'Slot a visible label',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          The brand icon is decorative and never part of the accessible name. The slotted label text is the name, so
+          every brand button needs one.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Keep a custom label in sync',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          <code>a11yLabel</code> (or <code>aria-label</code>) replaces the label text as the accessible name. Start it
+          with the visible text so voice control users can say what they see.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Mark the current page',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          When brand buttons with an <code>href</code> form a navigation, set <code>a11yCurrent="page"</code> on the
+          entry for the current route. It is forwarded as <code>aria-current</code> to the native element.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: 'No icon-only brand buttons',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Without label text and without <code>a11yLabel</code> the control has no accessible name, and the component
+          logs a console warning. Use <code>ds-button</code> with <code>square</code> for icon-only controls.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: 'Color as the only cue',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Purple, red, yellow and green group tiles visually. Do not rely on color alone to tell tiles apart; the label
+          has to carry the meaning.
+        </p>
+      ),
+    },
+  ]}
+/>
+
+## Behavior
+
+- While `loading`, the button keeps keyboard focus and is exposed with `aria-busy` and `aria-disabled`. Activation does nothing. A status message announces the accessible name (`a11yLabel` if set) followed by the loading text.
+- A disabled `<button>` is skipped by Tab. A disabled link (`href` with `disabled`) stays reachable but does nothing when activated.
+
+## References
+
+- [MDN: `<button>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button) - Semantics and type attribute usage.
+- [MDN: aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-label) - Provides an accessible name when the visible text is not enough.
+- [MDN: aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current) - Marks the current item in a set.
+- [WCAG 2.2: Name, Role, Value (4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) - Every control needs an accessible name.
+- [WCAG 2.2: Label in Name (2.5.3)](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html) - A custom name must contain the visible text.
+
+<Footer />

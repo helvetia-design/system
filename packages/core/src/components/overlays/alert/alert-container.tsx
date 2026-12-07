@@ -1,5 +1,16 @@
 import { Element, Component, Method, h, Host, Prop, State } from '@stencil/core'
-import { raf, wait, createPausableTimer, Logger, type LogInstance, PausableTimer, OneOf, Required, Type } from '@utils'
+import {
+  raf,
+  wait,
+  motionDurationMs,
+  createPausableTimer,
+  Logger,
+  type LogInstance,
+  PausableTimer,
+  OneOf,
+  Required,
+  Type,
+} from '@utils'
 import {
   Alert,
   AlertComponent,
@@ -33,7 +44,6 @@ export class AlertContainer implements DsComponentInterface {
   @State() alerts: AlertComponent[] = []
 
   private maxVisibleItems = 5
-  private animationDurationMs = 300
   private alertTimers: Record<string, PausableTimer> = {}
 
   /**
@@ -98,7 +108,7 @@ export class AlertContainer implements DsComponentInterface {
     this.clearTimer(id)
     this.alerts = this.alerts.map(n => (n.alertId === id ? { ...n, visible: false } : n))
 
-    await wait(this.animationDurationMs)
+    await wait(motionDurationMs(this.el, 'moderate'))
     this.alerts = this.alerts.filter(n => n.alertId !== id)
   }
 
@@ -111,7 +121,7 @@ export class AlertContainer implements DsComponentInterface {
     ids.forEach(id => this.clearTimer(id))
     this.alerts = this.alerts.map(n => (ids.has(n.alertId) ? { ...n, visible: false } : n))
 
-    await wait(this.animationDurationMs)
+    await wait(motionDurationMs(this.el, 'moderate'))
     this.alerts = this.alerts.filter(n => !ids.has(n.alertId))
   }
 
@@ -122,9 +132,12 @@ export class AlertContainer implements DsComponentInterface {
 
   private activeTimer(id: string, duration?: number | 'infinite') {
     if (typeof duration === 'number' && !this.alertTimers[id]) {
-      this.alertTimers[id] = createPausableTimer(() => {
-        this.removeAlert(id)
-      }, duration + this.animationDurationMs)
+      this.alertTimers[id] = createPausableTimer(
+        () => {
+          this.removeAlert(id)
+        },
+        duration + motionDurationMs(this.el, 'moderate'),
+      )
     }
   }
 
@@ -197,6 +210,7 @@ export class AlertContainer implements DsComponentInterface {
               alertId={alert.alertId}
               visible={alert.visible}
               heading={alert.heading}
+              headingLevel={alert.headingLevel}
               message={alert.message}
               color={alert.color as any}
               duration={alert.duration}

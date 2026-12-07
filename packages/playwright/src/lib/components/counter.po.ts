@@ -30,6 +30,14 @@ export class DsCounter extends PageObject {
     await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0)))
   }
 
+  /** Value nodes rendered one frame later — 2 while a slide is in flight, 1 once settled or under reduced motion. */
+  async valueNodesNextFrame() {
+    return this.valueDisplay.evaluate(async el => {
+      await new Promise(requestAnimationFrame)
+      return el.querySelectorAll(':scope > span').length
+    })
+  }
+
   async assertValue(value: string) {
     await expect(this.el).toHaveAttribute('value', value)
   }

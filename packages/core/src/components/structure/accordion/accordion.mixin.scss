@@ -1,0 +1,201 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../vars' as vars;
+@use '../../../typography' as typo;
+
+// Styles shared by ds-accordion and ds-accordion-list, defined once so both behave identically.
+// Include each mixin at the root of the component's host stylesheet.
+
+// Component-level CSS variables, read by the shared styles below (`--_accordion-*`).
+@mixin variables() {
+  :host {
+    @include vars.focus(accordion);
+    @include vars.local(accordion-header-min-height, var(--ds-accordion-header-min-height));
+    @include vars.local(accordion-marker-size, var(--ds-accordion-marker-size));
+    @include vars.local(accordion-marker-width, var(--ds-accordion-marker-width));
+
+    @include vars.local(accordion-summary-color, var(--ds-accordion-summary-color-base));
+    @include vars.local(accordion-summary-gap, var(--ds-accordion-summary-gap));
+    @include typo.local(accordion-summary, 'accordion-summary-typo');
+    @include vars.local(accordion-summary-color-hover, var(--ds-accordion-summary-color-hover));
+    @include vars.local(accordion-summary-color-active, var(--ds-accordion-summary-color-active));
+    @include vars.local(accordion-radius, var(--ds-accordion-radius));
+    @include vars.local(accordion-marker-color, var(--ds-accordion-marker-color-base));
+  }
+}
+
+// Layout, header, summary, label and marker.
+@mixin base() {
+  :host {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  //
+  // Header
+  :host #header {
+    min-height: var(--_accordion-header-min-height);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  // Summary
+  :host #summary:not(.ds-button) {
+    @include unselectable();
+
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--_accordion-summary-gap);
+    background: inherit;
+    border: none;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    outline: none;
+
+    color: var(--_accordion-summary-color);
+    @include typo.apply(accordion-summary);
+
+    &.has-marker-left {
+      #marker {
+        order: -1;
+      }
+    }
+
+    @include hover {
+      &:hover,
+      &.is-hovered {
+        color: var(--_accordion-summary-color-hover);
+        ds-icon {
+          --icon-color: var(--_accordion-summary-color-hover);
+        }
+      }
+    }
+
+    &:active,
+    &.is-pressed {
+      color: var(--_accordion-summary-color-active);
+      ds-icon {
+        --icon-color: var(--_accordion-summary-color-active);
+      }
+    }
+
+    &:focus-visible,
+    &.is-focused {
+      &:not(:active) {
+        &:before {
+          @include vars.focus-styles(accordion);
+
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 1;
+          border-radius: var(--_accordion-radius);
+        }
+      }
+    }
+  }
+
+  :host(.is-disabled) #summary:not(.ds-button) {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  //
+  // Summary Label
+  :host #label {
+    @include font-smoothing();
+
+    display: block;
+
+    &:not(.is-button) {
+      flex: 1;
+      text-align: left;
+    }
+  }
+
+  //
+  // Summary Marker
+  :host(:not(.is-button)) #marker {
+    min-width: var(--_accordion-marker-size);
+    width: var(--_accordion-marker-width);
+    height: var(--_accordion-marker-size);
+    cursor: pointer;
+  }
+
+  // Button mode (`ds-button` summary) takes its icon color from the button, not the marker token.
+  :host(:not(.is-button)) #summary:not(.ds-button) #marker {
+    --icon-color: var(--_accordion-marker-color);
+  }
+
+  :host(:not(.is-button)[open]:not([open=' false '])) {
+    #marker {
+      // ds-token-check: intentional — fixed marker geometry, not brand-themeable
+      transform: rotate(180deg);
+    }
+
+    #marker.has-marker-plus {
+      // ds-token-check: intentional — fixed marker geometry, not brand-themeable
+      transform: rotate(45deg);
+    }
+  }
+}
+
+// Smooth open/close animation of `#content` and the marker.
+@mixin animation() {
+  /**
+ * Animation: smooth open/close
+ * --------------------------------
+ * - Animates the `#content` element inside the shadow DOM
+ */
+
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :host(.is-animated) #marker {
+      transition: transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move);
+    }
+
+    :host(.is-animated) #content {
+      display: grid;
+      grid-template-rows: 0fr;
+      overflow: hidden;
+      transition:
+        content-visibility var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move),
+        grid-template-rows var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move);
+      transition-behavior: allow-discrete;
+    }
+
+    :host(.is-animated) #content > #inner {
+      min-height: 0;
+      transition: visibility var(--ds-alias-motion-duration-moderate);
+      visibility: hidden;
+    }
+
+    :host(.is-animated[open]:not([open=' false '])) #content {
+      grid-template-rows: 1fr;
+    }
+
+    :host(.is-animated[open]:not([open=' false '])) #content > #inner {
+      visibility: visible;
+    }
+
+    :host(.is-animated[open]:not([open=' false ']):not(.is-animating)) #content {
+      overflow: visible;
+    }
+
+    :host(.is-animated.is-animating) #content {
+      overflow: hidden;
+    }
+  }
+}

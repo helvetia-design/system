@@ -1399,6 +1399,74 @@
         }
       }
     },
+    "🎞️ Motion": {
+      "Duration": {
+        "Instant": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.0}",
+          "$description": "No motion."
+        },
+        "Fast": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.100}",
+          "$description": "State change (hover, focus, checked). Unchanged under reduced motion."
+        },
+        "Base": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.200}",
+          "$description": "Fade (tooltip, popup). 100ms under reduced motion.",
+          "$extensions": {
+            "com.helvetia.reducedMotion": "{🌐 Global.🎞️ Motion.Duration.100}"
+          }
+        },
+        "Moderate": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.300}",
+          "$description": "Expand and slide (accordion, dropdowns, toast, modal, drawer). 100ms under reduced motion.",
+          "$extensions": {
+            "com.helvetia.reducedMotion": "{🌐 Global.🎞️ Motion.Duration.100}"
+          }
+        },
+        "Slow": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.400}",
+          "$description": "Large slide or zoom. 100ms under reduced motion.",
+          "$extensions": {
+            "com.helvetia.reducedMotion": "{🌐 Global.🎞️ Motion.Duration.100}"
+          }
+        },
+        "Slower": {
+          "$type": "duration",
+          "$value": "{🌐 Global.🎞️ Motion.Duration.600}",
+          "$description": "Rare brand moments only. 100ms under reduced motion.",
+          "$extensions": {
+            "com.helvetia.reducedMotion": "{🌐 Global.🎞️ Motion.Duration.100}"
+          }
+        }
+      },
+      "Easing": {
+        "Enter": {
+          "$type": "cubicBezier",
+          "$value": "{🌐 Global.🎞️ Motion.Easing.Decelerate}",
+          "$description": "Element enters or opens."
+        },
+        "Exit": {
+          "$type": "cubicBezier",
+          "$value": "{🌐 Global.🎞️ Motion.Easing.Accelerate}",
+          "$description": "Element exits or closes."
+        },
+        "Move": {
+          "$type": "cubicBezier",
+          "$value": "{🌐 Global.🎞️ Motion.Easing.Standard}",
+          "$description": "Element moves or changes state on screen."
+        },
+        "Linear": {
+          "$type": "cubicBezier",
+          "$value": "{🌐 Global.🎞️ Motion.Easing.Linear}",
+          "$description": "Loops and progress only."
+        }
+      }
+    },
     "🌫️ Opacity": {
       "Hidden": {
         "$type": "number",
@@ -10208,32 +10276,6 @@
           }
         }
       },
-      "BrandIcon": {
-        "Padding": {
-          "Mobile": {
-            "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
-            "$description": "Padding of a brand-icon button on mobile.",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:1341",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          },
-          "Tablet": {
-            "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Padding.MD}",
-            "$description": "Padding of a brand-icon button from tablet up.",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:1342",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        }
-      },
       "Link": {
         "UnderlineOffset": {
           "$type": "dimension",
@@ -10298,6 +10340,56 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        }
+      }
+    },
+    "BrandButton": {
+      "Padding": {
+        "Mobile": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
+          "$description": "Padding of the brand button on mobile.",
+          "$extensions": {
+            "com.figma.variableId": "VariableID:13:1341",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Tablet": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.MD}",
+          "$description": "Padding of the brand button from tablet up.",
+          "$extensions": {
+            "com.figma.variableId": "VariableID:13:1342",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "Spinner": {
+        "Size": {
+          "Base": {
+            "$type": "dimension",
+            "$value": "{🧩 Component.BrandIcon.Size.Base}",
+            "$description": "Loading spinner size; equals the brand icon size so the tile height does not jump.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "LG": {
+            "$type": "dimension",
+            "$value": "{🧩 Component.BrandIcon.Size.LG}",
+            "$description": "Loading spinner size of the large brand button; equals the large brand icon size.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
           }
         }
       }
@@ -15524,6 +15616,40 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "Inset": {
+          "SM": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.variableId": "VariableID:414:998"
+            }
+          },
+          "Base": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ],
+              "com.figma.variableId": "VariableID:414:999"
+            }
+          }
+        }
+      },
+      "BrandIcon": {
+        "Top": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ],
+            "com.figma.variableId": "VariableID:414:997"
+          }
         }
       },
       "Close": {
@@ -16251,18 +16377,6 @@
             }
           }
         },
-        "Accordion": {
-          "PaddingY": {
-            "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Padding.Base}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2153",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
-          }
-        },
         "Action": {
           "IconSize": {
             "$type": "dimension",
@@ -16664,14 +16778,8 @@
         },
         "Hamburger": {
           "TransitionDuration": {
-            "$type": "string",
-            "$value": "0.2s",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2212",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
+            "$type": "duration",
+            "$value": "{🔗 Alias.🎞️ Motion.Duration.Fast}"
           },
           "Radius": {
             "$type": "dimension",
@@ -16726,14 +16834,8 @@
             }
           },
           "SlideDuration": {
-            "$type": "string",
-            "$value": "300ms",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:13:2218",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
+            "$type": "duration",
+            "$value": "{🔗 Alias.🎞️ Motion.Duration.Moderate}"
           },
           "BackdropColor": {
             "$type": "color",
@@ -17061,14 +17163,8 @@
               }
             },
             "TransitionDuration": {
-              "$type": "string",
-              "$value": "0.2s",
-              "$extensions": {
-                "com.figma.variableId": "VariableID:13:2260",
-                "com.figma.scopes": [
-                  "ALL_SCOPES"
-                ]
-              }
+              "$type": "duration",
+              "$value": "{🔗 Alias.🎞️ Motion.Duration.Fast}"
             },
             "Color": {
               "Base": {
@@ -18215,7 +18311,7 @@
         "Primary": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Grey}",
+            "$value": "{🌐 Global.🌈 Color.PrimaryAlpha.20}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2401",
               "com.figma.scopes": [
@@ -18237,7 +18333,7 @@
         "Inverted": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.White}",
+            "$value": "{🌐 Global.🌈 Color.WhiteAlpha.40}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2403",
               "com.figma.scopes": [
@@ -18247,7 +18343,7 @@
           },
           "Progress": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🔗 Alias.🔤 Text.Color.InvertedPrimary}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2404",
               "com.figma.scopes": [
@@ -18281,7 +18377,7 @@
         "Thickness": {
           "SM": {
             "$type": "dimension",
-            "$value": "{🌐 Global.📏 Dimension.Size.2}",
+            "$value": "{🌐 Global.📏 Dimension.Size.3}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2407",
               "com.figma.scopes": [
@@ -18414,6 +18510,14 @@
                 "ALL_SCOPES"
               ]
             }
+          }
+        },
+        "Enabled": {
+          "$type": "number",
+          "$value": 1,
+          "$description": "1 shows the brand logo animation; 0 forces the circle variation — brands of other companies must not show the Helvetia logo.",
+          "$extensions": {
+            "com.figma.scopes": []
           }
         }
       }
@@ -23182,6 +23286,36 @@
                 "ALL_SCOPES"
               ]
             }
+          },
+          "InvertedBase": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+            "$description": "Summary text color of an inverted accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "InvertedHover": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎬 Action.InvertedPrimary.Text.Hover}",
+            "$description": "Summary text color of an inverted accordion on hover.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "InvertedActive": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎬 Action.InvertedPrimary.Text.Active}",
+            "$description": "Summary text color of an inverted accordion while pressed.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
           }
         },
         "Typo": {
@@ -23373,6 +23507,28 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "Color": {
+          "Base": {
+            "$type": "color",
+            "$value": "{🧩 Component.Icon.Color.Primary}",
+            "$description": "Color of the expand/collapse marker.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "InvertedBase": {
+            "$type": "color",
+            "$value": "{🧩 Component.Icon.Color.Inverted}",
+            "$description": "Color of the expand/collapse marker of an inverted accordion.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
         }
       },
       "ButtonEnd": {
@@ -23394,6 +23550,244 @@
             "$description": "Space reserved for a bottom-positioned small button summary. Matches the small button height.",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2960",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        }
+      },
+      "List": {
+        "Size": {
+          "Base": {
+            "MinHeight": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.📏 Size.Control.LG}",
+              "$description": "Minimum height of a list row (`list`).",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "PaddingY": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+              "$description": "Vertical padding of a list row summary.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "LG": {
+            "MinHeight": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.📏 Size.Control.XL}",
+              "$description": "Minimum height of a list row inside a large list (`ds-list size=\"lg\"`).",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "PaddingY": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+              "$description": "Vertical padding of a list row summary inside a large list.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "PaddingX": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+          "$description": "Inline padding of a list row summary.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "NestedIndent": {
+          "$type": "dimension",
+          "$value": "{📱 Device.↔️ Space.LG}",
+          "$description": "Left indent of a `ds-list` nested in the content of a list row.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Content": {
+          "PaddingY": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.Base}",
+            "$description": "Vertical padding of paragraph content inside an open list row.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Border": {
+          "Width": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.▭ Border.Width.Base}",
+            "$description": "Width of the bottom line of a list row.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Color": {
+          "Border": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.GreyLight}",
+              "$description": "Bottom line color of a list row.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.PrimaryHover}",
+              "$description": "Bottom line color of a list row on hover.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.PrimaryActive}",
+              "$description": "Bottom line color of a list row while pressed.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "InvertedBase": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.InvertedPrimary}",
+              "$description": "Bottom line color of an inverted list row.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "InvertedHover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.InvertedPrimaryHover}",
+              "$description": "Bottom line color of an inverted list row on hover.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "InvertedActive": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.InvertedPrimaryActive}",
+              "$description": "Bottom line color of an inverted list row while pressed.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "Background": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+              "$description": "Background of a list row.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.PrimaryLighter}",
+              "$description": "Background of a list row on hover.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.PrimaryLighter}",
+              "$description": "Background of a list row while pressed.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "InvertedBase": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+              "$description": "Background of an inverted list row.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "InvertedHover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+              "$description": "Background of an inverted list row on hover.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "InvertedActive": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+              "$description": "Background of an inverted list row while pressed.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "Summary": {
+          "Typo": {
+            "$type": "typography",
+            "$value": {
+              "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
+              "fontSize": "{📱 Device.🔤 Text.Size.Base}",
+              "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+              "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+              "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+              "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+              "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+            },
+            "$description": "Typography of a list row summary (`list`). Overrides `summary-title` and `summary-visual-level`.",
+            "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
@@ -27753,6 +28147,18 @@
             ]
           }
         },
+        "3": {
+          "$type": "dimension",
+          "$value": {
+            "value": 3,
+            "unit": "px"
+          },
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "4": {
           "$type": "dimension",
           "$value": {
@@ -29697,6 +30103,46 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "40": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.4,
+            "hex": "#FFFFFF"
+          },
+          "$description": "White at 40% — spinner track on a dark surface.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "PrimaryAlpha": {
+        "20": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0.05098039284348488,
+              0.4313725531101227
+            ],
+            "alpha": 0.2,
+            "hex": "#000D6E"
+          },
+          "$description": "Primary at 20% — spinner track that tints any surface it sits on.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
         }
       }
     },
@@ -30608,6 +31054,100 @@
               "ALL_SCOPES"
             ]
           }
+        }
+      }
+    },
+    "🎞️ Motion": {
+      "Duration": {
+        "0": {
+          "$type": "duration",
+          "$value": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "$description": "0ms raw duration."
+        },
+        "100": {
+          "$type": "duration",
+          "$value": {
+            "value": 100,
+            "unit": "ms"
+          },
+          "$description": "100ms raw duration."
+        },
+        "200": {
+          "$type": "duration",
+          "$value": {
+            "value": 200,
+            "unit": "ms"
+          },
+          "$description": "200ms raw duration."
+        },
+        "300": {
+          "$type": "duration",
+          "$value": {
+            "value": 300,
+            "unit": "ms"
+          },
+          "$description": "300ms raw duration."
+        },
+        "400": {
+          "$type": "duration",
+          "$value": {
+            "value": 400,
+            "unit": "ms"
+          },
+          "$description": "400ms raw duration."
+        },
+        "600": {
+          "$type": "duration",
+          "$value": {
+            "value": 600,
+            "unit": "ms"
+          },
+          "$description": "600ms raw duration."
+        }
+      },
+      "Easing": {
+        "Decelerate": {
+          "$type": "cubicBezier",
+          "$value": [
+            0,
+            0,
+            0.2,
+            1
+          ],
+          "$description": "Decelerate curve: fast start, soft landing."
+        },
+        "Accelerate": {
+          "$type": "cubicBezier",
+          "$value": [
+            0.4,
+            0,
+            1,
+            1
+          ],
+          "$description": "Accelerate curve: soft start, fast exit."
+        },
+        "Standard": {
+          "$type": "cubicBezier",
+          "$value": [
+            0.2,
+            0,
+            0,
+            1
+          ],
+          "$description": "Standard curve for on-screen movement."
+        },
+        "Linear": {
+          "$type": "cubicBezier",
+          "$value": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "$description": "Linear curve."
         }
       }
     }

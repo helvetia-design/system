@@ -13,7 +13,9 @@ agent's step a card that turns green when done.
     blocks, skips and 👑 steps, e.g. `set 3 human "approve the plan"`.
   - `clear`.
   - `hook`, from `.claude/settings.json`: an `Agent` dispatch marks that agent's next open item
-    `working`; `SubagentStop` marks it `done`.
+    `working`; `SubagentStop` marks it `done`. Turning `working` stamps `startedAt`, so a card
+    shows how long it ran ("for 12m", then "took 12m"); `SubagentStop` also stores the
+    subagent's tokens from its transcript ("49.9k tokens").
 - The Orca plugin (`orca-plugin.json`, `src/`) reads every board of the focused workspace and
   redraws on every write. With more than one, a switcher lists them with their most urgent
   status (🙋 needs you first). **Clear** in a board's header deletes its file.
