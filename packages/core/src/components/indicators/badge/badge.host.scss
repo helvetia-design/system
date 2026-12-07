@@ -158,9 +158,12 @@ $colors: (
   * Define here the animations for the component.
   */
 
-@media (prefers-reduced-motion: no-preference) {
-  :host(.is-pulse) {
-    animation: pulse 2s infinite;
+:host(.is-pulse) {
+  // ds-token-check: intentional — loop period, outside the motion scale (motion-brief)
+  animation: pulse 2s var(--ds-alias-motion-easing-linear) 2; // WCAG 2.2.2: stops after two cycles
+
+  @include reduced-motion {
+    animation: none;
   }
 }
 

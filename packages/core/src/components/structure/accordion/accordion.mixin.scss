@@ -163,7 +163,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     :host(.is-animated) #marker {
-      transition: transform 300ms ease;
+      transition: transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move);
     }
 
     :host(.is-animated) #content {
@@ -171,14 +171,14 @@
       grid-template-rows: 0fr;
       overflow: hidden;
       transition:
-        content-visibility 0.3s,
-        grid-template-rows 0.3s;
+        content-visibility var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move),
+        grid-template-rows var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-move);
       transition-behavior: allow-discrete;
     }
 
     :host(.is-animated) #content > #inner {
       min-height: 0;
-      transition: visibility 0.3s;
+      transition: visibility var(--ds-alias-motion-duration-moderate);
       visibility: hidden;
     }
 

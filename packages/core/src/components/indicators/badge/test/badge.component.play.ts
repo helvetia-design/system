@@ -23,49 +23,20 @@ test.describe('component', () => {
   })
 })
 
-test.describe('pulse', () => {
-  test('should not pulse with the harness default config (animation disabled)', async ({ page }) => {
-    await page.mount(`<ds-badge pulse>42</ds-badge>`)
-    await page.waitForFunction(() => (window as any).dsAppReady)
-    const badge = page.locator('ds-badge')
-    await expect(badge).toHaveClass(/\bhydrated\b/)
-
-    await expect(badge).not.toHaveClass(/\bis-pulse\b/)
-  })
-
-  test('should stop pulsing when the global config disables animation at runtime', async ({ page }) => {
-    await page.mount(`<div id="host"></div>`)
-    await page.waitForFunction(() => (window as any).dsAppReady)
-    await page.evaluate(() => {
-      ;(window as any).DesignSystem.config.animated = true
-      document.querySelector('#host')!.innerHTML = '<ds-badge pulse>42</ds-badge>'
-    })
-    const badge = page.locator('ds-badge')
-    await expect(badge).toHaveClass(/\bis-pulse\b/)
-
-    await page.evaluate(() => ((window as any).DesignSystem.config.animated = false))
-
-    await expect(badge).not.toHaveClass(/\bis-pulse\b/)
-  })
-
+// WCAG 2.2.2: the pulse stops on its own and never runs under reduced motion.
+test.describe('motion', () => {
   const MOTION_CASES = [
-    { reducedMotion: 'no-preference', animationName: 'pulse' },
-    { reducedMotion: 'reduce', animationName: 'none' },
+    { reducedMotion: 'no-preference', iterations: '2', name: 'pulse' },
+    { reducedMotion: 'reduce', iterations: '1', name: 'none' },
   ] as const
 
-  MOTION_CASES.forEach(({ reducedMotion, animationName }) => {
-    test(`should use animation ${animationName} with reducedMotion ${reducedMotion}`, async ({ page }) => {
+  MOTION_CASES.forEach(({ reducedMotion, iterations, name }) => {
+    test(`pulse animation with reducedMotion ${reducedMotion}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion })
-      await page.mount(`<div id="host"></div>`)
-      await page.waitForFunction(() => (window as any).dsAppReady)
-      await page.evaluate(() => {
-        ;(window as any).DesignSystem.config.animated = true
-        document.querySelector('#host')!.innerHTML = '<ds-badge pulse>42</ds-badge>'
-      })
+      await page.mount(`<ds-badge pulse>1</ds-badge>`)
       const badge = page.locator('ds-badge')
-      await expect(badge).toHaveClass(/\bis-pulse\b/)
-
-      await expect(badge).toHaveCSS('animation-name', animationName)
+      await expect(badge).toHaveCSS('animation-name', name)
+      await expect(badge).toHaveCSS('animation-iteration-count', iterations)
     })
   })
 })

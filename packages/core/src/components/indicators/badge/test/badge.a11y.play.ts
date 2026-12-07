@@ -14,3 +14,10 @@ test.describe('colors', () => {
     })
   })
 })
+
+// Pulse iterations and `none` under reduce (2.2.2) are covered by badge.component.play.ts › motion.
+test('pulse under reduced motion', async ({ page, a11y }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.mount(`<ds-badge pulse>1</ds-badge>`)
+  await a11y('ds-badge')
+})
