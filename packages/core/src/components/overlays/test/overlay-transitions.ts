@@ -1,4 +1,4 @@
-import { expect, test, type DsPage, type E2ELocator } from '@helvetia-design/playwright'
+import { expect, resolvedToken, test, type DsPage, type E2ELocator } from '@helvetia-design/playwright'
 
 interface OverlayPageObject {
   assertToBeOpen(): Promise<void>
@@ -20,6 +20,8 @@ interface AnimatedDismissOptions {
   markup: string
   PageObject: OverlayPageObjectConstructor
   nativeDialog: boolean
+  /** Alias duration token the component waits for: modal and drawer use `moderate`, popup `base`. */
+  step: 'moderate' | 'base'
 }
 
 export const describeTransitionFailure = ({
@@ -55,7 +57,7 @@ export const describeTransitionFailure = ({
   })
 }
 
-export const describeAnimatedDismiss = ({ tag, markup, PageObject, nativeDialog }: AnimatedDismissOptions) => {
+export const describeAnimatedDismiss = ({ tag, markup, PageObject, nativeDialog, step }: AnimatedDismissOptions) => {
   test.describe('animated', () => {
     test('should emit dsDidDismiss only after the close transition', async ({ page }) => {
       const selector = `ds-${tag}`
@@ -80,14 +82,16 @@ export const describeAnimatedDismiss = ({ tag, markup, PageObject, nativeDialog 
       }, selector)
       await page.clock.runFor(500)
       await ds.assertToBeOpen()
+      const duration = parseFloat(await resolvedToken(page.locator(selector), `--ds-alias-motion-duration-${step}`))
+      expect(duration).toBeGreaterThan(50)
       await page.clock.pauseAt(new Date(Date.now() + 2000))
 
       await page.evaluate(sel => void (document.querySelector(sel) as any).dismiss(), selector)
-      await page.clock.runFor(100)
+      await page.clock.runFor(duration - 50)
       expect(await events()).toEqual(['will'])
       if (nativeDialog) expect(await nativeOpen()).toBe(true)
 
-      await page.clock.runFor(300)
+      await page.clock.runFor(100)
       expect(await events()).toEqual(['will', 'did'])
       if (nativeDialog) expect(await nativeOpen()).toBe(false)
       await ds.assertToBeClosed()

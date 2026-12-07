@@ -2787,7 +2787,7 @@
             "parameters": [
               {
                 "name": "alert",
-                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
                 "docs": ""
               }
             ],
@@ -2815,7 +2815,7 @@
           "parameters": [
             {
               "name": "alert",
-              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
               "docs": ""
             }
           ],
@@ -25856,7 +25856,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "The maximum value the counter can take.",
+          "docs": "The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.",
           "docsTags": [
             {
               "name": "default",
@@ -25885,7 +25885,7 @@
           "mutable": false,
           "attr": "min",
           "reflectToAttr": false,
-          "docs": "The minimum value the counter can take.",
+          "docs": "The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.",
           "docsTags": [
             {
               "name": "default",
@@ -26517,6 +26517,11 @@
             "name": "decrease",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "valueNodesNextFrame",
+            "params": [],
+            "docs": "Waits out a macrotask tick so `dsChange`'s debounced (setTimeout(0)) emit has actually run before the returned promise resolves. / async increase() { await this.increaseButton.click() await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0))) } async decrease() { await this.decreaseButton.click() await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0))) } /** Value nodes rendered one frame later — 2 while a slide is in flight, 1 once settled or under reduced motion."
           }
         ],
         "assertions": [
@@ -31770,7 +31775,28 @@
             "docs": ""
           }
         ],
-        "actions": [],
+        "actions": [
+          {
+            "name": "present",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dismiss",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dialogOpen",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page."
+          },
+          {
+            "name": "dialogIsModal",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page. */ async dialogOpen() { return this.dialog.evaluate((d: HTMLDialogElement) => d.open) } /** Whether the dialog is in the top layer as modal (makes the rest of the page inert)."
+          }
+        ],
         "assertions": [
           {
             "name": "assertToBeOpen",
@@ -43029,6 +43055,26 @@
             "name": "clickClose",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "present",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dismiss",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dialogOpen",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page."
+          },
+          {
+            "name": "dialogIsModal",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page. */ async dialogOpen() { return this.dialog.evaluate((d: HTMLDialogElement) => d.open) } /** Whether the dialog is in the top layer as modal (makes the rest of the page inert)."
           }
         ],
         "assertions": [
@@ -46014,7 +46060,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "The maximum value.",
+          "docs": "The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.",
           "docsTags": [
             {
               "name": "default",
@@ -46043,7 +46089,7 @@
           "mutable": false,
           "attr": "min",
           "reflectToAttr": false,
-          "docs": "The minimum value.",
+          "docs": "The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.",
           "docsTags": [
             {
               "name": "default",
@@ -46101,7 +46147,7 @@
           "mutable": false,
           "attr": "only-positive",
           "reflectToAttr": false,
-          "docs": "When `true`, only positive numbers are accepted (blocks the minus sign).",
+          "docs": "When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.",
           "docsTags": [
             {
               "name": "default",
@@ -49722,6 +49768,10 @@
         {
           "name": "part",
           "text": "close    - The optional close button (visible when closable)."
+        },
+        {
+          "name": "part",
+          "text": "arrow    - The arrow indicator (when arrow is true)."
         }
       ],
       "encapsulation": "shadow",
@@ -50421,7 +50471,7 @@
       "parts": [
         {
           "name": "arrow",
-          "docs": ""
+          "docs": "The arrow indicator (when arrow is true)."
         },
         {
           "name": "backdrop",
@@ -51508,27 +51558,23 @@
         },
         {
           "name": "slot",
-          "text": "helper - The helper or hint text below the radio."
-        },
-        {
-          "name": "slot",
           "text": "hint - A `ds-hint` shown alongside the label. In tile layout it is positioned in the top right corner."
         },
         {
           "name": "part",
-          "text": "label - The label wrapper element."
+          "text": "label - The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "part",
-          "text": "input - The native HTML input element."
+          "text": "input - The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "part",
-          "text": "slot - The content slot wrapper."
+          "text": "slot - The label text: the default slot content, or the `label` prop when the slot is empty."
         },
         {
           "name": "part",
-          "text": "hint - The hint slot wrapper."
+          "text": "hint - The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         }
       ],
       "encapsulation": "shadow",
@@ -51576,7 +51622,7 @@
           "mutable": true,
           "attr": "checked",
           "reflectToAttr": true,
-          "docs": "If `true`, the checkbox is selected.",
+          "docs": "If `true`, the radio is selected.",
           "docsTags": [
             {
               "name": "default",
@@ -51800,7 +51846,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -51829,7 +51875,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.",
           "docsTags": [
             {
               "name": "default",
@@ -51972,7 +52018,7 @@
           },
           "signature": "setFocus() => Promise<void>",
           "parameters": [],
-          "docs": "Sets the focus on the checkbox input element.",
+          "docs": "Sets the focus on the radio input element.",
           "docsTags": []
         }
       ],
@@ -51995,7 +52041,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle loses focus.",
+          "docs": "Emitted when the radio loses focus.",
           "docsTags": []
         },
         {
@@ -52037,7 +52083,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle has focus.",
+          "docs": "Emitted when the radio has focus.",
           "docsTags": []
         }
       ],
@@ -52137,16 +52183,16 @@
         {
           "name": "--radio-tile-gutter",
           "docs": "Gutter between tile columns."
+        },
+        {
+          "name": "--radio-tile-hint-reserve",
+          "docs": "Inline-end space reserved for the hint in a tile, so the label does not run under it."
         }
       ],
       "slots": [
         {
           "name": "",
           "docs": "The radio label content."
-        },
-        {
-          "name": "helper",
-          "docs": "The helper or hint text below the radio."
         },
         {
           "name": "hint",
@@ -52156,19 +52202,19 @@
       "parts": [
         {
           "name": "hint",
-          "docs": "The hint slot wrapper."
+          "docs": "The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         },
         {
           "name": "input",
-          "docs": "The native HTML input element."
+          "docs": "The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "label",
-          "docs": "The label wrapper element."
+          "docs": "The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "slot",
-          "docs": "The content slot wrapper."
+          "docs": "The label text: the default slot content, or the `label` prop when the slot is empty."
         }
       ],
       "customStates": [],
@@ -52633,6 +52679,33 @@
             "Radio",
             "Tile",
             "Padding"
+          ]
+        },
+        {
+          "name": "🧩 Component / Radio / Tile / Hint / Reserve",
+          "cssVarName": "--ds-radio-tile-hint-reserve",
+          "value": "{🔗 Alias.↔️ Space.Gap.XL}",
+          "nativeValue": "{\"value\":2,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-32",
+              "figmaName": "Global / Dimension / Space / 32"
+            },
+            {
+              "cssVar": "--ds-space-gap-xl",
+              "figmaName": "Alias / Space / Gap / XL"
+            },
+            {
+              "cssVar": "--ds-radio-tile-hint-reserve",
+              "figmaName": "Component / Radio / Tile / Hint / Reserve"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Radio",
+            "Tile",
+            "Hint",
+            "Reserve"
           ]
         },
         {
@@ -54088,6 +54161,46 @@
         {
           "name": "slot",
           "text": "invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "slot",
+          "text": "label - Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "slot",
+          "text": "description - Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "slot",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "slot",
+          "text": "end - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "inner - The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "part",
+          "text": "label - The group legend."
+        },
+        {
+          "name": "part",
+          "text": "control - The container that lays out the radios."
+        },
+        {
+          "name": "part",
+          "text": "description - The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "part",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "end - Not supported in a radio group."
         }
       ],
       "encapsulation": "shadow",
@@ -54179,7 +54292,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the input. The default value is `primary`.",
+          "docs": "Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.",
           "docsTags": [
             {
               "name": "default",
@@ -54587,7 +54700,7 @@
           "mutable": false,
           "attr": "loading",
           "reflectToAttr": true,
-          "docs": "Shows a loading indicator at the end of the input and replaces the end slot content.",
+          "docs": "Shows a loading indicator at the end of the group.",
           "docsTags": [
             {
               "name": "default",
@@ -54645,7 +54758,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -54674,7 +54787,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.",
           "docsTags": [
             {
               "name": "default",
@@ -54739,7 +54852,7 @@
           "mutable": false,
           "attr": "tile-color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the tile checkbox.",
+          "docs": "Defines the color of the tile radio.",
           "docsTags": [],
           "values": [
             {
@@ -54958,11 +55071,52 @@
           "docs": "The radio items to display inside the group."
         },
         {
+          "name": "description",
+          "docs": "Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
           "name": "invalid-text",
           "docs": "Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "label",
+          "docs": "Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
         }
       ],
-      "parts": [],
+      "parts": [
+        {
+          "name": "control",
+          "docs": "The container that lays out the radios."
+        },
+        {
+          "name": "description",
+          "docs": "The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
+          "name": "inner",
+          "docs": "The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "label",
+          "docs": "The group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
+        }
+      ],
       "customStates": [],
       "listeners": [
         {
@@ -64524,7 +64678,7 @@
           "mutable": false,
           "attr": "action",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property",
+          "docs": "Label of the action button.",
           "docsTags": [
             {
               "name": "default",
@@ -64836,7 +64990,7 @@
           "mutable": false,
           "attr": "icon",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification.",
+          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property.",
           "docsTags": [
             {
               "name": "default",
@@ -64865,7 +65019,7 @@
           "mutable": false,
           "attr": "message",
           "reflectToAttr": false,
-          "docs": "Defines the message of the notification as html content",
+          "docs": "Defines the message of the notification as plain text.",
           "docsTags": [
             {
               "name": "default",
@@ -77471,7 +77625,7 @@
           "mutable": false,
           "attr": "action",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property",
+          "docs": "Label of the action button.",
           "docsTags": [
             {
               "name": "default",
@@ -77594,13 +77748,7 @@
           "optional": false,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "_blank",
-            "_parent",
-            "_self",
-            "_top"
-          ]
+          "setter": false
         },
         {
           "name": "closable",
@@ -77783,7 +77931,7 @@
           "mutable": false,
           "attr": "icon",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification.",
+          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property.",
           "docsTags": [
             {
               "name": "default",
@@ -77812,7 +77960,7 @@
           "mutable": false,
           "attr": "message",
           "reflectToAttr": false,
-          "docs": "Defines the message of the notification as html content",
+          "docs": "Defines the message of the notification as plain text.",
           "docsTags": [],
           "values": [
             {
@@ -81966,7 +82114,7 @@
       "path": "src/components/actions/button/button.interfaces.ts"
     },
     "src/components/overlays/tooltip/tooltip.interfaces.ts::TooltipPlacement": {
-      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\"",
+      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\"",
       "docstring": "",
       "path": "src/components/overlays/tooltip/tooltip.interfaces.ts"
     },
@@ -82101,7 +82249,7 @@
       "path": "src/components/forms/datepicker/datepicker.interfaces.ts"
     },
     "src/components/forms/input/input.interfaces.ts::InputAutocomplete": {
-      "declaration": "\"language\" | \"on\" | \"off\" | \"tel\" | \"url\" | \"email\" | \"name\" | \"honorific-prefix\" | \"given-name\" | \"additional-name\" | \"family-name\" | \"honorific-suffix\" | \"nickname\" | \"username\" | \"new-password\" | \"current-password\" | \"one-time-code\" | \"organization-title\" | \"organization\" | \"street-address\" | \"address-line1\" | \"address-line2\" | \"address-line3\" | \"address-level4\" | \"address-level3\" | \"address-level2\" | \"address-level1\" | \"country\" | \"country-name\" | \"postal-code\" | \"cc-name\" | \"cc-given-name\" | \"cc-additional-name\" | \"cc-family-name\" | \"cc-number\" | \"cc-exp\" | \"cc-exp-month\" | \"cc-exp-year\" | \"cc-csc\" | \"cc-type\" | \"transaction-currency\" | \"transaction-amount\" | \"bday\" | \"bday-day\" | \"bday-month\" | \"bday-year\" | \"sex\" | \"tel-country-code\" | \"tel-national\" | \"tel-area-code\" | \"tel-local\" | \"tel-extension\" | \"impp\" | \"photo\"",
+      "declaration": "\"name\" | \"language\" | \"on\" | \"off\" | \"tel\" | \"url\" | \"email\" | \"honorific-prefix\" | \"given-name\" | \"additional-name\" | \"family-name\" | \"honorific-suffix\" | \"nickname\" | \"username\" | \"new-password\" | \"current-password\" | \"one-time-code\" | \"organization-title\" | \"organization\" | \"street-address\" | \"address-line1\" | \"address-line2\" | \"address-line3\" | \"address-level4\" | \"address-level3\" | \"address-level2\" | \"address-level1\" | \"country\" | \"country-name\" | \"postal-code\" | \"cc-name\" | \"cc-given-name\" | \"cc-additional-name\" | \"cc-family-name\" | \"cc-number\" | \"cc-exp\" | \"cc-exp-month\" | \"cc-exp-year\" | \"cc-csc\" | \"cc-type\" | \"transaction-currency\" | \"transaction-amount\" | \"bday\" | \"bday-day\" | \"bday-month\" | \"bday-year\" | \"sex\" | \"tel-country-code\" | \"tel-national\" | \"tel-area-code\" | \"tel-local\" | \"tel-extension\" | \"impp\" | \"photo\"",
       "docstring": "",
       "path": "src/components/forms/input/input.interfaces.ts"
     },
@@ -82476,7 +82624,7 @@
       "path": "src/components/indicators/badge/badge.interfaces.ts"
     },
     "src/components/overlays/popup/popup.interfaces.ts::PopupPlacement": {
-      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\" | \"top-start\" | \"top-end\" | \"right-start\" | \"right-end\" | \"bottom-start\" | \"bottom-end\" | \"left-start\" | \"left-end\"",
+      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
       "docstring": "",
       "path": "src/components/overlays/popup/popup.interfaces.ts"
     },
@@ -82631,7 +82779,7 @@
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::Alert": {
-      "declaration": "{\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
+      "declaration": "{\n  color?: ToastColor | SnackbarColor\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -82706,7 +82854,7 @@
       "path": "src/components/overlays/modal/modal.interfaces.ts"
     },
     "src/components/overlays/notification/notification.interfaces.ts::NotificationColor": {
-      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | \"outline-default\"",
+      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-default\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\"",
       "docstring": "",
       "path": "src/components/overlays/notification/notification.interfaces.ts"
     },
@@ -82876,7 +83024,7 @@
       "path": "src/components/structure/content/content.interfaces.ts"
     },
     "src/components/structure/stack/stack.interfaces.ts::StackAlignment": {
-      "declaration": "\"center\" | \"top start\" | \"top center\" | \"top end\" | \"start\" | \"end\" | \"bottom start\" | \"bottom center\" | \"bottom end\" | \"stretch\"",
+      "declaration": "\"center\" | \"start\" | \"end\" | \"top start\" | \"top center\" | \"top end\" | \"bottom start\" | \"bottom center\" | \"bottom end\" | \"stretch\"",
       "docstring": "",
       "path": "src/components/structure/stack/stack.interfaces.ts"
     },
@@ -82896,7 +83044,7 @@
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
     "src/components/structure/heading/heading.interfaces.ts::HeadingSpace": {
-      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
+      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
@@ -82976,7 +83124,7 @@
       "path": "src/components/structure/text/text.interfaces.ts"
     },
     "src/components/structure/text/text.interfaces.ts::TextSpace": {
-      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
+      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
     }

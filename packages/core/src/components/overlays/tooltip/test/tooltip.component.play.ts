@@ -216,6 +216,38 @@ test.describe('component', () => {
     expect(old).toEqual({ hidden: 'true', events: 0 })
     await expect(page.locator('ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
   })
+
+  test('should stop the previous position tracker before starting a new one on hover then focus', async ({ page }) => {
+    const trigger = page.locator('#my-trigger')
+
+    await page.evaluate(() => {
+      ;(window as any).__listenerDelta = 0
+      const originalAdd = window.addEventListener.bind(window)
+      const originalRemove = window.removeEventListener.bind(window)
+      window.addEventListener = ((...args: any[]) => {
+        ;(window as any).__listenerDelta++
+        return (originalAdd as any)(...args)
+      }) as any
+      window.removeEventListener = ((...args: any[]) => {
+        ;(window as any).__listenerDelta--
+        return (originalRemove as any)(...args)
+      }) as any
+    })
+
+    // Simulates hovering the trigger, which starts a position tracker.
+    await trigger.hover()
+    await expect(page.locator('ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
+    const deltaAfterHover = await page.evaluate(() => (window as any).__listenerDelta)
+    expect(deltaAfterHover).toBeGreaterThan(0)
+
+    // Simulates focusing the still-hovered trigger, which starts a second tracker.
+    await trigger.focus()
+    const deltaAfterFocus = await page.evaluate(() => (window as any).__listenerDelta)
+
+    // The tracker started on hover must be stopped before the one from focus starts,
+    // so the net number of listeners left on window stays the same.
+    expect(deltaAfterFocus).toBe(deltaAfterHover)
+  })
 })
 
 test.describe('position updates', () => {
