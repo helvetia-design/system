@@ -1,6 +1,6 @@
 # item → Figma validation (Phase 4)
 
-> **Stale since 07.12.2026:** `variant="accordion"` was removed from `ds-item` (#441). Every `ItemAccordion*` row below describes sets that no longer map to code. Re-run Phase 4 (`ds-figma-review`) once the Figma sets are deleted.
+> **Re-run 07.12.2026 (after the accordion split, #441) — verdict `pass` for Item / ItemInverted.** `check-mapping-coverage.mjs list`: all rows `pass` (ds-item props 13 / 13, parts 4 / 4). `figma-check-set.mjs list`: every Item / ItemInverted row `pass` except `numeric bindings` `review` = documented `(variant root).width=480` (×120 each, `bind: false`). The first run had `reactions` `fail` on Item (`size=base, variant=button, label size=h2, state=hover`: 1 extra, a stray `ON_CLICK` → `link/h1/default`). Repair 1: reaction removed (`6551:2561`); re-check Item 72 / 72, ItemInverted 72 / 72, none extra → `pass`. Enum check, code → Figma: `variant` default · link · button, `size` lg (+ base), `labelSize` h1…h5 (aliases collapsed, + base) all present. Figma → code: no extra value, no `open` axis, no accordion option on any Item set. The `ItemAccordion*` rows below are history: those sets no longer map to code and are deleted from Figma (07.12.2026). 6e (snapshots) unchanged from 23.11.2026.
 >
 > Run: 23.11.2026. File `NzMFv5HwO14Mmro8bWyvlO`, page `Core / Structure`, doc frame `6548:2182` (family doc frame, owner `ds-list`).
 > Read-only; temporary instances for 4c: created 432, removed 432 (off the sets, same script).

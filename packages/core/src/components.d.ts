@@ -1896,7 +1896,7 @@ export namespace Components {
         "value": string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface DsItem {
         /**
@@ -4678,7 +4678,7 @@ declare global {
         "dsClick": ButtonClickDetail;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface HTMLDsItemElement extends Components.DsItem, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsItemElementEventMap>(type: K, listener: (this: HTMLDsItemElement, ev: DsItemCustomEvent<HTMLDsItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -7400,7 +7400,7 @@ declare namespace LocalJSX {
         "value"?: string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface DsItem {
         /**
@@ -10694,7 +10694,7 @@ declare module "@stencil/core" {
              */
             "ds-input": LocalJSX.IntrinsicElements["ds-input"] & JSXBase.HTMLAttributes<HTMLDsInputElement>;
             /**
-             * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+             * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
              */
             "ds-item": LocalJSX.IntrinsicElements["ds-item"] & JSXBase.HTMLAttributes<HTMLDsItemElement>;
             /**

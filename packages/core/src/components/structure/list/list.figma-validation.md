@@ -1,6 +1,6 @@
 # list → Figma validation (Phase 4)
 
-> **Stale since 07.12.2026:** `variant="accordion"` was removed from `ds-item` (#441). Every `ItemAccordion*` row below describes sets that no longer map to code. Re-run Phase 4 (`ds-figma-review`) once the Figma sets are deleted.
+> **Re-run 07.12.2026 (after the accordion split, #441) — verdict `pass` for List / ListInverted.** Step 0 rows: all `pass`; `numeric bindings` `review` = documented width 480 (`bind: false`). Enum check both directions against `list.tsx`: `size` lg (+ base) present, nothing extra; `inverted` = ListInverted split; `ordered` excluded. Repair: `items#6562:0` preferred values dropped `ItemAccordion` / `ItemAccordionInverted` (now `Item` / `ItemInverted` only). Doc frame scan: no node name or text containing "accordion" outside the two stacks since deleted (`6559:2840`, `6560:2840`). Measurements: table and drawing renumbered 1–9 after removing "Accordion padding Y". Rows below that mention `ItemAccordion` are history.
 >
 > Run: 23.11.2026. File `NzMFv5HwO14Mmro8bWyvlO`, page `Core / Structure`, doc frame `6548:2182`. Read-only; no temporary instances on the `List` sets (4c: 0 icon slots).
 > Sets: List `6562:3252`, ListInverted `6562:3387`. Sub-component report: `item/item.figma-validation.md`.
