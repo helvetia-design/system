@@ -99,7 +99,7 @@ export const Submenu = Story({
 </ds-menu>`,
   ),
 })
-Submenu.storyName = '🧩 Nested Submenu (Tree View)'
+Submenu.storyName = '🧩 Nested Submenu'
 
 export const PlacementBottomEnd = Story({
   args: { placement: 'bottom-end' },
