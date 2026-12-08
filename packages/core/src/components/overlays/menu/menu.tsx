@@ -402,7 +402,9 @@ export class Menu implements DsComponentInterface {
           panelRole="menu"
           placement={this.submenu ? 'right-start' : this.placement}
         >
-          <slot />
+          <div class="list">
+            <slot />
+          </div>
         </ds-popup>
       </Host>
     )

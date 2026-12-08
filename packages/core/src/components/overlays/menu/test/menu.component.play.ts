@@ -369,6 +369,44 @@ test.describe('keyboard navigation', () => {
   })
 })
 
+test.describe('long content', () => {
+  const LONG_ITEMS = Array.from({ length: 30 }, (_, i) => `<ds-menu-item>Item ${i + 1}</ds-menu-item>`).join('')
+
+  test('a menu taller than the viewport stays inside it', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 480 })
+    await page.mount(`
+      <button id="trigger" data-menu="menu">Open</button>
+      <ds-menu id="menu" label="Long">${LONG_ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+
+    await page.locator('#trigger').click()
+    await menu.assertToBeOpen()
+
+    await expect
+      .poll(async () => {
+        const box = await menu.panel.boundingBox()
+        return box ? box.y + box.height : Infinity
+      })
+      .toBeLessThanOrEqual(480)
+  })
+
+  test('the last item of a long menu can be reached with the keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 480 })
+    await page.mount(`
+      <button id="trigger" data-menu="menu">Open</button>
+      <ds-menu id="menu" label="Long">${LONG_ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').click()
+    await menu.assertToBeOpen()
+
+    await page.keyboard.press('End')
+
+    await expect(menu.item(/^Item 30$/)).toBeInViewport({ ratio: 1 })
+  })
+})
+
 test.describe('items as links', () => {
   test('an item with href renders as a link', async ({ page }) => {
     await page.mount(`

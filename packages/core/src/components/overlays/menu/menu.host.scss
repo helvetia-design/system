@@ -28,3 +28,11 @@
   --mod-popup-p: var(--_menu-p);
   --mod-popup-min-width: var(--_menu-min-width);
 }
+
+// ds-popup sets --popup-available-height on its panel; it inherits into this slotted list, so a
+// menu taller than the space next to its trigger scrolls instead of running off-screen.
+.list {
+  max-height: var(--popup-available-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
