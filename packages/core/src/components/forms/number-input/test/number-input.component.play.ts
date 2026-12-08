@@ -89,7 +89,7 @@ test.describe('decimal', () => {
     expect(inputSpy).toHaveReceivedEventDetail(null)
 
     await input.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect.poll(() => changeSpy.length).toBe(1)
     expect(changeSpy).toHaveReceivedEventDetail(null)
   })
 
