@@ -18,7 +18,7 @@ Standard scripts (`build`, `test`, `lint`, `format`, `spell`) are in the root `p
 
 ```bash
 pnpm start                 # Core components dev server (IS_DS_DEVELOPMENT=true)
-pnpm docs                  # Storybook
+pnpm run docs              # Storybook (`pnpm docs` is a pnpm v11 built-in)
 pnpm tokens | pnpm styles  # Build tokens / styles only
 pnpm --filter <package> test <file-filter>   # Single Vitest file
 pnpm play                  # Playwright UI explorer (core)

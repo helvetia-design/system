@@ -40,8 +40,8 @@ pnpm --filter libs-output-target-web build
 # Generate tags.constant.ts and _component-names.scss (gitignored, regenerated on demand)
 node --input-type=module -e "import { generateComponentTags } from './packages/core/config/generate-component-tags.mjs'; import { resolve } from 'node:path'; await generateComponentTags(resolve('packages/core'))"
 
-pnpm start   # Dev server at http://localhost:4000 (also builds the styles)
-pnpm docs    # Optional: Storybook at http://localhost:6006
+pnpm start    # Dev server at http://localhost:4000 (also builds the styles)
+pnpm run docs # Optional: Storybook at http://localhost:6006
 ```
 
 ### Use the package in your own app
