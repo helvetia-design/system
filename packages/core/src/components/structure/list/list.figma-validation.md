@@ -5,7 +5,7 @@
 > Run: 23.11.2026. File `NzMFv5HwO14Mmro8bWyvlO`, page `Core / Structure`, doc frame `6548:2182`. Read-only; no temporary instances on the `List` sets (4c: 0 icon slots).
 > Sets: List `6562:3252`, ListInverted `6562:3387`. Sub-component report: `item/item.figma-validation.md`.
 
-**Verdict: `blocked`** (family verdict = worst of both reports; `ds-item` is `blocked` too) — no failing check; 6e partly verified 08.12.2026 (4 of 10 Item variations match `list-basic`; 6 variations plus `ListInverted` stay `not verified` because `list.visual.html` / `VARIANTS_HOST` has no case for them, so re-baselining cannot close the gap). Re-run 2 (23.11.2026) after the `ds-item` repairs; step 0 re-run in full on the updated script (all `ds-list` rows unchanged: `pass`, numeric `review` = documented width 480 literal, now a `bind: false` entry in `tokens:`).
+**Verdict: `pass`** (family verdict = worst of both reports; `ds-item` is `pass` too) — no failing check. 6e re-run 08.12.2026 on the new baselines (`da834bede`): every Item variation, `List` `size=lg` and `ListInverted` now have a baseline and match it; 0 mismatches, 0 repairs. Earlier (08.12.2026, before `c6c741fe0` added the cases): `blocked`, 6 variations plus `ListInverted` not verified. Re-run 2 (23.11.2026) after the `ds-item` repairs; step 0 re-run in full on the updated script (all `ds-list` rows unchanged: `pass`, numeric `review` = documented width 480 literal, now a `bind: false` entry in `tokens:`).
 
 ## Step 0 — check scripts (rows copied unchanged)
 
@@ -104,13 +104,21 @@ Screenshots: List `6562:3304`, ListInverted `6562:3379` (dashed grid, centre div
 
 ### 6c — pass
 
-Snapshots `list-basic` (3–4 rows, border between items, no hover) vs Figma `List` `size=base`: stacked rows with a grey bottom border ✓. `lg` rows taller (72 vs 56 min) ✓. `ListInverted` renders white text on dark with a lighter divider ✓ (no snapshot — `inverted` case isn't in `VARIANTS_HOST`, skipped).
+Snapshots `list-basic` (3–4 rows, border between items, no hover) vs Figma `List` `size=base`: stacked rows with a grey bottom border ✓. `lg` rows taller (72 vs 56 min) ✓, now confirmed against `list-large`. `ListInverted` renders white text on dark with a lighter divider ✓, now confirmed against `list-inverted` (08.12.2026, see 6e).
 
 ### 6d — pass
 
-### 6e — partly verified (re-run 08.12.2026), rest not verified
+### 6e — pass (re-run 08.12.2026 on `da834bede`)
 
-User decision 23.11.2026: continue to Phase 6 without `/update-screenshots`. Re-run 08.12.2026 after `ca55542d3`: that commit only re-baselined `list-ordered` / `list-download` (see their own reports, both `pass`). `List` has no Variations previews of its own. The `Item` variations are compared in `item/item.figma-validation.md` 6e: `show label`, `show description`, `show icon` and `show content` match `list-basic`. Still not verified, and with no test case to produce a baseline: `label size h1…h5`, `all on`, and `ListInverted` / `size=lg` (the `inverted` section is in `list.visual.html` but missing from `VARIANTS_HOST`). 0 mismatches, 0 repairs.
+New Linux baselines read once each: `list-inverted`, `list-large`, `list-label-sizes`, `list-all-parts` (Desktop; Mobile read for `list-label-sizes`, the only case whose values change with the viewport). Screenshots: ListInverted set `6562:3387`, Item preview `I6548:2187;2192:7515;2192:5066;6548:2340` (in-script, instance id).
+
+- `list-large` ↔ `List` `size=lg` (`6562:3250`): rows 72px (snapshot 72px between dividers), label + description left, padding X 4, grey bottom border (`Size/LG/PaddingY`, `Size/LG/MinHeight` bound) → pass. The snapshot's icon row is the `show icon` variation (see `item/item.figma-validation.md`).
+- `list-inverted` ↔ `ListInverted` `size=lg` (`6562:3393`) + `ItemInverted` `variant=link`, `size=lg`: navy set fill (`Alias/Surface/Primary`), white bold label and white description, divider `#293485`, white action glyph; disabled label / description / glyph `#656ea8` (snapshot muted blue-grey) → pass. The set's default fill uses `variant=default` items; the snapshot's link rows are the `variant=link` options of `ItemInverted`.
+- Label sizes and `all on`: see `item/item.figma-validation.md` 6e → pass.
+
+0 mismatches, 0 repairs. Nothing left `not verified`.
+
+History (08.12.2026, before the new cases): User decision 23.11.2026: continue to Phase 6 without `/update-screenshots`. Re-run 08.12.2026 after `ca55542d3`: that commit only re-baselined `list-ordered` / `list-download` (see their own reports, both `pass`). `List` has no Variations previews of its own. The `Item` variations are compared in `item/item.figma-validation.md` 6e: `show label`, `show description`, `show icon` and `show content` match `list-basic`. Still not verified, and with no test case to produce a baseline: `label size h1…h5`, `all on`, and `ListInverted` / `size=lg` (the `inverted` section is in `list.visual.html` but missing from `VARIANTS_HOST`). 0 mismatches, 0 repairs.
 
 ### 6f — pass
 

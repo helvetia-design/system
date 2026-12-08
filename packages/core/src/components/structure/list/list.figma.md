@@ -1,6 +1,6 @@
 # list → Figma mapping
 
-> **Status: Phase 8 built, Measurements approved by human (08.12.2026)** — Anatomy and Copy me confirmed by user. Measurements: main instance `List` (320 wide, link Item with label + description) + extra instance `List (label only)` for Min height; Sizes table 10 rows (base · lg); Behavior card `Fill ↔ · Wraps`. Phase 4 verdict `blocked` (6e re-run 08.12.2026: 4 of 10 Item variations match `list-basic`; label size h1…h5, all on and `ListInverted` have no case in `test/list.visual.html` / `VARIANTS_HOST`, so they need new test cases, not `/update-screenshots`). Earlier: Phase 3 built — all six sets, the Variations section and the node ids below are in Figma. Earlier: Phase 2 signed off (23.11.2026) — grouping in `item/item.figma.md` → "Phase 2 proposal"; ItemAccordion built from own layers (not a nested Accordion instance), `accordionMarker` / `accordionMarkerPosition` excluded, `link` and `button` kept as separate options. Snapshot cases added to `test/list.visual.html` (blocks `basic`, `accordion`); baselines need `/update-screenshots`. Earlier: draft Phase 1, 23.11.2026 — family `ds-list` (owner) + `ds-item` (contained sub-component).
+> **Status: Phase 8 built, Measurements approved by human (08.12.2026)** — Anatomy and Copy me confirmed by user. Measurements: main instance `List` (320 wide, link Item with label + description) + extra instance `List (label only)` for Min height; Sizes table 10 rows (base · lg); Behavior card `Fill ↔ · Wraps`. Phase 4 verdict `pass` (6e re-run 08.12.2026 after `da834bede`: all 10 Item variations, `List` `size=lg` and `ListInverted` / `ItemInverted` match the baselines `list-basic`, `list-label-sizes`, `list-all-parts`, `list-large`, `list-inverted`; 0 mismatches, 0 repairs, no Figma change). Earlier: Phase 3 built — all six sets, the Variations section and the node ids below are in Figma. Earlier: Phase 2 signed off (23.11.2026) — grouping in `item/item.figma.md` → "Phase 2 proposal"; ItemAccordion built from own layers (not a nested Accordion instance), `accordionMarker` / `accordionMarkerPosition` excluded, `link` and `button` kept as separate options. Snapshot cases added to `test/list.visual.html` (blocks `basic`, `accordion`); baselines need `/update-screenshots`. Earlier: draft Phase 1, 23.11.2026 — family `ds-list` (owner) + `ds-item` (contained sub-component).
 > Item props, tokens, states and slots live in `item/item.figma.md`; this file holds the owner's props,
 > the merged anatomy, the family measurements and the variations.
 >
@@ -26,6 +26,9 @@
 > name (token) and fill binding repeated in both. Row order, numbers, drawing and other sections unchanged; checkpoint
 > stays approved. Footnote (`…;6548:2441`) line 1 trimmed to "Values in px." (dropped the stale "A value spanning all
 > columns applies to every size.", human-approved); line 2 and font unchanged.
+>
+> Checkpoint — Phase 4 snapshot comparison (6e), re-run 08.12.2026 on the new baselines (`da834bede`): verdict `pass`,
+> no Figma change. Not yet confirmed by a human.
 >
 > Checkpoint — 📐 Anatomy (`6548:2188`), redone 07.12.2026 (human-approved repair): "List (accordion item)" instance, markers and
 > legend entries for `accordion` / `accordion-content` removed; `item` re-marked on the link Item's top edge (B3), `action-icon`
@@ -250,31 +253,31 @@ variations: # covered set: Item, never …Inverted
         - {
             caption: 'show label · label size h1',
             props: { show label: true, label size: h1 },
-            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            snapshot: list-label-sizes, # matched 08.12.2026 (da834bede)
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9230',
           }
         - {
             caption: 'show label · label size h2',
             props: { show label: true, label size: h2 },
-            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            snapshot: list-label-sizes, # matched 08.12.2026 (da834bede)
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9242',
           }
         - {
             caption: 'show label · label size h3',
             props: { show label: true, label size: h3 },
-            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            snapshot: list-label-sizes, # matched 08.12.2026 (da834bede)
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9254',
           }
         - {
             caption: 'show label · label size h4',
             props: { show label: true, label size: h4 },
-            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            snapshot: list-label-sizes, # matched 08.12.2026 (da834bede)
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9266',
           }
         - {
             caption: 'show label · label size h5',
             props: { show label: true, label size: h5 },
-            snapshot: none, # no label-size case in test/list.visual.html (08.12.2026)
+            snapshot: list-label-sizes, # matched 08.12.2026 (da834bede)
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9278',
           }
         - {
@@ -298,7 +301,7 @@ variations: # covered set: Item, never …Inverted
         - {
             caption: 'all on',
             props: { show label: true, show description: true, show icon: true, show content: true },
-            snapshot: none, # no all-on case in test/list.visual.html (08.12.2026)
+            snapshot: list-all-parts, # matched 08.12.2026 (da834bede)
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9311',
           }
 ```

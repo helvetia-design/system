@@ -6,7 +6,7 @@
 > Read-only; temporary instances for 4c: created 432, removed 432 (off the sets, same script).
 > Sets: Item `6551:3200`, ItemInverted `6555:2540`, ItemAccordion `6558:3886`, ItemAccordionInverted `6560:2893`.
 
-**Verdict: `blocked`** (family verdict: see `list.figma-validation.md`) — no failing check; 6e partly verified 08.12.2026 (4 of 10 Item variations match `list-basic`). 6 are `not verified` because `list.visual.html` has no case for them (label size h1…h5, all on), and the `inverted` case is not in `VARIANTS_HOST`. See 6e.
+**Verdict: `pass`** (family verdict: see `list.figma-validation.md`) — no failing check. 6e re-run 08.12.2026 on the new baselines (`da834bede`): all 10 Item variations and `ItemInverted` match; 0 mismatches, 0 repairs. Earlier the same day: `blocked` (6 variations and `ItemInverted` had no baseline).
 
 > History: run 1 (23.11.2026, morning) was `fail`: 4a (token list incomplete) and step 0 axis / combination rows (script limit with split sets). Both fixed (mapping file, script `axes:` / `figmaCheck.stateless`); this is re-run 2, full step 0 on the updated script. See "Repair log".
 
@@ -136,11 +136,19 @@ Screenshots (every vertical / horizontal grid line visible): Item `6553:2456`, I
 
 ### 6d — pass
 
-Hover / active / disabled and `inverted` are not in the snapshots (no `inverted` case in `list.visual.play.ts` `VARIANTS_HOST`) — skipped.
+Hover / active are not in the snapshots — skipped. Disabled and `inverted` are now in `list-inverted` / `list-linked` (08.12.2026) and are compared in 6e.
 
-### 6e — partly verified (re-run 08.12.2026), rest not verified
+### 6e — pass (re-run 08.12.2026 on `da834bede`)
 
-After the accordion split the Variations section (`6548:2187`) holds 10 `Item` previews (the `ItemAccordion` ones are deleted). The new baselines (`ca55542d3`) only changed `list-ordered` / `list-download`; `list-basic` (unchanged) is the only baseline with Item variations. Compared with `list-basic` Desktop linux:
+New baselines from `c6c741fe0` / `da834bede`: `list-label-sizes`, `list-all-parts`, `list-inverted`, `list-large` (Desktop + Mobile linux). Preview screenshot: Item Variations `I6548:2187;2192:7515;2192:5066;6548:2340`.
+
+- `show label · label size h1…h5` ↔ `list-label-sizes`: bold navy label, size decreasing h1 → h5, grey bottom border → pass. Each label binds `Component/Heading/Level/N/FontSize` → `Device/Text/Size/…/Device` (Device-mode alias): Figma shows the Mobile values 28 / 24 / 20 / 18 / 16, which matches the Mobile baseline; the Desktop mode gives 40 / 32 / 24 / 18 / 16, which matches the Desktop baseline (h1 about 2.5× h5). The snapshot rows also show a description; the variations show the label only, as specified in the mapping.
+- `all on` ↔ `list-all-parts`: icon slot left (x 4) and vertically centred on the row (`counterAxisAlignItems=CENTER`), text column at x 36 (16 icon + 16 gap + 4 padding; snapshot text 36px right of the row edge), label → description → content slot stacked in that column, bottom border → pass. The icon and content slots are empty in the preview (`defaultFill: empty`, same as `show icon` / `show content`). The gap between description and slotted content depends on what the consumer slots in (the snapshot's `<div slot="content">` also has `min-height: --list-item-content-min-height`), so no px gap is compared.
+- `ItemInverted` (`6555:2540`, `size=lg`, `variant=link`) ↔ `list-inverted`: white label, description and caret, divider `#293485`, disabled `#656ea8`, row 72px → pass.
+
+0 mismatches, 0 repairs. Nothing left `not verified`.
+
+History (08.12.2026, before the new cases): After the accordion split the Variations section (`6548:2187`) holds 10 `Item` previews (the `ItemAccordion` ones are deleted). The new baselines (`ca55542d3`) only changed `list-ordered` / `list-download`; `list-basic` (unchanged) is the only baseline with Item variations. Compared with `list-basic` Desktop linux:
 
 - `show label` ↔ Item 1: bold navy label, grey bottom border ✓
 - `show description` ↔ Item 2: regular navy description under the label ✓ (baseline also shows the label)
