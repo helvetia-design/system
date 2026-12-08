@@ -22,12 +22,30 @@ const RESULTS = JSON.stringify([
   },
 ])
 
+const withoutBlocks = (html: string, open: string, close: string) => {
+  let result = ''
+  let position = 0
+  while (position < html.length) {
+    const start = html.indexOf(open, position)
+    if (start === -1) {
+      return result + html.slice(position)
+    }
+    result += html.slice(position, start)
+    const end = html.indexOf(close, start)
+    if (end === -1) {
+      return result
+    }
+    position = end + close.length
+  }
+  return result
+}
+
 const render = async (attributes: string) => {
   const { html } = await renderToString(`<ds-line-chart aria-label="Revenue" ${attributes}></ds-line-chart>`, {
     fullDocument: false,
     serializeShadowRoot: 'declarative-shadow-dom',
   })
-  return (html ?? '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '')
+  return withoutBlocks(withoutBlocks(html ?? '', '<style', '</style>'), '<!--', '-->')
 }
 
 test.describe('ssr', () => {
