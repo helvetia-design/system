@@ -10338,7 +10338,8 @@
           "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
-            ]
+            ],
+            "com.figma.variableId": "VariableID:490:996"
           }
         }
       },
