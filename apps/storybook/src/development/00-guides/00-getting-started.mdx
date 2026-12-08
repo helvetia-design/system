@@ -556,6 +556,9 @@ include the reset), so no `'unsafe-inline'` is needed.
 ### Known limits
 
 - **Modal, toast and snackbar render client-only** (see [ADR 0031](https://github.com/helvetia-design/system/blob/next/docs/adr/0031-ssr-hydrate-build.md)).
+- **Scoped components have no style encapsulation before hydration.** Until the client moves the inner elements into the shadow root, your page CSS reaches them: element selectors such as `p`, `button`, `h3` or `svg`, and universal rules. This matters most for CMS templates with broad global CSS. Scope global element selectors to the template's own containers, and check the page with JavaScript disabled.
+- **`::part()` rules apply only after hydration.** Scoped markup has no shadow root yet, so a consumer `::part()` rule matches nothing until the client has hydrated the component.
+- **Scoped components inside a declarative shadow DOM component repeat their styles.** For example `ds-button` inside `ds-counter` or `ds-file-upload`, and `ds-icon` inside `ds-pagination` or `ds-datepicker`. Stencil copies the styles into each parent's shadow root, so these nested instances save no bytes compared with declarative shadow DOM.
 
 ### Try it
 
