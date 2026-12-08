@@ -61,20 +61,18 @@ Labels should be short, specific, and action-oriented. Avoid generic verbs like 
 
 ### Icon-only Buttons
 
-Always provide an accessible label for icon-only square buttons.
+Always give icon-only square buttons an accessible name with `a11yLabel` or `a11yTitle`. Square buttons take their icon from the `icon` prop and ignore `iconRight`.
 
 <UsageExamples
   items={[
     {
       type: 'correct',
-      title: 'Correct: aria-label on icon button',
+      title: 'Correct: a11y-label on icon button',
       content: (
         <>
-          <ds-button square aria-label="Add item">
-            <ds-icon name="plus"></ds-icon>
-          </ds-button>
+          <ds-button square icon="plus" a11y-label="Add item"></ds-button>
           <div style={{ textAlign: 'left' }}>
-            <Code noPreview code={'<ds-button square aria-label="Add item">\n  <ds-icon name="plus"></ds-icon>\n</ds-button>'} />
+            <Code noPreview code={'<ds-button square icon="plus" a11y-label="Add item"></ds-button>'} />
           </div>
         </>
       ),
@@ -85,11 +83,9 @@ Always provide an accessible label for icon-only square buttons.
       title: 'Incorrect: No accessible label',
       content: (
         <>
-          <ds-button square>
-            <ds-icon name="plus"></ds-icon>
-          </ds-button>
+          <ds-button square icon="plus"></ds-button>
           <div style={{ textAlign: 'left' }}>
-            <Code noPreview code={'<ds-button square>\n  <ds-icon name="plus"></ds-icon>\n</ds-button>'} />
+            <Code noPreview code={'<ds-button square icon="plus"></ds-button>'} />
           </div>
         </>
       ),

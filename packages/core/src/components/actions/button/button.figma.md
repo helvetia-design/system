@@ -17,6 +17,7 @@ sets: # default set first
   # BrandButton set (8193ba29…, 6645:2413) belongs to ds-brand-button → ../brand-button/brand-button.figma.md
 figmaPage: Core / Actions
 figmaDocFrameNodeId: '6252:6'
+copyMe: '6252:10' # Section; instance 6430:12147 (I6252:10;2192:5887;2192:7499;6430:12147), verified 08.12.2026
 
 anatomy: # letters follow the drawing, left to right (user decision 19.11.2026); every @part matches a part="…" attribute
   - letter: A
@@ -226,17 +227,60 @@ variations: # filled in by Phase 3
   figmaSectionNodeId: '6252:11'
   sets:
     - set: Button
-      previewNodeId: null
+      previewNodeId: 'I6252:11;2192:7515;2192:5066;6252:164'
       entries:
-        - { caption: 'show icon', props: { show icon: true }, snapshot: button-icon, nodeId: null }
-        - { caption: 'show icon right', props: { show icon right: true }, snapshot: button-icon, nodeId: null }
-        - { caption: 'all on', props: { show icon: true, show icon right: true }, snapshot: button-icon, nodeId: null }
+        - {
+            caption: 'show icon',
+            props: { show icon: true },
+            snapshot: button-icon,
+            nodeId: 'I6252:11;2192:7515;2192:5066;6252:164;2192:7499;6277:1810',
+          }
+        - {
+            caption: 'show icon right',
+            props: { show icon right: true },
+            snapshot: button-icon,
+            nodeId: 'I6252:11;2192:7515;2192:5066;6252:164;2192:7499;6277:1834',
+          }
+        - {
+            caption: 'all on',
+            props: { show icon: true, show icon right: true },
+            snapshot: button-icon,
+            nodeId: 'I6252:11;2192:7515;2192:5066;6252:164;2192:7499;6277:1858',
+          }
         - {
             caption: 'show tooltip · hover',
             props: { show tooltip: true, state: hover },
             snapshot: button-tooltip,
             nodeId: 'I6252:11;2192:7515;2192:5066;6252:164;2192:7499;6408:1876',
           } # state is the dependent axis: the tooltip exists on hover only
+    - set: ButtonInverted # added 08.12.2026; second card, instances of default 6277:535 (color=primary)
+      previewNodeId: 'I6252:11;2192:7515;2192:5066;8517:2387'
+      background: '🔗 Alias/🎨 Surface/Primary' # Preview fill override, VariableID:13:394 (file import 6b1579ca…/20:255); title + captions → 🔗 Alias/🔤 Text/Color/White (VariableID:13:255)
+      entries:
+        - {
+            caption: 'show icon',
+            props: { show icon: true },
+            snapshot: button-inverted,
+            nodeId: 'I6252:11;2192:7515;2192:5066;8517:2387;2192:7499;8517:2426',
+          }
+        - {
+            caption: 'show icon right',
+            props: { show icon right: true },
+            snapshot: button-inverted,
+            nodeId: 'I6252:11;2192:7515;2192:5066;8517:2387;2192:7499;8517:2437',
+          }
+        - {
+            caption: 'all on',
+            props: { show icon: true, show icon right: true },
+            snapshot: button-inverted,
+            nodeId: 'I6252:11;2192:7515;2192:5066;8517:2387;2192:7499;8517:2448',
+          }
+        - {
+            caption: 'show tooltip · hover',
+            props: { show tooltip: true, state: hover },
+            snapshot: button-inverted,
+            nodeId: 'I6252:11;2192:7515;2192:5066;8517:2387;2192:7499;8517:2460',
+          }
 
 tokens: # names checked in the Foundation file (18.11.2026); 320 Button variables
   # per color × state: 🧩 Component/Button/Color/<Color>/<Base|Hover|Active>/{Text, Background, Border/BorderColor, Border/BorderWidth, Border/BorderStyle}
@@ -253,6 +297,12 @@ tokens: # names checked in the Foundation file (18.11.2026); 320 Button variable
   - { cssVar: --ds-tooltip-offset, figmaVariable: '🧩 Component/Tooltip/Offset', resolved: true } # 8 — bound inside TooltipAnchor (wrapper padding toward the trigger)
   - { figmaVariable: '🧩 Component/Button/Link/Label/TextDecoration', resolved: true, bind: false } # underline, literal
   - { figmaVariable: '🧩 Component/Button/Link/UnderlineOffset', resolved: true, bind: false } # Figma has no bindable underline offset (setBoundVariable → "Unknown field", tested 20.11.2026) — literal textDecorationOffset on every color=link label; was AUTO (missing) until 20.11.2026
+  - {
+      cssVar: --ds-link-underline-width,
+      figmaVariable: '🧩 Component/Link/UnderlineWidth',
+      resolved: true,
+      bind: false,
+    } # 2 (→ Alias/Border/Width/Base = 0.125rem); Figma has no bindable underline thickness — literal textDecorationThickness 2px on the 9 underlined color=link labels per set (Button + ButtonInverted); was AUTO (~1px) until 08.12.2026
   - { figmaVariable: '🧩 Component/Button/Disabled/Label/TextDecoration', resolved: true, bind: false }
 # No breakpoint mixins in button.style.scss → no device: section.
 
@@ -438,7 +488,8 @@ measurements: # confirmed by the user 18.11.2026, measured on the dev server (fr
     `column-group` shows every alignment centred while live `left` / `right` work.
 - **Code follow-up — link underline:** code renders the link label without underline: the
   `--mod-` value is set on `#button`, but the `--_` variable is resolved on `:host`. Figma keeps
-  the underline (the token's intent).
+  the underline (the token's intent). Confirmed as a code regression since PR #225
+  (17.11.2026); a separate patch is fixing it.
 - **Code follow-ups (review 20.11.2026):** the `loading` JSDoc says the label hides, but it stays;
   `inverted` on the nested icon has no effect; dead `is-circle` spinner overrides; padding / gap
   `0` are literals, not tokens.

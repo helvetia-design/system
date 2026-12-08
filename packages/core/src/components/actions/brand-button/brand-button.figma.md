@@ -15,7 +15,7 @@ figmaDocFrameNodeId: '7783:2918' # "Brand Button Documentation"
 figmaDocSections:
   setStack: '6646:1621' # BrandButton stack inside Sets 7783:2928; size lane 6646:1625
   sets: '7783:2928'
-  copyMe: '7783:2922' # instance 7813:2612
+  copyMe: '7783:2922' # instance 7813:2619 (I7783:2922;2192:5887;2192:7499;7813:2619), verified 08.12.2026
   anatomy: '7783:2924' # diagram instances 7817:2363 (default), 7817:2370 (loading)
   measurements: '7783:2925'
 owner: null # family of one
@@ -47,6 +47,7 @@ props:
     figmaPropertyType: variant
     figmaOptions: [base, lg] # base = unset; drives ds-brand-icon size (brand-button.tsx:446) and .has-icon-lg spinner size (:420)
     note: 'Label typography, gap and radius are Button Base for both sizes — the tile has no Button size class.'
+    figmaDescription: "size: Brand icon size (base 80 / lg 176).\nChange the icon: select the brand-icon layer → icon." # set description of 6645:2413, 08.12.2026 (comments #6 + #7); Plugin API allows per-property descriptions only on SLOT properties
   - name: color
     type: enum
     options: [purple, red, yellow, green] # BRAND_BUTTON_COLORS (brand-button.interfaces.ts:1)
@@ -57,7 +58,7 @@ props:
   - name: icon
     type: string # required; URL or raw <svg>
     figmaProperty: icon
-    figmaPropertyType: instance swap # icon#6645:0; default BrandIconCar 6627:694, preferred = the 4 brand glyphs
+    figmaPropertyType: nested instance swap # since 08.12.2026 (comment #7): BrandButton's own icon#6645:0 deleted; not exposed (user option 2) — the panel shows only BrandButton's properties. Swap the glyph by selecting the nested `brand-icon` layer and setting its `icon#6628:0` (default BrandIconCar 6627:694, preferred = the same 4 brand glyphs)
   - name: label # default slot, text only
     type: slot
     figmaProperty: label
@@ -114,9 +115,17 @@ figmaCheck:
   allowedCombos: []
 
 nested:
-  - childTag: ds-brand-icon # glyph components nested directly, not the BrandIcon wrapper set
+  - childTag: ds-brand-icon # BrandIcon set 6628:1214 instance per variant, layer `brand-icon`, exposed: false (08.12.2026, comment #7; exposed briefly, then un-exposed per user option 2; was a bare BrandIconCar glyph instance with size + fill overrides)
     childMappingFile: ../../media/brand-icon/brand-icon.figma.md
     figmaComponentKey: 8bcd39edd2f3b7d17f96b98e62793b7827660bd0 # BrandIcon set; glyph library node 6627:685
+    figmaMasterNodeId: '6628:1214'
+    childMapping: # BrandButton variant → BrandIcon variant; only override is the layer name
+      size: 'size=base → size=base · size=lg → size=lg'
+      color: 'color=<c> → color=<c>; disabled=true → color=purple, disabled=true (BrandIcon has disabled variants only for purple; the Disabled colors do not depend on color)'
+      disabled: 'disabled → disabled'
+      invalid: 'false always'
+      icon: 'icon#6628:0 on the nested brand-icon layer (not exposed)'
+      loading: 'loading=true → brand-icon hidden (index 1, after spinner), as before'
     glyphs:
       {
         BrandIconCar: '6627:694',
@@ -124,8 +133,8 @@ nested:
         BrandIconGarage: '6627:717',
         BrandIconLightBulb: '6627:729',
       }
-    size: 'w = h bound to BrandIcon/Size/<Base|LG>'
-    colorSource:
+    size: 'w = h bound to BrandIcon/Size/<Base|LG> inside the BrandIcon variant (no override on BrandButton)'
+    colorSource: # carried by the BrandIcon variant (no fill overrides on BrandButton)
       enabled: 'BrandIcon/Color/<Purple|Red|Yellow|Green>/Level1–3'
       disabled: 'BrandIcon/Color/Disabled/Level1–3'
   - childTag: ds-spinner
@@ -133,7 +142,7 @@ nested:
     figmaComponentKey: 8c6b86b1d794f09808f16b3759bf486e6a1b83b8 # Spinner (logo)
     note: 'loading=true only, in the icon position; rescaled to 80 / 176, not bound to BrandButton/Spinner/Size/* (a width/height binding resets the HUG instance to its 64 master size; FIXED + binding sizes the box but not the inner logo); logo fill → Button/Color/Disabled/Base/Text.'
 
-variations: [] # no show boolean in the set
+variations: [] # no show boolean in the set — the Variations section is intentionally absent (placeholder deleted, PHASE-3-BUILD.md → Variations step 2)
 
 tokens: # variableId from Base.tokens.json (css-token-lookup.mjs); libraryKey = DS - Foundation key (variableSetKey b563ad0f… = Design Tokens). All ids prefixed VariableID:.
   - {

@@ -60,6 +60,7 @@ props:
     figmaPropertyType: variant
     figmaOptions: [right, bottom]
     dependsOn: show label # .is-label-right / .is-label-bottom only apply when a label is set
+    labelAlign: { bottom: CENTER, right: LEFT } # spinner.host.scss: inner div text-align center, .is-label-right .label left; Spinner set label textAlignHorizontal CENTER on 6198:237 / 6198:241 (bottom variants) 08.12.2026, right variants stay LEFT
   - name: deactivated
     type: boolean
     figmaPropertyType: excluded
