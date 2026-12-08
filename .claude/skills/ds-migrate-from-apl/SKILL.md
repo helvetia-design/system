@@ -47,12 +47,12 @@ demo app has three shapes its design system successor must accept.
 
 A migrated component lands where its audience is:
 
-| The component is                                     | Target                                |
-| ---------------------------------------------------- | ------------------------------------- |
-| Visual, no business logic, used across market units  | this repository (public core)         |
-| An application pattern, or carries app/business logic | the extensions repo, `app` package    |
-| A website or content pattern                          | the extensions repo, `cms` package    |
-| Tied to one CMS's templating                          | the extensions repo, `aem` package    |
+| The component is                                      | Target                             |
+| ----------------------------------------------------- | ---------------------------------- |
+| Visual, no business logic, used across market units   | this repository (public core)      |
+| An application pattern, or carries app/business logic | the extensions repo, `app` package |
+| A website or content pattern                          | the extensions repo, `cms` package |
+| Tied to one CMS's templating                          | the extensions repo, `aem` package |
 
 When it is borderline, prefer the extensions: moving a component out of the extensions into core
 later is a release and an import change, while taking one back out of a public core is not.
@@ -65,16 +65,16 @@ work continues there.
 The migrated component is design-system-native. **No compatibility shim** — not the legacy tag
 names, not its `@Input` names, not a wrapper that accepts both.
 
-| APL                                               | Becomes                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------- |
-| A family of tags (`<x>`, `<x-title>`, `<x-data>`) | One tag with named slots                                      |
-| `ng-content` / a projected child                  | A `<slot>`                                                    |
+| APL                                               | Becomes                                                        |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| A family of tags (`<x>`, `<x-title>`, `<x-data>`) | One tag with named slots                                       |
+| `ng-content` / a projected child                  | A `<slot>`                                                     |
 | An `@Input` holding text or markup                | A slot — in the extensions always; in core, judge per property |
-| An `@Input` that is a mode, flag or measure       | A `@Prop()`                                                   |
+| An `@Input` that is a mode, flag or measure       | A `@Prop()`                                                    |
 | An `@Input` that is pure styling (`maxWidth`)     | A `part` or a `--mod-*` custom property. Never a prop          |
 | An `@Output`                                      | A `@Event()`, named by the design system's convention          |
-| A hard-coded pixel value                          | The token whose value matches. No token → state the deviation |
-| Styling the component applies to its own children | Gone. A slotted element keeps its own shadow root             |
+| A hard-coded pixel value                          | The token whose value matches. No token → state the deviation  |
+| Styling the component applies to its own children | Gone. A slotted element keeps its own shadow root              |
 
 That last row is the one that surprises people. `::slotted()` reaches the slotted element, never
 inside it, so behaviour APL implemented on its children (hiding a button's label below a
