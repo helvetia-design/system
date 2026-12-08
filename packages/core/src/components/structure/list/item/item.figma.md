@@ -282,7 +282,7 @@ completeness: # every node × every attribute has a token above; no gaps
 Notes:
 
 - **Disabled** also recolors slotted `ds-icon` / `ds-badge` (item.host.scss:319-335), not only the item's own parts.
-- **Code drift to report, not fix:** (1) `--ds-heading-level-N-font-size` reused for label sizes; (2) description has no explicit color — it inherits the item color; (3) `--list-item-content-min-height` is computed from base tokens (not the lg ones) — verify in Phase 4 that lg `content` min height does not matter visually.
+- **Code drift to report, not fix:** (1) `--ds-heading-level-N-font-size` reused for label sizes; (2) description has no explicit color — it inherits the item color; (3) resolved 08.12.2026: `--list-item-content-min-height` no longer has a default (the computed 46px was an accordion leftover), so a content-only row follows the row min height for base and lg.
 - **Phase 3 build notes (23.11.2026):**
   - Reactions (hover → hover, press → active) are set on both Item sets, `variant=default` has none (no hover/active).
   - `action-icon` is only on `variant=link|button`.

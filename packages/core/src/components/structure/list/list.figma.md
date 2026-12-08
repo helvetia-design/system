@@ -27,6 +27,48 @@
 > stays approved. Footnote (`…;6548:2441`) line 1 trimmed to "Values in px." (dropped the stale "A value spanning all
 > columns applies to every size.", human-approved); line 2 and font unchanged.
 >
+> **08.12.2026 (human-approved, Figma — previews only):** the Variations previews `show icon` (`…6560:9297`), `show content`
+> (`…6560:9304`) and `all on` (`…6560:9311`) are filled with sample content so they can be compared with the snapshots:
+> icon slot = Icon `size=base` (16px) instance, glyph `IconFile` (`8492:8307`, `8492:8318`), colour as built in Icon; content
+> slot = text "Additional content in the content slot" (`8492:8315`, `8492:8326`), bound to `List/Item/Text/Typo/FontFamily` +
+> `FontWeight` (`#content`, item.host.scss), `Body/Font/FontSize` (16, inherited from `body`), fill `List/Item/Color/Text/Base`;
+> line height 150% unbound (same as the description). **Component defaults unchanged:** every `icon` / `content` SLOT in the
+> `Item` set is still empty (read back: 0 filled), so a dragged-out Item still has empty slots.
+>
+> **08.12.2026 (human-requested, Figma — previews only):** the label must always show in the Variations previews. On
+> the preview instances `show description` (`…6560:9290`), `show icon` (`…6560:9297`) and `show content` (`…6560:9304`)
+> `show label` is now on as well. Each caption follows the `show label · <prop>` convention of the label-size entries
+> (`PHASE-3-BUILD.md` → Variations): `show label · show description`, `show label · show icon`, `show label · show content`.
+> The sample fills (`IconFile`, content text) are kept. `show label`, `all on` and `label size h1…h5` are unchanged. Row
+> heights read back: 61 / 56 / 64. Component defaults unchanged (no edit to the `Item` set). The `all on` preview had a
+> stale render (content line clipped at the bottom; geometry was correct). Toggling `show description` off and on
+> refreshed it, with no net change. Variations section screenshot: nothing clips.
+>
+> **08.12.2026 (human decision, Figma — previews only):** the Item `content` slot is used **instead of** label /
+> description, as in the story and `test/list.visual.html` basic Item 3 (no `label`; slot = `<h5>Item 3</h5><span>This is
+a description for item</span>`), not together with them. Preview `…6560:9304`: `show label` off, `show description`
+> off, `show content` on; content slot = text "Item 3" (`…;8492:8317`, renamed `heading (h5)`, Headline Bold 16 / 130%,
+> bound like the label: `fontFamily`, `fontStyle`, `fontSize`, fill) + new text "This is a description for item"
+> (`8498:8317`, `description text`, Text Regular 14 / 150%, bound like the description); caption back to `show content`.
+> Row reads back 60px. Preview `…6560:9311`: `show content` off (icon + label + description kept); it no longer sets
+> every `show` boolean, so its caption is renamed from `all on` to `show label · show description · show icon` (the
+> build rule's `·` join of every prop the entry sets; PHASE-1 defines `all on` as every `show` boolean `true`). Row 61px.
+> It no longer maps to `list-all-parts` (that case still combines label, description, icon and content in code). The
+> other previews and the `Item` / `ItemInverted` components and defaults are unchanged. Variations section screenshot:
+> nothing clips.
+>
+> **08.12.2026 (human-approved, Figma — previews only):** preview `…6560:9304` (`show content`) now holds a single
+> text "Custom content" in the content slot (`…;8492:8317`, renamed `text`), styled the way code renders a bare text
+> node in the slot: `List/Item/Text/Typo/FontFamily` + `FontWeight` (`#content`, item.host.scss), `Body/Font/FontSize`
+> (16, inherited from `body`), fill `List/Item/Color/Text/Base`, line height 150% unbound — no label / description
+> styling. The "Item 3" heading styling and the extra `description text` node (`…;8498:8318`) are removed. Row reads
+> back 56px (the row minimum, base). The earlier 60 vs 64px height gap is resolved by the code fix in progress, which
+> removes the content slot's 46px default min height (an accordion leftover): the content-only row in code becomes
+> the row minimum (56px base), and the Figma `content` SLOT has no minimum either — pending new baselines. The code
+> test `list-all-parts` is changing to icon + label + description (no content), which now matches the
+> `show label · show description · show icon` preview (`…6560:9311`). `Item` / `ItemInverted` components and defaults
+> unchanged. Variations section screenshot: nothing clips.
+>
 > Checkpoint — Phase 4 snapshot comparison (6e), re-run 08.12.2026 on the new baselines (`da834bede`): verdict `pass`,
 > no Figma change. Not yet confirmed by a human.
 >
@@ -281,29 +323,29 @@ variations: # covered set: Item, never …Inverted
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9278',
           }
         - {
-            caption: 'show description',
-            props: { show description: true },
+            caption: 'show label · show description',
+            props: { show label: true, show description: true },
             snapshot: list-basic,
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9290',
           }
         - {
-            caption: 'show icon',
-            props: { show icon: true },
+            caption: 'show label · show icon',
+            props: { show label: true, show icon: true },
             snapshot: list-basic,
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9297',
-          }
+          } # sample fill: Icon IconFile 16px (preview only)
         - {
             caption: 'show content',
-            props: { show content: true },
-            snapshot: list-basic,
+            props: { show label: false, show content: true },
+            snapshot: list-basic, # Item 3 (content slot instead of label / description); row = 56px min height once the content min-height fix lands (pending new baselines)
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9304',
-          } # test case 'Item 3' (content slot)
+          } # sample fill: bare text 'Custom content' (#content family / weight, Body size 16, 150%) (preview only)
         - {
-            caption: 'all on',
-            props: { show label: true, show description: true, show icon: true, show content: true },
-            snapshot: list-all-parts, # matched 08.12.2026 (da834bede)
+            caption: 'show label · show description · show icon',
+            props: { show label: true, show description: true, show icon: true },
+            snapshot: list-all-parts, # icon + label + description once the code test drops content (pending new baselines); also list-basic Item 4
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9311',
-          }
+          } # sample fill: Icon IconFile 16px (preview only)
 ```
 
 Notes:

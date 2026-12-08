@@ -1,6 +1,17 @@
 import { DsItem, DsList, expect, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
+  test('should render a content-only item at the row min-height', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item><div slot="content">Content</div></ds-item>
+      </ds-list>
+    `)
+
+    const box = await page.locator('ds-item').boundingBox()
+    expect(box?.height).toBe(56)
+  })
+
   test('should not render a download attribute on a link item without download', async ({ page }) => {
     await page.mount(`
       <ds-list>
