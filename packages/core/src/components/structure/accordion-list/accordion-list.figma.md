@@ -432,7 +432,7 @@ tokens: # ids from css-token-lookup.mjs (07.12.2026); libraryKey = DS - Foundati
       libraryKey: e066be9699e87427cdb90826e6ccf23731a048dd,
       binds: 'focus ring cornerRadius (state=focus)',
       resolved: true,
-    } # NOT '…/Accordion/Radius/Base' (d8903fca…): a stale legacy variable still in the library, no token behind it
+    } # NOT '…/Accordion/Radius/Base' (d8903fca…): removed, not in DS - Foundation or the library (checked 08.12.2026)
   - {
       cssVar: --ds-alias-interaction-focus-size-inner,
       figmaVariable: '🔗 Alias/✨ Interaction/Focus/Size/Inner',
@@ -676,8 +676,8 @@ measurements: # confirmed by the human 07.12.2026 (measured 07.12.2026, Edge hea
   24/24/32, summary 16/700/130% Baloise Create Headline.
 - `#header` (`h3`) measured margin 0 — the plan's UA-margin assumption does not apply.
 - No `variations:`: the family has no `show <name>` boolean.
-- `Accordion/Radius/Base` (key d8903fca…) and `Accordion/Summary/Font/*` exist in the library
-  with no token behind them — stale variables, token-engineer clean-up, not bound here.
+- `Accordion/Radius/Base` and `Accordion/Summary/Font/*` are not in DS - Foundation or the published
+  Design Tokens library (checked 08.12.2026). Radius is `🧩 Component/Accordion/Radius` (13:2902).
 
 ### Triage — decisions (confirmed by the human, 07.12.2026)
 
@@ -751,11 +751,13 @@ measurements: # confirmed by the human 07.12.2026 (measured 07.12.2026, Edge hea
 
 ### Handoffs
 
-- **token-engineer:** DS - Foundation has duplicate or stale variables. Two variables are named
-  `🧩 Component/Accordion/Summary/Color/Base`: the STRING "inherit" one (f7150dab…) and the
-  COLOR one (317fc4bd…). `Accordion/Radius/Base` (d8903fca…) and `Accordion/Summary/Font/*` have
-  no token behind them. `Accordion/List/Summary/Typo/LetterSpacing` is a STRING ("0%"), so it
-  cannot be bound. Check which library copy `VariableID:13:2918` really is.
+- **token-engineer (checked 08.12.2026):** DS - Foundation and the published Design Tokens library
+  have no duplicate `🧩 Component/Accordion/Summary/Color/Base`. Only the COLOR one exists
+  (`VariableID:13:2918`, 317fc4bd…), and `Base.tokens.json` points to it. `Accordion/Radius/Base`
+  (d8903fca…) and `Accordion/Summary/Font/*` are gone, so there is nothing to delete.
+  `Accordion/List/Summary/Typo/LetterSpacing` stays a STRING ("0%") and is unused: the list summary
+  token already aliases `Alias/Text/LetterSpacing/Text`. Decision: mark it unused, then remove it in a
+  later Foundation pass once no remote references remain. Not yet done in Figma.
 - **Open:** `List Documentation` (6548:2182) still has the legacy sets `ItemAccordion` (6558:3886)
   and `ItemAccordionInverted` (6560:2893), 96 variants each. They overlap with AccordionList.
   Decide whether to retire them or point them at AccordionList after the split.
