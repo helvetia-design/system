@@ -64,9 +64,9 @@ a description for item</span>`), not together with them. Preview `…6560:9304`:
 > styling. The "Item 3" heading styling and the extra `description text` node (`…;8498:8318`) are removed. Row reads
 > back 56px (the row minimum, base). The earlier 60 vs 64px height gap is resolved by the code fix in progress, which
 > removes the content slot's 46px default min height (an accordion leftover): the content-only row in code becomes
-> the row minimum (56px base), and the Figma `content` SLOT has no minimum either — pending new baselines. The code
-> test `list-all-parts` is changing to icon + label + description (no content), which now matches the
-> `show label · show description · show icon` preview (`…6560:9311`). `Item` / `ItemInverted` components and defaults
+> the row minimum (56px base), and the Figma `content` SLOT has no minimum either. The code test `list-all-parts`
+> now renders icon + label + description (no content), matching the `show label · show description · show icon`
+> preview (`…6560:9311`). 6e closed 08.12.2026 on the new baselines (`030cdbec7`, after the content min-height fix `ef7202eb9`): `show content` (56px, single 16px body line) is consistent with `list-basic` Item 3 (~63px = row minimum grown by its two-line consumer `<h5>` + `<span>`, text at 16px body size; the older 14px baseline was stale), and `show label · show description · show icon` (61px) matches `list-all-parts` (icon + label + description, no content) → pass, no Figma change. `Item` / `ItemInverted` components and defaults
 > unchanged. Variations section screenshot: nothing clips.
 >
 > Checkpoint — Phase 4 snapshot comparison (6e), re-run 08.12.2026 on the new baselines (`da834bede`): verdict `pass`,
@@ -337,13 +337,13 @@ variations: # covered set: Item, never …Inverted
         - {
             caption: 'show content',
             props: { show label: false, show content: true },
-            snapshot: list-basic, # Item 3 (content slot instead of label / description); row = 56px min height once the content min-height fix lands (pending new baselines)
+            snapshot: list-basic, # Item 3 (content slot instead of label / description); row = 56px min height for a single-line content (verified on `030cdbec7` baselines)
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9304',
           } # sample fill: bare text 'Custom content' (#content family / weight, Body size 16, 150%) (preview only)
         - {
             caption: 'show label · show description · show icon',
             props: { show label: true, show description: true, show icon: true },
-            snapshot: list-all-parts, # icon + label + description once the code test drops content (pending new baselines); also list-basic Item 4
+            snapshot: list-all-parts, # icon + label + description (verified on `030cdbec7` baselines); also list-basic Item 4
             nodeId: 'I6548:2187;2192:7515;2192:5066;6548:2340;2192:7499;6560:9311',
           } # sample fill: Icon IconFile 16px (preview only)
 ```
