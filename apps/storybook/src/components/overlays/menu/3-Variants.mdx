@@ -1,0 +1,77 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  Footer,
+  StoryHeading,
+} from '../../../../.storybook/blocks'
+import * as MenuStories from './menu.stories'
+import { MENU_DOC_CONFIG, getMenuTabs } from './menu.doc-config'
+
+<Meta title="Components/Overlays/Menu/Variants/Overview" name="Overview" />
+
+<StoryHeading of={MenuStories.Menu} hidden></StoryHeading>
+
+<Banner label={'Variants'} section={MENU_DOC_CONFIG.section} color={MENU_DOC_CONFIG.color} />
+
+<BannerTabs of={MenuStories} tabs={getMenuTabs('variants')} />
+
+{/* STORIES */}
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={MenuStories.Menu}></StoryHeading>
+
+The basic menu with a declarative trigger using the `data-menu` attribute. Open it with a click or Enter/Space, then navigate items with the arrow keys.
+
+<CanvasWithCodePen of={MenuStories.Menu} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={MenuStories.RichContent}></StoryHeading>
+
+Items can carry a leading icon in the `start` slot and trailing content like a keyboard shortcut in the `end` slot. A `disabled` item stays focusable so keyboard users can still read it. A slotted `ds-divider` becomes a `role="separator"` automatically.
+
+<CanvasWithCodePen of={MenuStories.RichContent} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={MenuStories.Links}></StoryHeading>
+
+Give an item an `href` to render it as a link instead of a button, for menus that navigate rather than act.
+
+<CanvasWithCodePen of={MenuStories.Links} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={MenuStories.Submenu}></StoryHeading>
+
+Nest a `ds-menu` in an item's `submenu` slot to open a tree of menus. The submenu opens to the side on click, Enter, ArrowRight, or hover, and ArrowLeft or Escape returns focus to the parent item.
+
+<CanvasWithCodePen of={MenuStories.Submenu} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={MenuStories.PlacementBottomEnd}></StoryHeading>
+
+Control where the menu appears relative to its trigger using the `placement` prop. This variant aligns the panel to the end of the trigger, below it.
+
+<CanvasWithCodePen of={MenuStories.PlacementBottomEnd} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={MenuStories.PlacementTopStart}></StoryHeading>
+
+The menu can open above the trigger when there isn't enough room below.
+
+<CanvasWithCodePen of={MenuStories.PlacementTopStart} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={MenuStories.PlacementRightStart}></StoryHeading>
+
+The menu can also open to the side of the trigger. Submenus always use this placement regardless of the root menu's setting.
+
+<CanvasWithCodePen of={MenuStories.PlacementRightStart} overflowVisible={true} />
+
+<Footer />

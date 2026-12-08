@@ -53,6 +53,32 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
   </GridComponent>
   <GridComponent
     scale="0.8"
+    label="Menu"
+    component="menu"
+    fullheight
+    fullwidth
+    center
+    pageTitle="Components/Overlays/Menu"
+  >
+    <div className="relative" style={{ marginLeft: '-80px' }}>
+      <ds-button color="primary">Save</ds-button>
+      <div
+        className="bg-white radius-lg stack p-2xs"
+        style={{
+          position: 'absolute',
+          top: '36px',
+          left: '0',
+          width: '150px',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+        }}
+      >
+        <div className="p-xs text-sm">Save and close</div>
+        <div className="p-xs text-sm">Save and add new item</div>
+      </div>
+    </div>
+  </GridComponent>
+  <GridComponent
+    scale="0.8"
     label="Modal"
     component="modal"
     fullwidth

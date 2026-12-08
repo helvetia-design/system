@@ -1,0 +1,71 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  A11yGuidelines,
+  Banner,
+  BannerTabs,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as MenuStories from './menu.stories'
+import { MENU_DOC_CONFIG, getMenuTabs } from './menu.doc-config'
+
+<Meta title="Components/Overlays/Menu/Accessibility" name="Accessibility" />
+
+<Banner label={'Accessibility'} section={MENU_DOC_CONFIG.section} color={MENU_DOC_CONFIG.color} />
+
+<BannerTabs of={MenuStories} tabs={getMenuTabs('accessibility')} />
+
+## Guidelines
+
+<A11yGuidelines
+  items={[
+    {
+      type: 'do',
+      title: 'Give the menu a label',
+      content: <p style={{ margin: '0.5rem 0 0 0' }}>Set the `label` prop so screen reader users hear what the menu is for when it opens, especially when the trigger's own text doesn't make it obvious.</p>,
+    },
+    {
+      type: 'do',
+      title: 'Wire a real trigger',
+      content: <p style={{ margin: '0.5rem 0 0 0' }}>Use `data-menu` or the `trigger` property so `aria-haspopup` and `aria-expanded` are set on the trigger automatically. Without it, the menu is unreachable and announces nothing.</p>,
+    },
+    {
+      type: 'do',
+      title: 'Let keyboard navigation do its job',
+      content: <p style={{ margin: '0.5rem 0 0 0' }}>Arrow keys, Home/End, typeahead, Escape and Tab are all handled internally — don't intercept them on the trigger or items.</p>,
+    },
+    {
+      type: 'do',
+      title: 'Reserve submenus for genuine hierarchy',
+      content: <p style={{ margin: '0.5rem 0 0 0' }}>A nested `ds-menu` in the `submenu` slot adds a navigation step. Only use it when items genuinely branch into sub-destinations, not to visually group unrelated actions.</p>,
+    },
+    {
+      type: 'dont',
+      title: "Don't disable items by removing them from focus",
+      content: <p style={{ margin: '0.5rem 0 0 0' }}>Use the `disabled` prop, not `hidden` or removal from the DOM. A disabled item stays focusable with `aria-disabled`, so keyboard and screen reader users can still discover it exists.</p>,
+    },
+    {
+      type: 'dont',
+      title: "Don't rely on hover alone for submenus",
+      content: <p style={{ margin: '0.5rem 0 0 0' }}>Hover is a convenience, not the only path. Submenus also open on click, Enter, and ArrowRight, so keyboard-only users are never blocked.</p>,
+    },
+  ]}
+/>
+
+## WCAG 2.2 AA Compliance
+
+The menu component implements the WAI-ARIA menu-button pattern to meet WCAG 2.2 Level AA:
+
+- **Menu Semantics** — The panel has `role="menu"`, each item `role="menuitem"`, and a slotted `ds-divider` is announced as `role="separator"`.
+- **Single Tab Stop** — The trigger is the only Tab stop. Inside the open menu, arrow keys, Home and End move focus between items (`tabindex="-1"` with JS-managed focus), matching the menu-button pattern.
+- **Keyboard Navigation** — Enter/Space or ArrowDown/ArrowUp opens the menu from the trigger. Inside it: ArrowUp/ArrowDown move between items, Home/End jump to the first/last, ArrowRight opens a submenu, ArrowLeft or Escape closes it and returns focus to the parent item, Escape closes the whole menu and returns focus to the trigger, Tab closes the entire chain and moves on.
+- **Typeahead** — Typing a letter jumps focus to the next item whose label starts with it; repeating the letter cycles through matches.
+- **Disabled State** — Disabled items use `aria-disabled="true"` rather than the native `disabled` attribute, so they remain focusable and discoverable instead of disappearing from the keyboard and screen reader experience.
+- **Focus Visible** — Items show an inset focus ring on `:focus-visible` that stays within the panel's padding.
+
+## References
+
+- [ARIA Authoring Practices — Menu Button Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) - the keyboard and roles model this component follows
+- [MDN — ARIA: menu role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/menu_role) - semantics of the menu/menuitem roles
+- [WCAG 2.2 — 2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) - all menu and submenu interaction is keyboard-operable
+
+<Footer />

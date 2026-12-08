@@ -1,0 +1,103 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  Footer,
+  UsageExamples,
+} from '../../../../.storybook/blocks'
+import * as MenuStories from './menu.stories'
+import { MENU_DOC_CONFIG, getMenuTabs } from './menu.doc-config'
+
+<Meta title="Components/Overlays/Menu/Usage" name="Usage" />
+
+<Banner label={'Usage'} section={MENU_DOC_CONFIG.section} color={MENU_DOC_CONFIG.color} />
+
+<BannerTabs of={MenuStories} tabs={getMenuTabs('usage')} />
+
+## When to Use
+
+- A set of actions anchored to a button, link, icon, or any other trigger element
+- Navigation menus with nested sub-destinations (tree view)
+- Context menus triggered from a row, card, or custom element
+- Actions that include shortcuts, icons, or grouped sections separated by a divider
+
+## When NOT to Use
+
+- Choosing a single value from a list of options — use `ds-select` instead
+- A persistent set of navigation links always visible on the page — build it directly, menus are for on-demand overlays
+- Content that must stay open while the user interacts with the rest of the page — use `ds-popup` or `ds-drawer` instead
+- A single confirm/cancel action — use `ds-modal`
+
+## Do's and Don'ts
+
+### Trigger Wiring
+
+The trigger can be any element — a button, a link, or a custom component. Wire it declaratively with `data-menu`, or set the `trigger` property and call `present()` / `dismiss()` / `toggle()` yourself.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Any element as trigger',
+      content: (
+        <div>
+          <a href="#" onClick={e => e.preventDefault()}>Account</a>
+          <ds-menu label="Account">
+            <ds-menu-item value="profile">Profile</ds-menu-item>
+            <ds-menu-item value="logout">Log out</ds-menu-item>
+          </ds-menu>
+        </div>
+      ),
+      description: 'data-menu accepts any trigger element, not just ds-button. Match its value to the menu\'s id.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: No trigger wired',
+      content: (
+        <ds-menu label="Orphaned menu">
+          <ds-menu-item value="a">Item A</ds-menu-item>
+        </ds-menu>
+      ),
+      description: 'A menu with no trigger prop and no matching data-menu attribute never opens. Users have no way to reach it.',
+    },
+  ]}
+/>
+
+### Nested Submenus
+
+Only nest a `ds-menu` in the `submenu` slot when the sub-destinations genuinely branch — don't flatten unrelated actions into a tree just to group them visually.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Genuine sub-destinations',
+      content: (
+        <ds-menu-item>
+          Insert Media
+          <ds-menu slot="submenu" label="Insert media">
+            <ds-menu-item value="image">Image</ds-menu-item>
+            <ds-menu-item value="video">Video</ds-menu-item>
+          </ds-menu>
+        </ds-menu-item>
+      ),
+      description: 'A submenu groups genuinely related sub-actions under one parent item.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Submenu for unrelated items',
+      content: (
+        <ds-menu-item>
+          More
+          <ds-menu slot="submenu" label="More">
+            <ds-menu-item value="logout">Log out</ds-menu-item>
+            <ds-menu-item value="settings">Settings</ds-menu-item>
+          </ds-menu>
+        </ds-menu-item>
+      ),
+      description: 'Unrelated actions buried in a "More" submenu cost users an extra step with no organizing benefit. Use a ds-divider to group them in the parent menu instead.',
+    },
+  ]}
+/>
+
+<Footer />

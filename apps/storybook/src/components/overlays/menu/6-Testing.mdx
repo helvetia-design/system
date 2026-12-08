@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  ComponentPageObject,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as MenuStories from './menu.stories'
+import { MENU_DOC_CONFIG, getMenuTabs } from './menu.doc-config'
+
+<Meta title="Components/Overlays/Menu/Testing" name="Testing" />
+
+<Banner label={'Testing'} section={MENU_DOC_CONFIG.section} color={MENU_DOC_CONFIG.color} />
+
+<BannerTabs of={MenuStories} tabs={getMenuTabs('testing')} />
+
+<ComponentPageObject component="menu" />
+
+<Footer />
