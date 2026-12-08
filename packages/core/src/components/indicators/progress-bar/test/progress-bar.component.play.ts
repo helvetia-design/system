@@ -75,6 +75,21 @@ test.describe('component', () => {
     expect(html).toMatch(/class="[^"]*\bis-full\b/)
   })
 
+  test('should stop animating the line when the global config disables animation', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-progress-bar value="50"></ds-progress-bar>'
+    })
+    const bar = new DsProgressBar(page.locator('ds-progress-bar'))
+    await expect(bar.line).toHaveClass(/\bis-animated\b/)
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = false))
+
+    await expect(bar.line).not.toHaveClass(/\bis-animated\b/)
+  })
+
   test('should stay visible in forced colors', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' })
     await page.mount(`<ds-progress-bar value="50"></ds-progress-bar>`)

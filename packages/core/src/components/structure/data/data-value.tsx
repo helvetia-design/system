@@ -24,6 +24,11 @@ export class DataValue implements DsComponentInterface {
 
   @Element() el!: HTMLStencilElement
 
+  /**
+   * RENDER
+   * ─────────────────────────────────────────────────────
+   */
+
   render() {
     return (
       <Host>

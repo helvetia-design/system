@@ -199,6 +199,94 @@ test.describe('navigation variant', () => {
     await tabs.assertTabSelected('first')
     await tabs.assertTabNotSelected('second')
   })
+
+  test('follows aria-current when a router moves it to another link', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      document.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('follows aria-current when a router replaces the link node', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.remove()
+      const link = document.createElement('a')
+      link.href = '/second'
+      link.setAttribute('aria-current', 'page')
+      link.textContent = 'Second'
+      const tab = document.querySelector('ds-tab[name="second"]')!
+      tab.replaceChildren(link)
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('keeps following aria-current after being moved in the DOM', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      const newParent = document.createElement('div')
+      document.body.appendChild(newParent)
+      newParent.appendChild(document.querySelector('ds-tabs')!)
+    })
+    await page.waitForChanges()
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      document.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('follows aria-current changes made while detached', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+    await tabs.assertTabSelected('first')
+
+    await page.evaluate(() => {
+      const el = document.querySelector('ds-tabs')!
+      const parent = el.parentElement!
+      el.remove()
+      el.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      el.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+      parent.appendChild(el)
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
 })
 
 test.describe('without ResizeObserver', () => {

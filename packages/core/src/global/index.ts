@@ -5,6 +5,7 @@ export * from './constants/tags.constant'
 
 // Config
 export * from './config'
+export * from './config/config.languages'
 
 // Initialize
 export { initializeDesignSystem } from './initialize'

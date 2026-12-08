@@ -51,6 +51,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   private scrollHandler = new ScrollHandler()
   private isSidebarLocked = false
+  private isInitialOpenPending = false
   private focusHandler = new FocusHandler()
   private burgerModeThresholdWidth: number | null = null
 
@@ -76,10 +77,11 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   /**
    * If `true` the navbar will open the sidebar menu.
+   * Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
    */
-  @Prop({ reflect: true })
+  @Prop({ reflect: true, mutable: true })
   @Type('boolean')
-  readonly open: boolean = false
+  open: boolean = false
 
   @Watch('open')
   openChanged(newValue: boolean) {
@@ -131,13 +133,25 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
    */
 
   connectedCallback(): void {
-    this.openChanged(this.open)
     this.scrollHandler.connect()
     this.focusHandler.connect()
   }
 
   componentDidLoad(): void {
     this.checkAppNavbarOverflow()
+    if (!this.open) return
+    if (this.isTouch || !this.isOverflowing) {
+      this.openSidebar()
+    } else {
+      this.isInitialOpenPending = true
+    }
+  }
+
+  componentDidRender(): void {
+    if (this.isInitialOpenPending) {
+      this.isInitialOpenPending = false
+      this.openSidebar()
+    }
   }
 
   disconnectedCallback(): void {
@@ -293,6 +307,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
     if (value) {
       this.dsMenuOpenStart.emit()
       this.isSidebarOpen = true
+      this.open = true
       if (this.isTouch || this.isOverflowing) {
         this.attachKeyboardListener()
         this.attachSidebarClickListener()
@@ -313,6 +328,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
         this.isSidebarLocked = false
       }
       this.isSidebarOpen = false
+      this.open = false
       this.dsMenuCloseEnd.emit()
     }
   }

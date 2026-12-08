@@ -266,3 +266,104 @@ test('closing via open=false property closes the sidebar and releases scroll loc
   await navbar.assertSidebarIsClosed()
   await expect(page.locator('body')).not.toHaveClass(/noscroll/)
 })
+
+test('should reflect the open attribute and allow reopening after an internal close', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 600 })
+
+  await page.mount(`
+      <ds-app-navbar open>
+        <a href="/" slot="brand">Logo</a>
+        <a href="/about" slot="menu-start">About</a>
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+  const openStartSpy = await navbar.el.spyOnEvent('dsMenuOpenStart')
+  await navbar.assertSidebarIsOpen()
+
+  await page.keyboard.press('Escape')
+  await navbar.assertSidebarIsClosed()
+  await expect(navbar.el).not.toHaveAttribute('open', '')
+  expect(await navbar.el.evaluate((el: HTMLDsAppNavbarElement) => el.open)).toBe(false)
+
+  await navbar.el.evaluate((el: HTMLDsAppNavbarElement) => {
+    el.open = true
+  })
+  await navbar.assertSidebarIsOpen()
+  expect(openStartSpy).toHaveReceivedEventTimes(1)
+})
+
+test('should close on link click and on Escape when open is set initially on touch', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 600 })
+
+  await page.mount(`
+      <ds-app-navbar open>
+        <a href="/" slot="brand">Logo</a>
+        <a href="#about" slot="menu-start">About</a>
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+  await navbar.assertSidebarIsOpen()
+  await expect(page.locator('body')).toHaveClass(/noscroll/)
+
+  await page.keyboard.press('Escape')
+  await navbar.assertSidebarIsClosed()
+
+  await navbar.el.evaluate((el: HTMLDsAppNavbarElement) => {
+    el.open = true
+  })
+  await navbar.assertSidebarIsOpen()
+  await page.locator('ds-app-navbar a[slot="menu-start"]').click()
+  await navbar.assertSidebarIsClosed()
+})
+
+test('should attach sidebar listeners and move focus when open is set initially on an overflowing desktop menu', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 600 })
+
+  const links = Array.from(
+    { length: 12 },
+    (_, i) => `<a href="#page-${i}" slot="menu-start">Navigation item ${i}</a>`,
+  ).join('')
+
+  await page.mount(`
+      <ds-app-navbar open>
+        <a href="/" slot="brand">Logo</a>
+        ${links}
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+  await expect(navbar.el).toHaveClass(/is-sidebar-mode/)
+  await navbar.assertSidebarIsOpen()
+  await expect(page.locator('body')).toHaveClass(/noscroll/)
+  await expect(navbar.hamburger).toBeFocused()
+
+  await page.keyboard.press('Escape')
+  await navbar.assertSidebarIsClosed()
+
+  await navbar.toggleSidebar()
+  await navbar.assertSidebarIsOpen()
+  await page.locator('ds-app-navbar a[slot="menu-start"]').first().click()
+  await navbar.assertSidebarIsClosed()
+})
+
+test('should emit dsMenuOpenStart and dsMenuOpenEnd once on load when open is set initially', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 600 })
+
+  await page.mount(`<div id="host"></div>`)
+  const counts = await page.evaluate(async () => {
+    const counts = { start: 0, end: 0 }
+    const navbar = document.createElement('ds-app-navbar') as HTMLDsAppNavbarElement
+    navbar.addEventListener('dsMenuOpenStart', () => counts.start++)
+    navbar.addEventListener('dsMenuOpenEnd', () => counts.end++)
+    navbar.open = true
+    document.getElementById('host')!.appendChild(navbar)
+    await new Promise(resolve => setTimeout(resolve, 300))
+    return counts
+  })
+
+  expect(counts).toEqual({ start: 1, end: 1 })
+})

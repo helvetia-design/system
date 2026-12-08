@@ -231,3 +231,48 @@ test.describe('page buttons', () => {
     await expect(pagination.pageButtons.nth(0)).not.toHaveAttribute('aria-current')
   })
 })
+
+test.describe('sticky', () => {
+  test('should apply top when sticky is enabled after load and clear it when disabled', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" top="40"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.sticky = true
+    })
+    await expect(pagination.el).toHaveCSS('top', '40px')
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.sticky = false
+    })
+    await expect.poll(() => pagination.el.evaluate(el => (el as HTMLElement).style.top)).toBe('')
+  })
+
+  test('should keep a consumer inline top when not sticky', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" style="top: 8px"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await expect(pagination.el).toHaveCSS('top', '8px')
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.top = 30
+    })
+    await expect(pagination.el).toHaveCSS('top', '8px')
+  })
+
+  test('should apply top initially when sticky', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" sticky top="24"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await expect(pagination.el).toHaveCSS('top', '24px')
+  })
+
+  test('should update top while sticky', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" sticky top="24"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.top = 50
+    })
+    await expect(pagination.el).toHaveCSS('top', '50px')
+  })
+})

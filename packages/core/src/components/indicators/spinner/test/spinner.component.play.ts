@@ -84,6 +84,53 @@ test.describe('component', () => {
     expect(rafCallsAfterRemoval).toBe(0)
   })
 
+  test('should redraw the logo animation in the new color when inverted changes', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-spinner></ds-spinner>'
+    })
+    const fill = page.locator('ds-spinner #inner svg path[fill]').first()
+    await expect(fill).toHaveAttribute('fill', 'rgb(0,13,109)')
+
+    await page.locator('ds-spinner').evaluate((el: HTMLDsSpinnerElement) => (el.inverted = true))
+
+    await expect(fill).toHaveAttribute('fill', 'rgb(255,255,255)')
+  })
+
+  test('should not draw a deactivated spinner when the global config turns animation back on', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      document.querySelector('#host')!.innerHTML = '<ds-spinner deactivated></ds-spinner>'
+    })
+    await expect(page.locator('ds-spinner')).toHaveClass(/\bhydrated\b/)
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = true))
+    await expect(page.locator('ds-spinner')).toHaveClass(/\bis-animated\b/)
+    await page.waitForChanges()
+
+    await expect(page.locator('ds-spinner #inner svg')).not.toBeAttached()
+  })
+
+  test('should restart the logo animation when the global config turns animation back on', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-spinner></ds-spinner>'
+    })
+    const svg = page.locator('ds-spinner #inner svg')
+    await expect(svg).toBeAttached()
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = false))
+    await expect(svg).not.toBeAttached()
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = true))
+    await expect(svg).toBeAttached()
+  })
+
   const CIRCLE_DURATION_CASES = [
     { reducedMotion: 'no-preference', duration: '1.6s' },
     { reducedMotion: 'reduce', duration: '6.4s' },

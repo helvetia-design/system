@@ -108,4 +108,16 @@ test.describe('component', () => {
 
     await expect(page.locator('#after')).toBeFocused()
   })
+
+  test('should render a div for an empty variant', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item variant="" label="Plain"></ds-item></ds-list>`)
+
+    await expect(page.locator('ds-item [part=item]')).toHaveJSProperty('tagName', 'DIV')
+  })
+
+  test('should render the caret icon for an empty action-icon on a link item', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item variant="link" label="Open" href="/x" action-icon=""></ds-item></ds-list>`)
+
+    await expect(page.locator('ds-item [part=action-icon]')).toHaveAttribute('name', 'caret-right')
+  })
 })

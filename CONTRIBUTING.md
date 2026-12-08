@@ -105,7 +105,7 @@ Type these in a Claude Code session in this repo (defined in `.claude/commands/`
 | Command             | Effect                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `/dev`              | Starts the core components dev server (`pnpm start`) in the background.                                     |
-| `/docs`             | Starts Storybook (`pnpm docs`) in the background.                                                           |
+| `/docs`             | Starts Storybook (`pnpm run docs`) in the background.                                                       |
 | `/stop`             | Stops the background servers Claude started.                                                                |
 | `/check`            | Runs lint, format check and spell check; reports failures only.                                             |
 | `/test <filter>`    | Runs a single Vitest file in core.                                                                          |
