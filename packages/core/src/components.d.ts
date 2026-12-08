@@ -113,7 +113,7 @@ export namespace Components {
      */
     interface DsAccordion {
         /**
-          * Displays the summary as a button and hides the default marker.
+          * Displays the summary as a button.
           * @default false
          */
         "button": boolean;
@@ -123,12 +123,12 @@ export namespace Components {
          */
         "buttonColor": AccordionButtonColor;
         /**
-          * BalIcon of the close trigger button
+          * `ds-icon` name of the close trigger button
           * @default ''
          */
         "buttonIconClose": string;
         /**
-          * BalIcon of the open trigger button
+          * `ds-icon` name of the open trigger button
           * @default ''
          */
         "buttonIconOpen": string;
@@ -143,7 +143,7 @@ export namespace Components {
          */
         "buttonLabelOpen": string;
         /**
-          * The size of the button. Only applies if `button` is `true`.
+          * The size of the button. Only applies if `button` is `true`. The value `xl` is deprecated and renders as `lg`. Removed in 1.0.0.
          */
         "buttonSize"?: AccordionButtonSize;
         /**
@@ -168,7 +168,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * The marker variant. Only applies if `button` is `false`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If unset the caret is used, `plus` shows a plus icon, `plus-minus` shows a plus icon when closed and a minus icon when open, and `none` hides the marker. In `button` mode the marker is shown next to the label unless `none`, and is replaced by the button icons if set.
          */
         "marker"?: AccordionMarker;
         /**
@@ -1671,7 +1671,7 @@ export namespace Components {
     interface DsHintTitle {
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * Icon displays SVG icons with customizable color, size and rotation.
      */
     interface DsIcon {
         /**
@@ -4647,7 +4647,7 @@ declare global {
         new (): HTMLDsHintTitleElement;
     };
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * Icon displays SVG icons with customizable color, size and rotation.
      */
     interface HTMLDsIconElement extends Components.DsIcon, HTMLStencilElement {
     }
@@ -5467,7 +5467,7 @@ declare namespace LocalJSX {
      */
     interface DsAccordion {
         /**
-          * Displays the summary as a button and hides the default marker.
+          * Displays the summary as a button.
           * @default false
          */
         "button"?: boolean;
@@ -5477,12 +5477,12 @@ declare namespace LocalJSX {
          */
         "buttonColor"?: AccordionButtonColor;
         /**
-          * BalIcon of the close trigger button
+          * `ds-icon` name of the close trigger button
           * @default ''
          */
         "buttonIconClose"?: string;
         /**
-          * BalIcon of the open trigger button
+          * `ds-icon` name of the open trigger button
           * @default ''
          */
         "buttonIconOpen"?: string;
@@ -5497,7 +5497,7 @@ declare namespace LocalJSX {
          */
         "buttonLabelOpen"?: string;
         /**
-          * The size of the button. Only applies if `button` is `true`.
+          * The size of the button. Only applies if `button` is `true`. The value `xl` is deprecated and renders as `lg`. Removed in 1.0.0.
          */
         "buttonSize"?: AccordionButtonSize;
         /**
@@ -5521,7 +5521,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * The marker variant. Only applies if `button` is `false`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If unset the caret is used, `plus` shows a plus icon, `plus-minus` shows a plus icon when closed and a minus icon when open, and `none` hides the marker. In `button` mode the marker is shown next to the label unless `none`, and is replaced by the button icons if set.
          */
         "marker"?: AccordionMarker;
         /**
@@ -5537,7 +5537,7 @@ declare namespace LocalJSX {
          */
         "onDsOpened"?: (event: DsAccordionCustomEvent<AccordionToggleDetail>) => void;
         /**
-          * Emitted when the input value has changed.
+          * Emitted when the accordion is opened or closed.
          */
         "onDsToggle"?: (event: DsAccordionCustomEvent<AccordionToggleDetail>) => void;
         /**
@@ -7167,7 +7167,7 @@ declare namespace LocalJSX {
     interface DsHintTitle {
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * Icon displays SVG icons with customizable color, size and rotation.
      */
     interface DsIcon {
         /**
@@ -10698,7 +10698,7 @@ declare module "@stencil/core" {
              */
             "ds-hint-title": LocalJSX.IntrinsicElements["ds-hint-title"] & JSXBase.HTMLAttributes<HTMLDsHintTitleElement>;
             /**
-             * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+             * Icon displays SVG icons with customizable color, size and rotation.
              */
             "ds-icon": LocalJSX.IntrinsicElements["ds-icon"] & JSXBase.HTMLAttributes<HTMLDsIconElement>;
             /**

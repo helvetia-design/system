@@ -143,6 +143,66 @@ test.describe('component', () => {
     expect(iconColor).toBe(textColor)
   })
 
+  test('should hide the marker in button mode when marker is none', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion button marker="none" button-label-open="Close" button-label-close="Open">
+        <p slot="content">Content</p>
+      </ds-accordion>
+    `)
+    const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+
+    await expect(dsAccordion.summary).toBeVisible()
+    await expect(dsAccordion.marker).toHaveCount(0)
+  })
+
+  test('should set is-button on the host in button mode without button icons', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion button button-label-open="Close" button-label-close="Open">
+        <p slot="content">Content</p>
+      </ds-accordion>
+    `)
+
+    await expect(page.locator('ds-accordion')).toHaveClass(/is-button/)
+  })
+
+  test('should rotate the default caret in button mode when opened, but not custom button icons', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion id="caret" button button-label-open="Close" button-label-close="Open">
+        <p slot="content">Content</p>
+      </ds-accordion>
+      <ds-accordion id="icon" button button-icon-open="minus" button-icon-close="plus" button-label-open="Close" button-label-close="Open">
+        <p slot="content">Content</p>
+      </ds-accordion>
+    `)
+    const caret = new DsAccordion(page.locator('#caret'))
+    const icon = new DsAccordion(page.locator('#icon'))
+    const transform = (d: DsAccordion) => d.marker.evaluate(el => getComputedStyle(el).transform)
+
+    await caret.summary.click()
+    await icon.summary.click()
+    await caret.assertToBeOpen()
+    await icon.assertToBeOpen()
+
+    await expect.poll(() => transform(caret)).toBe('matrix(-1, 0, 0, -1, 0, 0)')
+    expect(await transform(icon)).toBe('none')
+  })
+
+  test('should map the deprecated button-size xl to lg and warn once', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => msg.type() === 'warning' && warnings.push(msg.text()))
+    await page.mount(`
+      <ds-accordion button button-size="xl" button-label-open="Close" button-label-close="Open">
+        <p slot="content">Content</p>
+      </ds-accordion>
+    `)
+    const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+
+    await expect(dsAccordion.summary).toHaveClass(/is-lg/)
+    await expect(dsAccordion.summary).not.toHaveClass(/is-xl/)
+    await dsAccordion.clickSummary()
+    expect(warnings.filter(w => w.includes('xl'))).toHaveLength(1)
+  })
+
   test.describe('is-animating', () => {
     const MARKUP = `<ds-accordion><span slot="summary">Details</span><p slot="content"><a href="#more">More</a></p></ds-accordion>`
     // Click, wait two frames for the render, fire `fire` inside the page, wait two more, report the class.

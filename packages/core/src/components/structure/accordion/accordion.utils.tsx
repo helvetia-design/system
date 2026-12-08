@@ -51,6 +51,7 @@ export const renderMarker = (marker: AccordionMarker | undefined, open: boolean)
     id="marker"
     part="marker"
     class={{
+      'has-marker-caret': marker !== 'plus' && marker !== 'plus-minus',
       'has-marker-plus': marker === 'plus' || (marker === 'plus-minus' && !open),
       'has-marker-minus': marker === 'plus-minus' && open,
     }}

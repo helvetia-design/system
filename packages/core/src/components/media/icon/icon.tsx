@@ -17,7 +17,7 @@ import { DsConfigObserver, DsConfigState, DsIcons, defaultConfig, ListenToConfig
 import { ICON_COLORS, ICON_SIZES, type IconColor, type IconSize } from './icon.interfaces'
 
 /**
- * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+ * Icon displays SVG icons with customizable color, size and rotation.
  *
  * @part inner - The SVG icon element wrapper.
  */
