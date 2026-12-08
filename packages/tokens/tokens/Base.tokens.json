@@ -10330,6 +10330,18 @@
           }
         }
       },
+      "Square": {
+        "PaddingX": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.None}",
+          "$description": "Horizontal padding of a square (icon-only) button.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
       "Group": {
         "Gap": {
           "$type": "dimension",
