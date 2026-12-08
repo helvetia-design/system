@@ -113,8 +113,8 @@ fallback and nothing hardcoded, and reported as a blocking handoff.
 `ds-validate-tokens`. The token-engineer owns the final name and reports any it corrected so
 the engineer's SCSS reference can follow.
 
-> **Gate — a human looks at the component.** Run `pnpm start` and open
-> `/components/<category>/<name>/test/<name>.visual.html`. Every variant, state and size is on
+> **Gate — a human looks at the component.** The orchestrator's dev server is running: give the
+> human the link `http://localhost:4000/components/<category>/<name>/test/<name>.visual.html`. Every variant, state and size is on
 > that one page because the engineer built it that way. Approve it before any test is written:
 > a screenshot baseline taken over an unreviewed component bakes the bug into the baseline, and
 > every later visual run then defends it.
@@ -135,8 +135,8 @@ no second round:
 The a11y-expert may start before the Page Object exists: it uses local locators and reports
 the PO gap rather than waiting or editing `.po.ts`.
 
-**Playwright order in this step:** 🛡️ a11y-expert runs first; 🧪 test-engineer writes its files
-meanwhile and runs its SSR suite once 🛡️ has returned. 📜 runs no Playwright.
+**Playwright in this step:** dispatch all three together. `play:component` queues the runs of
+🛡️ and 🧪, so neither waits for a go-ahead. 📜 runs no Playwright.
 
 `ds-test-component` **reads** the approved fixture and writes the variant list from it:
 

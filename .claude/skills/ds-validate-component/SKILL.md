@@ -23,20 +23,20 @@ Validate a component against project standards, its specification and its accept
 
 This repo uses **pnpm workspaces + Turbo** (no Nx). Available checks:
 
-| Check             | Command                                                 |
-| ----------------- | ------------------------------------------------------- |
-| Unit tests        | `pnpm --filter @helvetia-design/core test`              |
-| Single unit file  | `pnpm --filter @helvetia-design/core test -- <path>`    |
-| Lint              | `pnpm --filter @helvetia-design/core lint`              |
-| Build (core)      | `pnpm core`                                             |
-| Interaction tests | `pnpm play:component <name>`                            |
-| A11y tests        | `pnpm play:component <name> --suite a11y`               |
-| SSR tests         | `pnpm play:component <name> --suite ssr`                |
-| Single Playwright | `pnpm play:component <name> "<test name>" [--suite …]`  |
-| Rebuild, then run | `pnpm play:rebuild <name> [--suite …]`                  |
-| Visual tests      | CI only. Never run locally; report as NOT_VERIFIED (CI) |
-| Spell check       | `pnpm spell`                                            |
-| Format check      | `pnpm format:check`                                     |
+| Check              | Command                                                    |
+| ------------------ | ---------------------------------------------------------- |
+| Unit tests         | `pnpm --filter @helvetia-design/core test`                 |
+| Single unit file   | `pnpm --filter @helvetia-design/core test -- <path>`       |
+| Lint               | `pnpm --filter @helvetia-design/core lint`                 |
+| Build (core)       | `pnpm core`                                                |
+| Interaction tests  | `pnpm play:component <name>`                               |
+| A11y tests         | `pnpm play:component <name> --suite a11y`                  |
+| SSR tests          | `pnpm play:component <name> --suite ssr`                   |
+| Single Playwright  | `pnpm play:component <name> "<test name>" [--suite …]`     |
+| No watching server | `pnpm play:rebuild <name> [--suite …]` (builds once first) |
+| Visual tests       | CI only. Never run locally; report as NOT_VERIFIED (CI)    |
+| Spell check        | `pnpm spell`                                               |
+| Format check       | `pnpm format:check`                                        |
 
 Do not invent commands. If a check you want doesn't exist, say so and move on.
 
@@ -74,7 +74,7 @@ Then check by reading, what no script covers:
 Run targeted checks before repository-wide ones — a single test file before the suite, the
 core package before `pnpm build`.
 
-Run Playwright only through `play:component` / `play:rebuild`, one suite per call, and only the
+Run Playwright only through `play:component` (it waits for the dev server's rebuild), one suite per call, and only the
 suites the change can affect. Each whole file runs once; filter to one test while iterating.
 
 **Always run `pnpm spell`** (it is cheap) alongside lint: spell failures live in comments and

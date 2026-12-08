@@ -113,12 +113,12 @@ only; say so in the report.
 
 **One test while iterating, the whole file once at the end.** Run only the test of the current
 cycle; never the whole file after every edit. Vitest: `pnpm --filter @helvetia-design/core test
-<file>`. Playwright only through these two commands (the dev server is the orchestrator's; no
-own build or polling loops):
+<file>`. Playwright only through this command (the dev server is the orchestrator's; no
+own build or polling loops). After a source edit it waits by itself until the dev server has
+rebuilt; exit code 4 means the build failed and shows the errors:
 
 ```bash
 pnpm play:component <name> "<test name>"   # while iterating: only the test you work on
-pnpm play:rebuild <name> "<test name>"     # same, after one dev build (source changed, no watch)
 pnpm play:component <name>                 # once, before you report: the whole file
 ```
 

@@ -126,8 +126,8 @@ sits: `ds-link-list`, not `ds-homepage-links`). Check none exists:
 
 ## 6. Render the recipe
 
-Before writing the brief, render the recipe on the core dev server (`pnpm start`,
-`localhost:${DS_PORT:-4000}/playground.html`; run `pnpm styles` first if `packages/core/www/assets/css` is
+Before writing the brief, render the recipe on the core dev server
+(`localhost:${DS_PORT:-4000}/playground.html`; run `pnpm styles` first if `packages/core/www/assets/css` is
 stale). Use Playwright, with a script in the scratchpad or the MCP, at the same 4 widths. Compare
 against the source screenshots and measure with `getBoundingClientRect` and computed styles:
 
@@ -137,7 +137,7 @@ against the source screenshots and measure with `getBoundingClientRect` and comp
 
 A measured question is answered in the brief, not asked at the gate. A real gap (wrong width,
 missing prop) becomes a rung-2 delta with the exact fix named: the file, the enum or class, and
-the value. Kill the dev server afterwards. Never run visual snapshot suites or Docker: baselines
+the value. In a DS-team run the orchestrator has the dev server running (`pnpm start:test`): never start or stop it, and report `BLOCKED` when it is missing. Outside a team run, start `pnpm start:test` yourself and stop it when done. Never run visual snapshot suites or Docker: baselines
 belong to CI.
 
 The recipe becomes a Storybook page later (📜, rung 1). Keep it simple: the brief holds the

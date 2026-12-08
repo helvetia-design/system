@@ -98,12 +98,12 @@ While iterating, run only the test you work on; run the component's whole file o
 
 ```bash
 pnpm play:component <name> "<test name>"   # while iterating: only the test you work on
-pnpm play:rebuild <name> "<test name>"     # same, after one dev build (source changed, no watch)
 pnpm play:component <name>                 # once, before you report: the whole file
 ```
 
 The reproduction test from Phase 1 must now pass, and the component's existing suite must stay
-green. The dev server is the orchestrator's: never start or stop it; no server means `BLOCKED`. A change to anything visible (SCSS,
+green. `play:component` waits by itself until the dev server has rebuilt your edit; exit code 4
+means the build failed. The dev server is the orchestrator's: never start or stop it; no server means `BLOCKED`. A change to anything visible (SCSS,
 markup, a new state) also gets the screenshot self-critique from
 [`ds-implement-component` → Look at it](../ds-implement-component/SKILL.md#look-at-it); report
 what you saw. The full `ds-validate-component` pass

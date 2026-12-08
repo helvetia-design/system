@@ -1,0 +1,47 @@
+/**
+ * The dev server for agent and test runs: Stencil's watching dev build with the SSR test bundle and
+ * no browser window. Records each build's state so play-component.mjs can wait for a rebuild.
+ *
+ * Usage: pnpm start:test
+ */
+import { spawn } from 'node:child_process'
+import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+import { nextState, stateFileOf } from './dev-server-state.mjs'
+
+const coreRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../packages/core')
+const stateFile = stateFileOf(coreRoot)
+mkdirSync(dirname(stateFile), { recursive: true })
+
+let state = { pid: process.pid, status: 'building', startedAt: Date.now() }
+function save() {
+  writeFileSync(`${stateFile}.tmp`, JSON.stringify(state))
+  renameSync(`${stateFile}.tmp`, stateFile)
+}
+save()
+
+const child = spawn('pnpm', ['exec', 'stencil', 'build', '--dev', '--serve', '--watch'], {
+  cwd: coreRoot,
+  stdio: ['ignore', 'pipe', 'pipe'],
+  env: { ...process.env, DS_DEVELOPMENT: 'true', DS_SILENT: 'true', DS_SSR_TESTING: 'true' },
+})
+for (const [stream, out] of [
+  [child.stdout, process.stdout],
+  [child.stderr, process.stderr],
+]) {
+  createInterface({ input: stream }).on('line', line => {
+    out.write(`${line}\n`)
+    const next = nextState(state, line, Date.now())
+    const changed = next.status !== state.status || next.finishedAt !== state.finishedAt
+    state = next
+    if (changed) save()
+  })
+}
+
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal))
+child.on('exit', code => {
+  rmSync(stateFile, { force: true })
+  process.exit(code ?? 0)
+})

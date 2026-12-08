@@ -28,11 +28,13 @@ feature request
 changed lines or fewer, tests not counted) and adds no prop, event, method, slot or token. A new
 value in an existing enum qualifies when its token already exists. In the lane the 🧙 dispatch
 may also edit the story, `test/<name>.visual.html` and the variant list in
-`test/<name>.a11y.play.ts`. 🧪, 🛡️ and 📜 then review **read-only** in one parallel step and
+`test/<name>.a11y.play.ts`. A new `visual.html` section also gets its entry in
+`test/<name>.variants.ts`, in the same dispatch; otherwise the visual and SSR suites miss the
+variant. 🧪, 🛡️ and 📜 then review **read-only** in one parallel step and
 report findings; 🧙 fixes them in one repair pass. File ownership outside the lane is unchanged.
 
-**Playwright order in the build-out step:** 🛡️ a11y-expert runs its suite first; 🧪
-test-engineer runs its SSR suite once 🛡️ has returned. 📜 runs no Playwright. The review step
+**Build-out and review:** 🛡️ and 🧪 are dispatched together; `play:component` queues their
+Playwright runs. 📜 runs no Playwright. The review step
 starts each audit as soon as its own input is back (🧝 token-audit and 🧙 polish-audit after the
 tokens step, 🛡️ audit after 🛡️'s build-out return, `code-review` after the whole build-out), and
 repair is one dispatch per owner.

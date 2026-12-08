@@ -17,7 +17,8 @@ agent's step a card that turns green when done.
     `working`; `SubagentStop` marks it `done`. Turning `working` stamps `startedAt`, so a card
     shows how long it ran ("for 12m", then "took 12m"); `SubagentStop` also stores the
     subagent's tokens from its transcript ("49.9k tokens"). A dispatch whose `description` ends
-    in `[steps 1-2]` marks every named step and books time and tokens once in `groups`.
+    in `[steps 1-2]` marks every named step and books time and tokens once in `groups`. A
+    `SendMessage` to an agent that already returned reopens its step and adds to its time.
 - The Orca plugin (`orca-plugin.json`, `src/`) reads every board of the focused workspace and
   redraws on every write. With more than one, a switcher lists them with their most urgent
   status (🙋 needs you first). **Clear** in a board's header deletes its file.

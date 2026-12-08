@@ -1,4 +1,4 @@
-// Run by `orca plugin test .` (node:test).
+// Run by `pnpm test:scripts` and `orca plugin test .` (node:test).
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -194,4 +194,59 @@ test('each workflow command repeats its ds-team.md step line verbatim', () => {
     assert.ok(teamMd.split('\n').includes(line), `${command}.md step line differs from ds-team.md`)
     assert.equal(parseWorkflow(line, letter).steps.length, parseWorkflow(teamMd, letter).steps.length)
   }
+})
+
+test('a SendMessage to a returned agent reopens its step and keeps the time already spent', () => {
+  const board = { steps: parseWorkflow(md, 'B').steps }
+  const items = board.steps.flatMap(s => s.items)
+  const transcript = join(mkdtempSync(join(tmpdir(), 'fellowship-')), 'agent-abc123.jsonl')
+  writeFileSync(transcript, JSON.stringify({ message: { usage: { input_tokens: 40, output_tokens: 2 } } }))
+  const stop = { hook_event_name: 'SubagentStop', agent_type: 'component-engineer', agent_transcript_path: transcript }
+  const message = to => ({ hook_event_name: 'PreToolUse', tool_name: 'SendMessage', tool_input: { to } })
+
+  applyHook(board, {
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Agent',
+    tool_input: { subagent_type: 'component-engineer', description: 'seam group 1' },
+  })
+  items[0].startedAt -= 60_000
+  assert.ok(applyHook(board, stop))
+  assert.equal(items[0].agentId, 'abc123')
+  assert.equal(applyHook(board, message('someone-else')), false)
+
+  assert.ok(applyHook(board, message('abc123')))
+  assert.equal(items[0].status, 'working')
+  assert.ok(items[0].at - items[0].startedAt >= 60_000, 'the first stretch still counts')
+  writeFileSync(transcript, JSON.stringify({ message: { usage: { input_tokens: 90, output_tokens: 5 } } }))
+  assert.ok(applyHook(board, stop))
+  assert.equal(items[0].status, 'done')
+  assert.equal(items[0].tokens, 95)
+  assert.equal(items[1].status, 'todo', 'the continuation did not take the next step')
+})
+
+test('a SendMessage reopens every step of a group dispatch', () => {
+  const board = { steps: parseWorkflow(md, 'B').steps }
+  const items = board.steps.flatMap(s => s.items)
+  const transcript = join(mkdtempSync(join(tmpdir(), 'fellowship-')), 'agent-def456.jsonl')
+  writeFileSync(transcript, JSON.stringify({ message: { usage: { input_tokens: 1, output_tokens: 1 } } }))
+  const stop = { hook_event_name: 'SubagentStop', agent_type: 'component-engineer', agent_transcript_path: transcript }
+  applyHook(board, {
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Agent',
+    tool_input: { subagent_type: 'component-engineer', description: 'red, green [steps 1-2]' },
+  })
+  const [group] = Object.values(board.groups)
+  group.startedAt -= 30_000
+  applyHook(board, stop)
+  assert.ok(applyHook(board, { hook_event_name: 'PreToolUse', tool_name: 'SendMessage', tool_input: { to: 'def456' } }))
+  assert.deepEqual(
+    items.slice(0, 2).map(i => i.status),
+    ['working', 'working'],
+  )
+  assert.ok(group.at - group.startedAt >= 30_000)
+  applyHook(board, stop)
+  assert.deepEqual(
+    items.slice(0, 2).map(i => i.status),
+    ['done', 'done'],
+  )
 })

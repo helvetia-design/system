@@ -80,7 +80,9 @@ From the plan, write into the file:
 
 ## Phase 4: Measure and triage
 
-Run the dev server and measure the **rendered** component — computed styles and box model — so
+In a DS-team run the orchestrator has the dev server running (`pnpm start:test`): never start or stop it, and report `BLOCKED` when it is missing. Outside a team run, start `pnpm start:test` yourself and stop it when done.
+
+Measure the **rendered** component — computed styles and box model — so
 derived and inherited values are exact. Read the SCSS only to decide _why_ a value exists, which
 assigns its group.
 

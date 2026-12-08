@@ -58,6 +58,7 @@
   "scripts": {
     "build": "node ../../scripts/build-core.mjs",
     "start": "cross-env DS_DEVELOPMENT=true stencil build --dev --serve --watch",
+    "start:test": "node ../../scripts/dev-server.mjs",
     "test": "vitest --run",
     "test:ui": "vitest --ui",
     "lint": "eslint .",

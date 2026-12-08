@@ -23,7 +23,8 @@ pnpm tokens | pnpm styles  # Build tokens / styles only
 pnpm --filter <package> test <file-filter>   # Single Vitest file
 pnpm play                  # Playwright UI explorer (core)
 pnpm play:component <name> ["<test>"] [--suite a11y|ssr]   # One component, line reporter, 4-min cap
-pnpm play:rebuild <name> …                   # Dev build once, then play:component
+pnpm start:test            # Dev server for agent and test runs: SSR test bundle, no browser window
+pnpm play:rebuild <name> …                   # For a server that does not watch: dev build once, then play:component
 ```
 
 ## Where to look

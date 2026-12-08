@@ -92,13 +92,15 @@ and every agent return, gate and status board is a turn. Keep that context _shor
 - **No agent work in the main session.** The orchestrator runs no Playwright, reproduces no bug
   and writes no test file. A failing suite or an unclear bug goes to the agent that owns it.
 - **The orchestrator owns the dev server.** Right after `board.mjs start`, start it once in the
-  background (`pnpm start`, port 4000) and stop it when the run ends. Agents never start or stop
-  it; an agent that finds no server reports `BLOCKED`.
+  background with `pnpm start:test` (port 4000) and stop it when the run ends: every workflow in
+  which an agent tests, measures or renders on it (A, B, C, D, E, G, J). `start:test`, not
+  `pnpm start`: it builds the SSR test bundle the `🧬 SSR` project needs and opens no browser
+  window. Agents never start or stop it; an agent that finds no server reports `BLOCKED`.
 - **Don't wait for the whole parallel step.** An audit or review starts as soon as the agents
   whose output it reads have returned. A slow agent holds only the steps that depend on it.
-- **One Playwright run at a time.** In a fan-out step only one agent runs Playwright at a time.
-  The workflow file names which agent holds that right first; the others write, then run their
-  suite once it has returned (or SendMessage them the go).
+- **One Playwright run at a time, by the command.** `play:component` queues: a second run in the
+  same checkout waits until the first is done. Parallel agents need no order and no go-ahead;
+  dispatch them together and name no Playwright order in the prompt.
 - **One repair dispatch per owner.** Collect every finding for one agent into a single dispatch.
   Never split one owner's findings into two sequential runs.
 - **Visual-gate feedback is one batch.** Collect all of the human's corrections at the visual
@@ -159,6 +161,11 @@ and every agent return, gate and status board is a turn. Keep that context _shor
 | 🧚 `ux-designer`            | opus   | the Figma file, `<name>.figma.md`, `<name>.figma-validation.md`                                                                                                                               |           |
 | 🗺️ `issue-manager`          | sonnet | `docs/plans/github/**` drafts; GitHub issues, comments, labels and PR bodies — after a gate                                                                                                   |           |
 | 🐦‍⬛ `magpie`                 | opus   | `docs/plans/magpie/**`, `docs/plans/components/<name>-brief.md` — scouts a foreign element, never production code                                                                             |           |
+
+**Small-change lane (Workflows B and C).** Inside the lane the 🧙 dispatch also writes the story,
+`test/<name>.variants.ts` and the variant list in `test/<name>.a11y.play.ts`, files that are
+otherwise 🧪's, 🛡️'s and 📜's. Those owners then review read-only. Outside the lane the table
+above holds.
 
 Plus 👑 the **orchestrator** — the main session, which dispatches but owns no files.
 
@@ -434,9 +441,13 @@ Angular Material answers _what it must do_ — interface, features, a11y, never 
   only when no class version exists or behaviour needs it.
 - **Two test commands, nothing else.** Agents run Playwright only through
   `pnpm play:component <name> ["<test name>"] [--suite component|a11y|ssr]` (one component, its
-  suite's projects, all workers, line reporter, 4-minute cap) and `pnpm play:rebuild …` (one dev
-  build, then the same run). No own build or polling loops, no `play:file`. While iterating,
-  filter to the one test you work on; run the component's whole file once before reporting.
+  suite's projects, all workers, line reporter, 4-minute cap) and `pnpm play:rebuild …`. On the
+  orchestrator's `start:test` server `play:component` waits by itself until the watcher has
+  rebuilt your last edit, so it never tests a stale build; exit code 4 means the dev build
+  failed and prints its errors. `play:rebuild` is only for a server that does not watch: it
+  builds once first, and skips that build when the watcher runs. The test name is matched
+  literally. No own build or polling loops, no `play:file`. While iterating, filter to the one
+  test you work on; run the component's whole file once before reporting.
 - **No local visual suites, no Docker.** The visual projects exist locally only behind
   `DS_PLAY_VISUAL=1`, which only `play:visual` / `play:update` set. Check the look in a browser
   with Playwright (MCP or a scratch script) on the dev server. A visual diff is CI's to report;

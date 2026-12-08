@@ -45,8 +45,8 @@ patch here.
 - Keep each fix focused on its finding; don't bundle in unrelated cleanups.
 - Add regression coverage where the finding was a real defect.
 - All findings of this dispatch in one pass. While iterating, run only the test a finding
-  touches (`pnpm play:component <name> "<test name>"`, or `pnpm play:rebuild …` after a source
-  change); run each affected suite's whole file once at the end.
+  touches (`pnpm play:component <name> "<test name>"`; it waits for the dev server's rebuild of
+  your edit); run each affected suite's whole file once at the end.
 
 ## Phase 4: Validate
 

@@ -236,8 +236,8 @@ Tokens` collection has exactly those three. Any other mixin (`desktop-lg`, `desk
      mid-build.
 6. **Measurements triage** — decide which sizes Phase 8's "📏 Measurements" section shows. Rules:
    `conventions/measurements.md`. Numbers come from the browser, groups come from the SCSS.
-   - 6a. **Measure.** Start the dev server from the repo root (`pnpm start`) if it isn't
-     running, and open the component's `test/*.visual.html`. For every option of the table axis (one element each; default
+   - 6a. **Measure.** In a DS-team run the orchestrator has the dev server running (`pnpm start:test`): never start or stop it, and report `BLOCKED` when it is missing. Outside a team run, start `pnpm start:test` yourself and stop it when done.
+     Open the component's `test/*.visual.html`. For every option of the table axis (one element each; default
      values for every other prop), read the host and every `[part]` in its `shadowRoot`:
      ```js
      const px = v => parseFloat(v) || 0
@@ -271,8 +271,7 @@ Tokens` collection has exactly those three. Any other mixin (`desktop-lg`, `desk
      ```
      Then run the behavior probe (`conventions/measurements.md` → "Behavior probe") once, on the
      default option. An option missing from `*.visual.html` is not measured: its values come from
-     the tokens resolved in step 5, and the triage marks it `unmeasured`. Stop the dev server when
-     done if this step started it.
+     the tokens resolved in step 5, and the triage marks it `unmeasured`.
    - 6b. **Classify.** Put every measured value into one group from `conventions/measurements.md` →
      "Groups", using the SCSS declaration (file:line) that sets it, and match it to its token from
      step 5. Values nobody declares (`0` paddings, `auto` sizes, `normal` gaps) are dropped, not

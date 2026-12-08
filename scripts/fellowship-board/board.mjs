@@ -9,6 +9,7 @@
 //   node scripts/fellowship-board/board.mjs clear
 //   (stdin hook JSON) | node scripts/fellowship-board/board.mjs hook
 // A dispatch covering several steps names them in its description: "reproduce + fix [steps 1-2]".
+// A SendMessage to an agent that already returned reopens its step and adds to its time.
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -201,6 +202,15 @@ function itemsOf(board, ref) {
   return (i ? [step.items[i - 1]] : step.items).filter(Boolean)
 }
 
+/** "…/subagents/agent-a1b2c3.jsonl" → "a1b2c3", the id a later SendMessage addresses. */
+const agentIdOf = transcript => transcript?.match(/agent-([^/.]+)\.jsonl$/)?.[1]
+
+// Back to working with the time already spent kept, so the total covers every stretch of the agent.
+function resume(entry, now) {
+  entry.startedAt = now - Math.max(0, (entry.at || now) - (entry.startedAt || now))
+  entry.at = now
+}
+
 /** Applies a Claude Code hook event; false when it changes nothing. */
 export function applyHook(board, e) {
   const items = board.steps.flatMap(s => s.items)
@@ -230,8 +240,35 @@ export function applyHook(board, e) {
     mark(item, 'working', info)
     return true
   }
+  // A SendMessage continues an agent that already returned: its step is working again, not done.
+  if (e.hook_event_name === 'PreToolUse' && e.tool_name === 'SendMessage') {
+    const to = e.tool_input?.to
+    if (!to) return false
+    const now = Date.now()
+    const [groupId, group] = Object.entries(board.groups ?? {}).find(([, g]) => g.agentId === to) ?? []
+    if (group) {
+      const members = items.filter(i => i.group === groupId && i.status === 'done')
+      if (!members.length) return false
+      for (const member of members) {
+        mark(member, 'working')
+        delete member.startedAt
+      }
+      resume(group, now)
+      return true
+    }
+    const item = items.find(i => i.agentId === to && i.status === 'done')
+    if (!item) return false
+    const spent = { startedAt: item.startedAt, at: item.at }
+    mark(item, 'working')
+    Object.assign(item, spent)
+    resume(item, now)
+    return true
+  }
   if (e.hook_event_name === 'SubagentStop' && e.agent_type) {
-    const item = items.find(i => i.agent === e.agent_type && i.status === 'working')
+    const agentId = agentIdOf(e.agent_transcript_path)
+    const working = items.filter(i => i.agent === e.agent_type && i.status === 'working')
+    // Two agents of one type can run at once; the id picks the one that was resumed.
+    const item = working.find(i => (i.group ? board.groups?.[i.group]?.agentId : i.agentId) === agentId) ?? working[0]
     if (!item) return false
     const tokens = tokensOf(e.agent_transcript_path)
     const group = item.group && board.groups?.[item.group]
@@ -239,10 +276,12 @@ export function applyHook(board, e) {
       for (const member of items.filter(i => i.group === item.group && i.status === 'working')) mark(member, 'done')
       group.at = Date.now()
       if (tokens) group.tokens = tokens
+      if (agentId) group.agentId = agentId
       return true
     }
     mark(item, 'done')
     if (tokens) item.tokens = tokens
+    if (agentId) item.agentId = agentId
     return true
   }
   return false

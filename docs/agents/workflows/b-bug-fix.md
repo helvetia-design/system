@@ -24,7 +24,9 @@ bug report
 **Small-change lane.** A fix is in the lane when the component source diff is small (about 30
 changed lines or fewer, tests not counted) and adds no prop, event, method, slot or token. In the
 lane the one 🧙 dispatch may also edit the story, `test/<name>.visual.html` and the variant list in
-`test/<name>.a11y.play.ts` (e.g. its `COLORS` array). 🧪, 🛡️ and 📜 then review **read-only** in
+`test/<name>.a11y.play.ts` (e.g. its `COLORS` array). A new `visual.html` section also gets its
+entry in `test/<name>.variants.ts`, in the same dispatch; otherwise the visual and SSR suites
+miss the variant. 🧪, 🛡️ and 📜 then review **read-only** in
 one parallel step and report findings; 🧙 fixes them in one more pass. Outside the lane the
 escalation table below applies. Name the dispatch's steps (`[steps 1-4]`) so the board books it
 once.
@@ -42,14 +44,14 @@ or file is no escalation.
 
 **Escalate only when the fix crosses an ownership line:**
 
-| Trigger                                        | Add                                                         |
-| ---------------------------------------------- | ----------------------------------------------------------- |
-| Breaking public API change                     | stop — it is Workflow E (deprecate first), or A if it can't |
-| A needed token does not exist                  | token-engineer                                              |
-| The fix needs an **a11y decision** or sign-off | a11y-expert — audits and verifies; the engineer still fixes |
-| The fix adds a `visual.html` section           | test-engineer — must regenerate `.variants.ts`              |
-| Framework integration tests need a change      | test-engineer                                               |
-| Public API or behavior visibly changed         | documentation-engineer                                      |
+| Trigger                                        | Add                                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Breaking public API change                     | stop — it is Workflow E (deprecate first), or A if it can't                         |
+| A needed token does not exist                  | token-engineer                                                                      |
+| The fix needs an **a11y decision** or sign-off | a11y-expert — audits and verifies; the engineer still fixes                         |
+| The fix adds a `visual.html` section           | test-engineer — must regenerate `.variants.ts` (not in the lane: 🧙 adds the entry) |
+| Framework integration tests need a change      | test-engineer                                                                       |
+| Public API or behavior visibly changed         | documentation-engineer                                                              |
 
 Default to no escalation. Add an agent because the work crosses into its files, not because
 the pipeline has a slot for it.

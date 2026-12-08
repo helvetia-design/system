@@ -88,8 +88,8 @@ pnpm play:component <name> "<test name>" --suite a11y   # while iterating: one t
 pnpm play:component <name> --suite a11y                 # once, before you report: the whole file
 ```
 
-`pnpm play:rebuild … --suite a11y` does one dev build first. The dev server is the
-orchestrator's; no server means `BLOCKED`.
+The command waits for the dev server's rebuild and queues behind another agent's run. The dev
+server is the orchestrator's; no server means `BLOCKED`.
 
 Report the tests added, the matrix they cover, and — explicitly — the cases you did **not**
 cover and why. Never weaken an assertion to make a test pass; a failing a11y test is a finding

@@ -2,17 +2,25 @@
  * Runs one component's Playwright tests in the projects of one suite, with a line reporter and a 4-minute cap.
  *
  * Usage: pnpm play:component <component> [test-name filter] [--suite component|a11y|ssr] [--list]
- * Exit code: Playwright's; 2 = bad arguments or no test file, 3 = no server on :4000 (DS_PORT), 124 = hard timeout.
+ * With the `pnpm start:test` dev server it first waits for the watcher's rebuild of your edits. Runs queue: a
+ * second run waits until the first is done. The test-name filter is matched literally, not as a regex.
+ * Exit code: Playwright's; 2 = bad arguments or no test file, 3 = no server on :4000 (DS_PORT),
+ * 4 = the dev build failed, 5 = waited too long for the build or another run, 124 = hard timeout.
  */
 import { spawn } from 'node:child_process'
-import { globSync } from 'node:fs'
+import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import { decideWait, newestSourceMtime, readState } from './dev-server-state.mjs'
 
 const coreRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../packages/core')
 const serverUrl = `http://localhost:${process.env.DS_PORT ?? '4000'}`
 const globalTimeoutMs = 4 * 60_000
 const hardTimeoutMs = globalTimeoutMs + 30_000
+const buildWaitMs = 3 * 60_000
+const queueWaitMs = hardTimeoutMs + 60_000
+const runLock = resolve(coreRoot, 'node_modules/.cache/ds-play.lock')
 
 const suites = {
   component: ['⚙️ Component', '⚙️ Component / 👆 Touch'],
@@ -55,6 +63,66 @@ async function serverIsUp() {
   }
 }
 
+/** Waits until the watching dev server has built the newest source edit; a no-op without that server. */
+async function waitForBuild() {
+  const deadline = Date.now() + buildWaitMs
+  let announced = false
+  for (;;) {
+    const state = readState(coreRoot)
+    const decision = decideWait(state, state ? newestSourceMtime(coreRoot) : 0, Date.now())
+    if (decision === 'run') return
+    if (decision === 'failed') {
+      fail(4, `the dev build failed, fix it before testing:\n${(state.log ?? []).join('\n')}`)
+    }
+    if (Date.now() > deadline) fail(5, `the dev build did not finish within ${buildWaitMs / 1000}s`)
+    if (!announced) console.error('play:component: waiting for the dev server to rebuild')
+    announced = true
+    await sleep(500)
+  }
+}
+
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (err) {
+    return err.code === 'EPERM'
+  }
+}
+
+/** One Playwright run per checkout at a time: parallel agents queue here instead of sharing the cores. */
+async function takeRunLock() {
+  const deadline = Date.now() + queueWaitMs
+  let announced = false
+  mkdirSync(dirname(runLock), { recursive: true })
+  for (;;) {
+    try {
+      mkdirSync(runLock)
+      writeFileSync(resolve(runLock, 'pid'), String(process.pid))
+      process.on('exit', () => rmSync(runLock, { recursive: true, force: true }))
+      return
+    } catch (err) {
+      if (err.code !== 'EEXIST') throw err
+    }
+    let holder
+    try {
+      holder = Number(readFileSync(resolve(runLock, 'pid'), 'utf8'))
+    } catch {
+      holder = undefined
+    }
+    if (holder && !isAlive(holder)) {
+      rmSync(runLock, { recursive: true, force: true })
+      continue
+    }
+    if (Date.now() > deadline) fail(5, `another play:component run held the lock for ${queueWaitMs / 1000}s`)
+    if (!announced) console.error('play:component: waiting for another run to finish')
+    announced = true
+    await sleep(500)
+  }
+}
+
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 const { component, grep, suite, list } = parseArgs(process.argv.slice(2))
 
 // A file over the plan's size rule is split by seam group into <name>.<group>.<suite>.play.ts.
@@ -63,12 +131,15 @@ const files = globSync([`src/**/${component}.${suite}.play.ts`, `src/**/${compon
 })
 if (files.length === 0) fail(2, `no src/**/${component}.${suite}.play.ts in packages/core`)
 
+// The build wait comes first: a dev server that is still on its first build does not listen yet.
+if (!list) await waitForBuild()
 if (!list && !(await serverIsUp())) {
   fail(
     3,
-    `no server on ${serverUrl}. The orchestrator starts the dev server once per run (pnpm start); report blocked instead of starting it.`,
+    `no server on ${serverUrl}. The orchestrator starts the dev server once per run (pnpm start:test); report blocked instead of starting it.`,
   )
 }
+if (!list) await takeRunLock()
 
 const args = [
   'exec',
@@ -80,7 +151,7 @@ const args = [
   '--fully-parallel',
   '--reporter=line',
   `--global-timeout=${globalTimeoutMs}`,
-  ...(grep ? [`--grep=${grep}`] : []),
+  ...(grep ? [`--grep=${escapeRegExp(grep)}`] : []),
   ...(list ? ['--list'] : []),
 ]
 

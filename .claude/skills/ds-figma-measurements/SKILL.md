@@ -32,7 +32,9 @@ Developers already get every exact value from Dev Mode and the tokens. The reade
 
 **Numbers come from the browser; groups come from the SCSS.**
 
-Run the dev server (`pnpm start`) and measure the rendered component — computed styles and box
+In a DS-team run the orchestrator has the dev server running (`pnpm start:test`): never start or stop it, and report `BLOCKED` when it is missing. Outside a team run, start `pnpm start:test` yourself and stop it when done.
+
+Measure the rendered component — computed styles and box
 model — so derived and inherited values are exact. Read the SCSS only to decide _why_ a value
 exists, which is what assigns its group (fixed / inner spacing / limit / behavior / derived).
 
