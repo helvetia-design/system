@@ -8473,7 +8473,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the control loses focus.
          */
         "onDsBlur"?: (event: DsSegmentCustomEvent<SegmentBlurDetail>) => void;
         /**
@@ -9396,7 +9396,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the control loses focus.
          */
         "onDsBlur"?: (event: DsTextareaCustomEvent<TextareaBlurDetail>) => void;
         /**

@@ -170,8 +170,13 @@ export class Toggle implements DsComponentInterface {
    * submitted with the toggle's name.
    */
   @Prop()
-  @Type('string')
+  @Type(['string', 'number'])
   readonly value: string | number = 'on'
+
+  @Watch('value')
+  protected valueChanged() {
+    this.updateFormValue()
+  }
 
   /**
    * Emitted when the toggle loses focus.
@@ -233,7 +238,7 @@ export class Toggle implements DsComponentInterface {
    */
 
   private handleBlur = (ev: FocusEvent) => {
-    if (this.isDisabled || this.readonly) return
+    if (this.isInteractionBlocked) return
     this.dsBlur.emit(ev)
   }
 
@@ -243,7 +248,7 @@ export class Toggle implements DsComponentInterface {
   }
 
   private handleFocus = (ev: FocusEvent) => {
-    if (this.isDisabled || this.readonly) return
+    if (this.isInteractionBlocked) return
     this.dsFocus.emit(ev)
   }
 
@@ -256,8 +261,12 @@ export class Toggle implements DsComponentInterface {
     return this.disabled || this.fieldsetDisabled
   }
 
+  private get isInteractionBlocked(): boolean {
+    return this.isDisabled || this.readonly
+  }
+
   private updateFormValue() {
-    setFormValue(this.internals, this.checked ? (this.value as string) : null)
+    setFormValue(this.internals, this.checked ? String(this.value ?? 'on') : null)
   }
 
   /**
@@ -280,7 +289,7 @@ export class Toggle implements DsComponentInterface {
         required={this.required}
         language={defaultConfig.language}
         cssClasses={{
-          'is-disabled': this.isDisabled || this.readonly,
+          'is-disabled': this.isInteractionBlocked,
           'is-invalid': isInvalid,
           'is-checked': this.checked,
           'is-dense': this.dense,
@@ -297,7 +306,7 @@ export class Toggle implements DsComponentInterface {
             name={this.name}
             value={this.value}
             checked={this.checked}
-            disabled={this.isDisabled || this.readonly}
+            disabled={this.isInteractionBlocked}
             required={this.required}
             aria-describedby={isInvalid ? 'description' : undefined}
             aria-invalid={isInvalid ? 'true' : 'false'}

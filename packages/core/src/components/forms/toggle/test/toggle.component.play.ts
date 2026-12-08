@@ -58,11 +58,15 @@ test.describe('disabled', () => {
   })
 
   test('should not fire dsFocus or dsBlur when disabled', async ({ page }) => {
-    await page.mount(`<ds-toggle value="on" disabled>Toggle</ds-toggle>`)
+    await page.mount(`<ds-toggle value="on" disabled>Toggle</ds-toggle><button>After</button>`)
     const toggle = new DsToggle(page.locator('ds-toggle'))
     const focusSpy = await toggle.el.spyOnEvent('dsFocus')
     const blurSpy = await toggle.el.spyOnEvent('dsBlur')
 
+    await toggle.nativeInput.click({ force: true })
+    await page.locator('button').focus()
+
+    await toggle.assertToBeUnchecked()
     expect(focusSpy).toHaveReceivedEventTimes(0)
     expect(blurSpy).toHaveReceivedEventTimes(0)
   })
@@ -94,12 +98,60 @@ test.describe('disabled', () => {
   })
 })
 
+test.describe('value', () => {
+  test('should submit the new value after a programmatic value change while checked', async ({ page }) => {
+    await page.mount(`<form><ds-toggle name="field" value="yes" checked>Toggle</ds-toggle></form>`)
+
+    await page.locator('ds-toggle').evaluate((el: HTMLDsToggleElement) => (el.value = 'accepted'))
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([['field', 'accepted']])
+  })
+
+  test('should accept a numeric value without a validation error and submit it as a string', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'error') errors.push(msg.text())
+    })
+    await page.mount(`<form><ds-toggle name="field" checked>Toggle</ds-toggle></form>`)
+
+    await page.locator('ds-toggle').evaluate((el: HTMLDsToggleElement) => (el.value = 5))
+    await page.waitForChanges()
+
+    expect(errors).toEqual([])
+    expect(await getFormEntries(page)).toEqual([['field', '5']])
+  })
+
+  test('should submit "on" when the value attribute is removed while checked', async ({ page }) => {
+    await page.mount(`<form><ds-toggle name="field" value="yes" checked>Toggle</ds-toggle></form>`)
+
+    await page.locator('ds-toggle').evaluate((el: HTMLDsToggleElement) => el.removeAttribute('value'))
+    await page.waitForChanges()
+
+    expect(await getFormEntries(page)).toEqual([['field', 'on']])
+  })
+})
+
 test.describe('readonly', () => {
   test('native input should be disabled when readonly', async ({ page }) => {
     await page.mount(`<ds-toggle value="on" readonly>Toggle</ds-toggle>`)
     const toggle = new DsToggle(page.locator('ds-toggle'))
 
     await toggle.assertToBeDisabled()
+  })
+
+  test('should not change value or fire dsChange when readonly', async ({ page }) => {
+    await page.mount(`<form><ds-toggle name="field" value="yes" checked readonly>Toggle</ds-toggle></form>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    const changeSpy = await toggle.el.spyOnEvent('dsChange')
+
+    await toggle.el.click({ force: true })
+    await toggle.nativeInput.click({ force: true })
+
+    await toggle.assertToBeChecked()
+    await expect(toggle.el).toHaveJSProperty('checked', true)
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    expect(await getFormEntries(page)).toEqual([['field', 'yes']])
   })
 })
 

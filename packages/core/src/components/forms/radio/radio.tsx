@@ -17,7 +17,6 @@ import {
   deserializeBooleanAttribute,
   Logger,
   type LogInstance,
-  isSpaceKey,
   inheritAttributes,
   isDescendant,
   waitAfterIdleCallback,
@@ -29,7 +28,6 @@ import {
   hasDefaultSlotContent,
   isSlottedInteractiveClick,
 } from '@utils'
-import { FOCUS_KEYS } from '../../structure/root/root.focus.util'
 import {
   RADIO_GROUP_COLUMNS,
   RADIO_TILE_COLORS,
@@ -63,7 +61,6 @@ import { HTMLStencilElement } from '@stencil/core/internal'
 export class Radio implements DsComponentInterface {
   inputId = `ds-rb-${radioIds++}`
   private inheritedAttributes: { [k: string]: any } = {}
-  private keyboardMode = true
   private nativeInput?: HTMLInputElement
 
   log!: LogInstance
@@ -76,12 +73,8 @@ export class Radio implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
   @AttachInternals() internals!: ElementInternals
 
-  @State() focused = false
-  @State() wasFocused = false
   @State() buttonTabindex?: number
   @State() private fieldsetDisabled = false
-
-  private initialValue = false
 
   /**
    * PUBLIC PROPERTY API
@@ -224,6 +217,11 @@ export class Radio implements DsComponentInterface {
    */
   @Prop({ mutable: true, reflect: true }) value?: any | null
 
+  @Watch('value')
+  protected valueChanged() {
+    this.updateFormValue()
+  }
+
   /**
    * Emitted when the radio loses focus.
    */
@@ -253,10 +251,6 @@ export class Radio implements DsComponentInterface {
       this.updateState()
       this.group.addEventListener('dsChange', this.updateState)
     }
-
-    this.el.addEventListener('keydown', this.handleKeydown)
-    this.el.addEventListener('touchstart', this.handlePointerDown)
-    this.el.addEventListener('mousedown', this.handlePointerDown)
   }
 
   componentWillLoad() {
@@ -268,10 +262,6 @@ export class Radio implements DsComponentInterface {
     if (this.group) {
       this.group.removeEventListener('dsChange', this.updateState)
     }
-
-    this.el.removeEventListener('keydown', this.handleKeydown)
-    this.el.removeEventListener('touchstart', this.handlePointerDown)
-    this.el.removeEventListener('mousedown', this.handlePointerDown)
   }
 
   formDisabledCallback(disabled: boolean) {
@@ -343,15 +333,6 @@ export class Radio implements DsComponentInterface {
    * ─────────────────────────────────────────────────────
    */
 
-  private handlePointerDown = () => (this.keyboardMode = false)
-
-  private handleKeydown = (ev: any) => {
-    if (!isSpaceKey(ev)) {
-      this.wasFocused = false
-    }
-    this.keyboardMode = FOCUS_KEYS.includes(ev.key)
-  }
-
   private handleChange = (ev: Event): void => {
     if (this.isReadonly) {
       // a readonly radio never changes its value
@@ -365,18 +346,11 @@ export class Radio implements DsComponentInterface {
 
   private handleFocus = (ev: FocusEvent) => {
     if (this.isDisabled) return
-
-    if (this.keyboardMode) {
-      this.focused = true
-      this.wasFocused = true
-    }
-
     this.dsFocus.emit(ev)
   }
 
   private handleBlur = (ev: FocusEvent) => {
     if (this.isDisabled) return
-    this.focused = false
     this.dsBlur.emit(ev)
   }
 
@@ -393,10 +367,6 @@ export class Radio implements DsComponentInterface {
     if ((ev.target as HTMLElement).closest?.('[slot="hint"]')) {
       ev.preventDefault()
       return
-    }
-
-    if (this.wasFocused) {
-      this.focused = true
     }
 
     // A click on the native input itself already selects it and fires `change`, which
