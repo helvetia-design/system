@@ -81,9 +81,10 @@ is for the core suites.
 - **Never run `pnpm play:update` directly.** Re-baselining goes through
   `ds-update-screenshots`, which is user-invoked. If a visual test fails, report the diff —
   do not accept the new snapshot.
-- Run Playwright only through `pnpm play:component <name> [--suite component|a11y|ssr]`, one
+- Run core Playwright only through `pnpm play:component <name> [--suite component|a11y|ssr]`, one
   test while iterating, the whole file once at the end. It waits for the dev server's rebuild and
   queues behind another agent's run. The dev server is the orchestrator's; never start or stop it.
+  Framework integration tests run with `play:run` in their app, as `ds-test-component` describes.
 - **Never run `play:visual` or start Docker locally.** Visual snapshots run in CI only.
   Locally you write the `visual.html` sections and `.variants.ts` entries; CI compares them,
   and new baselines come from `ds-update-screenshots`.

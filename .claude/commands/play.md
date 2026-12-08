@@ -1,7 +1,8 @@
 ---
 description: Run a single Playwright test in core
-argument-hint: <test name>
+argument-hint: <component> [test name] [--suite component|a11y|ssr]
 allowed-tools: Bash(pnpm play:*)
 ---
 
-Run `pnpm play -- --grep="$ARGUMENTS"`. Report pass/fail and failing test names with the error.
+Run `pnpm play:component $ARGUMENTS`. It needs the dev server from `/dev` (`pnpm start:test`) and exits
+with code 3 when none runs. Report pass/fail and failing test names with the error.

@@ -36,7 +36,7 @@ report findings; 🧙 fixes them in one repair pass. File ownership outside the 
 **Build-out and review:** 🛡️ and 🧪 are dispatched together; `play:component` queues their
 Playwright runs. 📜 runs no Playwright. The review step
 starts each audit as soon as its own input is back (🧝 token-audit and 🧙 polish-audit after the
-tokens step, 🛡️ audit after 🛡️'s build-out return, `code-review` after the whole build-out), and
+tokens step, 🛡️ audit after 🛡️'s build-out return (continued with `[step 7.2]` in the message), `code-review` after the whole build-out), and
 repair is one dispatch per owner.
 
 **Starting from a spec (`spec #N`, Workflow L):** read the issue instead of re-grilling and write the brief from it, as in Workflow A step 0.

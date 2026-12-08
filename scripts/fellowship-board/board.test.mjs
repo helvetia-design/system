@@ -250,3 +250,101 @@ test('a SendMessage reopens every step of a group dispatch', () => {
     ['done', 'done'],
   )
 })
+
+const transcriptOf = (id, usage = { input_tokens: 1, output_tokens: 1 }) => {
+  const path = join(mkdtempSync(join(tmpdir(), 'fellowship-')), `agent-${id}.jsonl`)
+  writeFileSync(path, JSON.stringify({ message: { usage } }))
+  return path
+}
+const agentCall = (agent, description) => ({
+  hook_event_name: 'PreToolUse',
+  tool_name: 'Agent',
+  tool_input: { subagent_type: agent, description },
+})
+const stopOf = (agent, id) => ({
+  hook_event_name: 'SubagentStop',
+  agent_type: agent,
+  agent_transcript_path: transcriptOf(id),
+})
+const sendTo = (to, message = '') => ({
+  hook_event_name: 'PreToolUse',
+  tool_name: 'SendMessage',
+  tool_input: { to, message },
+})
+
+test('a SendMessage with [steps …] moves the agent to those steps; its last step stays done', () => {
+  const board = { steps: parseWorkflow(md, 'B').steps }
+  const items = board.steps.flatMap(s => s.items)
+  applyHook(board, agentCall('component-engineer', 'red test'))
+  applyHook(board, stopOf('component-engineer', 'abc123'))
+  assert.ok(applyHook(board, sendTo('abc123', 'now the fix [step 2]')))
+  assert.deepEqual(
+    items.slice(0, 2).map(i => i.status),
+    ['done', 'working'],
+  )
+  assert.ok(applyHook(board, stopOf('component-engineer', 'abc123')))
+  assert.deepEqual(
+    items.slice(0, 2).map(i => i.status),
+    ['done', 'done'],
+  )
+  // A later untagged message reopens the step it worked on last, not the first one.
+  assert.ok(applyHook(board, sendTo('abc123', 'one more thing')))
+  assert.deepEqual(
+    items.slice(0, 2).map(i => i.status),
+    ['done', 'working'],
+  )
+})
+
+test('a plain dispatch on a step that was in a group drops the old group', () => {
+  const board = { steps: parseWorkflow(md, 'B').steps }
+  const items = board.steps.flatMap(s => s.items)
+  applyHook(board, agentCall('component-engineer', 'red, green [steps 1-2]'))
+  applyHook(board, stopOf('component-engineer', 'old111'))
+  setStep(board, '2', 'waiting')
+  applyHook(board, agentCall('component-engineer', 'green again'))
+  assert.equal(items[1].group, undefined)
+  assert.equal(items[1].agentId, undefined)
+  assert.ok(applyHook(board, stopOf('component-engineer', 'new222')))
+  assert.equal(items[1].status, 'done')
+  assert.equal(items[1].agentId, 'new222')
+  assert.equal(Object.values(board.groups)[0].agentId, 'old111')
+})
+
+test('a fresh agent that stops first does not take the card of a resumed one of its type', () => {
+  const board = { steps: parseWorkflow(md, 'B').steps }
+  const items = board.steps.flatMap(s => s.items)
+  applyHook(board, agentCall('component-engineer', 'red test'))
+  applyHook(board, stopOf('component-engineer', 'abc123'))
+  applyHook(board, sendTo('abc123'))
+  applyHook(board, agentCall('component-engineer', 'fix'))
+  assert.deepEqual(
+    items.slice(0, 2).map(i => i.status),
+    ['working', 'working'],
+  )
+  assert.ok(applyHook(board, stopOf('component-engineer', 'fresh9')))
+  assert.deepEqual(
+    items.slice(0, 2).map(i => i.status),
+    ['working', 'done'],
+  )
+  assert.equal(items[0].agentId, 'abc123')
+  assert.equal(items[1].agentId, 'fresh9')
+})
+
+test('a group closes when its steps name another agent than the one dispatched', () => {
+  const board = { steps: parseWorkflow(md, 'B').steps }
+  const items = board.steps.flatMap(s => s.items)
+  applyHook(board, agentCall('component-engineer', 'drift [step 3]'))
+  assert.equal(items[2].status, 'working')
+  assert.ok(applyHook(board, stopOf('component-engineer', 'abc123')))
+  assert.equal(items[2].status, 'done')
+})
+
+test('a stop without a transcript still closes a card', () => {
+  const board = { steps: parseWorkflow(md, 'B').steps }
+  const items = board.steps.flatMap(s => s.items)
+  applyHook(board, agentCall('component-engineer', 'red test'))
+  applyHook(board, stopOf('component-engineer', 'abc123'))
+  applyHook(board, sendTo('abc123'))
+  assert.ok(applyHook(board, { hook_event_name: 'SubagentStop', agent_type: 'component-engineer' }))
+  assert.equal(items[0].status, 'done')
+})

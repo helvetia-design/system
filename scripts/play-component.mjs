@@ -4,6 +4,7 @@
  * Usage: pnpm play:component <component> [test-name filter] [--suite component|a11y|ssr] [--list]
  * With the `pnpm start:test` dev server it first waits for the watcher's rebuild of your edits. Runs queue: a
  * second run waits until the first is done. The test-name filter is matched literally, not as a regex.
+ * Off Linux, `--suite ssr` skips the screenshot comparisons: the baselines are Linux renders.
  * Exit code: Playwright's; 2 = bad arguments or no test file, 3 = no server on :4000 (DS_PORT),
  * 4 = the dev build failed, 5 = waited too long for the build or another run, 124 = hard timeout.
  */
@@ -19,7 +20,8 @@ const serverUrl = `http://localhost:${process.env.DS_PORT ?? '4000'}`
 const globalTimeoutMs = 4 * 60_000
 const hardTimeoutMs = globalTimeoutMs + 30_000
 const buildWaitMs = 3 * 60_000
-const queueWaitMs = hardTimeoutMs + 60_000
+// The holder may wait for a rebuild after it took the lock, then run up to the hard timeout.
+const queueWaitMs = buildWaitMs + hardTimeoutMs + 60_000
 const runLock = resolve(coreRoot, 'node_modules/.cache/ds-play.lock')
 
 const suites = {
@@ -139,7 +141,17 @@ if (!list && !(await serverIsUp())) {
     `no server on ${serverUrl}. The orchestrator starts the dev server once per run (pnpm start:test); report blocked instead of starting it.`,
   )
 }
-if (!list) await takeRunLock()
+if (!list) {
+  await takeRunLock()
+  // Edits made while this run sat in the queue start a rebuild of their own.
+  await waitForBuild()
+}
+
+// The SSR baselines are Linux renders; on another OS the run checks render and hydration, CI the pixels.
+const skipScreenshots = suite === 'ssr' && process.platform !== 'linux'
+if (skipScreenshots) {
+  console.error('play:component: SSR screenshots compare in CI only (Linux baselines); this run skips them')
+}
 
 const args = [
   'exec',
@@ -152,6 +164,7 @@ const args = [
   '--reporter=line',
   `--global-timeout=${globalTimeoutMs}`,
   ...(grep ? [`--grep=${escapeRegExp(grep)}`] : []),
+  ...(skipScreenshots ? ['--ignore-snapshots'] : []),
   ...(list ? ['--list'] : []),
 ]
 

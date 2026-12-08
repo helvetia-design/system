@@ -2,7 +2,7 @@
 
 # Workflow B — Bug fix
 
-**The escape hatch. One agent, no pipeline.** Routing a one-line fix through eight phases is
+**The escape hatch. One agent writes, no pipeline.** In the small-change lane its owners review read-only once (below). Routing a one-line fix through eight phases is
 how a team like this gets abandoned.
 
 ```text
@@ -11,9 +11,12 @@ bug report
        1 reproduce as a failing test  (red — tdd skill)
        2 grep every caller
        3 fix the root cause once      (green)
-  →  does the fix cross an ownership line?
-       no (the common case)  →  validate
-       yes                   →  escalate only the row that applies  →  validate
+  →  small-change lane?
+       yes  →  test-engineer ∥ a11y-expert ∥ documentation-engineer review read-only
+            →  component-engineer fixes the findings in one pass  →  validate
+       no   →  does the fix cross an ownership line?
+                 no (the common case)  →  validate
+                 yes                   →  escalate only the row that applies  →  validate
   →  ds-validate-component     (repro test passes, suite stays green)
   →  ds-changeset (patch)
   →  Figma drift check         (only if it applies — see ../ds-team.md)
@@ -28,8 +31,9 @@ lane the one 🧙 dispatch may also edit the story, `test/<name>.visual.html` an
 entry in `test/<name>.variants.ts`, in the same dispatch; otherwise the visual and SSR suites
 miss the variant. 🧪, 🛡️ and 📜 then review **read-only** in
 one parallel step and report findings; 🧙 fixes them in one more pass. Outside the lane the
-escalation table below applies. Name the dispatch's steps (`[steps 1-4]`) so the board books it
-once.
+escalation table below applies and the review step and the fix-findings pass (steps 3 and 4 on the board) are `skipped`. Name
+the steps of each dispatch so the board books them once: `[steps 1-2]` for reproduce and fix,
+`[steps 4-6]` on the `SendMessage` that continues 🧙 with the findings, validate and changeset.
 
 **PR body:** the orchestrator drafts it itself with `ds-pr-body` (plus `ds-issue-reply` when the
 run started from an issue), shows the drafts at the gate and posts after the human's OK.

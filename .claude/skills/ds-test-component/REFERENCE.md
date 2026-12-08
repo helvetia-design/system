@@ -514,15 +514,15 @@ packages/playwright/src/lib/components/
 ### Running Tests
 
 ```bash
-# Visual regression tests
-pnpm play -- --grep "button"
+# Component tests (needs the `pnpm start:test` dev server)
+pnpm play:component button
 
-# A11y tests (part of play)
-pnpm play -- --grep "a11y"
-
-# Component tests (part of play)
-pnpm play -- --grep "component"
+# A11y and SSR tests
+pnpm play:component button --suite a11y
+pnpm play:component button --suite ssr
 
 # Unit tests
 pnpm test -- button.util.spec.ts
 ```
+
+Visual regression tests compare in CI only.

@@ -40,7 +40,7 @@ same agent merge into one item `<emoji> **<Display name>**` with a nested number
 ```
 
 - **A — New component:** `👑 grill → ⚔️ plan ∥ 🛡️ a11y-plan → ⛔ gate → 🧙 implement (tdd) → 🧝 tokens → ⛔ visual gate → 🧪 coverage-review + visual ∥ 🛡️ a11y-test ∥ 📜 docs → 🧝 audit ∥ 🛡️ audit ∥ 🧙 polish-audit ∥ 👑 code-review → 🧙 repair → 🧙 validate → 🧙 changeset → 🗺️ pr-body ∥ reply`
-- **B — Bug fix:** `🧙 reproduce (red) → 🧙 fix (green) → 🧙 validate → 🧙 changeset (patch) → 🧚 drift check → 👑 pr-body ∥ reply`
+- **B — Bug fix:** `🧙 reproduce (red) → 🧙 fix (green) → 🧪 review ∥ 🛡️ review ∥ 📜 review → 🧙 fix findings → 🧙 validate → 🧙 changeset (patch) → 🧚 drift check → 👑 pr-body ∥ reply`
 - **C — Feature:** `👑 grill → ⚔️ plan → ⛔ gate → 🧙 modify (tdd) → 🧝 tokens → 🧪 coverage-review + visual ∥ 🛡️ a11y-test ∥ 📜 docs → 🧝 audit ∥ 🛡️ audit ∥ 🧙 polish-audit ∥ 👑 code-review → 🧙 changeset (minor) → 🧚 drift check → 🗺️ pr-body ∥ reply`
 - **D — Component into Figma:** `⚔️ plan → 🧝 tokens → ⛔ gate → 🧚 map + default → ⛔ default gate → 🧚 fan-out + review + copy me + anatomy + measurements ∥ 📜 guidelines + stories → ⛔ approve Figma`
 - **E — Deprecation:** `👑 grill → ⚔️ plan → ⛔ gate → 🧙 deprecate (tdd) → 🧝 tokens → 🧪 coverage-review + visual ∥ 📜 docs → 🧙 validate ∥ 👑 code-review → 🧙 changeset (minor) → 🧚 drift check → 🗺️ pr-body ∥ reply`
@@ -93,7 +93,7 @@ and every agent return, gate and status board is a turn. Keep that context _shor
   and writes no test file. A failing suite or an unclear bug goes to the agent that owns it.
 - **The orchestrator owns the dev server.** Right after `board.mjs start`, start it once in the
   background with `pnpm start:test` (port 4000) and stop it when the run ends: every workflow in
-  which an agent tests, measures or renders on it (A, B, C, D, E, G, J). `start:test`, not
+  which an agent tests, measures or renders on it (A, B, C, D, E, E′, G, H, I, J). `start:test`, not
   `pnpm start`: it builds the SSR test bundle the `🧬 SSR` project needs and opens no browser
   window. Agents never start or stop it; an agent that finds no server reports `BLOCKED`.
 - **Don't wait for the whole parallel step.** An audit or review starts as soon as the agents
@@ -123,6 +123,8 @@ and every agent return, gate and status board is a turn. Keep that context _shor
 - **Continue an agent instead of starting a new one — while its history is small.** When the
   same agent comes back for the next step (🧙 render check → modify → changeset, 📜 stories →
   recipe), `SendMessage` it: a fresh dispatch re-reads every file the first one already read.
+  When the message moves it to another board step, end the `message` with `[steps N]`; without
+  the tag the board reopens the step the agent worked on last.
   **Exception: 🧚 ux-designer.** Its Figma runs grow past 100k tokens and a resumed agent
   re-pays that history every turn, so it is one fresh dispatch per stretch between checkpoints
   (Workflow D → Dispatch). A small follow-up (flip a checkpoint, fix one value) may still resume it.

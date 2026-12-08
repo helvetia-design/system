@@ -171,7 +171,8 @@ The audits produce findings files; `code-review` reports inline. All converge on
 
 Each review starts when its own inputs are back, not when all of step 4 is: 🧝 token-audit and
 🧙 polish-audit read only component source and SCSS, so they start as soon as step 3 is done;
-🛡️ a11y-audit follows 🛡️'s own step-4 return (continue that agent); `code-review` waits for
+🛡️ a11y-audit follows 🛡️'s own step-4 return (continue that agent, message ending in
+`[step 8.2]`, the board's audit item); `code-review` waits for
 the whole of step 4. None of them runs Playwright.
 
 **6 · Repair** — route findings by owner: source and behavior-test gaps → component-engineer (`ds-repair-component`),

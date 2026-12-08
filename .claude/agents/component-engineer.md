@@ -22,7 +22,9 @@ production-ready components, and you keep the existing ones working.
   cycles at the plan's agreed test seams.
 - Own the behavior tests — `test/<name>.spec.ts`, `test/<name>.component.play.ts` and the Page
   Object `packages/playwright/src/lib/components/<name>.po.ts`. Visual/SSR/variants and
-  integration tests are the test-engineer's; `.a11y.play.ts` is the a11y-expert's.
+  integration tests are the test-engineer's; `.a11y.play.ts` is the a11y-expert's. Exception:
+  in the small-change lane of Workflows B and C you also write the story, `test/<name>.variants.ts`
+  and the variant list in `test/<name>.a11y.play.ts` (`docs/agents/ds-team.md` → Small-change lane).
 - Maintain existing web components.
 - Reuse existing components, utilities and design tokens.
 - Consume tokens; never author them (see Constraints).

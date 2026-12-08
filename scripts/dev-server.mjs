@@ -22,7 +22,21 @@ function save() {
 }
 save()
 
-const child = spawn('pnpm', ['exec', 'stencil', 'build', '--dev', '--serve', '--watch'], {
+// The styles build runs here, after the state file exists, so a test run started now waits instead of failing.
+const styles = spawn('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@helvetia-design/styles'], {
+  cwd: resolve(coreRoot, '../..'),
+  stdio: ['ignore', 'inherit', 'inherit'],
+})
+let child = styles
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal))
+const stylesCode = await new Promise(done => styles.on('exit', (code, signal) => done(code ?? signal)))
+if (stylesCode !== 0) {
+  rmSync(stateFile, { force: true })
+  console.error(`start:test: the styles build failed (${stylesCode})`)
+  process.exit(typeof stylesCode === 'number' ? stylesCode : 1)
+}
+
+child = spawn('pnpm', ['exec', 'stencil', 'build', '--dev', '--serve', '--watch'], {
   cwd: coreRoot,
   stdio: ['ignore', 'pipe', 'pipe'],
   env: { ...process.env, DS_DEVELOPMENT: 'true', DS_SILENT: 'true', DS_SSR_TESTING: 'true' },
@@ -40,7 +54,6 @@ for (const [stream, out] of [
   })
 }
 
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal))
 child.on('exit', code => {
   rmSync(stateFile, { force: true })
   process.exit(code ?? 0)

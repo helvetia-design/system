@@ -211,53 +211,76 @@ function resume(entry, now) {
   entry.at = now
 }
 
+/** Marks the items of `refs` working as one group of `agent`; null when the refs name no item. */
+function startGroup(board, refs, agent, info, agentId) {
+  const covered = refs.flatMap(ref => itemsOf(board, ref))
+  if (!covered.length) return null
+  board.groups ??= {}
+  const id = `g${Object.keys(board.groups).length + 1}`
+  const now = Date.now()
+  board.groups[id] = { agent, refs, startedAt: now, at: now, ...(agentId && { agentId }) }
+  for (const item of covered) {
+    mark(item, 'working', info)
+    delete item.startedAt
+    delete item.agentId
+    item.group = id
+  }
+  return id
+}
+
 /** Applies a Claude Code hook event; false when it changes nothing. */
 export function applyHook(board, e) {
   const items = board.steps.flatMap(s => s.items)
+  const groups = board.groups ?? {}
   if (e.hook_event_name === 'PreToolUse' && e.tool_name === 'Agent') {
     const agent = e.tool_input?.subagent_type
     const description = e.tool_input?.description || ''
     const tag = description.match(STEPS_TAG) || (e.tool_input?.prompt || '').match(STEPS_TAG)
     const info = description.replace(STEPS_TAG, '')
-    if (tag) {
-      const refs = expandRefs(tag[1])
-      const covered = refs.flatMap(ref => itemsOf(board, ref))
-      if (covered.length) {
-        board.groups ??= {}
-        const id = `g${Object.keys(board.groups).length + 1}`
-        const now = Date.now()
-        board.groups[id] = { agent, refs, startedAt: now, at: now }
-        for (const item of covered) {
-          mark(item, 'working', info)
-          delete item.startedAt
-          item.group = id
-        }
-        return true
-      }
-    }
+    if (tag && startGroup(board, expandRefs(tag[1]), agent, info)) return true
     const item = items.find(i => i.agent === agent && ['todo', 'waiting'].includes(i.status))
     if (!item) return false
     mark(item, 'working', info)
+    // A fresh agent: nothing of an earlier dispatch on this item may route its stop.
+    delete item.group
+    delete item.agentId
     return true
   }
-  // A SendMessage continues an agent that already returned: its step is working again, not done.
+  // A SendMessage continues an agent that already returned. With `[steps …]` in it, the agent takes
+  // those steps; without, its last step is working again, not done.
   if (e.hook_event_name === 'PreToolUse' && e.tool_name === 'SendMessage') {
     const to = e.tool_input?.to
     if (!to) return false
     const now = Date.now()
-    const [groupId, group] = Object.entries(board.groups ?? {}).find(([, g]) => g.agentId === to) ?? []
-    if (group) {
-      const members = items.filter(i => i.group === groupId && i.status === 'done')
+    const owners = [
+      ...Object.entries(groups)
+        .filter(([, g]) => g.agentId === to)
+        .map(([groupId, g]) => ({ groupId, group: g, agent: g.agent, at: g.at || 0 })),
+      ...items.filter(i => !i.group && i.agentId === to).map(i => ({ item: i, agent: i.agent, at: i.at || 0 })),
+    ].sort((a, b) => b.at - a.at)
+    const last = owners[0]
+    if (!last) return false
+    const tag = `${e.tool_input?.message || ''}\n${e.tool_input?.summary || ''}`.match(STEPS_TAG)
+    if (tag) {
+      // The step it came from stays done; the agent id moves to the new group.
+      if (last.group) delete last.group.agentId
+      else delete last.item.agentId
+      if (startGroup(board, expandRefs(tag[1]), last.agent, '', to)) return true
+      if (last.group) last.group.agentId = to
+      else last.item.agentId = to
+    }
+    if (last.group) {
+      const members = items.filter(i => i.group === last.groupId && i.status === 'done')
       if (!members.length) return false
       for (const member of members) {
         mark(member, 'working')
         delete member.startedAt
       }
-      resume(group, now)
+      resume(last.group, now)
       return true
     }
-    const item = items.find(i => i.agentId === to && i.status === 'done')
-    if (!item) return false
+    const item = last.item
+    if (item.status !== 'done') return false
     const spent = { startedAt: item.startedAt, at: item.at }
     mark(item, 'working')
     Object.assign(item, spent)
@@ -266,12 +289,17 @@ export function applyHook(board, e) {
   }
   if (e.hook_event_name === 'SubagentStop' && e.agent_type) {
     const agentId = agentIdOf(e.agent_transcript_path)
-    const working = items.filter(i => i.agent === e.agent_type && i.status === 'working')
-    // Two agents of one type can run at once; the id picks the one that was resumed.
-    const item = working.find(i => (i.group ? board.groups?.[i.group]?.agentId : i.agentId) === agentId) ?? working[0]
+    // A group belongs to the agent it was dispatched to, whatever agents its steps name.
+    const ownerOf = i => (i.group ? groups[i.group] : i)
+    const working = items.filter(i => i.status === 'working' && ownerOf(i)?.agent === e.agent_type)
+    // Two agents of one type can run at once: the id picks a resumed one; a fresh one has no id yet.
+    // Without a transcript there is no id to tell them apart, and closing some card beats a stuck one.
+    const item = agentId
+      ? (working.find(i => ownerOf(i).agentId === agentId) ?? working.find(i => !ownerOf(i).agentId))
+      : (working.find(i => !ownerOf(i).agentId) ?? working[0])
     if (!item) return false
     const tokens = tokensOf(e.agent_transcript_path)
-    const group = item.group && board.groups?.[item.group]
+    const group = item.group && groups[item.group]
     if (group) {
       for (const member of items.filter(i => i.group === item.group && i.status === 'working')) mark(member, 'done')
       group.at = Date.now()

@@ -14,7 +14,7 @@
     "_dev": "====================================================== Development ================================================",
     "start": "turbo run build --filter=@helvetia-design/styles && pnpm --filter @helvetia-design/core start",
     "start:force": "npm run styles && pnpm --filter @helvetia-design/core start",
-    "start:test": "turbo run build --filter=@helvetia-design/styles && pnpm --filter @helvetia-design/core start:test",
+    "start:test": "pnpm --filter @helvetia-design/core start:test",
     "docs": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/ag-grid && node scripts/build-docs.mjs --serve && storybook dev -p 6006 --config-dir apps/storybook/.storybook",
     "docs:preview": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/ag-grid --force && node scripts/build-docs.mjs && http-server apps/storybook/dist -p 6006",
     "toky": "pnpm --filter toky dev",
