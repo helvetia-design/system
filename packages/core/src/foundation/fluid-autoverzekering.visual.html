@@ -1,0 +1,1658 @@
+<!doctype html>
+<html dir="ltr" lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <title>Fluid – autoverzekering page</title>
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+    <style>
+      /* Fixture-only custom CSS: no DS equivalent for these parts. Tokens only. */
+      .page-topbar {
+        background: var(--ds-alias-surface-sky);
+        min-block-size: var(--_topbar-h);
+        display: grid;
+        place-items: center;
+        padding-inline: var(--ds-device-container-gutter-page);
+      }
+      .page-top {
+        position: relative;
+        --_topbar-h: var(--ds-alias-size-control-sm);
+        --_meta-h: var(--ds-alias-size-control-base);
+      }
+      .page-meta {
+        display: none;
+      }
+      .page-nav ds-app-navbar {
+        --app-navbar-background: var(--ds-alias-surface-white);
+        --app-navbar-button-color-text: var(--ds-alias-text-color-primary);
+        --app-navbar-button-color-background: var(--ds-alias-surface-grey);
+      }
+      .nav-search {
+        --button-color-text: var(--ds-alias-text-color-primary);
+        --button-color-background: var(--ds-alias-surface-grey);
+        --button-color-border: var(--ds-alias-surface-grey);
+      }
+      .page-nav a[slot='menu-end'] {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ds-device-space-3xs);
+        padding-inline: var(--ds-device-space-xs);
+        color: var(--ds-alias-text-color-primary);
+        font-weight: var(--ds-alias-text-weight-bold);
+        text-decoration: none;
+      }
+      .hero {
+        position: relative;
+        margin-block-end: calc(var(--_shape) / 2); /* below lg the shape hangs fully under the panel */
+        --_hero-unit: var(
+          --ds-device-space-4xl
+        ); /* 128 at 1440: the source hero is 688 = 5.5 units, its nav clearance 160 = 1.25 */
+        --_hero-split: 3fr 5fr; /* text : photo = 525 : 867 in the source */
+        --_shape: var(--ds-device-space-3xl);
+      }
+      .hero-media picture {
+        --picture-radius: var(--ds-alias-radius-none);
+      }
+      .hero-media img {
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+      }
+      .hero-panel {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-device-space-lg);
+        background: var(--ds-alias-surface-yellow);
+        padding: var(--ds-device-space-lg) var(--ds-device-container-gutter-page) var(--ds-device-space-md);
+      }
+      .hero-back {
+        display: none;
+        color: var(--ds-alias-text-color-primary);
+        text-decoration: none;
+        font-weight: var(--ds-alias-text-weight-bold);
+        align-items: center;
+        gap: var(--ds-device-space-2xs);
+      }
+      .hero-shape {
+        position: absolute;
+        inset-inline-end: var(--ds-device-container-gutter-page);
+        inset-block-end: calc(var(--_shape) / -1);
+      }
+      .hero-shape ds-shape {
+        --shape-size: var(--_shape);
+      }
+      .hero-panel ul.unordered-list {
+        margin-block: 0; /* the panel flex gap sets the rhythm */
+        margin-inline-start: var(--ds-device-space-md); /* room for the ✓ marker, aligned to the text gutter */
+      }
+      .text-image img {
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: 2 / 1;
+        object-fit: cover;
+        border-radius: var(--ds-alias-radius-base);
+      }
+      .text-image.badge-image img {
+        aspect-ratio: 5 / 4; /* the award badge keeps its shape at every width */
+      }
+      .section-title {
+        display: block;
+        margin-block-end: var(--ds-device-space-xl);
+      }
+      .visually-hidden {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* Comparison table: never reflows, scrolls horizontally below the lg switch. */
+      .table-scroll {
+        position: relative; /* contains the absolutely positioned visually-hidden text */
+        overflow-x: auto;
+      }
+      .table-scroll .ds-table {
+        /* the lg layout's content width (64em minus both page gutters): narrower wrappers scroll instead of squeezing */
+        min-inline-size: calc(64em - 2 * var(--ds-device-container-gutter-page));
+        --table-cell-py: var(--ds-device-space-lg);
+      }
+      .table-scroll tbody th {
+        font-weight: var(--ds-alias-text-weight-regular);
+      }
+      .table-scroll .ds-table td {
+        text-align: center;
+      }
+      .advice img {
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        inline-size: 100%;
+      }
+      .steps-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-device-space-lg);
+        margin: 0;
+        padding: 0;
+        list-style: none; /* the ✓ icons replace the decimal markers; <ol> keeps the order for assistive tech */
+      }
+      .steps-list li {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--ds-device-space-sm);
+      }
+      .doc-lists {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-device-space-xl);
+      }
+
+      /* Footer: rounded card inset in the page gutter, share tab hanging from its top edge. */
+      .footer-card {
+        position: relative;
+        background: var(--ds-alias-surface-primary);
+        color: var(--ds-alias-text-color-white);
+        border-radius: var(--ds-alias-radius-lg);
+        padding: var(--ds-device-space-md);
+        --_footer-pad: var(--ds-device-space-md);
+      }
+      .footer-share {
+        overflow: hidden;
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: var(--_footer-pad);
+        background: var(--ds-alias-surface-white);
+        border-radius: 0 0 var(--ds-alias-radius-base) var(--ds-alias-radius-base);
+      }
+      .footer-share ds-button {
+        --button-color-background: var(
+          --ds-alias-surface-white
+        ); /* white tab like the source, tertiary is light grey */
+        --button-radius: 0 0 var(--ds-alias-radius-base) var(--ds-alias-radius-base);
+      }
+      .footer-logo {
+        display: block;
+        inline-size: fit-content; /* keeps the logo link out from under the share tab */
+        padding-block: var(--ds-device-space-xl) var(--ds-device-space-lg);
+      }
+      .footer-links {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .footer-links li {
+        border-block-end: var(--ds-alias-border-width-base) solid var(--ds-alias-border-color-white-subtle);
+      }
+      .footer-links a,
+      .footer-meta a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .footer-links a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: var(--ds-device-space-md);
+        font-weight: var(--ds-alias-text-weight-bold);
+      }
+      .footer-card .footer-cols {
+        display: none;
+      }
+      .footer-bottom {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--ds-device-space-lg);
+        padding-block: var(--ds-device-space-lg) var(--ds-device-space-md);
+      }
+      .footer-social,
+      .footer-meta {
+        display: flex;
+        align-items: center;
+        gap: var(--ds-device-space-lg);
+      }
+      .footer-social a {
+        color: inherit;
+      }
+      .footer-meta {
+        flex-direction: column;
+        gap: var(--ds-device-space-md);
+      }
+      .footer-meta a {
+        font-weight: var(--ds-alias-text-weight-regular);
+      }
+
+      .to-top {
+        position: fixed;
+        inset-block-end: var(--ds-device-space-md);
+        inset-inline-end: var(--ds-device-space-md);
+        z-index: 999;
+      }
+
+      /* Testing aids: viewport badge + fluid/stepped toggle. */
+      .test-aids {
+        position: fixed;
+        inset-block-end: var(--ds-alias-space-gap-xs);
+        inset-inline-start: var(--ds-alias-space-gap-xs);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: var(--ds-alias-space-gap-xs);
+        padding: var(--ds-alias-space-padding-2xs) var(--ds-alias-space-padding-xs);
+        border-radius: var(--ds-alias-radius-base);
+        background: var(--ds-alias-surface-primary);
+        color: var(--ds-alias-text-color-white);
+        font: var(--ds-alias-text-weight-bold) var(--ds-alias-text-size-sm) / 1.25 monospace;
+      }
+      .test-aids button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: var(--ds-alias-border-width-base) solid currentcolor;
+        border-radius: var(--ds-alias-radius-xs);
+        padding-inline: var(--ds-alias-space-padding-xs);
+        cursor: pointer;
+      }
+      .test-aids button[aria-pressed='true'] {
+        background: var(--ds-alias-surface-white);
+        color: var(--ds-alias-text-color-primary);
+      }
+      .test-aids[hidden] {
+        display: none;
+      }
+      /* Card CTAs: align-items: center on the card shrink-wraps ds-card-actions, so the full-width button had no width to fill. */
+      ds-card[align='center'] ds-card-actions {
+        align-self: stretch;
+      }
+      @media (width >= 48em) {
+        .cta-wide {
+          flex: none;
+          inline-size: auto; /* the wide attribute makes CTAs full width below md only */
+          max-inline-size: 100%; /* long labels wrap inside the card instead of overflowing */
+        }
+        .hero-panel {
+          padding-block: var(--ds-device-space-xl);
+        }
+        .footer-card {
+          padding: var(--ds-device-space-md) var(--ds-device-space-xl) var(--ds-device-space-xl);
+          --_footer-pad: var(--ds-device-space-xl);
+        }
+      }
+      @container ds-grid (width >= 48em) {
+        .text-image:not(.badge-image) img {
+          aspect-ratio: 3 / 2; /* crop follows the columns, which switch on the same container query */
+        }
+        .md-last {
+          order: 2;
+        }
+      }
+      @media (width >= 64em) {
+        .page-nav {
+          position: absolute;
+          inset-inline: var(--ds-device-space-base);
+          inset-block-start: calc(var(--_topbar-h) + var(--_meta-h) + var(--ds-device-space-base));
+          z-index: 10;
+        }
+        .page-meta {
+          position: absolute;
+          inset-inline: 0;
+          inset-block-start: var(--_topbar-h);
+          z-index: 10; /* the meta bar overlays the top of the hero like the source */
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: var(--ds-alias-surface-primary);
+          color: var(--ds-alias-text-color-white);
+          min-block-size: var(--_meta-h);
+          padding-inline: var(--ds-device-container-gutter-page);
+          gap: var(--ds-device-space-lg);
+        }
+        .page-meta a {
+          color: inherit;
+          text-decoration: none;
+        }
+        .page-meta a[aria-current] {
+          border-block-end: var(--ds-alias-border-width-base) solid var(--ds-alias-border-color-white);
+        }
+        .nav-search {
+          display: none;
+        }
+        .page-nav ds-app-navbar {
+          border-radius: var(--ds-alias-radius-lg);
+          box-shadow: var(--ds-alias-shadow-box-base);
+          overflow: hidden;
+        }
+        .hero {
+          margin-block-end: 0;
+          display: grid;
+          grid-template-columns: var(--_hero-split);
+          min-block-size: calc(var(--_hero-unit) * 5.5);
+          --_shape: calc(var(--ds-device-space-4xl) * 1.5);
+        }
+        .hero-shape {
+          inset-block-end: calc(var(--_shape) / -3);
+        }
+        .hero-media {
+          position: relative;
+          order: 2;
+        }
+        .hero-media picture,
+        .hero-media img {
+          position: absolute;
+          inset: 0;
+          block-size: 100%;
+          aspect-ratio: auto;
+        }
+        .hero-panel {
+          order: 1;
+          justify-content: center;
+          padding-block: calc(var(--_hero-unit) * 1.25) var(--ds-device-space-xl);
+        }
+        .hero-back {
+          display: inline-flex;
+        }
+        .footer-card .footer-cols {
+          display: flex;
+        }
+        .footer-acc {
+          display: none;
+        }
+        .footer-bottom {
+          flex-direction: row;
+          justify-content: space-between;
+        }
+        .footer-meta {
+          flex-direction: row;
+          gap: var(--ds-device-space-lg);
+        }
+      }
+      /* Stepped mode: legacy mobile/tablet/desktop device values via the same breakpoints (testing aid). */
+      :root[data-stepped],
+      :root[data-stepped] [data-theme] {
+        --ds-device-text-size-none: var(--ds-device-text-size-none-mobile);
+        --ds-device-text-size-xs: var(--ds-device-text-size-xs-mobile);
+        --ds-device-text-size-sm: var(--ds-device-text-size-sm-mobile);
+        --ds-device-text-size-base: var(--ds-device-text-size-base-mobile);
+        --ds-device-text-size-md: var(--ds-device-text-size-md-mobile);
+        --ds-device-text-size-lg: var(--ds-device-text-size-lg-mobile);
+        --ds-device-text-size-xl: var(--ds-device-text-size-xl-mobile);
+        --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-mobile);
+        --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-mobile);
+        --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-mobile);
+        --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-mobile);
+        --ds-device-space-none: var(--ds-device-space-none-mobile);
+        --ds-device-space-3xs: var(--ds-device-space-3xs-mobile);
+        --ds-device-space-2xs: var(--ds-device-space-2xs-mobile);
+        --ds-device-space-xs: var(--ds-device-space-xs-mobile);
+        --ds-device-space-sm: var(--ds-device-space-sm-mobile);
+        --ds-device-space-base: var(--ds-device-space-base-mobile);
+        --ds-device-space-md: var(--ds-device-space-md-mobile);
+        --ds-device-space-lg: var(--ds-device-space-lg-mobile);
+        --ds-device-space-xl: var(--ds-device-space-xl-mobile);
+        --ds-device-space-2xl: var(--ds-device-space-2xl-mobile);
+        --ds-device-space-3xl: var(--ds-device-space-3xl-mobile);
+        --ds-device-space-4xl: var(--ds-device-space-4xl-mobile);
+        --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-mobile);
+        --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-mobile);
+        --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-mobile);
+        --ds-device-container-space: var(--ds-device-container-space-mobile);
+      }
+      @media (width >= 48em) {
+        :root[data-stepped],
+        :root[data-stepped] [data-theme] {
+          --ds-device-text-size-none: var(--ds-device-text-size-none-tablet);
+          --ds-device-text-size-xs: var(--ds-device-text-size-xs-tablet);
+          --ds-device-text-size-sm: var(--ds-device-text-size-sm-tablet);
+          --ds-device-text-size-base: var(--ds-device-text-size-base-tablet);
+          --ds-device-text-size-md: var(--ds-device-text-size-md-tablet);
+          --ds-device-text-size-lg: var(--ds-device-text-size-lg-tablet);
+          --ds-device-text-size-xl: var(--ds-device-text-size-xl-tablet);
+          --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-tablet);
+          --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-tablet);
+          --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-tablet);
+          --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-tablet);
+          --ds-device-space-none: var(--ds-device-space-none-tablet);
+          --ds-device-space-3xs: var(--ds-device-space-3xs-tablet);
+          --ds-device-space-2xs: var(--ds-device-space-2xs-tablet);
+          --ds-device-space-xs: var(--ds-device-space-xs-tablet);
+          --ds-device-space-sm: var(--ds-device-space-sm-tablet);
+          --ds-device-space-base: var(--ds-device-space-base-tablet);
+          --ds-device-space-md: var(--ds-device-space-md-tablet);
+          --ds-device-space-lg: var(--ds-device-space-lg-tablet);
+          --ds-device-space-xl: var(--ds-device-space-xl-tablet);
+          --ds-device-space-2xl: var(--ds-device-space-2xl-tablet);
+          --ds-device-space-3xl: var(--ds-device-space-3xl-tablet);
+          --ds-device-space-4xl: var(--ds-device-space-4xl-tablet);
+          --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-tablet);
+          --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-tablet);
+          --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-tablet);
+          --ds-device-container-space: var(--ds-device-container-space-tablet);
+        }
+      }
+      @media (width >= 64em) {
+        :root[data-stepped],
+        :root[data-stepped] [data-theme] {
+          --ds-device-text-size-none: var(--ds-device-text-size-none-desktop);
+          --ds-device-text-size-xs: var(--ds-device-text-size-xs-desktop);
+          --ds-device-text-size-sm: var(--ds-device-text-size-sm-desktop);
+          --ds-device-text-size-base: var(--ds-device-text-size-base-desktop);
+          --ds-device-text-size-md: var(--ds-device-text-size-md-desktop);
+          --ds-device-text-size-lg: var(--ds-device-text-size-lg-desktop);
+          --ds-device-text-size-xl: var(--ds-device-text-size-xl-desktop);
+          --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-desktop);
+          --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-desktop);
+          --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-desktop);
+          --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-desktop);
+          --ds-device-space-none: var(--ds-device-space-none-desktop);
+          --ds-device-space-3xs: var(--ds-device-space-3xs-desktop);
+          --ds-device-space-2xs: var(--ds-device-space-2xs-desktop);
+          --ds-device-space-xs: var(--ds-device-space-xs-desktop);
+          --ds-device-space-sm: var(--ds-device-space-sm-desktop);
+          --ds-device-space-base: var(--ds-device-space-base-desktop);
+          --ds-device-space-md: var(--ds-device-space-md-desktop);
+          --ds-device-space-lg: var(--ds-device-space-lg-desktop);
+          --ds-device-space-xl: var(--ds-device-space-xl-desktop);
+          --ds-device-space-2xl: var(--ds-device-space-2xl-desktop);
+          --ds-device-space-3xl: var(--ds-device-space-3xl-desktop);
+          --ds-device-space-4xl: var(--ds-device-space-4xl-desktop);
+          --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-desktop);
+          --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-desktop);
+          --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-desktop);
+          --ds-device-container-space: var(--ds-device-container-space-desktop);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <ds-root>
+      <header class="page-top">
+        <div class="page-topbar">
+          <ds-text size="sm" bold align="center">Wij maken deel uit van de Helvetia Baloise Group</ds-text>
+        </div>
+        <div class="page-meta">
+          <nav class="ds-stack as-row gap-lg" aria-label="Sitesecties">
+            <a href="#" aria-current="page"><strong>Privé</strong></a
+            ><a href="#">Professioneel</a><a href="#">Over ons</a><a href="#">Contact &amp; Service</a
+            ><a href="#">Jobs</a>
+          </nav>
+          <div class="ds-stack as-row gap-xs">
+            <ds-button square size="sm" color="tertiary" inverted href="#" aria-label="NL, Nederlands">NL</ds-button>
+            <ds-button
+              square
+              size="sm"
+              color="tertiary"
+              inverted
+              icon="search"
+              href="#"
+              aria-label="Zoeken"
+            ></ds-button>
+          </div>
+        </div>
+        <div class="page-nav">
+          <ds-app-navbar container="page">
+            <a href="/" slot="brand"><ds-logo></ds-logo></a>
+            <a href="#" slot="menu-end">Voertuigen</a>
+            <a href="#" slot="menu-end">Woning</a>
+            <a href="#" slot="menu-end">Gezin</a>
+            <a href="#" slot="menu-end">Sparen, beleggen &amp; beschermen</a>
+            <ds-button class="nav-search" slot="actions" icon="search" square href="#" aria-label="Zoeken"></ds-button>
+          </ds-app-navbar>
+        </div>
+      </header>
+
+      <main>
+        <div class="hero">
+          <div class="hero-media">
+            <picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture>
+          </div>
+          <div class="hero-panel">
+            <a class="hero-back" href="#"><ds-icon name="caret-left"></ds-icon> Voertuigen</a>
+            <ds-heading level="h1" visual-level="2xl">Autoverzekering | Mobility Safe 1</ds-heading>
+            <ul class="unordered-list has-icon-check">
+              <li>Een lagere premie voor veilige auto’s</li>
+              <li>Korting als je weinig kilometers rijdt</li>
+              <li>Bijstand bij een ongeval</li>
+            </ul>
+            <ds-text>Lees altijd eerst de hele pagina voor je een premie berekent.</ds-text>
+            <div><ds-button class="cta-wide" wide color="primary" href="#">Bereken je premie</ds-button></div>
+          </div>
+          <div class="hero-shape"><ds-shape color="yellow" rotation="180"></ds-shape></div>
+        </div>
+
+        <div class="ds-container">
+          <section class="text-image badge-image py-2xl" aria-labelledby="testaankoop-title">
+            <div class="ds-grid is-vcentered">
+              <div class="ds-col md-last @md:is-4 @lg:is-5">
+                <picture
+                  ><img
+                    src="/assets/images/placeholder.png"
+                    alt="Kwaliteitslabel Beste van de Test 09/2026 van Testaankoop"
+                /></picture>
+              </div>
+              <div class="ds-col @md:is-8 @lg:is-7">
+                <ds-stack space="lg" align="start">
+                  <ds-heading id="testaankoop-title" level="h2" visual-level="2xl"
+                    >Beste van de test volgens Testaankoop</ds-heading
+                  >
+                  <ds-text
+                    >Testaankoop bekroonde onze
+                    <strong>autoverzekering Burgerrechtelijke Aansprakelijkheid (BA) met Optie BM Safe</strong> met het
+                    kwaliteitslabel ‘<strong>Beste van de Test</strong>’.</ds-text
+                  >
+                  <ds-text
+                    >Waarom? Omdat je kunt rekenen op
+                    <strong>24/7 bijstand na een schadegeval, in België én in het buitenland</strong>. Bovendien kun je
+                    met de optie <strong>BM Safe</strong> je bonus-malus behouden na een schadegeval. De voorwaarden en
+                    meer details hierover vind je wat verder op deze pagina. Ook onze
+                    <strong>duidelijke en vlot leesbare voorwaarden</strong> maken het verschil. Testaankoop noemt die
+                    als één van de sterke troeven van onze verzekering.</ds-text
+                  >
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="electric-title">
+            <ds-card color="red" align="center" space="md">
+              <ds-brand-icon
+                src="/assets/images/brand-icons/electric-car-ins-red.svg"
+                color="red"
+                size="lg"
+              ></ds-brand-icon>
+              <ds-card-header
+                ><h2>
+                  <span id="electric-title" class="ds-title">Rijd je elektrisch? Lees hier meer</span>
+                </h2></ds-card-header
+              >
+              <ds-card-actions
+                ><ds-button class="cta-wide" wide color="primary" href="#">Meer info</ds-button></ds-card-actions
+              >
+            </ds-card>
+          </section>
+
+          <section class="py-2xl">
+            <ds-heading id="table-title" class="section-title" level="h2" visual-level="xl"
+              >Wat is inbegrepen in de autoverzekeringen van Baloise?</ds-heading
+            >
+            <div class="table-scroll" role="region" aria-labelledby="table-title" tabindex="0">
+              <table class="ds-table is-wide">
+                <thead>
+                  <tr>
+                    <th scope="col"><span class="visually-hidden">Dekking</span></th>
+                    <th scope="col">Burgerrechtelijke aansprakelijkheid (BA)</th>
+                    <th scope="col">BA + Kleine Omnium</th>
+                    <th scope="col">BA + Grote Omnium</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Schade aan derden</th>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Diefstal of poging tot diefstal</th>
+                    <td><span class="visually-hidden">niet inbegrepen</span></td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Inbraak of poging tot inbraak</th>
+                    <td><span class="visually-hidden">niet inbegrepen</span></td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Brand</th>
+                    <td><span class="visually-hidden">niet inbegrepen</span></td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Glasbreuk</th>
+                    <td><span class="visually-hidden">niet inbegrepen</span></td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Schade door dieren (aanrijding of knagen)</th>
+                    <td><span class="visually-hidden">niet inbegrepen</span></td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Natuurevenementen</th>
+                    <td><span class="visually-hidden">niet inbegrepen</span></td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Schade aan je eigen voertuig</th>
+                    <td><span class="visually-hidden">niet inbegrepen</span></td>
+                    <td><span class="visually-hidden">niet inbegrepen</span></td>
+                    <td>
+                      <ds-brand-icon
+                        src="/assets/images/brand-icons/insurances-green.svg"
+                        color="green"
+                        size="sm"
+                      ></ds-brand-icon
+                      ><span class="visually-hidden">inbegrepen</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="not-covered-title">
+            <div class="ds-grid">
+              <div class="ds-col @lg:is-one-third">
+                <ds-heading id="not-covered-title" level="h2" visual-level="2xl"
+                  >Wat is niet verzekerd in onze autoverzekering?</ds-heading
+                >
+              </div>
+              <div class="ds-col @lg:is-half">
+                <ds-stack space="md" align="start">
+                  <ds-heading level="h3" visual-level="xl">BA</ds-heading
+                  ><ds-text
+                    >Deze lijst is niet limitatief. Check de Algemene Voorwaarden voor een volledige lijst van wat wel
+                    en niet verzekerd is in je autoverzekering.</ds-text
+                  ><ds-text>We komen niet tussen bij:</ds-text>
+                  <ul class="unordered-list has-icon-check">
+                    <li>schade aan je eigen auto;</li>
+                    <li>de eigen schade van de bestuurder;</li>
+                    <li>schade aan goederen die je vervoert voor je beroep en niet gratis vervoert;</li>
+                    <li>schade veroorzaakt door iemand die de verzekerde auto heeft gestolen, met of zonder geweld.</li>
+                  </ul>
+                  <ds-text>Bereik je bonus-malusgraad -2? Dan blijf je die behouden.</ds-text
+                  ><ds-text>Baloise kan de BM-2 wel herbekijken als je:</ds-text>
+                  <ul class="unordered-list has-icon-check">
+                    <li>3 of meer schadegevallen in fout hebt;</li>
+                    <li>een schadegeval met dronkenschap veroorzaakt;</li>
+                    <li>een schadegeval met opzet, fraude of vluchtmisdrijf pleegt;</li>
+                    <li>
+                      een schadegeval veroorzaakt waarbij blijkt dat je medisch niet meer geschikt bent om te rijden.
+                    </li>
+                  </ul>
+                  <ds-heading level="h3" visual-level="xl">Omnium</ds-heading
+                  ><ds-text>In volgende situaties zal je autoverzekering niet tussenkomen:</ds-text>
+                  <ul class="unordered-list has-icon-check">
+                    <li>opzettelijke schade veroorzaakt door een verzekerde;</li>
+                    <li>schade veroorzaakt door een bestuurder zonder geldig rijbewijs of met een rijverbod;</li>
+                    <li>
+                      als wij kunnen bewijzen dat de schade veroorzaakt is door een bestuurder die alcohol of drugs
+                      gebruikt heeft;
+                    </li>
+                    <li>
+                      als wij na diefstal kunnen aantonen dat het beveiligingssysteem dat het omschreven voertuig moest
+                      hebben, niet geplaatst is.
+                    </li>
+                  </ul>
+                  <ds-text
+                    >Deze lijst is niet limitatief. Check de Algemene Voorwaarden voor een volledige lijst van wat wel
+                    en niet verzekerd is in je autoverzekering.</ds-text
+                  >
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="options-title">
+            <div class="ds-grid">
+              <div class="ds-col @lg:is-one-third">
+                <ds-heading id="options-title" level="h2" visual-level="2xl"
+                  >Kies voor extra bescherming met onze keuzeverzekeringen</ds-heading
+                >
+              </div>
+              <div class="ds-col @lg:is-half">
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">BM Safe</span>
+                  <div slot="content">
+                    <ds-stack space="md" align="start">
+                      <ds-text>Zodra je bij Baloise bonus-malusgraad -2 bereikt, behoud je die graad.</ds-text>
+                      <ds-text
+                        >Zit je nog niet in BM-2 en veroorzaak je een verkeersongeval? Dan passen wij normaal je
+                        inschaling aan. Met BM Safe bescherm je jouw behaalde bonus-malusgraad. Wij passen die dus niet
+                        aan na een verkeersongeval.</ds-text
+                      >
+                      <ds-text
+                        >BM Safe is een aanvulling op de verzekering BA. De bijpremie stopt automatisch wanneer je BM-2
+                        hebt bereikt.</ds-text
+                      >
+                      <ds-text>Let op:</ds-text>
+                      <ul class="unordered-list has-icon-check">
+                        <li>dit geldt voor één schade per verzekeringsjaar.</li>
+                        <li>
+                          Deze uitbreiding geldt niet voor schade met verzwarende omstandigheden, bijvoorbeeld een
+                          schadegeval veroorzaakt door een bestuurder zonder geldig rijbewijs.
+                        </li>
+                      </ul>
+                    </ds-stack>
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Safety Pack Omnium</span>
+                  <div slot="content">
+                    <ds-text
+                      >Met het Safety Pack Omnium word je voertuig extra beschermd tegen kleine schade, zoals een
+                      gebroken spiegel of een kras na vandalisme. Je betaalt daarvoor een kleine bijpremie.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Verzekering bestuurder</span>
+                  <div slot="content">
+                    <ds-text
+                      >Ben je als bestuurder zelf gewond na een ongeval waarvoor je verantwoordelijk bent? Dan voorziet
+                      deze verzekering een vergoeding voor je lichamelijke schade.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Rechtsbijstand</span>
+                  <div slot="content">
+                    <ds-text
+                      >Heb je een geschil na een verkeersongeval? Met rechtsbijstand nemen wij de kosten van advocaat en
+                      expert ten laste, tot het bedrag in je polis.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Baloise Assistance Voertuigen</span>
+                  <div slot="content">
+                    <ds-text
+                      >Pech onderweg? Baloise Assistance takelt je voertuig af en brengt het naar een erkende garage, 24
+                      uur op 24 en 7 dagen op 7.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Baloise Assistance Voertuigen en Personen</span>
+                  <div slot="content">
+                    <ds-text
+                      >Naast hulp voor je voertuig regelen wij ook vervangend vervoer of een overnachting voor jou en je
+                      passagiers, in België en in het buitenland.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="simulate-title">
+            <div class="ds-grid is-multiline">
+              <div class="ds-col @md:is-half">
+                <ds-card color="green" align="center" space="md" fullheight>
+                  <ds-brand-icon
+                    src="/assets/images/brand-icons/calculator-green.svg"
+                    color="green"
+                    size="lg"
+                  ></ds-brand-icon>
+                  <ds-card-header
+                    ><h2>
+                      <span id="simulate-title" class="ds-title">Simuleer de premie van je autoverzekering online</span>
+                    </h2></ds-card-header
+                  >
+                  <ds-card-content
+                    >Je berekent de prijs van je autoverzekering makkelijk en snel online. Bekijk altijd eerst de hele
+                    productpagina.</ds-card-content
+                  >
+                  <ds-card-actions
+                    ><ds-button class="cta-wide" wide color="primary" href="#"
+                      >Bereken je premie</ds-button
+                    ></ds-card-actions
+                  >
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-half">
+                <ds-card color="yellow" align="center" space="md" fullheight>
+                  <ds-brand-icon
+                    src="/assets/images/brand-icons/speech-bubbles-tangerine.svg"
+                    color="yellow"
+                    size="lg"
+                  ></ds-brand-icon>
+                  <ds-card-header
+                    ><h2><span class="ds-title">Interesse in onze autoverzekering?</span></h2></ds-card-header
+                  >
+                  <ds-card-content
+                    >Heb je interesse en wil je meer info? Laat je adviseren door je makelaar.</ds-card-content
+                  >
+                  <ds-card-actions
+                    ><ds-button class="cta-wide" wide color="primary" href="#"
+                      >Laat een makelaar mij contacteren</ds-button
+                    ></ds-card-actions
+                  >
+                </ds-card>
+              </div>
+            </div>
+          </section>
+
+          <section class="text-image py-2xl" aria-labelledby="gezinsplan-title">
+            <div class="ds-grid is-vcentered">
+              <div class="ds-col @md:is-4 @lg:is-5">
+                <picture><img src="/assets/images/landscape-coast.jpg" alt="" /></picture>
+              </div>
+              <div class="ds-col @md:is-8 @lg:is-7">
+                <ds-stack space="lg" align="start">
+                  <ds-heading id="gezinsplan-title" level="h2" visual-level="2xl">Pakketvoordeel Gezinsplan</ds-heading>
+                  <ds-text
+                    >Als je onze autoverzekering bundelt met een
+                    <a class="ds-link" href="#"><strong>brandverzekering</strong></a> en
+                    <a class="ds-link" href="#"><strong>familiale verzekering</strong></a
+                    >, krijg je toegang tot het Gezinsplan.</ds-text
+                  >
+                  <ds-text>Ons Gezinsplan levert je enkele mooie voordelen op. Ontdek ze snel!</ds-text>
+                  <ds-button color="secondary" href="#">Gezinsplan</ds-button>
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <section class="text-image py-2xl" aria-labelledby="motor-title">
+            <div class="ds-grid is-vcentered">
+              <div class="ds-col @md:is-4 @lg:is-5">
+                <picture><img src="/assets/images/landscape-rainforest.jpg" alt="" /></picture>
+              </div>
+              <div class="ds-col @md:is-8 @lg:is-7">
+                <ds-stack space="lg" align="start">
+                  <ds-heading id="motor-title" level="h2" visual-level="2xl">Motorfiets</ds-heading>
+                  <ds-text>Verzeker je naast je personenwagen ook je motorfiets bij ons?</ds-text>
+                  <ds-text>Dan kun je tot 70 % korting krijgen op de premie van je motorfiets!</ds-text>
+                  <ds-button color="secondary" href="#">Motorverzekering</ds-button>
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <section class="text-image py-2xl" aria-labelledby="assistance-title">
+            <div class="ds-grid is-vcentered">
+              <div class="ds-col @md:is-4 @lg:is-5">
+                <picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture>
+              </div>
+              <div class="ds-col @md:is-8 @lg:is-7">
+                <ds-stack space="lg" align="start">
+                  <ds-heading id="assistance-title" level="h2" visual-level="2xl"
+                    >Bijstand via Baloise Assistance is inbegrepen bij je basis autoverzekering</ds-heading
+                  >
+                  <ds-text
+                    >Bij jouw autoverzekering Mobility Safe 1 is Baloise Assistance steeds inbegrepen. Bij een ongeval
+                    snelt Baloise Assistance je te hulp.</ds-text
+                  >
+                  <ds-text
+                    >T.: +32 3 870 95 70<br />M.:
+                    <a class="ds-link" href="mailto:assistance@baloise.be"
+                      ><strong>assistance@baloise.be</strong></a
+                    ></ds-text
+                  >
+                  <ds-button color="secondary" href="#">Baloise Assistance</ds-button>
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="steps-title">
+            <ds-card color="purple" space="lg">
+              <ds-card-content>
+                <div class="ds-grid">
+                  <div class="ds-col @lg:is-half">
+                    <ds-stack space="md" align="start">
+                      <ds-heading id="steps-title" level="h2" visual-level="2xl"
+                        >De weg naar je nieuwe autoverzekering</ds-heading
+                      >
+                      <ds-text size="lg" bold>Een autoverzekering van Baloise in slechts 3 stappen:</ds-text>
+                    </ds-stack>
+                  </div>
+                  <div class="ds-col @lg:is-half">
+                    <ol class="steps-list">
+                      <li>
+                        <ds-icon name="check" size="sm"></ds-icon>
+                        <div>
+                          <ds-heading level="h3" visual-level="md"
+                            >Bereken je premie online of maak een afspraak met je makelaar</ds-heading
+                          >
+                          <ds-text
+                            >Via onze handige online simulatietool bereken je in slechts enkele minuten jouw autopremie.
+                            Je kunt de simulatie omzetten naar een (vrijblijvende) offerte die we via e-mail naar je
+                            makelaar versturen. Hij nodigt je nadien uit op kantoor om alles samen te overlopen. Niet zo
+                            thuis in de online wereld? Je makelaar begeleidt je graag bij het berekenen van je premie.
+                            Maak dus gerust een afspraak op kantoor.</ds-text
+                          >
+                        </div>
+                      </li>
+                      <li>
+                        <ds-icon name="check" size="sm"></ds-icon>
+                        <div>
+                          <ds-heading level="h3" visual-level="md"
+                            >Bespreek je offerte samen met je makelaar</ds-heading
+                          >
+                          <ds-text
+                            >Je makelaar zal contact met je opnemen om je online offerte samen te bespreken. Of hij
+                            berekent de autopremie voor jou op kantoor. Hij analyseert welke formules en extra
+                            verzekeringen bij jou passen en adviseert vrijblijvend. Zo krijg je altijd een
+                            autoverzekering op jouw maat.</ds-text
+                          >
+                        </div>
+                      </li>
+                      <li>
+                        <ds-icon name="check" size="sm"></ds-icon>
+                        <div>
+                          <ds-heading level="h3" visual-level="md">Je makelaar regelt alles voor jou</ds-heading>
+                          <ds-text
+                            >Je eerste keer een autoverzekering? Of zit je bij een andere verzekeraar en wil je
+                            overstappen? Weet je niet juist wat er allemaal bij een autoverzekering komt kijken? Je
+                            makelaar volgt alles voor je op en staat ook achteraf voor je klaar bij schade, een ongeval
+                            of vragen.</ds-text
+                          >
+                        </div>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+              </ds-card-content>
+            </ds-card>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="faq-title">
+            <div class="ds-grid">
+              <div class="ds-col @lg:is-one-third">
+                <ds-heading id="faq-title" level="h2" visual-level="2xl">Veelgestelde vragen</ds-heading>
+              </div>
+              <div class="ds-col @lg:is-half">
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Is een autoverzekering verplicht?</span>
+                  <div slot="content">
+                    <ds-text
+                      >Ja, in België is een autoverzekering Burgerrechtelijke Aansprakelijkheid (BA) wettelijk verplicht
+                      voor elk voertuig dat op de openbare weg rijdt.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Wat is een verzekering BA Auto?</span>
+                  <div slot="content">
+                    <ds-text
+                      >De BA Auto dekt de schade die je met je voertuig aan anderen veroorzaakt. Schade aan je eigen
+                      voertuig valt er niet onder.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary"
+                    >Waarop moet je letten bij het kiezen van een goede autoverzekering? Hoe wordt de prijs van je
+                    autoverzekering berekend?</span
+                  >
+                  <div slot="content">
+                    <ds-text
+                      >Kijk naar de dekking, de franchise en de service bij schade. De premie hangt af van onder meer je
+                      bonus-malusgraad, je voertuig en je jaarlijkse kilometers.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Wie moet de autoverzekering nemen?</span>
+                  <div slot="content">
+                    <ds-text
+                      >De verzekeringnemer is meestal de eigenaar van het voertuig. Je makelaar helpt je graag om dit
+                      correct in te vullen.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary"
+                    >Wat zijn de verschillende veiligheidsopties waarvoor je bij Baloise korting op je autoverzekering
+                    krijgt?</span
+                  >
+                  <div slot="content">
+                    <ds-text
+                      >Voor sommige beveiligingssystemen, zoals een alarm of een tracking-systeem, krijg je korting op
+                      je premie. Vraag je makelaar naar de voorwaarden.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Wat is inbegrepen in de bijstandsservice Baloise Assistance?</span>
+                  <div slot="content">
+                    <ds-text
+                      >Bij pech of een ongeval komt Baloise Assistance je helpen en brengt je voertuig naar een garage.
+                      De exacte dekking staat in je polis.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary"
+                    >Welke korting op je autoverzekering krijg je als je minder kilometers rijdt?</span
+                  >
+                  <div slot="content">
+                    <ds-text
+                      >Rijd je weinig kilometers per jaar, dan kun je een lagere premie krijgen. Je makelaar rekent het
+                      voordeel voor je uit.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">In welke landen geldt je verzekering BA?</span>
+                  <div slot="content">
+                    <ds-text
+                      >Je verzekering BA geldt in België en in alle landen die op je groene kaart vermeld
+                      staan.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Wat biedt de schadeservice van Baloise?</span>
+                  <div slot="content">
+                    <ds-text
+                      >Bij schade kun je terecht bij je makelaar of bij onze schadedienst. Zij volgen je dossier op van
+                      aangifte tot afhandeling.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Wat is Service Plus?</span>
+                  <div slot="content">
+                    <ds-text
+                      >Service Plus is een extra service waarbij je voertuig hersteld wordt door een erkende hersteller,
+                      met voordelen zoals een vervangwagen.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Wat is Premium Plus?</span>
+                  <div slot="content">
+                    <ds-text
+                      >Premium Plus is een label voor herstellers die extra comfort bieden, zoals het ophalen en
+                      terugbrengen van je voertuig.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Wat is de franchise bij Baloise?</span>
+                  <div slot="content">
+                    <ds-text
+                      >De franchise is het bedrag dat je bij een schadegeval zelf draagt. Het bedrag vind je terug in je
+                      polis.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Welke formules kun je kiezen bij Baloise?</span>
+                  <div slot="content">
+                    <ds-text
+                      >Je kiest tussen BA, BA met Kleine Omnium en BA met Grote Omnium. Je makelaar adviseert je welke
+                      formule bij jou past.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+                <ds-accordion-list summary-level="h3" marker="plus">
+                  <span slot="summary">Ben je verzekerd als je een dier aanrijdt?</span>
+                  <div slot="content">
+                    <ds-text
+                      >Met een Omniumformule ben je gedekt voor schade door een aanrijding met een dier. Met enkel BA is
+                      dat niet het geval.</ds-text
+                    >
+                  </div>
+                </ds-accordion-list>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="documents-title">
+            <div class="ds-grid">
+              <div class="ds-col @lg:is-one-third">
+                <ds-heading id="documents-title" level="h2" visual-level="2xl">Voorwaarden en documenten</ds-heading>
+              </div>
+              <div class="ds-col @lg:is-half">
+                <div class="doc-lists">
+                  <ds-list aria-label="Algemene voorwaarden">
+                    <ds-item
+                      variant="link"
+                      href="#"
+                      download
+                      label="Algemene Voorwaarden Mobility Safe 1 (B3310)"
+                      description="pdf - 1 MB"
+                      action-icon="download"
+                      label-level="h3"
+                      label-size="base"
+                      ><ds-icon slot="icon" name="pdf"></ds-icon
+                    ></ds-item>
+                    <ds-item
+                      variant="link"
+                      href="#"
+                      download
+                      label="Algemene Voorwaarden Rechtsbijstand Motorrijtuigen Supra All-Risk (B0953)"
+                      description="pdf - 289 KB"
+                      action-icon="download"
+                      label-level="h3"
+                      label-size="base"
+                      ><ds-icon slot="icon" name="pdf"></ds-icon
+                    ></ds-item>
+                    <ds-item
+                      variant="link"
+                      href="#"
+                      download
+                      label="Algemene Voorwaarden Uitgebreide Baloise Assistance Voertuig en personen (B0166)"
+                      description="pdf - 354 KB"
+                      action-icon="download"
+                      label-level="h3"
+                      label-size="base"
+                      ><ds-icon slot="icon" name="pdf"></ds-icon
+                    ></ds-item>
+                    <ds-item
+                      variant="link"
+                      href="#"
+                      download
+                      label="Algemene Voorwaarden Uitgebreide Baloise Assistance Voertuig (B0358)"
+                      description="pdf - 221 KB"
+                      action-icon="download"
+                      label-level="h3"
+                      label-size="base"
+                      ><ds-icon slot="icon" name="pdf"></ds-icon
+                    ></ds-item>
+                  </ds-list>
+                  <ds-list aria-label="IPID-fiches">
+                    <ds-item
+                      variant="link"
+                      href="#"
+                      download
+                      label="IPID Uitgebreide Baloise Assistance Voertuig en Personen (B2243)"
+                      description="pdf - 252 KB"
+                      action-icon="download"
+                      label-level="h3"
+                      label-size="base"
+                      ><ds-icon slot="icon" name="pdf"></ds-icon
+                    ></ds-item>
+                    <ds-item
+                      variant="link"
+                      href="#"
+                      download
+                      label="Fiche IPID Supra Rechtsbijstand Motorrijtuigen (B8770)"
+                      description="pdf - 275 KB"
+                      action-icon="download"
+                      label-level="h3"
+                      label-size="base"
+                      ><ds-icon slot="icon" name="pdf"></ds-icon
+                    ></ds-item>
+                    <ds-item
+                      variant="link"
+                      href="#"
+                      download
+                      label="Fiche IPID Mobility Safe 1 Personenwagens en lichte vrachtwagens (B9000)"
+                      description="pdf - 264 KB"
+                      action-icon="download"
+                      label-level="h3"
+                      label-size="base"
+                      ><ds-icon slot="icon" name="pdf"></ds-icon
+                    ></ds-item>
+                    <ds-item
+                      variant="link"
+                      href="#"
+                      download
+                      label="IPID Uitgebreide Baloise Assistance Voertuig (B6810)"
+                      description="pdf - 257 KB"
+                      action-icon="download"
+                      label-level="h3"
+                      label-size="base"
+                      ><ds-icon slot="icon" name="pdf"></ds-icon
+                    ></ds-item>
+                  </ds-list>
+                  <a class="ds-link" href="#"><strong>Segmentatiecriteria</strong></a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="legal-title">
+            <div class="ds-grid">
+              <div class="ds-col @lg:is-one-third">
+                <ds-heading id="legal-title" level="h2" visual-level="2xl"
+                  >Wil je een autoverzekering nemen?</ds-heading
+                >
+              </div>
+              <div class="ds-col @lg:is-half">
+                <ds-stack space="md" align="start">
+                  <ds-heading level="h3" visual-level="xl">Wettelijke bepalingen</ds-heading>
+                  <ul class="unordered-list has-icon-check">
+                    <li>
+                      Deze productpagina geeft een kort eenvoudig overzicht van onze producten. Enkel de Algemene
+                      Voorwaarden en de Bijzondere Voorwaarden zijn bindend.
+                    </li>
+                    <li>
+                      Lees naast deze pagina de Algemene Voorwaarden van de polis van je autoverzekering goed na. Hierin
+                      staat wanneer wij betalen, maar ook wanneer wij niet betalen. Lees ook de Bijzondere Voorwaarden
+                      goed. Daarin staat welke verzekeringen voor u gelden. De polis is het contract dat wij met de
+                      verzekeringnemer sluiten.
+                    </li>
+                    <li>Baloise is een Belgische verzekeringsonderneming.</li>
+                    <li>
+                      In de autopolis (Mobility Safe 1) zitten verschillende verzekeringen onderworpen aan het Belgisch
+                      recht: een aansprakelijkheidsverzekering (BA), een zaakverzekering (omnium), een
+                      bijstandsverzekering (Baloise Assistance) en een persoonsverzekering (bestuurder).
+                    </li>
+                    <li>De verzekeringsovereenkomst (polis) duurt een jaar en wordt stilzwijgend verlengd.</li>
+                    <li>
+                      Je mag de verzekeringsovereenkomst opzeggen tegen de hoofdvervaldag. Je moet dat minimaal 2
+                      maanden voor de hoofdvervaldag aan ons melden.
+                    </li>
+                    <li>
+                      Bekijk zeker de IPID-fiche en onze Kennismakingsbrochure om je grondig te informeren over je
+                      wettelijke bescherming op <a class="ds-link" href="#"><strong>www.baloise.be</strong></a
+                      >. Wil je meer informatie?
+                      <a class="ds-link" href="#"><strong>Neem dan contact op met je makelaar</strong></a>
+                    </li>
+                  </ul>
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="complaint-title">
+            <div class="ds-grid">
+              <div class="ds-col @lg:is-one-third">
+                <ds-heading id="complaint-title" level="h2" visual-level="2xl">Heb je een klacht?</ds-heading>
+              </div>
+              <div class="ds-col @lg:is-half">
+                <ds-stack space="md" align="start">
+                  <ds-text>Heb je een klacht? Laat het ons weten:</ds-text>
+                  <ul class="unordered-list has-icon-check">
+                    <li>
+                      via het online klachtenformulier:
+                      <a class="ds-link" href="#"><strong>www.baloise.be/klachten</strong></a
+                      ><br />per e-mail: <a class="ds-link" href="#"><strong>klacht@baloise.be</strong></a>
+                    </li>
+                    <li>per brief: klachtendienst City Link - Posthofbrug 16 - 2600 Antwerpen</li>
+                    <li>telefonisch 078 15 50 56</li>
+                  </ul>
+                  <ds-text
+                    >Biedt dat geen oplossing? Dan kun je contact opnemen met de Ombudsman van de Verzekeringen:
+                    <a class="ds-link" href="#"><strong>www.ombudsman-insurance.be</strong></a></ds-text
+                  >
+                  <ul class="unordered-list has-icon-check">
+                    <li>
+                      per e-mail: <a class="ds-link" href="#"><strong>info@ombudsman-insurance.be</strong></a>
+                    </li>
+                    <li>per brief: de Meeûssquare 35, 1000 Brussel</li>
+                    <li>telefonisch: 02 547 58 71</li>
+                  </ul>
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <section class="advice py-2xl" aria-labelledby="advice-title">
+            <ds-heading id="advice-title" class="section-title" level="h2" visual-level="2xl"
+              >Advies van Baloise</ds-heading
+            >
+            <div class="ds-grid is-multiline">
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-rainforest.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">10 juli 2026</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#"
+                        >Goed verzekerd achter het stuur? Dat risico zien veel ondernemers over het …</a
+                      >
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content
+                    >Je wagen staat netjes onderhouden voor de deur. Logisch ook, want het is een investering. En voor
+                    veel …</ds-card-content
+                  >
+                  <ds-card-actions
+                    ><ds-button color="secondary" wide href="#">Lees het artikel</ds-button></ds-card-actions
+                  >
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-coast.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">10 juli 2026</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#"
+                        >Zorgeloos op vakantie met de auto? Deze praktische gids voor bijstand helpt …</a
+                      >
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content
+                    >Zin in vakantie? Top! Maar wat als je auto het onderweg begeeft of je onverwacht hulp nodig hebt?
+                    Met deze …</ds-card-content
+                  >
+                  <ds-card-actions
+                    ><ds-button color="secondary" wide href="#">Lees het artikel</ds-button></ds-card-actions
+                  >
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">8 januari 2026</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#">Hoe vermijd ik dat mijn auto begint te slippen op een gladde weg?</a>
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content
+                    >Je auto kan in de winter door toedoen van regen, sneeuw of ijzel onverwacht slippen op een stukje
+                    gladde …</ds-card-content
+                  >
+                  <ds-card-actions
+                    ><ds-button color="secondary" wide href="#">Lees het artikel</ds-button></ds-card-actions
+                  >
+                </ds-card>
+              </div>
+            </div>
+          </section>
+        </div>
+        <ds-button class="to-top" square icon="caret-up" href="#" aria-label="Naar boven"></ds-button>
+        <div class="test-aids" role="group" aria-label="Testing aids">
+          <span id="vp-badge">0px · sm</span>
+          <button type="button" id="mode-toggle" aria-pressed="false">Stepped sizes</button>
+          <button type="button" id="aids-hide" aria-label="Hide testing aids">×</button>
+        </div>
+      </main>
+
+      <div class="ds-container pb-md">
+        <footer class="footer-card">
+          <div class="footer-share"><ds-button color="tertiary" icon="share">Pagina delen</ds-button></div>
+          <a class="footer-logo" href="/" aria-label="Baloise startpagina"><ds-logo inverted></ds-logo></a>
+          <div class="footer-cols ds-grid">
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Tot je dienst</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Contact &amp; Service</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Makelaar zoeken</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Algemene Voorwaarden</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Klachten</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Legal</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+              </ul>
+            </div>
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Over ons</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Jobs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Over Baloise</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Helvetia Baloise Group</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Blogs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Baloise News</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Integrity Line</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+              </ul>
+            </div>
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Legal</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Jouw rechten</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Privacy</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Disclaimer</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Cookie Policy</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"
+                    ><span>EID's, IPID's en Rentetarieven</span><ds-icon name="caret-right" inverted></ds-icon
+                  ></a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="footer-acc">
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Tot je dienst</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Contact &amp; Service</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Makelaar zoeken</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Algemene Voorwaarden</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Klachten</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Legal</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Over ons</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Jobs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Over Baloise</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Helvetia Baloise Group</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Blogs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Baloise News</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Integrity Line</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Legal</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Jouw rechten</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Privacy</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Disclaimer</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Cookie Policy</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"
+                      ><span>EID's, IPID's en Rentetarieven</span><ds-icon name="caret-right" inverted></ds-icon
+                    ></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+          </div>
+          <div class="footer-bottom">
+            <div class="footer-social">
+              <a href="#" aria-label="Facebook"><ds-icon name="facebook" inverted></ds-icon></a>
+              <a href="#" aria-label="Instagram"><ds-icon name="instagram" inverted></ds-icon></a>
+              <a href="#" aria-label="LinkedIn"><ds-icon name="linkedin" inverted></ds-icon></a>
+              <a href="#" aria-label="YouTube"><ds-icon name="youtube" inverted></ds-icon></a>
+            </div>
+            <nav class="footer-meta" aria-label="Juridisch">
+              <a href="#">Privacy</a>
+              <a href="#">Disclaimer</a>
+              <a href="#">Cookie policy</a>
+            </nav>
+          </div>
+        </footer>
+      </div>
+      <script>
+        ;(function () {
+          var badge = document.getElementById('vp-badge')
+          var toggle = document.getElementById('mode-toggle')
+          function bp(w) {
+            return w >= 1440 ? 'xl' : w >= 1024 ? 'lg' : w >= 768 ? 'md' : 'sm'
+          }
+          function update() {
+            badge.textContent = window.innerWidth + 'px · ' + bp(window.innerWidth)
+          }
+          update()
+          window.addEventListener('resize', update)
+          toggle.addEventListener('click', function () {
+            var stepped = document.documentElement.toggleAttribute('data-stepped')
+            toggle.setAttribute('aria-pressed', String(stepped))
+          })
+          document.getElementById('aids-hide').addEventListener('click', function () {
+            document.querySelector('.test-aids').hidden = true
+          })
+        })()
+      </script>
+    </ds-root>
+  </body>
+</html>
