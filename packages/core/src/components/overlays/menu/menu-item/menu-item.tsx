@@ -1,7 +1,7 @@
 import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
-import { Logger, type LogInstance, Type, isSpaceKey } from '@utils'
+import { byTagName, directChildren, Logger, type LogInstance, Type, isSpaceKey } from '@utils'
 import { type MenuFocusTarget, type MenuItemSelectDetail } from '../menu.interfaces'
 
 /**
@@ -166,7 +166,10 @@ export class MenuItem implements DsComponentInterface {
    */
 
   private get submenuEl(): HTMLDsMenuElement | undefined {
-    return this.el.querySelector<HTMLDsMenuElement>(':scope > ds-menu[slot="submenu"]') ?? undefined
+    return directChildren<HTMLDsMenuElement>(
+      this.el,
+      child => byTagName('DS-MENU')(child) && child.getAttribute('slot') === 'submenu',
+    )[0]
   }
 
   private wireSubmenu(): void {

@@ -1,0 +1,404 @@
+import { DsMenu, expect, test } from '@helvetia-design/playwright'
+
+const ITEMS = `
+  <ds-menu-item value="a">Item A</ds-menu-item>
+  <ds-menu-item value="b">Item B</ds-menu-item>
+  <ds-menu-item value="c">Item C</ds-menu-item>
+`
+
+test.describe('initial state', () => {
+  test('renders closed by default', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await menu.assertToBeClosed()
+  })
+
+  test('sets aria-haspopup and aria-expanded on a wired trigger', async ({ page }) => {
+    await page.mount(`
+      <ds-button id="trigger" data-menu="menu">Open</ds-button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const trigger = page.locator('ds-button#trigger')
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('a slotted ds-divider becomes role=separator', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item value="a">Item A</ds-menu-item>
+        <ds-divider></ds-divider>
+        <ds-menu-item value="b">Item B</ds-menu-item>
+      </ds-menu>
+    `)
+    await expect(page.locator('ds-divider')).toHaveAttribute('role', 'separator')
+  })
+})
+
+test.describe('programmatic API', () => {
+  test('present() opens and focuses the first item', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await menu.assertToBeOpen()
+    await expect(menu.item('Item A')).toBeFocused()
+  })
+
+  test("present('last') focuses the last item", async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+
+    await page.evaluate(() => (document.getElementById('menu') as any).present('last'))
+
+    await expect(menu.item('Item C')).toBeFocused()
+  })
+
+  test('dismiss() closes the menu', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await menu.assertToBeOpen()
+
+    await page.evaluate(() => (document.getElementById('menu') as any).dismiss())
+
+    await menu.assertToBeClosed()
+  })
+
+  test('toggle() flips open state', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+
+    await page.evaluate(() => (document.getElementById('menu') as any).toggle())
+    await menu.assertToBeOpen()
+
+    await page.evaluate(() => (document.getElementById('menu') as any).toggle())
+    await menu.assertToBeClosed()
+  })
+})
+
+test.describe('trigger wiring', () => {
+  test('opens on click via declarative data-menu, on any element', async ({ page }) => {
+    await page.mount(`
+      <a href="#" id="trigger" data-menu="menu">Account</a>
+      <ds-menu id="menu" label="Account">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+
+    await page.locator('#trigger').click()
+
+    await menu.assertToBeOpen()
+  })
+
+  test('clicking an open declarative trigger closes the menu', async ({ page }) => {
+    await page.mount(`
+      <ds-button data-menu="menu">Open</ds-button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.getByRole('button', { name: 'Open' }).click()
+    await menu.assertToBeOpen()
+
+    await page.getByRole('button', { name: 'Open' }).click()
+
+    await menu.assertToBeClosed()
+  })
+
+  test('opens via the programmatic trigger property', async ({ page }) => {
+    await page.mount(`
+      <button id="trigger">Open</button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    await page.evaluate(() => {
+      const menu = document.getElementById('menu') as any
+      menu.trigger = document.getElementById('trigger')
+    })
+    const menu = new DsMenu(page.locator('ds-menu'))
+
+    await page.locator('#trigger').click()
+
+    await menu.assertToBeOpen()
+  })
+
+  test('ArrowDown on a non-self-activating trigger opens the menu with focus on the first item', async ({ page }) => {
+    await page.mount(`
+      <div id="trigger" tabindex="0" data-menu="menu">Open</div>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').focus()
+
+    await page.keyboard.press('ArrowDown')
+
+    await menu.assertToBeOpen()
+    await expect(menu.item('Item A')).toBeFocused()
+  })
+
+  test('ArrowUp on a non-self-activating trigger opens the menu with focus on the last item', async ({ page }) => {
+    await page.mount(`
+      <div id="trigger" tabindex="0" data-menu="menu">Open</div>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').focus()
+
+    await page.keyboard.press('ArrowUp')
+
+    await menu.assertToBeOpen()
+    await expect(menu.item('Item C')).toBeFocused()
+  })
+})
+
+test.describe('selection', () => {
+  test('clicking an item emits dsMenuItemSelect with its value and closes the menu', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    const spy = await menu.el.spyOnEvent('dsMenuItemSelect')
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await menu.item('Item B').click()
+
+    expect(spy).toHaveReceivedEventTimes(1)
+    expect(spy).toHaveReceivedEventDetail({ value: 'b' })
+    await menu.assertToBeClosed()
+  })
+
+  test('clicking a disabled item does not emit dsMenuItemSelect and keeps the menu open', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item value="a">Item A</ds-menu-item>
+        <ds-menu-item value="b" disabled>Item B</ds-menu-item>
+      </ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    const spy = await menu.el.spyOnEvent('dsMenuItemSelect')
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await menu.item('Item B').click()
+
+    expect(spy).toHaveReceivedEventTimes(0)
+    await menu.assertToBeOpen()
+  })
+
+  test('a disabled item stays focusable', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item value="a">Item A</ds-menu-item>
+        <ds-menu-item value="b" disabled>Item B</ds-menu-item>
+      </ds-menu>
+    `)
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await page.keyboard.press('ArrowDown')
+
+    await expect(page.locator('ds-menu-item[disabled] [part="item"]')).toHaveAttribute('aria-disabled', 'true')
+    await expect(page.locator('ds-menu-item[disabled] [part="item"]')).toBeFocused()
+  })
+})
+
+test.describe('keyboard navigation', () => {
+  test('ArrowDown moves focus to the next item', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await page.keyboard.press('ArrowDown')
+
+    await expect(menu.item('Item B')).toBeFocused()
+  })
+
+  test('ArrowUp moves focus to the previous item', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present('last'))
+
+    await page.keyboard.press('ArrowUp')
+
+    await expect(menu.item('Item B')).toBeFocused()
+  })
+
+  test('ArrowDown wraps from the last item to the first', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present('last'))
+
+    await page.keyboard.press('ArrowDown')
+
+    await expect(menu.item('Item A')).toBeFocused()
+  })
+
+  test('Home moves focus to the first item', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present('last'))
+
+    await page.keyboard.press('Home')
+
+    await expect(menu.item('Item A')).toBeFocused()
+  })
+
+  test('End moves focus to the last item', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await page.keyboard.press('End')
+
+    await expect(menu.item('Item C')).toBeFocused()
+  })
+
+  test('Escape closes the menu and returns focus to the trigger', async ({ page }) => {
+    // ds-popup's isFocusInside() uses this.el.contains(active), which can't see focus inside
+    // content ds-menu re-slots through it (real DOM parent is ds-menu, not the inner ds-popup),
+    // so focusWasInside is always false and trigger.focus() never runs. Fix is in ds-popup.
+    test.fixme(true, 'ds-popup does not restore focus to the trigger when composed inside ds-menu (JIRA TBD)')
+    await page.mount(`
+      <button id="trigger" data-menu="menu">Open</button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').click()
+    await menu.assertToBeOpen()
+
+    await page.keyboard.press('Escape')
+
+    await menu.assertToBeClosed()
+    await expect(page.locator('#trigger')).toBeFocused()
+  })
+
+  test('Tab closes the menu', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await menu.assertToBeOpen()
+
+    await page.keyboard.press('Tab')
+
+    await menu.assertToBeClosed()
+  })
+
+  test('typeahead jumps focus to the item whose label starts with the typed letter', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Fruit">
+        <ds-menu-item value="apple">Apple</ds-menu-item>
+        <ds-menu-item value="apricot">Apricot</ds-menu-item>
+        <ds-menu-item value="banana">Banana</ds-menu-item>
+        <ds-menu-item value="basil">Basil</ds-menu-item>
+        <ds-menu-item value="cherry">Cherry</ds-menu-item>
+      </ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await page.keyboard.press('b')
+
+    await expect(menu.item('Banana')).toBeFocused()
+
+    await page.keyboard.press('a')
+
+    await expect(menu.item('Banana')).toBeFocused()
+  })
+})
+
+test.describe('items as links', () => {
+  test('an item with href renders as a link', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item href="https://example.com" target="_blank">Example</ds-menu-item>
+      </ds-menu>
+    `)
+    const link = page.locator('ds-menu-item [part="item"]')
+    await expect(link).toHaveAttribute('href', 'https://example.com')
+    await expect(link).toHaveAttribute('target', '_blank')
+  })
+})
+
+test.describe('nested submenus', () => {
+  const TREE = `
+    <ds-menu-item value="text">Text block</ds-menu-item>
+    <ds-menu-item id="media-item">
+      Media
+      <ds-menu slot="submenu" label="Media">
+        <ds-menu-item value="image">Image</ds-menu-item>
+        <ds-menu-item value="video">Video</ds-menu-item>
+      </ds-menu>
+    </ds-menu-item>
+  `
+
+  test('ArrowRight on an item with a submenu opens it and focuses the first item', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
+    const root = new DsMenu(page.locator('ds-menu#menu'))
+    const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await page.keyboard.press('ArrowDown')
+
+    await page.keyboard.press('ArrowRight')
+
+    await submenu.assertToBeOpen()
+    await expect(submenu.item('Image')).toBeFocused()
+    await root.assertToBeOpen()
+  })
+
+  test('ArrowLeft in a submenu closes it and returns focus to the parent item', async ({ page }) => {
+    // Same ds-popup isFocusInside() bug as the root-menu Escape test above, this time on the
+    // submenu's own ds-popup failing to restore focus to the parent item. Fix is in ds-popup.
+    test.fixme(true, 'ds-popup does not restore focus to the trigger when composed inside ds-menu (JIRA TBD)')
+    await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
+    const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowRight')
+    await submenu.assertToBeOpen()
+
+    await page.keyboard.press('ArrowLeft')
+
+    await submenu.assertToBeClosed()
+    await expect(page.getByRole('menuitem', { name: 'Media', exact: true })).toBeFocused()
+  })
+
+  test('Escape in a submenu closes only the submenu, not the root menu', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
+    const root = new DsMenu(page.locator('ds-menu#menu'))
+    const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowRight')
+    await submenu.assertToBeOpen()
+
+    await page.keyboard.press('Escape')
+
+    await submenu.assertToBeClosed()
+    await root.assertToBeOpen()
+  })
+
+  test('selecting a submenu item closes the whole chain', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
+    const root = new DsMenu(page.locator('ds-menu#menu'))
+    const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowRight')
+    await submenu.assertToBeOpen()
+
+    await submenu.item('Image').click()
+
+    await submenu.assertToBeClosed()
+    await root.assertToBeClosed()
+  })
+
+  test('hovering a sibling item closes an already open submenu', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
+    const root = new DsMenu(page.locator('ds-menu#menu'))
+    const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await root.item('Media').hover()
+    await page.waitForTimeout(250)
+    await submenu.assertToBeOpen()
+
+    await root.item('Text block').hover()
+    await page.waitForTimeout(250)
+
+    await submenu.assertToBeClosed()
+  })
+})

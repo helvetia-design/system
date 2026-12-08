@@ -2,6 +2,8 @@ import { Component, Element, h, Host, Listen, Method, Prop, Watch } from '@stenc
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
 import {
+  byTagName,
+  directChildren,
   Logger,
   type LogInstance,
   OneOf,
@@ -292,7 +294,7 @@ export class Menu implements DsComponentInterface {
    */
 
   private get items(): HTMLDsMenuItemElement[] {
-    const items = Array.from(this.el.querySelectorAll<HTMLDsMenuItemElement>(':scope > ds-menu-item'))
+    const items = directChildren<HTMLDsMenuItemElement>(this.el, byTagName('DS-MENU-ITEM'))
     return items.filter(item => !item.hidden)
   }
 
@@ -335,8 +337,8 @@ export class Menu implements DsComponentInterface {
 
   /** A slotted ds-divider separates groups of items and is announced as such. */
   private markSeparators(): void {
-    this.el.querySelectorAll(':scope > ds-divider:not([role])').forEach(divider => {
-      divider.setAttribute('role', 'separator')
+    directChildren(this.el, byTagName('DS-DIVIDER')).forEach(divider => {
+      if (!divider.hasAttribute('role')) divider.setAttribute('role', 'separator')
     })
   }
 
