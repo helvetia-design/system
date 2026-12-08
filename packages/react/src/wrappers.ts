@@ -47,6 +47,8 @@ export {
   DsLabel,
   DsList,
   DsLogo,
+  DsMenu,
+  DsMenuItem,
   DsModalBody,
   DsModalHeader,
   DsNotification,
