@@ -64,6 +64,24 @@ Tags can display in different states:
 - **Custom icon** — tag with custom icon
 ```
 
+**Tables:** Storybook's MDX doesn't render raw GFM pipe tables. Wrap every Markdown table in the
+`Markdown` block from `@storybook/addon-docs/blocks`, as a template literal (example:
+`src/foundation/grid.mdx`):
+
+```mdx
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
+
+<Markdown>
+  {`
+| Breakpoint | min-width |
+| ---------- | --------- |
+| **Mobile** | 0px       |
+`}
+</Markdown>
+```
+
+Inside the template literal, escape backticks (`` \` ``) and `${`.
+
 ### Design Token Showcase
 
 Components include a `<TokenOverview>` block that reads from the token JSON and renders:
