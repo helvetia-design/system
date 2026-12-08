@@ -25,6 +25,8 @@ import {
   DsLegalText,
   DsRegion,
   DsSocialLinks,
+  DS_LANGUAGES,
+  isDsLanguage,
   ListenToConfig,
   initializeDesignSystem,
   useDsConfig,
@@ -158,22 +160,29 @@ export class Root implements DsComponentInterface, DsConfigObserver {
 
   @Watch('fallbackLanguage')
   protected fallbackLanguageChanged() {
-    if (this.fallbackLanguage) {
-      updateDsFallbackLanguage(this.fallbackLanguage)
+    const language = this.parseLanguage(this.fallbackLanguage)
+    if (language) {
+      updateDsFallbackLanguage(language)
     }
   }
 
   @Watch('allowedLanguages')
   protected allowedLanguagesChanged() {
-    if (this.allowedLanguages) {
-      updateDsAllowedLanguages(this.allowedLanguages.split(',').map(lang => lang.trim()) as DsLanguage[])
+    if (!this.allowedLanguages) return
+    const languages = this.allowedLanguages
+      .split(',')
+      .map(lang => this.parseLanguage(lang))
+      .filter((lang): lang is DsLanguage => !!lang)
+    if (languages.length) {
+      updateDsAllowedLanguages(languages)
     }
   }
 
   @Watch('language')
   protected languageChanged() {
-    if (this.language) {
-      updateDsLanguage(this.language)
+    const language = this.parseLanguage(this.language)
+    if (language) {
+      updateDsLanguage(language)
     }
   }
 
@@ -436,6 +445,14 @@ export class Root implements DsComponentInterface, DsConfigObserver {
    * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
+
+  private parseLanguage(value?: string): DsLanguage | undefined {
+    if (!value) return undefined
+    const language = value.trim().toLowerCase()
+    if (isDsLanguage(language)) return language
+    console.warn(`[ds-root] Ignoring unknown language "${value}". Supported languages: ${DS_LANGUAGES.join(', ')}.`)
+    return undefined
+  }
 
   private ensureFocusVisible() {
     if (!this.focusVisible && dsBrowser.hasDocument && this.el.isConnected) {

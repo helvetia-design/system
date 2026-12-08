@@ -128,17 +128,10 @@ export class Heading implements DsComponentInterface {
   }
 
   componentDidRender(): void {
-    const autoLevel = this.autoLevel
-    if (autoLevel && this.autoFontSize) {
-      const rows = this.rows
-      if (rows > 1) {
-        const minSize = HEADING_SIZES[autoLevel]
-        if (minSize !== this.autoFontSize) {
-          const nextIndex = HEADING_ORDER.indexOf(this.autoFontSize) + 1
-          this.autoFontSize = HEADING_ORDER[nextIndex]
-        }
-      }
-    }
+    if (!this.autoLevel || !this.autoFontSize) return
+    const minIndex = HEADING_ORDER.indexOf(HEADING_SIZES[this.autoLevel])
+    const index = HEADING_ORDER.indexOf(this.autoFontSize)
+    if (minIndex !== -1 && index < minIndex && this.rows > 1) this.autoFontSize = HEADING_ORDER[index + 1]
   }
 
   /**

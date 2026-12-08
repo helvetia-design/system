@@ -7,7 +7,7 @@ export class DsDataItem extends PageObject {
     super(el)
   }
   async assertLabelText(text: string) {
-    const labelContainer = this.el.locator('label')
+    const labelContainer = this.el.locator('.label-container')
     await expect(labelContainer).toContainText(text)
   }
 
@@ -59,7 +59,7 @@ export class DsDataItem extends PageObject {
   }
 
   async assertLabelLinksToValue() {
-    const labelEl = this.el.locator('label')
+    const labelEl = this.el.locator('.label-container')
     const valueEl = this.el.locator('[class="value-container"]')
 
     const labelId = await labelEl.evaluate(el => el.id)

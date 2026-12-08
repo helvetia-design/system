@@ -16,6 +16,15 @@ import {
   type ItemSize,
 } from './item.interfaces'
 
+const ITEM_TAGS: Record<ItemVariant, 'a' | 'button' | 'div'> = { link: 'a', button: 'button', default: 'div' }
+
+const ACTION_ICON_NAMES: Record<ItemActionIcon, string> = {
+  'default': 'caret-right',
+  'link': 'caret-right',
+  'link-external': 'link',
+  'download': 'download',
+}
+
 type Attributes = {
   'disabled'?: boolean
   'href'?: string
@@ -111,7 +120,7 @@ export class Item implements DsComponentInterface {
   readonly label: string = ''
 
   /**
-   * The semantic heading level of the label element.
+   * The semantic heading level of the label element. Defaults to `h5`.
    */
   @Prop()
   @OneOf(ITEM_LABEL_LEVELS)
@@ -174,26 +183,13 @@ export class Item implements DsComponentInterface {
    */
 
   render() {
-    const ItemTag = this.variant === 'link' ? 'a' : this.variant === 'button' ? 'button' : 'div'
+    const ItemTag = ITEM_TAGS[this.variant] ?? 'div'
 
     const LabelTag = this.labelLevel ? this.labelLevel : 'h5'
     const labelSize = this.labelSize ? this.labelSize : this.labelLevel
 
     const hasActionIcon = this.variant === 'link' || this.variant === 'button'
-    let actionIconName = ''
-    if (hasActionIcon) {
-      if (this.actionIcon === 'link') {
-        actionIconName = 'caret-right'
-      } else if (this.actionIcon === 'link-external') {
-        actionIconName = 'link'
-      } else if (this.actionIcon === 'download') {
-        actionIconName = 'download'
-      } else if (this.actionIcon === 'default' || !hasValue(this.actionIcon)) {
-        if (this.variant === 'link' || this.variant === 'button') {
-          actionIconName = 'caret-right'
-        }
-      }
-    }
+    const actionIconName = hasActionIcon ? (ACTION_ICON_NAMES[this.actionIcon || 'default'] ?? '') : ''
 
     const attributes: Attributes = {}
     if (this.variant === 'link') {
