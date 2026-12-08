@@ -81,8 +81,9 @@ is for the core suites.
 - **Never run `pnpm play:update` directly.** Re-baselining goes through
   `ds-update-screenshots`, which is user-invoked. If a visual test fails, report the diff —
   do not accept the new snapshot.
-- Run targeted suites before repository-wide ones, and only the Playwright projects the
-  change can affect (`play:components`, `play:a11y` are separate).
+- Run Playwright only through `pnpm play:component <name> [--suite component|a11y|ssr]` (or
+  `pnpm play:rebuild …` after a source change), one test while iterating, the whole file once at
+  the end. The dev server is the orchestrator's; never start or stop it.
 - **Never run `play:visual` or start Docker locally.** Visual snapshots run in CI only.
   Locally you write the `visual.html` sections and `.variants.ts` entries; CI compares them,
   and new baselines come from `ds-update-screenshots`.

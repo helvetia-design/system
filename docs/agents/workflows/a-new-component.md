@@ -100,6 +100,10 @@ with "renders with defaults". Writes component source, `.spec.ts`, `.component.p
 Page Object, the `index.ts` export, and `test/<name>.visual.html` (plus `.style.html` for a
 CSS-only/hybrid component). Reports red and green output per seam; no refactoring inside the
 loop — that is step 5 → 6.
+**One seam group per dispatch.** The plan groups its `## Test seams`; the first dispatch covers
+the first group, and the orchestrator continues the same agent by `SendMessage` for each next
+group. While iterating, the engineer runs only the current test
+(`pnpm play:component <name> "<test name>"`), and the whole file once before it reports.
 Then `ds-framework-wrappers` for the React lists and, for a form component, the Angular
 wrapper. Creates an _empty_ Storybook folder. It **reads tokens and
 never creates them**: a missing token is referenced by the name it should have, with no
@@ -114,6 +118,10 @@ the engineer's SCSS reference can follow.
 > that one page because the engineer built it that way. Approve it before any test is written:
 > a screenshot baseline taken over an unreviewed component bakes the bug into the baseline, and
 > every later visual run then defends it.
+>
+> Collect **all** of the human's corrections before dispatching anything, then send them to 🧙
+> as one batch (and to 🧝 once, if a token changes). Five small corrections are one dispatch,
+> not five.
 
 **4 · Build out — three in parallel.** The three file sets are disjoint, so one dispatch each,
 no second round:
@@ -126,6 +134,9 @@ no second round:
 
 The a11y-expert may start before the Page Object exists: it uses local locators and reports
 the PO gap rather than waiting or editing `.po.ts`.
+
+**Playwright order in this step:** 🛡️ a11y-expert runs first; 🧪 test-engineer writes its files
+meanwhile and runs its SSR suite once 🛡️ has returned. 📜 runs no Playwright.
 
 `ds-test-component` **reads** the approved fixture and writes the variant list from it:
 
@@ -158,9 +169,16 @@ skill (mattpocock-skills), run by the orchestrator on the diff: Standards agains
 `docs/STYLE_GUIDE.md` and `docs/ARCHITECTURE.md`, Spec against the brief and plan (or spec #N).
 The audits produce findings files; `code-review` reports inline. All converge on one repair round.
 
+Each review starts when its own inputs are back, not when all of step 4 is: 🧝 token-audit and
+🧙 polish-audit read only component source and SCSS, so they start as soon as step 3 is done;
+🛡️ a11y-audit follows 🛡️'s own step-4 return (continue that agent); `code-review` waits for
+the whole of step 4. None of them runs Playwright.
+
 **6 · Repair** — route findings by owner: source and behavior-test gaps → component-engineer (`ds-repair-component`),
 tokens → token-engineer (`ds-manage-tokens`). Both verify each finding before acting; an
-invalid finding is reported as `INVALID` with its reason, not silently applied.
+invalid finding is reported as `INVALID` with its reason, not silently applied. **Exactly one
+repair dispatch per owner:** every finding for 🧙 goes in one dispatch, never split into two
+sequential runs.
 
 **7 · Verify** — `ds-a11y-verify` for per-criterion WCAG sign-off, `ds-validate-component` for
 the suites. Report axe-clean and WCAG 2.2 AA conformance as separate claims.

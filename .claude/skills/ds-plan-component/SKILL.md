@@ -224,6 +224,10 @@ Define only the sections the component actually needs:
   `mattpocock-skills:tdd` skill). One line per seam: what it catches, what it misses. The first
   is always "renders with defaults". Pick the critical paths and complex logic, not every edge
   case. The human approves them at the plan gate; no test is written at an unlisted seam.
+  **Group the seams** under `### <group>` headings (rendering, keyboard, form value, …): each
+  group is one implement dispatch. **Size rule:** a behavior test file stays at about 40 tests
+  or fewer (a full-file run of about a minute). A component with more seams gets one file per
+  group, `test/<name>.<group>.component.play.ts`; name the files in the plan.
 - Whether a changeset is needed, and at what bump level.
 
 ## Phase 5: Validate

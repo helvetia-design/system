@@ -17,9 +17,22 @@ bug report
   →  ds-validate-component     (repro test passes, suite stays green)
   →  ds-changeset (patch)
   →  Figma drift check         (only if it applies — see ../ds-team.md)
-  →  issue-manager · ds-pr-body ∥ ds-issue-reply  →  ⛔ GATE  →  post   (see ../ds-team.md → GitHub)
+  →  orchestrator · ds-pr-body ∥ ds-issue-reply  →  ⛔ GATE  →  post   (no issue-manager dispatch)
   →  human reviews and commits
 ```
+
+**Small-change lane.** A fix is in the lane when the component source diff is small (about 30
+changed lines or fewer, tests not counted) and adds no prop, event, method, slot or token. In the
+lane the one 🧙 dispatch may also edit the story, `test/<name>.visual.html` and the variant list in
+`test/<name>.a11y.play.ts` (e.g. its `COLORS` array). 🧪, 🛡️ and 📜 then review **read-only** in
+one parallel step and report findings; 🧙 fixes them in one more pass. Outside the lane the
+escalation table below applies. Name the dispatch's steps (`[steps 1-4]`) so the board books it
+once.
+
+**PR body:** the orchestrator drafts it itself with `ds-pr-body` (plus `ds-issue-reply` when the
+run started from an issue), shows the drafts at the gate and posts after the human's OK.
+
+**No Angular Material check** in a bug fix: `ds-modify-component` runs it for features only.
 
 `ds-modify-component` reproduces the defect as a failing test first (red), greps every caller
 before editing anything shared, and fixes the root cause once (green) — one `tdd` cycle. It

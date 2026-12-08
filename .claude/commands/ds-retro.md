@@ -11,7 +11,8 @@ Run a retrospective on phase $ARGUMENTS of this session's DS-team workflow. Repo
    standards, AGENTS.md, tool economy, no-ops, information access.
 2. Scope it to that one phase, not the whole session. Find it on the board
    `.ds-team/boards/$CLAUDE_CODE_SESSION_ID.json` (step and item numbers as in `board.mjs set`): its agent, action,
-   `startedAt` → `at` (time) and `tokens`.
+   `startedAt` → `at` (time) and `tokens`. An item with a `group` was one dispatch over several steps:
+   its time and tokens are in `groups.<group>` (once for all its `refs`), so retro the whole group.
 3. Primary sources: the dispatch prompt you gave that agent, its result, and its transcript under
    `~/.claude/projects/<project>/$CLAUDE_CODE_SESSION_ID/subagents/` (match `agentType` and `description`,
    which is the card's info, in the `.meta.json` files). For a 👑 or ⛔ step, your own turns in this chat.

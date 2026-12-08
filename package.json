@@ -26,6 +26,8 @@
     "play:file": "pnpm --filter @helvetia-design/core play:file",
     "play:a11y": "pnpm --filter @helvetia-design/core play:a11y",
     "play:components": "pnpm --filter @helvetia-design/core play:components",
+    "play:component": "pnpm --filter @helvetia-design/core play:component",
+    "play:rebuild": "pnpm --filter @helvetia-design/core play:rebuild",
     "play:visual": "pnpm --filter @helvetia-design/core play:visual",
     "play:update": "pnpm --filter @helvetia-design/core play:update",
     "play:ci": "pnpm --filter @helvetia-design/core play:ci",

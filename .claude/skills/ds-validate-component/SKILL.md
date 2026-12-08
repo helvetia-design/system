@@ -29,10 +29,12 @@ This repo uses **pnpm workspaces + Turbo** (no Nx). Available checks:
 | Single unit file  | `pnpm --filter @helvetia-design/core test -- <path>`    |
 | Lint              | `pnpm --filter @helvetia-design/core lint`              |
 | Build (core)      | `pnpm core`                                             |
-| Interaction tests | `pnpm play:components`                                  |
+| Interaction tests | `pnpm play:component <name>`                            |
+| A11y tests        | `pnpm play:component <name> --suite a11y`               |
+| SSR tests         | `pnpm play:component <name> --suite ssr`                |
+| Single Playwright | `pnpm play:component <name> "<test name>" [--suite …]`  |
+| Rebuild, then run | `pnpm play:rebuild <name> [--suite …]`                  |
 | Visual tests      | CI only. Never run locally; report as NOT_VERIFIED (CI) |
-| A11y tests        | `pnpm play:a11y`                                        |
-| Single Playwright | `pnpm play:file -- --grep="<test name>"`                |
 | Spell check       | `pnpm spell`                                            |
 | Format check      | `pnpm format:check`                                     |
 
@@ -72,8 +74,8 @@ Then check by reading, what no script covers:
 Run targeted checks before repository-wide ones — a single test file before the suite, the
 core package before `pnpm build`.
 
-Note that Playwright projects are split (`play:components`, `play:visual`, `play:a11y`), so
-run only the ones the change can affect.
+Run Playwright only through `play:component` / `play:rebuild`, one suite per call, and only the
+suites the change can affect. Each whole file runs once; filter to one test while iterating.
 
 **Always run `pnpm spell`** (it is cheap) alongside lint: spell failures live in comments and
 JSDoc the lint scripts never read, and a late spell flag costs a whole extra dispatch.

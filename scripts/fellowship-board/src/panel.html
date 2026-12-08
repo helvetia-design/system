@@ -577,10 +577,21 @@
         )
       }
 
-      function card(item, ref) {
+      /** One dispatch over several steps books time and tokens once, on its first item; the others point to it. */
+      function cost(item, board) {
+        const group = item.group && board.groups?.[item.group]
+        if (!group) return [took(item), item.tokens]
+        const leadStep = board.steps.findIndex(s => s.items.some(i => i.group === item.group))
+        const lead = board.steps[leadStep].items.find(i => i.group === item.group)
+        if (lead !== item) return [`one dispatch with step ${leadStep + 1}`, 0]
+        return [took({ status: item.status, startedAt: group.startedAt, at: group.at }), group.tokens]
+      }
+
+      function card(item, ref, board) {
         const [emoji, name] = AGENTS[item.agent] || ['•', item.agent]
-        const tokens = item.tokens ? `${(item.tokens / 1000).toFixed(1)}k tokens` : ''
-        const when = [item.status !== 'todo' ? ago(item.at) : '', took(item), tokens].filter(Boolean).join(' · ')
+        const [time, spent] = cost(item, board)
+        const tokens = spent ? `${(spent / 1000).toFixed(1)}k tokens` : ''
+        const when = [item.status !== 'todo' ? ago(item.at) : '', time, tokens].filter(Boolean).join(' · ')
         return h(
           'div',
           { 'class': 'card', 'data-status': item.status },
@@ -697,7 +708,7 @@
                   'div',
                   { class: 'items' + (parallel ? ' parallel' : '') },
                   parallel ? h('div', { class: 'parallel-tag' }, `∥ ${step.items.length} in parallel`) : null,
-                  step.items.map((item, i) => card(item, parallel ? `${n + 1}.${i + 1}` : `${n + 1}`)),
+                  step.items.map((item, i) => card(item, parallel ? `${n + 1}.${i + 1}` : `${n + 1}`, board)),
                 ),
               )
             }),

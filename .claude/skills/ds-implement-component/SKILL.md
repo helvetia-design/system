@@ -111,9 +111,20 @@ Object, Unit Tests) — read, don't run the generator.
 it then runs only in the `⚙️ Component / 👆 Touch` project (Pixel 5, `hasTouch`). Emulation
 only; say so in the report.
 
-Run single test files every cycle (`pnpm --filter @helvetia-design/core test <file>`, `pnpm play --
---grep="<test name>"`) and typecheck regularly. Keep one red line and one green line of output
-per seam for the report.
+**One test while iterating, the whole file once at the end.** Run only the test of the current
+cycle; never the whole file after every edit. Vitest: `pnpm --filter @helvetia-design/core test
+<file>`. Playwright only through these two commands (the dev server is the orchestrator's; no
+own build or polling loops):
+
+```bash
+pnpm play:component <name> "<test name>"   # while iterating: only the test you work on
+pnpm play:rebuild <name> "<test name>"     # same, after one dev build (source changed, no watch)
+pnpm play:component <name>                 # once, before you report: the whole file
+```
+
+Typecheck regularly. Keep one red line and one green line of output per seam for the report.
+A dispatch covers one seam group of the plan; stop and report when it is green, the
+orchestrator continues you with the next group.
 
 Through the cycles:
 
@@ -193,13 +204,13 @@ Rules:
 
 ### Look at it
 
-A picture beats reading the SCSS. Before handing over, run `pnpm start` and screenshot the
-fixture at phone and wide desktop width:
+A picture beats reading the SCSS. Before handing over, screenshot the fixture at phone and wide
+desktop width on the orchestrator's dev server (port 4000; never start or stop it yourself):
 
 ```bash
 for w in 320 1440; do
   pnpm --dir packages/core exec playwright screenshot --full-page --viewport-size="$w,900" \
-    http://localhost:3333/components/<category>/<name>/test/<name>.visual.html /tmp/<name>-$w.png
+    http://localhost:4000/components/<category>/<name>/test/<name>.visual.html /tmp/<name>-$w.png
 done
 ```
 
@@ -234,8 +245,8 @@ plan is a specification you were handed, not a suggestion.
 > anyway. It reached an axe run, a repair dispatch and a test rewrite before being fixed — one
 > grep for `no-results` against the plan would have caught it here, at zero rework cost.
 
-Then run your full behavior suites once (`.spec.ts`, `.component.play.ts`) — the narrowest run
-that covers your own files. Do not run other agents' suites or whole-package
+Then run your full behavior suites once (`.spec.ts`, and `pnpm play:component <name>` for
+`.component.play.ts`) — the narrowest run that covers your own files. Do not run other agents' suites or whole-package
 builds to "be safe" — step 7 of the workflow does the cross-cutting pass once.
 
 Fix defects within the approved scope. If a fix needs an architectural change, stop and

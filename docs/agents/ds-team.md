@@ -8,6 +8,59 @@
 How the design system agents work together. The **orchestrator is the main session**, not an
 agent — it dispatches the agents below and holds no component context of its own.
 
+## Kickoff banner
+
+These step lines are the source of truth: `board.mjs start` parses them, and the workflow
+commands repeat theirs (a test keeps the copies equal).
+
+**Your first output on any DS-team request, before any dispatch.** The `/new`, `/fix`,
+`/feature` and `/figma` commands carry their step line, so there it comes before any tool call.
+Text only, its own message, so the UI shows it and doesn't fold it into a
+tool group. The banner never ends the turn: keep going in the same turn, first call
+`board.mjs start` (below). Rendered markdown, not a code block (box borders break on emoji widths). Pick the
+workflow's step line and render it as a numbered list: one item per `→` step; `∥` (parallel)
+steps stay together on one item. Each step is `<emoji> **<Display name>** / <action>` — the emoji and display name map
+to the agent (👑 Guild Master = orchestrator, ⚔️ Sir Plans-a-Lot = architect, 🧙 Brick Wizard = component-engineer,
+🧪 Potion Taster = test-engineer, 🛡️ Tab Knight = a11y-expert, 🧝 J.R.R. Token = token-engineer,
+📜 Scroll Keeper = documentation-engineer, 🧚 Pixel Fairy = ux-designer, 🗺️ Quest Master = issue-manager,
+🐦‍⬛ Loot Raven = magpie, ⛔ human). Display names are labels only; dispatch by the agent's `name`. Consecutive steps by the
+same agent merge into one item `<emoji> **<Display name>**` with a nested numbered list of its actions.
+
+```markdown
+## 🧱 The Fellowship of the Brick taking over
+
+**Workflow <X> — <name>** · `<ds-component>`
+
+1. ⚔️ **Sir Plans-a-Lot** / plan
+2. 🧙 **Brick Wizard**
+   1. reproduce (red)
+   2. fix (green)
+3. 🧪 **Potion Taster** / coverage-review + visual ∥ 🛡️ **Tab Knight** / a11y-test
+4. …
+```
+
+- **A — New component:** `👑 grill → ⚔️ plan ∥ 🛡️ a11y-plan → ⛔ gate → 🧙 implement (tdd) → 🧝 tokens → ⛔ visual gate → 🧪 coverage-review + visual ∥ 🛡️ a11y-test ∥ 📜 docs → 🧝 audit ∥ 🛡️ audit ∥ 🧙 polish-audit ∥ 👑 code-review → 🧙 repair → 🧙 validate → 🧙 changeset → 🗺️ pr-body ∥ reply`
+- **B — Bug fix:** `🧙 reproduce (red) → 🧙 fix (green) → 🧙 validate → 🧙 changeset (patch) → 🧚 drift check → 👑 pr-body ∥ reply`
+- **C — Feature:** `👑 grill → ⚔️ plan → ⛔ gate → 🧙 modify (tdd) → 🧝 tokens → 🧪 coverage-review + visual ∥ 🛡️ a11y-test ∥ 📜 docs → 🧝 audit ∥ 🛡️ audit ∥ 🧙 polish-audit ∥ 👑 code-review → 🧙 changeset (minor) → 🧚 drift check → 🗺️ pr-body ∥ reply`
+- **D — Component into Figma:** `⚔️ plan → 🧝 tokens → ⛔ gate → 🧚 map + default → ⛔ default gate → 🧚 fan-out + review + copy me + anatomy + measurements ∥ 📜 guidelines + stories → ⛔ approve Figma`
+- **E — Deprecation:** `👑 grill → ⚔️ plan → ⛔ gate → 🧙 deprecate (tdd) → 🧝 tokens → 🧪 coverage-review + visual ∥ 📜 docs → 🧙 validate ∥ 👑 code-review → 🧙 changeset (minor) → 🧚 drift check → 🗺️ pr-body ∥ reply`
+- **E′ — Removal** (later major): `⛔ gate → 🧙 remove → 🧝 tokens → 🧪 test ∥ 📜 docs → 🧙 validate → 🧙 changeset (major) → 🧚 drift check → 🗺️ pr-body ∥ reply`
+
+- **F — Triage** (standalone): `🗺️ triage → ⛔ gate → 🗺️ post`
+- **G — Recreate from a site:** `🐦‍⬛ scout → ⛔ gate (name, rung) → route` — rung 1 `📜 recipe → 📜 validate`; rung 2/3 → C from `⚔️ plan`; rung 4 → A from `⚔️ plan ∥ 🛡️ a11y-plan`
+- **H — PR review** (read-only): `👑 classify → 🧙 validate + polish-audit ∥ 🛡️ a11y-audit ∥ 🧝 token-audit ∥ 📜 docs-validate → 👑 code-review → 🗺️ review draft → ⛔ gate → 🗺️ post`
+- **I — PR rescue:** `🧙 merge + resolve → 🧙 validate → ⛔ human commits`
+- **J — CI triage:** `🧙 classify → ⛔ gate → 🧙 fix ∥ 🧪 test-fix → 🧙 validate → ⛔ screenshots`
+- **K — Audit sweep:** `👑 scope → 🛡️ a11y-audit ∥ 🧝 token-audit ∥ 🧙 lint + polish-audit ∥ 📜 docs-validate → 👑 merge → ⛔ gate → 🗺️ issues → ⛔ gate → 🗺️ post`
+- **L — Spec only:** `👑 grill → ⚔️ plan ∥ 🛡️ a11y-plan → ⛔ gate → ⛔ human /to-spec`
+
+`🗺️ pr-body ∥ reply` and Triage: see → GitHub below. In B the orchestrator drafts them itself (`👑 pr-body ∥ reply`).
+
+`🧚 drift check` = `ds-figma-review`, only when the component has a `<name>.figma.md` and the change touched its Figma surface (see → Figma drift check below).
+
+Then, same turn, without waiting for a reply: `node scripts/fellowship-board/board.mjs start <X> <component>` as the
+next tool call, and the status board it names (→ Status board).
+
 ## Orchestrator budget
 
 The orchestrator routes. It does not investigate.
@@ -36,6 +89,26 @@ and every agent return, gate and status board is a turn. Keep that context _shor
 - **One agent, one suite.** Each agent runs the narrowest suite covering its own files and nothing
   more — no whole-package builds, no re-running another agent's suite "to be safe".
   `ds-validate-component` does the cross-cutting pass once, in step 7.
+- **No agent work in the main session.** The orchestrator runs no Playwright, reproduces no bug
+  and writes no test file. A failing suite or an unclear bug goes to the agent that owns it.
+- **The orchestrator owns the dev server.** Right after `board.mjs start`, start it once in the
+  background (`pnpm start`, port 4000) and stop it when the run ends. Agents never start or stop
+  it; an agent that finds no server reports `BLOCKED`.
+- **Don't wait for the whole parallel step.** An audit or review starts as soon as the agents
+  whose output it reads have returned. A slow agent holds only the steps that depend on it.
+- **One Playwright run at a time.** In a fan-out step only one agent runs Playwright at a time.
+  The workflow file names which agent holds that right first; the others write, then run their
+  suite once it has returned (or SendMessage them the go).
+- **One repair dispatch per owner.** Collect every finding for one agent into a single dispatch.
+  Never split one owner's findings into two sequential runs.
+- **Visual-gate feedback is one batch.** Collect all of the human's corrections at the visual
+  gate, then dispatch 🧙 once (and 🧝 once, if tokens change).
+- **An implement dispatch covers one seam group.** The plan's `## Test seams` groups the seams;
+  dispatch the first group, then continue the same agent by `SendMessage` per group. No single
+  dispatch implements the whole component.
+- **One dispatch, several steps: name them.** When one dispatch covers several board steps,
+  end its `description` with `[steps 1-2]` (or `[steps 3, 5.2]`). The hook marks all of them and
+  books time and tokens once.
 - **Dispatch the plan's whole file list, not just the obvious part.** Per-component `CONTEXT.md`,
   the framework barrels, the ADR and the changeset are named in the plan from the start; leaving
   them unassigned turns them into an extra agent run after the tests are already green.
@@ -92,7 +165,8 @@ Plus 👑 the **orchestrator** — the main session, which dispatches but owns n
 **Model per dispatch.** The Model column is the default. Text-only or mechanical skills on an
 opus agent go out with the Agent tool's `model: "sonnet"` override: 🧚 `ds-design-guidelines`
 (writes one markdown file, no Figma) and 🛡️ `ds-a11y-test` (writes tests from a known
-contract). Planning, Figma builds and audits keep opus.
+contract). Planning, Figma builds and audits keep opus. Mechanical token edits on 🧝 (rename,
+swap or re-point an existing token, no naming or layering decision) also go out on `sonnet`.
 
 **Display names — The Fellowship of the Brick 🧱** (every component is a building block) (labels in the banner, board and reports; dispatch still uses the agent's `name`):
 👑 Guild Master · ⚔️ Sir Plans-a-Lot · 🧙 Brick Wizard · 🧪 Potion Taster · 🛡️ Tab Knight ·
@@ -130,8 +204,8 @@ Each agent's symbol + display name is its label in a run: it prefixes every disp
 report and the Agent tool's `description` (`⚔️ Sir Plans-a-Lot: plan ds-x for Figma`). The agent's identity is
 still its `name`.
 
-The kickoff banner (format and step lines in the root `AGENTS.md`) comes first, once per run;
-the status board follows it.
+The kickoff banner (→ Kickoff banner above) comes first, once per run; the status board follows
+it.
 
 ### Status board
 
@@ -145,7 +219,9 @@ board to keep:
 - **`board: written, but no Orca`**: keep the live board current _and_ print the markdown board
   below.
 
-Hooks keep the live board current for every dispatch (🔄) and return (✅). The orchestrator
+Hooks keep the live board current for every dispatch (🔄) and return (✅). A dispatch whose
+`description` ends in `[steps 1-2]` marks every named step and stores its time and tokens once,
+in the board's `groups`. The orchestrator
 marks what no hook sees, with `board.mjs set <step>[.<item>] <status> [info]`. Steps and items
 number from 1 as in the step line (`→` step, `∥` item):
 
@@ -286,7 +362,7 @@ were deleted after execution, and a throwaway component plan must never become a
 # Workflows
 
 One file per workflow — read only the one the run needs. The step lines for the kickoff banner
-are in the root `AGENTS.md`.
+are at the top of this file.
 
 | Workflow                 | File                                                                       |
 | ------------------------ | -------------------------------------------------------------------------- |
@@ -304,7 +380,10 @@ are in the root `AGENTS.md`.
 
 ## GitHub — the closing step of A, B, C and E, and Workflow F
 
-Everything the team writes on GitHub goes through 🗺️ issue-manager, in two dispatches:
+Everything the team writes on GitHub goes through 🗺️ issue-manager, in two dispatches.
+**Exception, Workflow B:** the orchestrator runs `ds-pr-body` (and `ds-issue-reply` when the run
+started from an issue) itself, shows the drafts at the same gate, and posts after the human's OK.
+A one-line fix needs no issue-manager dispatch.
 
 1. **Draft** — `ds-pr-body` always; `ds-issue-reply` (`in-progress`) too when the run started
    from an issue. Drafts land in `docs/plans/github/` (gitignored).
@@ -353,10 +432,15 @@ Angular Material answers _what it must do_ — interface, features, a11y, never 
   🌍 HTML story shows it), composition markup uses the class on a semantic element
   (`<section class="ds-stack has-space-lg">`) instead of `<ds-stack>`. Use the web component
   only when no class version exists or behaviour needs it.
-- **No local visual suites, no Docker.** `play:visual` runs in CI only. Locally, agents run
-  `play:components` / `play:a11y` and check the look in a browser with Playwright (MCP or a
-  scratch script) on the dev server. A visual diff is CI's to report; new baselines come from
-  `ds-update-screenshots`.
+- **Two test commands, nothing else.** Agents run Playwright only through
+  `pnpm play:component <name> ["<test name>"] [--suite component|a11y|ssr]` (one component, its
+  suite's projects, all workers, line reporter, 4-minute cap) and `pnpm play:rebuild …` (one dev
+  build, then the same run). No own build or polling loops, no `play:file`. While iterating,
+  filter to the one test you work on; run the component's whole file once before reporting.
+- **No local visual suites, no Docker.** The visual projects exist locally only behind
+  `DS_PLAY_VISUAL=1`, which only `play:visual` / `play:update` set. Check the look in a browser
+  with Playwright (MCP or a scratch script) on the dev server. A visual diff is CI's to report;
+  new baselines come from `ds-update-screenshots`.
 - **Fresh builds before tests.** Run `pnpm styles` before Playwright when a CSS-only component
   or any SCSS in `packages/styles` changed; a stale `packages/core/www` build fails tests falsely.
 - **Revert build drift.** `scripts/build-docs.mjs` rewrites the tracked
@@ -366,8 +450,9 @@ Angular Material answers _what it must do_ — interface, features, a11y, never 
   Stencil build: keep its diff when it follows a changed prop, event, slot, `@part` or JSDoc
   lead (it carries the lead text), revert it when it only reflects an unrelated rebuild.
 - **No agent commits, pushes or merges.** Changes are left unstaged for human review.
-- **Stop what you start.** Kill any dev server or background process you started before you
-  return. One left running wakes you, and then the orchestrator, when it exits — each a paid turn.
+- **Agents never start or stop the dev server.** The orchestrator owns it for the whole run.
+  Kill any other background process you started before you return. One left running wakes you,
+  and then the orchestrator, when it exits — each a paid turn.
 - **Visual baselines are approved by a human.** A failing visual test is reported as a diff;
   `ds-update-screenshots` is user-invoked only. Never `pnpm play:update`.
 - **Evidence or it didn't happen.** "Tests pass" without the output is not a result. A check

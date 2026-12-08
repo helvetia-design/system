@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Writes this Claude session's DS-team board to <project>/.ds-team/boards/<session id>.json;
 // the Orca plugin in this folder draws every board of the workspace. Steps come from the
-// workflow's step line in AGENTS.md.
+// workflow's step line in docs/agents/ds-team.md.
 //
 //   node scripts/fellowship-board/board.mjs start B ds-progress-bar   # steps from AGENTS.md
 //   node scripts/fellowship-board/board.mjs set 3 human "approve the plan"   # step 3, all items
 //   node scripts/fellowship-board/board.mjs set 6.2 done                     # step 6, item 2
 //   node scripts/fellowship-board/board.mjs clear
 //   (stdin hook JSON) | node scripts/fellowship-board/board.mjs hook
+// A dispatch covering several steps names them in its description: "reproduce + fix [steps 1-2]".
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -52,9 +53,11 @@ export const BOARDS = join(root, '.ds-team', 'boards')
 const STALE_MS = 24 * 60 * 60 * 1000
 /** One board per Claude session, so parallel sessions in one checkout never clash. */
 const fileOf = session => join(BOARDS, `${session || 'default'}.json`)
-const agentsMd = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'AGENTS.md')
+const teamMd = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs', 'agents', 'ds-team.md')
+const LOCK_STALE_MS = 10_000
+const LOCK_WAIT_MS = 5_000
 
-/** Reads workflow `letter`'s step line from AGENTS.md markdown into `{ name, steps }`. */
+/** Reads workflow `letter`'s step line from ds-team.md markdown into `{ name, steps }`. */
 export function parseWorkflow(markdown, letter) {
   for (const line of markdown.split('\n')) {
     const m = line.match(/^- \*\*(\S+) — ([^*]+?)(?::)?\*\*[^`]*`([^`]+)`/)
@@ -72,7 +75,7 @@ export function parseWorkflow(markdown, letter) {
     }))
     return { name: m[2].trim(), steps }
   }
-  throw new Error(`workflow "${letter}" not found in AGENTS.md`)
+  throw new Error(`workflow "${letter}" not found in docs/agents/ds-team.md`)
 }
 
 function load(file) {
@@ -86,9 +89,55 @@ function load(file) {
 function save(file, board) {
   board.updatedAt = Date.now()
   mkdirSync(BOARDS, { recursive: true })
-  // Write then rename so the Orca worker never reads half a file.
-  writeFileSync(`${file}.tmp`, JSON.stringify(board, null, 2))
-  renameSync(`${file}.tmp`, file)
+  // Write then rename so the Orca worker never reads half a file; a unique name per writer.
+  const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`
+  writeFileSync(tmp, JSON.stringify(board, null, 2))
+  renameSync(tmp, file)
+}
+
+// A crashed writer leaves its lock behind. Renaming is atomic, so of two waiters that both see it
+// stale only one moves it aside; a lock that turns out fresh after the move is handed back.
+function breakStaleLock(lock) {
+  let age
+  try {
+    age = Date.now() - statSync(lock).mtimeMs
+  } catch (err) {
+    if (err.code === 'ENOENT') return
+    throw err
+  }
+  if (age <= LOCK_STALE_MS) return
+  const aside = `${lock}.${process.pid}.${Math.random().toString(36).slice(2)}.stale`
+  try {
+    renameSync(lock, aside)
+  } catch (err) {
+    if (err.code === 'ENOENT') return
+    throw err
+  }
+  if (Date.now() - statSync(aside).mtimeMs > LOCK_STALE_MS) rmSync(aside, { recursive: true, force: true })
+  else renameSync(aside, lock)
+}
+
+/** Runs `fn` while holding `<file>.lock`, so hooks that fire together read and write one after another. */
+function withLock(file, fn) {
+  mkdirSync(BOARDS, { recursive: true })
+  const lock = `${file}.lock`
+  const deadline = Date.now() + LOCK_WAIT_MS
+  for (;;) {
+    try {
+      mkdirSync(lock)
+      break
+    } catch (err) {
+      if (err.code !== 'EEXIST') throw err
+      breakStaleLock(lock)
+      if (Date.now() > deadline) throw new Error(`board locked: ${lock}`)
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+    }
+  }
+  try {
+    return fn()
+  } finally {
+    rmSync(lock, { recursive: true, force: true })
+  }
 }
 
 function mark(item, status, info) {
@@ -129,21 +178,70 @@ export function tokensOf(transcript) {
   return 0
 }
 
+const STEPS_TAG = /\s*\[steps? ([\d.,\s-]+)\]/
+
+/** "1-3, 5.2" → ['1', '2', '3', '5.2']. */
+function expandRefs(list) {
+  return list
+    .split(',')
+    .map(part => part.trim())
+    .filter(Boolean)
+    .flatMap(part => {
+      const range = part.match(/^(\d+)\s*-\s*(\d+)$/)
+      if (!range) return [part]
+      const [from, to] = [Number(range[1]), Number(range[2])]
+      return Array.from({ length: to - from + 1 }, (_, n) => String(from + n))
+    })
+}
+
+function itemsOf(board, ref) {
+  const [s, i] = String(ref).split('.').map(Number)
+  const step = board.steps[s - 1]
+  if (!step) return []
+  return (i ? [step.items[i - 1]] : step.items).filter(Boolean)
+}
+
 /** Applies a Claude Code hook event; false when it changes nothing. */
 export function applyHook(board, e) {
   const items = board.steps.flatMap(s => s.items)
   if (e.hook_event_name === 'PreToolUse' && e.tool_name === 'Agent') {
     const agent = e.tool_input?.subagent_type
+    const description = e.tool_input?.description || ''
+    const tag = description.match(STEPS_TAG) || (e.tool_input?.prompt || '').match(STEPS_TAG)
+    const info = description.replace(STEPS_TAG, '')
+    if (tag) {
+      const refs = expandRefs(tag[1])
+      const covered = refs.flatMap(ref => itemsOf(board, ref))
+      if (covered.length) {
+        board.groups ??= {}
+        const id = `g${Object.keys(board.groups).length + 1}`
+        const now = Date.now()
+        board.groups[id] = { agent, refs, startedAt: now, at: now }
+        for (const item of covered) {
+          mark(item, 'working', info)
+          delete item.startedAt
+          item.group = id
+        }
+        return true
+      }
+    }
     const item = items.find(i => i.agent === agent && ['todo', 'waiting'].includes(i.status))
     if (!item) return false
-    mark(item, 'working', e.tool_input?.description)
+    mark(item, 'working', info)
     return true
   }
   if (e.hook_event_name === 'SubagentStop' && e.agent_type) {
     const item = items.find(i => i.agent === e.agent_type && i.status === 'working')
     if (!item) return false
-    mark(item, 'done')
     const tokens = tokensOf(e.agent_transcript_path)
+    const group = item.group && board.groups?.[item.group]
+    if (group) {
+      for (const member of items.filter(i => i.group === item.group && i.status === 'working')) mark(member, 'done')
+      group.at = Date.now()
+      if (tokens) group.tokens = tokens
+      return true
+    }
+    mark(item, 'done')
     if (tokens) item.tokens = tokens
     return true
   }
@@ -163,13 +261,17 @@ export function setStep(board, ref, status, info) {
 
 function main([cmd, ...args]) {
   if (cmd === 'hook') {
-    // A hook must never break the session: no board or a foreign agent is a no-op.
+    // A hook must never break the session: no board or a foreign agent is a no-op, other errors only log.
     try {
       const e = JSON.parse(readFileSync(0, 'utf8'))
       const file = fileOf(e.session_id)
-      const board = load(file)
-      if (board && applyHook(board, e)) save(file, board)
-    } catch {}
+      withLock(file, () => {
+        const board = load(file)
+        if (board && applyHook(board, e)) save(file, board)
+      })
+    } catch (err) {
+      console.error(`board hook: ${err.message}`)
+    }
     return
   }
 
@@ -177,7 +279,7 @@ function main([cmd, ...args]) {
   if (cmd === 'start') {
     const [workflow, component] = args
     if (!workflow || !component) throw new Error('usage: start <workflow> <component>')
-    const { name, steps } = parseWorkflow(readFileSync(agentsMd, 'utf8'), workflow)
+    const { name, steps } = parseWorkflow(readFileSync(teamMd, 'utf8'), workflow)
     mkdirSync(BOARDS, { recursive: true })
     for (const old of readdirSync(BOARDS, { withFileTypes: true }).filter(d => d.isFile())) {
       const path = join(BOARDS, old.name)
@@ -185,7 +287,7 @@ function main([cmd, ...args]) {
       if (Date.now() - statSync(path).mtimeMs > STALE_MS || load(path)?.component === component)
         rmSync(path, { force: true })
     }
-    save(file, { workflow, icon: WORKFLOW_ICONS[workflow], name, component, steps })
+    withLock(file, () => save(file, { workflow, icon: WORKFLOW_ICONS[workflow], name, component, steps }))
     // The orchestrator reads this line to pick its board (docs/agents/ds-team.md → Status board).
     console.log(
       process.env.ORCA_APP_VERSION
@@ -194,11 +296,15 @@ function main([cmd, ...args]) {
     )
     return
   }
-  if (cmd === 'clear') return rmSync(file, { force: true })
+  if (cmd === 'clear') return withLock(file, () => rmSync(file, { force: true }))
 
-  const board = load(file)
-  if (!board) throw new Error(`no board at ${file}; run "start" first`)
-  if (cmd === 'set') return save(file, setStep(board, args[0], args[1], args.slice(2).join(' ')))
+  if (cmd === 'set') {
+    return withLock(file, () => {
+      const board = load(file)
+      if (!board) throw new Error(`no board at ${file}; run "start" first`)
+      save(file, setStep(board, args[0], args[1], args.slice(2).join(' ')))
+    })
+  }
   throw new Error(`unknown command "${cmd}" (start|set|clear|hook)`)
 }
 

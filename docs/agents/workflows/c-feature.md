@@ -24,6 +24,19 @@ feature request
   →  human reviews and commits
 ```
 
+**Small-change lane.** A change is in the lane when the component source diff is small (about 30
+changed lines or fewer, tests not counted) and adds no prop, event, method, slot or token. A new
+value in an existing enum qualifies when its token already exists. In the lane the 🧙 dispatch
+may also edit the story, `test/<name>.visual.html` and the variant list in
+`test/<name>.a11y.play.ts`. 🧪, 🛡️ and 📜 then review **read-only** in one parallel step and
+report findings; 🧙 fixes them in one repair pass. File ownership outside the lane is unchanged.
+
+**Playwright order in the build-out step:** 🛡️ a11y-expert runs its suite first; 🧪
+test-engineer runs its SSR suite once 🛡️ has returned. 📜 runs no Playwright. The review step
+starts each audit as soon as its own input is back (🧝 token-audit and 🧙 polish-audit after the
+tokens step, 🛡️ audit after 🛡️'s build-out return, `code-review` after the whole build-out), and
+repair is one dispatch per owner.
+
 **Starting from a spec (`spec #N`, Workflow L):** read the issue instead of re-grilling and write the brief from it, as in Workflow A step 0.
 
 **`code-review`** (mattpocock-skills, Standards + Spec) runs on the diff before the changeset: Standards against `docs/STYLE_GUIDE.md`, Spec against the brief and plan. Findings are routed to the owner like audit findings.

@@ -35,7 +35,7 @@ Change an existing component without breaking its consumers.
   Run it and watch it fail before you change any source. A test that passes before the fix
   is testing the wrong thing.
 
-- **For a feature addition or bug fix**, check the matching
+- **For a feature addition** (not a bug fix), check the matching
   [Angular Material](https://material.angular.dev/components/categories) component first (ADR 0040) for interface, behavior, implementation approach and a11y — our
   consumers migrate from it, so match it where it doesn't break the shipped `ds-*` API; note any
   difference you keep. Never a visual reference — that's shadcn/ui.
@@ -94,8 +94,16 @@ always gets a touch seam.
 
 ## Phase 4: Validate
 
-Run the narrowest suite that covers your change: the reproduction test from Phase 1 must now
-pass, and the component's existing suite must stay green. A change to anything visible (SCSS,
+While iterating, run only the test you work on; run the component's whole file once at the end:
+
+```bash
+pnpm play:component <name> "<test name>"   # while iterating: only the test you work on
+pnpm play:rebuild <name> "<test name>"     # same, after one dev build (source changed, no watch)
+pnpm play:component <name>                 # once, before you report: the whole file
+```
+
+The reproduction test from Phase 1 must now pass, and the component's existing suite must stay
+green. The dev server is the orchestrator's: never start or stop it; no server means `BLOCKED`. A change to anything visible (SCSS,
 markup, a new state) also gets the screenshot self-critique from
 [`ds-implement-component` → Look at it](../ds-implement-component/SKILL.md#look-at-it); report
 what you saw. The full `ds-validate-component` pass

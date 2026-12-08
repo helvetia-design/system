@@ -10,7 +10,11 @@ export type Item = {
   startedAt?: number
   /** The subagent's tokens (Claude's `totalTokens`), set when it stops. */
   tokens?: number
+  /** Set when one dispatch covered several steps: the key into `Board.groups`. */
+  group?: string
 }
+/** One dispatch that covered several steps; time and tokens are booked here once. */
+export type Group = { agent: string; refs: string[]; startedAt: number; at: number; tokens?: number }
 /** What board.mjs writes to <workspace>/.ds-team/boards/<session>.json: one entry per `→` step. */
 export type Board = {
   /** The file name without .json: the Claude session id. */
@@ -21,6 +25,7 @@ export type Board = {
   name: string
   component: string
   steps: { items: Item[] }[]
+  groups?: Record<string, Group>
   updatedAt: number
 }
 

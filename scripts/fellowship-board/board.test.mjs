@@ -1,6 +1,6 @@
 // Run by `orca plugin test .` (node:test).
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -101,12 +101,97 @@ test('each Claude session gets its own board, and hooks route by session_id', ()
   assert.equal(read('s3').workflow, 'D')
 })
 
-test('every workflow in AGENTS.md has an emoji', () => {
-  const agents = readFileSync(new URL('../../AGENTS.md', import.meta.url), 'utf8')
-  const letters = [...agents.matchAll(/^- \*\*(\S+) — /gm)].map(m => m[1])
+test('hooks that fire together leave valid JSON with every update', async () => {
+  const project = mkdtempSync(join(tmpdir(), 'fellowship-race-'))
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: project, CLAUDE_CODE_SESSION_ID: 'race' }
+  execFileSync('node', [cli, 'start', 'C', 'ds-tag'], { env })
+  const agents = [
+    'test-engineer',
+    'a11y-expert',
+    'documentation-engineer',
+    'token-engineer',
+    'ux-designer',
+    'issue-manager',
+  ]
+  await Promise.all(
+    agents.map(
+      agent =>
+        new Promise((resolve, reject) => {
+          const child = execFile('node', [cli, 'hook'], { env }, err => (err ? reject(err) : resolve()))
+          child.stdin.end(
+            JSON.stringify({
+              hook_event_name: 'PreToolUse',
+              tool_name: 'Agent',
+              session_id: 'race',
+              tool_input: { subagent_type: agent },
+            }),
+          )
+        }),
+    ),
+  )
+  const board = JSON.parse(readFileSync(join(project, '.ds-team', 'boards', 'race.json'), 'utf8'))
+  const working = board.steps.flatMap(s => s.items).filter(i => i.status === 'working')
+  assert.deepEqual(working.map(i => i.agent).sort(), [...agents].sort())
+})
+
+test('a dispatch that declares its steps marks all of them, with time and tokens once', () => {
+  const board = { steps: parseWorkflow(md, 'B').steps }
+  const items = board.steps.flatMap(s => s.items)
+  const dispatch = {
+    hook_event_name: 'PreToolUse',
+    tool_name: 'Agent',
+    tool_input: { subagent_type: 'component-engineer', description: 'red, green, drift [steps 1-3]' },
+  }
+  assert.ok(applyHook(board, dispatch))
+  assert.deepEqual(
+    items.map(i => i.status),
+    ['working', 'working', 'working', 'todo', 'todo'],
+  )
+  assert.equal(items[0].info, 'red, green, drift')
+  const transcript = join(mkdtempSync(join(tmpdir(), 'fellowship-')), 'agent.jsonl')
+  writeFileSync(transcript, JSON.stringify({ message: { usage: { input_tokens: 40, output_tokens: 2 } } }))
+  assert.ok(
+    applyHook(board, {
+      hook_event_name: 'SubagentStop',
+      agent_type: 'component-engineer',
+      agent_transcript_path: transcript,
+    }),
+  )
+  assert.deepEqual(
+    items.map(i => i.status),
+    ['done', 'done', 'done', 'todo', 'todo'],
+  )
+  const groups = Object.values(board.groups)
+  assert.equal(groups.length, 1)
+  assert.equal(groups[0].tokens, 42)
+  assert.deepEqual(groups[0].refs, ['1', '2', '3'])
+  assert.ok(groups[0].startedAt > 0 && groups[0].at >= groups[0].startedAt)
+  assert.equal(items.filter(i => i.tokens).length, 0, 'tokens live on the group, not on each step')
+})
+
+const teamMd = readFileSync(new URL('../../docs/agents/ds-team.md', import.meta.url), 'utf8')
+
+test('every workflow in ds-team.md has an emoji', () => {
+  const letters = [...teamMd.matchAll(/^- \*\*(\S+) — /gm)].map(m => m[1])
   assert.ok(letters.length > 10)
   assert.deepEqual(
     letters.filter(l => !WORKFLOW_ICONS[l]),
     [],
   )
+})
+
+test('each workflow command repeats its ds-team.md step line verbatim', () => {
+  const stepLine = text => text.split('\n').find(line => /^- \*\*\S+ — /.test(line))
+  for (const [command, letter] of [
+    ['new', 'A'],
+    ['fix', 'B'],
+    ['feature', 'C'],
+    ['figma', 'D'],
+  ]) {
+    const md = readFileSync(new URL(`../../.claude/commands/${command}.md`, import.meta.url), 'utf8')
+    const line = stepLine(md)
+    assert.ok(line, `${command}.md has no step line`)
+    assert.ok(teamMd.split('\n').includes(line), `${command}.md step line differs from ds-team.md`)
+    assert.equal(parseWorkflow(line, letter).steps.length, parseWorkflow(teamMd, letter).steps.length)
+  }
 })
