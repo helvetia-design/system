@@ -410,17 +410,21 @@ test.describe('nested submenus', () => {
 
   test('ArrowRight on a disabled item does not open its submenu', async ({ page }) => {
     await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
-    const root = new DsMenu(page.locator('ds-menu#menu'))
     const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
+    // Focus sits on the [part="item"] inside each item's shadow root.
+    const hasFocus = (selector: string) => () =>
+      page.locator(selector).evaluate(el => el.shadowRoot?.activeElement?.getAttribute('part') === 'item')
+    const mediaItemHasFocus = hasFocus('#media-item')
     await page.locator('#media-item').evaluate(el => ((el as any).disabled = true))
     await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await expect.poll(hasFocus('ds-menu#menu > ds-menu-item:first-child')).toBe(true)
     await page.keyboard.press('ArrowDown')
-    await expect(root.item('Media')).toBeFocused()
+    await expect.poll(mediaItemHasFocus).toBe(true)
 
     await page.keyboard.press('ArrowRight')
 
     await submenu.assertToBeClosed()
-    await expect(root.item('Media')).toBeFocused()
+    await expect.poll(mediaItemHasFocus).toBe(true)
   })
 
   test('hovering a disabled item does not open its submenu', async ({ page }) => {

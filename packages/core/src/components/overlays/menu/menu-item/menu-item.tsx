@@ -102,11 +102,12 @@ export class MenuItem implements DsComponentInterface {
   }
 
   /**
-   * Opens the submenu, if there is one.
+   * Opens the submenu, if there is one and the item is not disabled.
    * @internal
    */
   @Method()
   async openSubmenu(focus: MenuFocusTarget = 'first'): Promise<void> {
+    if (this.disabled) return
     await this.submenuEl?.present(focus)
   }
 

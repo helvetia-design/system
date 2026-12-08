@@ -2139,7 +2139,7 @@ export namespace Components {
          */
         "href"?: string;
         /**
-          * Opens the submenu, if there is one.
+          * Opens the submenu, if there is one and the item is not disabled.
          */
         "openSubmenu": (focus?: MenuFocusTarget) => Promise<void>;
         /**
