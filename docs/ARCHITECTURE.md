@@ -571,6 +571,10 @@ This allows reviewers to see documentation changes live before merging.
 | `filesize.js`      | ^2.0           | Formats raw byte counts into human-readable file sizes (file upload component) |
 | `contactjs`        | ^2.1           | Touch and gesture event handling for swipe/drag interactions                   |
 | `lodash`           | ^4.18          | General-purpose utility functions                                              |
+| `d3-shape`         | 3.2.1 (pinned) | Line and area path generators and curves for charts (ADR 0046)                 |
+| `d3-scale`         | 4.0.3 (pinned) | Linear, time, point and colour scales for charts (ADR 0046)                    |
+| `d3-array`         | 3.2.5 (pinned) | `bisector` for the nearest data point in charts (ADR 0046)                     |
+| `d3-time`          | 3.1.1 (pinned) | Time ticks and floors for chart axes (ADR 0046)                                |
 
 > **Note:** `lottie-web` is pinned to `5.8.1` — do not upgrade without testing all animations.
 

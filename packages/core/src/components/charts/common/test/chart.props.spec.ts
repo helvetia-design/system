@@ -1,0 +1,52 @@
+import { describe, expect, it, vi } from 'vitest'
+import {
+  isActiveEntryList,
+  isNumberList,
+  isReferenceLineList,
+  isSeriesList,
+  isViewTuple,
+  isXTickList,
+  parseJsonProp,
+} from '../chart.props'
+
+const SERIES = [{ name: 'A', series: [{ name: 1, value: 2 }] }]
+
+describe('shape validation (G2)', () => {
+  it('accepts a well-formed series list as value and as JSON', () => {
+    expect(parseJsonProp(SERIES, 'data', [], undefined, isSeriesList)).toEqual(SERIES)
+    expect(parseJsonProp(JSON.stringify(SERIES), 'data', [], undefined, isSeriesList)).toEqual(SERIES)
+  })
+
+  it.each([
+    '{}',
+    '5',
+    'null',
+    '"text"',
+    '[{"name":"A"}]',
+    '[{"name":"A","series":[null]}]',
+    '[{"name":"A","series":[{"name":1,"value":"x"}]}]',
+  ])('falls back and warns for the JSON %s', json => {
+    const warn = vi.fn()
+    expect(parseJsonProp(json, 'data', [], warn, isSeriesList)).toEqual([])
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('validates non-string values too', () => {
+    const warn = vi.fn()
+    expect(parseJsonProp({} as never, 'data', [], warn, isSeriesList)).toEqual([])
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('validates the other list props', () => {
+    expect(isActiveEntryList([{ name: 'A' }])).toBe(true)
+    expect(isActiveEntryList({})).toBe(false)
+    expect(isReferenceLineList([{ name: 'T', value: 3 }])).toBe(true)
+    expect(isReferenceLineList([{ name: 'T' }])).toBe(false)
+    expect(isXTickList([1, 'a'])).toBe(true)
+    expect(isXTickList({})).toBe(false)
+    expect(isNumberList([1, 2])).toBe(true)
+    expect(isNumberList([1, 'a'])).toBe(false)
+    expect(isViewTuple([600, 400])).toBe(true)
+    expect(isViewTuple([600])).toBe(false)
+  })
+})

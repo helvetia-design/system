@@ -34,6 +34,19 @@ import { Banner, GridCategory, GridComponents, Lead } from '../../.storybook/blo
   </div>
   </GridCategory>
   <GridCategory
+    label="Charts"
+    pageTitle="Components/Charts/Overview"
+    description="Charts show how data changes over time or compares across groups."
+  >
+    <ds-line-chart
+      aria-label="Premium income per year in CHF million"
+      view="[360,200]"
+      x-axis
+      y-axis
+      data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]},{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]}]'
+    ></ds-line-chart>
+  </GridCategory>
+  <GridCategory
     label="Forms"
     zoom="0.8"
     pageTitle="Components/Forms/Overview"

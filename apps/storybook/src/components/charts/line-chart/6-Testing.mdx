@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  ComponentPageObject,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as LineChartStories from './line-chart.stories'
+import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config'
+
+<Meta title="Components/Charts/Line-chart/Testing" name="Testing" />
+
+<Banner label={'Testing'} section={LINE_CHART_DOC_CONFIG.section} color={LINE_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={LineChartStories} tabs={getLineChartTabs('testing')} />
+
+<ComponentPageObject component="line-chart" />
+
+<Footer />

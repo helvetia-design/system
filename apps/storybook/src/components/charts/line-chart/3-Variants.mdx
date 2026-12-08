@@ -1,0 +1,165 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  Footer,
+  StoryHeading,
+} from '../../../../.storybook/blocks'
+import * as LineChartStories from './line-chart.stories'
+import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config'
+
+<Meta title="Components/Charts/Line-chart/Variants/Overview" name="Overview" />
+
+<StoryHeading of={LineChartStories.Basic} hidden></StoryHeading>
+
+<Banner label={'Variants'} section={LINE_CHART_DOC_CONFIG.section} color={LINE_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={LineChartStories} tabs={getLineChartTabs('variants')} />
+
+{/* STORIES */}
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.Heading}></StoryHeading>
+
+`heading` and `subheading` render above the chart. `headingLevel` (default `h2`) sets the element and never the size. Without `aria-label` or `aria-labelledby`, the heading names the chart.
+
+<CanvasWithCodePen of={LineChartStories.Heading} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.LegendRight}></StoryHeading>
+
+`legendPosition="right"` puts the legend beside the plot. Below 30rem host width it moves below. `legendTitle` shows a visible title.
+
+<CanvasWithCodePen of={LineChartStories.LegendRight} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.AxisLabels}></StoryHeading>
+
+Axis labels need `xAxis` or `yAxis`, the matching `show…AxisLabel` flag and the label text.
+
+<CanvasWithCodePen of={LineChartStories.AxisLabels} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.Timeline}></StoryHeading>
+
+`timeline` adds a bar under the plot to zoom the x range with two thumbs. It is hidden for an ordinal x scale. ISO date strings need `xScaleType="time"`.
+
+<CanvasWithCodePen of={LineChartStories.Timeline} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.ReferenceLines}></StoryHeading>
+
+`referenceLines` takes `[{ name, value }]` and draws horizontal lines when `showRefLines` is on. `showRefLabels` (default on) prints each name next to its line.
+
+<CanvasWithCodePen of={LineChartStories.ReferenceLines} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.RangeBand}></StoryHeading>
+
+Points with `min` and `max` draw a band around the series. `rangeFillOpacity` changes its opacity.
+
+<CanvasWithCodePen of={LineChartStories.RangeBand} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.TooltipFormatters}></StoryHeading>
+
+`tooltipFormatting` formats the tooltip of a single point. `seriesTooltipFormatting` formats the tooltip that lists all series at one x position. Both are JavaScript properties and return plain text. A line break (`\n`) starts a new line. The point formatter also feeds the accessible name of each data point. `tooltipDisabled` turns the tooltip and the crosshair off.
+
+<CanvasWithCodePen of={LineChartStories.TooltipFormatters} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.DataTable}></StoryHeading>
+
+The data table sits behind a "Show data table" button and is closed by default. `showDataTable` opens it from the start, also in server-rendered markup.
+
+<CanvasWithCodePen of={LineChartStories.DataTable} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.RoundDomainsDefault}></StoryHeading>
+
+`roundDomains` rounds an axis to end on a round tick at or above the data maximum. The default `'y'` rounds only the y axis, so the x axis ends on the last year at every width.
+
+<CanvasWithCodePen of={LineChartStories.RoundDomainsDefault} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.RoundDomainsAll}></StoryHeading>
+
+`round-domains="true"` (or the bare attribute `round-domains`) rounds both axes, as ngx-charts does.
+
+<CanvasWithCodePen of={LineChartStories.RoundDomainsAll} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.RoundDomainsNone}></StoryHeading>
+
+`round-domains="false"` keeps the raw data extent on both axes.
+
+<CanvasWithCodePen of={LineChartStories.RoundDomainsNone} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.DefaultPalette}></StoryHeading>
+
+The default palette has eight colors. Each series also gets a marker shape and a dash pattern. See Styling for the color rules.
+
+<CanvasWithCodePen of={LineChartStories.DefaultPalette} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.CustomColors}></StoryHeading>
+
+`customColors` replaces the color of the named series only. Markers and dashes stay.
+
+<CanvasWithCodePen of={LineChartStories.CustomColors} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.CustomScheme}></StoryHeading>
+
+`scheme` with a `domain` list replaces the palette.
+
+<CanvasWithCodePen of={LineChartStories.CustomScheme} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.SchemeRed}></StoryHeading>
+
+Brand scheme `red`. Contains colors below 3:1 on white. Not WCAG 1.4.11 conformant for lines. See Styling.
+
+<CanvasWithCodePen of={LineChartStories.SchemeRed} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.SchemeGreen}></StoryHeading>
+
+Brand scheme `green`. Same restriction as `red`.
+
+<CanvasWithCodePen of={LineChartStories.SchemeGreen} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.SchemePurple}></StoryHeading>
+
+Brand scheme `purple`. Same restriction as `red`.
+
+<CanvasWithCodePen of={LineChartStories.SchemePurple} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.SchemeTangerine}></StoryHeading>
+
+Brand scheme `tangerine`. Same restriction as `red`.
+
+<CanvasWithCodePen of={LineChartStories.SchemeTangerine} sourceState="shown" />
+
+<Footer />

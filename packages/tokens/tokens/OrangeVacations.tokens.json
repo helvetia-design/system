@@ -245,6 +245,16 @@
           "$value": "{🌐 Global.🌈 Color.Primary.5}"
         }
       }
+    },
+    "📊 Data": {
+      "Color": {
+        "Categorical": {
+          "5": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Sky.5}"
+          }
+        }
+      }
     }
   },
   "🧩 Component": {

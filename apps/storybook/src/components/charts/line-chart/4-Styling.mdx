@@ -1,0 +1,74 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  ComponentCssVariables,
+  ComponentDesignTokens,
+  ComponentParts,
+  Footer,
+  WarningQuote,
+} from '../../../../.storybook/blocks'
+import * as LineChartStories from './line-chart.stories'
+import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config'
+
+<Meta title="Components/Charts/Line-chart/Styling" name="Styling" />
+
+<Banner label={'Styling'} section={LINE_CHART_DOC_CONFIG.section} color={LINE_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={LineChartStories} tabs={getLineChartTabs('styling')} />
+
+<ComponentParts component="line-chart" />
+
+<ComponentCssVariables component="line-chart" />
+
+<ComponentDesignTokens component="line-chart" />
+
+## Colors
+
+### Default palette
+
+The default palette has eight colors, taken from the brand chart guide: Blue, Red, Green, Purple, a dark Tangerine, and further tints of Red and Purple. Only colors with at least 3:1 contrast on white are in it, so lines meet WCAG 1.4.11 on a white surface. The tokens are `--ds-chart-color-1` to `--ds-chart-color-8`. When a token is missing, the chart uses a built-in color, so it always renders with eight colors.
+
+Color never carries a series alone. Every series has a marker shape (circle, square, triangle, diamond). Series 1 to 4 have filled markers, series 5 to 8 hollow ones. After eight series the colors repeat with the next dash pattern.
+
+<CanvasWithCodePen of={LineChartStories.DefaultPalette} sourceState="shown" />
+
+### Custom colors
+
+`customColors` sets the color of single series by name. Pass a list as attribute or property, or a function as property.
+
+```html
+<ds-line-chart
+  aria-label="Premium income per line of business in CHF million"
+  custom-colors='[{"name":"Liability","value":"#7a2e0e"}]'
+></ds-line-chart>
+```
+
+```ts
+chart.customColors = (name: string) => (name === 'Liability' ? '#7a2e0e' : '')
+```
+
+A function that returns an empty string leaves the series on its palette color. You are responsible for the contrast of custom colors. Check each against 3:1 on the chart background.
+
+`scheme` with `{ domain: [...] }` replaces the palette, and `schemeType` (`ordinal`, `linear`, `quantile`) decides how the domain maps to the series.
+
+```html
+<ds-line-chart scheme='{"domain":["#6d1e8e","#0a7a3b","#c2410c"]}'></ds-line-chart>
+```
+
+### Brand schemes
+
+`scheme` also accepts the names `red`, `green`, `purple` and `tangerine`. Each one sets the color of series 1 to 5 from the lightness steps of one brand family (main, light, tint 1 to 3). Series 6 uses the blue accent. From series 7 the family restarts with the next dash pattern.
+
+```html
+<ds-line-chart scheme="purple" aria-label="Premium income of six regions in CHF million"></ds-line-chart>
+```
+
+<WarningQuote>
+  **Brand schemes are not WCAG 1.4.11 conformant for lines.** The schemes `red`, `green`, `purple` and `tangerine` contain colors below 3:1 contrast on white. Light lines on white are hard to see for people with low vision. Use them for brand material only. Markers and the data table stay available, and the default palette stays the choice for charts that carry information.
+</WarningQuote>
+
+An unknown scheme name logs a message and falls back to the default palette.
+
+<Footer />

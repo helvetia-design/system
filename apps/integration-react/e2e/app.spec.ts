@@ -61,6 +61,18 @@ test('ds-phone-input renders and fires dsInput with an E.164 value', async ({ pa
   await expect(page.getByTestId('phone-value')).toHaveText('Phone value: +41798765432')
 })
 
+test('ds-line-chart renders its series and dsSelect from the legend updates React state', async ({ page }) => {
+  await page.goto('/')
+
+  const chart = page.getByTestId('line-chart')
+  await expect(chart.locator('path.ds-line-chart__line')).toHaveCount(2)
+
+  await expect(page.getByTestId('chart-selection')).toHaveText('Chart selection: none')
+  await chart.locator('[part="legend-item"]', { hasText: 'Costs' }).click()
+
+  await expect(page.getByTestId('chart-selection')).toHaveText('Chart selection: Costs')
+})
+
 test('ds-checkbox fires dsChange and updates React state', async ({ page }) => {
   await page.goto('/')
 

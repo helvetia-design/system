@@ -1,0 +1,133 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  A11yGuidelines,
+  Banner,
+  BannerTabs,
+  Footer,
+  WarningQuote,
+} from '../../../../.storybook/blocks'
+import * as LineChartStories from './line-chart.stories'
+import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config'
+
+<Meta title="Components/Charts/Line-chart/Accessibility" name="Accessibility" />
+
+<Banner label={'Accessibility'} section={LINE_CHART_DOC_CONFIG.section} color={LINE_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={LineChartStories} tabs={getLineChartTabs('accessibility')} />
+
+<WarningQuote>
+  This page describes what the component does and what you must provide. It does not claim WCAG conformance. The
+  accessibility criteria of the chart are not verified yet, and no screen reader results (NVDA, JAWS, VoiceOver) are
+  recorded here.
+</WarningQuote>
+
+## Accessible name
+
+The chart is a figure. Name it with `aria-label` or `aria-labelledby` on the `ds-line-chart` element. Without either, `heading` names it. Without any name the figure is called "Line chart" and a development build logs a warning once. The component reads `aria-label` and `aria-labelledby` when it loads and removes them from the host, so set them before the element connects.
+
+```html
+<ds-line-chart aria-label="Premium income per line of business in CHF million"></ds-line-chart>
+```
+
+A visually hidden summary describes the chart through `aria-describedby`: number of series and the range of both axes.
+
+## Keyboard
+
+The data points form one ARIA `grid` inside the chart: one row per series, one cell per point. The grid is a single Tab stop, and the arrow keys move inside it.
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves into the chart, onto the last focused point, and out again |
+| Left, Right | Previous or next point in the series |
+| Up, Down | Previous or next series, at the nearest x position |
+| Home, End | First or last point of the series |
+| Ctrl+Home, Ctrl+End | First point of the first series, last point of the last series |
+| PageUp, PageDown | Ten points back or forward |
+| Enter, Space | Selects the point and emits `dsSelect` |
+| Escape | Hides the tooltip |
+
+The tooltip shows for the focused point, as for hover. Escape closes it without leaving the chart. The focus ring is a circle around the point and shows for keyboard focus only.
+
+The legend entries, the "Show data table" button and the timeline thumbs are all reachable with Tab. A legend entry is a button, and Enter or Space on it emits `dsSelect` with `source: 'legend'`. The timeline thumbs move with the arrow keys, PageUp and PageDown, Home and End.
+
+## Data table
+
+Every chart offers its values as a table behind the "Show data table" button. The button has `aria-expanded`, and the table has a caption and column and row headers. It is closed by default and so absent from server-rendered markup. `showDataTable` opens it from the start, also in server-rendered markup. Point formatters do not change the table. Missing values read "No value".
+
+## What you must provide
+
+<A11yGuidelines
+  items={[
+    {
+      type: 'do',
+      title: 'Name every chart',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Set <code>aria-label</code>, <code>aria-labelledby</code> or <code>heading</code>. Say what the chart shows
+          and the unit, for example "Premium income per line of business in CHF million".
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Keep the default palette for charts that carry information',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          The default colors have at least 3:1 contrast on white. Check the contrast of every color you set with{' '}
+          <code>customColors</code> or <code>scheme</code> against the chart background.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Offer the data table when exact values matter',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Set <code>showDataTable</code> to show the values from the start, or leave the button for readers who want
+          them. Screen reader users get the values from the table and from the point names.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: 'Do not use the brand schemes for information',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          The schemes <code>red</code>, <code>green</code>, <code>purple</code> and <code>tangerine</code> contain
+          colors below 3:1 on white. They are not conformant with WCAG 1.4.11 for lines.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: 'Do not rely on the tooltip alone',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Do not hide key values in the tooltip. Show them in the heading, a legend or the data table. If you set{' '}
+          <code>tooltipFormatting</code>, return a full sentence, because the text also names each point for screen
+          readers.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: 'Do not pick the heading level for its size',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          <code>headingLevel</code> changes the element only, never the visual size. Choose the level that fits the
+          heading outline of your page. Use <code>span</code> or <code>p</code> when the chart title is not a heading.
+        </p>
+      ),
+    },
+  ]}
+/>
+
+## References
+
+- [ARIA grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) - The pattern behind the point navigation
+- [MDN: ARIA grid role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/grid_role) - Roles and keyboard behaviour of a grid
+- [WCAG 1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) - Why series also differ by marker and dash
+- [WCAG 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) - The 3:1 rule for lines and markers
+- [WCAG 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) - The 24 px targets
+
+<Footer />

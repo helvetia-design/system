@@ -5,6 +5,7 @@ import {
   DsButton,
   DsCheckbox,
   DsInput,
+  DsLineChart,
   DsPhoneInput,
   DsModalBody,
   DsModalHeader,
@@ -20,6 +21,23 @@ const SPORT_OPTIONS = [
   { key: 'running', value: 'Running' },
   { key: 'climbing', value: 'Climbing' },
   { key: 'surfing', value: 'Surfing' },
+]
+
+const LINE_CHART_RESULTS = [
+  {
+    name: 'Revenue',
+    series: [
+      { name: 1, value: 120 },
+      { name: 2, value: 180 },
+    ],
+  },
+  {
+    name: 'Costs',
+    series: [
+      { name: 1, value: 90 },
+      { name: 2, value: 110 },
+    ],
+  },
 ]
 
 const SelectFilterDemo = () => {
@@ -140,6 +158,7 @@ export const Root = () => {
   const [phoneValue, setPhoneValue] = useState('+41791234567')
   const [checked, setChecked] = useState(false)
   const [brandClicks, setBrandClicks] = useState(0)
+  const [chartSelection, setChartSelection] = useState('none')
 
   return (
     <DsRootProvider animated={false}>
@@ -181,6 +200,17 @@ export const Root = () => {
         <DsCheckbox data-testid="checkbox" checked={checked} onDsChange={event => setChecked(event.detail)}>
           Accept
         </DsCheckbox>
+
+        <p data-testid="chart-selection">Chart selection: {chartSelection}</p>
+        <DsLineChart
+          data-testid="line-chart"
+          aria-label="Revenue and costs"
+          legend
+          xAxis
+          yAxis
+          data={LINE_CHART_RESULTS}
+          onDsSelect={event => setChartSelection(event.detail.series)}
+        />
 
         <OverlayDemos />
 

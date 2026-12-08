@@ -1,0 +1,109 @@
+@use '../common/chart.mixin' as chart;
+
+/**
+ * Variables
+ * --------------------------------
+ * @prop --line-chart-height: Height of the chart when no fixed `view` is set.
+ * @prop --line-chart-color-1: First categorical series color.
+ * @prop --line-chart-color-2: Second categorical series color.
+ * @prop --line-chart-color-3: Third categorical series color.
+ * @prop --line-chart-color-4: Fourth categorical series color.
+ * @prop --line-chart-color-5: Fifth categorical series color.
+ * @prop --line-chart-color-6: Sixth categorical series color.
+ * @prop --line-chart-color-7: Seventh categorical series color.
+ * @prop --line-chart-color-8: Eighth categorical series color.
+ * @prop --line-chart-line-width: Stroke width of the series lines and markers.
+ * @prop --line-chart-inactive-opacity: Opacity of series that are not highlighted while another one is.
+ * @prop --line-chart-range-opacity: Fill opacity of the min/max range band.
+ * @prop --line-chart-marker-size: Size of the series markers.
+ * @prop --line-chart-axis-line-color: Color of the axis lines.
+ * @prop --line-chart-axis-line-width: Width of the axis lines.
+ * @prop --line-chart-grid-line-color: Color of the grid lines.
+ * @prop --line-chart-grid-line-width: Width of the grid lines.
+ * @prop --line-chart-tick-font-family: Font family of the tick labels.
+ * @prop --line-chart-tick-font-size: Font size of the tick labels.
+ * @prop --line-chart-tick-font-weight: Font weight of the tick labels.
+ * @prop --line-chart-tick-line-height: Line height of the tick labels.
+ * @prop --line-chart-tick-letter-spacing: Letter spacing of the tick labels.
+ * @prop --line-chart-tick-text-decoration: Text decoration of the tick labels.
+ * @prop --line-chart-tick-text-transform: Text transform of the tick labels.
+ * @prop --line-chart-tick-color: Color of the tick labels.
+ * @prop --line-chart-axis-label-font-family: Font family of the axis labels.
+ * @prop --line-chart-axis-label-font-size: Font size of the axis labels.
+ * @prop --line-chart-axis-label-font-weight: Font weight of the axis labels.
+ * @prop --line-chart-axis-label-line-height: Line height of the axis labels.
+ * @prop --line-chart-axis-label-letter-spacing: Letter spacing of the axis labels.
+ * @prop --line-chart-axis-label-text-decoration: Text decoration of the axis labels.
+ * @prop --line-chart-axis-label-text-transform: Text transform of the axis labels.
+ * @prop --line-chart-axis-label-color: Color of the axis labels.
+ * @prop --line-chart-legend-font-family: Font family of the legend.
+ * @prop --line-chart-legend-font-size: Font size of the legend.
+ * @prop --line-chart-legend-font-weight: Font weight of the legend.
+ * @prop --line-chart-legend-line-height: Line height of the legend.
+ * @prop --line-chart-legend-letter-spacing: Letter spacing of the legend.
+ * @prop --line-chart-legend-text-decoration: Text decoration of the legend.
+ * @prop --line-chart-legend-text-transform: Text transform of the legend.
+ * @prop --line-chart-legend-color: Color of the legend text.
+ * @prop --line-chart-legend-gap: Gap between legend entries and inside one entry.
+ * @prop --line-chart-gap: Gap between the plot and the legend, and below the header.
+ * @prop --line-chart-heading-font-family: Font family of the heading.
+ * @prop --line-chart-heading-font-size: Font size of the heading.
+ * @prop --line-chart-heading-font-weight: Font weight of the heading.
+ * @prop --line-chart-heading-line-height: Line height of the heading.
+ * @prop --line-chart-heading-letter-spacing: Letter spacing of the heading.
+ * @prop --line-chart-heading-text-decoration: Text decoration of the heading.
+ * @prop --line-chart-heading-text-transform: Text transform of the heading.
+ * @prop --line-chart-heading-color: Color of the heading.
+ * @prop --line-chart-subheading-font-family: Font family of the subheading.
+ * @prop --line-chart-subheading-font-size: Font size of the subheading.
+ * @prop --line-chart-subheading-font-weight: Font weight of the subheading.
+ * @prop --line-chart-subheading-line-height: Line height of the subheading.
+ * @prop --line-chart-subheading-letter-spacing: Letter spacing of the subheading.
+ * @prop --line-chart-subheading-text-decoration: Text decoration of the subheading.
+ * @prop --line-chart-subheading-text-transform: Text transform of the subheading.
+ * @prop --line-chart-subheading-color: Color of the subheading.
+ * @prop --line-chart-crosshair-color: Color of the crosshair at the hovered x position.
+ * @prop --line-chart-ref-line-color: Color of the reference lines and their labels.
+ * @prop --line-chart-tooltip-bg: Background color of the tooltip.
+ * @prop --line-chart-tooltip-color: Text color of the tooltip.
+ * @prop --line-chart-tooltip-radius: Border radius of the tooltip.
+ * @prop --line-chart-tooltip-shadow: Box shadow of the tooltip.
+ * @prop --line-chart-tooltip-font-family: Font family of the tooltip.
+ * @prop --line-chart-tooltip-font-size: Font size of the tooltip.
+ * @prop --line-chart-tooltip-font-weight: Font weight of the tooltip.
+ * @prop --line-chart-tooltip-line-height: Line height of the tooltip.
+ * @prop --line-chart-tooltip-letter-spacing: Letter spacing of the tooltip.
+ * @prop --line-chart-tooltip-text-decoration: Text decoration of the tooltip.
+ * @prop --line-chart-tooltip-text-transform: Text transform of the tooltip.
+ * @prop --line-chart-tooltip-padding-x: Horizontal padding of the tooltip.
+ * @prop --line-chart-tooltip-padding-y: Vertical padding of the tooltip.
+ * @prop --line-chart-tooltip-offset: Distance between the hovered point and the tooltip.
+ * @prop --line-chart-timeline-height: Height of the timeline brush.
+ * @prop --line-chart-timeline-selection-bg: Fill of the selected range in the timeline.
+ * @prop --line-chart-timeline-selection-border: Border and thumb color of the selected range.
+ * @prop --line-chart-tooltip-title-font-family: Font family of the tooltip title.
+ * @prop --line-chart-tooltip-title-font-size: Font size of the tooltip title.
+ * @prop --line-chart-tooltip-title-font-weight: Font weight of the tooltip title.
+ * @prop --line-chart-tooltip-title-line-height: Line height of the tooltip title.
+ * @prop --line-chart-tooltip-title-letter-spacing: Letter spacing of the tooltip title.
+ * @prop --line-chart-tooltip-title-text-decoration: Text decoration of the tooltip title.
+ * @prop --line-chart-tooltip-title-text-transform: Text transform of the tooltip title.
+ * @prop --line-chart-target-size: Minimum width and height of the legend entries and buttons.
+ * @prop --line-chart-swatch-width: Width of the series swatch in the legend and the tooltip.
+ * @prop --line-chart-swatch-height: Height of the series swatch in the legend and the tooltip.
+ * @prop --line-chart-button-padding-x: Horizontal padding of the reset and data table buttons.
+ * @prop --line-chart-button-padding-y: Vertical padding of the reset and data table buttons.
+ * @prop --line-chart-button-radius: Border radius of the reset and data table buttons.
+ * @prop --line-chart-button-border-width: Border width of the reset and data table buttons.
+ * @prop --line-chart-button-border-color: Border color of the reset and data table buttons.
+ * @prop --line-chart-table-cell-padding-x: Horizontal padding of the data table cells.
+ * @prop --line-chart-table-cell-padding-y: Vertical padding of the data table cells.
+ * @prop --line-chart-table-references-indent: Inline start indent of the reference line list below the data table.
+ * @prop --line-chart-marker-bg: Fill of the hollow series markers.
+ */
+
+:host {
+  @include chart.chart-vars(line-chart);
+}
+
+@include chart.chart-styles(line-chart);

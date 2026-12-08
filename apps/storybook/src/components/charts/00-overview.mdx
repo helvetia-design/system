@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook/blocks'
+
+<Meta
+  title="Components/Charts/Overview"
+  parameters={{
+    previewTabs: {
+      canvas: { hidden: true },
+    },
+  }}
+/>
+
+<Banner label="Charts" color="purple">
+  <Lead>Charts show how data changes over time or compares across groups.</Lead>
+</Banner>
+
+<GridComponents>
+  <GridComponent
+    scale="0.7"
+    fullwidth
+    label="Line-chart"
+    component="line-chart"
+    pageTitle="Components/Charts/Line-chart"
+  >
+    <ds-line-chart
+      aria-label="Premium income per year in CHF million"
+      view="[480,260]"
+      x-axis
+      y-axis
+      data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]},{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]}]'
+    ></ds-line-chart>
+  </GridComponent>
+</GridComponents>

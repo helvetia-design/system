@@ -1,0 +1,94 @@
+import { renderToString } from '@helvetia-design/core/hydrate'
+import { expect, expectScreenshot, setupSsrVisualTest, test, visualBaseline } from '@helvetia-design/playwright'
+import { SSR_VARIANTS, TAG } from './line-chart.variants'
+
+const baseline = visualBaseline(TAG)
+const PAGE_URL = `/components/charts/${TAG}/test/${TAG}.visual.html`
+
+const RESULTS = JSON.stringify([
+  {
+    name: 'Revenue',
+    series: [
+      { name: 1, value: 120 },
+      { name: 2, value: 180 },
+    ],
+  },
+  {
+    name: 'Costs',
+    series: [
+      { name: 1, value: 90 },
+      { name: 2, value: 110 },
+    ],
+  },
+])
+
+const render = async (attributes: string) => {
+  const { html } = await renderToString(`<ds-line-chart aria-label="Revenue" ${attributes}></ds-line-chart>`, {
+    fullDocument: false,
+    serializeShadowRoot: 'declarative-shadow-dom',
+  })
+  return (html ?? '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '')
+}
+
+test.describe('ssr', () => {
+  SSR_VARIANTS.forEach(variant => {
+    test(variant, async ({ page }) => {
+      const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
+      const el = page.getByTestId(variant)
+
+      await expectScreenshot(el, baseline(variant))
+      await ssr.hydrate()
+      await expectScreenshot(el, baseline(variant))
+    })
+  })
+})
+
+test.describe('server markup', () => {
+  test('without view the svg uses the 600x400 viewBox', async () => {
+    const html = await render(`x-axis y-axis data='${RESULTS}'`)
+
+    expect(html).toContain('viewBox="0 0 600 400"')
+  })
+
+  test('view sets the viewBox', async () => {
+    const html = await render(`view="[300,200]" data='${RESULTS}'`)
+
+    expect(html).toContain('viewBox="0 0 300 200"')
+    expect(html).not.toContain('viewBox="0 0 600 400"')
+  })
+
+  test('the series paths are in the server markup', async () => {
+    const html = await render(`data='${RESULTS}'`)
+
+    expect(html.match(/<path[^>]*class="[^"]*ds-line-chart__line/g)).toHaveLength(2)
+  })
+
+  test('show-data-table puts the table with one row per x value in the server markup', async () => {
+    const html = await render(`show-data-table data='${RESULTS}'`)
+
+    expect(html).toMatch(/<table[^>]*class="[^"]*ds-line-chart__table/)
+    expect(html).toContain('Revenue')
+    expect(html).toContain('Costs')
+    expect(html.match(/<tbody[\s\S]*?<\/tbody>/)?.[0].match(/<tr\b/g)).toHaveLength(2)
+  })
+
+  test('without show-data-table there is no table in the server markup', async () => {
+    const html = await render(`data='${RESULTS}'`)
+
+    expect(html).not.toMatch(/<table\b/)
+  })
+
+  test('heading and subheading are in the server markup, the heading is an h2 by default', async () => {
+    const html = await render(`heading="Chart title" subheading="Subtitle" data='${RESULTS}'`)
+
+    expect(html).toMatch(/<h2[^>]*class="[^"]*ds-line-chart__heading[^"]*"[^>]*>\s*Chart title\s*<\/h2>/)
+    expect(html).toMatch(/class="[^"]*ds-line-chart__subheading[^"]*"[^>]*>\s*Subtitle\s*</)
+  })
+
+  test('without heading and subheading no header is in the server markup', async () => {
+    const html = await render(`data='${RESULTS}'`)
+
+    expect(html).not.toContain('ds-line-chart__heading')
+    expect(html).not.toContain('ds-line-chart__subheading')
+  })
+})

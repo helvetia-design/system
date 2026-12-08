@@ -259,11 +259,12 @@ A component's category is determined by what it **does**, not who consumes it. S
 folder tier (e.g. `app-navbar` lives under `navigation/`, not under an `app/` tree).
 
 **Category order and component order within each category are alphabetical, everywhere** —
-folder listing, Storybook sidebar, docs. There are seven categories:
+folder listing, Storybook sidebar, docs. There are eight categories:
 
 | Category     | Components                                                                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `actions`    | brand-button, button, close, link                                                                                                                       |
+| `charts`     | line-chart                                                                                                                                              |
 | `forms`      | checkbox, counter, datepicker, file-upload, form, input, label, number-input, phone-input, radio, segment, select, slider, textarea, time-input, toggle |
 | `indicators` | badge, hint, progress-bar, spinner, tag                                                                                                                 |
 | `media`      | brand-icon, icon, logo, picture, shape                                                                                                                  |
@@ -281,6 +282,7 @@ folder — it is purely an internal organizational convention.
 Component-specific patterns live next to their component rather than here, to keep this
 file scoped to cross-cutting concerns:
 
+- [`charts/CONTEXT.md`](src/components/charts/CONTEXT.md) — D3 modules with Stencil SVG, shared `common/` parts, data table and grid keyboard
 - [`navigation/app-navbar/CONTEXT.md`](src/components/navigation/app-navbar/CONTEXT.md) — three-section layout, mobile drawer, responsive behavior
 - [`forms/datepicker/CONTEXT.md`](src/components/forms/datepicker/CONTEXT.md) — model/display value, shadow-root popup
 - [`forms/slider/CONTEXT.md`](src/components/forms/slider/CONTEXT.md) — noUiSlider integration, event mapping
@@ -396,7 +398,7 @@ blocks the reset in SSR markup.
 - **Accessibility first** — WCAG 2.2 AA compliance is mandatory
 - **Responsive by default** — Components must work 320px–2560px
 - **Immutable props** — All @Prop() use `readonly`
-- **No external dependencies** — Keep bundle size minimal
+- **Few external dependencies** — Keep bundle size minimal; ADR 0001 treats this as a soft constraint and ADR 0046 adds the D3 modules for charts
 
 ## Testing Requirements
 
