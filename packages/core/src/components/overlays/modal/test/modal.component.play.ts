@@ -535,6 +535,42 @@ test.describe('component', () => {
     await page.keyboard.press('Shift+Tab')
     await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
   })
+
+  test('should focus the dialog on open, then the close button on first Tab', async ({ page }) => {
+    await page.mount(
+      `<ds-modal label="Dialog"><ds-modal-header>Title</ds-modal-header><ds-modal-body>Body</ds-modal-body></ds-modal>`,
+    )
+    const ds = new DsModal(page.locator('ds-modal'))
+    await page.evaluate(() => (document.querySelector('ds-modal') as any).present())
+    await ds.assertToBeOpen()
+
+    const focused = () =>
+      page.evaluate(() => {
+        const a = document.querySelector('ds-modal')!.shadowRoot!.activeElement
+        return a?.tagName === 'DIALOG' ? 'dialog' : (a?.tagName ?? 'none').toLowerCase()
+      })
+    expect(await focused()).toBe('dialog')
+    const outline = await page.evaluate(
+      () => getComputedStyle(document.querySelector('ds-modal')!.shadowRoot!.querySelector('dialog')!).outlineStyle,
+    )
+    expect(outline).toBe('none')
+    await expect(page.locator('ds-modal ds-close ds-tooltip')).toHaveAttribute('aria-hidden', 'true')
+
+    await page.keyboard.press('Tab')
+    expect(await focused()).toBe('ds-close')
+    await expect(page.locator('ds-modal ds-close ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
+  })
+
+  test('should let a consumer autofocus element win over the dialog', async ({ page }) => {
+    await page.mount(
+      `<ds-modal label="Dialog"><ds-modal-header>Title</ds-modal-header><ds-modal-body><input id="name" autofocus /></ds-modal-body></ds-modal>`,
+    )
+    const ds = new DsModal(page.locator('ds-modal'))
+    await page.evaluate(() => (document.querySelector('ds-modal') as any).present())
+    await ds.assertToBeOpen()
+    await expect(page.locator('#name')).toBeFocused()
+    expect(await page.evaluate(() => document.querySelector('ds-modal')!.shadowRoot!.activeElement)).toBeNull()
+  })
 })
 
 test.describe('moved in the DOM', () => {

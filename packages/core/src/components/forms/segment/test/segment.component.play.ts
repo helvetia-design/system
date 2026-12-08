@@ -313,3 +313,20 @@ test.describe('native form', () => {
     expect(await getFormEntries(page)).toEqual([['fruits', 'apple']])
   })
 })
+
+test.describe('motion', () => {
+  test('focus ring uses the move easing', async ({ page }) => {
+    await page.mount(`<ds-segment name="fruits" label="Fruits">${ITEMS}</ds-segment>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+    const [actual, move] = await segment.el.evaluate(el => {
+      const input = el.querySelector('input') ?? el.shadowRoot?.querySelector('input')
+      const probe = document.createElement('div')
+      probe.style.transitionTimingFunction = 'var(--ds-alias-motion-easing-move)'
+      el.appendChild(probe)
+      const move = getComputedStyle(probe).transitionTimingFunction
+      probe.remove()
+      return [getComputedStyle(input!).transitionTimingFunction, move]
+    })
+    expect(actual).toBe(move)
+  })
+})

@@ -239,6 +239,35 @@ test.describe('accessible name', () => {
     expect(warnings).toHaveLength(0)
   })
 
+  test('should focus the dialog on open, then the close button on first Tab', async ({ page }) => {
+    await page.mount(`<ds-drawer label="Drawer"><p>Body</p></ds-drawer>`)
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    await expect(page.locator('ds-drawer')).toHaveAttribute('open', '')
+
+    const focused = () =>
+      page.evaluate(() => {
+        const a = document.querySelector('ds-drawer')!.shadowRoot!.activeElement
+        return a?.tagName === 'DIALOG' ? 'dialog' : (a?.tagName ?? 'none').toLowerCase()
+      })
+    expect(await focused()).toBe('dialog')
+    const outline = await page.evaluate(
+      () => getComputedStyle(document.querySelector('ds-drawer')!.shadowRoot!.querySelector('dialog')!).outlineStyle,
+    )
+    expect(outline).toBe('none')
+    await expect(page.locator('ds-drawer ds-close ds-tooltip')).toHaveAttribute('aria-hidden', 'true')
+
+    await page.keyboard.press('Tab')
+    expect(await focused()).toBe('ds-close')
+    await expect(page.locator('ds-drawer ds-close ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
+  })
+
+  test('should let a consumer autofocus element win over the dialog', async ({ page }) => {
+    await page.mount(`<ds-drawer label="Drawer"><input id="name" autofocus /></ds-drawer>`)
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    await expect(page.locator('#name')).toBeFocused()
+    expect(await page.evaluate(() => document.querySelector('ds-drawer')!.shadowRoot!.activeElement)).toBeNull()
+  })
+
   test('should name the dialog before it receives focus', async ({ page }) => {
     await page.mount(`
       <ds-drawer>
