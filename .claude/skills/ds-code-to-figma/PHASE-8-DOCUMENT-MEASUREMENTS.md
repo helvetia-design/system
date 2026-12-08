@@ -14,8 +14,7 @@ is the last phase of the skill.
 - "📐 Anatomy" (or "👉 Copy me", if the Anatomy placeholder was deleted), built and confirmed in
   [`PHASE-7-DOCUMENT-ANATOMY.md`](PHASE-7-DOCUMENT-ANATOMY.md).
 - `<name>.figma.md`'s `measurements:` (`drawnOption`, `options`, `behavior`, `rows`) — the confirmed
-  triage from Phase 1 step 6. **If `measurements:` still uses the old flat per-option list** (`base:` /
-  `sm:` lists of `{ kind, label, px, token }`), re-run Phase 1 step 6 for this component first.
+  triage from Phase 1 step 6.
 
 ## References
 
@@ -25,13 +24,13 @@ is the last phase of the skill.
 - `PHASE-3-BUILD.md`'s cloned frame — its `kind=measurements` placeholder holds the worked
   example this phase edits (`drawn-spec`, `sizes-table`, `behavior`).
 - `conventions/build-mechanics.md` — especially "Color and paint".
-- `🧰 Annotations` page, node `2046:5` — the `Spec/*` annotation components.
+- `🧰 Utilities` page, node `2046:5` — the `Spec/*` annotation components.
 
 ## Instructions
 
 ### 0. Check the annotation components
 
-Find these on the `🧰 Annotations` page by name (node ids are hints only). **Any one missing is a
+Find these on the `🧰 Utilities` page by name (node ids are hints only). **Any one missing is a
 🛑 hard stop**: list what's missing and ask the user to add it to the page — never draw a one-off
 marker by hand instead.
 
@@ -42,7 +41,7 @@ marker by hand instead.
 | `Spec/Gap`           | (`3064:1397`) hatched `spacing` fill, stretches in both axes                                                                                                                                                                                                      | gap hatch                             |
 | `Spec/Icon size`     | (`3282:1362`) overlay box: 25% `size` fill + 1px outline, no text                                                                                                                                                                                                 | icon / glyph size                     |
 | `Spec/Corner radius` | (`3282:1361`) `corner` (`top-right`/`top-left`/`bottom-right`/`bottom-left`), resize = circle size, `Value`, `Number`, `Show number`                                                                                                                              | radius                                |
-| `Spec/Leader`        | (`3282:1424`) `kind` × `side` (`right`/`left`/`top`/`bottom`), `Value`, `Number`, `Show number`; `top`/`bottom` are vertical (the instance's height sets the length)                                                                                              | type, border width, focus ring        |
+| `Spec/Leader`        | (`3282:1424`) `kind` × `side` (`right`/`left`/`top`/`bottom`), `Value`, `Number`, `Show number`; `top`/`bottom` are vertical (the instance's height sets the length)                                                                                              | type, border width                    |
 | `Spec/Text box`      | (`4243:1353`) dashed `type` outline, resize = text box                                                                                                                                                                                                            | text part's line box                  |
 | `Spec/Outline`       | (`2046:38`) dashed orange outline, stretches in both axes                                                                                                                                                                                                         | hit area                              |
 | `Spec/Marker`        | (`3064:1541`) `kind` (`size`/`spacing`/`shape`/`type`), `Number`                                                                                                                                                                                                  | table row numbers                     |
@@ -52,8 +51,7 @@ marker by hand instead.
 outline, solid number bubble first, value text in the kind color — colors in `conventions/measurements.md` →
 "Labels"), and `Spec/Dimension` puts it on the outer side of its line, 4px from the tick ends
 (above a `top` line, left of a `left` line, …), so it never covers the ticks. Dashed and solid lines are the same
-1px rectangle (dashed = one-side dashed stroke), so both sit centered between the end ticks. Legacy, don't
-use for new Measurements: `Spec/Dimension` `kind=icon`, `Spec/Radius`, `Spec/Legend item`, `Spec/Callout`.
+1px rectangle (dashed = one-side dashed stroke), so both sit centered between the end ticks.
 
 After changing an annotation component, instances already placed can keep a stale layout or
 even a stale render (seen on `ds-button`: the radius pill showed a leftover rectangle of its old
@@ -75,7 +73,7 @@ layout":
 
 | Card        | Content frame | Layer names touched                                                                                                                        |
 | ----------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Drawing     | `drawn-spec`  | `title`, `stage` (`Component`, hidden `caption` + example `Spec/*` markers)                                                                |
+| Drawing     | `drawn-spec`  | `title`, `stage` (`Component`, `caption` prototype + example `Spec/*` markers, `padding-clip`)                                             |
 | Sizes table | `sizes-table` | `title`, `table` › `header` (`number`, `Property`, one cell per option), `row-<n>` (`number` › `Spec/Marker`, property, cells), `footnote` |
 | Behavior    | `behavior`    | `title`, `columns` › `stretched` (`Component`, `label`)                                                                                    |
 
@@ -98,25 +96,29 @@ table, prefix each sub-component row's property with its set name (`Tab · Paddi
 
 ### 2. Drawing
 
-1. **Clear the example.** Delete every `Spec/*` marker in `stage`; keep `Component` (the template's
-   example instance), the hidden `caption` prototype and `stage` itself (no auto-layout, so
+1. **Clear the example.** Delete every `Spec/*` marker and the `padding-clip` frame (the example's
+   padding tints) in `stage`; keep `Component` (the template's
+   example instance), the `caption` prototype (the `<caption>` text under the example) and `stage` itself (no auto-layout, so
    markers sit at calculated positions; `FILL` wide, fixed height).
-2. **Main instance.** `swapComponent` the cloned `Component` to the default set's `drawnOption`
-   variant in the `drawnColor` option (see `conventions/measurements.md` → "Border visibility"),
+2. **Main instance.** Replace the cloned `Component` with a fresh instance of the default set's
+   `drawnOption` variant in the `drawnColor` option (see `conventions/measurements.md` → "Border visibility"),
    in the `drawnState` if set (else default state; see "Shape visibility"), with the same content
    as Copy me, centered; rename it after the set. Set the card `title` to the option and color
    (`Drawing — base · secondary`).
-3. **Extra instances.** One per distinct `instance` value in `measurements.rows` (`focus`: the
-   `focus` state; `min-content`: shortest realistic label, e.g. `OK`): clone the main instance and
+3. **Extra instances.** One per distinct `instance` value in `measurements.rows` (e.g.
+   `min-content`: shortest realistic label, e.g. `OK`): clone the main instance and
    swap or set it, same `drawnColor`, side by side with 120px between them, centered under the
-   main instance. Each gets a caption under it (`Focus`, `Min content`): clone the hidden
-   `caption` prototype, make the clone visible, set its text and name it `caption-<instance>`.
-   Delete the prototype afterwards — also when there are no extra instances.
+   main instance. Each gets a caption under it (`Min content`): clone the
+   `caption` prototype, set its text and name it `caption-<instance>`. Never hide the prototype
+   (`conventions/build-mechanics.md` → "Platform limits"). Delete it afterwards — also when there
+   are no extra instances.
 4. **`stage` height.** Leave enough room around each instance for its markers and resize the
    stage's height to fit everything (only the height — its width stays `FILL`), so nothing is
    clipped.
 5. Number every shown row in `measurements.rows` order (`size → spacing → shape → type`): the Sizes table
-   reads 1, 2, 3, … top to bottom, and every number appears exactly once on the drawing.
+   reads 1, 2, 3, … top to bottom, and every number appears on the drawing. A part the instance
+   repeats (left and right padding, every gap, an icon on each side) gets the same marker and
+   number on every occurrence, so no copy looks unmeasured.
 6. Place each row's marker on its `instance`, per `conventions/measurements.md` → "Kinds and visual
    vocabulary": an instance of the `Spec/*` main component from step 0 (`createInstance()`, then
    the variant via `setProperties`) — never a drawn shape, never a detached instance. Every marker
@@ -146,12 +148,12 @@ table, prefix each sub-component row's property with its set name (`Tab · Paddi
      number.
    - **radius** → `Spec/Corner radius` on a free corner, `corner=top-right` preferred. The
      instance _is_ the circle: resize it to `2r × 2r` and place it with its corner on the
-     component's matching corner (top-right: `x = right − 2r`, `y = top`). The leader starts on the arc, ends on the near end of the pill (vertically centered), and the label follows by
+     component's matching corner (top-right: `x = right − 2r`, `y = top`). A circle or pill
+     (`9999`, `50%`) gets no radius marker or row (`conventions/measurements.md` → "No radius on a
+     circle or pill"). The leader starts on the arc, ends on the near end of the pill (vertically centered), and the label follows by
      constraints. Figma ignores moving or resizing a layer inside an instance, so never try to
      adjust the `Circle` itself.
-   - **border width / focus ring** → `Spec/Leader` (`kind=shape`) with the `Dot` on the border
-     (or on the ring, for the focus instance; a two-color ring reads `2 + 3px ring`) — its center exactly on the middle of the border
-     or ring, so the 3px dot never covers the edge it measures — and the pill outside the
+   - **border width** → `Spec/Leader` (`kind=shape`) with the `Dot` on the border — its center exactly on the middle of the border, so the 3px dot never covers the edge it measures — and the pill outside the
      instance. The radius marker is never shrunk like the dots: its circle always has the radius
      it marks (`2r × 2r`). On the main
      instance it shares the right side with the type leader: put the border dot low on the right
@@ -191,22 +193,24 @@ each text node's current fonts before setting `characters`.
 - **One row per `rows` entry with `show` `drawn` or `table`**, in `rows` order: clone `row-1` for
   every row and delete the template's other rows, then rename them `row-1`, `row-2`, … Per row:
   set `Spec/Marker`'s `kind` and `Number` (the number from Drawing step 5), the property text (and its
-  layer name), and one cell per option with the token's last two path segments and px
-  (`Size/Base · 48`). Clone or delete option cells so every row has as many as the header. The
-  full token name goes into the cell's layer name, so it's visible on selection without widening
-  the table.
-- **Same value for every option** → delete every option cell but the first; it is `FILL` and spans
-  the option columns (the template's `row-3`). When the token differs per option but the px
-  doesn't (`Size/SM/Gap`, `Size/Base/Gap`, …), write the shared part with `*` (`*/Gap · 8`).
-- **A row with no token** shows `no token` in place of the token (`no token · 2 + 3`).
-- `footnote`: set its text to what the type cells abbreviate (font family, `size / weight /
-line-height`) and the unit (`Values in px.`).
+  layer name), and one cell per option with the px value only (`48`). The full token name goes
+  into the cell's layer name (`no token = 2 + 3` when there is none). Clone or delete option cells
+  so every row has as many as the header.
+- **No spanning cells:** a value shared by every option is repeated in each option cell.
+- `footnote`: line 1 is the unit — `Values in px.`; line 2 is what the type cells abbreviate —
+  `Text: <font family>, size / weight / line height.`
 - **Context-dependent** cells list each mode: `M 16 · T 16 · D 24`.
-- **Type** rows show size, then weight and line-height: `Size/Base · 16 / 700 / 1.3`.
-- Column widths come from the content: the number column is fixed (20), the property column is
-  as wide as its longest entry + 12, and the option columns share the rest equally (`FILL`). Equal
-  option columns keep the values comparable; a cell only wraps when even that isn't enough —
-  then widen only the column that wraps.
+  With many option columns (the cell is narrower than the one-line form, roughly under 90px —
+  `ds-heading`, 8 options, 03.12.2026) write one mode per line instead: `M 16`, `T 16`, `D 24`
+  (line breaks), so every column wraps the same way. A one-line form that wraps unevenly
+  (`M 28 ·` / `T 40 ·` / `D 40` next to `M 16 · T 16` / `· D 16`) is a defect. When the drawing
+  shows a context-dependent value, set the drawing instance to the Desktop mode
+  (`setExplicitVariableModeForCollection` on the instance) so its size matches the Desktop value in the marker.
+- **Type** rows show size, then weight and line-height: `16 / 700 / 1.3`.
+- Column widths: the number column is fixed (20); the property column and every option column
+  have the same width, so the columns are evenly spaced: `(table width − 20 − gaps) / (options +
+1)`. Set the property cells to that fixed width and the option cells to `FILL`. A cell that
+  doesn't fit wraps.
 
 ### 4. Behavior
 
@@ -214,7 +218,7 @@ Only when `measurements.behavior` exists; otherwise delete this card's `Preview`
 Edit the cloned `stretched` in `columns`: one **stretched** instance of the `drawnOption` variant
 with a label text under it (the min-content case lives in the drawing):
 
-- `swapComponent` the cloned `Component` to the `drawnOption` variant, 2–3× the default text. For
+- Replace the cloned `Component` with a fresh instance of the `drawnOption` variant, 2–3× the default text. For
   `width: fill`, set the instance to `FILL` inside a frame that is wider than its hug width. For
   `overflow: wrap`, set the instance's label text node to `textAutoResize = 'HEIGHT'` and
   `layoutSizingHorizontal = 'FILL'`, then resize the instance to a fixed width below its content
@@ -238,7 +242,7 @@ into `<name>.figma.md`'s `measurements:` (`show`, `reason`), so a re-run produce
 ## Completion Criteria
 
 - Every `rows` entry with `show: drawn` has its number on exactly one instance of the drawn card
-  (a symmetric padding or a repeated gap may repeat the same number) and one numbered table row;
+  (a repeated part — padding on both sides, every gap, an icon on each side — repeats the same number) and one numbered table row;
   nothing with `show: skip` appears.
 - Every marker label is number bubble + value; every leader points away from the component center.
 - Marker colors and line styles follow `conventions/measurements.md`; no marker overlaps another or the
@@ -247,8 +251,8 @@ into `<name>.figma.md`'s `measurements:` (`show`, `reason`), so a re-run produce
   and was mentioned to the user.
 - Every nested `Preview` is `FILL` wide and `HUG` high; nothing is clipped.
 - Every card comes from the cloned template placeholder; none of the template's example content
-  is left (example markers, rows, option cells, the `Component` placeholder instance, the hidden
-  `caption` prototype).
+  is left (example markers, rows, option cells, the `Component` placeholder instance, the
+  `caption` prototype — `<caption>`).
 - Measurements shows the default set's instances only, never an `…Inverted` set.
 - The section has been iterated on and confirmed with the user in Figma.
 

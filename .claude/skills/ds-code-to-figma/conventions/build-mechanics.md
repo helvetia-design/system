@@ -1,22 +1,51 @@
 # Conventions — general Figma Plugin API mechanics (any phase)
 
 Gotchas and techniques that apply to building any frame/section in this skill, not one specific
-phase or section. See `../CONVENTIONS.md` for the index.
+phase or section.
 
 ## Platform limits
 
+- **Number style can't be set by script** (25.11.2026, `OrderedListItem`): code applies
+  `font-variant-numeric: tabular-nums` to every element
+  (`packages/styles/src/scss/normalize.scss`), and the plugin API only reads OpenType features
+  (`getRangeOpenTypeFeatures`; no setter). After building a set's text layers, ask the user to
+  select them and set Type settings → Details → number style `Monospace uppercase/lining`, then
+  check that every layer reports `TNUM` and `LNUM`. Instances inherit it.
 - **Slots** (checked 16.11.2026 on a scratch set). In a component set, add the property once on
   the set — `set.addComponentProperty('<name>', 'SLOT', '')` — and bind a frame in each variant
   with `frame.componentPropertyReferences = { slotContentId: key }`; the frame becomes a `SLOT`
   node, also when nested inside another frame (`control`). On a single component,
   `component.createSlot()` does both; the slot can then be moved into a nested frame. Preferred
   instances: `set.editComponentProperty(key, { preferredValues: [{ type: 'COMPONENT_SET', key }] })`.
-  `setProperties` can't set a slot: fill it in an instance with `appendChild`. `slot.clone()`
+  `setProperties` can't set a slot: fill it in an instance with `appendChild`. Component
+  properties are listed in creation order and can't be reordered through the API — create each
+  `show` boolean right before the property it shows. `slot.clone()`
   returns a plain frame. Not allowed: `GRID` layout on a slot, a slot nested inside another slot.
   An empty slot keeps a size (100 × 100 by default) and takes the parent's gap; a hidden slot
   can't be found in an instance — bind a boolean to its `visible` and turn it on first.
   Cloning a slot off an existing slotted component (e.g. `Preview`) loses slot settings like
   `layoutMode` — don't build slots that way.
+- **A hidden node in slot content is invisible to the plugin API** (seen 18.11.2026 on the
+  template's `stage`; corrected 24.11.2026): `visible = false` on a node inside a slot's content
+  (also deeper, e.g. `drawn-spec` › `stage`) drops it from `children`, `findOne`/`findAll` and
+  `getNodeByIdAsync` (`null`) — but it is **not deleted**: it stays in the file, hidden, and
+  `get_metadata` and the layers panel still list it. A script can't unhide or delete it after
+  that; only a user unhiding it in Figma makes it reachable again. (The template's two hidden
+  `caption` prototypes survived every build this way.) Never hide anything inside slot content:
+  delete it instead, or keep a prototype visible and delete it when unused (the Measurements
+  `caption` prototype works this way). Hidden nodes outside slots (e.g. `tooltip-anchor`)
+  aren't affected.
+- **Inserting into slot content invalidates node handles you already hold** (19.11.2026,
+  migrating the Anatomy markers): after `insertChild` into a slot's content, earlier handles to
+  its siblings' descendants throw "node does not exist". Read everything first, then mutate, and
+  re-fetch the parent by id (`getNodeByIdAsync`) after each insert. Find a child's index by `id`
+  (`children.findIndex(c => c.id === n.id)`) — `indexOf` returns `-1` there.
+- **Transparency goes on the layer, never on a variable-bound paint** (18.11.2026): an instance
+  resets a bound paint's opacity to 100%, so a master with a 12% bound fill shows solid in every
+  copy. Put the color at 100% on a child layer and set that layer's `opacity` instead — the
+  `Spec/Gap` (`tint` 12%, `Hatch` 60%), `Spec/Inset` (`tint` 35%) and `Spec/Icon size` (`tint`
+  25%) masters work this way. `get_screenshot` can lag behind such a change: check the render in
+  Figma, not only on the screenshot.
 - **Figma hard-rejects moving a subtree that itself contains `SLOT` instances into _another_
   slot's contents** — `Cannot move node. Node is not allowed SLOT node`. A documentation frame is
   already 2 slot-levels deep internally (Anatomy/Measurements each nest a `Preview` inside a `Preview`)
@@ -71,6 +100,13 @@ true`, with visibility driven by a real `BOOLEAN` component property** —
   the real required height (sum of every child's height + every gap + top/bottom padding) before
   setting a fixed height on a `clipsContent: true` frame holding manually-positioned children.
 
+- **`variant.clone()` inside a set drops its component property references** (seen 24.11.2026,
+  `ds-badge`): the default variant was combined alone, then cloned 17 times inside the set — every
+  clone's `icon` / `label` came back with `componentPropertyReferences = {}`, and an icon whose
+  `show icon` defaults to `false` stayed hidden for good (`visible = false` copied as a literal).
+  After cloning, re-set the references on every clone with the set's keys, then set each bound
+  layer's `visible` to the boolean's default (it is the master's display value). Check with one
+  instance per size that toggling the booleans works before laying out the grid.
 - **Recreating a set to fix option order keeps its instances** (`ds-spinner`, 11.11.2026: `size`
   `sm, base` → `base, sm`, 360 instances): before deleting, record each instance's variant name and
   component-property values; clone the variants in reading order into a temporary frame,
@@ -79,6 +115,12 @@ true`, with visibility driven by a real `BOOLEAN` component property** —
   `swapComponent(<same-named new variant>)` — overrides such as fills survive — and `setProperties`
   with the new keys. Delete the old set only when it has 0 instances. Re-check doc instances that
   must show the default variant (Copy me, Variations).
+- **`swapComponent` keeps overrides on layers with the same name** (seen 19.11.2026, `ds-accordion`
+  Behavior card): the template's placeholder `Component` has a `label` with centered, wrapping
+  text and padding overrides; swapped to Accordion, whose text layer is also `label`, the
+  instance kept them (centered summary, extra padding). Replace a template placeholder with a
+  fresh `variant.createInstance()` at the same index (then remove the placeholder) instead of
+  swapping, and check `instance.overrides` afterwards — only `width` / `height` may remain.
 
 ## Auto-layout and positioning
 
@@ -101,6 +143,10 @@ true`, with visibility driven by a real `BOOLEAN` component property** —
   offset just extends the page's visible bounding box past the documentation frames, so "parked"
   content still shows up as loose debris in a page-level screenshot. Use a large negative
   coordinate (e.g. `y: -10000`).
+- **`SPACE_BETWEEN` ignores a bound `itemSpacing`** (seen 19.11.2026, `ds-accordion`): with
+  `primaryAxisAlignItems = 'SPACE_BETWEEN'` the gap is "auto", so a `FILL` child runs into its
+  neighbour (gap 0) although `itemSpacing` stays bound. For CSS `justify-content: space-between`
+  - `gap` + a `flex: 1` child, use `primaryAxisAlignItems = 'MIN'` with the child `FILL`.
 
 ## Vector/SVG import
 
@@ -130,7 +176,7 @@ imported.width)`, then move **all** `imported.children` (via `findAll`, not `fin
   alpha: a transparent token on an opaque placeholder renders as a solid shape. (From: `ds-close`,
   05.11.2026 — transparent `base` background rendered as a black circle, navy icon as black.)
 - **Every skill-authored label/annotation text on the documentation page — never the component's
-  own content — binds its fill to `🔗 Alias/🔤 Text/Color/Primary` (`VariableID:137:288`), never a
+  own content — binds its fill to the Foundation variable `🔗 Alias/🔤 Text/Color/Primary`, never a
   hardcoded literal color**, even when the literal happens to match the token's resolved value
   exactly. Covers things this skill builds as chrome around the real component (Measurements card titles, Component Set sub-labels). Does not cover text that's part of the real
   component/master being documented. When in doubt which color a piece of skill-authored text
@@ -156,8 +202,28 @@ proven on a real run: confirm each point on the first build and update this sect
 
 ## Focus states
 
-- **Every focus state is built as absolutely positioned ring frames with outside strokes — never
-  as `DROP_SHADOW` effects.** Use one ring frame per CSS `box-shadow` spread, stacked in the same
-  order, with stroke weights/colors bound to the focus tokens. A Figma drop shadow is derived from
-  the layer's own alpha, so on a component with a fully transparent background a drop-shadow ring
-  renders as nothing.
+- **Focus is never built** (user decision 19.11.2026): no `focus` variant, no focus ring, no
+  focus measurement.
+
+## Tooltip anchor
+
+- **A component that renders `ds-tooltip` internally nests the shared `TooltipAnchor` set** — a
+  Figma-only helper on `🧰 Utilities` → `Helper components` section (`6411:7`, key `7acb7deab1ff4f7c89bc15ce980c38a098f2eae1`),
+  (user decision 19.11.2026). `placement` (`bottom · top · right · left`): each
+  variant is an empty 48 × 48 trigger area holding one transparent auto-layout `wrapper` outside
+  it, with the exposed `Tooltip` inside. The wrapper's padding toward the trigger is bound to
+  `🧩 Component/Tooltip/Offset`, the Tooltip is centered along the trigger and aligned to its side.
+- **Wrappers are a fixed size** (bottom / top 200 tall, left / right 400 wide, the other axis
+  stretched to the trigger), pinned to their edge. Why: a hugging frame pinned to the right or
+  bottom edge grows _toward_ the trigger when the text gets longer (seen 19.11.2026: `right` with
+  long text covered the trigger). Figma can't bind an absolute child's x / y, so the gap lives in
+  the wrapper's padding.
+- **Per hover variant** (the state that opens the tooltip in code; not disabled /
+  loading): an instance named `tooltip-anchor`, `layoutPositioning = 'ABSOLUTE'`, `x = y = 0`,
+  resized to the variant, constraints `STRETCH` both, visibility bound to a `show tooltip`
+  boolean (default `false`, so the set grid stays clean). Expose it (`isExposedInstance`) when
+  the component has a placement prop or passes the tooltip text in; otherwise leave it at
+  `bottom` and set the text on it. **Set any override before binding visibility** — a hidden
+  instance returns no children.
+- The anchor never changes the parent's size; the tooltip overflows its bounds, so a clipping
+  parent cuts it off (Variations entries: center the entry, or widen its gap).

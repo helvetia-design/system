@@ -606,7 +606,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
       this.displayValue = ''
       this.nationalNumber = ''
       this.formatter.formatLive('')
-      this.syncFormValue()
+      this.setInternalValue(null)
       return
     }
 

@@ -6,6 +6,7 @@ import {
   dsBrowser,
   dsDevice,
   debounce,
+  defaultLoggerConfig,
   rIC,
   rOnLoad,
   Logger,
@@ -28,6 +29,7 @@ import {
   isDsLanguage,
   ListenToConfig,
   initializeDesignSystem,
+  useDsConfig,
   updateDsAllowedLanguages,
   updateDsAnimated,
   updateDsBrand,
@@ -53,7 +55,7 @@ import { ROOT_BRANDS, ROOT_REGIONS } from './root.interfaces'
   styleUrl: 'root.scss',
 })
 export class Root implements DsComponentInterface, DsConfigObserver {
-  private focusVisible?: any
+  private focusVisible?: ReturnType<typeof startFocusVisible>
   private debouncedNotify = debounce(() => this.notifyResize(), 100)
   private lastConfigState?: DsConfigState
 
@@ -136,6 +138,11 @@ export class Root implements DsComponentInterface, DsConfigObserver {
    */
   @Prop()
   readonly socialLinks?: DsSocialLinks
+
+  @Watch('animated')
+  protected animatedChanged() {
+    updateDsAnimated(this.animated)
+  }
 
   @Watch('brand')
   protected brandChanged() {
@@ -221,6 +228,18 @@ export class Root implements DsComponentInterface, DsConfigObserver {
   @Type('string')
   readonly logger: string = ''
 
+  @Watch('logger')
+  protected loggerChanged() {
+    if (this.logger) {
+      updateDsLogger(this.logger.split(',').map(log => log.trim()))
+    } else {
+      const config = useDsConfig()
+      if (config) {
+        config.logger = { ...defaultLoggerConfig, components: [] }
+      }
+    }
+  }
+
   /**
    * Emitted when root is ready and painted.
    */
@@ -286,12 +305,17 @@ export class Root implements DsComponentInterface, DsConfigObserver {
       initializeDesignSystem()
     }
 
+    // the prop defaults to true, so only push false to keep a meta tag or localStorage opt-out
     if (this.animated === false) {
-      updateDsAnimated(this.animated)
+      this.animatedChanged()
     }
 
     if (this.logger) {
-      updateDsLogger(this.logger.split(',').map(log => log.trim()))
+      this.loggerChanged()
+    }
+
+    if (this.ready) {
+      this.ensureFocusVisible()
     }
 
     if (dsBrowser.hasWindow) {
@@ -315,7 +339,7 @@ export class Root implements DsComponentInterface, DsConfigObserver {
   componentDidLoad() {
     rIC(() => {
       this.ready = true
-      startFocusVisible()
+      this.ensureFocusVisible()
     })
 
     rOnLoad(() => {
@@ -331,6 +355,8 @@ export class Root implements DsComponentInterface, DsConfigObserver {
     if (dsBrowser.hasWindow) {
       window.removeEventListener('resize', this.debouncedNotify)
     }
+    this.focusVisible?.destroy()
+    this.focusVisible = undefined
   }
 
   /**
@@ -343,9 +369,8 @@ export class Root implements DsComponentInterface, DsConfigObserver {
    */
   @Method()
   async setFocus(elements: HTMLElement[]) {
-    if (this.focusVisible) {
-      this.focusVisible.setFocus(elements)
-    }
+    this.ensureFocusVisible()
+    this.focusVisible?.setFocus(elements)
   }
 
   /**
@@ -427,6 +452,12 @@ export class Root implements DsComponentInterface, DsConfigObserver {
     if (isDsLanguage(language)) return language
     console.warn(`[ds-root] Ignoring unknown language "${value}". Supported languages: ${DS_LANGUAGES.join(', ')}.`)
     return undefined
+  }
+
+  private ensureFocusVisible() {
+    if (!this.focusVisible && dsBrowser.hasDocument && this.el.isConnected) {
+      this.focusVisible = startFocusVisible()
+    }
   }
 
   /**

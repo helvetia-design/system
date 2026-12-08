@@ -1,4 +1,4 @@
-import { clampValue, decimalsFromStep, resolveInitialValue } from './slider.utils'
+import { clampValue, decimalsFromStep, normalizeValue, resolveInitialValue, snapToStep } from './slider.utils'
 
 describe('ds-slider', () => {
   describe('resolveInitialValue', () => {
@@ -56,6 +56,74 @@ describe('ds-slider', () => {
 
     test('falls back to a fixed precision for continuous mode ("any")', () => {
       expect(decimalsFromStep('any')).toBe(2)
+    })
+  })
+
+  describe('snapToStep', () => {
+    test('rounds an off-step value to the nearest step counted from min', () => {
+      expect(snapToStep(7.3, 0, 100, '1')).toBe(7)
+      expect(snapToStep(7.5, 0, 100, '1')).toBe(8)
+      expect(snapToStep(12, 5, 100, '10')).toBe(15)
+    })
+
+    test('keeps a value that is already on a step', () => {
+      expect(snapToStep(40, 0, 100, '20')).toBe(40)
+      expect(snapToStep(0.3, 0, 1, '0.1')).toBe(0.3)
+    })
+
+    test('does not snap beyond max when the last step does not reach it', () => {
+      expect(snapToStep(10, 0, 10, '4')).toBe(8)
+    })
+
+    test('leaves the value untouched in continuous mode or for an invalid step', () => {
+      expect(snapToStep(7.3, 0, 100, 'any')).toBe(7.3)
+      expect(snapToStep(7.3, 0, 100, '0')).toBe(7.3)
+      expect(snapToStep(7.3, 0, 100, 'abc')).toBe(7.3)
+    })
+
+    test('does not exceed max when float noise pushes the last step above it', () => {
+      expect(snapToStep(0.3, 0, 0.3, '0.1')).toBe(0.3)
+      expect(snapToStep(0.7, 0, 0.7, '0.1')).toBe(0.7)
+    })
+
+    test('counts steps with the precision of a fractional min', () => {
+      expect(snapToStep(3, 0.5, 10, '1')).toBe(3.5)
+      expect(snapToStep(55, 1.25, 38.64, '0.1')).toBe(38.55)
+    })
+
+    test('handles min > max and negative min', () => {
+      expect(snapToStep(7.3, 100, 0, '1')).toBe(7)
+      expect(snapToStep(-3.4, -10, 10, '2')).toBe(-4)
+      expect(snapToStep(-50, -10, 10, '2')).toBe(-10)
+    })
+
+    test('is idempotent across a sample of configs', () => {
+      const mins = [0, -10, 0.5, 1.25, -0.3, 100]
+      const maxes = [0.3, 10, 38.64, 100, 0]
+      const steps = ['1', '0.1', '0.25', '4', '0.05']
+      const values = [-100, -3.4, 0, 0.3, 0.7, 3, 7.3, 55, 1000]
+      for (const min of mins)
+        for (const max of maxes)
+          for (const step of steps)
+            for (const value of values) {
+              const once = snapToStep(value, min, max, step)
+              expect(snapToStep(once, min, max, step)).toBe(once)
+              expect(once).toBeGreaterThanOrEqual(Math.min(min, max))
+              expect(once).toBeLessThanOrEqual(Math.max(min, max))
+            }
+    })
+  })
+
+  describe('normalizeValue', () => {
+    test('clamps, then snaps', () => {
+      expect(normalizeValue(150, 0, 100, '7')).toBe(98)
+      expect(normalizeValue(-5, 3, 100, '10')).toBe(3)
+      expect(normalizeValue(7.3, 0, 100, '1')).toBe(7)
+    })
+
+    test('keeps the value in continuous mode apart from clamping', () => {
+      expect(normalizeValue(7.3, 0, 100, 'any')).toBe(7.3)
+      expect(normalizeValue(300, 0, 100, 'any')).toBe(100)
     })
   })
 })

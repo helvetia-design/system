@@ -126,6 +126,85 @@ test.describe('min/max/step', () => {
   })
 })
 
+test.describe('out-of-range or off-step value assigned at runtime', () => {
+  test('clamps a value above max in the property, attribute and form value', async ({ page }) => {
+    await page.mount(`<form><ds-slider name="s" label="Label" min="0" max="100" value="50"></ds-slider></form>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await slider.el.evaluate((el: HTMLDsSliderElement) => {
+      el.value = 500
+    })
+    await page.waitForChanges()
+
+    await expect(slider.el).toHaveJSProperty('value', 100)
+    await expect(slider.el).toHaveAttribute('value', '100')
+    expect(await getFormEntries(page)).toEqual([['s', '100']])
+  })
+
+  test('snaps an off-step value in the property, attribute and form value', async ({ page }) => {
+    await page.mount(
+      `<form><ds-slider name="s" label="Label" min="0" max="100" step="1" value="50"></ds-slider></form>`,
+    )
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await slider.el.evaluate((el: HTMLDsSliderElement) => {
+      el.value = 7.3
+    })
+    await page.waitForChanges()
+
+    await expect(slider.el).toHaveJSProperty('value', 7)
+    await expect(slider.el).toHaveAttribute('value', '7')
+    expect(await getFormEntries(page)).toEqual([['s', '7']])
+  })
+})
+
+test.describe('min, max or step changed at runtime', () => {
+  test('re-snaps the value when step changes', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label" min="0" max="100" step="1" value="7"></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await slider.el.evaluate((el: HTMLDsSliderElement) => {
+      el.step = '5'
+    })
+    await page.waitForChanges()
+
+    await expect(slider.el).toHaveJSProperty('value', 5)
+  })
+
+  test('re-snaps the value when min shifts the step grid', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label" min="0" max="100" step="10" value="30"></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await slider.el.evaluate((el: HTMLDsSliderElement) => {
+      el.min = 5
+    })
+    await page.waitForChanges()
+
+    await expect(slider.el).toHaveJSProperty('value', 35)
+  })
+
+  test('clamps the value when max drops below it', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label" min="0" max="100" step="1" value="80"></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await slider.el.evaluate((el: HTMLDsSliderElement) => {
+      el.max = 50
+    })
+    await page.waitForChanges()
+
+    await expect(slider.el).toHaveJSProperty('value', 50)
+  })
+})
+
+test.describe('invalid-text slot', () => {
+  test('shows slotted invalid-text without the invalid prop', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label"><span slot="invalid-text">Pick a lower value</span></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await expect(slider.el.getByText('Pick a lower value')).toBeVisible()
+  })
+})
+
 test.describe('empty value assigned at runtime', () => {
   // A slider can never be empty (see the `value` prop doc): unlike the unset-at-mount case above, this
   // covers a framework binding writing an empty value onto an already-connected instance — e.g. Angular's
