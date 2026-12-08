@@ -11,5 +11,5 @@ export * from './hydrate/index.mjs'
 
 const withNoLimit = options => ({ maxHydrateCount: ssrRenderOptions.maxHydrateCount, ...options })
 
-export const renderToString = (input, options) => stencilRenderToString(input, withNoLimit(options))
-export const hydrateDocument = (doc, options) => stencilHydrateDocument(doc, withNoLimit(options))
+export const renderToString = (input, options, asStream) => stencilRenderToString(input, withNoLimit(options), asStream)
+export const hydrateDocument = (doc, options, asStream) => stencilHydrateDocument(doc, withNoLimit(options), asStream)

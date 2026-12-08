@@ -10,7 +10,7 @@ Accepted. Follows [ADR 0044](0044-shadow-root-reset-in-component-styles.md) (one
 
 ## Context
 
-Declarative shadow DOM (DSD) repeats each component's `<style>` inside every shadow root, so HTML grows with the number of instances. [#499](https://github.com/helvetia-design/system/issues/499) asked whether the repetition can go. The plan (`docs/plans/components/ssr-dsd-component-styles-plan.md`) listed five options: (1) a `<link rel="stylesheet">` per root, (2) shared or declarative adopted stylesheets, (3) accept it for DSD, (4) a Stencil-level change, (5) shrink the component CSS. A spike built option 1 on the demo server (`apps/integration-ssr`, since removed) and measured all three modes.
+Declarative shadow DOM (DSD) repeats each component's `<style>` inside every shadow root, so HTML grows with the number of instances. [#499](https://github.com/helvetia-design/system/issues/499) asked whether the repetition can go. The plan listed five options: (1) a `<link rel="stylesheet">` per root, (2) shared or declarative adopted stylesheets, (3) accept it for DSD, (4) a Stencil-level change, (5) shrink the component CSS. A spike built option 1 on the demo server (`apps/integration-ssr`; the spike code was not committed) and measured all three modes.
 
 HTML bytes, `/demo/wc/*`, raw / gzip-6 / brotli-5 / brotli-11:
 

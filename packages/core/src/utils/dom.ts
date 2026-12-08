@@ -2,13 +2,25 @@
  * The slotted children of `el` filtered by `predicate` — the `:scope > selector` pattern without `:scope`, which
  * Stencil's mock-doc query engine (used during SSR) doesn't support.
  * Scoped SSR has no shadow root: Stencil moves slotted nodes into the component's own markup, so they are
- * no longer `el.children`; look for descendants whose closest `el` tag is `el` instead.
+ * no longer `el.children`; accept descendants whose ancestors up to `el` are all `el`'s rendered elements
+ * (scope class `sc-<tag>`), so content nested inside a slotted element does not count.
  */
 export const directChildren = <T extends Element = Element>(el: Element, predicate: (child: Element) => boolean): T[] =>
-  (el.shadowRoot
-    ? Array.from(el.children)
-    : Array.from(el.querySelectorAll('*')).filter(child => child.closest(el.tagName) === el)
-  ).filter(predicate) as T[]
+  (el.shadowRoot ? Array.from(el.children) : Array.from(el.querySelectorAll('*')).filter(isSlottedInto(el))).filter(
+    predicate,
+  ) as T[]
+
+const isSlottedInto = (el: Element) => {
+  const scopeId = `sc-${el.tagName.toLowerCase()}`
+  return (child: Element): boolean => {
+    let parent = child.parentElement
+    while (parent && parent !== el) {
+      if (parent.tagName === el.tagName || !parent.classList.contains(scopeId)) return false
+      parent = parent.parentElement
+    }
+    return parent === el
+  }
+}
 
 /**
  * Copies the Stencil scope classes (`sc-ds-x`) of `root` to every descendant. Scoped SSR styles only elements that

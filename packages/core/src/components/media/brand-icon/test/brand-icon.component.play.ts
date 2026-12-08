@@ -45,7 +45,7 @@ test.describe('component', () => {
       })
       await page.route('**/missing-icon.svg', route => route.fulfill({ status: 404, body: 'Not Found' }))
 
-      // mount waits for hydration, which waits for the held fetch, so measure while it is pending
+      // the client renders without waiting for the held fetch, so measure while it is pending
       const mounting = page.mount(
         `<ds-brand-icon size="${size}" src="/slow-icon.svg"></ds-brand-icon><ds-brand-icon size="${size}" src="/missing-icon.svg"></ds-brand-icon>`,
       )

@@ -427,7 +427,7 @@ basenames.
 
 ### Choose a render mode
 
-`renderToString` has two server render modes, set with `serializeShadowRoot`:
+`renderToString` renders in one of three ways, set with `serializeShadowRoot`:
 
 - **Mixed (recommended for CMS and plain-HTML pages)** — most components render as light DOM with their
   CSS hoisted once into `<head>` (`'scoped'`); the components with complex internals (navbar, carousel,
@@ -540,7 +540,7 @@ the same trick React and Next.js use for hydration, without requiring either.
 
 - A Node.js-capable server or build step to call `renderToString` (or `hydrateDocument` /
   `streamToString` for a `Document` or streaming variant).
-- For `'declarative-shadow-dom'` only: a browser that supports [declarative shadow
+- For `'declarative-shadow-dom'` and mixed: a browser that supports [declarative shadow
   DOM](https://developer.chrome.com/docs/css-ui/declarative-shadow-dom) (Chrome/Edge, Safari 16.4+,
   Firefox 123+) — the design system's default target already assumes evergreen browsers.
 - The client loader script still included, so interactive components pick up their event listeners

@@ -18,7 +18,7 @@ test.describe('mixed ssr nesting', () => {
     const out = rendered.html ?? ''
     const dsdTags: string[] = ssrSerializeShadowRoot['declarative-shadow-dom']
 
-    const roots = [...out.matchAll(/<template shadowrootmode="open"[^>]*>([\s\S]*?)<\/template>/g)].map(m => m[1])
+    const roots = shadowRootContents(out)
     expect(roots.length).toBeGreaterThan(5)
     const nested = new Set<string>()
     for (const root of roots) {
@@ -39,3 +39,24 @@ test.describe('mixed ssr nesting', () => {
     expect(head).not.toContain('sty-id="sc-ds-close"')
   })
 })
+
+// Full content of every declarative shadow root, nested roots included. A lazy regex would stop at the
+// first </template>, which closes a nested root, and miss the rest of the outer one.
+const shadowRootContents = (html: string): string[] => {
+  const open = /<template shadowrootmode="open"[^>]*>/g
+  const tag = /<template\b[^>]*>|<\/template>/g
+  const roots: string[] = []
+  for (const start of html.matchAll(open)) {
+    const from = start.index + start[0].length
+    tag.lastIndex = from
+    let depth = 1
+    for (let m = tag.exec(html); m; m = tag.exec(html)) {
+      depth += m[0] === '</template>' ? -1 : 1
+      if (depth === 0) {
+        roots.push(html.slice(from, m.index))
+        break
+      }
+    }
+  }
+  return roots
+}
