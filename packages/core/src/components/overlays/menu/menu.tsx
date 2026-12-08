@@ -28,9 +28,14 @@ const TYPEAHEAD_RESET_MS = 500
 // ds-token-check: intentional — pointer intent delay, not a motion duration
 const SUBMENU_HOVER_DELAY_MS = 150
 
-// Native activation already turns Enter (and Space, on buttons) into a click on these triggers,
-// so handling the key as well would open and immediately close the menu again.
-const SELF_ACTIVATING_TRIGGERS = 'button,a[href],input,summary'
+// Native activation already turns Enter and Space into a click on these triggers, so handling
+// the key as well would open and immediately close the menu again.
+const SELF_ACTIVATING_TRIGGERS =
+  'button,summary,input[type=button],input[type=submit],input[type=reset],input[type=image]'
+// Links turn Enter into a click but not Space.
+const LINK_TRIGGERS = 'a[href]'
+// Space types a character here, so only Enter may open the menu.
+const TEXT_ENTRY_TRIGGERS = 'input:not([type=button],[type=submit],[type=reset],[type=image]),textarea'
 
 /**
  * Menu displays a list of actions in an overlay anchored to a trigger element.
@@ -149,6 +154,8 @@ export class Menu implements DsComponentInterface {
     if (this.submenu) return
     const trigger = this.matchTrigger(ev)
     if (!trigger) return
+    // A link trigger must open the menu, not navigate.
+    if (trigger.matches(LINK_TRIGGERS)) ev.preventDefault()
     this.currentTrigger = trigger
     this.open ? this.dismiss() : this.present()
   }
@@ -166,7 +173,11 @@ export class Menu implements DsComponentInterface {
       return
     }
 
-    if ((isEnterKey(ev) || isSpaceKey(ev)) && !trigger.matches(SELF_ACTIVATING_TRIGGERS)) {
+    const activates = isEnterKey(ev) || (isSpaceKey(ev) && !trigger.matches(TEXT_ENTRY_TRIGGERS))
+    // Enter on a link already fires a click, handled by listenToDocumentClick.
+    const handledByClick =
+      trigger.matches(SELF_ACTIVATING_TRIGGERS) || (isEnterKey(ev) && trigger.matches(LINK_TRIGGERS))
+    if (activates && !handledByClick) {
       ev.preventDefault()
       this.currentTrigger = trigger
       this.present()

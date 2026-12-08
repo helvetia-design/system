@@ -121,6 +121,74 @@ test.describe('trigger wiring', () => {
     await menu.assertToBeOpen()
   })
 
+  test('clicking a link trigger opens the menu without navigating', async ({ page }) => {
+    await page.mount(`
+      <a href="#navigated" id="trigger" data-menu="menu">Account</a>
+      <ds-menu id="menu" label="Account">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+
+    await page.locator('#trigger').click()
+
+    await menu.assertToBeOpen()
+    expect(await page.evaluate(() => location.hash)).toBe('')
+  })
+
+  test('Enter on a link trigger opens the menu without navigating', async ({ page }) => {
+    await page.mount(`
+      <a href="#navigated" id="trigger" data-menu="menu">Account</a>
+      <ds-menu id="menu" label="Account">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').focus()
+
+    await page.keyboard.press('Enter')
+
+    await menu.assertToBeOpen()
+    expect(await page.evaluate(() => location.hash)).toBe('')
+  })
+
+  test('Space on a link trigger opens the menu', async ({ page }) => {
+    await page.mount(`
+      <a href="#navigated" id="trigger" data-menu="menu">Account</a>
+      <ds-menu id="menu" label="Account">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').focus()
+
+    await page.keyboard.press('Space')
+
+    await menu.assertToBeOpen()
+    expect(await page.evaluate(() => location.hash)).toBe('')
+  })
+
+  test('Enter on a text input trigger opens the menu', async ({ page }) => {
+    await page.mount(`
+      <input type="text" id="trigger" data-menu="menu" aria-label="Search" />
+      <ds-menu id="menu" label="Suggestions">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').focus()
+
+    await page.keyboard.press('Enter')
+
+    await menu.assertToBeOpen()
+  })
+
+  test('Space in a text input trigger types a space and does not open the menu', async ({ page }) => {
+    await page.mount(`
+      <input type="text" id="trigger" data-menu="menu" aria-label="Search" />
+      <ds-menu id="menu" label="Suggestions">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').focus()
+
+    await page.keyboard.type('a b')
+
+    await expect(page.locator('#trigger')).toHaveValue('a b')
+    await menu.assertToBeClosed()
+  })
+
   test('ArrowDown on a non-self-activating trigger opens the menu with focus on the first item', async ({ page }) => {
     await page.mount(`
       <div id="trigger" tabindex="0" data-menu="menu">Open</div>
@@ -338,6 +406,34 @@ test.describe('nested submenus', () => {
     await submenu.assertToBeOpen()
     await expect(submenu.item('Image')).toBeFocused()
     await root.assertToBeOpen()
+  })
+
+  test('ArrowRight on a disabled item does not open its submenu', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
+    const root = new DsMenu(page.locator('ds-menu#menu'))
+    const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
+    await page.locator('#media-item').evaluate(el => ((el as any).disabled = true))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await page.keyboard.press('ArrowDown')
+    await expect(root.item('Media')).toBeFocused()
+
+    await page.keyboard.press('ArrowRight')
+
+    await submenu.assertToBeClosed()
+    await expect(root.item('Media')).toBeFocused()
+  })
+
+  test('hovering a disabled item does not open its submenu', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
+    const root = new DsMenu(page.locator('ds-menu#menu'))
+    const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
+    await page.locator('#media-item').evaluate(el => ((el as any).disabled = true))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await root.item('Media').hover()
+    await page.waitForTimeout(250)
+
+    await submenu.assertToBeClosed()
   })
 
   test('ArrowLeft in a submenu closes it and returns focus to the parent item', async ({ page }) => {
