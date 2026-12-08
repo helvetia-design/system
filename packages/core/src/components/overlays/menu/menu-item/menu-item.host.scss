@@ -1,0 +1,120 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../../vars' as vars;
+@use '../../../../typography' as typo;
+
+/**
+ * @prop --menu-item-color: Text color of the item.
+ * @prop --menu-item-background: Background color of the item.
+ * @prop --menu-item-background-hover: Background color of the item on hover.
+ * @prop --menu-item-background-active: Background color of the item while pressed.
+ * @prop --menu-item-disabled-color: Text color of a disabled item.
+ * @prop --menu-item-disabled-background: Background color of a disabled item.
+ * @prop --menu-item-px: Inline padding of the item.
+ * @prop --menu-item-py: Block padding of the item.
+ * @prop --menu-item-gap: Gap between the label and the start and end content.
+ * @prop --menu-item-radius: Border radius of the item.
+ * @prop --menu-item-font-family: Font family of the label.
+ * @prop --menu-item-font-size: Font size of the label.
+ * @prop --menu-item-font-weight: Font weight of the label.
+ * @prop --menu-item-line-height: Line height of the label.
+ * @prop --menu-item-letter-spacing: Letter spacing of the label.
+ * @prop --menu-item-text-decoration: Text decoration of the label.
+ * @prop --menu-item-text-transform: Text transform of the label.
+ */
+
+:host {
+  @include vars.local(menu-item-color, var(--ds-menu-item-color-text-base));
+  @include vars.local(menu-item-background, var(--ds-menu-item-color-background-base));
+  @include vars.local(menu-item-background-hover, var(--ds-menu-item-color-background-hover));
+  @include vars.local(menu-item-background-active, var(--ds-menu-item-color-background-active));
+  @include vars.local(menu-item-disabled-color, var(--ds-menu-item-color-text-disabled));
+  @include vars.local(menu-item-disabled-background, var(--ds-menu-item-color-background-disabled));
+  @include vars.local(menu-item-px, var(--ds-menu-item-padding-x));
+  @include vars.local(menu-item-py, var(--ds-menu-item-padding-y));
+  @include vars.local(menu-item-gap, var(--ds-menu-item-gap));
+  @include vars.local(menu-item-radius, var(--ds-menu-item-radius));
+  @include typo.local(menu-item, 'menu-item-typo');
+
+  display: block;
+}
+
+[part='item'] {
+  @include unselectable();
+  @include typo.apply(menu-item);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--_menu-item-gap);
+  width: 100%;
+  padding: var(--_menu-item-py) var(--_menu-item-px);
+  border: none;
+  border-radius: var(--_menu-item-radius);
+  background: var(--_menu-item-background);
+  color: var(--_menu-item-color);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+
+  @include hover {
+    &:hover {
+      background: var(--_menu-item-background-hover);
+    }
+  }
+
+  &:active {
+    background: var(--_menu-item-background-active);
+  }
+
+  // Inset ring: a menu row sits flush inside the panel padding, so an outer ring would bleed out.
+  &:focus-visible {
+    outline: none;
+    @include focus-inset-shadow();
+  }
+
+  // An open submenu keeps its parent item highlighted while the pointer is inside it.
+  &.is-submenu-open {
+    background: var(--_menu-item-background-hover);
+  }
+}
+
+// Icons follow the item's text color. Excludes brand icons (no is-filled) and color="auto" icons.
+[part='item'] ::slotted(ds-icon.is-filled:not(.is-auto)),
+[part='item'] ds-icon {
+  --mod-icon-color: currentColor;
+}
+
+.start,
+.end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--_menu-item-gap);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.end {
+  margin-inline-start: auto;
+}
+
+// ─── Disabled ────────────────────────────────────────────────────────────────
+
+:host(.is-disabled) [part='item'] {
+  background: var(--_menu-item-disabled-background);
+  color: var(--_menu-item-disabled-color);
+  cursor: default;
+
+  @include hover {
+    &:hover {
+      background: var(--_menu-item-disabled-background);
+    }
+  }
+
+  &:active {
+    background: var(--_menu-item-disabled-background);
+  }
+}

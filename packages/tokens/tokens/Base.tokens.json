@@ -26136,6 +26136,100 @@
         }
       }
     },
+    "Menu": {
+      "Panel": {
+        "Padding": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+          "$description": "Padding inside the menu panel, around the item rows."
+        },
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.MD}"
+        },
+        "MinWidth": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Overlay.XS}"
+        },
+        "Shadow": {
+          "$type": "shadow",
+          "$value": "{🔗 Alias.🌓 Shadow.Box.Base}"
+        },
+        "Border": {
+          "$type": "border",
+          "$value": "{🔗 Alias.▭ Border.Composite.Grey}"
+        },
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.White}"
+          }
+        }
+      },
+      "Item": {
+        "Padding": {
+          "X": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.SM}"
+          },
+          "Y": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.XS}"
+          }
+        },
+        "Gap": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
+          "$description": "Gap between the item label and its start and end content."
+        },
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.Base}"
+        },
+        "Typo": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+            "fontSize": "{📱 Device.🔤 Text.Size.Base}",
+            "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+            "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+            "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+            "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+          }
+        },
+        "Color": {
+          "Text": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+            },
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Disabled}"
+            }
+          },
+          "Background": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Transparent}"
+            },
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Highlight}"
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Hover}"
+            },
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Disabled}"
+            }
+          }
+        }
+      }
+    },
     "Drawer": {
       "Radius": {
         "$type": "dimension",

@@ -1034,6 +1034,64 @@
           ]
         },
         {
+          "name": "🧩 Component / Accordion / Summary / Color / Disabled",
+          "cssVarName": "--ds-accordion-summary-color-disabled",
+          "value": "{🔗 Alias.🔤 Text.Color.Disabled}",
+          "nativeValue": "#313131",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-6",
+              "figmaName": "Global / Color / Grey / 6"
+            },
+            {
+              "cssVar": "--ds-text-color-disabled",
+              "figmaName": "Alias / Text / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-disabled",
+              "figmaName": "Component / Accordion / Summary / Color / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Summary / Color / InvertedDisabled",
+          "cssVarName": "--ds-accordion-summary-color-inverteddisabled",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
+          "nativeValue": "#656EA8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-hint",
+              "figmaName": "Alias / Text / Color / Hint"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddisabled",
+              "figmaName": "Alias / Text / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-inverteddisabled",
+              "figmaName": "Component / Accordion / Summary / Color / InvertedDisabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "InvertedDisabled"
+          ]
+        },
+        {
           "name": "🧩 Component / Accordion / Summary / Typo",
           "cssVarName": "--ds-accordion-summary-typo",
           "value": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.Base}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Regular}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
@@ -1356,6 +1414,72 @@
             "Marker",
             "Color",
             "InvertedBase"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Marker / Color / Disabled",
+          "cssVarName": "--ds-accordion-marker-color-disabled",
+          "value": "{🧩 Component.Icon.Color.Disabled}",
+          "nativeValue": "#313131",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-6",
+              "figmaName": "Global / Color / Grey / 6"
+            },
+            {
+              "cssVar": "--ds-text-color-disabled",
+              "figmaName": "Alias / Text / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-icon-color-disabled",
+              "figmaName": "Component / Icon / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-accordion-marker-color-disabled",
+              "figmaName": "Component / Accordion / Marker / Color / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Marker",
+            "Color",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Marker / Color / InvertedDisabled",
+          "cssVarName": "--ds-accordion-marker-color-inverteddisabled",
+          "value": "{🧩 Component.Icon.Color.InvertedDisabled}",
+          "nativeValue": "#656EA8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-hint",
+              "figmaName": "Alias / Text / Color / Hint"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddisabled",
+              "figmaName": "Alias / Text / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-icon-color-inverteddisabled",
+              "figmaName": "Component / Icon / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-accordion-marker-color-inverteddisabled",
+              "figmaName": "Component / Accordion / Marker / Color / InvertedDisabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Marker",
+            "Color",
+            "InvertedDisabled"
           ]
         },
         {
@@ -2075,27 +2199,27 @@
         },
         {
           "name": "slot",
+          "text": "- Same as content"
+        },
+        {
+          "name": "slot",
           "text": "summary - The always visible summary of the row, which serves as the toggle button."
         },
         {
           "name": "part",
-          "text": "accordion - The accordion container element."
+          "text": "header - The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "part",
-          "text": "header - The header element that contains the summary and marker."
+          "text": "summary - The toggle button with the summary label and the marker. It draws the row's bottom line and its hover and pressed background."
         },
         {
           "name": "part",
-          "text": "summary - The summary element that serves as the toggle button."
+          "text": "marker - The icon that shows whether the row is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "part",
-          "text": "marker - The marker element that indicates the open/close state of the row."
-        },
-        {
-          "name": "part",
-          "text": "content - The content element that contains the collapsible content of the row."
+          "text": "content - The collapsible panel below the summary, holding the `content` slot. Hidden while the row is closed."
         },
         {
           "name": "variant",
@@ -2222,7 +2346,7 @@
           "mutable": false,
           "attr": "marker",
           "reflectToAttr": false,
-          "docs": "The marker variant.\nIf `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`\na plus icon for closed and a minus icon for open state is used.",
+          "docs": "The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross.\n`plus-minus`: a plus when closed and a minus when open. `none`: no marker.",
           "docsTags": [],
           "values": [
             {
@@ -2472,10 +2596,6 @@
       ],
       "styles": [
         {
-          "name": "--accordion-header-min-height",
-          "docs": "Minimum height of the header row."
-        },
-        {
           "name": "--accordion-marker-size",
           "docs": "Height and minimum width of the expand/collapse marker icon."
         },
@@ -2587,7 +2707,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The default slot"
+          "docs": "Same as content"
         },
         {
           "name": "content",
@@ -2600,24 +2720,20 @@
       ],
       "parts": [
         {
-          "name": "accordion",
-          "docs": "The accordion container element."
-        },
-        {
           "name": "content",
-          "docs": "The content element that contains the collapsible content of the row."
+          "docs": "The collapsible panel below the summary, holding the `content` slot. Hidden while the row is closed."
         },
         {
           "name": "header",
-          "docs": "The header element that contains the summary and marker."
+          "docs": "The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "marker",
-          "docs": "The marker element that indicates the open/close state of the row."
+          "docs": "The icon that shows whether the row is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "summary",
-          "docs": "The summary element that serves as the toggle button."
+          "docs": "The toggle button with the summary label and the marker. It draws the row's bottom line and its hover and pressed background."
         }
       ],
       "customStates": [],
@@ -4003,10 +4119,10 @@
             "resolved": "boolean",
             "references": {}
           },
-          "mutable": false,
+          "mutable": true,
           "attr": "open",
           "reflectToAttr": true,
-          "docs": "If `true` the navbar will open the sidebar menu.",
+          "docs": "If `true` the navbar will open the sidebar menu.\nReflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.",
           "docsTags": [
             {
               "name": "default",
@@ -11100,7 +11216,7 @@
           "mutable": false,
           "attr": "name",
           "reflectToAttr": true,
-          "docs": "The name of the button, which is submitted with the form data.",
+          "docs": "The name of the button, which is submitted with the form data together with `value` when this button submits the form.\n`SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.",
           "docsTags": [
             {
               "name": "default",
@@ -11391,7 +11507,7 @@
           "mutable": false,
           "attr": "value",
           "reflectToAttr": false,
-          "docs": "The value of the button, which is submitted with the form data.",
+          "docs": "The value of the button, which is submitted with the form data when this button submits the form and `name` is set.\n`SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.",
           "docsTags": [
             {
               "name": "default",
@@ -25856,7 +25972,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "The maximum value the counter can take.",
+          "docs": "The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.",
           "docsTags": [
             {
               "name": "default",
@@ -25885,7 +26001,7 @@
           "mutable": false,
           "attr": "min",
           "reflectToAttr": false,
-          "docs": "The minimum value the counter can take.",
+          "docs": "The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.",
           "docsTags": [
             {
               "name": "default",
@@ -35920,6 +36036,7 @@
         "ds-hint",
         "ds-input",
         "ds-item",
+        "ds-menu-item",
         "ds-number-input",
         "ds-pagination",
         "ds-phone-input",
@@ -35976,6 +36093,9 @@
           "ds-icon"
         ],
         "ds-item": [
+          "ds-icon"
+        ],
+        "ds-menu-item": [
           "ds-icon"
         ],
         "ds-number-input": [
@@ -42215,6 +42335,1159 @@
       "type": "web-component"
     },
     {
+      "fileName": "menu.tsx",
+      "tag": "ds-menu",
+      "overview": "Menu displays a list of actions in an overlay anchored to a trigger element.\n\nTrigger wiring:\n  Declarative  — add `data-menu=\"<id>\"` to any trigger element and set the matching `id` on the menu.\n  Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.\n\nA nested `<ds-menu slot=\"submenu\">` inside a `ds-menu-item` becomes a submenu that opens to the side.",
+      "usage": {},
+      "docs": "Menu displays a list of actions in an overlay anchored to a trigger element.\n\nTrigger wiring:\n  Declarative  — add `data-menu=\"<id>\"` to any trigger element and set the matching `id` on the menu.\n  Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.\n\nA nested `<ds-menu slot=\"submenu\">` inside a `ds-menu-item` becomes a submenu that opens to the side.",
+      "docsTags": [
+        {
+          "name": "slot",
+          "text": "- The menu items: `ds-menu-item` elements, optionally separated by `ds-divider`."
+        },
+        {
+          "name": "part",
+          "text": "menu - The floating menu panel."
+        }
+      ],
+      "encapsulation": "shadow",
+      "dependents": [],
+      "dependencies": [
+        "ds-popup"
+      ],
+      "dependencyGraph": {
+        "ds-menu": [
+          "ds-popup"
+        ],
+        "ds-popup": [
+          "ds-close"
+        ],
+        "ds-close": [
+          "ds-button",
+          "ds-tooltip"
+        ],
+        "ds-button": [
+          "ds-spinner",
+          "ds-icon",
+          "ds-tooltip"
+        ]
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Accessible label for the menu (sets aria-label on the panel element).",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "offset",
+          "reflectToAttr": false,
+          "docs": "Offset in pixels between the trigger element and the menu panel.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "4"
+            }
+          ],
+          "default": "4",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "open",
+          "reflectToAttr": true,
+          "docs": "If `true` the menu is open.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "placement",
+          "type": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"left-start\" | \"right-start\" | \"top\" | \"top-end\" | \"top-start\"",
+          "complexType": {
+            "original": "MenuPlacement",
+            "resolved": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"left-start\" | \"right-start\" | \"top\" | \"top-end\" | \"top-start\"",
+            "references": {
+              "MenuPlacement": {
+                "location": "import",
+                "path": "./menu.interfaces",
+                "id": "src/components/overlays/menu/menu.interfaces.ts::MenuPlacement",
+                "referenceLocation": "MenuPlacement"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "placement",
+          "reflectToAttr": false,
+          "docs": "Preferred placement of the menu relative to its trigger. Submenus always open to the side.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'bottom-start'"
+            }
+          ],
+          "default": "'bottom-start'",
+          "values": [
+            {
+              "value": "bottom",
+              "type": "string"
+            },
+            {
+              "value": "bottom-end",
+              "type": "string"
+            },
+            {
+              "value": "bottom-start",
+              "type": "string"
+            },
+            {
+              "value": "left-start",
+              "type": "string"
+            },
+            {
+              "value": "right-start",
+              "type": "string"
+            },
+            {
+              "value": "top",
+              "type": "string"
+            },
+            {
+              "value": "top-end",
+              "type": "string"
+            },
+            {
+              "value": "top-start",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "bottom-start",
+            "bottom",
+            "bottom-end",
+            "top-start",
+            "top",
+            "top-end",
+            "right-start",
+            "left-start"
+          ]
+        },
+        {
+          "name": "trigger",
+          "type": "HTMLElement | undefined",
+          "complexType": {
+            "original": "HTMLElement | undefined",
+            "resolved": "HTMLElement | undefined",
+            "references": {
+              "HTMLElement": {
+                "location": "global",
+                "id": "global::HTMLElement"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "The trigger element. Setting this wires up aria-haspopup and aria-expanded automatically.\nAlternatively give the trigger a `data-menu` attribute matching this menu's `id`.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "undefined"
+            }
+          ],
+          "default": "undefined",
+          "values": [
+            {
+              "type": "HTMLElement"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "dismiss",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "dismiss() => Promise<void>",
+          "parameters": [],
+          "docs": "Closes the menu and every submenu below it.",
+          "docsTags": []
+        },
+        {
+          "name": "present",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(focus?: MenuFocusTarget) => Promise<void>",
+            "parameters": [
+              {
+                "name": "focus",
+                "type": "\"none\" | \"first\" | \"last\"",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "MenuFocusTarget": {
+                "location": "import",
+                "path": "./menu.interfaces",
+                "id": "src/components/overlays/menu/menu.interfaces.ts::MenuFocusTarget",
+                "referenceLocation": "MenuFocusTarget"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "present(focus?: MenuFocusTarget) => Promise<void>",
+          "parameters": [
+            {
+              "name": "focus",
+              "type": "\"none\" | \"first\" | \"last\"",
+              "docs": ""
+            }
+          ],
+          "docs": "Opens the menu and moves focus to the given item, or to the first item by default.",
+          "docsTags": []
+        },
+        {
+          "name": "toggle",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "toggle() => Promise<void>",
+          "parameters": [],
+          "docs": "Toggles the menu open or closed.",
+          "docsTags": []
+        }
+      ],
+      "events": [],
+      "styles": [
+        {
+          "name": "--menu-background",
+          "docs": "Background color of the menu panel."
+        },
+        {
+          "name": "--menu-border",
+          "docs": "Border of the menu panel."
+        },
+        {
+          "name": "--menu-radius",
+          "docs": "Border radius of the menu panel."
+        },
+        {
+          "name": "--menu-shadow",
+          "docs": "Box shadow of the menu panel."
+        },
+        {
+          "name": "--menu-p",
+          "docs": "Padding inside the menu panel."
+        },
+        {
+          "name": "--menu-min-width",
+          "docs": "Minimum width of the menu panel."
+        }
+      ],
+      "slots": [
+        {
+          "name": "",
+          "docs": "The menu items: `ds-menu-item` elements, optionally separated by `ds-divider`."
+        }
+      ],
+      "parts": [
+        {
+          "name": "menu",
+          "docs": "The floating menu panel."
+        }
+      ],
+      "customStates": [],
+      "listeners": [
+        {
+          "event": "click",
+          "target": "document",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "keydown",
+          "target": "document",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "keydown",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "mouseover",
+          "capture": false,
+          "passive": true
+        },
+        {
+          "event": "dsMenuItemSelect",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "dsWillPresent",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "dsDidPresent",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "dsWillDismiss",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "tokens": [
+        {
+          "name": "🧩 Component / Menu / Panel / Padding",
+          "cssVarName": "--ds-menu-panel-padding",
+          "value": "{🔗 Alias.↔️ Space.Padding.2XS}",
+          "nativeValue": "{\"value\":0.25,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-4",
+              "figmaName": "Global / Dimension / Space / 4"
+            },
+            {
+              "cssVar": "--ds-space-padding-2xs",
+              "figmaName": "Alias / Space / Padding / 2XS"
+            },
+            {
+              "cssVar": "--ds-menu-panel-padding",
+              "figmaName": "Component / Menu / Panel / Padding"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Panel",
+            "Padding"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Panel / Radius",
+          "cssVarName": "--ds-menu-panel-radius",
+          "value": "{🔗 Alias.🔵 Radius.MD}",
+          "nativeValue": "{\"value\":0.375,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-radius-6",
+              "figmaName": "Global / Dimension / Radius / 6"
+            },
+            {
+              "cssVar": "--ds-radius-md",
+              "figmaName": "Alias / Radius / MD"
+            },
+            {
+              "cssVar": "--ds-menu-panel-radius",
+              "figmaName": "Component / Menu / Panel / Radius"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Panel",
+            "Radius"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Panel / MinWidth",
+          "cssVarName": "--ds-menu-panel-minwidth",
+          "value": "{🔗 Alias.📏 Size.Overlay.XS}",
+          "nativeValue": "{\"value\":16,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-256",
+              "figmaName": "Global / Dimension / Size / 256"
+            },
+            {
+              "cssVar": "--ds-size-overlay-xs",
+              "figmaName": "Alias / Size / Overlay / XS"
+            },
+            {
+              "cssVar": "--ds-menu-panel-minwidth",
+              "figmaName": "Component / Menu / Panel / MinWidth"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Panel",
+            "MinWidth"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Panel / Shadow",
+          "cssVarName": "--ds-menu-panel-shadow",
+          "value": "{🔗 Alias.🌓 Shadow.Box.Base}",
+          "nativeValue": "{\"color\":{\"colorSpace\":\"srgb\",\"components\":[0,0.027450980392156862,0.2235294117647059],\"alpha\":0.15,\"hex\":\"#000739\"},\"offsetX\":{\"value\":0,\"unit\":\"rem\"},\"offsetY\":{\"value\":0,\"unit\":\"rem\"},\"blur\":{\"value\":0.625,\"unit\":\"rem\"},\"spread\":{\"value\":0,\"unit\":\"rem\"}}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-elevation-shadow-3",
+              "figmaName": "Global / Elevation / Shadow / 3"
+            },
+            {
+              "cssVar": "--ds-shadow-box-base",
+              "figmaName": "Alias / Shadow / Box / Base"
+            },
+            {
+              "cssVar": "--ds-menu-panel-shadow",
+              "figmaName": "Component / Menu / Panel / Shadow"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Panel",
+            "Shadow"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Panel / Border",
+          "cssVarName": "--ds-menu-panel-border",
+          "value": "{🔗 Alias.▭ Border.Composite.Grey}",
+          "nativeValue": "{\"color\":\"{🔗 Alias.▭ Border.Color.GreyLight}\",\"width\":\"{🔗 Alias.▭ Border.Width.Base}\",\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-border-composite-grey",
+              "figmaName": "Alias / Border / Composite / Grey"
+            },
+            {
+              "cssVar": "--ds-menu-panel-border",
+              "figmaName": "Component / Menu / Panel / Border"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Panel",
+            "Border"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Panel / Color / Background",
+          "cssVarName": "--ds-menu-panel-color-background",
+          "value": "{🔗 Alias.🎨 Surface.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-surface-white",
+              "figmaName": "Alias / Surface / White"
+            },
+            {
+              "cssVar": "--ds-menu-panel-color-background",
+              "figmaName": "Component / Menu / Panel / Color / Background"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Panel",
+            "Color",
+            "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Padding / X",
+          "cssVarName": "--ds-menu-item-padding-x",
+          "value": "{🔗 Alias.↔️ Space.Padding.SM}",
+          "nativeValue": "{\"value\":0.75,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-12",
+              "figmaName": "Global / Dimension / Space / 12"
+            },
+            {
+              "cssVar": "--ds-space-padding-sm",
+              "figmaName": "Alias / Space / Padding / SM"
+            },
+            {
+              "cssVar": "--ds-menu-item-padding-x",
+              "figmaName": "Component / Menu / Item / Padding / X"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Padding",
+            "X"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Padding / Y",
+          "cssVarName": "--ds-menu-item-padding-y",
+          "value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-padding-xs",
+              "figmaName": "Alias / Space / Padding / XS"
+            },
+            {
+              "cssVar": "--ds-menu-item-padding-y",
+              "figmaName": "Component / Menu / Item / Padding / Y"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Padding",
+            "Y"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Gap",
+          "cssVarName": "--ds-menu-item-gap",
+          "value": "{🔗 Alias.↔️ Space.Gap.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-gap-xs",
+              "figmaName": "Alias / Space / Gap / XS"
+            },
+            {
+              "cssVar": "--ds-menu-item-gap",
+              "figmaName": "Component / Menu / Item / Gap"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Gap"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Radius",
+          "cssVarName": "--ds-menu-item-radius",
+          "value": "{🔗 Alias.🔵 Radius.Base}",
+          "nativeValue": "{\"value\":0.25,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-radius-4",
+              "figmaName": "Global / Dimension / Radius / 4"
+            },
+            {
+              "cssVar": "--ds-radius-base",
+              "figmaName": "Alias / Radius / Base"
+            },
+            {
+              "cssVar": "--ds-menu-item-radius",
+              "figmaName": "Component / Menu / Item / Radius"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Radius"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Typo",
+          "cssVarName": "--ds-menu-item-typo",
+          "value": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.Base}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Regular}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "nativeValue": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.Base}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Regular}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-text-family-textfontsize-device-text-size-basefontweight-alias-text-weight-regularlineheight-alias-text-lineheight-textletterspacing-alias-text-letterspacing-texttextdecoration-alias-text-textdecoration-nonetexttransform-alias-text-texttransform-none",
+              "figmaName": "fontFamily Alias / Text / Family / TextfontSize Device / Text / Size / BasefontWeight Alias / Text / Weight / RegularlineHeight Alias / Text / LineHeight / TextletterSpacing Alias / Text / LetterSpacing / TexttextDecoration Alias / Text / TextDecoration / NonetextTransform Alias / Text / TextTransform / None"
+            },
+            {
+              "cssVar": "--ds-menu-item-typo",
+              "figmaName": "Component / Menu / Item / Typo"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Typo"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Color / Text / Base",
+          "cssVarName": "--ds-menu-item-color-text-base",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-menu-item-color-text-base",
+              "figmaName": "Component / Menu / Item / Color / Text / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Color",
+            "Text",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Color / Text / Disabled",
+          "cssVarName": "--ds-menu-item-color-text-disabled",
+          "value": "{🔗 Alias.🔤 Text.Color.Disabled}",
+          "nativeValue": "#313131",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-6",
+              "figmaName": "Global / Color / Grey / 6"
+            },
+            {
+              "cssVar": "--ds-text-color-disabled",
+              "figmaName": "Alias / Text / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-menu-item-color-text-disabled",
+              "figmaName": "Component / Menu / Item / Color / Text / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Color",
+            "Text",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Color / Background / Base",
+          "cssVarName": "--ds-menu-item-color-background-base",
+          "value": "{🔗 Alias.🎨 Surface.Transparent}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-neutral",
+              "figmaName": "Global / Color / Neutral"
+            },
+            {
+              "cssVar": "--ds-surface-transparent",
+              "figmaName": "Alias / Surface / Transparent"
+            },
+            {
+              "cssVar": "--ds-menu-item-color-background-base",
+              "figmaName": "Component / Menu / Item / Color / Background / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Color",
+            "Background",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Color / Background / Hover",
+          "cssVarName": "--ds-menu-item-color-background-hover",
+          "value": "{🔗 Alias.🎨 Surface.Highlight}",
+          "nativeValue": "#E5E7F0",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-1",
+              "figmaName": "Global / Color / Primary / 1"
+            },
+            {
+              "cssVar": "--ds-surface-highlight",
+              "figmaName": "Alias / Surface / Highlight"
+            },
+            {
+              "cssVar": "--ds-menu-item-color-background-hover",
+              "figmaName": "Component / Menu / Item / Color / Background / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Color",
+            "Background",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Color / Background / Active",
+          "cssVarName": "--ds-menu-item-color-background-active",
+          "value": "{🔗 Alias.🎨 Surface.Hover}",
+          "nativeValue": "#FAFAFA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-0",
+              "figmaName": "Global / Color / Grey / 0"
+            },
+            {
+              "cssVar": "--ds-surface-hover",
+              "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-menu-item-color-background-active",
+              "figmaName": "Component / Menu / Item / Color / Background / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Color",
+            "Background",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Menu / Item / Color / Background / Disabled",
+          "cssVarName": "--ds-menu-item-color-background-disabled",
+          "value": "{🔗 Alias.🎨 Surface.Disabled}",
+          "nativeValue": "#E8E8E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-2",
+              "figmaName": "Global / Color / Grey / 2"
+            },
+            {
+              "cssVar": "--ds-surface-disabled",
+              "figmaName": "Alias / Surface / Disabled"
+            },
+            {
+              "cssVar": "--ds-menu-item-color-background-disabled",
+              "figmaName": "Component / Menu / Item / Color / Background / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Menu",
+            "Item",
+            "Color",
+            "Background",
+            "Disabled"
+          ]
+        }
+      ],
+      "type": "web-component"
+    },
+    {
+      "fileName": "menu-item.tsx",
+      "tag": "ds-menu-item",
+      "overview": "Menu item renders a single action inside a ds-menu.\n\nWith a `ds-menu` in the `submenu` slot the item opens a nested menu to the side instead of\nemitting a selection.",
+      "usage": {},
+      "docs": "Menu item renders a single action inside a ds-menu.\n\nWith a `ds-menu` in the `submenu` slot the item opens a nested menu to the side instead of\nemitting a selection.",
+      "docsTags": [
+        {
+          "name": "slot",
+          "text": "- The item label."
+        },
+        {
+          "name": "slot",
+          "text": "start - Content shown before the label, typically a `ds-icon`."
+        },
+        {
+          "name": "slot",
+          "text": "end - Content shown after the label, for example a keyboard shortcut."
+        },
+        {
+          "name": "slot",
+          "text": "submenu - A nested `ds-menu` that opens to the side."
+        },
+        {
+          "name": "part",
+          "text": "item - The native `<button>` or `<a>` element."
+        }
+      ],
+      "encapsulation": "shadow",
+      "dependents": [],
+      "dependencies": [
+        "ds-icon"
+      ],
+      "dependencyGraph": {
+        "ds-menu-item": [
+          "ds-icon"
+        ]
+      },
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "disabled",
+          "reflectToAttr": true,
+          "docs": "If `true`, the item is not actionable. It stays focusable so keyboard users can still read it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "href",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "href",
+          "reflectToAttr": false,
+          "docs": "Renders the item as a link to this URL.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "target",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "target",
+          "reflectToAttr": false,
+          "docs": "Browsing context of the link, e.g. `_blank`. Only applies together with `href`.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "value",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "value",
+          "reflectToAttr": false,
+          "docs": "Value reported in the `dsMenuItemSelect` event payload.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "setFocus",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "setFocus() => Promise<void>",
+          "parameters": [],
+          "docs": "Moves focus to the item.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "dsMenuItemSelect",
+          "detail": "{ value: string | undefined; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "MenuItemSelectDetail",
+            "resolved": "{ value: string | undefined; }",
+            "references": {
+              "MenuItemSelectDetail": {
+                "location": "import",
+                "path": "../menu.interfaces",
+                "id": "src/components/overlays/menu/menu.interfaces.ts::MenuItemSelectDetail",
+                "referenceLocation": "MenuItemSelectDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emitted when the user selects the item. Items that open a submenu do not emit it.",
+          "docsTags": []
+        }
+      ],
+      "styles": [
+        {
+          "name": "--menu-item-color",
+          "docs": "Text color of the item."
+        },
+        {
+          "name": "--menu-item-background",
+          "docs": "Background color of the item."
+        },
+        {
+          "name": "--menu-item-background-hover",
+          "docs": "Background color of the item on hover."
+        },
+        {
+          "name": "--menu-item-background-active",
+          "docs": "Background color of the item while pressed."
+        },
+        {
+          "name": "--menu-item-disabled-color",
+          "docs": "Text color of a disabled item."
+        },
+        {
+          "name": "--menu-item-disabled-background",
+          "docs": "Background color of a disabled item."
+        },
+        {
+          "name": "--menu-item-px",
+          "docs": "Inline padding of the item."
+        },
+        {
+          "name": "--menu-item-py",
+          "docs": "Block padding of the item."
+        },
+        {
+          "name": "--menu-item-gap",
+          "docs": "Gap between the label and the start and end content."
+        },
+        {
+          "name": "--menu-item-radius",
+          "docs": "Border radius of the item."
+        },
+        {
+          "name": "--menu-item-font-family",
+          "docs": "Font family of the label."
+        },
+        {
+          "name": "--menu-item-font-size",
+          "docs": "Font size of the label."
+        },
+        {
+          "name": "--menu-item-font-weight",
+          "docs": "Font weight of the label."
+        },
+        {
+          "name": "--menu-item-line-height",
+          "docs": "Line height of the label."
+        },
+        {
+          "name": "--menu-item-letter-spacing",
+          "docs": "Letter spacing of the label."
+        },
+        {
+          "name": "--menu-item-text-decoration",
+          "docs": "Text decoration of the label."
+        },
+        {
+          "name": "--menu-item-text-transform",
+          "docs": "Text transform of the label."
+        }
+      ],
+      "slots": [
+        {
+          "name": "",
+          "docs": "The item label."
+        },
+        {
+          "name": "end",
+          "docs": "Content shown after the label, for example a keyboard shortcut."
+        },
+        {
+          "name": "start",
+          "docs": "Content shown before the label, typically a `ds-icon`."
+        },
+        {
+          "name": "submenu",
+          "docs": "A nested `ds-menu` that opens to the side."
+        }
+      ],
+      "parts": [
+        {
+          "name": "item",
+          "docs": "The native `<button>` or `<a>` element."
+        }
+      ],
+      "customStates": [],
+      "listeners": [],
+      "type": "web-component"
+    },
+    {
       "fileName": "modal.tsx",
       "tag": "ds-modal",
       "overview": "Modal displays content in a dialog overlay using the native dialog element.",
@@ -46056,7 +47329,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "The maximum value.",
+          "docs": "The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.",
           "docsTags": [
             {
               "name": "default",
@@ -46085,7 +47358,7 @@
           "mutable": false,
           "attr": "min",
           "reflectToAttr": false,
-          "docs": "The minimum value.",
+          "docs": "The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.",
           "docsTags": [
             {
               "name": "default",
@@ -46143,7 +47416,7 @@
           "mutable": false,
           "attr": "only-positive",
           "reflectToAttr": false,
-          "docs": "When `true`, only positive numbers are accepted (blocks the minus sign).",
+          "docs": "When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.",
           "docsTags": [
             {
               "name": "default",
@@ -49768,7 +51041,8 @@
       ],
       "encapsulation": "shadow",
       "dependents": [
-        "ds-hint"
+        "ds-hint",
+        "ds-menu"
       ],
       "dependencies": [
         "ds-close"
@@ -49787,6 +51061,9 @@
           "ds-tooltip"
         ],
         "ds-hint": [
+          "ds-popup"
+        ],
+        "ds-menu": [
           "ds-popup"
         ]
       },
@@ -50408,6 +51685,10 @@
         {
           "name": "--popup-background",
           "docs": "Background color of the popup panel."
+        },
+        {
+          "name": "--popup-border",
+          "docs": "Border of the popup panel. No border by default."
         },
         {
           "name": "--popup-radius",
@@ -70051,6 +71332,40 @@
               }
             ],
             "docs": ""
+          },
+          {
+            "name": "assertStepNumber",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "n",
+                "type": "number"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertStepFilled",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertStepNotFilled",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
           }
         ]
       },
@@ -82327,7 +83642,7 @@
       "path": "src/global/index.ts"
     },
     "src/components/forms/input/input.interfaces.ts::InputInputType": {
-      "declaration": "\"number\" | \"search\" | \"time\" | \"image\" | \"text\" | \"month\" | \"week\" | \"tel\" | \"url\" | \"email\" | \"color\" | \"date\" | \"datetime-local\" | \"file\" | \"password\" | \"range\"",
+      "declaration": "\"number\" | \"search\" | \"time\" | \"image\" | \"text\" | \"month\" | \"week\" | \"file\" | \"tel\" | \"url\" | \"email\" | \"color\" | \"date\" | \"datetime-local\" | \"password\" | \"range\"",
       "docstring": "",
       "path": "src/components/forms/input/input.interfaces.ts"
     },
@@ -82840,6 +84155,21 @@
       "declaration": "void",
       "docstring": "",
       "path": "src/components/overlays/drawer/drawer.interfaces.ts"
+    },
+    "src/components/overlays/menu/menu.interfaces.ts::MenuPlacement": {
+      "declaration": "\"bottom\" | \"top\" | \"top-start\" | \"top-end\" | \"right-start\" | \"bottom-start\" | \"bottom-end\" | \"left-start\"",
+      "docstring": "",
+      "path": "src/components/overlays/menu/menu.interfaces.ts"
+    },
+    "src/components/overlays/menu/menu.interfaces.ts::MenuFocusTarget": {
+      "declaration": "\"none\" | \"first\" | \"last\"",
+      "docstring": "",
+      "path": "src/components/overlays/menu/menu.interfaces.ts"
+    },
+    "src/components/overlays/menu/menu.interfaces.ts::MenuItemSelectDetail": {
+      "declaration": "{\n  /** The `value` of the selected item, or `undefined` when it has none. */\n  value: string | undefined\n}",
+      "docstring": "",
+      "path": "src/components/overlays/menu/menu.interfaces.ts"
     },
     "src/components/overlays/modal/modal.interfaces.ts::ModalPresentDetail": {
       "declaration": "void",
