@@ -138,6 +138,24 @@ export const Inverted = Story({
 })
 Inverted.storyName = '🧩 Inverted'
 
+export const Disabled = Story({
+  args: {
+    disabled: true,
+  },
+  ...withRender(
+    ({ slotContent, ...args }) => `
+<ds-accordion-list ${props(args, 'ds-accordion-list')}>
+  <span slot="summary">Legal protection (not part of your plan)</span>
+  <p slot="content">${slotContent}</p>
+</ds-accordion-list>
+<ds-accordion-list ${props(args, 'ds-accordion-list')} marker="plus">
+  <span slot="summary">Travel insurance (not part of your plan)</span>
+  <p slot="content">${slotContent}</p>
+</ds-accordion-list>`,
+  ),
+})
+Disabled.storyName = '🧩 Disabled'
+
 const iconRow = (svg: string, title: string, content: string, args: object) => `
 <ds-accordion-list ${props(args, 'ds-accordion-list')}>
   <span slot="summary" class="flex align-items-center gap-normal">
