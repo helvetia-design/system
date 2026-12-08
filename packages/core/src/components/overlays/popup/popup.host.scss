@@ -2,6 +2,7 @@
 
 /**
  * @prop --popup-background: Background color of the popup panel.
+ * @prop --popup-border: Border of the popup panel. No border by default.
  * @prop --popup-radius: Border radius of the popup panel.
  * @prop --popup-shadow: Box shadow of the popup panel.
  * @prop --popup-p: Padding inside the popup panel.
@@ -19,6 +20,7 @@
 
 :host {
   @include vars.local(popup-background, var(--ds-popup-color-background));
+  @include vars.local(popup-border, none);
   @include vars.local(popup-radius, var(--ds-popup-radius));
   @include vars.local(popup-shadow, var(--ds-popup-shadow));
   @include vars.local(popup-p, var(--ds-popup-padding));
@@ -66,6 +68,7 @@
   position: fixed;
   z-index: var(--_popup-z-index);
   background: var(--_popup-background);
+  border: var(--_popup-border);
   border-radius: var(--_popup-radius);
   box-shadow: var(--_popup-shadow);
   padding: var(--_popup-p);
