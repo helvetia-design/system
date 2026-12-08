@@ -1067,6 +1067,11 @@ export namespace Components {
           * Define the size of the button variant. Only applicable if `button` is `true`.
          */
         "buttonSize"?: CloseButtonSize;
+        /**
+          * Accessible name and tooltip text of the close button. When omitted the label is localised from the language config.
+          * @default undefined
+         */
+        "closeLabel": string | undefined;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true` the close component will be disabled and not interactive.
@@ -3548,7 +3553,7 @@ export namespace Components {
      */
     interface DsTag {
         /**
-          * The theme type of the tag.
+          * If `true` the tag shows a close button.
           * @default false
          */
         "closable": boolean;
@@ -3556,6 +3561,7 @@ export namespace Components {
           * The theme type of the tag.
          */
         "color"?: TagColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
           * @default false
@@ -6518,6 +6524,11 @@ declare namespace LocalJSX {
          */
         "buttonSize"?: CloseButtonSize;
         /**
+          * Accessible name and tooltip text of the close button. When omitted the label is localised from the language config.
+          * @default undefined
+         */
+        "closeLabel"?: string | undefined;
+        /**
           * If `true` the close component will be disabled and not interactive.
           * @default false
          */
@@ -9214,7 +9225,7 @@ declare namespace LocalJSX {
      */
     interface DsTag {
         /**
-          * The theme type of the tag.
+          * If `true` the tag shows a close button.
           * @default false
          */
         "closable"?: boolean;
@@ -9228,7 +9239,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * Emitted when the input got clicked.
+          * Emitted when the close button of the tag is clicked.
          */
         "onDsCloseClick"?: (event: DsTagCustomEvent<TagCloseClickDetail>) => void;
         /**
@@ -9871,6 +9882,7 @@ declare namespace LocalJSX {
         "button": boolean;
         "buttonColor": ButtonColor;
         "buttonSize": CloseButtonSize;
+        "closeLabel": string | undefined;
     }
     interface DsContentAttributes {
         "layout": StackLayout;
