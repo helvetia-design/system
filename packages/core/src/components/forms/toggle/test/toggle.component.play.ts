@@ -269,3 +269,67 @@ test.describe('label prop', () => {
     await expect(toggle.nativeInput).toHaveAccessibleName('Slotted')
   })
 })
+
+test.describe('switch role', () => {
+  test('should be exposed as a switch, not a checkbox', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on">Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+
+    await expect(toggle.el.getByRole('switch')).toHaveCount(1)
+    await expect(toggle.el.getByRole('checkbox')).toHaveCount(0)
+  })
+
+  test('should reflect the initial checked attribute on the switch', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on" checked>Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+
+    await expect(toggle.el.getByRole('switch')).toBeChecked()
+  })
+
+  test('should reflect checked on the switch after a click, both ways', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on">Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    const control = toggle.el.getByRole('switch')
+
+    await expect(control).not.toBeChecked()
+    await control.click()
+    await expect(control).toBeChecked()
+    await control.click()
+    await expect(control).not.toBeChecked()
+  })
+
+  test('should not set aria-checked, the native checked state maps to the switch', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on" checked>Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+
+    await expect(toggle.nativeInput).not.toHaveAttribute('aria-checked')
+  })
+})
+
+test.describe('keyboard', () => {
+  test('should toggle on Space', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on">Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    const changeSpy = await toggle.el.spyOnEvent('dsChange')
+
+    await toggle.nativeInput.focus()
+    await page.keyboard.press('Space')
+    await toggle.assertToBeChecked()
+    await page.keyboard.press('Space')
+    await toggle.assertToBeUnchecked()
+
+    expect(changeSpy).toHaveReceivedEventTimes(2)
+  })
+
+  test('should not toggle on Enter (native checkbox behavior)', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on">Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    const changeSpy = await toggle.el.spyOnEvent('dsChange')
+
+    await toggle.nativeInput.focus()
+    await page.keyboard.press('Enter')
+    await toggle.assertToBeUnchecked()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})

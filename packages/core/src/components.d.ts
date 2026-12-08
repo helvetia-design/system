@@ -221,7 +221,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross. `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
          */
         "marker"?: AccordionMarker;
         /**
@@ -326,7 +326,7 @@ export namespace Components {
         "light": boolean;
         "listenToResize": () => Promise<void>;
         /**
-          * If `true` the navbar will open the sidebar menu.
+          * If `true` the navbar will open the sidebar menu. Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
           * @default false
          */
         "open": boolean;
@@ -567,7 +567,7 @@ export namespace Components {
          */
         "loading": boolean;
         /**
-          * The name of the button, which is submitted with the form data.
+          * The name of the button, which is submitted with the form data together with `value` when this button submits the form. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "name": string;
@@ -606,7 +606,7 @@ export namespace Components {
          */
         "tooltipPlacement": TooltipPlacement;
         /**
-          * The value of the button, which is submitted with the form data.
+          * The value of the button, which is submitted with the form data when this button submits the form and `name` is set. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "value": string;
@@ -1574,11 +1574,11 @@ export namespace Components {
         "value": File[];
     }
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface DsHeading {
         /**
-          * The actual heading level used in the HTML markup.
+          * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
          */
         "autoLevel"?: HeadingVisualLevel;
         /**
@@ -1606,7 +1606,7 @@ export namespace Components {
          */
         "space"?: HeadingSpace;
         /**
-          * If `true` the heading gets displayed slimmer.
+          * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
           * @default false
          */
         "subtitle": boolean;
@@ -3840,7 +3840,7 @@ export namespace Components {
         "visible": boolean;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface DsToggle {
         /**
@@ -4601,7 +4601,7 @@ declare global {
         new (): HTMLDsFileUploadElement;
     };
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface HTMLDsHeadingElement extends Components.DsHeading, HTMLStencilElement {
     }
@@ -5334,7 +5334,7 @@ declare global {
         "dsFocus": ToggleFocusDetail;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface HTMLDsToggleElement extends Components.DsToggle, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsToggleElementEventMap>(type: K, listener: (this: HTMLDsToggleElement, ev: DsToggleCustomEvent<HTMLDsToggleElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5579,7 +5579,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross. `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
          */
         "marker"?: AccordionMarker;
         /**
@@ -5697,7 +5697,7 @@ declare namespace LocalJSX {
          */
         "onDsMenuOpenStart"?: (event: DsAppNavbarCustomEvent<void>) => void;
         /**
-          * If `true` the navbar will open the sidebar menu.
+          * If `true` the navbar will open the sidebar menu. Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
           * @default false
          */
         "open"?: boolean;
@@ -5953,7 +5953,7 @@ declare namespace LocalJSX {
          */
         "loading"?: boolean;
         /**
-          * The name of the button, which is submitted with the form data.
+          * The name of the button, which is submitted with the form data together with `value` when this button submits the form. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "name"?: string;
@@ -6012,7 +6012,7 @@ declare namespace LocalJSX {
          */
         "tooltipPlacement"?: TooltipPlacement;
         /**
-          * The value of the button, which is submitted with the form data.
+          * The value of the button, which is submitted with the form data when this button submits the form and `name` is set. `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
           * @default ''
          */
         "value"?: string;
@@ -7077,11 +7077,11 @@ declare namespace LocalJSX {
         "value"?: File[];
     }
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface DsHeading {
         /**
-          * The actual heading level used in the HTML markup.
+          * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
          */
         "autoLevel"?: HeadingVisualLevel;
         /**
@@ -7109,7 +7109,7 @@ declare namespace LocalJSX {
          */
         "space"?: HeadingSpace;
         /**
-          * If `true` the heading gets displayed slimmer.
+          * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
           * @default false
          */
         "subtitle"?: boolean;
@@ -9525,7 +9525,7 @@ declare namespace LocalJSX {
         "visible"?: boolean;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface DsToggle {
         /**
@@ -10666,7 +10666,7 @@ declare module "@stencil/core" {
              */
             "ds-file-upload": LocalJSX.IntrinsicElements["ds-file-upload"] & JSXBase.HTMLAttributes<HTMLDsFileUploadElement>;
             /**
-             * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+             * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
              */
             "ds-heading": LocalJSX.IntrinsicElements["ds-heading"] & JSXBase.HTMLAttributes<HTMLDsHeadingElement>;
             /**
@@ -10866,7 +10866,7 @@ declare module "@stencil/core" {
              */
             "ds-toast": LocalJSX.IntrinsicElements["ds-toast"] & JSXBase.HTMLAttributes<HTMLDsToastElement>;
             /**
-             * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+             * Toggle renders a switch-like form control for toggling between on/off states.
              */
             "ds-toggle": LocalJSX.IntrinsicElements["ds-toggle"] & JSXBase.HTMLAttributes<HTMLDsToggleElement>;
             /**

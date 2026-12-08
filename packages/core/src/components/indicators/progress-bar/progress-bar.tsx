@@ -37,13 +37,12 @@ export class ProgressBar implements DsComponentInterface, DsConfigObserver {
 
   @Element() el!: HTMLStencilElement
 
+  @State() animated = defaultConfig.animated
   @State() language: DsLanguage = defaultConfig.language
   // A consumer-set aria-label wins over the generated one. Undefined means "none set".
   @State() consumerLabel?: string
 
   private labelObserver?: MutationObserver
-
-  private animated = true
 
   /**
    * PUBLIC PROPERTY API

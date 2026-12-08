@@ -33,7 +33,7 @@ export const BasicHtml = Story({
   ...withRender(
     () => `
 <label class="ds-toggle">
-  <input type="checkbox" />
+  <input type="checkbox" role="switch" />
   Toggle me
 </label>`,
   ),
@@ -51,7 +51,7 @@ export const DisabledHtml = Story({
   ...withRender(
     () => `
 <label class="ds-toggle is-disabled">
-  <input type="checkbox" disabled />
+  <input type="checkbox" role="switch" disabled />
   Unchecked
 </label>`,
   ),
@@ -69,7 +69,7 @@ export const InvalidHtml = Story({
   ...withRender(
     () => `
 <label class="ds-toggle is-invalid">
-  <input type="checkbox" aria-invalid="true" />
+  <input type="checkbox" role="switch" aria-invalid="true" />
   Unchecked
 </label>`,
   ),
@@ -94,7 +94,7 @@ export const FieldHtml = Story({
 <fieldset class="ds-field">
   <legend class="ds-label">Label</legend>
   <label class="ds-toggle">
-    <input type="checkbox" aria-describedby="toggle-help" />
+    <input type="checkbox" role="switch" aria-describedby="toggle-help" />
     Accept terms and conditions
   </label>
   <p class="ds-help" id="toggle-help">Required to proceed</p>
@@ -121,7 +121,7 @@ export const FormHtml = Story({
     () => `
 <form>
   <label class="ds-toggle">
-    <input type="checkbox" name="terms" value="accepted" />
+    <input type="checkbox" role="switch" name="terms" value="accepted" />
     Accept terms and conditions
   </label>
   <br /><br />

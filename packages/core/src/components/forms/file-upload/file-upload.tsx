@@ -81,6 +81,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   }
 
   private disconnectInvalidTextSlotWatcher?: () => void
+  private initialFiles: File[] = []
 
   /**
    * PUBLIC PROPERTY API
@@ -286,6 +287,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   componentWillLoad() {
     this.valueChanged()
+    this.initialFiles = [...this.files]
     this.syncFormValue()
   }
 
@@ -305,7 +307,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   }
 
   formResetCallback() {
-    this.files = [...(this.value || [])]
+    this.commitFiles([...this.initialFiles])
     this.updateFileInput()
   }
 
@@ -331,7 +333,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
    */
   @Method()
   async clear(): Promise<void> {
-    this.files = []
+    this.commitFiles([])
     this.updateFileInput()
   }
 
@@ -366,11 +368,17 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     }
   }
 
+  private commitFiles(files: File[]) {
+    this.files = files
+    this.value = [...files]
+  }
+
   private handleFiles = (fileList: FileList) => {
     const allFiles = toFileArray(fileList)
     const files = this.multiple ? allFiles : allFiles.slice(0, 1)
 
-    const validatedFiles = validateFileArray(this.files, files, {
+    const existingFiles = this.multiple ? this.files : []
+    const validatedFiles = validateFileArray(existingFiles, files, {
       accept: this.accept,
       maxFileSize: this.maxFileSize,
       maxBundleSize: this.maxBundleSize,
@@ -382,7 +390,11 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     }
 
     if (validatedFiles.validFiles.length > 0) {
-      this.files = [...this.files, ...validatedFiles.validFiles]
+      const replacedFiles = this.multiple ? [] : this.files
+      this.commitFiles([...existingFiles, ...validatedFiles.validFiles])
+      if (replacedFiles.length > 0) {
+        this.dsFilesRemoved.emit(replacedFiles)
+      }
       this.dsChange.emit(this.files)
       this.dsFilesAdded.emit(validatedFiles.validFiles)
     }
@@ -467,7 +479,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
       const removedFiles = files.splice(index, 1)
       this.dsFilesRemoved.emit(removedFiles)
 
-      this.files = [...files]
+      this.commitFiles([...files])
       this.dsChange.emit(this.files)
       this.updateFileInput()
     }

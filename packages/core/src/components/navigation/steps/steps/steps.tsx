@@ -1,6 +1,15 @@
 import { Component, Element, Event, EventEmitter, h, Host, Listen, Prop } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, stopEventBubbling, byTagName, directChildren, OneOf, Type } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  stopEventBubbling,
+  byTagName,
+  directChildren,
+  OneOf,
+  Type,
+  watchSubtree,
+} from '@utils'
 import { DsComponentInterface } from '@global'
 import { STEPS_COLORS, StepsColor, StepsChangeDetail } from '../steps.interfaces'
 
@@ -65,13 +74,27 @@ export class Steps implements DsComponentInterface {
   @Event() dsChange!: EventEmitter<StepsChangeDetail>
 
   private steplistEl?: HTMLElement
+  private stopWatching?: () => void
+
+  connectedCallback() {
+    // Reconnecting after a DOM move: componentDidLoad only runs once, but disconnectedCallback tore down the observer.
+    if (this.steplistEl) {
+      this.observeChildren()
+      this.updateChildren()
+    }
+  }
 
   componentDidLoad() {
     this.setup()
+    this.observeChildren()
   }
 
   componentDidUpdate() {
     this.updateChildren()
+  }
+
+  disconnectedCallback() {
+    this.stopWatching?.()
   }
 
   /**
@@ -112,18 +135,10 @@ export class Steps implements DsComponentInterface {
     const panels = this.getPanels()
     const isNav = this.isNavigation()
 
-    let visibleIndex = 0
     steps.forEach(step => {
       step.setAttribute('slot', 'step')
       step.navigation = isNav
       step.vertical = this.vertical
-
-      if (!step.hidden) {
-        visibleIndex++
-        step.index = visibleIndex
-      } else {
-        step.index = 0
-      }
 
       if (!isNav && step.name) {
         if (!step.id) step.id = `ds-step-${stepIds++}`
@@ -136,18 +151,32 @@ export class Steps implements DsComponentInterface {
       }
     })
 
-    if (!isNav && !this.value) {
-      const first = steps.find((s: HTMLDsStepElement) => !s.hidden && !s.disabled)
-      if (first) this.value = first.name
-    }
+    if (!isNav && !this.value) this.selectFirstOperable()
 
     this.updateChildren()
+  }
+
+  private observeChildren() {
+    this.stopWatching?.()
+    this.stopWatching = watchSubtree(this.el, ['aria-current', 'hidden'], () => this.updateChildren())
+  }
+
+  private selectFirstOperable() {
+    const first = this.getSteps().find(s => !s.hidden && !s.disabled)
+    if (first) this.value = first.name
   }
 
   private updateChildren() {
     const isNav = this.isNavigation()
     const steps = this.getSteps()
     const panels = this.getPanels()
+
+    let visibleIndex = 0
+    steps.forEach(step => {
+      step.index = step.hidden ? 0 : ++visibleIndex
+    })
+
+    if (!isNav && steps.find(s => s.name === this.value)?.hidden) this.selectFirstOperable()
 
     // Navigation mode derives the active step from `aria-current` on the slotted <a>
     // (set by the consumer's router to match the current page), not from `value`.
@@ -164,7 +193,7 @@ export class Steps implements DsComponentInterface {
     })
 
     panels.forEach(panel => {
-      panel.selected = panel.for === this.value
+      panel.selected = panel.for === this.value && !steps.find(s => s.name === panel.for)?.hidden
     })
   }
 

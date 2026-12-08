@@ -39,7 +39,7 @@ import {
   SliderFocusDetail,
   SliderClickDetail,
 } from './slider.interfaces'
-import { clampValue, resolveInitialValue } from './slider.utils'
+import { clampValue, normalizeValue, resolveInitialValue } from './slider.utils'
 import { SliderPickerController } from './slider.picker'
 import type { target as NoUiSliderTarget } from 'nouislider'
 
@@ -103,6 +103,11 @@ export class Slider implements DsComponentInterface, FieldInterface {
     // so it terminates there instead of looping.
     if (isValueEmpty(newVal)) {
       this.value = clampValue(this.min, this.min, this.max)
+      return
+    }
+    const resolved = normalizeValue(newVal, this.min, this.max, this.step)
+    if (resolved !== newVal) {
+      this.value = resolved
       return
     }
     this.picker?.setValue(newVal)
@@ -182,10 +187,8 @@ export class Slider implements DsComponentInterface, FieldInterface {
   @Watch('min')
   @Watch('max')
   protected minChanged() {
-    if (!isNaN(this.value)) {
-      this.value = clampValue(this.value, this.min, this.max)
-    }
     this.picker?.updateRange(this.min, this.max, this.step)
+    this.renormalizeValue()
   }
 
   /**
@@ -200,6 +203,13 @@ export class Slider implements DsComponentInterface, FieldInterface {
   @Watch('step')
   protected stepChanged() {
     this.picker?.updateRange(this.min, this.max, this.step)
+    this.renormalizeValue()
+  }
+
+  private renormalizeValue() {
+    if (isNaN(this.value)) return
+    const normalized = normalizeValue(this.value, this.min, this.max, this.step)
+    if (normalized !== this.value) this.value = normalized
   }
 
   /**
@@ -472,7 +482,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
       <Field
         disabled={this.isInteractionBlocked}
         color={this.color}
-        invalid={this.invalid}
+        invalid={this.invalid || this.hasInvalidTextSlotContent}
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
