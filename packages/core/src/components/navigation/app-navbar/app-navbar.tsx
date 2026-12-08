@@ -19,7 +19,6 @@ import {
   DsConfigObserver,
   DsConfigState,
   DsLanguage,
-  DsRegion,
   ListenToConfig,
   defaultConfig,
 } from '@global'
@@ -57,7 +56,6 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
   private burgerModeThresholdWidth: number | null = null
 
   @State() language: DsLanguage = defaultConfig.language
-  @State() region: DsRegion = defaultConfig.region
 
   @State() isTouch = dsBreakpoints.isTouch
   @State() isSidebarOpen = false
@@ -178,13 +176,12 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
   }
 
   /**
-   * @internal Listens to config changes and updates language/region state
+   * @internal Listens to config changes and updates the language state
    */
   @Method()
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
     this.language = state.language
-    this.region = state.region
   }
 
   /**
@@ -238,13 +235,9 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
     this.closeSidebar()
   }
 
-  private handleDrawerClickBound = (event: MouseEvent): void => {
-    this.handleDrawerClick(event)
-  }
-
   private handleDrawerClick = (event: MouseEvent): void => {
     const target = event.target as HTMLElement
-    if (target.tagName === 'A' || target.closest('a')) {
+    if (target.closest('a')) {
       this.closeSidebar()
     }
   }
@@ -271,13 +264,13 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   private attachSidebarClickListener(): void {
     if (this.sidebarEl) {
-      this.sidebarEl.addEventListener('click', this.handleDrawerClickBound)
+      this.sidebarEl.addEventListener('click', this.handleDrawerClick)
     }
   }
 
   private detachSidebarClickListener(): void {
     if (this.sidebarEl) {
-      this.sidebarEl.removeEventListener('click', this.handleDrawerClickBound)
+      this.sidebarEl.removeEventListener('click', this.handleDrawerClick)
     }
   }
 
@@ -409,7 +402,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
                     aria-label={isMenuOpen ? i18n.closeMenu : i18n.openMenu}
                     aria-expanded={ariaBooleanToString(isMenuOpen)}
                     aria-controls="sidebar"
-                    onClick={() => this.handleHamburgerClick()}
+                    onClick={this.handleHamburgerClick}
                   >
                     <ds-icon name={isMenuOpen ? 'close' : 'menu-bars'} inverted></ds-icon>
                   </button>

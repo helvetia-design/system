@@ -187,6 +187,10 @@
     @include typo.apply(pagination-dots-value);
   }
 
+  .sr-only {
+    @include sr-only;
+  }
+
   button.dot {
     cursor: pointer;
     width: var(--_pagination-dots-marker-size);
