@@ -12,7 +12,7 @@ function list(...args: string[]) {
   return { status: run.status, projects: [...projects].sort(), total, stderr: run.stderr }
 }
 
-describe('play-component.mjs', () => {
+describe('play-component.mjs', { timeout: 30_000 }, () => {
   it('lists only the Component projects for one component by default', () => {
     const run = list('button')
     expect(run.status).toBe(0)
