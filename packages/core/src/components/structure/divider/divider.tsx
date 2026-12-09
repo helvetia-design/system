@@ -13,8 +13,6 @@ import {
 
 /**
  * Divider renders a visual separator line for grouping or distinguishing content sections.
- *
- * @part divider - The divider line element.
  */
 @Component({
   tag: 'ds-divider',

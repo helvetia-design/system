@@ -3,6 +3,9 @@ import { HeadingTag } from '../../structure/heading/heading.interfaces'
 
 export const ALERT_TYPES = ['toast', 'snackbar'] as const
 
+/**
+ * @deprecated Only used by the deprecated `container` prop of `ds-alert-container`. Removed in 1.0.0.
+ */
 export const ALERT_CONTAINER_SIZES = ['fluid', 'detail-page', 'compact', 'blog-page', 'wide'] as const
 
 export const ALERT_COLORS = [
@@ -20,6 +23,9 @@ export const ALERT_COLORS = [
 
 export type AlertType = (typeof ALERT_TYPES)[number]
 
+/**
+ * @deprecated Only used by the deprecated `container` prop of `ds-alert-container`. Removed in 1.0.0.
+ */
 export type AlertContainerSize = (typeof ALERT_CONTAINER_SIZES)[number]
 
 export type AlertColors = (typeof ALERT_COLORS)[number]

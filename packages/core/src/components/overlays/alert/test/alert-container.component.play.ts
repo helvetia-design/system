@@ -1,4 +1,4 @@
-import { expect, test } from '@helvetia-design/playwright'
+import { expect, test, type DsPage } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -63,5 +63,44 @@ test.describe('motion', () => {
       expect(result.countdown).toBe('5000ms')
       await expect(container.locator('ds-toast')).toHaveCount(0)
     })
+  })
+})
+
+test.describe('deprecation warnings', () => {
+  const collectWarnings = (page: DsPage) => {
+    const warnings: string[] = []
+    page.on('console', message => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+    return warnings
+  }
+
+  test('should warn once about animated, also for the initial attribute', async ({ page }) => {
+    const warnings = collectWarnings(page)
+    await page.mount(`<ds-alert-container type="toast" animated></ds-alert-container>`)
+    await page.locator('ds-alert-container').evaluate((el: HTMLDsAlertContainerElement) => (el.animated = false))
+    await page.waitForChanges()
+
+    const animatedWarnings = warnings.filter(text => text.includes('[ds-alert-container] `animated` is deprecated'))
+    expect(animatedWarnings).toHaveLength(1)
+    expect(animatedWarnings[0]).toContain('Removed in 1.0.0.')
+  })
+
+  test('should warn once about container, also for the initial attribute', async ({ page }) => {
+    const warnings = collectWarnings(page)
+    await page.mount(`<ds-alert-container type="toast" container="fluid"></ds-alert-container>`)
+    await page.locator('ds-alert-container').evaluate((el: HTMLDsAlertContainerElement) => (el.container = 'wide'))
+    await page.waitForChanges()
+
+    const containerWarnings = warnings.filter(text => text.includes('[ds-alert-container] `container` is deprecated'))
+    expect(containerWarnings).toHaveLength(1)
+    expect(containerWarnings[0]).toContain('Removed in 1.0.0.')
+  })
+
+  test('should not warn without deprecated props', async ({ page }) => {
+    const warnings = collectWarnings(page)
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+
+    expect(warnings.filter(text => text.includes('deprecated'))).toEqual([])
   })
 })

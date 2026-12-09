@@ -252,12 +252,12 @@ export namespace Components {
          */
         "addAlert": (alert: Alert) => Promise<string>;
         /**
-          * If `true`, alerts animate in and out.
+          * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
           * @default false
          */
         "animated": boolean;
         /**
-          * Defines the container size constraint for the alert layout.
+          * @deprecated Has no effect. Removed in 1.0.0.
          */
         "container"?: AlertContainerSize;
         /**
@@ -1680,7 +1680,7 @@ export namespace Components {
      */
     interface DsIcon {
         /**
-          * The theme type of the button.
+          * The color of the icon.
          */
         "color"?: IconColor1;
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -5649,12 +5649,12 @@ declare namespace LocalJSX {
      */
     interface DsAlertContainer {
         /**
-          * If `true`, alerts animate in and out.
+          * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
           * @default false
          */
         "animated"?: boolean;
         /**
-          * Defines the container size constraint for the alert layout.
+          * @deprecated Has no effect. Removed in 1.0.0.
          */
         "container"?: AlertContainerSize;
         /**
@@ -7201,7 +7201,7 @@ declare namespace LocalJSX {
      */
     interface DsIcon {
         /**
-          * The theme type of the button.
+          * The color of the icon.
          */
         "color"?: IconColor1;
         /**

@@ -367,3 +367,20 @@ test('should emit dsMenuOpenStart and dsMenuOpenEnd once on load when open is se
 
   expect(counts).toEqual({ start: 1, end: 1 })
 })
+
+test('should expose the documented parts nav, hamburger and sidebar', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 600 })
+
+  await page.mount(`
+      <ds-app-navbar>
+        <a href="/" slot="brand">Logo</a>
+        <a href="/about" slot="menu-start">About</a>
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+
+  await expect(navbar.el.locator('nav[part="nav"]')).toHaveCount(1)
+  await expect(navbar.el.locator('button[part="hamburger"]')).toHaveCount(1)
+  await expect(navbar.el.locator('aside[part="sidebar"]')).toHaveCount(1)
+})
