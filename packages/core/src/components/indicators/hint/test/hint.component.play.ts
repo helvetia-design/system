@@ -431,6 +431,22 @@ test.describe('reference mode', () => {
     },
   )
 
+  // iOS neither focuses nor hovers on tap: a bare touch pointerdown and click, so focus never was on the button
+  test('should return focus to the button after the drawer closes, also when the tap did not focus it', async ({
+    page,
+  }) => {
+    await page.mount(markup())
+    const button = page.locator('ds-button#x')
+
+    await button.dispatchEvent('pointerdown', { pointerType: 'touch' })
+    await button.dispatchEvent('click')
+    await expect(page.locator('ds-hint ds-drawer').getByRole('dialog')).toBeVisible()
+
+    await page.locator('ds-hint ds-drawer ds-close').click()
+    await expect(page.locator('ds-hint ds-drawer')).toHaveCount(0)
+    await expect(page.locator('ds-button#x button')).toBeFocused()
+  })
+
   test('should show an info icon in the described disabledInteractive button and remove it with the hint', async ({
     page,
   }) => {

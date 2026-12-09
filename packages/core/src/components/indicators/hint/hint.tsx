@@ -51,6 +51,8 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   private referenceEl: HTMLElement | undefined
   private attachedReference = ''
   private lastPointerType = ''
+  // one-shot: present the reference drawer on the render that mounts it, never again while it closes
+  private presentReferenceDrawer = false
 
   log!: LogInstance
 
@@ -133,7 +135,10 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   componentDidRender(): void {
     if (this.attachedReference !== this.reference) this.attachReference()
     this.syncDescription()
-    if (this.referenceDrawer) this.drawerEl?.present()
+    if (this.presentReferenceDrawer) {
+      this.presentReferenceDrawer = false
+      this.drawerEl?.present()
+    }
   }
 
   disconnectedCallback(): void {
@@ -245,6 +250,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   private handleReferenceClick = (): void => {
     if (this.lastPointerType === 'touch') {
       this.tooltipEl?.dismiss()
+      this.presentReferenceDrawer = true
       this.referenceDrawer = true
     } else {
       this.tooltipEl?.present()

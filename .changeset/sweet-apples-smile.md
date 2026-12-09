@@ -13,3 +13,4 @@
 **toast**: Toasts now follow the width of a layout container instead of the full page. New `container` option (`default`, `fluid`, `compact`) on `dsToastController.create` and `ds-alert-container`, default `default`. The `detail-page`, `blog-page` and `wide` values never worked and are removed.
 **snackbar**: Every snackbar now has a left border in its state color, and the title uses the regular text color. The collapsed mobile button is a square tile with a larger icon.
 **button**: New `disabledInteractive` prop keeps a disabled-looking button focusable so a hint can explain why.
+**button**: New `setFocus()` method focuses the inner native button or link.
