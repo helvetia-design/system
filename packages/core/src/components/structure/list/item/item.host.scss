@@ -22,6 +22,8 @@
  * @prop --list-item-color-active: Text color of a clickable (link or button) list item when active.
  * @prop --list-item-color-disabled: Text color of a disabled list item.
  * @prop --list-item-border-color: Color of the bottom border line drawn after each list item.
+ * @prop --list-item-border-color-hover: Color of the bottom border line of a clickable (link or button) list item on hover.
+ * @prop --list-item-border-color-active: Color of the bottom border line of a clickable (link or button) list item when active.
  * @prop --list-item-border-width: Thickness of the bottom border line drawn after each list item.
  * @prop --list-item-border-radius: Border radius of the bottom border line drawn after each list item.
  * @prop --list-item-background-base: Background of a clickable list item.
@@ -61,7 +63,11 @@
   @include vars.local(list-item-color-hover, var(--ds-list-item-color-text-hover));
   @include vars.local(list-item-color-active, var(--ds-list-item-color-text-active));
   @include vars.local(list-item-color-disabled, var(--ds-list-item-color-text-disabled));
-  @include vars.local(list-item-border-color-base, var(--ds-list-item-color-border-base));
+  // --list-item-border-color-base is the pre-#430 name, kept as a fallback until the next major.
+  @include vars.local(
+    list-item-border-color,
+    var(--list-item-border-color-base, var(--ds-list-item-color-border-base))
+  );
   @include vars.local(list-item-border-color-hover, var(--ds-list-item-color-border-hover));
   @include vars.local(list-item-border-color-active, var(--ds-list-item-color-border-active));
   @include vars.local(list-item-border-width, var(--ds-list-item-border-width));
@@ -175,7 +181,7 @@
   &:after {
     @include border();
     height: var(--_list-item-border-width);
-    background: var(--_list-item-border-color-base);
+    background: var(--_list-item-border-color);
     z-index: 1;
   }
 }
@@ -335,7 +341,7 @@ $size-aliases: (
   --mod-list-item-color-hover: var(--ds-list-item-inverted-color-text-hover);
   --mod-list-item-color-active: var(--ds-list-item-inverted-color-text-active);
   --mod-list-item-color-disabled: var(--ds-list-item-inverted-color-text-disabled);
-  --mod-list-item-border-color-base: var(--ds-list-item-inverted-color-border-base);
+  --mod-list-item-border-color: var(--ds-list-item-inverted-color-border-base);
   --mod-list-item-border-color-hover: var(--ds-list-item-inverted-color-border-hover);
   --mod-list-item-border-color-active: var(--ds-list-item-inverted-color-border-active);
   --mod-list-item-background-hover: var(--ds-list-item-inverted-background-hover);

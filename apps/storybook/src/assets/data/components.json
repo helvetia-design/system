@@ -39422,6 +39422,14 @@
           "docs": "Color of the bottom border line drawn after each list item."
         },
         {
+          "name": "--list-item-border-color-hover",
+          "docs": "Color of the bottom border line of a clickable (link or button) list item on hover."
+        },
+        {
+          "name": "--list-item-border-color-active",
+          "docs": "Color of the bottom border line of a clickable (link or button) list item when active."
+        },
+        {
           "name": "--list-item-border-width",
           "docs": "Thickness of the bottom border line drawn after each list item."
         },
