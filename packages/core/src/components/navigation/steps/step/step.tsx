@@ -157,6 +157,10 @@ export class Step implements DsComponentInterface, DsConfigObserver {
     this.language = state.language
   }
 
+  connectedCallback() {
+    this.syncLink()
+  }
+
   componentDidRender() {
     this.syncLink()
     this.warnMissingNames()
@@ -297,7 +301,7 @@ export class Step implements DsComponentInterface, DsConfigObserver {
           <span class="circle" part="circle" aria-hidden="true">
             {circleContent}
           </span>
-          <slot />
+          <slot onSlotchange={() => this.syncLink()} />
           {status}
           <span class="connector" part="connector" aria-hidden="true" />
         </Host>

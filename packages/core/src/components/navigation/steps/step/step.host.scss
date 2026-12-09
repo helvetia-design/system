@@ -244,6 +244,8 @@
 :host(.is-navigation.is-disabled) ::slotted(a) {
   color: var(--_steps-step-color-disabled);
   opacity: var(--_steps-step-opacity-disabled);
+  // Blocks middle-click/auxclick and the context menu's "open in new tab", not just the primary click handled in JS
+  pointer-events: none;
 }
 
 :host(.is-navigation) ::slotted(a:focus-visible) {

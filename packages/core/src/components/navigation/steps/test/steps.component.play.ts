@@ -415,6 +415,54 @@ test.describe('navigation variant — disabled (F13)', () => {
     await link.click()
     expect(new URL(page.url()).hash).toBe('#b')
   })
+
+  test('middle-clicking a disabled link does not open it in a new tab', async ({ page, context }) => {
+    await page.mount(MOUNT)
+    const link = page.locator('ds-step[name="b"] a')
+
+    let openedPopup = false
+    context.on('page', () => (openedPopup = true))
+    await link.dispatchEvent('auxclick', { button: 1 })
+    await page.waitForTimeout(100)
+
+    expect(openedPopup).toBe(false)
+  })
+
+  test('reparenting without a re-render keeps the link disabled', async ({ page }) => {
+    await page.mount(MOUNT)
+    const link = page.locator('ds-step[name="b"] a')
+
+    await page.evaluate(() => {
+      const newParent = document.createElement('div')
+      document.body.appendChild(newParent)
+      newParent.appendChild(document.querySelector('ds-steps')!)
+    })
+    await page.waitForChanges()
+
+    await expect(link).toHaveAttribute('aria-disabled', 'true')
+    await expect(link).toHaveAttribute('tabindex', '-1')
+    await link.click({ force: true })
+    expect(new URL(page.url()).hash).not.toBe('#b')
+  })
+
+  test('disables a link that replaces the originally slotted one', async ({ page }) => {
+    await page.mount(MOUNT)
+    const step = page.locator('ds-step[name="b"]')
+
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.href = '#b'
+      link.textContent = 'Shipping'
+      document.querySelector('ds-step[name="b"]')!.replaceChildren(link)
+    })
+    await page.waitForChanges()
+
+    const newLink = step.locator('a')
+    await expect(newLink).toHaveAttribute('aria-disabled', 'true')
+    await expect(newLink).toHaveAttribute('tabindex', '-1')
+    await newLink.click({ force: true })
+    expect(new URL(page.url()).hash).not.toBe('#b')
+  })
 })
 
 test.describe('last visible step (F9)', () => {
