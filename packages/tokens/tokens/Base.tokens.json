@@ -23339,7 +23339,7 @@
           },
           "Disabled": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Disabled}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Grey}",
             "$description": "Summary text color of a disabled accordion.",
             "$extensions": {
               "com.figma.scopes": [
@@ -23575,7 +23575,7 @@
           },
           "Disabled": {
             "$type": "color",
-            "$value": "{🧩 Component.Icon.Color.Disabled}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Grey}",
             "$description": "Color of the expand/collapse marker of a disabled accordion.",
             "$extensions": {
               "com.figma.scopes": [
