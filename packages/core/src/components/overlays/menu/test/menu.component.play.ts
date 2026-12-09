@@ -78,6 +78,96 @@ test.describe('programmatic API', () => {
   })
 })
 
+test.describe('events', () => {
+  test('dsWillPresent and dsDidPresent target the menu element with the trigger in detail', async ({ page }) => {
+    await page.mount(`
+      <ds-button id="trigger" data-menu="menu">Open</ds-button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+
+    const events = page.evaluate(() => {
+      const menuEl = document.getElementById('menu')!
+      return new Promise<{
+        will: { sameTarget: boolean; trigger: boolean }
+        did: { sameTarget: boolean; trigger: boolean }
+      }>(resolve => {
+        const result = { will: null as any, did: null as any }
+        menuEl.addEventListener('dsWillPresent', ((ev: CustomEvent) => {
+          result.will = {
+            sameTarget: ev.target === menuEl,
+            trigger: ev.detail.trigger === document.getElementById('trigger'),
+          }
+        }) as EventListener)
+        menuEl.addEventListener(
+          'dsDidPresent',
+          ((ev: CustomEvent) => {
+            result.did = {
+              sameTarget: ev.target === menuEl,
+              trigger: ev.detail.trigger === document.getElementById('trigger'),
+            }
+            resolve(result)
+          }) as EventListener,
+          { once: true },
+        )
+      })
+    })
+
+    await page.locator('#trigger').click()
+
+    expect(await events).toEqual({
+      will: { sameTarget: true, trigger: true },
+      did: { sameTarget: true, trigger: true },
+    })
+    await menu.assertToBeOpen()
+  })
+
+  test('dsWillDismiss and dsDidDismiss target the menu element with the trigger in detail', async ({ page }) => {
+    await page.mount(`
+      <ds-button id="trigger" data-menu="menu">Open</ds-button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').click()
+    await menu.assertToBeOpen()
+
+    const events = page.evaluate(() => {
+      const menuEl = document.getElementById('menu')!
+      return new Promise<{
+        will: { sameTarget: boolean; trigger: boolean }
+        did: { sameTarget: boolean; trigger: boolean }
+      }>(resolve => {
+        const result = { will: null as any, did: null as any }
+        menuEl.addEventListener('dsWillDismiss', ((ev: CustomEvent) => {
+          result.will = {
+            sameTarget: ev.target === menuEl,
+            trigger: ev.detail.trigger === document.getElementById('trigger'),
+          }
+        }) as EventListener)
+        menuEl.addEventListener(
+          'dsDidDismiss',
+          ((ev: CustomEvent) => {
+            result.did = {
+              sameTarget: ev.target === menuEl,
+              trigger: ev.detail.trigger === document.getElementById('trigger'),
+            }
+            resolve(result)
+          }) as EventListener,
+          { once: true },
+        )
+      })
+    })
+
+    await page.locator('#trigger').click()
+
+    expect(await events).toEqual({
+      will: { sameTarget: true, trigger: true },
+      did: { sameTarget: true, trigger: true },
+    })
+    await menu.assertToBeClosed()
+  })
+})
+
 test.describe('trigger wiring', () => {
   test('opens on click via declarative data-menu, on any element', async ({ page }) => {
     await page.mount(`

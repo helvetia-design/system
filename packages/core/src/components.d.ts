@@ -34,7 +34,7 @@ import { IconColor as IconColor1, IconSize as IconSize1 } from "./components/med
 import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 import { LabelSize } from "./components/forms/label/label.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
-import { MenuFocusTarget, MenuItemSelectDetail, MenuPlacement } from "./components/overlays/menu/menu.interfaces";
+import { MenuDismissDetail, MenuFocusTarget, MenuItemSelectDetail, MenuPlacement, MenuPresentDetail } from "./components/overlays/menu/menu.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
 import { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/overlays/notification/notification.interfaces";
 import { NumberInputBlurDetail, NumberInputChangeDetail, NumberInputClickDetail, NumberInputFocusDetail, NumberInputInputDetail, NumberInputKeyPressDetail } from "./components/forms/number-input/number-input.interfaces";
@@ -85,7 +85,7 @@ export { IconColor as IconColor1, IconSize as IconSize1 } from "./components/med
 export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 export { LabelSize } from "./components/forms/label/label.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
-export { MenuFocusTarget, MenuItemSelectDetail, MenuPlacement } from "./components/overlays/menu/menu.interfaces";
+export { MenuDismissDetail, MenuFocusTarget, MenuItemSelectDetail, MenuPlacement, MenuPresentDetail } from "./components/overlays/menu/menu.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
 export { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/overlays/notification/notification.interfaces";
 export { NumberInputBlurDetail, NumberInputChangeDetail, NumberInputClickDetail, NumberInputFocusDetail, NumberInputInputDetail, NumberInputKeyPressDetail } from "./components/forms/number-input/number-input.interfaces";
@@ -4135,6 +4135,10 @@ export interface DsItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsItemElement;
 }
+export interface DsMenuCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsMenuElement;
+}
 export interface DsMenuItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsMenuItemElement;
@@ -4846,6 +4850,12 @@ declare global {
         prototype: HTMLDsLogoElement;
         new (): HTMLDsLogoElement;
     };
+    interface HTMLDsMenuElementEventMap {
+        "dsWillPresent": MenuPresentDetail;
+        "dsDidPresent": MenuPresentDetail;
+        "dsWillDismiss": MenuDismissDetail;
+        "dsDidDismiss": MenuDismissDetail;
+    }
     /**
      * Menu displays a list of actions in an overlay anchored to a trigger element.
      * Trigger wiring:
@@ -4854,6 +4864,14 @@ declare global {
      * A nested `<ds-menu slot="submenu">` inside a `ds-menu-item` becomes a submenu that opens to the side.
      */
     interface HTMLDsMenuElement extends Components.DsMenu, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsMenuElementEventMap>(type: K, listener: (this: HTMLDsMenuElement, ev: DsMenuCustomEvent<HTMLDsMenuElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsMenuElementEventMap>(type: K, listener: (this: HTMLDsMenuElement, ev: DsMenuCustomEvent<HTMLDsMenuElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     }
     var HTMLDsMenuElement: {
         prototype: HTMLDsMenuElement;
@@ -7751,6 +7769,13 @@ declare namespace LocalJSX {
           * @default 4
          */
         "offset"?: number;
+        "onDsDidDismiss"?: (event: DsMenuCustomEvent<MenuDismissDetail>) => void;
+        "onDsDidPresent"?: (event: DsMenuCustomEvent<MenuPresentDetail>) => void;
+        "onDsWillDismiss"?: (event: DsMenuCustomEvent<MenuDismissDetail>) => void;
+        /**
+          * EVENTS ───────────────────────────────────────────────────── Dispatched by the inner ds-popup and re-targeted to this element's own DOM node as it bubbles out of the popup's shadow tree, so these declarations carry no `.emit()` of their own — they exist to type the framework wrappers (React, Angular) and HTMLDsMenuElement's event map.
+         */
+        "onDsWillPresent"?: (event: DsMenuCustomEvent<MenuPresentDetail>) => void;
         /**
           * If `true` the menu is open.
           * @default false

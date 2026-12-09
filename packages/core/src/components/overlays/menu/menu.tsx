@@ -1,4 +1,4 @@
-import { Component, Element, h, Host, Listen, Method, Prop, Watch } from '@stencil/core'
+import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
 import {
@@ -20,7 +20,14 @@ import {
   isSpaceKey,
   isTabKey,
 } from '@utils'
-import { MENU_FOCUS_TARGETS, MENU_PLACEMENTS, type MenuFocusTarget, type MenuPlacement } from './menu.interfaces'
+import {
+  MENU_FOCUS_TARGETS,
+  MENU_PLACEMENTS,
+  type MenuDismissDetail,
+  type MenuFocusTarget,
+  type MenuPlacement,
+  type MenuPresentDetail,
+} from './menu.interfaces'
 
 // ds-token-check: intentional — typeahead buffer lifetime, not a motion duration
 const TYPEAHEAD_RESET_MS = 500
@@ -123,6 +130,23 @@ export class Menu implements DsComponentInterface {
   @Prop({ mutable: true })
   @Type('boolean')
   readonly submenu: boolean = false
+
+  /**
+   * EVENTS
+   * ─────────────────────────────────────────────────────
+   * Dispatched by the inner ds-popup and re-targeted to this element's own DOM node as it
+   * bubbles out of the popup's shadow tree, so these declarations carry no `.emit()` of their
+   * own — they exist to type the framework wrappers (React, Angular) and HTMLDsMenuElement's
+   * event map.
+   */
+
+  @Event() dsWillPresent!: EventEmitter<MenuPresentDetail>
+
+  @Event() dsDidPresent!: EventEmitter<MenuPresentDetail>
+
+  @Event() dsWillDismiss!: EventEmitter<MenuDismissDetail>
+
+  @Event() dsDidDismiss!: EventEmitter<MenuDismissDetail>
 
   /**
    * LIFECYCLE

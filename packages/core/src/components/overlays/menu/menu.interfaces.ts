@@ -17,3 +17,6 @@ export type MenuItemSelectDetail = {
   /** The `value` of the selected item, or `undefined` when it has none. */
   value: string | undefined
 }
+
+export type MenuPresentDetail = { trigger: HTMLElement | undefined }
+export type MenuDismissDetail = { trigger: HTMLElement | undefined }
