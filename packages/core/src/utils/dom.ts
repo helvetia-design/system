@@ -48,6 +48,28 @@ export const getSlottedText = (node: Node): string =>
     .join('')
     .replace(/\s+/g, ' ')
 
+/**
+ * Wires each named tab-like item to the panel whose `for` matches its `name` via `aria-controls` /
+ * `aria-labelledby`, generating `<idPrefix>-<n>` and `<idPrefix>-panel-<n>` ids where missing.
+ */
+export const linkItemsToPanels = (
+  items: Array<HTMLElement & { name?: string }>,
+  panels: Array<HTMLElement & { for?: string }>,
+  idPrefix: string,
+  nextId: () => number,
+): void => {
+  items.forEach(item => {
+    if (!item.name) return
+    if (!item.id) item.id = `${idPrefix}-${nextId()}`
+    const panel = panels.find(p => p.for === item.name)
+    if (panel) {
+      if (!panel.id) panel.id = `${idPrefix}-panel-${nextId()}`
+      item.setAttribute('aria-controls', panel.id)
+      panel.setAttribute('aria-labelledby', item.id)
+    }
+  })
+}
+
 const INTERACTIVE_CONTENT_SELECTOR =
   'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])'
 

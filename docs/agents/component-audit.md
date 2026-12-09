@@ -30,7 +30,7 @@ Scope: Storybook MDX subpages (Overview, Usage, Variants, Styling, Accessibility
 
 ### 3. Manual visual check
 
-- [ ] Run Storybook (`pnpm docs`) and open every story for the component.
+- [ ] Run Storybook (`pnpm run docs`) and open every story for the component.
 - [ ] Visually confirm each variant renders correctly: layout, spacing, color, typography, icons.
 - [ ] Check both light/dark or brand modes if the component supports them.
 

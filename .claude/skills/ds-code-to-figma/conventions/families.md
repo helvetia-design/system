@@ -1,6 +1,6 @@
 # Conventions — component families (sub-components)
 
-Relevant to every phase. See `../CONVENTIONS.md` for the index and glossary, and
+Relevant to every phase. See
 [ADR-0036](../../../../docs/adr/0036-figma-doc-unit-follows-storybook-page.md) for why the
 documentation unit follows the Storybook page.
 
@@ -92,7 +92,8 @@ the owner, e.g. `ButtonGroup`'s slot holds `Button` instances).
 
 ## 5. Anatomy
 
-The owner's `anatomy:` list merges, in DOM order of the owner's default instance:
+The owner's `anatomy:` list merges, in DOM order of the owner's default instance (the final
+letters follow the drawing, left to right — `../PHASE-7-DOCUMENT-ANATOMY.md` step 2):
 
 - the owner's own `@part`s (`A tablist`),
 - **one entry per contained sub-component** (`B Tab (ds-tab)`, `C Tab panel (ds-tab-panel)`),
@@ -117,8 +118,10 @@ sub-components.
 
 ## 7. Documentation frame
 
-- One documentation frame per owner, never per sub-component (`page-structure.md`).
-- Every set of the family is a stack in the owner's `Sets`, in build order (§2). With more than one
+- One documentation frame per owner, never per sub-component (`PHASE-3-BUILD.md` → "Category pages").
+- Every set of the family is a stack in the owner's `Sets`, **owner's sets first** (default set, then
+  its `…Inverted`), then each sub-component's sets in build order (§2) — display order, not build
+  order (decided 23.11.2026, `ds-list`). With more than one
   stack, **every** stack keeps its `sub-label`, the owner's default set included.
 - Every sub-component set is **published** (no `.`/`_` prefix) and named per Phase 2 "Naming"
   (`Tab`, `TabPanel`, `ButtonGroup`, `CardTitle`).

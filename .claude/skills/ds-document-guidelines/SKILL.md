@@ -51,6 +51,8 @@ index lives in `apps/storybook/.storybook/blocks/`.
   snippet.
 - **Bind generated data, don't retype it.** Token tables, utility class lists and package
   versions come from blocks reading generated data. A hand-written list goes stale silently.
+- **Tables go in `<Markdown>{`…`}</Markdown>`** (from `@storybook/addon-docs/blocks`) —
+  raw pipe tables don't render in MDX. See `apps/storybook/CONTEXT.md` → MDX Documentation.
 - **Link, don't restate.** Point at the component page rather than re-documenting its API —
   there is exactly one place a prop is described.
 - Respect the repo's ubiquitous language (`packages/tokens/CONTEXT.md`): **brand mode**, not

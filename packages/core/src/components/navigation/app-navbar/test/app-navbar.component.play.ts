@@ -1,5 +1,5 @@
 import { DsAppNavbar, test } from '@helvetia-design/playwright'
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 test('should fire dsMenuOpenStart and dsMenuOpenEnd events', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 600 })
@@ -197,6 +197,74 @@ test('should expose aria-expanded on the hamburger in both states', async ({ pag
   await navbar.toggleSidebar()
 
   await expect(navbar.hamburger).toHaveAttribute('aria-expanded', 'true')
+})
+
+const MANY_LINKS = Array.from(
+  { length: 12 },
+  (_, i) => `<a href="/page-${i}" slot="menu-start">Navigation item ${i}</a>`,
+).join('')
+
+const settleResize = (page: Page) =>
+  page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+
+test('stays in sidebar mode when width grows by less than the hysteresis margin', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 })
+
+  await page.mount(`
+      <ds-app-navbar>
+        <a href="/" slot="brand">Logo</a>
+        ${MANY_LINKS}
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+  await expect(navbar.el).toHaveClass(/is-sidebar-mode/)
+
+  await page.setViewportSize({ width: 1074, height: 600 })
+  await page.waitForChanges()
+  await settleResize(page)
+
+  await expect(navbar.el).toHaveClass(/is-sidebar-mode/)
+})
+
+test('should close the sidebar when an element nested inside a slotted link is clicked', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 600 })
+
+  await page.mount(`
+      <ds-app-navbar>
+        <a href="/" slot="brand">Logo</a>
+        <a href="#x" slot="menu-start"><span>About</span></a>
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+  await navbar.toggleSidebar()
+  await navbar.assertSidebarIsOpen()
+
+  await page.locator('ds-app-navbar a[href="#x"] span').click()
+
+  await navbar.assertSidebarIsClosed()
+})
+
+test('closing via open=false property closes the sidebar and releases scroll lock', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 600 })
+
+  await page.mount(`
+      <ds-app-navbar>
+        <a href="/" slot="brand">Logo</a>
+        <a href="/about" slot="menu-start">About</a>
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+  await navbar.el.evaluate((el: HTMLDsAppNavbarElement) => (el.open = true))
+  await navbar.assertSidebarIsOpen()
+  await expect(page.locator('body')).toHaveClass(/noscroll/)
+
+  await navbar.el.evaluate((el: HTMLDsAppNavbarElement) => (el.open = false))
+
+  await navbar.assertSidebarIsClosed()
+  await expect(page.locator('body')).not.toHaveClass(/noscroll/)
 })
 
 test('should reflect the open attribute and allow reopening after an internal close', async ({ page }) => {

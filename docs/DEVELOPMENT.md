@@ -69,7 +69,7 @@ The server watches for changes and hot-reloads.
 ### Storybook Documentation
 
 ```bash
-pnpm docs
+pnpm run docs
 ```
 
 Starts Storybook at http://localhost:6006. Useful for:
@@ -219,7 +219,7 @@ Outputs to `@helvetia-design/styles` package.
 New components should have `.stories.ts` files in `apps/storybook/src/components/<component>/`:
 
 ```bash
-pnpm docs       # Start Storybook to preview stories
+pnpm run docs   # Start Storybook to preview stories
 ```
 
 See existing stories for patterns and helpers.
@@ -248,7 +248,7 @@ pnpm install --frozen-lockfile
 
 ```bash
 # Restart the dev server
-pnpm start    # or pnpm docs
+pnpm start    # or pnpm run docs
 ```
 
 ### Build failures

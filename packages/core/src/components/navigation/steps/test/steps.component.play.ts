@@ -216,6 +216,49 @@ test.describe('panels variant — keyboard navigation', () => {
     await steps.assertStepSelected('a')
   })
 
+  test('ArrowLeft wraps from first to last', async ({ page }) => {
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await steps.selectStep('a')
+    await page.keyboard.press('ArrowLeft')
+
+    await steps.assertStepSelected('c')
+  })
+
+  test('Enter and Space on a focused step select it', async ({ page }) => {
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await steps.step('b').focus()
+    await page.keyboard.press('Enter')
+    await steps.assertStepSelected('b')
+
+    await steps.step('c').focus()
+    await page.keyboard.press(' ')
+    await steps.assertStepSelected('c')
+  })
+
+  test('Enter on a disabled step does nothing', async ({ page }) => {
+    await page.mount(`
+      <ds-steps>
+        <ds-step name="a" label="Cart"></ds-step>
+        <ds-step name="b" label="Shipping" disabled></ds-step>
+        <ds-step-panel for="a">Content A</ds-step-panel>
+        <ds-step-panel for="b">Content B</ds-step-panel>
+      </ds-steps>
+    `)
+    const steps = new DsSteps(page.locator('ds-steps'))
+    const spy = await steps.el.spyOnEvent('dsChange')
+
+    await steps.step('b').focus()
+    await page.keyboard.press('Enter')
+
+    expect(spy).toHaveReceivedEventTimes(0)
+    await steps.assertStepSelected('a')
+    await steps.assertStepNotSelected('b')
+  })
+
   test('ArrowDown moves to next step in vertical mode', async ({ page }) => {
     await page.mount(`<ds-steps vertical>${PANELS}</ds-steps>`)
     const steps = new DsSteps(page.locator('ds-steps'))
@@ -506,6 +549,47 @@ test.describe('RTL (F12)', () => {
 
     await expect(label).toHaveCSS('margin-left', '0px')
     await expect(label).not.toHaveCSS('margin-right', '0px')
+  })
+})
+
+test.describe('label', () => {
+  test('names the tablist in panels mode', async ({ page }) => {
+    await page.mount(`<ds-steps label="Checkout progress">${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await expect(steps.steplist).toHaveAttribute('role', 'tablist')
+    await expect(steps.steplist).toHaveAttribute('aria-label', 'Checkout progress')
+  })
+})
+
+test.describe('panels variant — ARIA wiring', () => {
+  test('links each step to its panel', async ({ page }) => {
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    for (const name of ['a', 'b', 'c']) {
+      const stepId = await steps.step(name).getAttribute('id')
+      const panelId = await steps.panel(name).getAttribute('id')
+      await expect(steps.step(name)).toHaveAttribute('id', /^ds-step-\d+$/)
+      await expect(steps.panel(name)).toHaveAttribute('id', /^ds-step-panel-\d+$/)
+      await expect(steps.step(name)).toHaveAttribute('aria-controls', panelId!)
+      await expect(steps.panel(name)).toHaveAttribute('aria-labelledby', stepId!)
+    }
+
+    await expect(steps.panel('a')).toHaveAttribute('tabindex', '0')
+    await expect(steps.panel('a')).not.toHaveAttribute('aria-hidden')
+    for (const name of ['b', 'c']) {
+      await expect(steps.panel(name)).toHaveAttribute('aria-hidden', 'true')
+      await expect(steps.panel(name)).toHaveAttribute('tabindex', '-1')
+    }
+  })
+
+  test('does not set aria-label on the tablist without a label', async ({ page }) => {
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await expect(steps.steplist).toHaveAttribute('role', 'tablist')
+    await expect(steps.steplist).not.toHaveAttribute('aria-label')
   })
 })
 

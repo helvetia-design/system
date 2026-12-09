@@ -8,7 +8,7 @@ import {
   defaultConfig,
   type DsLanguage,
 } from '@global'
-import { Logger, type LogInstance, Required, Type, byTagName, directChildren } from '@utils'
+import { Logger, type LogInstance, Required, Type, byTagName, directChildren, onActivationKey } from '@utils'
 import { i18nDsStep } from './step.i18n'
 
 /**
@@ -193,10 +193,7 @@ export class Step implements DsComponentInterface, DsConfigObserver {
 
   private handleKeyDown = (ev: KeyboardEvent) => {
     if (this.disabled) return
-    if (ev.key === 'Enter' || ev.key === ' ') {
-      ev.preventDefault()
-      this.dsStepSelect.emit({ name: this.name })
-    }
+    onActivationKey(ev, () => this.dsStepSelect.emit({ name: this.name }))
   }
 
   /**

@@ -22,7 +22,7 @@ export class DsNumberInput extends PageObject {
     await this.nativeInput.blur()
   }
 
-  async assertValue(value: string) {
+  async assertValue(value: string | RegExp) {
     await expect(this.nativeInput).toHaveValue(value)
   }
 
