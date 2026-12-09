@@ -76,7 +76,7 @@ Its checks live in [`../brand-button/brand-button.figma-validation.md`](../brand
 
 ## 0. Check scripts
 
-### `node .claude/skills/ds-code-to-figma/scripts/check-mapping-coverage.mjs button` (exit 1)
+### `node .claude/skills/ds-figma-build/scripts/check-mapping-coverage.mjs button` (exit 1)
 
 | check                           | verdict | found                    | expected                                                                       | details                                           |
 | ------------------------------- | ------- | ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------- |
@@ -89,7 +89,7 @@ Its checks live in [`../brand-button/brand-button.figma-validation.md`](../brand
 | ds-button: no focus state       | pass    | default · hover · active | no `focus`                                                                     |                                                   |
 | ds-button: text default `label` | pass    | Label                    | Label                                                                          |                                                   |
 
-### `node .claude/skills/ds-code-to-figma/scripts/figma-check-set.mjs button` → `use_figma` (code as generated)
+### `node .claude/skills/ds-figma-build/scripts/figma-check-set.mjs button` → `use_figma` (code as generated)
 
 | set             | check                  | verdict | found                                                                                                                                     | expected                                                                                                                                            | details |
 | --------------- | ---------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
