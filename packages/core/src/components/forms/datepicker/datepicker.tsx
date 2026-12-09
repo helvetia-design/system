@@ -59,7 +59,7 @@ import { ClearButton } from '../input/clear-button.util'
   shadow: true,
   formAssociated: true,
 })
-export class Datepicker implements DsComponentInterface, FieldInterface, FormControlInterface<string | null> {
+export class DsDatepicker implements DsComponentInterface, FieldInterface, FormControlInterface<string | null> {
   private inheritedAttributes: { [k: string]: any } = {}
   private control = new FormControl(this, () => this.isDisabled)
   private focusHandler = new FocusHandler()

@@ -36,7 +36,7 @@ export const Field: FunctionalComponent<FieldProps> = (props, children) => {
   const RoleTag = isFieldset ? 'fieldset' : 'div'
   const LabelTag = isFieldset ? 'legend' : 'label'
   const showInvalidText = props.invalid && props.invalidText
-  const optional = !props.required && <span>{i18nDsLabel[props.language].optional || ''}</span>
+  const optional = props.label && !props.required && <span>{i18nDsLabel[props.language].optional || ''}</span>
   return (
     <Host
       class={{
