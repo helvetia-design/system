@@ -5,7 +5,7 @@
 
 export const NOTIFICATION_DOC_CONFIG = {
   section: 'Components / Notification',
-  color: 'red' as const,
+  color: 'purple' as const,
   tabs: [
     { label: 'Overview', storyId: 'components-overlays-notification-notification--notification' },
     { label: 'Usage', storyId: 'components-overlays-notification-usage--usage' },

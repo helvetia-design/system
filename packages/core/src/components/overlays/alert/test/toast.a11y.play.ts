@@ -26,25 +26,35 @@ test.describe('live region', () => {
     await a11y('ds-toast')
   })
 
-  test('region is alert/assertive and excludes close and action', async ({ page }) => {
-    await page.mount(`<ds-toast closable action="Undo" heading="Information">Your changes have been saved.</ds-toast>`)
-    const component = new DsToast(page.locator('ds-toast'))
-    const region = component.liveRegion
-    const closeName = await accessibleName(component.el.locator('ds-close').getByRole('button'))
+  // role="alert" is for danger only; every other toast is a polite status (ADR 0044).
+  const ROLE_CASES = [
+    { color: undefined, role: 'status' },
+    { color: 'danger', role: 'alert' },
+  ] as const
 
-    await expect(component.el).not.toHaveAttribute('role')
-    await expect(region).toHaveCount(1)
-    await expect(region).toHaveAttribute('role', 'alert')
-    await expect(region).toHaveAttribute('aria-live', 'assertive')
-    await expect(region.getByRole('status')).toHaveCount(0)
-    await expect(region.getByRole('alert')).toHaveCount(0)
-    const snapshot = await region.ariaSnapshot()
-    expect(snapshot).toMatch(/Information/)
-    expect(snapshot).toMatch(/Your changes have been saved/)
-    expect(snapshot).not.toContain(closeName)
-    expect(snapshot).not.toMatch(/Undo/)
-    await expect(component.el.getByRole('button', { name: closeName })).toHaveCount(1)
-    await expect(component.el.getByRole('button', { name: 'Undo' })).toHaveCount(1)
+  ROLE_CASES.forEach(({ color, role }) => {
+    test(`${color ?? 'default'}: region is ${role} and excludes close and action`, async ({ page }) => {
+      const colorAttr = color ? ` color="${color}"` : ''
+      await page.mount(
+        `<ds-toast${colorAttr} closable action="Undo" heading="Information">Your changes have been saved.</ds-toast>`,
+      )
+      const component = new DsToast(page.locator('ds-toast'))
+      const region = component.liveRegion
+      const closeName = await accessibleName(component.el.locator('ds-close').getByRole('button'))
+
+      await expect(component.el).not.toHaveAttribute('role')
+      await expect(region).toHaveCount(1)
+      await expect(region).toHaveAttribute('role', role)
+      await expect(region.getByRole('status')).toHaveCount(0)
+      await expect(region.getByRole('alert')).toHaveCount(0)
+      const snapshot = await region.ariaSnapshot()
+      expect(snapshot).toMatch(/Information/)
+      expect(snapshot).toMatch(/Your changes have been saved/)
+      expect(snapshot).not.toContain(closeName)
+      expect(snapshot).not.toMatch(/Undo/)
+      await expect(component.el.getByRole('button', { name: closeName })).toHaveCount(1)
+      await expect(component.el.getByRole('button', { name: 'Undo' })).toHaveCount(1)
+    })
   })
 
   test('close tooltip stays hidden (F8)', async ({ page }) => {

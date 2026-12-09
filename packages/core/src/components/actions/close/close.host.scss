@@ -55,6 +55,9 @@
   --mod-close-color-background-hover: var(--ds-close-inverted-color-background-hover);
   --mod-close-color-background-active: var(--ds-close-inverted-color-background-active);
   --mod-close-color-focus: var(--ds-alias-interaction-focus-color-inverted);
+  // on a dark surface the dark tooltip would vanish: flip it to the inverse (white) surface
+  --tooltip-color-background: var(--ds-alias-surface-white);
+  --tooltip-color-text: var(--ds-alias-surface-on-white);
 }
 
 //

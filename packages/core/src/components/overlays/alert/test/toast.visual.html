@@ -51,6 +51,39 @@
           <ds-toast duration="1" color="warning" heading="Warning"> Your changes have been saved. </ds-toast>
           <ds-toast duration="1" color="danger" heading="Danger"> Your changes have been saved. </ds-toast>
         </section>
+        <!-- Surfaces: the toast stays dark on every background -->
+        <!-- Persistent toasts (action) and danger: static bottom border in the state color -->
+        <section data-testid="state-border" class="flex gap-small flex-direction-column">
+          <span>State border (persistent)</span>
+          <ds-toast color="info" heading="Information" action="Okay"> Your changes have been saved. </ds-toast>
+          <ds-toast color="success" heading="Success" action="Okay"> Your changes have been saved. </ds-toast>
+          <ds-toast color="warning" heading="Warning" action="Okay"> Your changes have been saved. </ds-toast>
+          <ds-toast color="danger" heading="Danger"> Your changes have been saved. </ds-toast>
+        </section>
+
+        <section data-testid="surfaces" class="flex gap-small flex-direction-column">
+          <span>Surfaces</span>
+          <div style="background: #fff; padding: 1rem" class="flex gap-small flex-direction-column">
+            <ds-toast color="info" heading="Information"> Your changes have been saved. </ds-toast>
+            <ds-toast color="success" heading="Success"> Your changes have been saved. </ds-toast>
+            <ds-toast color="warning" heading="Warning" action="Okay"> Your changes have been saved. </ds-toast>
+            <ds-toast color="danger" heading="Danger"> Your changes have been saved. </ds-toast>
+          </div>
+          <div
+            style="background: var(--ds-global-color-red-3); padding: 1rem"
+            class="flex gap-small flex-direction-column"
+          >
+            <ds-toast color="info" heading="Information"> Your changes have been saved. </ds-toast>
+            <ds-toast color="danger" heading="Danger"> Your changes have been saved. </ds-toast>
+          </div>
+          <div
+            style="background: var(--ds-global-color-primary-5); padding: 1rem"
+            class="flex gap-small flex-direction-column"
+          >
+            <ds-toast color="info" heading="Information"> Your changes have been saved. </ds-toast>
+            <ds-toast color="success" heading="Success"> Your changes have been saved. </ds-toast>
+          </div>
+        </section>
       </main>
     </ds-root>
   </body>

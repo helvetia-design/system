@@ -17,8 +17,10 @@ import { NOTIFICATION_DOC_CONFIG, getNotificationTabs } from './notification.doc
 
 <StoryHeading of={NotificationStories.Alerts}></StoryHeading>
 
-With `alert` variant, the notification is styled to indicate an important message that requires user attention.
-It typically uses a more prominent color scheme and may include an icon to signify urgency or importance.
+`default`, `info`, `success`, `warning` and `danger` are system messages such as server-side errors, warnings or a
+validation summary: the dark `ds-toast` surface with the state color on the icon and a left accent bar. `default` shows
+a bell, the others a status icon shared with `ds-hint`, `ds-toast` and `ds-snackbar`. Use `inverted` on links and
+buttons placed inside. Add `alert` when the message must be announced immediately.
 
 <CanvasWithCodePen of={NotificationStories.Alerts} />
 
@@ -26,8 +28,9 @@ It typically uses a more prominent color scheme and may include an icon to signi
 
 <StoryHeading of={NotificationStories.Outlines}></StoryHeading>
 
-With `outline` variant, the notification is styled with a border and a less prominent background,
-making it suitable for less urgent messages or secondary information.
+The `outline-*` colors are the brand look for websites and customer-facing pages: a tinted surface with a border in
+the same color and no accent bar. Put a `ds-brand-icon` in the default slot together with `no-icon` to show it in
+place of the bell.
 
 <CanvasWithCodePen of={NotificationStories.Outlines} />
 

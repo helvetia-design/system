@@ -2,7 +2,16 @@ import { Element, Component, Method, h, Host, Prop, Event, EventEmitter, State }
 import { stopEventBubbling, raf, sanitizeSvg, Logger, type LogInstance, hasValue, OneOf, Required, Type } from '@utils'
 import { AlertComponent } from '../alert-container.interfaces'
 import { createAlertId } from '../alert-id'
-import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
+import { alertState, alertStateIcon } from '../alert-state'
+import { i18nDsAlertState } from '../alert-state.i18n'
+import {
+  DsComponentInterface,
+  DsConfigObserver,
+  DsConfigState,
+  ListenToConfig,
+  defaultConfig,
+  type DsLanguage,
+} from '@global'
 import {
   ToastActionClickDetail,
   ToastCloseClickDetail,
@@ -45,6 +54,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   @State() animated = false
   @State() didLoad = false
   @State() didPause = false
+  @State() language: DsLanguage = defaultConfig.language
 
   /**
    * PUBLIC PROPERTY API
@@ -225,6 +235,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
     this.animated = state.animated
+    this.language = state.language
   }
 
   /**
@@ -239,23 +250,11 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
     return undefined
   }
 
-  private generateIconName = () => {
-    if (hasValue(this.icon)) {
-      return this.icon
-    } else {
-      switch (this.color) {
-        case 'info':
-          return 'information'
-        case 'success':
-          return 'check'
-        case 'warning':
-          return 'alert'
-        case 'danger':
-          return 'alert'
-        default:
-          return 'bell'
-      }
-    }
+  private generateIconName = () => (hasValue(this.icon) ? this.icon : alertStateIcon(this.color))
+
+  /** Danger and actionable toasts never auto-close, so they always offer a close button. */
+  private get isClosable() {
+    return this.closable || this.color === 'danger' || hasValue(this.action)
   }
 
   private pause = () => {
@@ -276,6 +275,8 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   render() {
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
     const iconName = this.generateIconName()
+    const state = alertState(this.color)
+    const stateWord = this.color === undefined ? '' : state && i18nDsAlertState[this.language][state]
     const svgContent = this.generateSvgContent()
 
     const hasDuration = this.duration !== undefined && this.duration !== 'infinite' && this.duration > 0
@@ -294,7 +295,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
           [`is-paused`]: this.didPause,
           [`is-visible`]: this.visible,
           [`has-progress-bar`]: hasProgressBar && this.animated,
-          [`is-closable`]: this.closable,
+          [`is-closable`]: this.isClosable,
           [`is-action`]: hasValue(this.action),
           [`is-${this.color}`]: this.color !== undefined,
         }}
@@ -312,19 +313,21 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
         {/* --------------------------------------*/}
         {/* Icon                                  */}
         {/* --------------------------------------*/}
-        {!hasValue(svgContent) && (
-          <ds-icon id="icon" part="icon" name={iconName} color={this.color} size="md"></ds-icon>
-        )}
+        {!hasValue(svgContent) && <ds-icon id="icon" part="icon" name={iconName} size="md"></ds-icon>}
         {hasValue(svgContent) && <ds-icon id="icon" part="icon" svg={svgContent}></ds-icon>}
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
-        <div part="content" id="content" role="alert" aria-live="assertive" aria-atomic="true">
-          {this.heading && <Heading part="heading">{this.heading}</Heading>}
-          <span part="message">
-            {this.message}
-            <slot></slot>
-          </span>
+        <div part="content" id="content" role={this.color === 'danger' ? 'alert' : 'status'} aria-atomic="true">
+          {/* children appear only after load so the live region is announced when they are inserted */}
+          {this.didLoad && stateWord && <span class="sr-only">{stateWord}: </span>}
+          {this.didLoad && this.heading && <Heading part="heading">{this.heading}</Heading>}
+          {this.didLoad && (
+            <span part="message">
+              {this.message}
+              <slot></slot>
+            </span>
+          )}
         </div>
         {/* --------------------------------------*/}
         {/* Action Button                         */}
@@ -333,6 +336,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
           <ds-button
             id="action"
             color="primary"
+            inverted
             size="sm"
             part="button"
             icon={this.actionIcon}
@@ -350,9 +354,10 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
         {/* --------------------------------------*/}
         {/* Close Button                          */}
         {/* --------------------------------------*/}
-        {this.closable && (
+        {this.isClosable && (
           <ds-close
             part="close"
+            inverted
             onClick={ev => {
               stopEventBubbling(ev)
               this.close()

@@ -56,6 +56,87 @@ test.describe('component', () => {
   })
 })
 
+test.describe('color', () => {
+  const states = { info: 'info-circle', success: 'check-circle', warning: 'alert-triangle', danger: 'alert-octagon' }
+
+  for (const [color, icon] of Object.entries(states)) {
+    test(`should render the ${icon} status icon for color ${color}`, async ({ page }) => {
+      await page.mount(`<ds-notification color="${color}">Message</ds-notification>`)
+
+      await expect(page.locator('ds-notification ds-icon')).toHaveAttribute('name', icon)
+    })
+  }
+
+  test('should keep the bell (no status icon) for default and unset color', async ({ page }) => {
+    await page.mount(
+      `<ds-notification>Message</ds-notification><ds-notification color="default">Message</ds-notification>`,
+    )
+
+    await expect(page.locator('ds-notification ds-icon')).toHaveCount(0)
+  })
+
+  test('should render no status icon with noIcon', async ({ page }) => {
+    await page.mount(`<ds-notification color="danger" no-icon>Message</ds-notification>`)
+
+    await expect(page.locator('ds-notification ds-icon')).toHaveCount(0)
+  })
+
+  const words = { info: 'Information', success: 'Erfolg', warning: 'Warnung', danger: 'Fehler' }
+
+  for (const [color, word] of Object.entries(words)) {
+    test(`should announce the state word "${word}" inside the live region for color ${color}`, async ({ page }) => {
+      await page.mount(`<ds-notification color="${color}" heading="H">Message</ds-notification>`)
+
+      await expect(page.locator('ds-notification .ds-notification-body[role]')).toContainText(`${word}: H`)
+    })
+  }
+
+  test('should not announce a state word for default and unset color', async ({ page }) => {
+    await page.mount(`<ds-notification color="default">Message</ds-notification>`)
+
+    await expect(page.locator('ds-notification .sr-only')).toHaveCount(0)
+  })
+
+  test('should fall back to the default look and bell for an invalid color', async ({ page }) => {
+    await page.mount(
+      `<ds-notification id="bad" color="bogus">Message</ds-notification><ds-notification id="def">Message</ds-notification>`,
+    )
+
+    const look = (id: string) =>
+      page.locator(`#${id} #notification`).evaluate(el => {
+        const s = getComputedStyle(el)
+        return [s.backgroundColor, s.borderTopColor, s.borderTopWidth].join('|')
+      })
+    expect(await look('bad')).toBe(await look('def'))
+    await expect(page.locator('#bad ds-icon')).toHaveCount(0)
+  })
+
+  test('should draw the status icon in the text color under forced colors', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(`<ds-notification color="danger" heading="H">Message</ds-notification>`)
+
+    const fill = await page
+      .locator('ds-notification ds-icon svg *')
+      .first()
+      .evaluate(el => getComputedStyle(el).fill)
+    const text = await page.locator('ds-notification h2').evaluate(el => getComputedStyle(el).color)
+    expect(fill).toBe(text)
+  })
+
+  test('should render the light outline look for color outline-red', async ({ page }) => {
+    await page.mount(`<ds-notification color="outline-red">Message</ds-notification>`)
+
+    const bg = await page.locator('ds-notification #notification').evaluate(el => getComputedStyle(el).backgroundColor)
+    const outline = await page.evaluate(() => {
+      const d = document.createElement('div')
+      d.style.background = 'var(--ds-notification-outline-red-color-background)'
+      document.body.append(d)
+      return getComputedStyle(d).backgroundColor
+    })
+    expect(bg).toBe(outline)
+  })
+})
+
 test.describe('live region', () => {
   test('should have the live region on an inner element, not the host', async ({ page }) => {
     await page.mount(`<ds-notification>Message</ds-notification>`)

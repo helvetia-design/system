@@ -9,6 +9,7 @@
  * These variables can be used in the component styles below and later on be overridden in themes.
  *
  * @prop --toast-shadow: Box shadow of the toast.
+ * @prop --toast-glow: Light glow around the toast, so it lifts off dark backgrounds.
  * @prop --toast-radius: Border radius of the toast.
  * @prop --toast-bg: Background color of the toast.
  * @prop --toast-border: Border of the toast.
@@ -42,21 +43,22 @@
   @include vars.base(toast);
   @include vars.local(toast-shadow, var(--ds-toast-shadow));
   @include vars.local(toast-radius, var(--ds-toast-radius));
-  @include vars.local(toast-bg, var(--ds-toast-primary-color-background));
-  @include vars.local(toast-border, var(--ds-toast-primary-border));
-  @include vars.local(toast-color, var(--ds-toast-primary-color-body));
+  @include vars.local(toast-glow, var(--ds-toast-glow));
+  @include vars.local(toast-bg, var(--ds-toast-color-background));
+  @include vars.local(toast-border, var(--ds-toast-border));
+  @include vars.local(toast-color, var(--ds-toast-color-body));
 
   @include vars.local(toast-progress-duration, 0);
-  @include vars.local(toast-progress-bar-bg, var(--ds-toast-primary-progress-bar-color-background));
-  @include vars.local(toast-progress-bg, var(--ds-toast-primary-progress-track-color-background));
+  @include vars.local(toast-progress-bar-bg, var(--ds-toast-info-progress-bar-color-background));
+  @include vars.local(toast-progress-bg, var(--ds-toast-info-progress-track-color-background));
   @include vars.local(toast-progress-height, var(--ds-toast-progress-height));
 
   @include typo.local(toast-heading, 'toast-heading');
-  @include vars.local(toast-heading-color, var(--ds-toast-primary-color-heading));
-  @include vars.local(toast-icon-color, var(--_toast-heading-color));
+  @include vars.local(toast-heading-color, var(--ds-toast-color-heading));
+  @include vars.local(toast-icon-color, var(--ds-toast-info-color-icon));
 
   @include typo.local(toast-content, 'toast-body');
-  @include vars.local(toast-content-color, var(--ds-toast-primary-color-body));
+  @include vars.local(toast-content-color, var(--ds-toast-color-body));
 
   @include vars.local(toast-gap, var(--ds-toast-gap));
   @include vars.local(toast-p, var(--ds-toast-padding));
@@ -93,7 +95,7 @@
   background: var(--_toast-bg);
   border: var(--_toast-border);
   border-radius: var(--_toast-radius);
-  box-shadow: var(--_toast-shadow);
+  box-shadow: var(--_toast-shadow), var(--_toast-glow);
 
   padding: var(--_toast-p);
 
@@ -113,7 +115,7 @@
 
   #icon {
     grid-area: icon;
-    --icon-color: var(--_toast-heading-color);
+    --icon-color: var(--_toast-icon-color);
   }
 
   //
@@ -122,6 +124,10 @@
 
   #content {
     margin: 0 !important;
+
+    .sr-only {
+      @include sr-only;
+    }
     grid-area: content;
     display: flex;
     flex-direction: column;
@@ -206,33 +212,41 @@
 }
 
 //
-// Progress Bar
+// State border and progress bar
 // -------------------------------
+// Always a bottom border in the state color; a timed toast turns it into the progress track.
+// Each layer is toast-sized with the toast radius and paints only a bottom strip, so the strip follows the toast corners.
+@mixin toast-bottom-strip($color) {
+  // ds-token-check: intentional — hard stops draw a strip, no blend
+  background: linear-gradient(to top, $color var(--_toast-progress-height), transparent var(--_toast-progress-height));
+}
+
+:host::before {
+  display: block;
+  position: absolute;
+  inset: 0;
+  content: '';
+  border-radius: var(--_toast-radius);
+  pointer-events: none;
+  @include toast-bottom-strip(var(--_toast-progress-bar-bg));
+}
+
 :host(.has-progress-bar) {
   &::before {
-    display: block;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: var(--_toast-progress-height);
-    width: 100%;
-    content: '';
-    background-color: var(--_toast-progress-bg);
-    border-bottom-left-radius: var(--_toast-radius);
-    border-bottom-right-radius: var(--_toast-radius);
+    @include toast-bottom-strip(var(--_toast-progress-bg));
   }
 
   &::after {
     display: block;
     position: absolute;
-    bottom: 0;
-    left: 0;
-    height: var(--_toast-progress-height);
+    inset: 0 auto 0 0;
     // ds-token-check: intentional — overwritten by progress keyframes
     width: 16px;
     content: '';
-    background-color: var(--_toast-progress-bar-bg);
-    border-bottom-left-radius: var(--_toast-radius);
+    // left corners follow the toast; the growing right edge stays square until the end
+    border-radius: var(--_toast-radius) 0 0 var(--_toast-radius);
+    pointer-events: none;
+    @include toast-bottom-strip(var(--_toast-progress-bar-bg));
     animation: progress var(--_toast-progress-duration) var(--ds-alias-motion-easing-linear) forwards;
   }
 }
@@ -250,13 +264,19 @@ $colors: ('info', 'success', 'warning', 'danger');
 
 @each $color in $colors {
   :host(.is-#{$color}) {
-    --mod-toast-color: var(--ds-toast-#{$color}-color-body);
-    --mod-toast-border: var(--ds-toast-#{$color}-border);
-    --mod-toast-bg: var(--ds-toast-#{$color}-color-background);
-    --mod-toast-heading-color: var(--ds-toast-#{$color}-color-heading);
-    --mod-toast-content-color: var(--ds-toast-#{$color}-color-body);
+    --mod-toast-icon-color: var(--ds-toast-#{$color}-color-icon);
     --mod-toast-progress-bar-bg: var(--ds-toast-#{$color}-progress-bar-color-background);
     --mod-toast-progress-bg: var(--ds-toast-#{$color}-progress-track-color-background);
+  }
+}
+
+//
+// Forced colors
+// --------------------------------
+@media (forced-colors: active) {
+  :host {
+    // ds-token-check: intentional — system color keyword, the surface background is dropped in forced colors
+    border: 1px solid CanvasText;
   }
 }
 
@@ -281,6 +301,6 @@ $colors: ('info', 'success', 'warning', 'danger');
   }
   100% {
     width: 100%;
-    border-bottom-right-radius: var(--_toast-radius);
+    border-radius: var(--_toast-radius);
   }
 }

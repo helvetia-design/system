@@ -47,6 +47,7 @@
   width: 100%;
 }
 
-.live-region {
+.live-region,
+#description {
   @include visually-hidden();
 }

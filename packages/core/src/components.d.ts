@@ -30,6 +30,7 @@ import { DividerColor, DividerLayout, DividerSpace } from "./components/structur
 import { DrawerContainer, DrawerDismissDetail, DrawerPresentDetail } from "./components/overlays/drawer/drawer.interfaces";
 import { FileUploadBlurDetail, FileUploadChangeDetail, FileUploadFilesAddedDetail, FileUploadFilesRemovedDetail, FileUploadFocusDetail, FileUploadInputClickDetail, FileUploadRejectedFileDetail } from "./components/forms/file-upload/file-upload.interfaces";
 import { PopupDismissDetail, PopupPlacement, PopupPresentDetail, PopupRole } from "./components/overlays/popup/popup.interfaces";
+import { HintColor } from "./components/indicators/hint/hint.interfaces";
 import { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
 import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 import { LabelSize } from "./components/forms/label/label.interfaces";
@@ -80,6 +81,7 @@ export { DividerColor, DividerLayout, DividerSpace } from "./components/structur
 export { DrawerContainer, DrawerDismissDetail, DrawerPresentDetail } from "./components/overlays/drawer/drawer.interfaces";
 export { FileUploadBlurDetail, FileUploadChangeDetail, FileUploadFilesAddedDetail, FileUploadFilesRemovedDetail, FileUploadFocusDetail, FileUploadInputClickDetail, FileUploadRejectedFileDetail } from "./components/forms/file-upload/file-upload.interfaces";
 export { PopupDismissDetail, PopupPlacement, PopupPresentDetail, PopupRole } from "./components/overlays/popup/popup.interfaces";
+export { HintColor } from "./components/indicators/hint/hint.interfaces";
 export { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
 export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 export { LabelSize } from "./components/forms/label/label.interfaces";
@@ -257,9 +259,10 @@ export namespace Components {
          */
         "animated": boolean;
         /**
-          * Defines the container size constraint for the alert layout.
+          * Defines the layout container size a toast's max-width follows: `default`, `fluid` or `compact`.
+          * @default 'default'
          */
-        "container"?: AlertContainerSize;
+        "container": AlertContainerSize;
         /**
           * Removes the alert with the given ID.
          */
@@ -497,6 +500,11 @@ export namespace Components {
          */
         "a11yCurrent": string;
         /**
+          * Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.
+          * @default ''
+         */
+        "a11yDescription": string;
+        /**
           * A11y attributes for the native button element.
           * @default ''
          */
@@ -523,6 +531,11 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
+          * Use instead of `disabled`: the button looks disabled and announces as disabled (`aria-disabled`) but stays focusable and hoverable, so a hint or tooltip can explain why. It does not activate: no `dsClick`, no form submit/reset, no link navigation. The native `click` event still bubbles — listen to `dsClick` for activation. Setting `disabled` as well keeps keyboard and assistive-technology behaviour, but the browser then suppresses mouse, hover and tap events on the host.
+          * @default false
+         */
+        "disabledInteractive": boolean;
+        /**
           * This attribute instructs browsers to download a URL instead of navigating to it, so the user will be prompted to save it as a local file. If the attribute has a value, it is used as the pre-filled file name in the Save prompt (the user can still change the file name if they want).
          */
         "download"?: string;
@@ -536,6 +549,10 @@ export namespace Components {
           * @default false
          */
         "flat": boolean;
+        /**
+          * @default false
+         */
+        "hasHint": boolean;
         /**
           * Specifies the URL of the page the link goes to
           * @default ''
@@ -581,6 +598,10 @@ export namespace Components {
           * @default ''
          */
         "rel": string;
+        /**
+          * Sets focus on the native button or link. Use this method instead of the global `button.focus()`.
+         */
+        "setFocus": () => Promise<void>;
         /**
           * If `true` adds a box shadow to improve readability on image background
           * @default false
@@ -1622,17 +1643,22 @@ export namespace Components {
      */
     interface DsHint {
         /**
-          * Label for the close button shown in the drawer on touch viewports. When omitted the label is localised from the language config.
+          * @deprecated No effect: the close × is a localised ds-close. Will be removed in the next major.
           * @default undefined
          */
         "closeLabel": string | undefined;
+        /**
+          * State color of the trigger icon, the panel title and the title icon. The state also picks the icon shape (info, success, warning, danger) and prefixes the trigger's accessible name with the state word.
+          * @default 'info'
+         */
+        "color": HintColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * Closes the hint panel.
          */
         "dismiss": () => Promise<void>;
         /**
-          * Title text displayed in the hint panel. When provided, renders in the title section without needing a named slot.
+          * Title text displayed in the hint panel. **Required** (or the `title` slot): it names the dialog and tells the user what the hint is about. Without one the hint falls back to a text-only panel and logs a warning.
           * @default undefined
          */
         "label": string | undefined;
@@ -1646,6 +1672,11 @@ export namespace Components {
          */
         "present": () => Promise<void>;
         /**
+          * Id of an external element the hint describes (e.g. a `disabledInteractive` ds-button). The hint then opens on focus and hover like a tooltip, on a touch tap as a drawer, and has no trigger of its own. **Text only** — for hints with links, buttons or form controls omit `reference` and use the default icon trigger.
+          * @default ''
+         */
+        "reference": string;
+        /**
           * Toggles the hint panel open or closed.
          */
         "toggle": () => Promise<void>;
@@ -1657,6 +1688,7 @@ export namespace Components {
     }
     /**
      * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+     * Slotted links get the hint's dark-surface link style.
      * Projects into the default slot of ds-hint.
      */
     interface DsHintText {
@@ -2130,6 +2162,7 @@ export namespace Components {
           * Defines the color of the element
          */
         "color"?: NotificationColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * Defines the heading of the notification.
           * @default ''
@@ -3909,10 +3942,19 @@ export namespace Components {
      */
     interface DsTooltip {
         /**
+          * If `true`, renders a small arrow pointing from the tooltip toward its trigger.
+          * @default false
+         */
+        "arrow": boolean;
+        /**
           * Defines the maximum width of the tooltip content in pixels. Defaults to the `--ds-tooltip-max-width` token; always capped to the viewport.
           * @default undefined
          */
         "contentWidth": number | undefined;
+        /**
+          * @default true
+         */
+        "describeTrigger": boolean;
         /**
           * When true, the tooltip never presents, even on hover/focus of the trigger.
           * @default false
@@ -4622,6 +4664,7 @@ declare global {
     };
     /**
      * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+     * Slotted links get the hint's dark-surface link style.
      * Projects into the default slot of ds-hint.
      */
     interface HTMLDsHintTextElement extends Components.DsHintText, HTMLStencilElement {
@@ -5623,7 +5666,8 @@ declare namespace LocalJSX {
          */
         "animated"?: boolean;
         /**
-          * Defines the container size constraint for the alert layout.
+          * Defines the layout container size a toast's max-width follows: `default`, `fluid` or `compact`.
+          * @default 'default'
          */
         "container"?: AlertContainerSize;
         /**
@@ -5880,6 +5924,11 @@ declare namespace LocalJSX {
          */
         "a11yCurrent"?: string;
         /**
+          * Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.
+          * @default ''
+         */
+        "a11yDescription"?: string;
+        /**
           * A11y attributes for the native button element.
           * @default ''
          */
@@ -5905,6 +5954,11 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
+          * Use instead of `disabled`: the button looks disabled and announces as disabled (`aria-disabled`) but stays focusable and hoverable, so a hint or tooltip can explain why. It does not activate: no `dsClick`, no form submit/reset, no link navigation. The native `click` event still bubbles — listen to `dsClick` for activation. Setting `disabled` as well keeps keyboard and assistive-technology behaviour, but the browser then suppresses mouse, hover and tap events on the host.
+          * @default false
+         */
+        "disabledInteractive"?: boolean;
+        /**
           * This attribute instructs browsers to download a URL instead of navigating to it, so the user will be prompted to save it as a local file. If the attribute has a value, it is used as the pre-filled file name in the Save prompt (the user can still change the file name if they want).
          */
         "download"?: string;
@@ -5922,6 +5976,10 @@ declare namespace LocalJSX {
           * The `id` of a `<form>` element to associate this element with.
          */
         "form"?: string;
+        /**
+          * @default false
+         */
+        "hasHint"?: boolean;
         /**
           * Specifies the URL of the page the link goes to
           * @default ''
@@ -7125,12 +7183,17 @@ declare namespace LocalJSX {
      */
     interface DsHint {
         /**
-          * Label for the close button shown in the drawer on touch viewports. When omitted the label is localised from the language config.
+          * @deprecated No effect: the close × is a localised ds-close. Will be removed in the next major.
           * @default undefined
          */
         "closeLabel"?: string | undefined;
         /**
-          * Title text displayed in the hint panel. When provided, renders in the title section without needing a named slot.
+          * State color of the trigger icon, the panel title and the title icon. The state also picks the icon shape (info, success, warning, danger) and prefixes the trigger's accessible name with the state word.
+          * @default 'info'
+         */
+        "color"?: HintColor;
+        /**
+          * Title text displayed in the hint panel. **Required** (or the `title` slot): it names the dialog and tells the user what the hint is about. Without one the hint falls back to a text-only panel and logs a warning.
           * @default undefined
          */
         "label"?: string | undefined;
@@ -7140,6 +7203,11 @@ declare namespace LocalJSX {
          */
         "placement"?: PopupPlacement;
         /**
+          * Id of an external element the hint describes (e.g. a `disabledInteractive` ds-button). The hint then opens on focus and hover like a tooltip, on a touch tap as a drawer, and has no trigger of its own. **Text only** — for hints with links, buttons or form controls omit `reference` and use the default icon trigger.
+          * @default ''
+         */
+        "reference"?: string;
+        /**
           * Accessible label for the trigger button. When omitted the label is localised from the language config.
           * @default undefined
          */
@@ -7147,6 +7215,7 @@ declare namespace LocalJSX {
     }
     /**
      * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+     * Slotted links get the hint's dark-surface link style.
      * Projects into the default slot of ds-hint.
      */
     interface DsHintText {
@@ -9610,10 +9679,19 @@ declare namespace LocalJSX {
      */
     interface DsTooltip {
         /**
+          * If `true`, renders a small arrow pointing from the tooltip toward its trigger.
+          * @default false
+         */
+        "arrow"?: boolean;
+        /**
           * Defines the maximum width of the tooltip content in pixels. Defaults to the `--ds-tooltip-max-width` token; always capped to the viewport.
           * @default undefined
          */
         "contentWidth"?: number | undefined;
+        /**
+          * @default true
+         */
+        "describeTrigger"?: boolean;
         /**
           * When true, the tooltip never presents, even on hover/focus of the trigger.
           * @default false
@@ -9731,6 +9809,7 @@ declare namespace LocalJSX {
         "color": ButtonColor;
         "elementType": ButtonElementType;
         "disabled": boolean;
+        "disabledInteractive": boolean;
         "size": ButtonSize;
         "href": string;
         "target": ButtonTarget;
@@ -9753,6 +9832,8 @@ declare namespace LocalJSX {
         "a11yTitle": string;
         "tooltipPlacement": TooltipPlacement;
         "a11yLabel": string;
+        "a11yDescription": string;
+        "hasHint": boolean;
         "a11yHaspopup": string;
     }
     interface DsButtonGroupAttributes {
@@ -9967,7 +10048,9 @@ declare namespace LocalJSX {
         "shadow": boolean;
     }
     interface DsHintAttributes {
+        "reference": string;
         "placement": PopupPlacement;
+        "color": HintColor;
         "label": string | undefined;
         "closeLabel": string | undefined;
         "triggerLabel": string | undefined;
@@ -10434,6 +10517,8 @@ declare namespace LocalJSX {
         "contentWidth": number | undefined;
         "open": boolean;
         "disabled": boolean;
+        "arrow": boolean;
+        "describeTrigger": boolean;
     }
 
     interface IntrinsicElements {
@@ -10677,6 +10762,7 @@ declare module "@stencil/core" {
             "ds-hint": LocalJSX.IntrinsicElements["ds-hint"] & JSXBase.HTMLAttributes<HTMLDsHintElement>;
             /**
              * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+             * Slotted links get the hint's dark-surface link style.
              * Projects into the default slot of ds-hint.
              */
             "ds-hint-text": LocalJSX.IntrinsicElements["ds-hint-text"] & JSXBase.HTMLAttributes<HTMLDsHintTextElement>;

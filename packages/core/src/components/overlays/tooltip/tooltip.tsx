@@ -1,4 +1,5 @@
-import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom'
+import { arrow, autoUpdate, computePosition, flip, hide, limitShift, offset, shift } from '@floating-ui/dom'
+import { cornerRadius, tetherOffset } from '../popup-tether'
 import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
@@ -27,6 +28,7 @@ const HOVER_PRESENT_DELAY = 500
  * @slot - The tooltip content text.
  * @part container - The floating tooltip container element.
  * @part content - The inner content wrapper element.
+ * @part arrow - The arrow indicator, rendered when `arrow` is set.
  */
 @Component({
   tag: 'ds-tooltip',
@@ -36,6 +38,7 @@ const HOVER_PRESENT_DELAY = 500
 export class Tooltip implements DsComponentInterface {
   private tooltipId = `ds-tooltip-${tooltipIds++}`
   private containerEl: HTMLDivElement | undefined
+  private arrowEl: HTMLDivElement | undefined
   private cleanup?: () => void
   private trigger: HTMLElement | undefined
   private dismissTimer: ReturnType<typeof setTimeout> | undefined
@@ -43,7 +46,7 @@ export class Tooltip implements DsComponentInterface {
   private handleHoverEnter = () => this.scheduleHoverPresent()
   // Pointer-initiated or programmatic focus (e.g. a dialog's initial focus) must not pop the tooltip; keyboard focus does.
   private handleFocus = () => {
-    if (this.trigger?.matches(':focus-visible')) this.present()
+    if (this.isTriggerFocusVisible()) this.present()
   }
   private handleDismiss = () => this.dismiss()
   private handleDelayedDismiss = () => this.scheduleDismiss()
@@ -112,6 +115,22 @@ export class Tooltip implements DsComponentInterface {
   @Type('boolean')
   readonly disabled: boolean = false
 
+  /**
+   * If `true`, renders a small arrow pointing from the tooltip toward its trigger.
+   */
+  @Prop()
+  @Type('boolean')
+  readonly arrow: boolean = false
+
+  /**
+   * @internal
+   * When `false`, the trigger gets no `aria-describedby` to this tooltip. `ds-hint` uses it in reference mode, where the
+   * description is written on the trigger itself (a cross-shadow ID reference would be invalid).
+   */
+  @Prop()
+  @Type('boolean')
+  readonly describeTrigger: boolean = true
+
   @Watch('contentWidth')
   contentWidthChanged(newValue: number | undefined) {
     if (newValue === undefined) {
@@ -151,7 +170,7 @@ export class Tooltip implements DsComponentInterface {
     }
 
     if (this.trigger) {
-      this.removeDescribedBy(this.trigger)
+      if (this.describeTrigger) this.removeDescribedBy(this.trigger)
       this.trigger.removeEventListener('mouseenter', this.handleHoverEnter)
       this.trigger.removeEventListener('focus', this.handleFocus)
       this.trigger.removeEventListener('mouseleave', this.handleDelayedDismiss)
@@ -170,6 +189,9 @@ export class Tooltip implements DsComponentInterface {
     if (!this.presented) return
 
     if (isEscapeKey(ev)) {
+      // an open tooltip owns this Escape, so a surrounding modal/drawer stays open
+      ev.preventDefault()
+      ev.stopPropagation()
       this.dismiss()
     }
   }
@@ -241,24 +263,41 @@ export class Tooltip implements DsComponentInterface {
     const trigger = this.triggerElement
     if (!trigger || !this.containerEl) return false
 
-    const { x, y, placement } = await computePosition(trigger, this.containerEl, {
+    const { x, y, placement, middlewareData } = await computePosition(trigger, this.containerEl, {
       placement: this.placement,
       strategy: 'fixed',
       middleware: [
         offset(this.resolveOffset()),
         flip(),
         dsBrowser.hasWindow && !window.frameElement
-          ? shift({ padding: this.resolvePx('--_tooltip-gutter') })
+          ? shift({
+              padding: this.resolvePx('--_tooltip-gutter'),
+              limiter: limitShift({ offset: tetherOffset(this.containerEl, this.arrowEl) }),
+            })
           : undefined,
+        this.arrow && this.arrowEl
+          ? arrow({ element: this.arrowEl, padding: cornerRadius(this.containerEl) })
+          : undefined,
+        hide(),
       ].filter(Boolean) as any[],
     })
 
     Object.assign(this.containerEl.style, {
       left: `${x}px`,
       top: `${y}px`,
+      // trigger scrolled out of view or clipped: hide the tooltip instead of leaving it floating alone
+      visibility: middlewareData.hide?.referenceHidden ? 'hidden' : '',
     })
 
     this.containerEl.dataset['placement'] = placement.split('-')[0]
+
+    if (this.arrow && this.arrowEl && middlewareData.arrow) {
+      const { x: ax, y: ay } = middlewareData.arrow
+      Object.assign(this.arrowEl.style, {
+        left: ax != null ? `${ax}px` : '',
+        top: ay != null ? `${ay}px` : '',
+      })
+    }
 
     return true
   }
@@ -286,7 +325,7 @@ export class Tooltip implements DsComponentInterface {
     if (!trigger) return
 
     this.trigger = trigger
-    this.addDescribedBy(trigger)
+    if (this.describeTrigger) this.addDescribedBy(trigger)
 
     trigger.addEventListener('mouseenter', this.handleHoverEnter)
     trigger.addEventListener('focus', this.handleFocus)
@@ -338,13 +377,17 @@ export class Tooltip implements DsComponentInterface {
     if (!this.presented) return
 
     this.dismissTimer = setTimeout(() => {
-      if (!this.isTriggerFocused()) this.dismiss()
+      // only keyboard focus holds it open; programmatic focus (a popup's initial focus) must not pin it
+      if (!this.isTriggerFocusVisible()) this.dismiss()
     }, HOVER_DISMISS_DELAY)
   }
 
-  private isTriggerFocused(): boolean {
+  private isTriggerFocusVisible(): boolean {
     const root = this.trigger?.getRootNode() as Document | ShadowRoot | undefined
-    return !!this.trigger && root?.activeElement === this.trigger
+    if (!this.trigger || root?.activeElement !== this.trigger) return false
+    // a shadow host (e.g. ds-button) never matches :focus-visible itself, its focused inner control does
+    const focused = this.trigger.shadowRoot?.activeElement ?? this.trigger
+    return focused.matches(':focus-visible')
   }
 
   private clearDismissTimer(): void {
@@ -403,6 +446,7 @@ export class Tooltip implements DsComponentInterface {
           <div part="content" data-testid="ds-tooltip-content">
             <slot></slot>
           </div>
+          {this.arrow && <div part="arrow" ref={el => (this.arrowEl = el)} />}
         </div>
       </Host>
     )

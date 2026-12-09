@@ -549,6 +549,21 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
       @include button-disabled();
     }
   }
+  // focusable-disabled keeps the native control enabled, so the disabled look keys on the host class;
+  // it stays hoverable/tappable so a hint can attach to it
+  :host(.is-disabled-interactive) #button {
+    @include button-disabled();
+
+    &,
+    &:hover,
+    &.is-hovered,
+    &:active,
+    &.is-pressed,
+    &:focus,
+    &.is-focused {
+      pointer-events: auto;
+    }
+  }
   :host(.is-loading) #button {
     @include button-disabled();
   }

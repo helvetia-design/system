@@ -18,10 +18,13 @@ $host-selector: ('#notification');
 
 @include vars.hybrid($name, $css-selector, $use-host) {
   @include vars.local(notification-radius, var(--ds-notification-radius));
+  // Base look: dark surface like ds-toast, the state on the icon and a left accent bar
   @include vars.local(notification-color-background, var(--ds-notification-default-color-background));
   @include vars.local(notification-border, var(--ds-notification-default-border));
   @include vars.local(notification-color-text, var(--ds-notification-default-color-text));
   @include vars.local(notification-color-heading, var(--ds-notification-default-color-heading));
+  @include vars.local(notification-color-icon, var(--ds-notification-default-color-accent));
+  @include vars.local(notification-accent-width, var(--ds-notification-accent-width));
 
   @include typo.local(notification-heading, 'notification-default-heading');
   @include typo.local(notification-content, 'notification-default-body');
@@ -87,6 +90,11 @@ $host-selector: ('#notification');
     flex-direction: column;
     gap: var(--_notification-gap);
     min-width: 0;
+    overflow-wrap: anywhere;
+
+    .sr-only {
+      @include sr-only;
+    }
   }
 
   //
@@ -120,11 +128,37 @@ $host-selector: ('#notification');
   //
   // Icon
   // --------------------------------
+  ds-icon {
+    position: absolute;
+    left: var(--_notification-icon-inset);
+    top: var(--_notification-p);
+    // Fixed icon size read from the token directly, like the ::before mask (--_notification-icon-size only sizes the column)
+    --icon-size: var(--ds-notification-icon-size);
+    --icon-inner-size: var(--ds-notification-icon-size);
+    --icon-color: var(--_notification-color-icon);
+
+    // SVG fill is not forced to a system color, so follow the (forced) text color
+    @media (forced-colors: active) {
+      --icon-color: CanvasText;
+    }
+  }
+
+  // Left accent bar in the state color: its outer corners follow the notification radius, the inner ones stay square
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--_notification-accent-width);
+    background: var(--_notification-color-icon);
+    border-radius: var(--_notification-radius) 0 0 var(--_notification-radius);
+    pointer-events: none;
+  }
+
   &::before {
     display: var(--_notification-icon-display);
     // ds-token-check: intentional — mask icon fill follows tokenized color
     background-color: currentColor;
-    color: var(--_notification-color-heading);
+    color: var(--_notification-color-icon);
     forced-color-adjust: preserve-parent-color;
     position: absolute;
     // Fixed icon size; --_notification-icon-size only sizes the icon column (brand icon sets it to 80px)
@@ -208,19 +242,11 @@ $host-selector: ('#notification');
 //
 // Colors
 // --------------------------------
-// Every color token below is a composite border token (width + style + color).
-$colors: (
-  'info',
-  'success',
-  'warning',
-  'danger',
-  'outline-default',
-  'outline-purple',
-  'outline-green',
-  'outline-yellow',
-  'outline-red'
-);
+$colors: ('default', 'info', 'success', 'warning', 'danger');
+// Brand look for websites: tinted surface and composite border in the state color, no accent bar.
+$outline-colors: ('outline-default', 'outline-purple', 'outline-green', 'outline-yellow', 'outline-red');
 
+// Every color token below is a composite border token (width + style + color).
 @mixin notification-colors($color) {
   --mod-notification-color-text: var(--ds-notification-#{$color}-color-text);
   --mod-notification-color-background: var(--ds-notification-#{$color}-color-background);
@@ -237,6 +263,16 @@ $colors: (
   @each $color in $colors {
     &.is-#{$color} {
       @include notification-colors($color);
+      --mod-notification-color-icon: var(--ds-notification-#{$color}-color-accent);
+    }
+  }
+
+  @each $color in $outline-colors {
+    &.is-#{$color} {
+      @include notification-colors($color);
+      --mod-notification-color-icon: var(--ds-notification-#{$color}-color-heading);
+      // ds-token-check: intentional — the outline look has no accent bar
+      --mod-notification-accent-width: 0rem;
     }
   }
 }
@@ -245,7 +281,22 @@ $colors: (
   @each $color in $colors {
     :host(.is-#{$color}) {
       @include notification-colors($color);
+      --mod-notification-color-icon: var(--ds-notification-#{$color}-color-accent);
     }
+  }
+
+  @each $color in $outline-colors {
+    :host(.is-#{$color}) {
+      @include notification-colors($color);
+      --mod-notification-color-icon: var(--ds-notification-#{$color}-color-heading);
+      // ds-token-check: intentional — the outline look has no accent bar
+      --mod-notification-accent-width: 0rem;
+    }
+  }
+
+  // The status icon is a ds-icon (shared alert icons); the mask icon stays for default, outline and CSS-only mode
+  :host(:is(.is-info, .is-success, .is-warning, .is-danger)) {
+    --mod-notification-icon-display: none;
   }
 }
 

@@ -11,18 +11,29 @@ test('basic', async ({ page, a11y }) => {
 })
 
 test.describe('colors', () => {
-  const COLORS = [
-    'default',
-    'info',
-    'success',
-    'warning',
-    'danger',
-    'outline-default',
-    'outline-purple',
-    'outline-green',
-    'outline-yellow',
-    'outline-red',
-  ] as const
+  const COLORS = ['default', 'info', 'success', 'warning', 'danger'] as const
+
+  // WCAG relative-luminance ratio of an element's color against the flattened section background.
+  const ratio = (el: Element, bgEl: Element) => {
+    const parse = (v: string) => (v.match(/[\d.]+/g) ?? []).map(Number)
+    const lum = (c: number[]) => {
+      const [r, g, b] = c.slice(0, 3).map(v => {
+        const s = v / 255
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    // Flatten the background over white (the page canvas), then the text over that.
+    const over = (fg: number[], bg: number[]) =>
+      fg.slice(0, 3).map((v, i) => v * (fg[3] ?? 1) + bg[i] * (1 - (fg[3] ?? 1)))
+    const bgc = parse(getComputedStyle(bgEl).backgroundColor)
+    const backdrop = over(bgc.length === 3 ? [...bgc, 1] : bgc, [255, 255, 255])
+    const fgc = parse(getComputedStyle(el).color)
+    const flat = over(fgc.length === 3 ? [...fgc, 1] : fgc, backdrop)
+    const [hi, lo] = [lum(flat), lum(backdrop)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+
   COLORS.forEach(color => {
     test(color, async ({ page, a11y }) => {
       await page.mount(
@@ -30,6 +41,48 @@ test.describe('colors', () => {
       )
       await a11y(`ds-notification`)
     })
+
+    test(`${color} heading and text contrast >= 4.5:1`, async ({ page }) => {
+      await page.mount(
+        `<ds-notification color="${color}" heading="Heading">Your changes have been saved.</ds-notification>`,
+      )
+      const section = page.locator('ds-notification #notification')
+      const heading = page.locator('ds-notification h2')
+      const r = await section.evaluate(
+        (sec, args) => {
+          const fn = new Function('return ' + args.fn)() as typeof ratio
+          const h = sec.querySelector('h2')!
+          return { heading: fn(h, sec), text: fn(sec, sec) }
+        },
+        { fn: ratio.toString() },
+      )
+      test.info().annotations.push({ type: `contrast:${color}`, description: JSON.stringify(r) })
+      await expect(heading).toBeVisible()
+      expect(r.heading).toBeGreaterThanOrEqual(4.5)
+      expect(r.text).toBeGreaterThanOrEqual(4.5)
+    })
+
+    test(`${color} status icon is decorative (hidden from AT)`, async ({ page }) => {
+      await page.mount(
+        `<ds-notification color="${color}" heading="Heading">Your changes have been saved.</ds-notification>`,
+      )
+      const icon = page.locator('ds-notification #notification > ds-icon')
+      if (color === 'default' || color.startsWith('outline-')) {
+        // Default and outline keep the CSS mask bell: no element, nothing for AT.
+        await expect(icon).toHaveCount(0)
+        return
+      }
+      await expect(icon).toHaveCount(1)
+      await expect(icon).toHaveAttribute('aria-hidden', 'true')
+      const snapshot = await page.locator('ds-notification').ariaSnapshot()
+      expect(snapshot).not.toMatch(/img/)
+      expect(snapshot).toMatch(/Heading/)
+    })
+  })
+
+  test('no-icon omits the status icon', async ({ page }) => {
+    await page.mount(`<ds-notification color="danger" no-icon heading="Heading">Message</ds-notification>`)
+    await expect(page.locator('ds-notification #notification > ds-icon')).toHaveCount(0)
   })
 })
 

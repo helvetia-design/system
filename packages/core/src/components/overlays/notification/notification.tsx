@@ -7,7 +7,16 @@ import {
   NotificationColor,
   NotificationSize,
 } from './notification.interfaces'
-import { DsComponentInterface } from '@global'
+import {
+  DsComponentInterface,
+  DsConfigObserver,
+  DsConfigState,
+  ListenToConfig,
+  defaultConfig,
+  type DsLanguage,
+} from '@global'
+import { alertState, ALERT_STATE_ICONS } from '../alert/alert-state'
+import { i18nDsAlertState } from '../alert/alert-state.i18n'
 import { HEADING_TAGS, HeadingTag } from '../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
 
@@ -25,7 +34,7 @@ import { HTMLStencilElement } from '@stencil/core/internal'
   styleUrl: 'notification.host.scss',
   shadow: true,
 })
-export class Notification implements DsComponentInterface {
+export class Notification implements DsComponentInterface, DsConfigObserver {
   log!: LogInstance
 
   @Logger('notification')
@@ -38,6 +47,8 @@ export class Notification implements DsComponentInterface {
   @State() didLoad = false
 
   @State() hasBrandIcon = false
+
+  @State() language: DsLanguage = defaultConfig.language
 
   private timer!: NodeJS.Timeout
 
@@ -136,6 +147,15 @@ export class Notification implements DsComponentInterface {
   }
 
   /**
+   * @internal define config for the component
+   */
+  @Method()
+  @ListenToConfig()
+  async configChanged(state: DsConfigState): Promise<void> {
+    this.language = state.language
+  }
+
+  /**
    * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
@@ -151,6 +171,10 @@ export class Notification implements DsComponentInterface {
 
   render() {
     const size = this.size || ''
+    const state = alertState(this.color)
+    const stateWord = state && i18nDsAlertState[this.language][state]
+    // outline colors keep the light brand surface; everything else is the dark surface
+    const inverted = !this.color?.startsWith('outline-')
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
     const a11yAttributes: { [key: string]: string } = this.alert
       ? { 'role': 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true' }
@@ -166,9 +190,11 @@ export class Notification implements DsComponentInterface {
         }}
       >
         <section id="notification" part="section">
+          {!this.noIcon && state && <ds-icon name={ALERT_STATE_ICONS[state]} aria-hidden="true"></ds-icon>}
           {this.closable && (
             <ds-close
               part="close"
+              inverted={inverted}
               onClick={ev => {
                 stopEventBubbling(ev)
                 this.close()
@@ -176,6 +202,8 @@ export class Notification implements DsComponentInterface {
             ></ds-close>
           )}
           <div class="ds-notification-body" {...a11yAttributes}>
+            {/* added after load so the live region announces it on insertion */}
+            {this.didLoad && stateWord && <span class="sr-only">{stateWord}: </span>}
             {hasValue(this.heading) && <Heading part="heading">{this.heading}</Heading>}
             <span part="content">
               <slot onSlotchange={this.updateHasBrandIcon}></slot>
