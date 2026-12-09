@@ -124,7 +124,7 @@ export class Button implements ComponentInterface, Loggable {
 
 Methods must be organized by section with dividers — see
 [STYLE_GUIDE.md](STYLE_GUIDE.md#section-dividers) for the order and what each section
-contains. `ds-lint-component` enforces it.
+contains. `ds-component-lint` enforces it.
 
 ### Naming Conventions
 
@@ -376,7 +376,7 @@ Use this checklist when creating a component from scratch:
 
 ## Changesets & Release Process
 
-All changes affecting end users must be documented in a changeset. Use the `ds-changeset`
+All changes affecting end users must be documented in a changeset. Use the `ds-github-changeset`
 skill to create one — it drives the repo's `scripts/create-changeset.mjs` CLI non-interactively
 and leaves the result unstaged for review.
 

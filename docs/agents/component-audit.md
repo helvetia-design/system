@@ -2,7 +2,7 @@
 
 This file is the reusable checklist for auditing a rewritten `ds-*` component in `packages/core/src/components/<name>` (on `main`) against its legacy `bal-*` equivalent on `origin/main` of the Baloise Design System repo — the LTS, currently-published Baloise Design System.
 
-Use this as the source when 🗺️ `issue-manager` (`ds-issue-write`) drafts a per-component audit issue (see [Creating the Issue](#creating-the-issue) below). Issues are created one component at a time, on request — not bulk-generated.
+Use this as the source when `ds-github-issue` drafts a per-component audit issue (see [Creating the Issue](#creating-the-issue) below). Issues are created one component at a time, on request — not bulk-generated.
 
 ## Background
 
@@ -54,10 +54,10 @@ Fixed exploratory checklist, applied per component (skip items that don't apply 
 
 ## Creating the Issue
 
-When asked to create the audit issue for a specific component, dispatch 🗺️ `issue-manager` · `ds-issue-write` with this spec; it drafts, the human approves, it posts:
+When asked to create the audit issue for a specific component, run `ds-github-issue` with this spec: draft, the human approves, then post:
 
 1. Use the `🧪 test` issue template (`.github/ISSUE_TEMPLATE/test_report.yml`).
 2. Title: `:test_tube: test(<name>): audit docs, use-case parity, visuals, and tokens`
 3. Summary: one line naming the component and referencing this file.
 4. Acceptance Criteria: the five checklist sections above, expanded into their individual checkboxes.
-5. Labels: `🧪 test` (template default) + `🧑 ready-for-human` (overrides `ds-issue-write`'s default `🔍 needs-triage`).
+5. Labels: `🧪 test` (template default) + `🧑 ready-for-human` (overrides `ds-github-issue`'s default `🔍 needs-triage`).

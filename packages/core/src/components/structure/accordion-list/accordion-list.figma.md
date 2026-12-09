@@ -6,10 +6,10 @@ ds-accordion is nested as a component.
 
 Status: tokens, library keys and nested glyph keys recorded (07.12.2026). Measurements triage
 **confirmed by the human 07.12.2026** (see "Triage — decisions"). `sets:` is filled in by
-`ds-figma-component-set`.
+`ds-figma-build`.
 
 ```yaml
-sets: # filled in by ds-figma-component-set — default set first
+sets: # filled in by ds-figma-build — default set first
   - name: AccordionList
     figmaComponentKey: 512921d28ceced16fa531810858b132922c1b0da
     figmaMasterNodeId: '8420:8555' # COMPONENT_SET, 160 variants, in Sets › Primary › Column + Box
@@ -694,7 +694,7 @@ measurements: # confirmed by the human 07.12.2026 (measured 07.12.2026, Edge hea
 4. **O1 (resolved):** the content slot padding-left is 0 by default. Designers who nest rows set
    `NestedIndent` on the slot by hand. There is no `nested` boolean.
 
-### Build log (ds-figma-component-set, 07.12.2026)
+### Build log (ds-figma-build, 07.12.2026)
 
 - Doc frame `AccordionList Documentation` 8411:6354 (header: kicker, component, lead, v0.2.0,
   07.12.2026, three links, status=review). The template `Primary` / `Inverted` stacks are still in
@@ -751,7 +751,7 @@ measurements: # confirmed by the human 07.12.2026 (measured 07.12.2026, Edge hea
 
 ### Handoffs
 
-- **token-engineer (checked 08.12.2026):** DS - Foundation and the published Design Tokens library
+- **Tokens (checked 08.12.2026):** DS - Foundation and the published Design Tokens library
   have no duplicate `🧩 Component/Accordion/Summary/Color/Base`. Only the COLOR one exists
   (`VariableID:13:2918`, 317fc4bd…), and `Base.tokens.json` points to it. `Accordion/Radius/Base`
   (d8903fca…) and `Accordion/Summary/Font/*` are gone, so there is nothing to delete.

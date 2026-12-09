@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import * as main from './worker'
 
-const board = { workflow: 'B', name: 'Bug fix', component: 'ds-progress-bar', steps: [], updatedAt: 1 }
+const board = { playbook: 'fix', name: 'Bug fix', component: 'ds-progress-bar', steps: [], updatedAt: 1 }
 const newer = { ...board, component: 'ds-tag', updatedAt: 2 }
 
 test('answers every session board of the focused workspace, newest first, and clears them when focus leaves', async () => {

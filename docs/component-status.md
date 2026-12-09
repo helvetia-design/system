@@ -6,9 +6,9 @@ renders no other `ds-*` component, level _n_ nests components up to level _n−1
 family (e.g. `ds-tab`, `ds-card-title`) belong to their parent row.
 
 - **Status:**
-  - **Figma:** in the Figma Components library — Workflow D finished. `ds-figma-measurements` sets  
+  - **Figma:** in the Figma Components library — the `figma` playbook finished. `ds-figma-docs` sets  
     it when the human approves its section
-  - **Material + App Gap:** gap analysis against Angular Material (`ds-material-gap`, report in  
+  - **Material + App Gap:** gap analysis against Angular Material (`ds-component-material-gap`, report in  
     `docs/plans/components/<name>-material-gap.md`) and against the Figma App Pattern Library both  
     done
   - **CMS:** the component works on CMS pages in the mode of the CMS column
