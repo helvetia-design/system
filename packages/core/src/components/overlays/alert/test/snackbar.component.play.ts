@@ -34,6 +34,26 @@ test.describe('component', () => {
   })
 })
 
+test.describe('timed snackbar', () => {
+  test('focus inside pauses auto-dismiss; leaving resumes it (2.2.1)', async ({ page }) => {
+    await page.mount(`<ds-alert-container type="snackbar"></ds-alert-container><button id="after">After</button>`)
+    const container = page.locator('ds-alert-container')
+    await container.evaluate((el: HTMLDsAlertContainerElement) =>
+      el.addAlert({ heading: 'Saved', message: 'Done.', action: 'Undo', duration: 1000 } as any),
+    )
+    const snackbar = container.locator('ds-snackbar')
+    await expect(snackbar).toHaveClass(/is-visible/)
+
+    await snackbar.locator('ds-button[part="button"]').getByRole('button').focus()
+    // well past duration (1000ms) + exit animation: a running timer would have removed it
+    await page.waitForTimeout(2500)
+    await expect(snackbar).toHaveCount(1)
+
+    await page.locator('#after').focus()
+    await expect(snackbar).toHaveCount(0, { timeout: 5000 })
+  })
+})
+
 test.describe('mobile', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 })

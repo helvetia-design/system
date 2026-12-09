@@ -101,7 +101,7 @@ export function ModalExample() {
 
 Use `dsModalController` from `@helvetia-design/core` to present a modal without adding markup to the page. `create()`
 mounts a `ds-modal` into the document and opens it; append your header, body, and actions afterwards — the slots
-pick them up automatically. `dismiss()` closes the currently open modal.
+pick them up automatically. `dismiss()` closes the topmost open modal.
 
 ```html
 <ds-button id="open-modal">Open modal</ds-button>

@@ -472,6 +472,25 @@ test.describe('component', () => {
     await expect(page.locator('test-modal-removal')).toHaveCount(0)
   })
 
+  test('ModalController.dismiss() without id closes the topmost modal', async ({ page }) => {
+    await page.mount(`<div></div>`)
+
+    await page.evaluate(async () => {
+      const controller = (window as any).DesignSystem.modalController
+      await controller.create({ label: 'First' })
+      await controller.create({ label: 'Second' })
+    })
+    const first = new DsModal(page.locator('ds-modal >> nth=0'))
+    const second = new DsModal(page.locator('ds-modal >> nth=1'))
+    await first.assertToBeOpen()
+    await second.assertToBeOpen()
+
+    await page.evaluate(() => (window as any).DesignSystem.modalController.dismiss())
+
+    await second.assertToBeClosed()
+    await first.assertToBeOpen()
+  })
+
   test('ModalController.create() ignores bubbled dsDidDismiss events of overlays nested in the content', async ({
     page,
   }) => {

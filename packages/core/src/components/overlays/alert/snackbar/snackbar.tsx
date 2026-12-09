@@ -193,6 +193,18 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   @Event() dsDidLoad!: EventEmitter<void>
 
   /**
+   * @internal
+   * Emitted when the snackbar got paused, either by mouse enter or by focus.
+   */
+  @Event() dsDidPause!: EventEmitter<void>
+
+  /**
+   * @internal
+   * Emitted when the snackbar got resumed, either by mouse leave or by focus leaving the snackbar.
+   */
+  @Event() dsDidResume!: EventEmitter<void>
+
+  /**
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
@@ -268,6 +280,14 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
     }
   }
 
+  private pause = () => {
+    this.dsDidPause.emit()
+  }
+
+  private resume = () => {
+    this.dsDidResume.emit()
+  }
+
   /**
    * RENDER
    * ─────────────────────────────────────────────────────
@@ -287,6 +307,15 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
           [`is-mobile-open`]: this.isMobile && this.mobileOpenState,
           [`is-mobile-closed`]: this.isMobile && !this.mobileOpenState,
           [`is-${this.color}`]: hasValue(this.color),
+        }}
+        onMouseEnter={this.pause}
+        onMouseLeave={() => {
+          if (!this.el.matches(':focus-within')) this.resume()
+        }}
+        onFocusin={this.pause}
+        onFocusout={(ev: FocusEvent) => {
+          const focusStaysInside = ev.relatedTarget instanceof Node && this.el.contains(ev.relatedTarget)
+          if (!focusStaysInside && !this.el.matches(':hover')) this.resume()
         }}
       >
         {/* --------------------------------------*/}
