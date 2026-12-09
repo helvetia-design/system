@@ -1535,7 +1535,7 @@ const tokenColor = (page: import('@playwright/test').Page, token: string) =>
     return color
   }, token)
 
-test.describe('named color schemes (gate decision 26)', () => {
+test.describe('named color schemes', () => {
   for (const family of ['red', 'green', 'purple', 'tangerine']) {
     test(`scheme="${family}" colors series 1 to 5 with the family tokens and series 6 with the primary accent`, async ({
       page,
@@ -1599,7 +1599,7 @@ test.describe('named color schemes (gate decision 26)', () => {
   })
 })
 
-test.describe('line width (gate decision 25)', () => {
+test.describe('line width', () => {
   test('the series line is as wide on screen as the line-width token', async ({ page }) => {
     await page.mount(mountSized('aria-label="Chart"', '100%', '320px'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
@@ -1619,8 +1619,8 @@ test.describe('line width (gate decision 25)', () => {
   })
 })
 
-test.describe('repair round: G findings', () => {
-  test('G1: pointer moves inside one column do not re-run tooltipFormatting per cell', async ({ page }) => {
+test.describe('interaction and data handling', () => {
+  test('pointer moves inside one column do not re-run tooltipFormatting per cell', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.el.evaluate((el: HTMLDsLineChartElement) => {
@@ -1638,7 +1638,7 @@ test.describe('repair round: G findings', () => {
     await expect.poll(async () => page.evaluate(() => (window as any).formatterCalls), { timeout: 500 }).toBe(before)
   })
 
-  test('G2: wrongly shaped JSON renders an empty chart instead of crashing', async ({ page }) => {
+  test('wrongly shaped JSON renders an empty chart instead of crashing', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     for (const [attribute, value] of [
@@ -1658,7 +1658,7 @@ test.describe('repair round: G findings', () => {
     expect(errors).toEqual([])
   })
 
-  test('G3: a click far from any point selects nothing', async ({ page }) => {
+  test('a click far from any point selects nothing', async ({ page }) => {
     await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const select = await chart.el.spyOnEvent('dsSelect')
@@ -1667,7 +1667,7 @@ test.describe('repair round: G findings', () => {
     expect(select).toHaveReceivedEventTimes(0)
   })
 
-  test('G3: a point click emits with tooltip-disabled', async ({ page }) => {
+  test('a point click emits with tooltip-disabled', async ({ page }) => {
     await page.mount(mountTwoSeries('tooltip-disabled'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const select = await chart.el.spyOnEvent('dsSelect')
@@ -1675,14 +1675,14 @@ test.describe('repair round: G findings', () => {
     expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
   })
 
-  test('G4: the timeline spans the unbrushed x domain', async ({ page }) => {
+  test('the timeline spans the unbrushed x domain', async ({ page }) => {
     await page.mount(mountTwoSeries('timeline x-scale-min="0" x-scale-max="4"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.timelineHandle('start')).toHaveAttribute('aria-valuemin', '0')
     await expect(chart.timelineHandle('end')).toHaveAttribute('aria-valuemax', '4')
   })
 
-  test('G6: clearing view measures the container again', async ({ page }) => {
+  test('clearing view measures the container again', async ({ page }) => {
     await page.mount(
       `<div style="width: 300px"><ds-line-chart view="[600,400]" data='${JSON.stringify(TWO_SERIES)}'></ds-line-chart></div>`,
     )
@@ -1694,7 +1694,7 @@ test.describe('repair round: G findings', () => {
     await expect(chart.chart).toHaveAttribute('viewBox', /^0 0 300 /)
   })
 
-  test('G7: dragging a handle keeps the grab offset', async ({ page }) => {
+  test('dragging a handle keeps the grab offset', async ({ page }) => {
     await page.mount(mountTwoSeries('timeline'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const track = (await chart.el.locator('.ds-line-chart__timeline-track').boundingBox())!
@@ -1709,7 +1709,7 @@ test.describe('repair round: G findings', () => {
     expect(value).toBeCloseTo(1 + (50 / track.width) * 2, 2)
   })
 
-  test('G8: events and tooltip context carry the original x and the parsed date', async ({ page }) => {
+  test('events and tooltip context carry the original x and the parsed date', async ({ page }) => {
     const data = [
       {
         name: 'A',
@@ -1735,7 +1735,7 @@ test.describe('repair round: G findings', () => {
     await expect(chart.tooltip).toContainText('string|2024-01-01|true')
   })
 
-  test('G9: a throwing or non-string formatter does not blank the chart', async ({ page }) => {
+  test('a throwing or non-string formatter does not blank the chart', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.mount(mountTwoSeries('x-axis y-axis aria-label="Chart"'))
@@ -1753,7 +1753,7 @@ test.describe('repair round: G findings', () => {
     expect(errors).toEqual([])
   })
 
-  test('G10: a brush narrower than the point spacing keeps a column', async ({ page }) => {
+  test('a brush narrower than the point spacing keeps a column', async ({ page }) => {
     await page.mount(mountTwoSeries('timeline aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.dragTimelineHandle('start', 0.3)
@@ -1762,7 +1762,7 @@ test.describe('repair round: G findings', () => {
     await expect(chart.summary).not.toContainText('No data')
   })
 
-  test('G11: Escape hides the tooltip and still reaches the page', async ({ page }) => {
+  test('Escape hides the tooltip and still reaches the page', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await page.evaluate(() => {
@@ -1778,7 +1778,7 @@ test.describe('repair round: G findings', () => {
     expect(await page.evaluate(() => (window as any).escapes)).toBe(1)
   })
 
-  test('G12: a stale brush and tooltip do not survive timeline, scale type and data changes', async ({ page }) => {
+  test('a stale brush and tooltip do not survive timeline, scale type and data changes', async ({ page }) => {
     await page.mount(mountTwoSeries('timeline'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.dragTimelineHandle('start', 0.4)
@@ -1807,7 +1807,7 @@ test.describe('repair round: G findings', () => {
     await expect(chart.tooltip).toBeHidden()
   })
 
-  test('G15: the tooltip of a focused cell follows page scroll', async ({ page }) => {
+  test('the tooltip of a focused cell follows page scroll', async ({ page }) => {
     await page.mount(
       `<div style="height: 600px"></div>${mountTwoSeries('aria-label="Chart"')}<div style="height: 1500px"></div>`,
     )
@@ -1832,8 +1832,8 @@ const DENSE = [
 const mountDense = (attributes = '') =>
   `<ds-line-chart view="[600,400]" aria-label="Dense" ${attributes} data='${JSON.stringify(DENSE)}'></ds-line-chart>`
 
-test.describe('repair round: forced colors and highlight (B1, B2)', () => {
-  test('B1: in forced colors line, marker, swatch and tooltip swatch follow the system colors', async ({ page }) => {
+test.describe('forced colors and highlight', () => {
+  test('in forced colors line, marker, swatch and tooltip swatch follow the system colors', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' })
     await page.mount(mountTwoSeries('x-axis legend'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
@@ -1849,7 +1849,7 @@ test.describe('repair round: forced colors and highlight (B1, B2)', () => {
     await expect(chart.tooltip.locator('svg line').first()).toHaveCSS('stroke', axis)
   })
 
-  test('B1: the timeline line has a forced-colors override', async ({ page }) => {
+  test('the timeline line has a forced-colors override', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' })
     await page.mount(mountTwoSeries('timeline'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
@@ -1864,7 +1864,7 @@ test.describe('repair round: forced colors and highlight (B1, B2)', () => {
     await expect(chart.el.locator('.ds-line-chart__timeline-line').first()).toHaveCSS('stroke', text)
   })
 
-  test('B2: dimming is off and the highlighted series is drawn thicker on legend hover', async ({ page }) => {
+  test('dimming is off and the highlighted series is drawn thicker on legend hover', async ({ page }) => {
     await page.mount(mountTwoSeries('legend'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const width = async (name: string) =>
@@ -1877,7 +1877,7 @@ test.describe('repair round: forced colors and highlight (B1, B2)', () => {
     expect(await width('Costs')).toBe(base)
   })
 
-  test('B2: activeEntries and keyboard focus use the same thicker line', async ({ page }) => {
+  test('activeEntries and keyboard focus use the same thicker line', async ({ page }) => {
     await page.mount(mountTwoSeries(`aria-label="Chart" active-entries='[{"name":"Costs"}]'`))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const width = async (name: string) =>
@@ -1890,8 +1890,8 @@ test.describe('repair round: forced colors and highlight (B1, B2)', () => {
   })
 })
 
-test.describe('repair round: names and table (B3, B8, B9, B10)', () => {
-  test('B3: axis titles are part of the summary, the caption and the table corner', async ({ page }) => {
+test.describe('names and table', () => {
+  test('axis titles are part of the summary, the caption and the table corner', async ({ page }) => {
     await page.mount(
       mountTwoSeries('aria-label="Sales" x-axis y-axis x-axis-label="Year" y-axis-label="Amount" show-data-table'),
     )
@@ -1904,7 +1904,7 @@ test.describe('repair round: names and table (B3, B8, B9, B10)', () => {
     await expect(chart.table.locator('thead th').first()).toHaveText('Year')
   })
 
-  test('B3: without a label the table corner is still a header cell', async ({ page }) => {
+  test('without a label the table corner is still a header cell', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Sales" show-data-table'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await english(page)
@@ -1912,14 +1912,14 @@ test.describe('repair round: names and table (B3, B8, B9, B10)', () => {
     await expect(chart.table.locator('thead th').first()).toHaveText('X axis')
   })
 
-  test('B3: yAxisTickFormatting feeds the cell names', async ({ page }) => {
+  test('yAxisTickFormatting feeds the cell names', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Sales"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.el.evaluate((el: HTMLDsLineChartElement) => (el.yAxisTickFormatting = value => `${value} CHF`))
     await expect(chart.cell('Revenue', 1)).toHaveAttribute('aria-label', /30 CHF/)
   })
 
-  test('B8: the rowheader is column 1, cells start at 2 and the grid has a column count', async ({ page }) => {
+  test('the rowheader is column 1, cells start at 2 and the grid has a column count', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.el.locator('[role="rowheader"]').first()).toHaveAttribute('aria-colindex', '1')
@@ -1927,7 +1927,7 @@ test.describe('repair round: names and table (B3, B8, B9, B10)', () => {
     await expect(chart.grid).toHaveAttribute('aria-colcount', '4')
   })
 
-  test('B9: the heading names the figure through aria-labelledby', async ({ page }) => {
+  test('the heading names the figure through aria-labelledby', async ({ page }) => {
     await page.mount(mountTwoSeries('heading="Revenue and costs"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.figure).not.toHaveAttribute('aria-label', /.*/)
@@ -1936,7 +1936,7 @@ test.describe('repair round: names and table (B3, B8, B9, B10)', () => {
     await expect(chart.figure).toHaveAccessibleName('Revenue and costs')
   })
 
-  test('B9: summary and hint are hidden and still describe the figure and the grid', async ({ page }) => {
+  test('summary and hint are hidden and still describe the figure and the grid', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.summary).toHaveAttribute('hidden', '')
@@ -1945,7 +1945,7 @@ test.describe('repair round: names and table (B3, B8, B9, B10)', () => {
     await expect(chart.figure).toHaveAccessibleDescription(/series/i)
   })
 
-  test('B9: the table toggle keeps one label and aria-expanded carries the state', async ({ page }) => {
+  test('the table toggle keeps one label and aria-expanded carries the state', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await english(page)
@@ -1955,7 +1955,7 @@ test.describe('repair round: names and table (B3, B8, B9, B10)', () => {
     await expect(chart.tableToggle).toHaveText('Data table')
   })
 
-  test('B10: the series count follows the plural rules of the language', async ({ page }) => {
+  test('the series count follows the plural rules of the language', async ({ page }) => {
     await page.mount(
       `<ds-line-chart view="[600,400]" aria-label="Chart" data='${JSON.stringify(RESULTS)}'></ds-line-chart>`,
     )
@@ -1967,8 +1967,8 @@ test.describe('repair round: names and table (B3, B8, B9, B10)', () => {
   })
 })
 
-test.describe('repair round: pointer and focus (B4, B5, B6, B7)', () => {
-  test('B4: the tooltip can be reached with points closer than 16 px', async ({ page }) => {
+test.describe('pointer and focus', () => {
+  test('the tooltip can be reached with points closer than 16 px', async ({ page }) => {
     await page.mount(mountDense())
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.hoverAt(0.3, 0.3)
@@ -1979,7 +1979,7 @@ test.describe('repair round: pointer and focus (B4, B5, B6, B7)', () => {
     await expect(chart.tooltip).toBeVisible()
   })
 
-  test('B4: moving away from the tooltip still follows the pointer to the next column', async ({ page }) => {
+  test('moving away from the tooltip still follows the pointer to the next column', async ({ page }) => {
     await page.mount(mountDense())
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.hoverAt(0.3, 0.3)
@@ -1989,7 +1989,7 @@ test.describe('repair round: pointer and focus (B4, B5, B6, B7)', () => {
     await expect(title).not.toHaveText(first!)
   })
 
-  test('B5: the focus ring clears every marker shape and has a halo', async ({ page }) => {
+  test('the focus ring clears every marker shape and has a halo', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await page.keyboard.press('Tab')
@@ -1999,7 +1999,7 @@ test.describe('repair round: pointer and focus (B4, B5, B6, B7)', () => {
     await expect(chart.el.locator('.ds-line-chart__focus-ring-halo')).toHaveCount(1)
   })
 
-  test('B6: a flipped tooltip does not cover the focus ring', async ({ page }) => {
+  test('a flipped tooltip does not cover the focus ring', async ({ page }) => {
     await page.mount(
       `<div style="display: flex; justify-content: flex-end">${mountTwoSeries('aria-label="Chart"')}</div>`,
     )
@@ -2016,7 +2016,7 @@ test.describe('repair round: pointer and focus (B4, B5, B6, B7)', () => {
     expect(separated).toBe(true)
   })
 
-  test('B7: pinch zoom stays possible and controls opt out of double-tap zoom', async ({ page }) => {
+  test('pinch zoom stays possible and controls opt out of double-tap zoom', async ({ page }) => {
     await page.mount(mountTwoSeries('legend aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.chart).toHaveCSS('touch-action', 'pan-y pinch-zoom')
@@ -2025,8 +2025,8 @@ test.describe('repair round: pointer and focus (B4, B5, B6, B7)', () => {
   })
 })
 
-test.describe('repair round: polish and tokens (C1, C2, D1, D2, D5)', () => {
-  test('C1: numbers use tabular figures', async ({ page }) => {
+test.describe('polish and tokens', () => {
+  test('numbers use tabular figures', async ({ page }) => {
     await page.mount(mountTwoSeries('x-axis y-axis show-data-table aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.xTickTexts.first()).toHaveCSS('font-variant-numeric', 'tabular-nums')
@@ -2035,7 +2035,7 @@ test.describe('repair round: polish and tokens (C1, C2, D1, D2, D5)', () => {
     await expect(chart.tooltip).toHaveCSS('font-variant-numeric', 'tabular-nums')
   })
 
-  test('C2: long unbroken text wraps instead of overflowing', async ({ page }) => {
+  test('long unbroken text wraps instead of overflowing', async ({ page }) => {
     const long = 'Averyveryveryveryveryveryveryveryveryveryveryverylongwordwithoutanyspace'
     await page.mount(
       `<div style="width: 220px">${mountTwoSeries(`heading="${long}" subheading="${long}" legend legend-title="${long}"`)}</div>`,
@@ -2049,21 +2049,21 @@ test.describe('repair round: polish and tokens (C1, C2, D1, D2, D5)', () => {
     expect(heading.x + heading.width).toBeLessThanOrEqual(host.x + host.width + 1)
   })
 
-  test('D1: the tooltip title is bold through the typography token', async ({ page }) => {
+  test('the tooltip title is bold through the typography token', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.hoverAt(0.5, 0.1)
     await expect(chart.tooltip.locator('.ds-line-chart__tooltip-title')).toHaveCSS('font-weight', '700')
   })
 
-  test('D2: the marker size follows --ds-chart-marker-size', async ({ page }) => {
+  test('the marker size follows --ds-chart-marker-size', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"', '--ds-chart-marker-size: 16px'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const box = (await chart.markers('Revenue').first().boundingBox())!
     expect(box.width).toBeGreaterThan(12)
   })
 
-  test('D5: the swatch size and its drawing follow the swatch tokens', async ({ page }) => {
+  test('the swatch size and its drawing follow the swatch tokens', async ({ page }) => {
     await page.mount(mountTwoSeries('legend', '--ds-chart-swatch-width: 40px; --ds-chart-swatch-height: 20px'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const swatch = chart.legendItems.first().locator('svg')
@@ -2073,7 +2073,7 @@ test.describe('repair round: polish and tokens (C1, C2, D1, D2, D5)', () => {
   })
 })
 
-test.describe('repair round: scale types, curve and language (E1, E3)', () => {
+test.describe('scale types, curve and language', () => {
   const GAPS = [
     {
       name: 'A',
@@ -2095,19 +2095,19 @@ test.describe('repair round: scale types, curve and language (E1, E3)', () => {
   const mountGaps = (scaleType: string) =>
     `<ds-line-chart view="[600,400]" aria-label="Chart" x-scale-type="${scaleType}" data='${JSON.stringify(GAPS)}'></ds-line-chart>`
 
-  test('E1: linear spaces points by value', async ({ page }) => {
+  test('linear spaces points by value', async ({ page }) => {
     await page.mount(mountGaps('linear'))
     const [a, b, c] = await centers(new DsLineChart(page.locator('ds-line-chart')))
     expect((c - b) / (b - a)).toBeCloseTo(8, 0)
   })
 
-  test('E1: ordinal spaces points evenly', async ({ page }) => {
+  test('ordinal spaces points evenly', async ({ page }) => {
     await page.mount(mountGaps('ordinal'))
     const [a, b, c] = await centers(new DsLineChart(page.locator('ds-line-chart')))
     expect((c - b) / (b - a)).toBeCloseTo(1, 0)
   })
 
-  test('E1: time parses ISO strings and formats them as dates', async ({ page }) => {
+  test('time parses ISO strings and formats them as dates', async ({ page }) => {
     const data = [
       {
         name: 'A',
@@ -2132,7 +2132,7 @@ test.describe('repair round: scale types, curve and language (E1, E3)', () => {
     expect(ticks.join(' ')).not.toContain('2024-')
   })
 
-  test('E1: the curve attribute changes the path commands', async ({ page }) => {
+  test('the curve attribute changes the path commands', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const path = () => chart.seriesPath('Revenue').getAttribute('d')
@@ -2144,7 +2144,7 @@ test.describe('repair round: scale types, curve and language (E1, E3)', () => {
     await expect.poll(path).toMatch(/C/)
   })
 
-  test('E3: de-CH sets the number text in ticks, cell names and tooltip', async ({ page }) => {
+  test('de-CH sets the number text in ticks, cell names and tooltip', async ({ page }) => {
     const big = [
       {
         name: 'Revenue',
@@ -2173,8 +2173,8 @@ test.describe('repair round: scale types, curve and language (E1, E3)', () => {
   })
 })
 
-test.describe('repair round: page object (E5)', () => {
-  test('E5: the page object finds the thumb hit areas, the legend entries and the table region', async ({ page }) => {
+test.describe('page object', () => {
+  test('the page object finds the thumb hit areas, the legend entries and the table region', async ({ page }) => {
     await page.mount(mountTwoSeries('aria-label="Chart" timeline legend show-data-table'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.timelineHits).toHaveCount(2)

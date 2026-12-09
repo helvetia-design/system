@@ -31,6 +31,19 @@ describe('shape validation (G2)', () => {
     expect(warn).toHaveBeenCalledTimes(1)
   })
 
+  it.each(['{oops', '', '[1,'])('falls back and warns for the invalid JSON %j', json => {
+    const warn = vi.fn()
+    expect(parseJsonProp(json, 'data', [], warn, isSeriesList)).toEqual([])
+    expect(warn).toHaveBeenCalledOnce()
+    expect(warn.mock.calls[0][0]).toContain('not valid JSON')
+  })
+
+  it('returns the fallback for undefined without warning', () => {
+    const warn = vi.fn()
+    expect(parseJsonProp(undefined, 'data', [], warn, isSeriesList)).toEqual([])
+    expect(warn).not.toHaveBeenCalled()
+  })
+
   it('validates non-string values too', () => {
     const warn = vi.fn()
     expect(parseJsonProp({} as never, 'data', [], warn, isSeriesList)).toEqual([])

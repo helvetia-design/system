@@ -560,15 +560,6 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('Escape')
     await expect(chart.tooltip).toBeHidden()
-    const reached = await page.evaluate(
-      () =>
-        new Promise<boolean>(resolve => {
-          document.addEventListener('keydown', event => resolve(event.key === 'Escape'), { once: true })
-          setTimeout(() => resolve(false), 1000)
-        }),
-    )
-    // The listener is registered after the first Escape; press again with the tooltip hidden.
-    void reached
     const second = page.evaluate(
       () =>
         new Promise<boolean>(resolve => {

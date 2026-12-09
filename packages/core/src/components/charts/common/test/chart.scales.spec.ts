@@ -36,6 +36,14 @@ describe('x scale inference (S3)', () => {
     expect(toXValue(0, 'time')).toEqual(new Date(0))
   })
 
+  it('reads a date-only ISO string as local midnight', () => {
+    expect(toXValue('2025-01-31', 'time')).toEqual(new Date(2025, 0, 31))
+  })
+
+  it('keeps an unparsable string with time', () => {
+    expect(toXValue('garbage', 'time')).toBe('garbage')
+  })
+
   it('leaves values untouched for the other scale types', () => {
     expect(toXValue('2024-01-02', 'ordinal')).toBe('2024-01-02')
     expect(toXValue(5, 'linear')).toBe(5)
@@ -63,6 +71,33 @@ describe('roundDomains resolution', () => {
     ['false', { x: false, y: false }],
   ])('resolves %j', (value, expected) => {
     expect(resolveRoundDomains(value as boolean | string | undefined)).toEqual(expected)
+  })
+})
+
+describe('x scale', () => {
+  it('dedupes ordinal names and keeps their order', () => {
+    expect(buildXScale('ordinal', ['b', 'a', 'b'], 100).domain()).toEqual(['b', 'a'])
+  })
+
+  it('builds a time scale over Dates', () => {
+    const first = new Date(2024, 0, 1)
+    const last = new Date(2024, 0, 31)
+    const scale = buildXScale('time', [last, first], 100)
+    expect(scale.domain()).toEqual([first, last])
+    expect(scale.range()).toEqual([0, 100])
+  })
+
+  it('lets xScaleMin and xScaleMax override the data extent', () => {
+    expect(buildXScale('linear', [2, 4], 100, { xScaleMin: 0, xScaleMax: 10 }).domain()).toEqual([0, 10])
+  })
+
+  it('falls back to [0, 1] without values', () => {
+    expect(buildXScale('linear', [], 100).domain()).toEqual([0, 1])
+  })
+
+  it('widens to nice ends with roundDomains', () => {
+    expect(buildXScale('linear', [0.3, 9.7], 500).domain()).toEqual([0.3, 9.7])
+    expect(buildXScale('linear', [0.3, 9.7], 500, { roundDomains: true }).domain()).toEqual([0, 10])
   })
 })
 

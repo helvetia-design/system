@@ -48,11 +48,11 @@ The data points form one ARIA `grid` inside the chart: one row per series, one c
 
 The tooltip shows for the focused point, as for hover. Escape closes it without leaving the chart. The focus ring is a circle around the point and shows for keyboard focus only.
 
-The legend entries, the "Show data table" button and the timeline thumbs are all reachable with Tab. A legend entry is a button, and Enter or Space on it emits `dsSelect` with `source: 'legend'`. The timeline thumbs move with the arrow keys, PageUp and PageDown, Home and End.
+The legend entries, the "Data table" button and the timeline thumbs are all reachable with Tab. A legend entry is a button, and Enter or Space on it emits `dsSelect` with `source: 'legend'`. The timeline thumbs move with the arrow keys, PageUp and PageDown, Home and End.
 
 ## Data table
 
-Every chart offers its values as a table behind the "Show data table" button. The button has `aria-expanded`, and the table has a caption and column and row headers. It is closed by default and so absent from server-rendered markup. `showDataTable` opens it from the start, also in server-rendered markup. Point formatters do not change the table. Missing values read "No value".
+Every chart offers its values as a table behind the "Data table" button. The button has `aria-expanded`, and the table has a caption and column and row headers. It is closed by default and so absent from server-rendered markup. `showDataTable` opens it from the start, also in server-rendered markup. Point formatters do not change the table. Missing values read "No value".
 
 ## What you must provide
 

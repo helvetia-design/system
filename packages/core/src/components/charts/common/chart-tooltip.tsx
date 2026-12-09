@@ -72,8 +72,7 @@ export const ChartTooltip: FunctionalComponent<ChartTooltipProps> = ({
   </div>
 )
 
-// ds-token-check: intentional - fallback and viewport gutter in px, the offset itself comes from the token
-const DEFAULT_OFFSET = 8
+// ds-token-check: intentional - viewport gutter in px
 const GUTTER = 8
 
 /**
@@ -84,7 +83,7 @@ export const positionTooltip = async (
   tooltip: HTMLElement,
   clientX: number,
   clientY: number,
-  gap?: number,
+  gap: number,
   radius = 0,
 ) => {
   const anchor = {
@@ -93,7 +92,7 @@ export const positionTooltip = async (
   const { x, y } = await computePosition(anchor, tooltip, {
     strategy: 'fixed',
     placement: 'right',
-    middleware: [offset(gap ?? DEFAULT_OFFSET), flip(), shift({ padding: GUTTER })],
+    middleware: [offset(gap), flip(), shift({ padding: GUTTER })],
   })
   tooltip.style.left = `${x}px`
   tooltip.style.top = `${y}px`

@@ -30,6 +30,8 @@ export interface ChartLayout {
   timelineTop: number
 }
 
+export const TIMELINE_PADDING = 10
+
 export const computeLayout = (input: ChartLayoutInput): ChartLayout => {
   const { width, height, margin } = input
   const plotLeft = margin.left + input.yLabelWidth + input.yAxisWidth
@@ -42,6 +44,6 @@ export const computeLayout = (input: ChartLayoutInput): ChartLayout => {
     plotTop,
     plotWidth,
     plotHeight,
-    timelineTop: plotHeight + input.xAxisHeight + input.xLabelHeight + (input.timelineBlock ? 10 : 0),
+    timelineTop: plotHeight + input.xAxisHeight + input.xLabelHeight + (input.timelineBlock ? TIMELINE_PADDING : 0),
   }
 }

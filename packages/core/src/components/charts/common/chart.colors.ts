@@ -1,5 +1,5 @@
-import { scaleLinear, scaleOrdinal, scaleQuantile } from 'd3-scale'
-import type { ChartColorScheme, ChartCustomColor, ChartSchemeType } from './chart.interfaces'
+import { scaleLinear, scaleQuantile } from 'd3-scale'
+import type { ChartColorScheme, ChartCustomColor } from './chart.interfaces'
 import { numberExtent } from './chart.scales'
 
 export const CHART_MARKERS = ['circle', 'square', 'triangle', 'diamond'] as const
@@ -32,8 +32,6 @@ export const CHART_DEFAULT_COLORS = [
 ] as const
 
 export interface ChartSeriesStyle {
-  /** 1-based index into the categorical palette. */
-  colorIndex: number
   marker: ChartMarker
   markerFilled: boolean
   /** 0 solid, 1 dashed, 2 dotted, 3 dash-dot. */
@@ -49,7 +47,6 @@ export interface ChartSeriesColorOptions {
 export const getSeriesStyle = (index: number, paletteSize: number = CHART_PALETTE_SIZE): ChartSeriesStyle => {
   const inCycle = index % paletteSize
   return {
-    colorIndex: inCycle + 1,
     marker: CHART_MARKERS[index % CHART_MARKERS.length],
     markerFilled: inCycle < CHART_MARKERS.length,
     dash: Math.floor(index / paletteSize) % 4,
@@ -86,7 +83,7 @@ export const getSeriesColor = (name: string, index: number, options: ChartSeries
 }
 
 export const createColorScale = (
-  schemeType: ChartSchemeType,
+  schemeType: 'linear' | 'quantile',
   domain: (string | number)[],
   colors: readonly string[],
 ): ((value: string | number) => string) => {
@@ -99,16 +96,10 @@ export const createColorScale = (
       .range([...colors])
     return value => scale(Number(value))
   }
-  if (schemeType === 'quantile') {
-    const scale = scaleQuantile<string>()
-      .domain(domain.map(Number))
-      .range([...colors])
-    return value => scale(Number(value))
-  }
-  const scale = scaleOrdinal<string | number, string>()
-    .domain(domain)
+  const scale = scaleQuantile<string>()
+    .domain(domain.map(Number))
     .range([...colors])
-  return value => scale(value)
+  return value => scale(Number(value))
 }
 
 export interface ChartColorStop {

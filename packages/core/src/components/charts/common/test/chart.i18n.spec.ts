@@ -51,6 +51,15 @@ describe('chart i18n', () => {
         yMin: 'c',
         yMax: 'd',
       })
+      const one = getSummaryTemplate(language, 1)
+      const many = getSummaryTemplate(language, 2)
+      expect(one, language).toBe(i18nChart[language].summaryOne)
+      expect(many, language).toBe(i18nChart[language].summary)
+      if (language !== 'en' && language !== 'it' && language !== 'pl') {
+        expect(one, language).not.toBe(many)
+        const word = (template: string) => template.match(/\{count\}\s+(\p{L}+)/u)?.[1]
+        expect(word(one), language).not.toBe(word(many))
+      }
       expect(text, language).toContain('1')
     }
     expect(fillTemplate(getSummaryTemplate('de', 1), { count: 1 })).toMatch(/^1 Reihe\b(?!n)/)

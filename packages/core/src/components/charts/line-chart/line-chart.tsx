@@ -80,7 +80,7 @@ import {
   type TextMeasurer,
 } from '../common/chart.ticks'
 import { createTextMeasurer } from '../common/chart.measure'
-import { computeLayout } from '../common/chart.layout'
+import { computeLayout, TIMELINE_PADDING } from '../common/chart.layout'
 import { TICK_MARK, XAxis, YAxis } from '../common/chart-axis'
 import type { ChartSwatchSize } from '../common/chart-swatch'
 import { getMarkerExtent, getMarkerPath } from '../common/chart.markers'
@@ -131,7 +131,6 @@ const MARKER_SPACING = 12
 const POINT_RADIUS = 12
 const RING_MIN_RADIUS = 10.5
 const RING_CLEARANCE = 4
-const TIMELINE_PADDING = 10
 const TIMELINE_HIT_SIZE = 24
 const TICK_GAP = 4
 // ds-token-check: intentional — fallbacks for the server, where a custom property does not resolve
@@ -192,7 +191,6 @@ interface Model {
   xTicks: { x: number; lines: string[] }[]
   xAngle: 0 | -30
   yTicks: { y: number; label: string }[]
-  xTickHeight: number
   xLabelY: number
   yLabelX: number
   lineHeight: number
@@ -257,6 +255,9 @@ interface Hover {
 
 const hasRange = (item: ChartDataItem): boolean => Number.isFinite(item.min) && Number.isFinite(item.max)
 
+const hasValue = (item: ChartDataItem | undefined): item is ChartDataItem & { value: number } =>
+  typeof item?.value === 'number' && Number.isFinite(item.value)
+
 const xKey = (name: ChartXValue): string | number => (name instanceof Date ? name.getTime() : String(name))
 
 let chartIds = 0
@@ -306,6 +307,9 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     height: SWATCH_HEIGHT_FALLBACK,
     marker: MARKER_SIZE_FALLBACK,
   }
+  private tickFontSize = TICK_FONT_FALLBACK
+  private measureText: TextMeasurer = text => text.length * TICK_FONT_FALLBACK * 0.6
+  private measurerKey = ''
   private readonly baseId = this.tooltipId.replace('-tooltip', '')
 
   log!: LogInstance
@@ -645,14 +649,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     )
   }
 
-  private get namedScheme(): ChartColorSchemeName | undefined {
-    return isChartColorSchemeName(this.scheme) ? this.scheme : undefined
-  }
-
-  private get schemePalette(): string[] {
-    return this.namedScheme ? getNamedSchemePalette(this.namedScheme, '--_line-chart-') : PALETTE
-  }
-
   /**
    * How the scheme colors map to the series. `ordinal` picks one color per series, `linear` interpolates across the series and `quantile` groups them.
    */
@@ -794,6 +790,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
    */
   @Event({ eventName: 'dsDeactivate' }) dsDeactivateEventEmitter!: EventEmitter<ChartActivateDetail>
 
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
   componentWillLoad() {
     this.showDataTableChanged()
     this.dataChanged()
@@ -838,8 +839,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.el.shadowRoot?.querySelector<SVGElement>('.ds-line-chart__timeline-thumb[data-handle="start"]')?.focus()
     }
     if (this.hover && this.tooltipEl && !this.tooltipEl.hidden) {
-      const gap = resolvePx(this.el, '--_line-chart-tooltip-offset', 8)
-      void positionTooltip(this.tooltipEl, this.hover.clientX, this.hover.clientY, gap, this.hover.radius)
+      this.placeTooltip(this.hover.clientX, this.hover.clientY, this.hover.radius)
     }
   }
 
@@ -853,6 +853,43 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   /**
+   * PUBLIC LISTENERS
+   * ─────────────────────────────────────────────────────
+   */
+
+  @Listen('pointerdown', { target: 'document' })
+  listenToPointerDown(event: PointerEvent) {
+    if (this.hover && !event.composedPath().includes(this.el)) this.hover = undefined
+  }
+
+  @Listen('keydown', { target: 'document', capture: true })
+  listenToKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !this.hover || this.tooltipDisabled || this.tooltipDismissed) return
+    this.tooltipDismissed = true
+  }
+
+  @Listen('scroll', { target: 'window', capture: true, passive: true })
+  listenToScroll() {
+    const hover = this.hover
+    const cell = hover?.cell
+    if (!hover || !cell?.isConnected || !this.tooltipEl || this.tooltipEl.hidden) return
+    if (this.scrollFrame !== undefined) cancelAnimationFrame(this.scrollFrame)
+    this.scrollFrame = requestAnimationFrame(() => {
+      this.scrollFrame = undefined
+      if (!this.tooltipEl || this.hover !== hover || !cell.isConnected) return
+      const rect = cell.getBoundingClientRect()
+      hover.clientX = rect.left + rect.width / 2
+      hover.clientY = rect.top + rect.height / 2
+      this.placeTooltip(hover.clientX, hover.clientY, hover.radius)
+    })
+  }
+
+  /**
+   * PUBLIC METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  /**
    * @internal define config for the component
    */
   @Method()
@@ -860,6 +897,394 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   async configChanged(state: DsConfigState): Promise<void> {
     this.language = state.language
     this.region = state.region
+  }
+
+  /**
+   * EVENT HANDLERS
+   * ─────────────────────────────────────────────────────
+   */
+
+  private hitTest(clientX: number, clientY: number) {
+    const model = this.model
+    if (!model || !this.svgEl || model.columns.length === 0) return undefined
+    const rect = this.svgEl.getBoundingClientRect()
+    if (rect.width === 0) return undefined
+    const scale = model.width / rect.width
+    const pointerX = (clientX - rect.left) * scale - model.plotLeft
+    const column = bisector<Column, number>(entry => entry.x).center(model.columns, pointerX)
+    const pointerY = (clientY - rect.top) * scale - model.plotTop
+    const screenX = rect.left + (model.plotLeft + model.columns[column].x) / scale
+
+    let nearest: string | undefined
+    let nearestDistance = Infinity
+    for (const entry of model.entries) {
+      const item = model.lookup.get(entry.name)?.get(model.columns[column].key)
+      if (!hasValue(item)) continue
+      const distance = Math.hypot(model.columns[column].x - pointerX, model.yScale(item.value) - pointerY)
+      if (distance < nearestDistance) {
+        nearest = entry.name
+        nearestDistance = distance
+      }
+    }
+    const point = nearestDistance <= POINT_RADIUS ? nearest : undefined
+    return { column, screenX, point, nearest }
+  }
+
+  /** True while the pointer crosses the gap between the column and the tooltip, so the tooltip stays reachable. */
+  private isHeadingToTooltip(clientX: number, clientY: number, from: Hover): boolean {
+    const tooltip = this.tooltipEl
+    if (!tooltip || tooltip.hidden) return false
+    const rect = tooltip.getBoundingClientRect()
+    if (clientY < rect.top || clientY > rect.bottom) return false
+    if (rect.left >= from.clientX) return clientX >= from.clientX && clientX < rect.left
+    return clientX <= from.clientX && clientX > rect.right
+  }
+
+  private applyPointer(clientX: number, clientY: number) {
+    const hit = this.hitTest(clientX, clientY)
+    if (!hit) return
+    const previous = this.hover
+    if (this.tooltipDismissed && previous?.column !== hit.column) this.tooltipDismissed = false
+    if (
+      previous &&
+      !previous.cell &&
+      previous.column !== hit.column &&
+      this.isHeadingToTooltip(clientX, clientY, previous)
+    )
+      return
+    if (
+      previous &&
+      !previous.cell &&
+      previous.column === hit.column &&
+      previous.point === hit.point &&
+      previous.nearest === hit.nearest
+    ) {
+      previous.clientY = clientY
+      if (this.tooltipEl && !this.tooltipEl.hidden) {
+        this.placeTooltip(previous.clientX, clientY)
+      }
+      return
+    }
+    this.hover = { column: hit.column, clientX: hit.screenX, clientY, point: hit.point, nearest: hit.nearest }
+  }
+
+  private handlePointerMove = (event: PointerEvent) => {
+    if (this.tooltipDisabled || !this.model) return
+    clearTimeout(this.hideTimer)
+    this.pendingMove = { clientX: event.clientX, clientY: event.clientY }
+    if (this.moveFrame !== undefined) return
+    this.moveFrame = requestAnimationFrame(() => {
+      this.moveFrame = undefined
+      const move = this.pendingMove
+      this.pendingMove = undefined
+      if (move) this.applyPointer(move.clientX, move.clientY)
+    })
+  }
+
+  private handleClick = (event: PointerEvent) => {
+    if (!this.tooltipDisabled && this.model) {
+      clearTimeout(this.hideTimer)
+      this.pendingMove = undefined
+      this.applyPointer(event.clientX, event.clientY)
+    }
+    const model = this.model
+    const hit = this.hitTest(event.clientX, event.clientY)
+    if (!model || !hit?.point) return
+    const column = model.columns[hit.column]
+    const item = model.lookup.get(hit.point)?.get(column.key)
+    if (!hasValue(item)) return
+    this.dsSelectEventEmitter.emit({
+      source: 'point',
+      series: hit.point,
+      name: rawNameOf(item),
+      ...this.dateDetail(model, item.name),
+      value: item.value,
+    })
+  }
+
+  private dateDetail(model: Model, name: ChartXValue): { date?: Date } {
+    return model.scaleType === 'time' && name instanceof Date ? { date: name } : {}
+  }
+
+  private timelineValueAt(clientX: number, model: Model, clamp = true): number | undefined {
+    const timeline = model.timeline
+    if (!timeline || !this.svgEl) return undefined
+    const rect = this.svgEl.getBoundingClientRect()
+    if (rect.width === 0) return undefined
+    const px = (clientX - rect.left) * (model.width / rect.width) - model.plotLeft
+    const raw = px / (model.plotWidth || 1)
+    const fraction = clamp ? Math.min(1, Math.max(0, raw)) : raw
+    return timeline.fullDomain[0] + fraction * (timeline.fullDomain[1] - timeline.fullDomain[0])
+  }
+
+  private commitBrush(selection: TimelineSelection, model: Model) {
+    const { fullDomain: full, allX } = model.timeline!
+    let [from, to] = selection
+    if (allX.length > 0 && !allX.some(value => value >= from && value <= to)) {
+      const middle = (from + to) / 2
+      const nearest = allX.reduce((best, value) => (Math.abs(value - middle) < Math.abs(best - middle) ? value : best))
+      from = Math.min(from, nearest)
+      to = Math.max(to, nearest)
+    }
+    this.brush = from <= full[0] && to >= full[1] ? undefined : [from, to]
+  }
+
+  private announceRange() {
+    clearTimeout(this.liveTimer)
+    this.liveTimer = setTimeout(() => {
+      const model = this.model
+      if (!model?.timeline) return
+      const [from, to] = model.timeline.selection
+      this.liveMessage = fillTemplate(i18nChart[this.language].showingRange, {
+        from: this.formatTimelineValue(from, model),
+        to: this.formatTimelineValue(to, model),
+      })
+    }, LIVE_DELAY)
+  }
+
+  private formatTimelineValue(value: number, model: Model): string {
+    return this.formatXName(model.scaleType === 'time' ? new Date(value) : value, model)
+  }
+
+  private moveNearerEdge(value: number, model: Model, timeline: NonNullable<Model['timeline']>) {
+    const [start, end] = timeline.selection
+    const handle: TimelineHandle = Math.abs(value - start) <= Math.abs(value - end) ? 'start' : 'end'
+    this.commitBrush(clampSelection(timeline.selection, handle, value, timeline.fullDomain), model)
+    this.announceRange()
+  }
+
+  private handleTrackPointerDown = (event: PointerEvent) => {
+    const model = this.model
+    const timeline = model?.timeline
+    if (!model || !timeline) return
+    const value = this.timelineValueAt(event.clientX, model)
+    if (value !== undefined) this.moveNearerEdge(value, model, timeline)
+  }
+
+  private startDrag(mode: TimelineDrag['mode'], event: PointerEvent) {
+    const model = this.model
+    const timeline = model?.timeline
+    const value = model ? this.timelineValueAt(event.clientX, model, false) : undefined
+    if (!timeline || value === undefined) return
+    ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
+    const edge = mode === 'start' ? timeline.selection[0] : mode === 'end' ? timeline.selection[1] : value
+    this.drag = {
+      mode,
+      startValue: value,
+      startSelection: timeline.selection,
+      startClientX: event.clientX,
+      grabOffset: edge - value,
+      moved: false,
+    }
+  }
+
+  private handleSelectionPointerDown = (event: PointerEvent) => this.startDrag('pan', event)
+
+  private handleHandlePointerDown = (handle: TimelineHandle, event: PointerEvent) => this.startDrag(handle, event)
+
+  private handleHandlePointerMove = (event: PointerEvent) => {
+    const model = this.model
+    const timeline = model?.timeline
+    const drag = this.drag
+    if (!model || !timeline || !drag) return
+    if (Math.abs(event.clientX - drag.startClientX) > DRAG_THRESHOLD) drag.moved = true
+    if (!drag.moved) return
+    const value = this.timelineValueAt(event.clientX, model, false)
+    if (value === undefined) return
+    if (drag.mode === 'pan') {
+      this.commitBrush(panSelection(drag.startSelection, value - drag.startValue, timeline.fullDomain), model)
+    } else {
+      this.commitBrush(
+        clampSelection(drag.startSelection, drag.mode, value + drag.grabOffset, timeline.fullDomain),
+        model,
+      )
+    }
+  }
+
+  private handleHandlePointerUp = (event: PointerEvent) => {
+    const drag = this.drag
+    if (!drag) return
+    ;(event.currentTarget as Element).releasePointerCapture?.(event.pointerId)
+    this.drag = undefined
+    const model = this.model
+    if (drag.mode === 'pan' && !drag.moved && model?.timeline) {
+      this.moveNearerEdge(drag.startValue, model, model.timeline)
+      return
+    }
+    this.announceRange()
+  }
+
+  private handleHandleKeyDown = (handle: TimelineHandle, event: KeyboardEvent) => {
+    const model = this.model
+    const timeline = model?.timeline
+    if (!model || !timeline) return
+    const { allX, fullDomain } = timeline
+    const selection = this.brush ?? timeline.selection
+    const current = handle === 'start' ? selection[0] : selection[1]
+    const found = allX.findIndex(value => value >= current)
+    const index = found === -1 ? allX.length - 1 : found
+    const page = Math.max(1, Math.round(allX.length * 0.1))
+    let next: number | undefined
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowUp':
+        next = allX.find(value => value > current) ?? allX[allX.length - 1]
+        break
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        next = [...allX].reverse().find(value => value < current) ?? allX[0]
+        break
+      case 'PageUp':
+        next = allX[Math.min(allX.length - 1, index + page)]
+        break
+      case 'PageDown':
+        next = allX[Math.max(0, index - page)]
+        break
+      case 'Home':
+        next = handle === 'start' ? fullDomain[0] : selection[0]
+        break
+      case 'End':
+        next = handle === 'start' ? selection[1] : fullDomain[1]
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+    if (next === undefined) return
+    this.commitBrush(clampSelection(selection, handle, next, fullDomain), model)
+    this.announceRange()
+  }
+
+  private resetBrush = () => {
+    this.brush = undefined
+    this.focusStartHandle = true
+    this.announceRange()
+  }
+
+  private scheduleHide = (event?: PointerEvent) => {
+    if (event?.pointerType === 'touch') return
+    clearTimeout(this.hideTimer)
+    this.hideTimer = setTimeout(() => (this.hover = undefined), TOOLTIP_HIDE_DELAY)
+  }
+
+  private cancelHide = () => clearTimeout(this.hideTimer)
+
+  private handleCellFocus(row: GridRow, cellIndex: number, event: FocusEvent) {
+    const model = this.model
+    const cell = row.cells[cellIndex]
+    if (!model || !cell) return
+    this.el.shadowRoot
+      ?.querySelectorAll('[role="gridcell"]')
+      .forEach(element => element.setAttribute('tabindex', element === event.target ? '0' : '-1'))
+    this.focusCell = { series: row.series, key: cell.key, index: cellIndex }
+    this.tooltipDismissed = false
+    const target = event.target as SVGElement
+    try {
+      this.ringVisible = target.matches(':focus-visible')
+    } catch {
+      this.ringVisible = true
+    }
+    this.activateEntry({ name: row.series })
+    if (this.tooltipDisabled) return
+    const rect = target.getBoundingClientRect()
+    this.hover = {
+      column: cell.columnIndex,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+      nearest: row.series,
+      cell: target,
+      radius: this.ringRadius(model.entries[row.rowIndex]) * (rect.width / (2 * POINT_RADIUS)),
+    }
+  }
+
+  private handleCellBlur(row: GridRow, event: FocusEvent) {
+    const next = event.relatedTarget as Element | null
+    const staysInRow =
+      next?.getAttribute?.('role') === 'gridcell' && next.parentElement?.getAttribute('data-series') === row.series
+    this.hover = undefined
+    this.ringVisible = false
+    if (!staysInRow) this.deactivateEntry({ name: row.series })
+  }
+
+  private handleGridKeyDown = (event: KeyboardEvent) => {
+    const model = this.model
+    const target = event.target as Element
+    if (!model || target.getAttribute('role') !== 'gridcell') return
+    const rowIndex = Number(target.getAttribute('data-row'))
+    const cellIndex = Number(target.getAttribute('data-cell'))
+    const row = model.rows[rowIndex]
+    const cell = row?.cells[cellIndex]
+    if (!row || !cell) return
+    const filled = model.rows.filter(entry => entry.cells.length > 0)
+    const lastCell = row.cells.length - 1
+    let next: Roving | undefined
+
+    const verticalTarget = (direction: 1 | -1): Roving | undefined => {
+      const position = filled.findIndex(entry => entry.rowIndex === rowIndex)
+      const neighbor = filled[position + direction]
+      if (!neighbor) return undefined
+      const x = model.columns[cell.columnIndex].x
+      let best = 0
+      neighbor.cells.forEach((candidate, index) => {
+        if (
+          Math.abs(model.columns[candidate.columnIndex].x - x) <
+          Math.abs(model.columns[neighbor.cells[best].columnIndex].x - x)
+        )
+          best = index
+      })
+      return { row: neighbor.rowIndex, cell: best }
+    }
+
+    switch (event.key) {
+      case 'ArrowRight':
+        next = { row: rowIndex, cell: Math.min(cellIndex + 1, lastCell) }
+        break
+      case 'ArrowLeft':
+        next = { row: rowIndex, cell: Math.max(cellIndex - 1, 0) }
+        break
+      case 'ArrowDown':
+        next = verticalTarget(1) ?? { row: rowIndex, cell: cellIndex }
+        break
+      case 'ArrowUp':
+        next = verticalTarget(-1) ?? { row: rowIndex, cell: cellIndex }
+        break
+      case 'PageDown':
+        next = { row: rowIndex, cell: Math.min(cellIndex + PAGE_STEP, lastCell) }
+        break
+      case 'PageUp':
+        next = { row: rowIndex, cell: Math.max(cellIndex - PAGE_STEP, 0) }
+        break
+      case 'Home':
+        next = event.ctrlKey ? { row: filled[0].rowIndex, cell: 0 } : { row: rowIndex, cell: 0 }
+        break
+      case 'End': {
+        const lastRow = filled[filled.length - 1]
+        next = event.ctrlKey
+          ? { row: lastRow.rowIndex, cell: lastRow.cells.length - 1 }
+          : { row: rowIndex, cell: lastCell }
+        break
+      }
+      case 'Enter':
+      case ' ':
+        event.preventDefault()
+        this.dsSelectEventEmitter.emit({
+          source: 'point',
+          series: row.series,
+          name: rawNameOf(cell.item),
+          ...this.dateDetail(model, cell.item.name),
+          value: cell.item.value as number,
+        })
+        return
+      default:
+        return
+    }
+    event.preventDefault()
+    this.tooltipDismissed = false
+    this.focusGridCell(next.row, next.cell)
+  }
+
+  private toggleTable = () => {
+    this.tableOpen = !this.tableOpen
   }
 
   /**
@@ -882,10 +1307,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     this.measured = [width, height]
   }
 
-  private tickFontSize = TICK_FONT_FALLBACK
-  private measureText: TextMeasurer = text => text.length * TICK_FONT_FALLBACK * 0.6
-  private measurerKey = ''
-
   private refreshMeasurer() {
     const fontSize = resolvePx(this.el, '--_line-chart-tick-font-size', TICK_FONT_FALLBACK)
     const family = Build.isBrowser ? getComputedStyle(this.el).fontFamily || 'sans-serif' : 'sans-serif'
@@ -894,6 +1315,14 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     this.measurerKey = key
     this.tickFontSize = fontSize
     this.measureText = createTextMeasurer(fontSize, family)
+  }
+
+  private get namedScheme(): ChartColorSchemeName | undefined {
+    return isChartColorSchemeName(this.scheme) ? this.scheme : undefined
+  }
+
+  private get schemePalette(): string[] {
+    return this.namedScheme ? getNamedSchemePalette(this.namedScheme, '--_line-chart-') : PALETTE
   }
 
   private get locale(): string {
@@ -908,8 +1337,15 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     return trimLabel(text, Math.max(2, Math.floor((text.length * fit) / width)))
   }
 
+  private placeTooltip(clientX: number, clientY: number, radius?: number) {
+    if (!this.tooltipEl) return
+    const gap = resolvePx(this.el, '--_line-chart-tooltip-offset', 8)
+    void positionTooltip(this.tooltipEl, clientX, clientY, gap, radius)
+  }
+
   private getValueColor(results: ChartSeries[]): Model['valueColor'] {
-    if (this.schemeType === 'ordinal') return undefined
+    const schemeType = this.schemeType
+    if (schemeType === 'ordinal') return undefined
     const values = results.flatMap(result =>
       result.series.flatMap(item => [item.value, item.min, item.max]).filter((v): v is number => Number.isFinite(v)),
     )
@@ -920,13 +1356,13 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
           const resolved = Build.isBrowser ? resolveColor(this.el, color) : color
           return resolved.startsWith('var(') ? CHART_DEFAULT_COLORS[index] : resolved
         })
-    const scale = createColorScale(this.schemeType, values, colors)
+    const scale = createColorScale(schemeType, values, colors)
     const [min, max] = numberExtent(values) as [number, number]
     const span = max - min
     return {
       gradientId: span > 0 ? `${this.tooltipId}-value-gradient` : undefined,
       domain: [min, max],
-      stops: getValueColorStops(this.schemeType as 'linear' | 'quantile', values, colors).map(stop => ({
+      stops: getValueColorStops(schemeType, values, colors).map(stop => ({
         offset: span > 0 ? (stop.value - min) / span : 0,
         color: stop.color,
       })),
@@ -1125,9 +1561,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       rowIndex,
       cells: columns.flatMap<GridCell>((column, columnIndex) => {
         const item = lookup.get(result.name)?.get(column.key)
-        return item && typeof item.value === 'number' && Number.isFinite(item.value)
-          ? [{ key: column.key, columnIndex, item }]
-          : []
+        return hasValue(item) ? [{ key: column.key, columnIndex, item }] : []
       }),
     }))
 
@@ -1160,7 +1594,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       const toX = (value: number) => ((value - fullDomain[0]) / span) * plotWidth
       const miniY = buildYScale(yDomain, this.timelineHeight, false)
       const miniLine = line<ChartDataItem>()
-        .defined(item => typeof item.value === 'number' && Number.isFinite(item.value))
+        .defined(hasValue)
         .x(item => toX(item.name instanceof Date ? item.name.getTime() : Number(item.name)))
         .y(item => miniY(item.value as number))
       timeline = {
@@ -1188,7 +1622,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       xTicks: xTickValues.map((tick, index) => ({ x: xPosition(tick), lines: xLayout.lines[index] })),
       xAngle: xLayout.angle,
       yTicks: yTickValues.map((value, index) => ({ y: yScale(value), label: yLabels[index] })),
-      xTickHeight,
       xLabelY: plotHeight + xTickHeight + fontSize * 0.25,
       yLabelX: -(yAxisWidth + yLabelWidth - fontSize * 0.25),
       lineHeight,
@@ -1232,287 +1665,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   private getLegendTitle(): string {
     return this.legendTitle ?? ''
   }
-
-  /**
-   * EVENT HANDLERS
-   * ─────────────────────────────────────────────────────
-   */
-
-  private hitTest(clientX: number, clientY: number) {
-    const model = this.model
-    if (!model || !this.svgEl || model.columns.length === 0) return undefined
-    const rect = this.svgEl.getBoundingClientRect()
-    if (rect.width === 0) return undefined
-    const scale = model.width / rect.width
-    const pointerX = (clientX - rect.left) * scale - model.plotLeft
-    const column = bisector<Column, number>(entry => entry.x).center(model.columns, pointerX)
-    const pointerY = (clientY - rect.top) * scale - model.plotTop
-    const screenX = rect.left + (model.plotLeft + model.columns[column].x) / scale
-
-    let nearest: string | undefined
-    let nearestDistance = Infinity
-    for (const entry of model.entries) {
-      const item = model.lookup.get(entry.name)?.get(model.columns[column].key)
-      if (!item || typeof item.value !== 'number') continue
-      const distance = Math.hypot(model.columns[column].x - pointerX, model.yScale(item.value) - pointerY)
-      if (distance < nearestDistance) {
-        nearest = entry.name
-        nearestDistance = distance
-      }
-    }
-    const point = nearestDistance <= POINT_RADIUS ? nearest : undefined
-    return { column, screenX, point, nearest }
-  }
-
-  /** True while the pointer crosses the gap between the column and the tooltip, so the tooltip stays reachable. */
-  private isHeadingToTooltip(clientX: number, clientY: number, from: Hover): boolean {
-    const tooltip = this.tooltipEl
-    if (!tooltip || tooltip.hidden) return false
-    const rect = tooltip.getBoundingClientRect()
-    if (clientY < rect.top || clientY > rect.bottom) return false
-    if (rect.left >= from.clientX) return clientX >= from.clientX && clientX < rect.left
-    return clientX <= from.clientX && clientX > rect.right
-  }
-
-  private applyPointer(clientX: number, clientY: number) {
-    const hit = this.hitTest(clientX, clientY)
-    if (!hit) return
-    const previous = this.hover
-    if (this.tooltipDismissed && previous?.column !== hit.column) this.tooltipDismissed = false
-    if (
-      previous &&
-      !previous.cell &&
-      previous.column !== hit.column &&
-      this.isHeadingToTooltip(clientX, clientY, previous)
-    )
-      return
-    if (
-      previous &&
-      !previous.cell &&
-      previous.column === hit.column &&
-      previous.point === hit.point &&
-      previous.nearest === hit.nearest
-    ) {
-      previous.clientY = clientY
-      if (this.tooltipEl && !this.tooltipEl.hidden) {
-        const gap = resolvePx(this.el, '--_line-chart-tooltip-offset', 8)
-        void positionTooltip(this.tooltipEl, previous.clientX, clientY, gap)
-      }
-      return
-    }
-    this.hover = { column: hit.column, clientX: hit.screenX, clientY, point: hit.point, nearest: hit.nearest }
-  }
-
-  private handlePointerMove = (event: PointerEvent) => {
-    if (this.tooltipDisabled || !this.model) return
-    clearTimeout(this.hideTimer)
-    this.pendingMove = { clientX: event.clientX, clientY: event.clientY }
-    if (this.moveFrame !== undefined) return
-    this.moveFrame = requestAnimationFrame(() => {
-      this.moveFrame = undefined
-      const move = this.pendingMove
-      this.pendingMove = undefined
-      if (move) this.applyPointer(move.clientX, move.clientY)
-    })
-  }
-
-  private handleClick = (event: PointerEvent) => {
-    if (!this.tooltipDisabled && this.model) {
-      clearTimeout(this.hideTimer)
-      this.pendingMove = undefined
-      this.applyPointer(event.clientX, event.clientY)
-    }
-    const model = this.model
-    const hit = this.hitTest(event.clientX, event.clientY)
-    if (!model || !hit?.point) return
-    const column = model.columns[hit.column]
-    const item = model.lookup.get(hit.point)?.get(column.key)
-    if (!item || typeof item.value !== 'number') return
-    this.dsSelectEventEmitter.emit({
-      source: 'point',
-      series: hit.point,
-      name: rawNameOf(item),
-      ...this.dateDetail(model, item.name),
-      value: item.value,
-    })
-  }
-
-  private dateDetail(model: Model, name: ChartXValue): { date?: Date } {
-    return model.scaleType === 'time' && name instanceof Date ? { date: name } : {}
-  }
-
-  private timelineValueAt(clientX: number, model: Model, clamp = true): number | undefined {
-    const timeline = model.timeline
-    if (!timeline || !this.svgEl) return undefined
-    const rect = this.svgEl.getBoundingClientRect()
-    if (rect.width === 0) return undefined
-    const px = (clientX - rect.left) * (model.width / rect.width) - model.plotLeft
-    const raw = px / (model.plotWidth || 1)
-    const fraction = clamp ? Math.min(1, Math.max(0, raw)) : raw
-    return timeline.fullDomain[0] + fraction * (timeline.fullDomain[1] - timeline.fullDomain[0])
-  }
-
-  private commitBrush(selection: TimelineSelection, model: Model) {
-    const { fullDomain: full, allX } = model.timeline!
-    let [from, to] = selection
-    if (allX.length > 0 && !allX.some(value => value >= from && value <= to)) {
-      const middle = (from + to) / 2
-      const nearest = allX.reduce((best, value) => (Math.abs(value - middle) < Math.abs(best - middle) ? value : best))
-      from = Math.min(from, nearest)
-      to = Math.max(to, nearest)
-    }
-    this.brush = from <= full[0] && to >= full[1] ? undefined : [from, to]
-  }
-
-  private announceRange() {
-    clearTimeout(this.liveTimer)
-    this.liveTimer = setTimeout(() => {
-      const model = this.model
-      if (!model?.timeline) return
-      const [from, to] = model.timeline.selection
-      this.liveMessage = fillTemplate(i18nChart[this.language].showingRange, {
-        from: this.formatTimelineValue(from, model),
-        to: this.formatTimelineValue(to, model),
-      })
-    }, LIVE_DELAY)
-  }
-
-  private formatTimelineValue(value: number, model: Model): string {
-    return this.formatXName(model.scaleType === 'time' ? new Date(value) : value, model)
-  }
-
-  private moveNearerEdge(value: number, model: Model, timeline: NonNullable<Model['timeline']>) {
-    const [start, end] = timeline.selection
-    const handle: TimelineHandle = Math.abs(value - start) <= Math.abs(value - end) ? 'start' : 'end'
-    this.commitBrush(clampSelection(timeline.selection, handle, value, timeline.fullDomain), model)
-    this.announceRange()
-  }
-
-  private handleTrackPointerDown = (event: PointerEvent) => {
-    const model = this.model
-    const timeline = model?.timeline
-    if (!model || !timeline) return
-    const value = this.timelineValueAt(event.clientX, model)
-    if (value !== undefined) this.moveNearerEdge(value, model, timeline)
-  }
-
-  private startDrag(mode: TimelineDrag['mode'], event: PointerEvent) {
-    const model = this.model
-    const timeline = model?.timeline
-    const value = model ? this.timelineValueAt(event.clientX, model, false) : undefined
-    if (!timeline || value === undefined) return
-    ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
-    const edge = mode === 'start' ? timeline.selection[0] : mode === 'end' ? timeline.selection[1] : value
-    this.drag = {
-      mode,
-      startValue: value,
-      startSelection: timeline.selection,
-      startClientX: event.clientX,
-      grabOffset: edge - value,
-      moved: false,
-    }
-  }
-
-  private handleSelectionPointerDown = (event: PointerEvent) => this.startDrag('pan', event)
-
-  private handleHandlePointerDown = (handle: TimelineHandle, event: PointerEvent) => this.startDrag(handle, event)
-
-  private handleHandlePointerMove = (event: PointerEvent) => {
-    const model = this.model
-    const timeline = model?.timeline
-    const drag = this.drag
-    if (!model || !timeline || !drag) return
-    if (Math.abs(event.clientX - drag.startClientX) > DRAG_THRESHOLD) drag.moved = true
-    if (!drag.moved) return
-    const value = this.timelineValueAt(event.clientX, model, false)
-    if (value === undefined) return
-    if (drag.mode === 'pan') {
-      this.commitBrush(panSelection(drag.startSelection, value - drag.startValue, timeline.fullDomain), model)
-    } else {
-      this.commitBrush(
-        clampSelection(drag.startSelection, drag.mode, value + drag.grabOffset, timeline.fullDomain),
-        model,
-      )
-    }
-  }
-
-  private handleHandlePointerUp = (event: PointerEvent) => {
-    const drag = this.drag
-    if (!drag) return
-    ;(event.currentTarget as Element).releasePointerCapture?.(event.pointerId)
-    this.drag = undefined
-    const model = this.model
-    if (drag.mode === 'pan' && !drag.moved && model?.timeline) {
-      this.moveNearerEdge(drag.startValue, model, model.timeline)
-      return
-    }
-    this.announceRange()
-  }
-
-  private handleHandleKeyDown = (handle: TimelineHandle, event: KeyboardEvent) => {
-    const model = this.model
-    const timeline = model?.timeline
-    if (!model || !timeline) return
-    const { allX, fullDomain } = timeline
-    const selection = this.brush ?? timeline.selection
-    const current = handle === 'start' ? selection[0] : selection[1]
-    const found = allX.findIndex(value => value >= current)
-    const index = found === -1 ? allX.length - 1 : found
-    const page = Math.max(1, Math.round(allX.length * 0.1))
-    let next: number | undefined
-    switch (event.key) {
-      case 'ArrowRight':
-      case 'ArrowUp':
-        next = allX.find(value => value > current) ?? allX[allX.length - 1]
-        break
-      case 'ArrowLeft':
-      case 'ArrowDown':
-        next = [...allX].reverse().find(value => value < current) ?? allX[0]
-        break
-      case 'PageUp':
-        next = allX[Math.min(allX.length - 1, index + page)]
-        break
-      case 'PageDown':
-        next = allX[Math.max(0, index - page)]
-        break
-      case 'Home':
-        next = handle === 'start' ? fullDomain[0] : selection[0]
-        break
-      case 'End':
-        next = handle === 'start' ? selection[1] : fullDomain[1]
-        break
-      default:
-        return
-    }
-    event.preventDefault()
-    if (next === undefined) return
-    this.commitBrush(clampSelection(selection, handle, next, fullDomain), model)
-    this.announceRange()
-  }
-
-  private resetBrush = () => {
-    this.brush = undefined
-    this.focusStartHandle = true
-    this.announceRange()
-  }
-
-  /**
-   * PUBLIC LISTENERS
-   * ─────────────────────────────────────────────────────
-   */
-
-  @Listen('pointerdown', { target: 'document' })
-  listenToPointerDown(event: PointerEvent) {
-    if (this.hover && !event.composedPath().includes(this.el)) this.hover = undefined
-  }
-
-  private scheduleHide = (event?: PointerEvent) => {
-    if (event?.pointerType === 'touch') return
-    clearTimeout(this.hideTimer)
-    this.hideTimer = setTimeout(() => (this.hover = undefined), TOOLTIP_HIDE_DELAY)
-  }
-
-  private cancelHide = () => clearTimeout(this.hideTimer)
 
   private tryFormat<A>(label: string, formatter: (argument: A) => unknown, argument: A): string | undefined {
     try {
@@ -1679,7 +1831,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     if (!last || !row) return { row: filled[0].rowIndex, cell: 0 }
     const exact = row.cells.findIndex(cell => cell.key === last.key)
     if (exact >= 0) return { row: row.rowIndex, cell: exact }
-    if (typeof last.key !== 'number') return { row: row.rowIndex, cell: Math.min(last.index, row.cells.length - 1) }
+    if (model.scaleType === 'ordinal') return { row: row.rowIndex, cell: Math.min(last.index, row.cells.length - 1) }
     let best = 0
     row.cells.forEach((cell, index) => {
       if (Math.abs(Number(cell.key) - Number(last.key)) < Math.abs(Number(row.cells[best].key) - Number(last.key)))
@@ -1694,147 +1846,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       ?.focus()
   }
 
-  private handleCellFocus(row: GridRow, cellIndex: number, event: FocusEvent) {
-    const model = this.model
-    const cell = row.cells[cellIndex]
-    if (!model || !cell) return
-    this.el.shadowRoot
-      ?.querySelectorAll('[role="gridcell"]')
-      .forEach(element => element.setAttribute('tabindex', element === event.target ? '0' : '-1'))
-    this.focusCell = { series: row.series, key: cell.key, index: cellIndex }
-    this.tooltipDismissed = false
-    const target = event.target as SVGElement
-    try {
-      this.ringVisible = target.matches(':focus-visible')
-    } catch {
-      this.ringVisible = true
-    }
-    this.activateEntry({ name: row.series })
-    if (this.tooltipDisabled) return
-    const rect = target.getBoundingClientRect()
-    this.hover = {
-      column: cell.columnIndex,
-      clientX: rect.left + rect.width / 2,
-      clientY: rect.top + rect.height / 2,
-      nearest: row.series,
-      cell: target,
-      radius: this.ringRadius(model.entries[row.rowIndex]) * (rect.width / (2 * POINT_RADIUS)),
-    }
-  }
-
-  private handleCellBlur(row: GridRow, event: FocusEvent) {
-    const next = event.relatedTarget as Element | null
-    const staysInRow =
-      next?.getAttribute?.('role') === 'gridcell' && next.parentElement?.getAttribute('data-series') === row.series
-    this.hover = undefined
-    this.ringVisible = false
-    if (!staysInRow) this.deactivateEntry({ name: row.series })
-  }
-
-  private handleGridKeyDown = (event: KeyboardEvent) => {
-    const model = this.model
-    const target = event.target as Element
-    if (!model || target.getAttribute('role') !== 'gridcell') return
-    const rowIndex = Number(target.getAttribute('data-row'))
-    const cellIndex = Number(target.getAttribute('data-cell'))
-    const row = model.rows[rowIndex]
-    const cell = row?.cells[cellIndex]
-    if (!row || !cell) return
-    const filled = model.rows.filter(entry => entry.cells.length > 0)
-    const lastCell = row.cells.length - 1
-    let next: Roving | undefined
-
-    const verticalTarget = (direction: 1 | -1): Roving | undefined => {
-      const position = filled.findIndex(entry => entry.rowIndex === rowIndex)
-      const neighbor = filled[position + direction]
-      if (!neighbor) return undefined
-      const x = model.columns[cell.columnIndex].x
-      let best = 0
-      neighbor.cells.forEach((candidate, index) => {
-        if (
-          Math.abs(model.columns[candidate.columnIndex].x - x) <
-          Math.abs(model.columns[neighbor.cells[best].columnIndex].x - x)
-        )
-          best = index
-      })
-      return { row: neighbor.rowIndex, cell: best }
-    }
-
-    switch (event.key) {
-      case 'ArrowRight':
-        next = { row: rowIndex, cell: Math.min(cellIndex + 1, lastCell) }
-        break
-      case 'ArrowLeft':
-        next = { row: rowIndex, cell: Math.max(cellIndex - 1, 0) }
-        break
-      case 'ArrowDown':
-        next = verticalTarget(1) ?? { row: rowIndex, cell: cellIndex }
-        break
-      case 'ArrowUp':
-        next = verticalTarget(-1) ?? { row: rowIndex, cell: cellIndex }
-        break
-      case 'PageDown':
-        next = { row: rowIndex, cell: Math.min(cellIndex + PAGE_STEP, lastCell) }
-        break
-      case 'PageUp':
-        next = { row: rowIndex, cell: Math.max(cellIndex - PAGE_STEP, 0) }
-        break
-      case 'Home':
-        next = event.ctrlKey ? { row: filled[0].rowIndex, cell: 0 } : { row: rowIndex, cell: 0 }
-        break
-      case 'End': {
-        const lastRow = filled[filled.length - 1]
-        next = event.ctrlKey
-          ? { row: lastRow.rowIndex, cell: lastRow.cells.length - 1 }
-          : { row: rowIndex, cell: lastCell }
-        break
-      }
-      case 'Enter':
-      case ' ':
-        event.preventDefault()
-        this.dsSelectEventEmitter.emit({
-          source: 'point',
-          series: row.series,
-          name: rawNameOf(cell.item),
-          ...this.dateDetail(model, cell.item.name),
-          value: cell.item.value as number,
-        })
-        return
-      default:
-        return
-    }
-    event.preventDefault()
-    this.tooltipDismissed = false
-    this.focusGridCell(next.row, next.cell)
-  }
-
-  @Listen('keydown', { target: 'document', capture: true })
-  listenToKeyDown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !this.hover || this.tooltipDisabled || this.tooltipDismissed) return
-    this.tooltipDismissed = true
-  }
-
-  @Listen('scroll', { target: 'window', capture: true, passive: true })
-  listenToScroll() {
-    const hover = this.hover
-    const cell = hover?.cell
-    if (!hover || !cell?.isConnected || !this.tooltipEl || this.tooltipEl.hidden) return
-    if (this.scrollFrame !== undefined) cancelAnimationFrame(this.scrollFrame)
-    this.scrollFrame = requestAnimationFrame(() => {
-      this.scrollFrame = undefined
-      if (!this.tooltipEl || this.hover !== hover || !cell.isConnected) return
-      const rect = cell.getBoundingClientRect()
-      hover.clientX = rect.left + rect.width / 2
-      hover.clientY = rect.top + rect.height / 2
-      const gap = resolvePx(this.el, '--_line-chart-tooltip-offset', 8)
-      void positionTooltip(this.tooltipEl, hover.clientX, hover.clientY, gap, hover.radius)
-    })
-  }
-
-  private toggleTable = () => {
-    this.tableOpen = !this.tableOpen
-  }
-
   private getTooltipContent(model: Model): ChartTooltipContent | undefined {
     if (!this.hover || this.tooltipDisabled || this.tooltipDismissed) return undefined
     const column = model.columns[this.hover.column]
@@ -1842,7 +1853,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const formattedName = this.formatXName(column.name, model)
     const items = model.entries.flatMap(entry => {
       const item = model.lookup.get(entry.name)?.get(column.key)
-      if (!item || typeof item.value !== 'number') return []
+      if (!hasValue(item)) return []
       const context = this.getPointContext(entry, item, formattedName, model)
       return [{ entry, context }]
     })
@@ -1901,7 +1912,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       const entry = model.entries[seriesIndex]
       return result.series
         .filter(item => visibleKeys.has(xKey(item.name)))
-        .filter((item, index) => index % step === 0 && typeof item.value === 'number')
+        .filter((item, index) => index % step === 0 && hasValue(item))
         .map(item => (
           <path
             class={{ 'ds-line-chart__marker': true, 'is-filled': entry.markerFilled }}
@@ -1927,7 +1938,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
         <line class="ds-line-chart__crosshair" x1={column.x} x2={column.x} y1={0} y2={model.plotHeight} />
         {model.results.map((result, index) => {
           const item = model.lookup.get(result.name)?.get(column.key)
-          if (!item || typeof item.value !== 'number') return null
+          if (!hasValue(item)) return null
           const entry = model.entries[index]
           return (
             <path
@@ -2014,7 +2025,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const xRange = columns.length > 1 ? `${first} – ${last}` : ''
     const caption = [chartName, [xLabel, xRange].filter(Boolean).join(' '), yLabel].filter(Boolean).join(', ')
     const cellText = (item: ChartDataItem | undefined): string => {
-      if (!item || typeof item.value !== 'number') return strings.noValue
+      if (!hasValue(item)) return strings.noValue
       const value = formatTooltipValue(item.value, this.locale)
       if (!hasRange(item)) return value
       const range = fillTemplate(strings.range, {
@@ -2110,7 +2121,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   render() {
     const model = this.buildModel()
     const pathGenerator = line<ChartDataItem>()
-      .defined(item => typeof item.value === 'number' && Number.isFinite(item.value))
+      .defined(hasValue)
       .x(item => model.xPosition(item.name))
       .y(item => model.yScale(item.value as number))
       .curve(toCurveFactory(this.curve, message => this.log(message)))
@@ -2254,7 +2265,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                           data-series={result.name}
                           class="ds-line-chart__line"
                           d={pathGenerator(result.series) ?? ''}
-                          stroke-dasharray={getDashArray(getSeriesStyle(index, this.schemePalette.length).dash, 2)}
+                          stroke-dasharray={model.entries[index].dashArray}
                           style={{
                             '--_c':
                               model.valueColor?.gradientId && !model.valueColor.isSolid(result.name)

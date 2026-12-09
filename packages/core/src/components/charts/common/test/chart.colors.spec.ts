@@ -20,7 +20,7 @@ describe('built-in fallback colors (visual gate item 16)', () => {
   })
 
   it('follow the same order in the SCSS fallbacks', () => {
-    const scss = readFileSync(resolve(process.cwd(), 'src/components/charts/common/chart.mixin.scss'), 'utf8')
+    const scss = readFileSync(resolve(__dirname, '../chart.mixin.scss'), 'utf8')
     const list = scss
       .match(/\$default-colors:\s*([^;]+);/)?.[1]
       .replace(/'/g, '')
@@ -32,12 +32,6 @@ describe('built-in fallback colors (visual gate item 16)', () => {
 const palette = Array.from({ length: 8 }, (_, i) => `var(--c${i + 1})`)
 
 describe('series style (S6)', () => {
-  it('cycles the color index at 8', () => {
-    expect(getSeriesStyle(0).colorIndex).toBe(1)
-    expect(getSeriesStyle(7).colorIndex).toBe(8)
-    expect(getSeriesStyle(8).colorIndex).toBe(1)
-  })
-
   it('gives series 1 to 8 a unique marker shape and fill pair', () => {
     const pairs = Array.from({ length: 8 }, (_, i) => {
       const style = getSeriesStyle(i)
@@ -119,11 +113,6 @@ describe('color scales (S6)', () => {
       { value: 40, color: '#b' },
     ])
   })
-
-  it('maps an ordinal scale by name', () => {
-    const scale = createColorScale('ordinal', ['x', 'y'], ['#1', '#2'])
-    expect(scale('y')).toBe('#2')
-  })
 })
 
 describe('named schemes (gate decision 26)', () => {
@@ -145,6 +134,5 @@ describe('named schemes (gate decision 26)', () => {
   it('cycles color and dash at the size of a six-color scheme', () => {
     expect(getSeriesStyle(5, 6).dash).toBe(0)
     expect(getSeriesStyle(6, 6).dash).toBe(1)
-    expect(getSeriesStyle(6, 6).colorIndex).toBe(1)
   })
 })

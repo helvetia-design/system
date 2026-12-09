@@ -55,6 +55,42 @@ describe('y domain (S4)', () => {
     expect(getYDomain(gappy, { autoScale: true })).toEqual([5, 5])
   })
 
+  it('widens the domain to the include values', () => {
+    expect(getYDomain(data, { autoScale: true, include: [50] })).toEqual([10, 50])
+    expect(getYDomain(data, { autoScale: true, include: [-5] })).toEqual([-5, 30])
+  })
+
+  it('ignores NaN and Infinity in data and include', () => {
+    const broken: ChartSeries[] = [
+      {
+        name: 'n',
+        series: [
+          { name: 1, value: Number.NaN },
+          { name: 2, value: Number.POSITIVE_INFINITY },
+          { name: 3, value: 7 },
+        ],
+      },
+    ]
+    expect(getYDomain(broken, { autoScale: true, include: [Number.NaN, Number.NEGATIVE_INFINITY] })).toEqual([7, 7])
+  })
+
+  it('returns [0, 0] without data', () => {
+    expect(getYDomain([], { autoScale: true })).toEqual([0, 0])
+  })
+
+  it('includes 0 for all-negative data without autoScale', () => {
+    const negative: ChartSeries[] = [
+      {
+        name: 'n',
+        series: [
+          { name: 1, value: -10 },
+          { name: 2, value: -3 },
+        ],
+      },
+    ]
+    expect(getYDomain(negative, { autoScale: false })).toEqual([-10, 0])
+  })
+
   it('keeps the raw domain without roundDomains', () => {
     expect(buildYScale([0, 33], 100, false).domain()).toEqual([0, 33])
   })

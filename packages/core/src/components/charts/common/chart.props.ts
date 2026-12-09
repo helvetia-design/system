@@ -8,9 +8,17 @@ import type {
   ChartXValue,
 } from './chart.interfaces'
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/
+
+// `new Date('YYYY-MM-DD')` parses as UTC midnight, while ticks and labels use local time.
+const parseDate = (raw: string | number): Date => {
+  const match = typeof raw === 'string' ? DATE_ONLY.exec(raw) : null
+  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(raw)
+}
+
 export const toXValue = (raw: ChartXValue, scaleType: ChartScaleType): ChartXValue => {
   if (scaleType !== 'time' || raw instanceof Date) return raw
-  const date = new Date(raw)
+  const date = parseDate(raw)
   return Number.isNaN(date.getTime()) ? raw : date
 }
 
