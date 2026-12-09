@@ -37,7 +37,7 @@
   "devDependencies": {
     "@helvetia-design/tokens": "0.2.0",
     "autoprefixer": "10.7.0",
-    "cssnano": "9.9.0",
+    "cssnano": "10.0.0",
     "postcss": "8.5.33",
     "sass": "catalog:",
     "tsx": "catalog:",
