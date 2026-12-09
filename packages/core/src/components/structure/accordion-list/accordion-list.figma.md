@@ -14,11 +14,25 @@ sets: # filled in by ds-figma-build — default set first
     figmaComponentKey: 512921d28ceced16fa531810858b132922c1b0da
     figmaMasterNodeId: '8420:8555' # COMPONENT_SET, 160 variants, in Sets › Primary › Column + Box
     defaultVariantNodeId: '8417:6387' # first variant approved by the human 07.12.2026
-    propertyKeys: { summary: 'summary#8421:0', content: 'content#8421:161' }
+    propertyKeys:
+      {
+        summary: 'summary#8421:0',
+        content: 'content#8421:161',
+        show text: 'show text#8689:0',
+        text: 'text#8689:161',
+        show content: 'show content#8689:322',
+      }
   - name: AccordionListInverted
     figmaComponentKey: 4e9a19bff079c71b4da1f524af5b0d9d196939b6
     figmaMasterNodeId: '8421:8783' # COMPONENT_SET, 160 variants, in Sets › Inverted › Column + Box
-    propertyKeys: { summary: 'summary#8421:322', content: 'content#8421:483' }
+    propertyKeys:
+      {
+        summary: 'summary#8421:322',
+        content: 'content#8421:483',
+        show text: 'show text#8689:483',
+        text: 'text#8689:644',
+        show content: 'show content#8689:805',
+      }
 # Fan-out 07.12.2026: Phase 5 approved by the human 07.12.2026 (header, both sets, Variations removed, slot placeholder).
 figmaPage: Core / Structure # page 6231:423; doc frame cloned from 🗂️ Template / Category (2758:156)
 figmaDocFrameNodeId: '8411:6354' # "AccordionList Documentation", cloned from the template 2758:160, appended last in Documentation Frames 6231:426; header filled, status=review
@@ -84,6 +98,26 @@ props:
     figmaPropertyType: excluded # semantics only; the button sets its own typography (host.scss:84). Measured: #header margin 0 (no UA heading margin), plan assumption A resolved
   - name: group
     figmaPropertyType: excluded # behavior only
+  # Figma-only (09.12.2026, UX feedback: default text stayed when content was pasted into the slot) — no code prop.
+  # "text OR slot": two independent booleans, same pattern as the `Item` set's `show content`/`content`. open=true variants only.
+  - name: show text
+    figmaOnly: true
+    figmaProperty: show text
+    figmaPropertyType: boolean
+    default: true
+    node: frame `paragraph` (visible)
+  - name: text # Figma-only convenience for a plain paragraph in the code `content`/default slot
+    figmaOnly: true
+    figmaProperty: text
+    figmaPropertyType: text
+    node: TEXT `text` (characters)
+    default: Content
+  - name: show content
+    figmaOnly: true
+    figmaProperty: show content
+    figmaPropertyType: boolean
+    default: false
+    node: SLOT `content` (visible)
 
 states:
   figmaProperty: state
@@ -129,9 +163,10 @@ slots:
     position: first # inside content › inner
     content: family-like # nested rows or paragraphs
     preferred: [AccordionList, AccordionListInverted] # AccordionListInverted's slot prefers AccordionListInverted first
-    defaultFill: 'one TEXT layer "Content", padding-block Accordion/List/Content/PaddingY (gate Q4)'
-    shownWhen: open=true # content part not rendered in Figma for open=false
-    figmaPropertyKey: null
+    defaultFill: 'empty (09.12.2026); the default text is the sibling frame `paragraph` (padding-block Accordion/List/Content/PaddingY, gate Q4) › TEXT `text` before the slot (Figma-only `show text` / `text`)'
+    shownWhen: open=true and show content # content part not rendered in Figma for open=false; slot visible bound to `show content`
+    figmaPropertyKey: { AccordionList: 'content#8421:161', AccordionListInverted: 'content#8421:483' }
+    visibleProperty: { AccordionList: 'show content#8689:322', AccordionListInverted: 'show content#8689:805' }
 
 device:
   responsiveBindings:
@@ -513,7 +548,7 @@ figmaStructure:
   component: 'VERTICAL, FILL width (behavior: fill), no fill; children header · content(open=true only)'
   header: 'VERTICAL, minHeight List/Size/<size>/MinHeight, fill List/Color/Background/Base; child summary FILL'
   summary: 'HORIZONTAL, counter-axis center, minHeight as header, padding Y List/Size/<size>/PaddingY, X List/PaddingX, itemSpacing Summary/Gap, fill per state (Background/Hover|Active, else none); children label (FILL, wraps, textAutoResize HEIGHT) · marker (marker position=left → first) · bottom-line (ABSOLUTE, bottom-pinned, FILL width, height Border/Width, fill Border/<state>) · focus ring (state=focus: ABSOLUTE inset 0, radius Accordion/Radius, inner + outer ring frames, outside strokes)'
-  content: 'open=true only: VERTICAL › SLOT content (default TEXT "Content", padding Y Content/PaddingY) + bottom-line (ABSOLUTE, bottom, Border/Base)'
+  content: 'open=true only: VERTICAL › paragraph (padding Y Content/PaddingY, visible = show text) › TEXT text (characters = text, "Content") · SLOT content (empty, visible = show content) + bottom-line (ABSOLUTE, bottom, Border/Base)'
 
 measurements: # confirmed by the human 07.12.2026 (measured 07.12.2026, Edge headless, 1280 / 800 / 375 px, accordion-list.visual.html)
   drawnOption: base
@@ -675,7 +710,7 @@ measurements: # confirmed by the human 07.12.2026 (measured 07.12.2026, Edge hea
   padding-x, 8 gap, 2 line, 24 × 16 marker, 16 × 16 icon (pad 1), 16 content padding-y, indent
   24/24/32, summary 16/700/130% Baloise Create Headline.
 - `#header` (`h3`) measured margin 0 — the plan's UA-margin assumption does not apply.
-- No `variations:`: the family has no `show <name>` boolean.
+- No `variations:`: `show text` / `show content` (09.12.2026) are Figma-only, no code variation.
 - `Accordion/Radius/Base` and `Accordion/Summary/Font/*` are not in DS - Foundation or the published
   Design Tokens library (checked 08.12.2026). Radius is `🧩 Component/Accordion/Radius` (13:2902).
 

@@ -106,6 +106,10 @@ Pick the variant that shows the **most parts at once** — a conditional part (a
 close button) needs a variant where it is present, or the diagram documents a part nobody can
 see. State which variant you chose and why.
 
+A part with no visible boundary of its own (a header row, a content region — `ds-steps`,
+`ds-accordion`) gets a purple dashed `outline-<letter>` on its box, so it's clear what the marker
+labels. Details in Phase 7, step 2.
+
 ### Phase 3: Legend
 
 One entry per part: the number, the `part` name exactly as it appears in the tag, and one line
