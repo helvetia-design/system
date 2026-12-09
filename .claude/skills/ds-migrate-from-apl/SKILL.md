@@ -24,6 +24,11 @@ do not restate their work here.
   whose dependencies do not exist in the design system yet is **out** of scope, not a blocker.
 - Optional: screenshots of the component as the consuming applications see it today.
 
+Check [REFERENCE.md](REFERENCE.md) first. If the Angular Material component underneath has **no
+APL wrapper at all** (APL never built one), there is no source to migrate — this is not a
+migration. Say so, name the Material component, and hand off to `ds-plan-component` (parity
+target: Angular Material's own API, not APL) and `ds-material-gap`. Do not start step 1.
+
 ## 1. Read the source
 
 ```bash
@@ -31,7 +36,13 @@ node -e "console.log(require('./.claude/skills/_shared/ds-context').loadDsContex
 ```
 
 That prints `sourceRoot`, `theme`, `targets`, `defaultTarget`, `integrationApp` and the `migrated`
-map. Then read, under `<sourceRoot>/<component>/`:
+map — declared in the **extensions repo's** `ds-context.json`. Running this from this repo (or any
+repo without that block) prints `undefined`; that is expected, not a broken checkout. If step 2
+below lands the component here anyway, ask for the APL checkout path directly rather than trusting
+`sourceRoot` — it is a relative path that only resolves from the extensions repo's own working
+directory.
+
+Then read, under `<sourceRoot>/<component>/`:
 
 - every `*.component.ts` — the family of tags, their `@Input`s, `@Output`s and `ng-content` slots
 - every `*.component.html` — which child tags are projected where, and what the component styles
