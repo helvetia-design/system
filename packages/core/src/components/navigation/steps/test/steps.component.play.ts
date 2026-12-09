@@ -300,6 +300,258 @@ test.describe('navigation variant', () => {
   })
 })
 
+const NAV = `
+  <ds-steps label="Checkout">
+    <ds-step name="first" label="Cart" done><a href="#first">Cart</a></ds-step>
+    <ds-step name="second" label="Shipping" invalid><a href="#second" aria-current="step">Shipping</a></ds-step>
+    <ds-step name="third" label="Payment"><a href="#third">Payment</a></ds-step>
+  </ds-steps>
+`
+
+test.describe('ds-step parts (F1)', () => {
+  test('exposes circle, label and connector parts', async ({ page }) => {
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+    const step = page.locator('ds-step[name="a"]')
+
+    await expect(step.locator('[part="circle"]')).toHaveCount(1)
+    await expect(step.locator('[part="label"]')).toHaveCount(1)
+    await expect(step.locator('[part="connector"]')).toHaveCount(1)
+  })
+})
+
+test.describe('navigation variant — done and invalid colors (F4)', () => {
+  test('done and invalid links use their own label color', async ({ page }) => {
+    await page.mount(NAV)
+    const color = (name: string) => page.locator(`ds-step[name="${name}"] a`).evaluate(el => getComputedStyle(el).color)
+
+    const [done, invalid, base] = [await color('first'), await color('second'), await color('third')]
+    expect(done).not.toBe(base)
+    expect(invalid).not.toBe(base)
+  })
+})
+
+test.describe('accessible names (F5, F6, F7)', () => {
+  test('mobile panels tabs keep their accessible name', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.mount(`<ds-steps>${PANELS}</ds-steps>`)
+
+    await expect(page.getByRole('tab', { name: 'Cart' })).toHaveCount(1)
+    await expect(page.locator('ds-step[name="a"] [part="label"]')).not.toHaveCSS('display', 'none')
+  })
+
+  test('done and invalid status is part of the tab name', async ({ page }) => {
+    await page.mount(`
+      <ds-steps value="c">
+        <ds-step name="a" label="Cart" done></ds-step>
+        <ds-step name="b" label="Shipping" invalid></ds-step>
+        <ds-step name="c" label="Payment"></ds-step>
+        <ds-step-panel for="a">A</ds-step-panel>
+        <ds-step-panel for="b">B</ds-step-panel>
+        <ds-step-panel for="c">C</ds-step-panel>
+      </ds-steps>
+    `)
+
+    // Chrome may insert a space before the comma where the status span starts
+    await expect(page.getByRole('tab', { name: /^Cart ?, abgeschlossen$/ })).toHaveCount(1)
+    await expect(page.getByRole('tab', { name: /^Shipping ?, Fehler$/ })).toHaveCount(1)
+    await expect(page.getByRole('tab', { name: 'Payment', exact: true })).toHaveCount(1)
+  })
+
+  test('navigation list items expose the status text', async ({ page }) => {
+    await page.mount(NAV)
+
+    await expect(page.locator('ds-step[name="first"]')).toContainText('abgeschlossen')
+    await expect(page.locator('ds-step[name="second"]')).toContainText('Fehler')
+  })
+
+  test('uses a "Schritt n" fallback (default language de) name and warns once for a label-less tab', async ({
+    page,
+  }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('[ds-step]')) warnings.push(msg.text())
+    })
+    await page.mount(`
+      <ds-steps>
+        <ds-step name="a" label="Cart"></ds-step>
+        <ds-step name="b"></ds-step>
+        <ds-step-panel for="a">A</ds-step-panel>
+        <ds-step-panel for="b">B</ds-step-panel>
+      </ds-steps>
+    `)
+
+    await expect(page.getByRole('tab', { name: 'Schritt 2' })).toHaveCount(1)
+    await page.locator('ds-step[name="b"]').evaluate(el => ((el as HTMLDsStepElement).done = true))
+    await page.waitForChanges()
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]).toContain('Schritt 2')
+  })
+})
+
+test.describe('landmark and tablist names', () => {
+  test('tablist is named from label', async ({ page }) => {
+    await page.mount(`<ds-steps label="Checkout">${PANELS}</ds-steps>`)
+    await expect(page.getByRole('tablist', { name: 'Checkout' })).toHaveCount(1)
+  })
+
+  test('navigation landmark falls back to a translated name', async ({ page }) => {
+    await page.mount(NAV.replace(' label="Checkout"', ''))
+    await expect(page.getByRole('navigation', { name: 'Schritte' })).toHaveCount(1)
+  })
+
+  test('warns when no navigation step has aria-current', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('aria-current')) warnings.push(msg.text())
+    })
+    await page.mount(`
+      <ds-steps label="Checkout">
+        <ds-step name="a" label="Cart"><a href="#a">Cart</a></ds-step>
+      </ds-steps>
+    `)
+    await page.waitForChanges()
+    expect(warnings).toHaveLength(1)
+  })
+})
+
+test.describe('navigation variant — disabled (F13)', () => {
+  const MOUNT = `
+    <button id="before">Before</button>
+    <ds-steps label="Checkout">
+      <ds-step name="a" label="Cart"><a href="#a" aria-current="step">Cart</a></ds-step>
+      <ds-step name="b" label="Shipping" disabled><a href="#b" tabindex="3">Shipping</a></ds-step>
+      <ds-step name="c" label="Payment"><a href="#c">Payment</a></ds-step>
+    </ds-steps>
+  `
+
+  test('disabled link is aria-disabled and out of the tab order', async ({ page }) => {
+    await page.mount(MOUNT)
+    const link = page.locator('ds-step[name="b"] a')
+
+    await expect(link).toHaveAttribute('aria-disabled', 'true')
+    await expect(link).toHaveAttribute('tabindex', '-1')
+    await page.locator('#before').focus()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('ds-step[name="a"] a')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('ds-step[name="c"] a')).toBeFocused()
+  })
+
+  test('clicking a disabled link does not navigate', async ({ page }) => {
+    await page.mount(MOUNT)
+
+    await page.locator('ds-step[name="b"] a').click({ force: true })
+
+    expect(new URL(page.url()).hash).not.toBe('#b')
+  })
+
+  test('re-enabling restores the consumer attributes', async ({ page }) => {
+    await page.mount(MOUNT)
+    const step = page.locator('ds-step[name="b"]')
+    const link = step.locator('a')
+
+    await step.evaluate(el => ((el as HTMLDsStepElement).disabled = false))
+    await page.waitForChanges()
+
+    await expect(link).not.toHaveAttribute('aria-disabled', /.*/)
+    await expect(link).toHaveAttribute('tabindex', '3')
+    await link.click()
+    expect(new URL(page.url()).hash).toBe('#b')
+  })
+
+  test('middle-clicking a disabled link does not open it in a new tab', async ({ page, context }) => {
+    await page.mount(MOUNT)
+    const link = page.locator('ds-step[name="b"] a')
+
+    let openedPopup = false
+    context.on('page', () => (openedPopup = true))
+    await link.dispatchEvent('auxclick', { button: 1 })
+    await page.waitForTimeout(100)
+
+    expect(openedPopup).toBe(false)
+  })
+
+  test('reparenting without a re-render keeps the link disabled', async ({ page }) => {
+    await page.mount(MOUNT)
+    const link = page.locator('ds-step[name="b"] a')
+
+    await page.evaluate(() => {
+      const newParent = document.createElement('div')
+      document.body.appendChild(newParent)
+      newParent.appendChild(document.querySelector('ds-steps')!)
+    })
+    await page.waitForChanges()
+
+    await expect(link).toHaveAttribute('aria-disabled', 'true')
+    await expect(link).toHaveAttribute('tabindex', '-1')
+    await link.click({ force: true })
+    expect(new URL(page.url()).hash).not.toBe('#b')
+  })
+
+  test('disables a link that replaces the originally slotted one', async ({ page }) => {
+    await page.mount(MOUNT)
+    const step = page.locator('ds-step[name="b"]')
+
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.href = '#b'
+      link.textContent = 'Shipping'
+      document.querySelector('ds-step[name="b"]')!.replaceChildren(link)
+    })
+    await page.waitForChanges()
+
+    const newLink = step.locator('a')
+    await expect(newLink).toHaveAttribute('aria-disabled', 'true')
+    await expect(newLink).toHaveAttribute('tabindex', '-1')
+    await newLink.click({ force: true })
+    expect(new URL(page.url()).hash).not.toBe('#b')
+  })
+})
+
+test.describe('last visible step (F9)', () => {
+  test('hides the connector of the last visible step when a later step is hidden', async ({ page }) => {
+    await page.mount(`
+      <ds-steps>
+        <ds-step name="a" label="Cart"></ds-step>
+        <ds-step name="b" label="Shipping"></ds-step>
+        <ds-step name="c" label="Payment" hidden></ds-step>
+        <ds-step-panel for="a">A</ds-step-panel>
+        <ds-step-panel for="b">B</ds-step-panel>
+      </ds-steps>
+    `)
+
+    await expect(page.locator('ds-step[name="b"] [part="connector"]')).toBeHidden()
+    await expect(page.locator('ds-step[name="a"] [part="connector"]')).toBeVisible()
+  })
+})
+
+test.describe('check icon color (F8)', () => {
+  test('done circle passes its text token to the check icon', async ({ page }) => {
+    await page.mount(`
+      <ds-steps value="b" style="--steps-circle-color-text-done: rgb(255, 0, 0)">
+        <ds-step name="a" label="Cart" done></ds-step>
+        <ds-step name="b" label="Shipping"></ds-step>
+        <ds-step-panel for="a">A</ds-step-panel>
+        <ds-step-panel for="b">B</ds-step-panel>
+      </ds-steps>
+    `)
+    const icon = page.locator('ds-step[name="a"] ds-icon')
+
+    const iconColor = await icon.evaluate(el => getComputedStyle(el).getPropertyValue('--_icon-color').trim())
+    expect(iconColor).toBe('rgb(255, 0, 0)')
+  })
+})
+
+test.describe('RTL (F12)', () => {
+  test('vertical label spacing uses the inline-start side', async ({ page }) => {
+    await page.mount(`<div dir="rtl"><ds-steps vertical>${PANELS}</ds-steps></div>`)
+    const label = page.locator('ds-step[name="a"] [part="label"]')
+
+    await expect(label).toHaveCSS('margin-left', '0px')
+    await expect(label).not.toHaveCSS('margin-right', '0px')
+  })
+})
+
 test.describe('label', () => {
   test('names the tablist in panels mode', async ({ page }) => {
     await page.mount(`<ds-steps label="Checkout progress">${PANELS}</ds-steps>`)

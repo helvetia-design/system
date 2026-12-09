@@ -75,7 +75,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 0     | `ds-label`        | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 5.8    | –         | 🟢 CSS-first  |
 | 0     | `ds-number-input` | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 11.7   | –         | 👻 Shadow DOM |
 | 0     | `ds-phone-input`  | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 23.5   | –         | 👻 Shadow DOM |
-| 0     | `ds-radio`        | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 24.9   | –         | 🟢 CSS-first  |
+| 0     | `ds-radio`        | Forms      | –                                                                         | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 24.9   | –         | 🟢 CSS-first  |
 | 0     | `ds-select`       | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 53.8   | –         | 👻 Shadow DOM |
 | 0     | `ds-slider`       | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 17.5   | –         | 👻 Shadow DOM |
 | 0     | `ds-textarea`     | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 12.0   | –         | 🟢 CSS-first  |
@@ -85,7 +85,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 0     | `ds-sheet`        | Overlays   | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 2.1    | –         | 👻 Shadow DOM |
 | 1     | `ds-datepicker`   | Forms      | `ds-icon`                                                                 | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 49.1   | –         | 👻 Shadow DOM |
 | 1     | `ds-segment`      | Forms      | `ds-icon`                                                                 | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 18.3   | –         | 👻 Shadow DOM |
-| 1     | `ds-steps`        | Navigation | `ds-icon`                                                                 | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 15.2   | –         | 👻 Shadow DOM |
+| 1     | `ds-steps`        | Navigation | `ds-icon`                                                                 | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 15.2   | –         | 👻 Shadow DOM |
 | 1     | `ds-app-navbar`   | Navigation | `ds-icon`                                                                 | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 34.4   | 1         | 👻 Shadow DOM |
 | 1     | `ds-app-footer`   | Structure  | `ds-divider`, `ds-icon`, `ds-logo`                                        | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 10.1   | 1         | 👻 Shadow DOM |
 | 2     | `ds-counter`      | Forms      | `ds-button`                                                               | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 11.3   | –         | 👻 Shadow DOM |
