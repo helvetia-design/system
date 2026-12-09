@@ -117,8 +117,6 @@
           <ds-hint label="With link" color="info">Read the <a href="#terms">terms</a> before you continue.</ds-hint>
         </section>
 
-        <!-- Reference mode: hint anchored to a disabled-interactive button, no trigger icon.
-             Gate preview: the panels pre-open on load. -->
         <!-- Form control: hint right after the label, outside <label> so the input's name stays the label text -->
         <section data-testid="form-label" style="min-height: 24rem">
           <div class="ds-field" style="max-width: 24rem">
@@ -136,6 +134,7 @@
           </div>
         </section>
 
+        <!-- Reference mode: hint anchored to a disabled-interactive button, no trigger icon -->
         <section data-testid="notch-modes-bottom" style="min-height: 16rem; padding: 3rem 12rem">
           <ds-button id="ref-bottom" disabled-interactive>Submit</ds-button>
           <ds-hint reference="ref-bottom" color="danger" label="Please check your input" placement="bottom">
@@ -149,13 +148,6 @@
             Changing the date resets your selection.
           </ds-hint>
         </section>
-
-        <script>
-          // gate preview only: the visual tests open the panels themselves
-          customElements.whenDefined('ds-hint').then(() => {
-            setTimeout(() => document.querySelectorAll('ds-hint[reference]').forEach(h => h.present()), 800)
-          })
-        </script>
       </main>
     </ds-root>
   </body>

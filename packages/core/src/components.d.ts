@@ -550,9 +550,9 @@ export namespace Components {
          */
         "flat": boolean;
         /**
-          * @default false
+          * @default ''
          */
-        "hasHint": boolean;
+        "hintColor": string;
         /**
           * Specifies the URL of the page the link goes to
           * @default ''
@@ -6008,9 +6008,9 @@ declare namespace LocalJSX {
          */
         "form"?: string;
         /**
-          * @default false
+          * @default ''
          */
-        "hasHint"?: boolean;
+        "hintColor"?: string;
         /**
           * Specifies the URL of the page the link goes to
           * @default ''
@@ -9886,7 +9886,7 @@ declare namespace LocalJSX {
         "tooltipPlacement": TooltipPlacement;
         "a11yLabel": string;
         "a11yDescription": string;
-        "hasHint": boolean;
+        "hintColor": string;
         "a11yHaspopup": string;
     }
     interface DsButtonGroupAttributes {

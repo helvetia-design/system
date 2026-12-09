@@ -436,7 +436,7 @@ test.describe('reference mode', () => {
   })
 
   test(
-    'should open a drawer on tap, without the tooltip or dsClick, and return to the tooltip once closed',
+    'should open a drawer on tap, without a tooltip or dsClick, and return focus once closed',
     { tag: '@touch' },
     async ({ page }) => {
       await page.mount(markup())
@@ -448,18 +448,29 @@ test.describe('reference mode', () => {
       await expect(drawer.getByRole('dialog', { name: 'Bitte Eingaben prüfen' })).toBeVisible()
       await expect(page.locator('ds-hint-text')).toBeVisible()
       await expect(page.locator('ds-hint .hint-title > ds-icon')).toHaveAttribute('name', 'alert-triangle')
-      // the drawer's × brings its own tooltip, so the hint panel is the first one
-      await expect(panel(page).first()).toHaveAttribute('aria-hidden', 'true')
+      await expect(page.locator('ds-hint > ds-tooltip')).toHaveCount(0)
       expect(clicks).toHaveReceivedEventTimes(0)
 
       await page.locator('ds-hint ds-drawer ds-close').tap()
       await expect(drawer).toHaveCount(0)
       await expect(page.locator('ds-button#x button')).toBeFocused()
-      // focus came back programmatically after a tap, so the tooltip stays closed
-      await expect(panel(page)).toHaveAttribute('aria-hidden', 'true')
-      await expect(page.locator('ds-hint ds-tooltip .hint-content')).toHaveCount(1)
+      await expect(page.locator('ds-hint > ds-tooltip')).toHaveCount(0)
     },
   )
+
+  test('should open a drawer instead of the hover tooltip at the touch breakpoint, also for a mouse', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.mount(markup())
+    const button = page.locator('ds-button#x')
+
+    await button.hover()
+    await expect(page.locator('ds-hint > ds-tooltip')).toHaveCount(0)
+
+    await button.click()
+    await expect(page.locator('ds-hint ds-drawer').getByRole('dialog', { name: 'Bitte Eingaben prüfen' })).toBeVisible()
+  })
 
   // iOS neither focuses nor hovers on tap: a bare touch pointerdown and click, so focus never was on the button
   test('should return focus to the button after the drawer closes, also when the tap did not focus it', async ({
@@ -477,14 +488,21 @@ test.describe('reference mode', () => {
     await expect(page.locator('ds-button#x button')).toBeFocused()
   })
 
-  test('should show an info icon in the described disabledInteractive button and remove it with the hint', async ({
+  test('should show the hint state icon in the described disabledInteractive button and remove it with the hint', async ({
     page,
   }) => {
     await page.mount(markup())
     const icon = page.locator('ds-button#x [part="icon-hint"]')
 
-    await expect(icon).toHaveAttribute('name', 'info-circle')
+    await expect(icon).toHaveAttribute('name', 'alert-triangle')
     await expect(icon).toHaveAttribute('aria-hidden', 'true')
+    await expect(icon).toHaveAttribute('style', /--ds-hint-warning-trigger-color-icon-base/)
+
+    await page.locator('ds-hint').evaluate((el: HTMLDsHintElement) => (el.color = 'danger'))
+    await expect(icon).toHaveAttribute('name', 'alert-octagon')
+    await page.locator('ds-hint').evaluate((el: HTMLDsHintElement) => (el.color = 'info'))
+    await expect(icon).toHaveAttribute('name', 'info-circle')
+    await expect(icon).toHaveAttribute('style', /--ds-hint-info-trigger-color-icon-base/)
     await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveCount(1)
 
     await page.locator('ds-button#x').evaluate((el: HTMLDsButtonElement) => (el.disabledInteractive = false))

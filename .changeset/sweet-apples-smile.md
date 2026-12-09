@@ -7,7 +7,7 @@
 **hint**: The hint panel is now dark like the toast, with the state icon beside the title and a × top right on desktop and touch. The drawer's full-width close button is gone.
 **hint**: The info icon no longer shows a hover tooltip; it highlights on hover and keeps its accessible label. The `closeLabel` prop has no effect anymore, the × is translated automatically.
 **hint/tooltip**: A hint attached to another element (`reference`) shows the same dark panel with a notch.
-**hint/button**: A hint attached to a `disabledInteractive` button adds an info icon after the button label, and a touch tap on the element opens the hint as a drawer.
+**hint/button**: A hint attached to a `disabledInteractive` button adds its state icon (info, success, warning or danger, in the state color) after the button label, and on touch viewports (mobile, tablet) or a touch tap a click on the element opens the hint as a drawer instead of the hover tooltip.
 **toast**: Every toast now has a bottom border in its state color; a timed toast shows its progress bar there instead.
 **toast/snackbar**: Danger toasts and toasts with an action stay until closed and always show the ×. Each state now has its own icon shape, danger being an octagon.
 **toast**: Toasts now follow the width of a layout container instead of the full page. New `container` option (`default`, `fluid`, `compact`) on `dsToastController.create` and `ds-alert-container`, default `default`. The `detail-page`, `blog-page` and `wide` values never worked and are removed.

@@ -181,7 +181,9 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   /** Opens the hint panel. */
   @Method()
   async present(): Promise<void> {
-    if (this.reference) {
+    if (this.reference && this.isTouch) {
+      this.openReferenceDrawer()
+    } else if (this.reference) {
       await this.tooltipEl?.present()
     } else if (this.isTouch) {
       await this.drawerEl?.present()
@@ -251,15 +253,19 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   }
 
   // iOS focuses nothing and hovers nothing on tap, so reference mode listens for the click itself.
-  // A touch tap opens the drawer (hover has no touch equivalent); mouse and keyboard keep the tooltip.
+  // A touch tap or any click at the touch breakpoint opens the drawer; elsewhere mouse and keyboard keep the tooltip.
   private handleReferenceClick = (): void => {
-    if (this.lastPointerType === 'touch') {
-      this.tooltipEl?.dismiss()
-      this.presentReferenceDrawer = true
-      this.referenceDrawer = true
+    if (this.isTouch || this.lastPointerType === 'touch') {
+      this.openReferenceDrawer()
     } else {
       this.tooltipEl?.present()
     }
+  }
+
+  private openReferenceDrawer(): void {
+    this.tooltipEl?.dismiss()
+    this.presentReferenceDrawer = true
+    this.referenceDrawer = true
   }
 
   // a tap never focuses the element, so the dialog would hand focus back to <body>: return it to the trigger
@@ -317,7 +323,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   private setDescription(el: HTMLElement, text: string): void {
     if (el.localName === 'ds-button') {
       ;(el as HTMLDsButtonElement).a11yDescription = text
-      ;(el as HTMLDsButtonElement).hasHint = !!text
+      ;(el as HTMLDsButtonElement).hintColor = text ? this.color : ''
     } else if (text) {
       el.setAttribute('aria-description', text)
     } else {
@@ -377,28 +383,31 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   private renderReference() {
     return (
       <Host class={{ [`is-${this.color}`]: true, 'is-reference': true }}>
-        <ds-tooltip
-          ref={el => (this.tooltipEl = el as HTMLDsTooltipElement)}
-          reference={this.reference}
-          placement={this.placement.split('-')[0] as TooltipPlacement}
-          arrow
-          describeTrigger={false}
-        >
-          {/* the slots live in one panel at a time: the drawer takes them while it is open */}
-          {!this.referenceDrawer && (
-            <div class="hint-content">
-              <ds-icon name={alertStateIcon(this.color)} size="md" aria-hidden="true" />
-              <div class="hint-main">
-                <div class="hint-header">
-                  <div class="hint-title">{this.label || <slot name="title" />}</div>
-                </div>
-                <div class="hint-body">
-                  <slot />
+        {/* touch breakpoint: no hover/focus tooltip, a click opens the drawer like the trigger mode */}
+        {!this.isTouch && (
+          <ds-tooltip
+            ref={el => (this.tooltipEl = el as HTMLDsTooltipElement)}
+            reference={this.reference}
+            placement={this.placement.split('-')[0] as TooltipPlacement}
+            arrow
+            describeTrigger={false}
+          >
+            {/* the slots live in one panel at a time: the drawer takes them while it is open */}
+            {!this.referenceDrawer && (
+              <div class="hint-content">
+                <ds-icon name={alertStateIcon(this.color)} size="md" aria-hidden="true" />
+                <div class="hint-main">
+                  <div class="hint-header">
+                    <div class="hint-title">{this.label || <slot name="title" />}</div>
+                  </div>
+                  <div class="hint-body">
+                    <slot />
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-        </ds-tooltip>
+            )}
+          </ds-tooltip>
+        )}
         {this.referenceDrawer && (
           <ds-drawer
             ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}

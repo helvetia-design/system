@@ -37,6 +37,7 @@ import {
 } from './button.interfaces'
 import { i18nDsSpinner } from '../../indicators/spinner/spinner.i18n'
 import { TOOLTIP_PLACEMENTS, type TooltipPlacement } from '../../overlays/tooltip/tooltip.interfaces'
+import { alertState, alertStateIcon } from '../../overlays/alert/alert-state'
 
 /**
  * Button provides a clickable element for triggering actions, submitting forms, or navigating — supporting text, icons, or both.
@@ -48,7 +49,7 @@ import { TOOLTIP_PLACEMENTS, type TooltipPlacement } from '../../overlays/toolti
  * @part label - The text label wrapper (`<span>`).
  * @part description - The visually hidden accessible description (rendered when `a11yDescription` is set).
  * @part icon-right - The trailing icon wrapper.
- * @part icon-hint - The info icon shown while a `ds-hint` describes the `disabledInteractive` button.
+ * @part icon-hint - The state icon of the `ds-hint` describing the `disabledInteractive` button, in the hint's state color.
  * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
  */
 @Component({
@@ -287,10 +288,10 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly a11yDescription: string = ''
 
   /**
-   * @internal Set by `ds-hint` in reference mode: a `disabledInteractive` button then shows an info icon after its label.
+   * @internal Set by `ds-hint` in reference mode to its color: a `disabledInteractive` button then shows that state's icon after its label. Empty means no hint.
    */
   @Prop()
-  readonly hasHint: boolean = false
+  readonly hintColor: string = ''
 
   /**
    * A11y attributes for the native button element.
@@ -528,6 +529,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
 
   render() {
     const { elementType, download, href, rel, target, name, value } = this
+    const hintState = alertState(this.hintColor)
     const size = this.size || undefined
     const TagType = !hasValue(this.href) ? 'button' : 'a'
     const attrs =
@@ -621,8 +623,15 @@ export class Button implements DsComponentInterface, DsConfigObserver {
             ''
           )}
           {/* cue that the disabled button explains itself; decorative, the whole button is the hint trigger */}
-          {this.hasHint && this.isDisabledInteractive && !this.square && !hasValue(this.iconRight) ? (
-            <ds-icon part="icon-hint" class="icon-right" name="info-circle" size={size} aria-hidden="true" />
+          {hintState && this.isDisabledInteractive && !this.square && !hasValue(this.iconRight) ? (
+            <ds-icon
+              part="icon-hint"
+              class="icon-right"
+              name={alertStateIcon(hintState)}
+              size={size}
+              style={{ '--icon-color': `var(--ds-hint-${hintState}-trigger-color-icon-base)` }}
+              aria-hidden="true"
+            />
           ) : (
             ''
           )}
