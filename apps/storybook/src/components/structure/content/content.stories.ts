@@ -73,7 +73,7 @@ export const Layout = Story({
 </ds-content>`,
   ),
   args: {
-    layout: 'horizontal',
+    direction: 'row',
     space: 'normal',
   },
 })

@@ -64,6 +64,7 @@
 :host(.is-done) .circle {
   background-color: var(--_steps-circle-color-bg-done);
   color: var(--_steps-circle-color-text-done);
+  --mod-icon-color: var(--_steps-circle-color-text-done);
 }
 
 // State: invalid
@@ -112,6 +113,11 @@
   opacity: var(--_steps-step-opacity-disabled);
 }
 
+.step-status,
+.step-label.is-fallback {
+  @include visually-hidden();
+}
+
 // ─── Connector line ──────────────────────────────────────────────────────────
 // Absolutely positioned from center of this step to center of the next step.
 // Works because all steps have equal flex: 1 widths.
@@ -120,8 +126,8 @@
   position: absolute;
   top: calc(var(--_steps-circle-size) / 2);
   transform: translateY(-50%);
-  left: calc(50% + var(--_steps-circle-size) / 2 + var(--_steps-connector-gap));
-  right: calc(-50% + var(--_steps-circle-size) / 2 + var(--_steps-connector-gap));
+  inset-inline-start: calc(50% + var(--_steps-circle-size) / 2 + var(--_steps-connector-gap));
+  inset-inline-end: calc(-50% + var(--_steps-circle-size) / 2 + var(--_steps-connector-gap));
   height: var(--_steps-connector-height);
   border-radius: var(--_steps-connector-radius);
   background-color: var(--_steps-connector-color);
@@ -133,8 +139,9 @@
   background-color: var(--_steps-connector-color-filled);
 }
 
-// Last step has no connector line to the right
-:host(:last-of-type) .connector {
+// The last (visible) step has no connector line to a next step
+:host(:last-of-type) .connector,
+:host(.is-last) .connector {
   display: none;
 }
 
@@ -151,14 +158,16 @@
     --mod-icon-inner-size: var(--ds-icon-size-sm);
   }
 
-  .step-label {
-    display: none;
+  // Panels mode: the label is the tab's accessible name, so hide it visually instead of removing it.
+  // Vertical and navigation layouts keep it visible.
+  :host(:not(.is-vertical, .is-navigation)) .step-label {
+    @include visually-hidden();
   }
 
   .connector {
     top: calc(var(--_steps-circle-size-sm) / 2);
-    left: calc(50% + var(--_steps-circle-size-sm) / 2 + var(--_steps-connector-gap));
-    right: calc(-50% + var(--_steps-circle-size-sm) / 2 + var(--_steps-connector-gap));
+    inset-inline-start: calc(50% + var(--_steps-circle-size-sm) / 2 + var(--_steps-connector-gap));
+    inset-inline-end: calc(-50% + var(--_steps-circle-size-sm) / 2 + var(--_steps-connector-gap));
   }
 }
 
@@ -186,8 +195,8 @@
 :host(.is-vertical) .step-label {
   display: block;
   margin-top: 0;
-  margin-left: var(--_steps-step-gap-vertical);
-  text-align: left;
+  margin-inline-start: var(--_steps-step-gap-vertical);
+  text-align: start;
   white-space: normal;
 }
 
@@ -224,9 +233,19 @@
   color: var(--_steps-step-color-selected);
 }
 
+:host(.is-navigation.is-done) ::slotted(a) {
+  color: var(--_steps-step-color-done);
+}
+
+:host(.is-navigation.is-invalid) ::slotted(a) {
+  color: var(--_steps-step-color-invalid);
+}
+
 :host(.is-navigation.is-disabled) ::slotted(a) {
   color: var(--_steps-step-color-disabled);
   opacity: var(--_steps-step-opacity-disabled);
+  // Blocks middle-click/auxclick and the context menu's "open in new tab", not just the primary click handled in JS
+  pointer-events: none;
 }
 
 :host(.is-navigation) ::slotted(a:focus-visible) {
@@ -237,8 +256,8 @@
 // Navigation + vertical: label to the right
 :host(.is-navigation.is-vertical) ::slotted(a) {
   margin-top: 0;
-  margin-left: var(--_steps-step-gap-vertical);
-  text-align: left;
+  margin-inline-start: var(--_steps-step-gap-vertical);
+  text-align: start;
   white-space: normal;
 }
 

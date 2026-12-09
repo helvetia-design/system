@@ -126,6 +126,40 @@
             </ds-list>
           </div>
         </section>
+
+        <!-- Markers -->
+        <section data-testid="markers">
+          <span>Markers</span>
+          <ds-accordion-list marker="plus">
+            <span slot="summary">Plus, closed</span>
+            <p slot="content">Content.</p>
+          </ds-accordion-list>
+          <ds-accordion-list marker="plus" open>
+            <span slot="summary">Plus, open</span>
+            <p slot="content">Content.</p>
+          </ds-accordion-list>
+          <ds-accordion-list marker="none">
+            <span slot="summary">No marker, closed</span>
+            <p slot="content">Content.</p>
+          </ds-accordion-list>
+          <ds-accordion-list marker="none" open>
+            <span slot="summary">No marker, open</span>
+            <p slot="content">Content.</p>
+          </ds-accordion-list>
+        </section>
+
+        <!-- Disabled -->
+        <section data-testid="disabled">
+          <span>Disabled</span>
+          <ds-accordion-list disabled>
+            <span slot="summary">Disabled row closed</span>
+            <p slot="content">Content.</p>
+          </ds-accordion-list>
+          <ds-accordion-list disabled open>
+            <span slot="summary">Disabled row open</span>
+            <p slot="content">Content.</p>
+          </ds-accordion-list>
+        </section>
       </main>
     </ds-root>
   </body>

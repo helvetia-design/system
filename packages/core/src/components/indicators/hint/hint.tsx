@@ -123,6 +123,11 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   @Type('string')
   readonly triggerLabel: string | undefined = undefined
 
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
   componentDidLoad(): void {
     this.wirePopupTrigger()
     if (!this.hasTitle) this.log('a hint requires a title: set `label` or the `title` slot')
@@ -159,6 +164,15 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
     }
   }
 
+  @ListenToBreakpoints()
+  listenToBreakpoint(breakpoints: DsBreakpoints): void {
+    const wasTouch = this.isTouch
+    this.isTouch = breakpoints.touch
+    if (wasTouch !== this.isTouch) {
+      this.isOpen = false
+    }
+  }
+
   /**
    * PUBLIC METHODS
    * ─────────────────────────────────────────────────────
@@ -192,7 +206,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   /** Toggles the hint panel open or closed. */
   @Method()
   async toggle(): Promise<void> {
-    this.isOpen ? this.dismiss() : this.present()
+    return this.isOpen ? this.dismiss() : this.present()
   }
 
   /**
@@ -231,15 +245,6 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
    * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
-
-  @ListenToBreakpoints()
-  listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    const wasTouch = this.isTouch
-    this.isTouch = breakpoints.touch
-    if (wasTouch !== this.isTouch) {
-      this.isOpen = false
-    }
-  }
 
   private handleReferencePointerDown = (ev: PointerEvent): void => {
     this.lastPointerType = ev.pointerType

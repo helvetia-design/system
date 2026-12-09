@@ -35,4 +35,21 @@ test.describe('component', () => {
     await nativeButton.hover()
     await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
   })
+
+  test('should use closeLabel as accessible name and tooltip text', async ({ page }) => {
+    await page.mount(`
+      <ds-close close-label="Remove Apple"></ds-close>
+    `)
+
+    await expect(page.locator('ds-close button')).toHaveAttribute('aria-label', 'Remove Apple')
+    await expect(page.locator('ds-close ds-tooltip')).toHaveText('Remove Apple')
+  })
+
+  test('should use closeLabel as button text of the button variant', async ({ page }) => {
+    await page.mount(`
+      <ds-close button close-label="Remove Apple"></ds-close>
+    `)
+
+    await expect(page.locator('ds-close ds-button')).toHaveText('Remove Apple')
+  })
 })

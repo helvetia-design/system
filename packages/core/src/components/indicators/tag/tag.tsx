@@ -1,10 +1,11 @@
-import { Component, Element, Event, EventEmitter, h, Host, Prop } from '@stencil/core'
+import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import {
   inheritAttributes,
   normalizeDeprecatedTShirtSize,
   Logger,
   type LogInstance,
+  getSlottedText,
   hasValue,
   OneOf,
   Type,
@@ -18,7 +19,16 @@ import {
   type TagPlacement,
   type TagCloseClickDetail,
 } from './tag.interfaces'
-import { DsComponentInterface } from '@global'
+import {
+  DsComponentInterface,
+  DsConfigObserver,
+  DsConfigState,
+  DsLanguage,
+  ListenToConfig,
+  defaultConfig,
+} from '@global'
+import { i18nDsClose } from '../../actions/close/close.i18n'
+import { i18nTag } from './tag.i18n'
 
 /**
  * Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.
@@ -31,7 +41,7 @@ import { DsComponentInterface } from '@global'
   styleUrl: 'tag.host.scss',
   shadow: true,
 })
-export class Tag implements DsComponentInterface {
+export class Tag implements DsComponentInterface, DsConfigObserver {
   log!: LogInstance
 
   @Logger('tag')
@@ -41,15 +51,19 @@ export class Tag implements DsComponentInterface {
 
   @Element() el!: HTMLStencilElement
 
+  @State() language: DsLanguage = defaultConfig.language
+  @State() tagText = ''
+
   private inheritedAttributesClose: { [k: string]: any } = {}
+  private textObserver?: MutationObserver
 
   /**
    * PUBLIC PROPERTY API
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
   /**
-   * The theme type of the tag.
+   * If `true` the tag shows a close button.
    */
   @Prop()
   @Type('boolean')
@@ -84,22 +98,61 @@ export class Tag implements DsComponentInterface {
   readonly size?: TagSize
 
   /**
-   * Emitted when the input got clicked.
+   * Emitted when the close button of the tag is clicked.
    */
   @Event() dsCloseClick!: EventEmitter<TagCloseClickDetail>
 
   /**
    * LIFECYCLE
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
+
+  connectedCallback(): void {
+    this.readTagText()
+    if (typeof MutationObserver === 'undefined') return
+    this.textObserver = new MutationObserver(() => this.readTagText())
+    this.textObserver.observe(this.el, { characterData: true, childList: true, subtree: true })
+  }
+
+  disconnectedCallback(): void {
+    this.textObserver?.disconnect()
+  }
 
   componentWillLoad() {
     this.inheritedAttributesClose = inheritAttributes(this.el, ['tabindex'])
   }
 
   /**
+   * PUBLIC METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  /**
+   * @internal define config for the component
+   */
+  @Method()
+  @ListenToConfig()
+  async configChanged(state: DsConfigState): Promise<void> {
+    this.language = state.language
+  }
+
+  /**
+   * PRIVATE METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  private get closeLabel(): string {
+    if (!this.tagText) return i18nDsClose[this.language].close
+    return i18nTag[this.language].remove.replace('{text}', this.tagText)
+  }
+
+  private readTagText(): void {
+    this.tagText = getSlottedText(this.el).trim()
+  }
+
+  /**
    * RENDER
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
   render() {
@@ -120,6 +173,7 @@ export class Tag implements DsComponentInterface {
         {this.closable && !this.disabled ? (
           <ds-close
             {...this.inheritedAttributesClose}
+            closeLabel={this.closeLabel}
             onClick={(ev: MouseEvent) => this.dsCloseClick.emit(ev)}
           ></ds-close>
         ) : (

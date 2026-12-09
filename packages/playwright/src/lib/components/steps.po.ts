@@ -3,8 +3,11 @@ import { PageObject } from './page-object'
 import { E2ELocator } from '../page/utils'
 
 export class DsSteps extends PageObject {
+  readonly steplist: Locator
+
   constructor(el: E2ELocator) {
     super(el)
+    this.steplist = el.locator('[part="steplist"]')
   }
 
   step(name: string): Locator {
@@ -33,5 +36,17 @@ export class DsSteps extends PageObject {
 
   async assertPanelHidden(name: string) {
     await expect(this.panel(name)).toBeHidden()
+  }
+
+  async assertStepNumber(name: string, n: number) {
+    await expect(this.step(name).locator('.step-number')).toHaveText(String(n))
+  }
+
+  async assertStepFilled(name: string) {
+    await expect(this.step(name)).toHaveClass(/is-filled/)
+  }
+
+  async assertStepNotFilled(name: string) {
+    await expect(this.step(name)).not.toHaveClass(/is-filled/)
   }
 }

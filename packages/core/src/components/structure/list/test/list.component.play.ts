@@ -1,6 +1,17 @@
 import { DsItem, DsList, expect, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
+  test('should render a content-only item at the row min-height', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item><div slot="content">Content</div></ds-item>
+      </ds-list>
+    `)
+
+    const box = await page.locator('ds-item').boundingBox()
+    expect(box?.height).toBe(56)
+  })
+
   test('should not render a download attribute on a link item without download', async ({ page }) => {
     await page.mount(`
       <ds-list>
@@ -107,5 +118,17 @@ test.describe('component', () => {
     await page.keyboard.press('Tab')
 
     await expect(page.locator('#after')).toBeFocused()
+  })
+
+  test('should render a div for an empty variant', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item variant="" label="Plain"></ds-item></ds-list>`)
+
+    await expect(page.locator('ds-item [part=item]')).toHaveJSProperty('tagName', 'DIV')
+  })
+
+  test('should render the caret icon for an empty action-icon on a link item', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item variant="link" label="Open" href="/x" action-icon=""></ds-item></ds-list>`)
+
+    await expect(page.locator('ds-item [part=action-icon]')).toHaveAttribute('name', 'caret-right')
   })
 })

@@ -164,22 +164,27 @@ $host-selector: ('#button');
 // Link
 // --------------------------------
 
-@mixin text-decoration() {
-  --mod-button-text-decoration: var(--ds-button-link-label-text-decoration);
+@mixin text-decoration-geometry() {
   text-underline-offset: var(--ds-button-link-underline-offset);
   // ds-token-check: intentional — reuses ds-link's underline width so link buttons match real links
   text-decoration-thickness: var(--ds-link-underline-width);
 }
 
+// --_button-text-decoration is resolved on :host, so in host mode the override must be set there
 @include hybrid.host($use-host) {
-  :host(.is-link) #button {
-    @include text-decoration();
+  :host(.is-link) {
+    --mod-button-text-decoration: var(--ds-button-link-label-text-decoration);
+
+    #button {
+      @include text-decoration-geometry();
+    }
   }
 }
 
 @include hybrid.styles($css-selector, $use-host) {
   &.is-link {
-    @include text-decoration();
+    --mod-button-text-decoration: var(--ds-button-link-label-text-decoration);
+    @include text-decoration-geometry();
   }
 }
 
@@ -382,8 +387,7 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
 
 // Square
 @mixin shape-square($size: base) {
-  --mod-button-px: 0;
-  --mod-button-gap: 0;
+  --mod-button-px: var(--ds-button-square-padding-x);
   --mod-button-min-height: var(--ds-button-size-#{$size}-min-height);
   --mod-button-min-width: var(--ds-button-size-#{$size}-min-width);
 }
@@ -394,18 +398,26 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
     @include shape-square();
     --icon-size: var(--ds-icon-size-md);
     --icon-inner-size: var(--ds-icon-size-md);
+    --icon-padding: var(--ds-icon-padding-md);
   }
 
   :host(.is-square.is-sm) {
     @include shape-square(sm);
     --icon-size: var(--ds-icon-size-sm);
     --icon-inner-size: var(--ds-icon-size-sm);
+    --icon-padding: var(--ds-icon-padding-sm);
   }
 
   :host(.is-square.is-lg) {
     @include shape-square(lg);
     --icon-size: var(--ds-icon-size-md);
     --icon-inner-size: var(--ds-icon-size-md);
+    --icon-padding: var(--ds-icon-padding-md);
+  }
+
+  // the empty label would otherwise still be a flex item and take the gap, pushing the icon off-centre
+  :host(.is-square) [part='label'] {
+    display: contents;
   }
 }
 
@@ -414,6 +426,7 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
     @include shape-square();
     --icon-size: var(--ds-icon-size-md);
     --icon-inner-size: var(--ds-icon-size-md);
+    --icon-padding: var(--ds-icon-padding-md);
   }
 
   &.is-square.is-sm,
@@ -421,6 +434,7 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
     @include shape-square(sm);
     --icon-size: var(--ds-icon-size-sm);
     --icon-inner-size: var(--ds-icon-size-sm);
+    --icon-padding: var(--ds-icon-padding-sm);
   }
 
   &.is-square.is-lg,
@@ -428,6 +442,7 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
     @include shape-square(lg);
     --icon-size: var(--ds-icon-size-md);
     --icon-inner-size: var(--ds-icon-size-md);
+    --icon-padding: var(--ds-icon-padding-md);
   }
 }
 
@@ -566,6 +581,11 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
   }
   :host(.is-loading) #button {
     @include button-disabled();
+  }
+  // --_button-text-decoration is resolved on :host, so the disabled override must be set there too
+  :host(.is-disabled),
+  :host(.is-loading) {
+    --mod-button-text-decoration: var(--ds-button-disabled-label-text-decoration);
   }
 }
 

@@ -80,14 +80,92 @@ test.describe('decimal', () => {
   })
 
   test('should emit null for empty input with decimal="2"', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" value="42" decimal="2"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const inputSpy = await input.el.spyOnEvent('dsInput')
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.clear()
+    expect(inputSpy).toHaveReceivedEventDetail(null)
+
+    await input.blur()
+    await expect.poll(() => changeSpy.length).toBe(1)
+    expect(changeSpy).toHaveReceivedEventDetail(null)
+  })
+
+  test('should round to the decimal places on blur', async ({ page }) => {
     await page.mount(`<ds-number-input label="Label" decimal="2"></ds-number-input>`)
     const input = new DsNumberInput(page.locator('ds-number-input'))
     const changeSpy = await input.el.spyOnEvent('dsChange')
 
-    await input.nativeInput.focus()
+    await input.fill('1.239')
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await input.assertValue('1.24')
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail(1.24)
+  })
+})
+
+test.describe('invalid input', () => {
+  test('should keep the previous value and not fire dsInput when text is pasted', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" value="42"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const inputSpy = await input.el.spyOnEvent('dsInput')
+
+    await input.nativeInput.focus()
+    await input.nativeInput.selectText()
+    await page.keyboard.insertText('abc')
+    await page.waitForChanges()
+
+    await input.assertValue('42')
+    expect(inputSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should keep an empty field empty when text is pasted', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const inputSpy = await input.el.spyOnEvent('dsInput')
+
+    await input.nativeInput.focus()
+    await page.keyboard.insertText('abc')
+    await page.waitForChanges()
+
+    await input.assertValue('')
+    expect(inputSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not accept typed letters in an empty field', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.nativeInput.focus()
+    await page.keyboard.type('abc')
+    await page.waitForChanges()
+
+    await input.assertValue('')
+  })
+})
+
+test.describe('locale formatting', () => {
+  test('should format the value with thousand separators and suffix on blur and on a region change', async ({
+    page,
+  }) => {
+    await page.mount(`<ds-number-input label="Label" decimal="2" suffix="CHF"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.fill('1234.5')
+    await input.blur()
+    await input.assertValue(/^1[’']234\.50 CHF$/)
+
+    await page.evaluate(() => {
+      const config = (window as any).DesignSystem.config
+      config.language = 'en'
+      config.region = 'DE'
+    })
+    await page.waitForChanges()
+
+    await input.assertValue('1.234,50 CHF')
   })
 })
 
@@ -102,6 +180,145 @@ test.describe('onlyPositive', () => {
     await input.blur()
 
     await input.assertValue('5')
+  })
+
+  test('should reject a pasted negative value when onlyPositive', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" only-positive></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const inputSpy = await input.el.spyOnEvent('dsInput')
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.fill('-5')
+
+    await input.assertValue('')
+    expect(inputSpy).toHaveReceivedEventTimes(0)
+
+    await input.blur()
+
+    await input.assertValue('')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should clear a negative value on blur when onlyPositive', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" value="-5" only-positive></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.nativeInput.focus()
+    await input.blur()
+
+    await input.assertValue('')
+  })
+})
+
+test.describe('min and max', () => {
+  test('should keep the value of a readonly field on blur', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" readonly min="0" max="100" value="150"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.nativeInput.focus()
+    await input.blur()
+
+    await input.assertValue('150')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should ignore an invalid bound', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" min="1,5" max="abc"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.fill('7')
+    await input.blur()
+
+    await input.assertValue('7')
+    expect(changeSpy).toHaveReceivedEventDetail(7)
+  })
+
+  test('should warn once per invalid bound', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning') warnings.push(msg.text())
+    })
+    await page.mount(`<ds-number-input label="Label" min="1,5"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.fill('7')
+    await input.blur()
+    await input.nativeInput.focus()
+    await input.blur()
+
+    const boundWarnings = warnings.filter(text => text.includes('[ds-number-input]') && text.includes('min'))
+    expect(boundWarnings).toHaveLength(1)
+  })
+
+  test('should round min up to the decimal places', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" min="0.5"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.fill('0')
+    await input.blur()
+
+    await input.assertValue('1')
+  })
+
+  test('should clamp to max on blur', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" min="0" max="100"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.fill('150')
+    await input.blur()
+
+    await input.assertValue('100')
+    expect(changeSpy).toHaveReceivedEventDetail(100)
+  })
+
+  test('should clamp to min on blur', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" min="10" max="100"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.fill('3')
+    await input.blur()
+
+    await input.assertValue('10')
+    expect(changeSpy).toHaveReceivedEventDetail(10)
+  })
+})
+
+test.describe('typing over a selection', () => {
+  test('should accept a minus sign over a fully selected value', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" value="42"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.nativeInput.focus()
+    await input.nativeInput.evaluate((el: HTMLInputElement) => el.setSelectionRange(0, 2))
+    await input.nativeInput.press('-')
+
+    await input.assertValue('-')
+  })
+
+  test('should replace the selected decimals', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" decimal="2" value="1.55"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.nativeInput.focus()
+    await input.nativeInput.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 4))
+    await input.nativeInput.press('9')
+
+    await input.assertValue('1.9')
+  })
+
+  test('should accept a decimal separator over a fully selected value', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" decimal="2" value="1.55"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.nativeInput.focus()
+    await input.nativeInput.evaluate((el: HTMLInputElement) => el.setSelectionRange(0, 4))
+    await input.nativeInput.press('.')
+
+    await input.assertValue('.')
   })
 })
 
@@ -120,7 +337,11 @@ test.describe('disabled', () => {
     const input = new DsNumberInput(page.locator('ds-number-input'))
     const inputSpy = await input.el.spyOnEvent('dsInput')
 
+    await input.nativeInput.click({ force: true })
+    await page.keyboard.type('7')
+
     await input.assertToBeDisabled()
+    await input.assertValue('42')
     expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
@@ -148,6 +369,54 @@ test.describe('disabled', () => {
     await page.waitForChanges()
 
     expect(await getFormEntries(page)).toEqual([['field', '42']])
+  })
+})
+
+test.describe('readonly', () => {
+  test('should not change value or fire dsChange when readonly', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" value="42" readonly></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.nativeInput.click()
+    await expect(input.nativeInput).toBeFocused()
+    await page.keyboard.type('7')
+    await input.blur()
+
+    await expect(input.nativeInput).toHaveJSProperty('readOnly', true)
+    await input.assertValue('42')
+    await expect(input.el).toHaveJSProperty('value', 42)
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('debounce', () => {
+  test('should delay dsChange by the debounce time', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" debounce="1000"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.fill('123')
+    await input.blur()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect.poll(() => changeSpy.length).toBe(1)
+    expect(changeSpy).toHaveReceivedEventDetail(123)
+  })
+
+  test('should apply a debounce that is set at runtime', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.el.evaluate((el: HTMLDsNumberInputElement) => (el.debounce = 1000))
+    await page.waitForChanges()
+    await input.fill('123')
+    await input.blur()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect.poll(() => changeSpy.length).toBe(1)
+    expect(changeSpy).toHaveReceivedEventDetail(123)
   })
 })
 

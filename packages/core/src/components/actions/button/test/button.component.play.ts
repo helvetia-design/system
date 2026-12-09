@@ -1,4 +1,4 @@
-import { DsButton, expect, test } from '@helvetia-design/playwright'
+import { DsButton, DsPage, expect, getFormEntries, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should not render a download attribute on a link without download', async ({ page }) => {
@@ -263,6 +263,31 @@ test.describe('component', () => {
     await expect(page.locator('ds-button a')).toHaveAttribute('aria-current', 'page')
   })
 
+  for (const inverted of ['', 'inverted']) {
+    test(`should underline a link-colored button (${inverted || 'default'})`, async ({ page }) => {
+      await page.mount(`
+        <ds-button color="link" ${inverted}>Link</ds-button>
+      `)
+
+      const style = await page.locator('ds-button button').evaluate(el => {
+        const s = getComputedStyle(el)
+        return [s.textDecorationLine, s.textDecorationThickness, s.textUnderlineOffset]
+      })
+
+      expect(style).toEqual(['underline', '2px', '4px'])
+    })
+  }
+
+  for (const attr of ['disabled', 'loading']) {
+    test(`should not underline a ${attr} link-colored button`, async ({ page }) => {
+      await page.mount(`
+        <ds-button color="link" ${attr}>Link</ds-button>
+      `)
+
+      await expect(page.locator('ds-button button')).toHaveCSS('text-decoration-line', 'none')
+    })
+  }
+
   test('should show a11yTitle as tooltip instead of native title', async ({ page }) => {
     await page.mount(`
       <ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>
@@ -317,6 +342,31 @@ test.describe('component', () => {
     `)
 
     await expect(page.locator('ds-button ds-tooltip')).toHaveJSProperty('placement', 'top')
+  })
+
+  test('should warn when square has no accessible name', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('[ds-button]')) warnings.push(msg.text())
+    })
+
+    await page.mount(`<ds-button icon="edit" square></ds-button>`)
+    await expect.poll(() => warnings.length).toBeGreaterThan(0)
+
+    warnings.length = 0
+    await page.mount(`<ds-button icon="edit" square a-1-1y-label="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square title="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square aria-label="Edit"></ds-button>`)
+    await page.waitForChanges()
+    expect(warnings).toEqual([])
+  })
+
+  test('should not render iconRight when square', async ({ page }) => {
+    await page.mount(`<ds-button icon="edit" icon-right="plus" square a-1-1y-label="Edit"></ds-button>`)
+
+    await expect(page.locator('ds-button button [part="icon"]')).toHaveCount(1)
+    await expect(page.locator('ds-button [part="icon-right"]')).toHaveCount(0)
   })
 
   test('should not render a tooltip without a11yTitle', async ({ page }) => {
@@ -478,5 +528,55 @@ test.describe('a11yDescription', () => {
 
     await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.a11yDescription = ''))
     await expect.poll(async () => (await button.accessibleNameAndDescription()).description).toBe('')
+  })
+})
+
+test.describe('form data', () => {
+  type SubmissionWindow = { submissions: [string, string][][] }
+
+  const recordSubmissions = (page: DsPage) =>
+    page.locator('form').evaluate((form: HTMLFormElement) => {
+      const win = window as unknown as SubmissionWindow
+      win.submissions = []
+      form.addEventListener('submit', ev => {
+        ev.preventDefault()
+        const entries: [string, string][] = []
+        new FormData(form).forEach((value, key) => entries.push([key, value as string]))
+        win.submissions.push(entries)
+      })
+    })
+
+  const submissions = (page: DsPage) => page.evaluate(() => (window as unknown as SubmissionWindow).submissions)
+
+  test('should submit name and value of the clicked submit button only', async ({ page }) => {
+    await page.mount(`
+      <form>
+        <ds-button id="save" element-type="submit" name="intent" value="save">Save</ds-button>
+        <ds-button id="draft" element-type="submit" name="intent" value="draft">Draft</ds-button>
+      </form>
+    `)
+    await recordSubmissions(page)
+
+    await page.locator('#draft button').click()
+    await page.locator('#save button').click()
+
+    expect(await submissions(page)).toEqual([[['intent', 'draft']], [['intent', 'save']]])
+  })
+
+  test('should not leak name and value into later form data reads', async ({ page }) => {
+    await page.mount(`<form><ds-button element-type="submit" name="intent" value="save">Save</ds-button></form>`)
+    await recordSubmissions(page)
+    await page.locator('ds-button button').click()
+
+    expect(await getFormEntries(page)).toEqual([])
+  })
+
+  test('should submit nothing for a submit button without a name', async ({ page }) => {
+    await page.mount(`<form><ds-button element-type="submit" value="save">Save</ds-button></form>`)
+    await recordSubmissions(page)
+
+    await page.locator('ds-button button').click()
+
+    expect(await submissions(page)).toEqual([[]])
   })
 })
