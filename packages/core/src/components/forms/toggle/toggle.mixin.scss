@@ -281,6 +281,22 @@
   --mod-toggle-checked-base-color-tick: var(--_toggle-checked-disabled-color-tick);
 }
 
+// Looks like the enabled default state: no hover or active feedback, default cursor. The focus ring stays.
+@mixin _readonly-vars() {
+  --mod-toggle-label-hover-color: var(--_toggle-label-base-color);
+  --mod-toggle-label-active-color: var(--_toggle-label-base-color);
+
+  --mod-toggle-unchecked-hover-color-background: var(--_toggle-unchecked-base-color-background);
+  --mod-toggle-unchecked-hover-color-tick: var(--_toggle-unchecked-base-color-tick);
+  --mod-toggle-unchecked-active-color-background: var(--_toggle-unchecked-base-color-background);
+  --mod-toggle-unchecked-active-color-tick: var(--_toggle-unchecked-base-color-tick);
+
+  --mod-toggle-checked-hover-color-background: var(--_toggle-checked-base-color-background);
+  --mod-toggle-checked-hover-color-tick: var(--_toggle-checked-base-color-tick);
+  --mod-toggle-checked-active-color-background: var(--_toggle-checked-base-color-background);
+  --mod-toggle-checked-active-color-tick: var(--_toggle-checked-base-color-tick);
+}
+
 // Invalid declared first, disabled declared second — disabled wins when both classes are present.
 @mixin states($wrapper: ':host') {
   @if $wrapper == ':host' {
@@ -294,6 +310,15 @@
 
     :host(.is-disabled) {
       @include _disabled-vars();
+    }
+
+    :host(.is-readonly:not(.is-disabled)) {
+      @include _readonly-vars();
+
+      label,
+      input[type='checkbox'] {
+        cursor: default;
+      }
     }
   } @else {
     #{$wrapper}.is-dense {

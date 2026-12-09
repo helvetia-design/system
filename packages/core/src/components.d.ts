@@ -3901,7 +3901,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly toggle stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
@@ -9613,7 +9613,7 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsToggleCustomEvent<ToggleFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly toggle stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;

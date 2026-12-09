@@ -79240,9 +79240,9 @@
     {
       "fileName": "toggle.tsx",
       "tag": "ds-toggle",
-      "overview": "Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.",
+      "overview": "Toggle renders a switch-like form control for toggling between on/off states.",
       "usage": {},
-      "docs": "Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.",
+      "docs": "Toggle renders a switch-like form control for toggling between on/off states.",
       "docsTags": [
         {
           "name": "slot",
@@ -79250,11 +79250,15 @@
         },
         {
           "name": "slot",
-          "text": "helper - The helper or hint text below the toggle."
+          "text": "invalid-text - Overrides the `invalidText` prop with custom markup."
         },
         {
-          "name": "slot",
-          "text": "invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+          "name": "part",
+          "text": "inner - The outer wrapper element rendered by the field."
+        },
+        {
+          "name": "part",
+          "text": "control - The container around the label and the input."
         },
         {
           "name": "part",
@@ -79267,6 +79271,10 @@
         {
           "name": "part",
           "text": "slot - The content slot wrapper."
+        },
+        {
+          "name": "part",
+          "text": "description - The invalid text element, rendered when the toggle is invalid (`invalid` or `invalid-text` slot content) or `invalidText` is set."
         }
       ],
       "encapsulation": "shadow",
@@ -79575,7 +79583,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. A readonly toggle stays focusable and is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -79787,14 +79795,6 @@
           "docs": "Gap between toggle and label."
         },
         {
-          "name": "--toggle-helper-color",
-          "docs": "Text color of helper text."
-        },
-        {
-          "name": "--toggle-helper-font-size",
-          "docs": "Font size of helper text."
-        },
-        {
           "name": "--form-description-color",
           "docs": "Text color of the invalid text below the toggle."
         },
@@ -79833,15 +79833,23 @@
           "docs": "The toggle label content."
         },
         {
-          "name": "helper",
-          "docs": "The helper or hint text below the toggle."
-        },
-        {
           "name": "invalid-text",
-          "docs": "Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+          "docs": "Overrides the `invalidText` prop with custom markup."
         }
       ],
       "parts": [
+        {
+          "name": "control",
+          "docs": "The container around the label and the input."
+        },
+        {
+          "name": "description",
+          "docs": "The invalid text element, rendered when the toggle is invalid (`invalid` or `invalid-text` slot content) or `invalidText` is set."
+        },
+        {
+          "name": "inner",
+          "docs": "The outer wrapper element rendered by the field."
+        },
         {
           "name": "input",
           "docs": "The native HTML checkbox input element."
@@ -79859,6 +79867,12 @@
       "listeners": [
         {
           "event": "reset",
+          "target": "document",
+          "capture": true,
+          "passive": false
+        },
+        {
+          "event": "click",
           "target": "document",
           "capture": true,
           "passive": false

@@ -22,6 +22,8 @@ import {
   Type,
   watchInvalidTextSlot,
   hasDefaultSlotContent,
+  isDescendant,
+  stopEventBubbling,
 } from '@utils'
 import { Field } from '../input/field.util'
 import { DsComponentInterface, defaultConfig } from '@global'
@@ -146,7 +148,7 @@ export class Toggle implements DsComponentInterface {
   readonly name: string = this.inputId
 
   /**
-   * If `true` the element can not mutated, meaning the user can not edit the control.
+   * If `true` the element can not mutated, meaning the user can not edit the control. A readonly toggle stays focusable and is still submitted with the form.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -232,23 +234,34 @@ export class Toggle implements DsComponentInterface {
     }
   }
 
+  @Listen('click', { capture: true, target: 'document' })
+  listenToClick(ev: UIEvent) {
+    if (this.readonly && ev.target && (ev.target === this.el || isDescendant(this.el, ev.target as HTMLElement))) {
+      stopEventBubbling(ev)
+    }
+  }
+
   /**
    * EVENT HANDLERS
    * ─────────────────────────────────────────────────────
    */
 
   private handleBlur = (ev: FocusEvent) => {
-    if (this.isInteractionBlocked) return
+    if (this.isDisabled) return
     this.dsBlur.emit(ev)
   }
 
   private handleChange = (ev: Event): void => {
+    if (this.readonly) {
+      ;(ev.target as HTMLInputElement).checked = this.checked
+      return
+    }
     this.checked = (ev.target as HTMLInputElement).checked
     this.dsChange.emit(this.checked)
   }
 
   private handleFocus = (ev: FocusEvent) => {
-    if (this.isInteractionBlocked) return
+    if (this.isDisabled) return
     this.dsFocus.emit(ev)
   }
 
@@ -259,10 +272,6 @@ export class Toggle implements DsComponentInterface {
 
   private get isDisabled(): boolean {
     return this.disabled || this.fieldsetDisabled
-  }
-
-  private get isInteractionBlocked(): boolean {
-    return this.isDisabled || this.readonly
   }
 
   private updateFormValue() {
@@ -289,7 +298,8 @@ export class Toggle implements DsComponentInterface {
         required={this.required}
         language={defaultConfig.language}
         cssClasses={{
-          'is-disabled': this.isInteractionBlocked,
+          'is-disabled': this.isDisabled,
+          'is-readonly': this.readonly && !this.isDisabled,
           'is-invalid': isInvalid,
           'is-checked': this.checked,
           'is-dense': this.dense,
@@ -306,8 +316,9 @@ export class Toggle implements DsComponentInterface {
             name={this.name}
             value={this.value}
             checked={this.checked}
-            disabled={this.isInteractionBlocked}
-            required={this.required}
+            disabled={this.isDisabled}
+            required={this.required && !this.readonly}
+            aria-readonly={this.readonly ? 'true' : undefined}
             aria-describedby={isInvalid ? 'description' : undefined}
             aria-invalid={isInvalid ? 'true' : 'false'}
             onChange={ev => this.handleChange(ev)}
