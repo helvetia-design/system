@@ -38,7 +38,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 1     | ⭐ `ds-accordion-list`       | Structure  | `ds-icon`                                              | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 50.2   | 11        | 🟢 Scoped     |
 | 0     | ⭐ `ds-text`                 | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 6.2    | 10        | 🟢 CSS-first  |
 | 2     | `ds-card`                    | Structure  | `ds-button`, `ds-heading`                              | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 35.5   | 10        | 🟢 CSS-first  |
-| 1     | ⭐ `ds-button`               | Actions    | `ds-brand-icon`, `ds-icon`, `ds-spinner`, `ds-tooltip` | ⬜ / ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 39.0   | 9         | 🟢 CSS-first  |
+| 1     | ⭐ `ds-button`               | Actions    | `ds-brand-icon`, `ds-icon`, `ds-spinner`, `ds-tooltip` | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 39.0   | 9         | 🟢 CSS-first  |
 | 0     | ⭐ `ds-stack`                | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 28.8   | 8         | 🟢 CSS-first  |
 | 0     | ⭐ `ds-brand-icon`           | Media      | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 6.8    | 7         | 🟢 Scoped     |
 | 2     | `ds-close`                   | Actions    | `ds-button`, `ds-tooltip`                              | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 6.1    | 4         | 👻 Shadow DOM |

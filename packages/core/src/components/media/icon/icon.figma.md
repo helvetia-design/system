@@ -8,6 +8,7 @@ sets:
   - name: Icon # the wrapper set (size axis only) with the `icon` instance swap
     figmaComponentKey: d04070c1ade27f4f45c16b6f93329ab3325eb206
     figmaMasterNodeId: '6185:252'
+    aspectRatioLocked: true # lockAspectRatio() on all 5 size variants 08.12.2026 (comment #19); inherited by all 82 instances on Core / Media, no per-instance edits
 glyphLibraryNodeId: '6161:234' # "Icon glyphs" frame, 79 single COMPONENTs IconAlert … IconYoutube
 figmaPage: Core / Media
 figmaDocFrameNodeId: '6160:425'
