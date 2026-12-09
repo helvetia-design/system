@@ -219,6 +219,9 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
     if (this.dialogEl?.open) return
     this.dsWillPresent.emit()
     this.dialogEl?.showModal()
+    // APG: initial focus on the dialog itself — showModal() otherwise focuses ds-close (ring + tooltip on open).
+    // Focus inside our own shadow tree is that default pick; a consumer `autofocus` element is light DOM (activeElement null) and wins.
+    if (this.el.shadowRoot?.activeElement) this.dialogEl?.focus()
     this.scrollHandler.disable()
     this.isOpen = true
     if (this.animated) {
@@ -260,6 +263,8 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
       >
         <dialog
           part="dialog"
+          // Focusable programmatically only (initial focus, see doOpen); not in the Tab order.
+          tabindex={-1}
           ref={el => (this.dialogEl = el as HTMLDialogElement)}
           // aria-labelledby, once present, wins the accessible-name computation even when its
           // referenced element is empty — it does not fall back to aria-label. So `label` (for

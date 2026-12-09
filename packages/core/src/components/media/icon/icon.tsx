@@ -18,9 +18,9 @@ import { DsConfigObserver, DsConfigState, DsIcons, defaultConfig, ListenToConfig
 import { ICON_COLORS, ICON_SIZES, type IconColor, type IconSize } from './icon.interfaces'
 
 /**
- * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+ * Icon displays SVG icons with customizable color, size and rotation.
  *
- * @part icon - The SVG icon element wrapper.
+ * @part inner - The SVG icon element wrapper.
  */
 @Component({
   tag: 'ds-icon',
@@ -38,6 +38,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   @Element() el!: HTMLStencilElement
 
   private _fetchedSrc = ''
+  private _srcSvg = ''
   private innerEl?: HTMLElement
 
   @State() icons: DsIcons = defaultConfig.icons
@@ -184,18 +185,34 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
       }
     }
 
-    if (this.src && this.src !== this._fetchedSrc) {
-      this._fetchedSrc = this.src
-      this.svgContent = await fetchSvg(this.src)
+    if (this.src) {
+      if (this.src === this._fetchedSrc) {
+        this.svgContent = this._srcSvg
+        return
+      }
+      const requested = this.src
+      this._fetchedSrc = requested
+      const content = await fetchSvg(requested)
+      if (this.src !== requested) {
+        return
+      }
+      this._srcSvg = content
+      this.svgContent = content
       return
     }
+
+    this._fetchedSrc = ''
+    this._srcSvg = ''
 
     if (this.svg) {
       const sanitized = sanitizeSvg(this.svg)
       if (sanitized !== this.svgContent) {
         this.svgContent = sanitized
       }
+      return
     }
+
+    this.svgContent = ''
   }
 
   /**

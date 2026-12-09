@@ -73,3 +73,36 @@ export const getSlottedText = (node: Node): string =>
     })
     .join('')
     .replace(/\s+/g, ' ')
+
+/**
+ * Wires each named tab-like item to the panel whose `for` matches its `name` via `aria-controls` /
+ * `aria-labelledby`, generating `<idPrefix>-<n>` and `<idPrefix>-panel-<n>` ids where missing.
+ */
+export const linkItemsToPanels = (
+  items: Array<HTMLElement & { name?: string }>,
+  panels: Array<HTMLElement & { for?: string }>,
+  idPrefix: string,
+  nextId: () => number,
+): void => {
+  items.forEach(item => {
+    if (!item.name) return
+    if (!item.id) item.id = `${idPrefix}-${nextId()}`
+    const panel = panels.find(p => p.for === item.name)
+    if (panel) {
+      if (!panel.id) panel.id = `${idPrefix}-panel-${nextId()}`
+      item.setAttribute('aria-controls', panel.id)
+      panel.setAttribute('aria-labelledby', item.id)
+    }
+  })
+}
+
+const INTERACTIVE_CONTENT_SELECTOR =
+  'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])'
+
+/**
+ * Whether the click landed on interactive content slotted into `host`, ignoring ancestors outside it.
+ */
+export const isSlottedInteractiveClick = (ev: Event, host: Element): boolean => {
+  const match = (ev.target as Element | null)?.closest?.(INTERACTIVE_CONTENT_SELECTOR)
+  return !!match && match !== host && host.contains(match)
+}

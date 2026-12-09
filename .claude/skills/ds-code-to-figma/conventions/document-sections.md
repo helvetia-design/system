@@ -4,17 +4,16 @@ How to fill the documentation frame's left-column sections, in column order (Cop
 Anatomy, Measurements; Names for asset components). The frame
 itself, its header and the 2-column body come from the `🗂️ Template / Category` clone in
 `../PHASE-3-BUILD.md`; the `Documentation` column already holds placeholder `Section` instances.
-See `../CONVENTIONS.md` for the index.
 
 ## The shared components
 
-All three live on the `🧰 Annotations` page. Find them by name; the node ids are hints only.
+All three live on the `🧰 Utilities` page. Find them by name; the node ids are hints only.
 
 - **`Title`** (`COMPONENT_SET`, `2199:13`) — one `kind` variant per section: `copy-me`, `anatomy`,
   `measurements`, `variations` (`2199:9`, "🔀 Variations"), `component-set`, `names` (`6085:1356`,
   "🖼️ Names", asset components only).
-- **`Preview`** (`COMPONENT_SET`, `2192:7497`) — the bordered content box. Contains a real `SLOT`
-  node with a hidden `Placeholder` inside. Get a variant via
+- **`Preview`** (`COMPONENT_SET`, `2192:7497`) — the bordered content box. Contains a real, empty `SLOT`
+  node. Get a variant via
   `previewSet.children.find(v => v.name === 'Variant=Default')`; `2182:2` is only its `Flat`
   child. `Default` insets the slot; `Flat` doesn't (an outer container for further nested
   `Preview`s).
@@ -22,7 +21,7 @@ All three live on the `🧰 Annotations` page. Find them by name; the node ids a
   `Default`/`Flat` property as `Preview`. The building block for every left-column section.
 
 **Never fork a one-off copy, and never `detachInstance()`** any of the three — that severs the link
-to future master edits. If the chrome must change, edit the master once on the Annotations page.
+to future master edits. If the chrome must change, edit the master once on the Utilities page.
 
 ## Inserting content into a slot
 
@@ -31,11 +30,13 @@ to future master edits. If the chrome must change, edit the master once on the A
 ```js
 const previewInstance = sectionInstance.findOne(n => n.name === 'Preview')
 const slot = previewInstance.findOne(n => n.type === 'SLOT')
-const placeholder = slot.findOne(n => n.name === 'Placeholder')
-// Already hidden in the master; delete it so no invisible layers stay in the instance.
-if (placeholder) placeholder.remove()
 slot.appendChild(realContentNode)
 ```
+
+A slot may carry a hidden `Placeholder`. The plugin API can't see hidden slot content
+(`children`, `findOne` and `getNodeByIdAsync` all miss it; only `get_metadata` lists it), so it
+can't be deleted from a script. It renders nothing; leave it unless the user unhides it for
+deletion.
 
 ## Sizing
 

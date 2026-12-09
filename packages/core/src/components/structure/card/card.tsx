@@ -157,7 +157,8 @@ export class Card implements DsComponentInterface {
   readonly a11yLabel: string = ''
 
   private get colorTypeClass(): string {
-    return this.inverted ? 'primary' : (this.color ?? '')
+    if (this.inverted) return 'primary'
+    return this.color && CARD_COLORS.includes(this.color) ? this.color : ''
   }
 
   /**

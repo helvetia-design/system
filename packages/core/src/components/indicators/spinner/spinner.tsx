@@ -53,6 +53,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   private animationFunction?: SpinnerAnimationFunction
   private currentRaf: number | undefined
   private innerEl: HTMLDivElement | undefined
+  private visibilityObserver: IntersectionObserver | undefined
 
   /**
    * PUBLIC PROPERTY API
@@ -66,13 +67,11 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   @Type('boolean')
   readonly deactivated: boolean = false
   @Watch('deactivated')
-  deactivatedChanged(newValue: boolean, oldValue: boolean) {
-    if (newValue !== oldValue) {
-      if (this.deactivated) {
-        this.destroy()
-      } else {
-        this.animate()
-      }
+  deactivatedChanged() {
+    if (this.deactivated) {
+      this.destroy()
+    } else {
+      this.animate()
     }
   }
 
@@ -82,13 +81,17 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   @Prop()
   @Type('boolean')
   readonly inverted: boolean = false
+  @Watch('inverted')
+  invertedChanged() {
+    this.animate()
+  }
 
   /**
    * Defines the size of the spinner. If `sm` the spinner is smaller.
    */
-  @Prop({ mutable: true })
+  @Prop()
   @OneOf(SPINNER_SIZES)
-  size?: SpinnerSize
+  readonly size?: SpinnerSize
 
   /**
    * Visible label rendered next to the spinner. When omitted a translated aria-label is applied automatically.
@@ -112,13 +115,11 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   @OneOf(SPINNER_VARIATIONS)
   readonly variation: SpinnerVariation = 'logo'
   @Watch('variation')
-  variationChanged(newValue: SpinnerVariation, oldValue: SpinnerVariation) {
-    if (newValue !== oldValue) {
-      if (this.effectiveVariation === 'circle') {
-        this.destroy()
-      } else {
-        this.animate()
-      }
+  variationChanged() {
+    if (this.effectiveVariation === 'circle') {
+      this.destroy()
+    } else {
+      this.animate()
     }
   }
 
@@ -142,7 +143,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   }
 
   disconnectedCallback() {
-    if (this.el && this.innerEl && !this.el.isConnected) {
+    if (!this.el.isConnected) {
       this.destroy()
     }
   }
@@ -158,11 +159,14 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   @Method()
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
+    const wasAnimated = this.animated
     this.animated = state.animated
     this.language = state.language
     this.region = state.region
     if (state.animated === false) {
       this.destroy()
+    } else if (!wasAnimated && this.innerEl) {
+      this.animate()
     }
   }
 
@@ -173,16 +177,21 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
 
   private animate = async () => {
     this.syncLogoEnabled()
-    if (this.effectiveVariation === 'circle') {
-      this.destroy()
-      return
-    }
-    if (!this.animated) {
+    if (!this.animated || this.effectiveVariation === 'circle' || this.deactivated) {
       this.destroy()
       return
     }
 
-    await this.load()
+    try {
+      await this.load()
+    } catch (error) {
+      console.error('[ds-spinner] Failed to load the spinner animation.', error)
+      return
+    }
+
+    if (!this.animated) {
+      return
+    }
 
     if (this.currentRaf !== undefined) {
       cancelAnimationFrame(this.currentRaf)
@@ -193,8 +202,9 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
       this.currentRaf = raf(async () => {
         this.currentRaf = undefined
         // the element may have been removed while the animation module was loading
-        if (this.animationFunction && this.innerEl && this.el.isConnected) {
+        if (this.animated && this.animationFunction && this.innerEl && this.el.isConnected) {
           this.animationItem = this.animationFunction(this.innerEl, this.getColor())
+          this.observeVisibility()
           if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
             // shortcut: read once on start, no live listener; slowed not stopped so it still reads as loading
             this.animationItem.setSpeed(0.25)
@@ -209,6 +219,8 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
       cancelAnimationFrame(this.currentRaf)
       this.currentRaf = undefined
     }
+    this.visibilityObserver?.disconnect()
+    this.visibilityObserver = undefined
     this.animationItem?.destroy()
     this.animationItem = undefined
     // the circle svg is rendered by Stencil, only lottie's markup is cleared by hand
@@ -217,12 +229,28 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
     }
   }
 
+  private observeVisibility() {
+    if (typeof IntersectionObserver === 'undefined') {
+      return
+    }
+
+    this.visibilityObserver = new IntersectionObserver(entries => {
+      const entry = entries[entries.length - 1]
+      if (entry.isIntersecting) {
+        this.animationItem?.play()
+      } else {
+        this.animationItem?.pause()
+      }
+    })
+    this.visibilityObserver.observe(this.el)
+  }
+
   private shouldAnimate = () => {
     if (this.effectiveVariation !== 'logo') {
       return false
     }
 
-    if (typeof (window as any) === 'undefined') {
+    if (typeof window === 'undefined') {
       return false
     }
 

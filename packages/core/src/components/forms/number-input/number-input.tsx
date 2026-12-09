@@ -23,6 +23,7 @@ import {
   FormControlInterface,
   stopEventBubbling,
   debounceEvent,
+  getNegativeSymbol,
   Logger,
   type LogInstance,
   OneOf,
@@ -31,6 +32,7 @@ import {
 } from '@utils'
 import { defaultConfig, DsComponentInterface, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
 import {
+  clampToRange,
   isNotNumber,
   mapDecimalSeparator,
   toFixedNumber,
@@ -73,6 +75,7 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
   private control = new FormControl<number | null>(this, () => this.isDisabled)
   private disconnectInvalidTextSlotWatcher?: () => void
   private lastValue = ''
+  private warnedBounds = new Set<string>()
 
   log!: LogInstance
   @Logger('number-input')
@@ -173,14 +176,14 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
   readonly label: string = ''
 
   /**
-   * The maximum value.
+   * The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.
    */
   @Prop()
   @Type('string')
   readonly max: string = ''
 
   /**
-   * The minimum value.
+   * The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.
    */
   @Prop()
   @Type('string')
@@ -194,7 +197,7 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
   readonly name: string = this.numberInputId
 
   /**
-   * When `true`, only positive numbers are accepted (blocks the minus sign).
+   * When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.
    */
   @Prop()
   @Type('boolean')
@@ -398,9 +401,10 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
    */
 
   private handleInput = (_ev: Event) => {
-    if (this.nativeInput && isNotNumber(this.nativeInput.value)) {
-      // Invalid character: restore last valid value via state (triggers Stencil re-render)
+    if (this.nativeInput && (isNotNumber(this.nativeInput.value) || this.rejectsNegative(this.nativeInput.value))) {
+      // Stencil skips the re-render when the restored state equals the current one, so write the DOM value too.
       this.nativeInputValue = this.lastValue || ''
+      this.nativeInput.value = this.nativeInputValue
       return
     }
 
@@ -421,7 +425,10 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
 
   private handleBlur = (ev: FocusEvent) => {
     // Apply locale-formatted display with suffix
-    this.lastValue = toFixedNumber(this.lastValueGetter, this.decimal)
+    this.lastValue = toFixedNumber(
+      this.readonly ? this.lastValueGetter : this.applyRange(this.lastValueGetter),
+      this.decimal,
+    )
     this.nativeInputValue = toUserFormattedNumber(this.lastValueGetter, this.decimal, this.suffix)
     if (this.nativeInput) {
       this.nativeInput.value = this.nativeInputValue
@@ -440,7 +447,8 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
 
     const oldValue = this.nativeInput.value || ''
     const selectionStart = this.nativeInput.selectionStart ?? 0
-    const newValue = oldValue.slice(0, selectionStart) + ev.key + oldValue.slice(selectionStart)
+    const selectionEnd = this.nativeInput.selectionEnd ?? selectionStart
+    const newValue = oldValue.slice(0, selectionStart) + ev.key + oldValue.slice(selectionEnd)
 
     if (
       !validateKeyDown({
@@ -477,6 +485,32 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
       return '0'
     }
     return this.lastValue
+  }
+
+  private rejectsNegative(value: string): boolean {
+    return this.onlyPositive && value.includes(getNegativeSymbol())
+  }
+
+  private parseBound(name: 'min' | 'max'): number | undefined {
+    const raw = this[name]
+    if (raw === '') return undefined
+    const bound = Number(raw)
+    if (Number.isFinite(bound)) return bound
+    if (!this.warnedBounds.has(`${name}=${raw}`)) {
+      this.warnedBounds.add(`${name}=${raw}`)
+      console.warn(
+        `[ds-number-input] \`${name}\` must be a number with "." as decimal mark and no grouping, got "${raw}". Ignoring it.`,
+      )
+    }
+    return undefined
+  }
+
+  private applyRange(value: string): string {
+    if (this.rejectsNegative(value)) return ''
+    const num = toNumber(value, this.decimal)
+    if (num === undefined) return value
+    const clamped = clampToRange(num, this.parseBound('min'), this.parseBound('max'), this.decimal)
+    return clamped === num ? value : mapDecimalSeparator(String(clamped))
   }
 
   private createPattern(): string {

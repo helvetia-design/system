@@ -19993,7 +19993,7 @@
         },
         {
           "name": "--carousel-pagination-gap",
-          "docs": "Gap between the slide track and the dot pagination."
+          "docs": "Gap between the track and the dot pagination."
         },
         {
           "name": "--carousel-scroll-btn-size",
@@ -26517,6 +26517,11 @@
             "name": "decrease",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "valueNodesNextFrame",
+            "params": [],
+            "docs": "Waits out a macrotask tick so `dsChange`'s debounced (setTimeout(0)) emit has actually run before the returned promise resolves. / async increase() { await this.increaseButton.click() await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0))) } async decrease() { await this.decreaseButton.click() await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0))) } /** Value nodes rendered one frame later — 2 while a slide is in flight, 1 once settled or under reduced motion."
           }
         ],
         "assertions": [
@@ -31770,7 +31775,28 @@
             "docs": ""
           }
         ],
-        "actions": [],
+        "actions": [
+          {
+            "name": "present",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dismiss",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dialogOpen",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page."
+          },
+          {
+            "name": "dialogIsModal",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page. */ async dialogOpen() { return this.dialog.evaluate((d: HTMLDialogElement) => d.open) } /** Whether the dialog is in the top layer as modal (makes the rest of the page inert)."
+          }
+        ],
         "assertions": [
           {
             "name": "assertToBeOpen",
@@ -33960,9 +33986,9 @@
     {
       "fileName": "heading.tsx",
       "tag": "ds-heading",
-      "overview": "Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.",
+      "overview": "Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.",
       "usage": {},
-      "docs": "Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.",
+      "docs": "Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.",
       "docsTags": [
         {
           "name": "slot",
@@ -33970,7 +33996,7 @@
         },
         {
           "name": "part",
-          "text": "heading - The native HTML heading element (h1–h6)."
+          "text": "heading - The heading element that holds the text — h1 to h5, or span/p when level is span or p."
         }
       ],
       "encapsulation": "shadow",
@@ -34002,7 +34028,7 @@
           "mutable": false,
           "attr": "auto-level",
           "reflectToAttr": true,
-          "docs": "The actual heading level used in the HTML markup.",
+          "docs": "Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.",
           "docsTags": [],
           "values": [
             {
@@ -34321,7 +34347,7 @@
           "mutable": false,
           "attr": "subtitle",
           "reflectToAttr": true,
-          "docs": "If `true` the heading gets displayed slimmer.",
+          "docs": "If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.",
           "docsTags": [
             {
               "name": "default",
@@ -34504,7 +34530,7 @@
       "parts": [
         {
           "name": "heading",
-          "docs": "The native HTML heading element (h1–h6)."
+          "docs": "The heading element that holds the text — h1 to h5, or span/p when level is span or p."
         }
       ],
       "customStates": [],
@@ -35875,7 +35901,7 @@
       "docsTags": [
         {
           "name": "part",
-          "text": "icon - The SVG icon element wrapper."
+          "text": "inner - The SVG icon element wrapper."
         }
       ],
       "encapsulation": "shadow",
@@ -36396,12 +36422,8 @@
       "slots": [],
       "parts": [
         {
-          "name": "icon",
-          "docs": "The SVG icon element wrapper."
-        },
-        {
           "name": "inner",
-          "docs": ""
+          "docs": "The SVG icon element wrapper."
         }
       ],
       "customStates": [],
@@ -43029,6 +43051,26 @@
             "name": "clickClose",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "present",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dismiss",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dialogOpen",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page."
+          },
+          {
+            "name": "dialogIsModal",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page. */ async dialogOpen() { return this.dialog.evaluate((d: HTMLDialogElement) => d.open) } /** Whether the dialog is in the top layer as modal (makes the rest of the page inert)."
           }
         ],
         "assertions": [
@@ -51508,27 +51550,23 @@
         },
         {
           "name": "slot",
-          "text": "helper - The helper or hint text below the radio."
-        },
-        {
-          "name": "slot",
           "text": "hint - A `ds-hint` shown alongside the label. In tile layout it is positioned in the top right corner."
         },
         {
           "name": "part",
-          "text": "label - The label wrapper element."
+          "text": "label - The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "part",
-          "text": "input - The native HTML input element."
+          "text": "input - The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "part",
-          "text": "slot - The content slot wrapper."
+          "text": "slot - The label text: the default slot content, or the `label` prop when the slot is empty."
         },
         {
           "name": "part",
-          "text": "hint - The hint slot wrapper."
+          "text": "hint - The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         }
       ],
       "encapsulation": "shadow",
@@ -51576,7 +51614,7 @@
           "mutable": true,
           "attr": "checked",
           "reflectToAttr": true,
-          "docs": "If `true`, the checkbox is selected.",
+          "docs": "If `true`, the radio is selected.",
           "docsTags": [
             {
               "name": "default",
@@ -51800,7 +51838,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -51829,7 +51867,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.",
           "docsTags": [
             {
               "name": "default",
@@ -51972,7 +52010,7 @@
           },
           "signature": "setFocus() => Promise<void>",
           "parameters": [],
-          "docs": "Sets the focus on the checkbox input element.",
+          "docs": "Sets the focus on the radio input element.",
           "docsTags": []
         }
       ],
@@ -51995,7 +52033,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle loses focus.",
+          "docs": "Emitted when the radio loses focus.",
           "docsTags": []
         },
         {
@@ -52037,7 +52075,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle has focus.",
+          "docs": "Emitted when the radio has focus.",
           "docsTags": []
         }
       ],
@@ -52137,16 +52175,16 @@
         {
           "name": "--radio-tile-gutter",
           "docs": "Gutter between tile columns."
+        },
+        {
+          "name": "--radio-tile-hint-reserve",
+          "docs": "Inline-end space reserved for the hint in a tile, so the label does not run under it."
         }
       ],
       "slots": [
         {
           "name": "",
           "docs": "The radio label content."
-        },
-        {
-          "name": "helper",
-          "docs": "The helper or hint text below the radio."
         },
         {
           "name": "hint",
@@ -52156,19 +52194,19 @@
       "parts": [
         {
           "name": "hint",
-          "docs": "The hint slot wrapper."
+          "docs": "The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         },
         {
           "name": "input",
-          "docs": "The native HTML input element."
+          "docs": "The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "label",
-          "docs": "The label wrapper element."
+          "docs": "The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "slot",
-          "docs": "The content slot wrapper."
+          "docs": "The label text: the default slot content, or the `label` prop when the slot is empty."
         }
       ],
       "customStates": [],
@@ -52633,6 +52671,33 @@
             "Radio",
             "Tile",
             "Padding"
+          ]
+        },
+        {
+          "name": "🧩 Component / Radio / Tile / Hint / Reserve",
+          "cssVarName": "--ds-radio-tile-hint-reserve",
+          "value": "{🔗 Alias.↔️ Space.Gap.XL}",
+          "nativeValue": "{\"value\":2,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-32",
+              "figmaName": "Global / Dimension / Space / 32"
+            },
+            {
+              "cssVar": "--ds-space-gap-xl",
+              "figmaName": "Alias / Space / Gap / XL"
+            },
+            {
+              "cssVar": "--ds-radio-tile-hint-reserve",
+              "figmaName": "Component / Radio / Tile / Hint / Reserve"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Radio",
+            "Tile",
+            "Hint",
+            "Reserve"
           ]
         },
         {
@@ -54088,6 +54153,46 @@
         {
           "name": "slot",
           "text": "invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "slot",
+          "text": "label - Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "slot",
+          "text": "description - Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "slot",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "slot",
+          "text": "end - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "inner - The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "part",
+          "text": "label - The group legend."
+        },
+        {
+          "name": "part",
+          "text": "control - The container that lays out the radios."
+        },
+        {
+          "name": "part",
+          "text": "description - The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "part",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "end - Not supported in a radio group."
         }
       ],
       "encapsulation": "shadow",
@@ -54179,7 +54284,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the input. The default value is `primary`.",
+          "docs": "Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.",
           "docsTags": [
             {
               "name": "default",
@@ -54587,7 +54692,7 @@
           "mutable": false,
           "attr": "loading",
           "reflectToAttr": true,
-          "docs": "Shows a loading indicator at the end of the input and replaces the end slot content.",
+          "docs": "Shows a loading indicator at the end of the group.",
           "docsTags": [
             {
               "name": "default",
@@ -54645,7 +54750,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -54674,7 +54779,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.",
           "docsTags": [
             {
               "name": "default",
@@ -54739,7 +54844,7 @@
           "mutable": false,
           "attr": "tile-color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the tile checkbox.",
+          "docs": "Defines the color of the tile radio.",
           "docsTags": [],
           "values": [
             {
@@ -54958,11 +55063,52 @@
           "docs": "The radio items to display inside the group."
         },
         {
+          "name": "description",
+          "docs": "Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
           "name": "invalid-text",
           "docs": "Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "label",
+          "docs": "Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
         }
       ],
-      "parts": [],
+      "parts": [
+        {
+          "name": "control",
+          "docs": "The container that lays out the radios."
+        },
+        {
+          "name": "description",
+          "docs": "The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
+          "name": "inner",
+          "docs": "The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "label",
+          "docs": "The group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
+        }
+      ],
       "customStates": [],
       "listeners": [
         {
@@ -56899,7 +57045,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted when the control loses focus.",
           "docsTags": []
         },
         {
@@ -57757,24 +57903,7 @@
       "overview": "Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.",
       "usage": {},
       "docs": "Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.",
-      "docsTags": [
-        {
-          "name": "slot",
-          "text": "- The segment item label content."
-        },
-        {
-          "name": "slot",
-          "text": "helper - The helper or hint text below the item."
-        },
-        {
-          "name": "part",
-          "text": "segment-item - The segment item container element."
-        },
-        {
-          "name": "part",
-          "text": "native - The native HTML input element."
-        }
-      ],
+      "docsTags": [],
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [],
@@ -57971,26 +58100,8 @@
           "docs": "Duration of state transition animations."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "The segment item label content."
-        },
-        {
-          "name": "helper",
-          "docs": "The helper or hint text below the item."
-        }
-      ],
-      "parts": [
-        {
-          "name": "native",
-          "docs": "The native HTML input element."
-        },
-        {
-          "name": "segment-item",
-          "docs": "The segment item container element."
-        }
-      ],
+      "slots": [],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -77083,7 +77194,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted when the control loses focus.",
           "docsTags": []
         },
         {

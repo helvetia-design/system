@@ -28,3 +28,36 @@ export function decimalsFromStep(step: string): number {
   const [, fraction = ''] = step.split('.')
   return fraction.length
 }
+
+function decimalsOf(n: number): number {
+  const [, fraction = ''] = String(n).split('.')
+  return fraction.length
+}
+
+/**
+ * Snaps `value` to the nearest step counted from `min`, the way noUiSlider
+ * positions its handle. Never leaves `[min, max]`. Idempotent: snapping a
+ * snapped value returns it unchanged. `"any"` and non-positive or non-numeric
+ * steps leave the value untouched.
+ */
+export function snapToStep(value: number, min: number, max: number, step: string): number {
+  const size = Number(step)
+  if (step === 'any' || !Number.isFinite(size) || size <= 0) return value
+
+  const lower = Math.min(min, max)
+  const upper = Math.max(min, max)
+  const precision = Math.max(decimalsFromStep(step), decimalsOf(lower))
+  const at = (n: number) => Number((lower + n * size).toFixed(precision))
+  let last = Math.floor((upper - lower) / size)
+  if (at(last + 1) <= upper) last += 1
+  if (at(last) > upper) last -= 1
+  const n = Math.min(Math.max(0, Math.round((value - lower) / size)), last)
+  return at(n)
+}
+
+/**
+ * Clamps `value` into `[min, max]`, then snaps it to `step`.
+ */
+export function normalizeValue(value: number, min: number, max: number, step: string): number {
+  return snapToStep(clampValue(value, min, max), min, max, step)
+}

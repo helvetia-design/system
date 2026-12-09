@@ -3,8 +3,13 @@ import { PageObject } from './page-object'
 import { E2ELocator } from '../page/utils'
 
 export class DsTabs extends PageObject {
+  readonly tablist: Locator
+  readonly scrollNextButton: Locator
+
   constructor(el: E2ELocator) {
     super(el)
+    this.tablist = el.locator('[part="tablist"]')
+    this.scrollNextButton = el.locator('.scroll-btn--next')
   }
 
   tab(name: string): Locator {

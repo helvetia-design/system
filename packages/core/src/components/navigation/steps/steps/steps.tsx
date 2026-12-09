@@ -1,6 +1,17 @@
 import { Component, Element, Event, EventEmitter, h, Host, Listen, Prop } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, stopEventBubbling, byTagName, directChildren, OneOf, Type } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  stopEventBubbling,
+  byTagName,
+  directChildren,
+  linkItemsToPanels,
+  nextRovingIndex,
+  OneOf,
+  Type,
+  watchSubtree,
+} from '@utils'
 import { DsComponentInterface } from '@global'
 import { STEPS_COLORS, StepsColor, StepsChangeDetail } from '../steps.interfaces'
 
@@ -39,7 +50,7 @@ export class Steps implements DsComponentInterface {
   readonly color?: StepsColor
 
   /**
-   * Accessible label for the navigation landmark (navigation variant only).
+   * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
    */
   @Prop()
   @Type('string')
@@ -65,6 +76,20 @@ export class Steps implements DsComponentInterface {
   @Event() dsChange!: EventEmitter<StepsChangeDetail>
 
   private steplistEl?: HTMLElement
+  private stopWatching?: () => void
+
+  connectedCallback() {
+    // Reconnecting after a DOM move: componentDidLoad only runs once, but disconnectedCallback tore down the observer.
+    if (this.steplistEl) {
+      this.observeChildren()
+      this.updateChildren()
+    }
+  }
+
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
 
   componentWillLoad() {
     // Before the first render, so scoped SSR can place the steps into the named slot.
@@ -73,16 +98,16 @@ export class Steps implements DsComponentInterface {
 
   componentDidLoad() {
     this.setup()
+    this.observeChildren()
   }
 
   componentDidUpdate() {
     this.updateChildren()
   }
 
-  /**
-   * PROPERTY VALIDATION
-   * ------------------------------------------------------
-   */
+  disconnectedCallback() {
+    this.stopWatching?.()
+  }
 
   /**
    * PUBLIC LISTENERS
@@ -117,42 +142,40 @@ export class Steps implements DsComponentInterface {
     const panels = this.getPanels()
     const isNav = this.isNavigation()
 
-    let visibleIndex = 0
     steps.forEach(step => {
       step.setAttribute('slot', 'step')
       step.navigation = isNav
       step.vertical = this.vertical
-
-      if (!step.hidden) {
-        visibleIndex++
-        step.index = visibleIndex
-      } else {
-        step.index = 0
-      }
-
-      if (!isNav && step.name) {
-        if (!step.id) step.id = `ds-step-${stepIds++}`
-        const panel = panels.find(p => p.for === step.name)
-        if (panel) {
-          if (!panel.id) panel.id = `ds-step-panel-${stepIds++}`
-          step.setAttribute('aria-controls', panel.id)
-          panel.setAttribute('aria-labelledby', step.id)
-        }
-      }
     })
 
-    if (!isNav && !this.value) {
-      const first = steps.find((s: HTMLDsStepElement) => !s.hidden && !s.disabled)
-      if (first) this.value = first.name
-    }
+    if (!isNav) linkItemsToPanels(steps, panels, 'ds-step', () => stepIds++)
+
+    if (!isNav && !this.value) this.selectFirstOperable()
 
     this.updateChildren()
+  }
+
+  private observeChildren() {
+    this.stopWatching?.()
+    this.stopWatching = watchSubtree(this.el, ['aria-current', 'hidden'], () => this.updateChildren())
+  }
+
+  private selectFirstOperable() {
+    const first = this.getSteps().find(s => !s.hidden && !s.disabled)
+    if (first) this.value = first.name
   }
 
   private updateChildren() {
     const isNav = this.isNavigation()
     const steps = this.getSteps()
     const panels = this.getPanels()
+
+    let visibleIndex = 0
+    steps.forEach(step => {
+      step.index = step.hidden ? 0 : ++visibleIndex
+    })
+
+    if (!isNav && steps.find(s => s.name === this.value)?.hidden) this.selectFirstOperable()
 
     // Navigation mode derives the active step from `aria-current` on the slotted <a>
     // (set by the consumer's router to match the current page), not from `value`.
@@ -169,7 +192,7 @@ export class Steps implements DsComponentInterface {
     })
 
     panels.forEach(panel => {
-      panel.selected = panel.for === this.value
+      panel.selected = panel.for === this.value && !steps.find(s => s.name === panel.for)?.hidden
     })
   }
 
@@ -196,23 +219,10 @@ export class Steps implements DsComponentInterface {
     if (this.isNavigation()) return
     const focusable = this.getSteps().filter(s => !s.disabled && !s.hidden)
     const currentIndex = focusable.findIndex(s => s.name === this.value)
-
-    const isForward = this.vertical ? ev.key === 'ArrowDown' : ev.key === 'ArrowRight'
-    const isBackward = this.vertical ? ev.key === 'ArrowUp' : ev.key === 'ArrowLeft'
-
-    if (ev.key === 'Home') {
-      ev.preventDefault()
-      this.activateStep(focusable[0]?.name)
-    } else if (ev.key === 'End') {
-      ev.preventDefault()
-      this.activateStep(focusable[focusable.length - 1]?.name)
-    } else if (isForward) {
-      ev.preventDefault()
-      this.activateStep(focusable[(currentIndex + 1) % focusable.length]?.name)
-    } else if (isBackward) {
-      ev.preventDefault()
-      this.activateStep(focusable[(currentIndex - 1 + focusable.length) % focusable.length]?.name)
-    }
+    const nextIndex = nextRovingIndex(ev, focusable.length, currentIndex, this.vertical)
+    if (nextIndex === undefined) return
+    ev.preventDefault()
+    this.activateStep(focusable[nextIndex].name)
   }
 
   private handleSlotChange = () => {
@@ -259,6 +269,7 @@ export class Steps implements DsComponentInterface {
           id="steplist"
           part="steplist"
           role="tablist"
+          aria-label={this.label || undefined}
           aria-orientation={this.vertical ? 'vertical' : undefined}
           onKeyDown={this.handleKeyDown}
           ref={slotRef}

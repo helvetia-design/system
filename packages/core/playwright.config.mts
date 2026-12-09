@@ -8,7 +8,8 @@ import { ssrRenderOptions } from './ssr.mjs'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
 // For CI, you may want to set BASE_URL to the deployed application.
-const baseURL = process.env['BASE_URL'] || 'http://localhost:4000'
+const port = process.env['DS_PORT'] ?? '4000'
+const baseURL = process.env['BASE_URL'] || `http://localhost:${port}`
 
 /**
  * Read environment variables from file.
@@ -55,7 +56,7 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: {
     command: process.env.CI ? 'node ./web-server.js' : 'cross-env DS_SILENT=true DS_SSR_TESTING=true pnpm start',
-    url: 'http://localhost:4000',
+    url: `http://localhost:${port}`,
     reuseExistingServer: true,
     cwd: __dirname,
   },

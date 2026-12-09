@@ -25,7 +25,7 @@ the diff plainly explains it. Record that evidence per row:
 
 **Check the environment before the code:**
 
-- Stale server on port 4000 (Playwright `reuseExistingServer`, possibly another worktree's build)
+- Stale server on `DS_PORT` (default 4000; Playwright `reuseExistingServer`, possibly another worktree's build — give each worktree its own `DS_PORT`)
   → kill it and rerun before concluding anything.
 - Stale `packages/core/www` or `packages/styles` build → `pnpm styles` / core build first.
 - Core config is `playwright.config.mts`; run from the package, not the root.

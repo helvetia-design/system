@@ -54,6 +54,14 @@ Set `inverted` on each row for use on dark backgrounds such as the primary surfa
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={AccordionListStories.Disabled}></StoryHeading>
+
+Set `disabled` to stop readers from opening or closing a row. The summary text and marker turn grey, and the hover and pressed backgrounds are removed. Name the reason in the summary.
+
+<CanvasWithCodePen of={AccordionListStories.Disabled} />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={AccordionListStories.BrandIcons}></StoryHeading>
 
 Put a `ds-brand-icon` and the title in a `span` with the `flex align-items-center gap-normal` classes in the `summary` slot to show an icon left of the title. Set `marker="plus"` for the plus marker on the right and `size="lg"` for the larger row. The [Accordion section](?path=/story/templates-sections--accordion-section) template uses the same summary.

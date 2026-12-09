@@ -127,18 +127,19 @@
 }
 
 // A checked tile keeps one fill across base/hover/active, so each color variant needs a single token.
+// Invalid and disabled tiles opt out: they look the same whatever the tile color.
 @mixin _tile-checked-background($color) {
   --mod-checkbox-tile-base-background-color: var(--ds-checkbox-tile-#{$color}-color-background);
   --mod-checkbox-tile-hover-background-color: var(--ds-checkbox-tile-#{$color}-color-background);
   --mod-checkbox-tile-active-background-color: var(--ds-checkbox-tile-#{$color}-color-background);
 }
 
-:host(.is-tile.hide-trigger.is-checked) {
+:host(.is-tile.hide-trigger.is-checked:not(.is-invalid):not(.is-disabled)) {
   @include _tile-checked-background('default');
 }
 
 @each $color in ('green', 'red', 'yellow', 'purple') {
-  :host(.is-tile.has-tile-#{$color}.is-checked) {
+  :host(.is-tile.has-tile-#{$color}.is-checked:not(.is-invalid):not(.is-disabled)) {
     @include _tile-checked-background($color);
   }
 }

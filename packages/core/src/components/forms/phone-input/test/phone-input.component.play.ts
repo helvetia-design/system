@@ -1,4 +1,4 @@
-import { DsPhoneInput, expect, getFormEntries, test } from '@helvetia-design/playwright'
+import { DsCounter, DsPhoneInput, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -166,6 +166,42 @@ test.describe('component', () => {
 })
 
 test.describe('country picker', () => {
+  test('should list only the new countries after countries changes at runtime', async ({ page }) => {
+    await page.mount(`<ds-phone-input label="Phone number" countries="CH,DE,FR" initial-country="CH"></ds-phone-input>`)
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+
+    await phone.open()
+    await expect(phone.option('FR')).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    await phone.el.evaluate((el: HTMLDsPhoneInputElement) => (el.countries = 'CH,DE'))
+    await page.waitForChanges()
+    await phone.open()
+
+    await expect(phone.el.locator('[role="option"]')).toHaveCount(2)
+    await expect(phone.option('FR')).toHaveCount(0)
+  })
+
+  test('should translate and re-sort the country list after a language change', async ({ page }) => {
+    await page.mount(`<ds-phone-input label="Phone number" initial-country="CH"></ds-phone-input>`)
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+    const names = phone.el.locator('[role="option"] .option-name')
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.language = 'en'))
+    await page.waitForChanges()
+    await phone.open()
+    await expect(phone.option('DE').locator('.option-name')).toHaveText('Germany')
+    await page.keyboard.press('Escape')
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.language = 'de'))
+    await page.waitForChanges()
+    await phone.open()
+    await expect(phone.option('DE').locator('.option-name')).toHaveText('Deutschland')
+
+    const shown = await names.evaluateAll(els => els.map(el => el.textContent ?? ''))
+    await expect(names).toHaveText([...shown].sort(new Intl.Collator('de').compare))
+  })
+
   test('should fire dsCountryChange when a country is selected', async ({ page }) => {
     await page.mount(`<ds-phone-input label="Phone number" countries="CH,DE,FR" initial-country="CH"></ds-phone-input>`)
     const phone = new DsPhoneInput(page.locator('ds-phone-input'))
@@ -352,7 +388,11 @@ test.describe('disabled', () => {
     const phone = new DsPhoneInput(page.locator('ds-phone-input'))
     const inputSpy = await phone.el.spyOnEvent('dsInput')
 
+    await phone.nativeInput.click({ force: true })
+    await page.keyboard.type('79')
+
     await phone.assertToBeDisabled()
+    await expect(phone.nativeInput).toHaveValue('')
     expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
@@ -416,6 +456,49 @@ test.describe('form reset', () => {
     await page.waitForChanges()
     await phone.assertValue('+41791234567')
     await phone.assertNationalNumber('79 123 45 67')
+  })
+
+  test('should reset like ds-counter when a listener on the form stops the reset event', async ({ page }) => {
+    await page.mount(`
+      <form>
+        <ds-phone-input name="phone" label="Phone number" initial-country="CH" value="+41791234567"></ds-phone-input>
+        <ds-counter name="quantity" label="Quantity" value="3"></ds-counter>
+      </form>
+    `)
+    await page.locator('form').evaluate(form => form.addEventListener('reset', ev => ev.stopPropagation()))
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await phone.fill('791111111')
+    await phone.blur()
+    await counter.increase()
+    await resetForm(page)
+    await page.waitForChanges()
+
+    await counter.assertValue('3')
+    await phone.assertValue('+41791234567')
+  })
+
+  test('should clear value, attribute and form value when reset and the control started empty', async ({ page }) => {
+    await page.mount(`
+      <form>
+        <ds-phone-input name="phone" label="Phone number" initial-country="CH"></ds-phone-input>
+        <button type="reset" data-testid="reset">Reset</button>
+      </form>
+    `)
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+
+    await phone.fill('791234567')
+    await phone.blur()
+    await phone.assertValue('+41791234567')
+
+    await page.getByTestId('reset').click()
+    await page.waitForChanges()
+
+    await phone.assertNationalNumber('')
+    await expect(phone.el).toHaveJSProperty('value', null)
+    await expect(phone.el).not.toHaveAttribute('value')
+    expect(await getFormEntries(page)).toEqual([])
   })
 })
 

@@ -568,3 +568,99 @@ test.describe('native form', () => {
     expect(await getFormEntries(page)).toEqual([['heroes', 'steve-rogers']])
   })
 })
+
+test.describe('tile color', () => {
+  const bg = (page: any, nth: number) =>
+    page
+      .locator('ds-checkbox >> nth=' + nth)
+      .locator('label')
+      .evaluate((el: HTMLElement) => getComputedStyle(el).backgroundColor)
+
+  for (const state of ['invalid', 'disabled', 'invalid checked', 'disabled checked']) {
+    test(`should not show the tile color when ${state}`, async ({ page }) => {
+      await page.mount(`
+        <ds-checkbox tile ${state}>Plain</ds-checkbox>
+        <ds-checkbox tile tile-color="purple" ${state}>Purple</ds-checkbox>
+        <ds-checkbox tile tile-color="green" ${state}>Green</ds-checkbox>
+        <ds-checkbox tile tile-color="yellow" ${state}>Yellow</ds-checkbox>
+      `)
+
+      const plain = await bg(page, 0)
+      expect(await bg(page, 1)).toBe(plain)
+      expect(await bg(page, 2)).toBe(plain)
+      expect(await bg(page, 3)).toBe(plain)
+    })
+  }
+
+  for (const action of ['hover', 'active'] as const) {
+    test(`should not show the tile color on ${action} when invalid`, async ({ page }) => {
+      await page.mount(`
+        <ds-checkbox tile invalid>Plain</ds-checkbox>
+        <ds-checkbox tile tile-color="purple" invalid checked>Purple</ds-checkbox>
+        <ds-checkbox tile tile-color="green" invalid>Green</ds-checkbox>
+        <ds-checkbox tile tile-color="yellow" invalid checked>Yellow</ds-checkbox>
+      `)
+
+      const plainLabel = page.locator('ds-checkbox >> nth=0').locator('label')
+      await plainLabel.hover()
+      if (action === 'active') await page.mouse.down()
+      const plain = await bg(page, 0)
+      await page.mouse.up()
+
+      for (const nth of [1, 2, 3]) {
+        await page
+          .locator('ds-checkbox >> nth=' + nth)
+          .locator('label')
+          .hover()
+        if (action === 'active') await page.mouse.down()
+        expect(await bg(page, nth)).toBe(plain)
+        await page.mouse.up()
+      }
+    })
+  }
+})
+
+test.describe('links in the label', () => {
+  test('should follow a link when nested content inside the link is clicked', async ({ page }) => {
+    await page.mount(`<ds-checkbox value="on">I accept the <a href="#terms"><strong>terms</strong></a></ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+    const changeSpy = await checkbox.el.spyOnEvent('dsChange')
+
+    await page.locator('ds-checkbox strong').click()
+
+    expect(await page.evaluate(() => location.hash)).toBe('#terms')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not toggle when a slotted button is clicked', async ({ page }) => {
+    await page.mount(`<ds-checkbox>A <button type="button">btn</button></ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+    const changeSpy = await checkbox.el.spyOnEvent('dsChange')
+
+    await page.locator('ds-checkbox button').click()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await checkbox.assertToBeUnchecked()
+  })
+
+  test('should follow a link inside a slotted hint without toggling', async ({ page }) => {
+    await page.mount(`<ds-checkbox>A<span slot="hint"><a href="#more">more</a></span></ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+    const changeSpy = await checkbox.el.spyOnEvent('dsChange')
+
+    await page.locator('a[href="#more"]').click()
+
+    expect(await page.evaluate(() => location.hash)).toBe('#more')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await checkbox.assertToBeUnchecked()
+  })
+
+  test('should toggle when plain label text is clicked', async ({ page }) => {
+    await page.mount(`<ds-checkbox>Label text</ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+
+    await page.getByText('Label text').click()
+
+    await checkbox.assertToBeChecked()
+  })
+})
