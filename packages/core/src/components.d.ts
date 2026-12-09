@@ -1530,8 +1530,8 @@ export namespace Components {
          */
         "invalidText": string;
         /**
-          * The label of the file upload, displayed in the drop zone area.
-          * @default 'Choose or drop a file...'
+          * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
+          * @default ''
          */
         "label": string;
         /**
@@ -7040,8 +7040,8 @@ declare namespace LocalJSX {
          */
         "invalidText"?: string;
         /**
-          * The label of the file upload, displayed in the drop zone area.
-          * @default 'Choose or drop a file...'
+          * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
+          * @default ''
          */
         "label"?: string;
         /**

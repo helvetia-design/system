@@ -13,6 +13,27 @@ const recordRemovedNames = (el: Locator) =>
 const readRemovedNames = (page: Page) =>
   page.evaluate(() => (window as unknown as { removedNames: string[][] }).removedNames)
 
+test.describe('language', () => {
+  test('should render the default label and drag status in the configured language', async ({ page }) => {
+    await page.mount(`<ds-file-upload></ds-file-upload>`)
+    const el = page.locator('ds-file-upload')
+    const component = new DsFileUpload(el)
+
+    await el.evaluate((node: HTMLDsFileUploadElement) => node.configChanged({ language: 'de', region: 'CH' }))
+    await expect(component.label).toContainText('Datei auswählen oder hierher ziehen...')
+
+    await component.dropZone.dispatchEvent('dragenter')
+    await expect(component.dragStatus).toHaveText('Dateien hier ablegen')
+  })
+
+  test('should prefer an explicit label over the localized default', async ({ page }) => {
+    await page.mount(`<ds-file-upload label="Lebenslauf"></ds-file-upload>`)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await expect(component.label).toContainText('Lebenslauf')
+  })
+})
+
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
     await page.mount(`<ds-file-upload label="Upload"></ds-file-upload>`)

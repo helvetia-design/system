@@ -293,6 +293,21 @@ test.describe('searchable', () => {
     await expect(select.el.locator('.ss-list .ss-search')).toHaveText('Aucun résultat')
   })
 
+  test('should translate the clear, remove and listbox names after a language change', async ({ page }) => {
+    await page.mount(`<ds-select label="Country" multiple clearable></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+    await select.selectMultiple(['Switzerland'])
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.language = 'de'))
+    await page.waitForChanges()
+
+    await expect(select.clearButton).toHaveAttribute('aria-label', 'Auswahl löschen')
+    await expect(select.el.locator('.ss-value-delete')).toHaveAttribute('aria-label', 'Entfernen Switzerland')
+    await expect(select.el.locator('.ss-list')).toHaveAttribute('aria-labelledby', 'label')
+    await expect(select.el.locator('.ss-list')).not.toHaveAttribute('aria-label')
+  })
+
   test('should filter options by the typed text', async ({ page }) => {
     await page.mount(`<ds-select label="Country" searchable></ds-select>`)
     const select = new DsSelect(page.locator('ds-select'))
