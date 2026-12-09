@@ -414,6 +414,10 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
     this.control.componentDidLoad()
   }
 
+  componentDidRender() {
+    this.control.componentDidRender()
+  }
+
   formDisabledCallback(disabled: boolean) {
     this.fieldsetDisabled = disabled
   }

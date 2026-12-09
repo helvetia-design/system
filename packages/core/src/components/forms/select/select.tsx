@@ -23,6 +23,8 @@ import {
   raf,
   watchInvalidTextSlot,
   setFormValue,
+  setFormValidity,
+  isEmptyValue,
 } from '@utils'
 import { AttachInternals, HTMLStencilElement } from '@stencil/core/internal'
 import { defaultConfig, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
@@ -311,6 +313,16 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
 
     this.syncFormValue(this.value)
     this.initialValue = this.value
+  }
+
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: isEmptyValue(this.value),
+      anchor: this.el.shadowRoot?.querySelector<HTMLElement>('.ss-main') ?? undefined,
+    })
   }
 
   disconnectedCallback() {

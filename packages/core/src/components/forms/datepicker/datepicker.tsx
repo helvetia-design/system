@@ -458,6 +458,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
 
   componentDidRender() {
     this.mountDatePicker()
+    this.control.componentDidRender()
   }
 
   disconnectedCallback() {

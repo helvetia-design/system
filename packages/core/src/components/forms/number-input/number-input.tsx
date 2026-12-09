@@ -321,6 +321,10 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
     this.control.componentDidLoad()
   }
 
+  componentDidRender() {
+    this.control.componentDidRender()
+  }
+
   formDisabledCallback(disabled: boolean) {
     this.fieldsetDisabled = disabled
   }
@@ -411,6 +415,7 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
     this.lastValue = this.nativeInput?.value || ''
     const numericValue = toNumber(this.lastValue, this.decimal) ?? null
     this.control.inputValue = numericValue
+    this.control.updateValidity()
     this.dsInput.emit(numericValue)
   }
 

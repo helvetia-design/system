@@ -1,4 +1,4 @@
-import { DsCounter, expect, getFormEntries, test } from '@helvetia-design/playwright'
+import { DsCounter, DsPage, expect, getFormEntries, isFormValid, mountInForm, test } from '@helvetia-design/playwright'
 
 test.describe('events', () => {
   test('fires dsInput, dsChange, dsIncrease on increase click', async ({ page }) => {
@@ -325,5 +325,16 @@ test.describe('motion', () => {
     await counter.increase()
 
     expect(await counter.valueNodesNextFrame()).toBe(1)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-counter name="field" label="Label" ${attrs}></ds-counter>`, { disabledFieldset })
+
+  test('should keep the form valid when required, because a counter is never empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(true)
   })
 })

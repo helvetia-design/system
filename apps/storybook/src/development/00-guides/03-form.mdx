@@ -69,6 +69,38 @@ class directly to a native element for a CSS-only version:
   for the underlying requirements.
 </WarningQuote>
 
+## Native validation
+
+The form controls take part in native form validation. An empty control with `required` set blocks
+submit: `form.checkValidity()` returns `false` and the browser shows its validation bubble.
+
+`required` defaults to `true` on `ds-input`, `ds-textarea`, `ds-select`, `ds-datepicker`,
+`ds-number-input`, `ds-phone-input`, `ds-segment`, `ds-radio-group`, and `ds-checkbox-group`. Set
+`required="false"` where an empty value is valid. Add `novalidate` to the `<form>` to skip native
+validation for the whole form.
+
+<Code
+  language="html"
+  code={`
+<form>
+  <ds-input label="Firstname" name="firstname"></ds-input>
+  <ds-input label="Company" name="company" required="false"></ds-input>
+  <ds-button element-type="submit">Save</ds-button>
+</form>
+
+<form novalidate>
+  <ds-input label="Firstname" name="firstname"></ds-input>
+</form>
+`}
+/>
+
+Disabled controls (own `disabled` prop or a disabled `fieldset`) and readonly controls never block
+submit. `ds-radio-group` and `ds-checkbox-group` validate at group level: the group is valid when at
+least one enabled option is selected. The message follows the language of the design system.
+
+Native validation is separate from the visual error state. `invalid` and `invalid-text` still need
+to be set by you. Angular and React form validators are unaffected.
+
 ## Form Grid
 
 To combine form fields into a bigger form, use the [Grid](?path=/docs/foundation-grid--documentation)
