@@ -114,18 +114,19 @@ never a utility class.
 
 ## Which skill writes what
 
-| Files                                                                                                     | Written through                                          |
-| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `packages/core/src/components/**`, `test/*.visual.html`, `*.style.html`                                   | `ds-component-implement`, `ds-component-modify`          |
-| `.spec.ts`, `.component.play.ts`, `packages/playwright/src/lib/components/<name>.po.ts` (test-first)      | same                                                     |
-| `.variants.ts`, `.visual.play.ts`, `.ssr.play.ts`, framework integration tests, shared Playwright helpers | `ds-test-visual`                                         |
-| `.a11y.play.ts` — axe, keyboard, focus, ARIA state                                                        | `ds-a11y-test`                                           |
-| `packages/tokens/tokens/*.json`, token references in SCSS                                                 | `ds-tokens-manage`, `ds-tokens-brand`                    |
-| React `wrappers.ts` + `wrappers.server.ts`, Angular value accessors, barrels                              | `ds-component-wrappers`                                  |
-| `apps/storybook/src/**`                                                                                   | `ds-docs-component`, `ds-docs-stories`, `ds-docs-guides` |
-| Figma file, `<name>.figma.md`, `<name>.figma-validation.md`                                               | `ds-figma-*`                                             |
-| `docs/plans/github/**` drafts → GitHub after a gate                                                       | `ds-issue-*`, `ds-github-pr`                             |
-| `docs/adr/**`, package and component `CONTEXT.md`                                                         | the build step whose plan lists them                     |
+| Files                                                                                                     | Written through                                             |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `packages/core/src/components/**`, `test/*.visual.html`, `*.style.html`                                   | `ds-component-implement`, `ds-component-modify`             |
+| `.spec.ts`, `.component.play.ts`, `packages/playwright/src/lib/components/<name>.po.ts` (test-first)      | same                                                        |
+| `.variants.ts`, `.visual.play.ts`, `.ssr.play.ts`, framework integration tests, shared Playwright helpers | `ds-test-visual`                                            |
+| `.a11y.play.ts` — axe, keyboard, focus, ARIA state                                                        | `ds-a11y-test`                                              |
+| `packages/tokens/tokens/*.json`, token references in SCSS                                                 | `ds-tokens-manage`, `ds-tokens-brand`                       |
+| React `wrappers.ts` + `wrappers.server.ts`, Angular value accessors, barrels                              | `ds-component-wrappers`                                     |
+| `apps/storybook/src/**`                                                                                   | `ds-docs-component`, `ds-docs-stories`, `ds-docs-guides`    |
+| Figma file, `<name>.figma.md`, `<name>.figma-validation.md`                                               | `ds-figma-*`                                                |
+| `docs/plans/github/**` drafts → GitHub after a gate                                                       | `ds-issue-*`, `ds-github-pr`                                |
+| `docs/adr/**`, package and component `CONTEXT.md`                                                         | the build step whose plan lists them                        |
+| `docs/adr/NNNN-*.md` with `Status: Proposed`, `Kind: design`                                              | `ds-design-research`; the build step flips it to `Accepted` |
 
 Never hand-edited: `components.d.ts`, Angular `generated/*`, `apps/storybook/.storybook/story-paths.json`,
 `packages/tokens/dist/`. `packages/core/src/index.ts` needs an entry only for a public interface
@@ -226,12 +227,14 @@ Files, never prose, carry a run — that is what makes a gate a resume point.
 | `<family>.token-check.md`                       | `ds-tokens-audit`                        | `ds-tokens-manage`, planning                |
 | `<name>.figma.md`, `<name>.figma-validation.md` | `ds-figma-*`                             | Figma steps, the next family nesting it     |
 | `docs/plans/github/*.md`                        | `ds-issue-*`, `ds-github-pr`             | the human at a gate                         |
+| `docs/plans/components/<c>-research.md`         | `ds-design-research`                     | `grilling`, then `ds-feature` / `ds-new`    |
 | `docs/component-status.md` (one cell per run)   | Figma steps, `ds-component-material-gap` | the human                                   |
 
 Read order is brief → plan → a11y plan; the brief wins. **`docs/plans/components/` is
 gitignored** — a plan is a handoff, never cleaned up, overwritten by the next run, never cited
 from source. What must outlive the run goes in `CONTEXT.md` or an ADR, named in the plan's file
-list. `docs/plans/` itself stays tracked for cross-component project plans.
+list. Every ADR carries `Kind: architecture | design | process`; design decisions are ADRs too,
+not a separate record. `docs/plans/` itself stays tracked for cross-component project plans.
 
 ## External references
 

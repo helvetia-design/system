@@ -2,6 +2,8 @@
 
 Package: `.claude/skills/ds-figma-build`, `packages/core`
 
+Kind: architecture
+
 Date: 2026-11-09
 
 ## Status

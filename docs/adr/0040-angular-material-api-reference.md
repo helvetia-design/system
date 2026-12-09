@@ -2,6 +2,8 @@
 
 Package: `packages/core`, `packages/angular`
 
+Kind: process
+
 Date: 2026-12-03
 
 ## Status

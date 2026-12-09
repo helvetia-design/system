@@ -273,7 +273,9 @@ it never needs cleaning up and never becomes something later code cites. Plannin
 nothing else: no source, no `docs/plans/` project plans.
 
 Anything from the plan that must outlive the task goes in the component's `CONTEXT.md` or an
-ADR under `docs/adr/` — name those in the plan's file list, as usual.
+ADR under `docs/adr/` — name those in the plan's file list, as usual. A `Status: Proposed` ADR from
+`ds-design-research` that this plan builds goes in that list too: the implement step flips it to
+`Accepted` and corrects the decision text where the team changed it.
 
 Report, in under 30 lines:
 
