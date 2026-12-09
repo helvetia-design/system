@@ -79,6 +79,18 @@ test.describe('axe', () => {
     await a11y(ROWS)
   })
 
+  test('open row without region landmark', async ({ page, a11y }) => {
+    await page.mount(rows(`${row('Question one', 'open')}${row('Question two')}`))
+    await expect(page.getByText('Answer to Question one.')).toBeVisible()
+    await a11y(ROWS)
+  })
+
+  test('nested open rows two levels deep', async ({ page, a11y }) => {
+    await page.mount(rows(row('Switzerland', 'open', `${child('Bern', 'open')}${child('Zurich', 'open')}`)))
+    await expect(page.getByText('Answer to Zurich.')).toBeVisible()
+    await a11y(ROWS)
+  })
+
   test('inverted', async ({ page, a11y }) => {
     await page.mount(`
       <div class="bg-primary p-base" data-testid="surface">
@@ -158,20 +170,24 @@ test.describe('semantics', () => {
     await expect(page.getByRole('list')).toHaveCount(0)
   })
 
-  test('nested row is a labelled region inside the parent region', async ({ page }) => {
-    await page.mount(rows(`${row('Switzerland', 'open', `${child('Bern')}${child('Zurich')}`)}${row('Belgium')}`))
+  // F11: list panels are plain containers, not landmarks (APG: avoid region when there are many panels).
+  test('nested rows: no region landmark at any level', async ({ page }) => {
+    await page.mount(
+      rows(`${row('Switzerland', 'open', `${child('Bern', 'open')}${child('Zurich')}`)}${row('Belgium')}`),
+    )
 
     await expect(page.locator(ROWS)).toMatchAriaSnapshot(`
       - heading "Switzerland" [level=3]:
         - button "Switzerland" [expanded=true]
-      - region "Switzerland":
-        - heading "Bern" [level=3]:
-          - button "Bern" [expanded=false]
-        - heading "Zurich" [level=3]:
-          - button "Zurich" [expanded=false]
+      - heading "Bern" [level=3]:
+        - button "Bern" [expanded=true]
+      - paragraph: Answer to Bern.
+      - heading "Zurich" [level=3]:
+        - button "Zurich" [expanded=false]
       - heading "Belgium" [level=3]:
         - button "Belgium" [expanded=false]
     `)
+    await expect(page.getByRole('region')).toHaveCount(0)
   })
 
   test('heading above: summary-level nests under the section heading', async ({ page, a11y }) => {
@@ -201,7 +217,7 @@ test.describe('semantics', () => {
  */
 
 test.describe('aria', () => {
-  test('summary is a native button with aria-expanded and aria-controls the labelled region', async ({ page }) => {
+  test('summary is a native button with aria-expanded and aria-controls the panel, no region', async ({ page }) => {
     await page.mount(row('Question one'))
     const accordion = new DsAccordionList(page.locator('ds-accordion-list'))
 
@@ -211,13 +227,36 @@ test.describe('aria', () => {
     await expect(accordion.summary).toHaveAttribute('aria-controls', 'content')
     await expect(accordion.content).toHaveAttribute('id', 'content')
     await expect(accordion.content).toBeHidden()
-    await expect(page.getByRole('region', { name: 'Question one' })).toHaveCount(0)
+    // ARIA 1.2 prohibits aria-labelledby on a generic div, so both attributes must be gone.
+    await expect(accordion.content).not.toHaveAttribute('role')
+    await expect(accordion.content).not.toHaveAttribute('aria-labelledby')
 
     await accordion.clickSummary()
 
     await expect(accordion.summary).toHaveAttribute('aria-expanded', 'true')
     await expect(accordion.content).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Question one' })).toBeVisible()
+    await expect(page.getByText('Answer to Question one.')).toBeVisible()
+    await expect(page.getByRole('region')).toHaveCount(0)
+  })
+
+  test('aria-controls resolves to the visible panel that holds the content (flat + nested)', async ({ page }) => {
+    await page.mount(row('Switzerland', 'open', child('Bern', 'open')))
+
+    for (const name of ['Switzerland', 'Bern']) {
+      const panel = await summaryButton(page, name).evaluate(button => {
+        const target = (button.getRootNode() as ShadowRoot).getElementById(button.getAttribute('aria-controls') ?? '')
+        const slot = target?.querySelector<HTMLSlotElement>('slot[name="content"]')
+        return {
+          part: target?.getAttribute('part') ?? null,
+          visible: !!target && target.checkVisibility(),
+          slotted: slot?.assignedElements().length ?? 0,
+        }
+      })
+      expect(panel.part, name).toBe('content')
+      expect(panel.visible, name).toBe(true)
+      expect(panel.slotted, name).toBeGreaterThan(0)
+    }
+    await expect(page.getByRole('region')).toHaveCount(0)
   })
 
   test('group: opening a row sets aria-expanded=false on the other row', async ({ page }) => {
@@ -229,6 +268,100 @@ test.describe('aria', () => {
     await expect(summaryButton(page, 'Question two')).toHaveAttribute('aria-expanded', 'true')
     await expect(summaryButton(page, 'Question one')).toHaveAttribute('aria-expanded', 'false')
   })
+})
+
+/**
+ * DISABLED — native `disabled` (4.1.2) plus a visible disabled color (F5)
+ * 1.4.3 / 1.4.11 exempt inactive components, so only "differs from base" is asserted, not a ratio.
+ * ─────────────────────────────────────────────────────
+ */
+
+test.describe('disabled', () => {
+  const pair = (attrs = '') => `
+    <button data-testid="before">Before</button>
+    ${row('Enabled row', attrs)}
+    ${row('Disabled row', `disabled ${attrs}`)}
+    <button data-testid="after">After</button>`
+
+  const hostOf = (page: Page, name: string) =>
+    page.locator('ds-accordion-list', { has: page.locator(`span[slot="summary"]:text-is("${name}")`) }).first()
+
+  test('summary is disabled and skipped in the Tab sequence', async ({ page }) => {
+    await page.mount(
+      `<button data-testid="before">Before</button>${row('Disabled row', 'disabled')}<button data-testid="after">After</button>`,
+    )
+    await expect(summaryButton(page, 'Disabled row')).toBeDisabled()
+
+    await page.getByTestId('before').focus()
+    await page.keyboard.press('Tab')
+    await expect(page.getByTestId('after')).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(page.getByTestId('before')).toBeFocused()
+  })
+
+  const STATES = [
+    { state: 'closed', attr: '', open: false, expanded: 'false' },
+    { state: 'open', attr: 'open', open: true, expanded: 'true' },
+  ] as const
+
+  for (const { state, attr, open, expanded } of STATES) {
+    test(`${state}: Enter, Space and click leave aria-expanded unchanged`, async ({ page }) => {
+      await page.mount(row('Disabled row', `disabled ${attr}`))
+      const button = summaryButton(page, 'Disabled row')
+
+      await button.focus()
+      await expect(button).not.toBeFocused()
+      await page.keyboard.press('Enter')
+      await page.keyboard.press('Space')
+      await button.click({ force: true })
+      await page.waitForChanges()
+
+      await expect(button).toHaveAttribute('aria-expanded', expanded)
+      await expect(page.locator('ds-accordion-list')).toHaveJSProperty('open', open)
+    })
+  }
+
+  const surfaces = {
+    default: (inner: string) => `<div data-testid="surface">${inner}</div>`,
+    inverted: (inner: string) => `<div class="bg-primary p-base" data-testid="surface">${inner}</div>`,
+  }
+
+  for (const [surface, wrap] of Object.entries(surfaces)) {
+    const attrs = surface === 'inverted' ? 'inverted' : ''
+
+    test(`${surface}: summary and marker color differ from the enabled row`, async ({ page }) => {
+      await page.mount(wrap(pair(attrs)))
+      const colors = async (name: string) => {
+        const marker = hostOf(page, name).locator('[part="marker"]').first()
+        return {
+          text: await shadowSummary(hostOf(page, name)).evaluate(el => getComputedStyle(el).color),
+          marker: await marker
+            .locator('svg path')
+            .first()
+            .evaluate(el => getComputedStyle(el).fill),
+        }
+      }
+      const enabled = await colors('Enabled row')
+      const disabled = await colors('Disabled row')
+      expect(disabled.text, JSON.stringify({ enabled, disabled })).not.toBe(enabled.text)
+      expect(disabled.marker, JSON.stringify({ enabled, disabled })).not.toBe(enabled.marker)
+    })
+
+    test(`${surface}: hover does not change the disabled summary color`, async ({ page }) => {
+      await page.mount(wrap(pair(attrs)))
+      const summary = shadowSummary(hostOf(page, 'Disabled row'))
+      const base = await summary.evaluate(el => getComputedStyle(el).color)
+      await summary.hover({ force: true })
+      expect(await summary.evaluate(el => getComputedStyle(el).color)).toBe(base)
+    })
+
+    test(`${surface}: axe`, async ({ page, a11y }) => {
+      await page.mount(
+        wrap(`${row('Disabled closed', `disabled ${attrs}`)}${row('Disabled open', `disabled open ${attrs}`)}`),
+      )
+      await a11y('[data-testid="surface"]')
+    })
+  }
 })
 
 /**

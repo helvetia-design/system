@@ -1,0 +1,13 @@
+// Show/hide rules shared by ds-tab-panel and ds-step-panel; @content holds the host's local variables.
+@mixin panel-host($padding) {
+  :host {
+    @content;
+
+    display: none;
+  }
+
+  :host(.is-selected) {
+    display: block;
+    padding: $padding;
+  }
+}

@@ -21,7 +21,7 @@ sets: # filled in by Phase 3 — one entry per component set (top-level split), 
   figmaMasterNodeId: null
   figmaPage: Core / <Category> # the shared category page, e.g. "Core / Indicators" — NOT this
 
-# component's own name; multiple components share one page (see CONVENTIONS.md's category table)
+# component's own name; multiple components share one page (see PHASE-3-BUILD.md → "Category pages")
 
 figmaDocFrameNodeId: null # this component's "<Component> Documentation" frame id within the
 
@@ -63,9 +63,13 @@ props:
   shownWhen: filled=false # the variant(s) where this node is visible (e.g. color=invalid)
 - name: pageNumber
   figmaPropertyType: excluded # generated — no property
+- name: '[excluded]' # several excluded props in one entry
+  figmaPropertyType: excluded
+  props: [href, target, rel] # every code prop name, as a list — names only in `note` don't count (scripts/check-mapping-coverage.mjs)
+  note: 'link attributes, no visual effect'
   states:
   figmaProperty: state
-  options: [default, hover, focus, active] # interaction states only
+  options: [default, hover, active] # interaction states only; focus is ignored
   sources:
   hover: ":hover (spinner.host.scss)"
   componentStates: # component-state props → own false/true variants (PHASE-2-PROPOSE.md); interactive (Phase 1 step 3) decides the columns
@@ -94,33 +98,33 @@ props:
   responsiveBindings:
   - cssVar: [--ds-logo-size-base-mobile, --ds-logo-size-base-desktop] # every real --ds-* token
     # involved across the component's breakpoints, in mobile→desktop order
-    routingVariable: 🧩 Component/Logo/Size/Base/Device # created/reused by Phase 3 in the file's
-    # `Design Responsive Tokens` collection; deterministic name, see PHASE-3-BUILD.md
+    routingVariable: 🧩 Component/Logo/Size/Base/Device # in Foundation's `Design Responsive
+    # Tokens`, created by the token sync — never by this skill; missing = stop and list (Phase 1 step 5a)
     modes:
     mobile: 🧩 Component/Logo/Size/Base/Mobile # real scripts/figma-sync-managed variable this
     # mode's alias points at
     tablet: 🧩 Component/Logo/Size/Base/Mobile # falls through to Mobile's token — code has no
     # @include tablet override for this property, so Tablet renders the same as Mobile
     desktop: 🧩 Component/Logo/Size/Base/Desktop
-    risk: "Hand-created by this skill, not emitted by scripts/figma-sync — if the underlying
-    per-breakpoint variables are ever renamed/removed, this alias goes stale with no automatic
-    fix. Feeding this pattern into the sync pipeline itself is real follow-up work, not yet done."
+    exists: true # false → listed for the token pipeline, the component waits
     tokens:
-- cssVar: --ds-alias-background-color-sky
-  figmaVariable: Alias/Background Color/Sky
-  figmaVariableId: VariableID:137:83 # from css-token-lookup.mjs — see PHASE-1-ANALYZE.md step 5.
-  # Phase 3 binds directly against this id (getVariableByIdAsync), never a name search.
+- cssVar: --ds-alias-surface-sky
+  figmaVariable: 🔗 Alias/🎨 Surface/Sky # token path joined with / — the Foundation variable name
+  # (PHASE-1-ANALYZE.md step 5). Phase 3 imports it from Foundation by key and binds it.
+  variableId: "VariableID:<id>" # Base.tokens.json → com.figma.variableId (css-token-lookup.mjs)
+  libraryKey: "<key>" # search_design_system hit whose variableSetKey is in foundationVariableCollections
   resolved: true
 - cssVar: --ds-spinner-color-one-off
   figmaVariable: null
-  figmaVariableId: null
+  variableId: null
+  libraryKey: null
   resolved: false
   resolution: "<decision made with the user — pick a token or accept hardcoded>"
 - cssVar: [--ds-logo-size-base-mobile, --ds-logo-size-base-desktop]
   figmaVariable: 🧩 Component/Logo/Size/Base/Device # see device: above — responsive, not a
   # single static token
-  figmaVariableId: null # the routing/Device variable is hand-created by Phase 3, not resolved by
-  # css-token-lookup.mjs — see device: above and PHASE-3-BUILD.md step 3
+  variableId: "VariableID:<id>" # the Device routing variable's: com.figma.variableId → device
+  libraryKey: "<key>" # the Device routing variable's
   resolved: true
   measurements: # confirmed measurements triage (PHASE-1-ANALYZE.md step 6), rendered by Phase 8. Rules:
   # conventions/measurements.md
@@ -138,11 +142,11 @@ props:
   width: hug # hug | fill — from the behavior probe
   overflow: truncate # truncate | wrap | overflow (flag overflow in the triage)
   rows: # numbered in this order on the drawn card and in the table: size → spacing → shape → type
-  - property: Min height # Width | Height | Size (w = h) | Min/Max width/height | Padding X/Y/L/R | Gap | Radius | Border width | Focus ring | Text (<part>)
+  - property: Min height # Width | Height | Size (w = h) | Min/Max width/height | Padding X/Y/L/R | Gap | Radius | Border width | Text (<part>)
     kind: size # size | spacing | shape | type
     group: limit # fixed | inner spacing | limit | behavior | derived | outer margin | hit area | context-dependent | typography
     show: drawn # drawn (marker + table row) | table (table row only, rare) | skip
-    instance: main # drawn rows only: main | min-content | focus | … — see conventions/measurements.md → "Section layout"
+    instance: main # drawn rows only: main | min-content | … — see conventions/measurements.md → "Section layout"
     source: button.host.scss:42 # the SCSS declaration that sets it
     values: # one per option; measured px + its token (exact Figma variable name)
     base: { px: 48, token: 🧩 Component/Button/Size/Base/MinHeight }
@@ -230,6 +234,36 @@ slots:
     defaultFill: empty
     figmaPropertyKey: null # filled in by Phase 3 (start#123:4)
     showPropertyKey: null # the `show start` boolean, filled in by Phase 3
+```
+
+## `axes` on a set entry
+
+Optional, in `sets:`. Only when the sets of one mapping file have different variant props (a rule 1
+split, e.g. `Item` has `variant`, `ItemAccordion` has `open`). Lists the `figmaProperty` names of the
+variant props this set has; `scripts/figma-check-set.mjs` then checks axes, options and combinations
+against that list instead of all variant props. Omitted → every variant prop (the usual case, an
+`…Inverted` mirror needs nothing). A name that isn't a variant prop stops the script.
+
+```yaml
+sets:
+  - name: Item
+    axes: [variant, size, label size]
+  - name: ItemAccordion
+    axes: [open, size, label size]
+```
+
+## figmaCheck field
+
+Optional input for `scripts/figma-check-set.mjs` (Phase 4, step 0): layers that exist only in some
+variants, and variant combinations the user approved beyond the default rules.
+
+```yaml
+figmaCheck:
+  conditionalLayers:
+    - name: tooltip-anchor # layer name inside the variant
+      when: { state: [hover], disabled: ['false'], loading: ['false'] } # present exactly here, absent elsewhere
+  allowedCombos: [] # e.g. 'disabled=true, invalid=true, size=base, state=default' (approved in Phase 2)
+  stateless: { variant: [default] } # options with no hover / active: only `state=default` is expected for them
 ```
 
 ## Family fields

@@ -166,3 +166,113 @@ test.describe('value', () => {
     await pagination.assertCurrentPage(7)
   })
 })
+
+test.describe('dots variant', () => {
+  test('should fire dsChange with its page when a dot is clicked', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="3" value="1" variant="dots"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
+
+    await pagination.pageButtons.nth(2).click()
+
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail(3)
+  })
+
+  test('should render counter text instead of a list when there are more than 5 dots', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="20" value="1" variant="dots"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await expect(pagination.list).toHaveCount(0)
+    await expect(pagination.counter.locator('[aria-hidden="true"]')).toHaveText(['1', '/', '20'])
+  })
+
+  test('should fire dsChange when next is clicked in the dots variant', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="3" value="1" variant="dots"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
+
+    await pagination.clickNext()
+
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail(2)
+  })
+
+  test('should expose the localised "x of y" counter text to assistive tech', async ({ page }) => {
+    await page.mount(`<ds-pagination variant="dots" value="3" total-pages="10"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await expect(pagination.nav).toMatchAriaSnapshot(`
+      - navigation "Seitennavigation":
+        - button "Vorherige Seite"
+        - text: 3 von 10
+        - button "Nächste Seite"
+    `)
+  })
+})
+
+test.describe('page buttons', () => {
+  test('should label page buttons and mark the current page with aria-current="page"', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" value="3"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await expect(pagination.pageButtons.nth(2)).toHaveAttribute('aria-label', 'Seite 3')
+    await expect(pagination.pageButtons.nth(2)).toHaveAttribute('aria-current', 'page')
+    await expect(pagination.pageButtons.nth(1)).not.toHaveAttribute('aria-current')
+  })
+
+  test('should label dots and mark the current page with aria-current="page"', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="3" value="2" variant="dots"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await expect(pagination.pageButtons.nth(1)).toHaveAttribute('aria-label', 'Seite 2')
+    await expect(pagination.pageButtons.nth(1)).toHaveAttribute('title', 'Seite 2')
+    await expect(pagination.pageButtons.nth(1)).toHaveAttribute('aria-current', 'page')
+    await expect(pagination.pageButtons.nth(0)).not.toHaveAttribute('aria-current')
+  })
+})
+
+test.describe('sticky', () => {
+  test('should apply top when sticky is enabled after load and clear it when disabled', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" top="40"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.sticky = true
+    })
+    await expect(pagination.el).toHaveCSS('top', '40px')
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.sticky = false
+    })
+    await expect.poll(() => pagination.el.evaluate(el => (el as HTMLElement).style.top)).toBe('')
+  })
+
+  test('should keep a consumer inline top when not sticky', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" style="top: 8px"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await expect(pagination.el).toHaveCSS('top', '8px')
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.top = 30
+    })
+    await expect(pagination.el).toHaveCSS('top', '8px')
+  })
+
+  test('should apply top initially when sticky', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" sticky top="24"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await expect(pagination.el).toHaveCSS('top', '24px')
+  })
+
+  test('should update top while sticky', async ({ page }) => {
+    await page.mount(`<ds-pagination total-pages="5" sticky top="24"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.top = 50
+    })
+    await expect(pagination.el).toHaveCSS('top', '50px')
+  })
+})

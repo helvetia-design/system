@@ -33,6 +33,14 @@ const CITY_GROUPS = [
   },
 ]
 
+const countListeners = async (page: DsPage, expression: string): Promise<number> => {
+  const cdp = await page.context().newCDPSession(page)
+  const { result } = await cdp.send('Runtime.evaluate', { expression })
+  const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId! })
+  await cdp.detach()
+  return listeners.length
+}
+
 const setOptions = async (page: DsPage, el: Locator, options: typeof COUNTRY_OPTIONS) => {
   await el.evaluate((node, opts) => ((node as any).options = opts), options)
   await page.waitForChanges()
@@ -271,6 +279,20 @@ test.describe('grouped options', () => {
 })
 
 test.describe('searchable', () => {
+  test('should translate the search texts after a language change', async ({ page }) => {
+    await page.mount(`<ds-select label="Country" searchable></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.language = 'fr'))
+    await page.waitForChanges()
+    await select.search('zzz')
+
+    await expect(select.searchInput).toHaveAttribute('placeholder', 'Rechercher…')
+    await expect(select.searchInput).toHaveAttribute('aria-label', 'Rechercher…')
+    await expect(select.el.locator('.ss-list .ss-search')).toHaveText('Aucun résultat')
+  })
+
   test('should filter options by the typed text', async ({ page }) => {
     await page.mount(`<ds-select label="Country" searchable></ds-select>`)
     const select = new DsSelect(page.locator('ds-select'))
@@ -317,8 +339,12 @@ test.describe('disabled', () => {
     await setOptions(page, select.el, COUNTRY_OPTIONS)
     const changeSpy = await select.el.spyOnEvent('dsChange')
 
-    await select.assertToBeDisabled()
+    await select.trigger.click({ force: true })
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
 
+    await select.assertToBeDisabled()
+    await select.assertClosed()
     expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
@@ -420,6 +446,44 @@ test.describe('aria-label', () => {
   })
 })
 
+test.describe('inherited attributes', () => {
+  test('should not put a consumer aria-label on the hidden native select', async ({ page }) => {
+    await page.mount(`<ds-select label="Country" aria-label="Custom name"></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+    await expect(select.el.locator('select')).not.toHaveAttribute('aria-label')
+    await expect(select.trigger).toHaveAttribute('aria-label', 'Custom name')
+  })
+
+  test('should apply a consumer tabindex to the trigger', async ({ page }) => {
+    await page.mount(`<ds-select label="Country" tabindex="-1"></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+    await expect(select.trigger).toHaveAttribute('tabindex', '-1')
+  })
+})
+
+test.describe('readonly', () => {
+  test('should not change value or fire dsChange when readonly', async ({ page }) => {
+    await page.mount(`<ds-select label="Country" value="it" readonly></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+    const changeSpy = await select.el.spyOnEvent('dsChange')
+
+    await select.trigger.click({ force: true })
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await page.waitForChanges()
+
+    await select.assertClosed()
+    await select.assertValue('Italy')
+    await expect(select.el).toHaveJSProperty('value', 'it')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
 test.describe('moved in the DOM', () => {
   test('should still open the dropdown and select an option after being moved', async ({ page }) => {
     await page.mount(`<ds-select label="Country"></ds-select>`)
@@ -439,6 +503,27 @@ test.describe('moved in the DOM', () => {
     expect(changeSpy).toHaveReceivedEventTimes(1)
     expect(changeSpy).toHaveReceivedEventDetail('it')
     await select.assertValue('Italy')
+  })
+
+  test('should not keep the listeners of earlier pickers after repeated moves', async ({ page }) => {
+    await page.mount(`<ds-select label="Country"></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+    const root = `document.querySelector('ds-select').shadowRoot`
+    const targets = [root, `${root}.querySelector('#popup')`, `${root}.querySelector('label')`]
+    const before = await Promise.all(targets.map(target => countListeners(page, target)))
+
+    for (let i = 0; i < 5; i++) {
+      await select.el.evaluate(el => {
+        const newParent = document.createElement('div')
+        document.body.appendChild(newParent)
+        newParent.appendChild(el)
+      })
+      await page.waitForChanges()
+    }
+
+    const after = await Promise.all(targets.map(target => countListeners(page, target)))
+    expect(after).toEqual(before)
   })
 })
 

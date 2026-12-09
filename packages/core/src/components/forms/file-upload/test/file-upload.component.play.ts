@@ -1,5 +1,17 @@
 import { DsFileUpload, test } from '@helvetia-design/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
+
+const file = (name: string, mimeType = 'text/plain') => ({ name, mimeType, buffer: Buffer.from(name) })
+
+const recordRemovedNames = (el: Locator) =>
+  el.evaluate((node: HTMLDsFileUploadElement) => {
+    const names: string[][] = []
+    ;(window as unknown as { removedNames: string[][] }).removedNames = names
+    node.addEventListener('dsFilesRemoved', e => names.push((e as CustomEvent<File[]>).detail.map(f => f.name)))
+  })
+
+const readRemovedNames = (page: Page) =>
+  page.evaluate(() => (window as unknown as { removedNames: string[][] }).removedNames)
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -180,6 +192,42 @@ test.describe('component', () => {
     })
   })
 
+  test.describe('multiple prop replace', () => {
+    test('should replace the selected file and emit dsFilesRemoved when multiple is false', async ({ page }) => {
+      await page.mount(`<ds-file-upload label="Upload" multiple="false"></ds-file-upload>`)
+      const component = new DsFileUpload(page.locator('ds-file-upload'))
+      await recordRemovedNames(component.el)
+
+      await component.input.setInputFiles(file('first.txt'))
+      await page.waitForChanges()
+      await component.input.setInputFiles(file('second.txt'))
+      await page.waitForChanges()
+
+      await expect(component.fileList).toContainText('second.txt')
+      await expect(component.fileList).not.toContainText('first.txt')
+      await expect(component.fileList.locator('li')).toHaveCount(1)
+      expect(await readRemovedNames(page)).toEqual([['first.txt']])
+      await expect(component.el).toHaveJSProperty('value.length', 1)
+    })
+
+    test('should keep the previous file and not emit dsFilesRemoved when the replacement is rejected', async ({
+      page,
+    }) => {
+      await page.mount(`<ds-file-upload label="Upload" multiple="false" accept="text/plain"></ds-file-upload>`)
+      const component = new DsFileUpload(page.locator('ds-file-upload'))
+      await recordRemovedNames(component.el)
+
+      await component.input.setInputFiles(file('first.txt'))
+      await page.waitForChanges()
+      await component.input.setInputFiles(file('image.png', 'image/png'))
+      await page.waitForChanges()
+
+      await expect(component.fileList).toContainText('first.txt')
+      await expect(component.fileList.locator('li')).toHaveCount(1)
+      expect(await readRemovedNames(page)).toEqual([])
+    })
+  })
+
   test.describe('color variant', () => {
     test('should render the primary color without a status class', async ({ page }) => {
       await page.mount(`<ds-file-upload label="Upload" color="primary"></ds-file-upload>`)
@@ -213,11 +261,42 @@ test.describe('required attribute', () => {
   })
 })
 
+test.describe('value sync', () => {
+  test('should keep value in sync when files are added, removed and cleared', async ({ page }) => {
+    await page.mount(`<ds-file-upload label="Upload" multiple></ds-file-upload>`)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.input.setInputFiles([file('a.txt'), file('b.txt')])
+    await page.waitForChanges()
+    await expect(component.el).toHaveJSProperty('value.length', 2)
+
+    await component.fileList.locator('li').first().locator('ds-button').click()
+    await page.waitForChanges()
+    await expect(component.el).toHaveJSProperty('value.length', 1)
+
+    await component.clear()
+    await page.waitForChanges()
+    await expect(component.el).toHaveJSProperty('value.length', 0)
+  })
+
+  test('should clear user-selected files when value is set to null', async ({ page }) => {
+    await page.mount(`<ds-file-upload label="Upload"></ds-file-upload>`)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.input.setInputFiles(file('a.txt'))
+    await page.waitForChanges()
+    await component.assertHasFileList()
+    await component.el.evaluate((el: HTMLDsFileUploadElement) => {
+      el.value = null as unknown as File[]
+    })
+    await page.waitForChanges()
+
+    await component.assertHasNoFileList()
+  })
+})
+
 test.describe('form association', () => {
-  const files = [
-    { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') },
-    { name: 'b.txt', mimeType: 'text/plain', buffer: Buffer.from('b') },
-  ]
+  const files = [file('a.txt'), file('b.txt')]
   const formMarkup = `<form id="f" target="sink"><ds-file-upload name="docs" label="Upload"></ds-file-upload></form><iframe name="sink"></iframe>`
   const readFileNames = (page: Page) =>
     page
@@ -290,9 +369,15 @@ test.describe('form association', () => {
     await page.mount(formMarkup)
     const component = new DsFileUpload(page.locator('ds-file-upload'))
 
-    await component.el.evaluate((el: HTMLDsFileUploadElement) => {
+    await page.locator('#f').evaluate((form: HTMLFormElement) => {
+      form.innerHTML = ''
+      const el = document.createElement('ds-file-upload') as HTMLDsFileUploadElement
+      el.setAttribute('name', 'docs')
+      el.setAttribute('label', 'Upload')
       el.value = [new File(['init'], 'init.txt', { type: 'text/plain' })]
+      form.append(el)
     })
+    await page.waitForChanges()
     await component.input.setInputFiles(files)
     await page.waitForChanges()
     expect(await readFileNames(page)).toEqual(['init.txt', 'a.txt', 'b.txt'])
@@ -348,5 +433,22 @@ test.describe('form association', () => {
       (window as unknown as { dsChangeDetails: File[][] }).dsChangeDetails.map(detail => detail.length),
     )
     expect(lengths).toEqual([2, 1])
+  })
+
+  test('should not move the reset baseline when value is assigned after connect', async ({ page }) => {
+    await page.mount(formMarkup)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.el.evaluate((el: HTMLDsFileUploadElement) => {
+      el.value = [new File(['late'], 'late.txt', { type: 'text/plain' })]
+    })
+    await page.waitForChanges()
+    expect(await readFileNames(page)).toEqual(['late.txt'])
+
+    await page.locator('#f').evaluate((form: HTMLFormElement) => form.reset())
+    await page.waitForChanges()
+
+    expect(await readFileNames(page)).toEqual([])
+    await component.assertHasNoFileList()
   })
 })

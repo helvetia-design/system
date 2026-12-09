@@ -24,7 +24,7 @@ import {
 } from '@utils'
 import { DsComponentInterface, DsConfigState, DsLanguage, ListenToConfig, defaultConfig } from '@global'
 import { i18nControlLabel } from './pagination.i18n'
-import { generatePaginationControl } from './pagination.util'
+import { generatePaginationControl, PaginationControl } from './pagination.util'
 import {
   PaginationAlignment,
   PaginationSize,
@@ -106,11 +106,20 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
   readonly size?: PaginationSize
 
   /**
-   * If 'true, the pagination will be sticky to the top
+   * If `true`, the pagination will be sticky to the top.
    */
   @Prop()
   @Type('boolean')
   readonly sticky: boolean = false
+
+  @Watch('sticky')
+  stickyChanged(newValue: boolean) {
+    if (newValue) {
+      this.applyStickyTop()
+    } else {
+      this.el.style.top = ''
+    }
+  }
 
   /**
    * The label for the next page button
@@ -134,10 +143,8 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
   readonly top: number = 0
 
   @Watch('top')
-  topChanged(newValue: number) {
-    if (this.sticky) {
-      this.el.style.top = `${newValue}px`
-    }
+  topChanged() {
+    this.applyStickyTop()
   }
 
   /**
@@ -166,8 +173,13 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
    */
   @Event({ eventName: 'dsChange' }) dsChangeEventEmitter!: EventEmitter<PaginationChangeDetail>
 
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
   componentWillLoad() {
-    this.topChanged(this.top)
+    this.applyStickyTop()
   }
 
   /**
@@ -221,6 +233,12 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  private applyStickyTop() {
+    if (this.sticky) {
+      this.el.style.top = `${this.top}px`
+    }
+  }
+
   private selectPage(pageNumber: number) {
     if (this.disabled || pageNumber === this.value) return
     this.value = pageNumber
@@ -229,7 +247,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
 
   private getItems(pageRange = 2) {
     const controls = generatePaginationControl(this.value, this.totalPages, pageRange)
-    return controls.map((control: any) => {
+    return controls.map((control: PaginationControl) => {
       if (control.type === 'page') {
         return this.renderPageElement(Number(control.label))
       } else {
@@ -250,6 +268,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
 
   private renderPageElement(pageNumber: number) {
     const isActive = this.value === pageNumber
+    const pageLabel = i18nControlLabel[this.language].page.replace('{n}', String(pageNumber))
 
     if (hasValue(this.variant)) {
       return (
@@ -261,9 +280,9 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
               'is-active': isActive,
               'is-inactive': !isActive,
             }}
-            aria-current={isActive ? 'true' : undefined}
-            aria-label={pageNumber.toString()}
-            title={pageNumber.toString()}
+            aria-current={isActive ? 'page' : undefined}
+            aria-label={pageLabel}
+            title={pageLabel}
             disabled={this.disabled}
             onClick={() => this.selectPage(pageNumber)}
           />
@@ -282,7 +301,8 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
             'is-disabled': this.disabled,
             'is-sm': this.isMobile || hasValue(this.size),
           }}
-          aria-current={isActive ? 'true' : undefined}
+          aria-current={isActive ? 'page' : undefined}
+          aria-label={pageLabel}
           disabled={this.disabled}
           onClick={() => this.selectPage(pageNumber)}
         >
@@ -301,7 +321,6 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
     const items = this.isMobile ? this.getItems(1) : this.getItems(this.pageRange)
 
     const isVariantDots = hasValue(this.variant)
-    const buttonColor = isVariantDots ? 'is-ghost' : 'is-ghost'
     const buttonSize = isVariantDots || hasValue(this.size) || this.isMobile ? 'is-sm' : ''
 
     const labelControlTitle = this.label || i18nControlLabel[this.language].label
@@ -310,11 +329,16 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
 
     const hasBasicNavigationButtons = !hasValue(this.variant) || (isVariantDots && this.totalPages <= 5)
 
+    const counterText = i18nControlLabel[this.language].counter
+      .replace('{current}', String(this.value))
+      .replace('{total}', String(this.totalPages))
+
     const DotsWithText: FunctionalComponent = () => (
       <span class="dots is-counter">
-        <strong>{this.value}</strong>
-        <span>/</span>
-        <span>{this.totalPages}</span>
+        <span class="sr-only">{counterText}</span>
+        <strong aria-hidden="true">{this.value}</strong>
+        <span aria-hidden="true">/</span>
+        <span aria-hidden="true">{this.totalPages}</span>
       </span>
     )
 
@@ -328,7 +352,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
           [`is-align-${this.align}`]: hasValue(this.align),
         }}
       >
-        <nav class={{}} id="nav" part="navigation" role="navigation" aria-label={labelControlTitle}>
+        <nav id="nav" part="navigation" aria-label={labelControlTitle}>
           {!this.disabled && (
             <button
               id="previous"
@@ -339,7 +363,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
                 'ds-button': true,
                 'is-square': true,
                 'is-disabled': this.value < 2,
-                [buttonColor]: !(this.value < 2),
+                'is-ghost': !(this.value < 2),
                 [buttonSize]: true,
               }}
               disabled={this.value < 2}
@@ -365,7 +389,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
                 'ds-button': true,
                 'is-square': true,
                 'is-disabled': this.value >= this.totalPages,
-                [buttonColor]: true,
+                'is-ghost': true,
                 [buttonSize]: true,
               }}
               disabled={this.value >= this.totalPages}

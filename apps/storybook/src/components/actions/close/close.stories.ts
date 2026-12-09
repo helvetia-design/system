@@ -33,3 +33,10 @@ export const AsButton = Story({
   },
 })
 AsButton.storyName = '🧩 Button'
+
+export const WithCloseLabel = Story({
+  args: {
+    closeLabel: 'Remove Apple',
+  },
+})
+WithCloseLabel.storyName = '🧩 Close label'
