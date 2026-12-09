@@ -60,3 +60,12 @@ Doc frame `8611:10082`, sets `Accordion` `8618:10916` (420) and `AccordionInvert
 ## Verdict
 
 **pass.** The script `fail` rows are the two deviations the human approved at the plan gate (Q5 `focus` + `disabled` in `state`, as accordion-list; Q6 `none × left` collapsed for the O2 budget). The `review` row is the documented root width literal. No repair needed.
+
+## Drift check 09.12.2026 — disabled grey (PR #553)
+
+Code re-pointed `Component.Accordion.Summary.Color.Disabled` and `Component.Accordion.Marker.Color.Disabled` to `Alias.Text.Color.Grey` (#747474).
+
+- Foundation variables `471:1003` and `471:1007` re-aliased to `🔗 Alias/🔤 Text/Color/Grey` (`13:258`) in Base and OrangeVacations.
+- Disabled variants: label bound to `Summary/Color/Disabled`, marker vector bound to `Marker/Color/Disabled`, no unbound text or vector. Inverted variants stay on `InvertedDisabled`.
+
+**pass.** No component change needed. Takes effect once the Foundation library is published and the update is accepted in the component file.

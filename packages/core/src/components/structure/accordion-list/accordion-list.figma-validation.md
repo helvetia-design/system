@@ -33,3 +33,12 @@ Run 07.12.2026 (ds-figma-review after the build). File `NzMFv5HwO14Mmro8bWyvlO`,
 ## Code-side findings
 
 None new.
+
+## Drift check 09.12.2026 — disabled grey (PR #553)
+
+Code re-pointed `Component.Accordion.Summary.Color.Disabled` and `Component.Accordion.Marker.Color.Disabled` to `Alias.Text.Color.Grey` (#747474).
+
+- Foundation variables `471:1003` and `471:1007` re-aliased to `🔗 Alias/🔤 Text/Color/Grey` (`13:258`) in Base and OrangeVacations.
+- Disabled variants: label bound to `Summary/Color/Disabled`, marker vector bound to `Marker/Color/Disabled`, no unbound text or vector. Inverted variants stay on `InvertedDisabled`.
+
+**pass.** No component change needed. Takes effect once the Foundation library is published and the update is accepted in the component file.
