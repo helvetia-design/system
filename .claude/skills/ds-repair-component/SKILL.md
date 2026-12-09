@@ -44,13 +44,20 @@ patch here.
 - Preserve the approved architecture.
 - Keep each fix focused on its finding; don't bundle in unrelated cleanups.
 - Add regression coverage where the finding was a real defect.
-- All findings of this dispatch in one pass. While iterating, run only the test a finding
-  touches (`pnpm play:component <name> "<test name>"`; it waits for the dev server's rebuild of
-  your edit); run each affected suite's whole file once at the end.
+- At most 5 findings per turn; more come by a later message to you. While iterating, run only
+  the test a finding touches (`pnpm play:component <name> "<test name>"`; it waits for the dev
+  server's rebuild of your edit).
+- End every turn with this fixed check and report its output, pass or fail:
+
+  ```bash
+  pnpm play:component <name>        # add --suite a11y / --suite ssr if the turn touched that suite
+  pnpm --filter @helvetia-design/core exec tsc --noEmit -p tsconfig.lib.json
+  ```
 
 ## Phase 4: Validate
 
-Follow the `ds-validate-component` skill. Confirm the repairs introduced no regressions.
+Only after the last turn, when no findings are left: follow the `ds-validate-component` skill.
+Confirm the repairs introduced no regressions.
 
 ## Phase 5: Report
 

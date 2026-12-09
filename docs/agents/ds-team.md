@@ -101,8 +101,12 @@ and every agent return, gate and status board is a turn. Keep that context _shor
 - **One Playwright run at a time, by the command.** `play:component` queues: a second run in the
   same checkout waits until the first is done. Parallel agents need no order and no go-ahead;
   dispatch them together and name no Playwright order in the prompt.
-- **One repair dispatch per owner.** Collect every finding for one agent into a single dispatch.
-  Never split one owner's findings into two sequential runs.
+- **One repair agent per owner, at most 5 findings per turn.** Collect every finding for one
+  owner first. The dispatch carries the 5 most severe; the rest go to the same agent by
+  `SendMessage`, 5 per message. Never a second fresh dispatch for the same owner. Every turn
+  ends with the owner's fixed check and reports its result: 🧙 `pnpm play:component <name>` (plus
+  `--suite a11y` or `--suite ssr` when the turn touched that suite) and
+  `pnpm --filter @helvetia-design/core exec tsc --noEmit -p tsconfig.lib.json`; 🧝 `pnpm tokens`.
 - **Visual-gate feedback is one batch.** Collect all of the human's corrections at the visual
   gate, then dispatch 🧙 once (and 🧝 once, if tokens change).
 - **An implement dispatch covers one seam group.** The plan's `## Test seams` groups the seams;
@@ -123,7 +127,9 @@ and every agent return, gate and status board is a turn. Keep that context _shor
 - **Continue an agent instead of starting a new one — while its history is small.** When the
   same agent comes back for the next step (🧙 render check → modify → changeset, 📜 stories →
   recipe), `SendMessage` it: a fresh dispatch re-reads every file the first one already read.
-  When the message moves it to another board step, end the `message` with `[steps N]`; without
+  This holds for every follow-up to an owner that already ran in this run, however small (swap
+  two palette values, fix one finding). A fresh dispatch of the same owner is allowed only under
+  the 🧚 exception below. When the message moves it to another board step, end the `message` with `[steps N]`; without
   the tag the board reopens the step the agent worked on last.
   **Exception: 🧚 ux-designer.** Its Figma runs grow past 100k tokens and a resumed agent
   re-pays that history every turn, so it is one fresh dispatch per stretch between checkpoints

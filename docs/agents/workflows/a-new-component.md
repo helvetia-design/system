@@ -177,9 +177,10 @@ the whole of step 4. None of them runs Playwright.
 
 **6 · Repair** — route findings by owner: source and behavior-test gaps → component-engineer (`ds-repair-component`),
 tokens → token-engineer (`ds-manage-tokens`). Both verify each finding before acting; an
-invalid finding is reported as `INVALID` with its reason, not silently applied. **Exactly one
-repair dispatch per owner:** every finding for 🧙 goes in one dispatch, never split into two
-sequential runs.
+invalid finding is reported as `INVALID` with its reason, not silently applied. **One repair
+agent per owner, at most 5 findings per turn:** the dispatch carries the 5 most severe, the rest
+go to the same agent by `SendMessage`, and every turn ends with the owner's fixed check
+(`docs/agents/ds-team.md` → One repair agent per owner).
 
 **7 · Verify** — `ds-a11y-verify` for per-criterion WCAG sign-off, `ds-validate-component` for
 the suites. Report axe-clean and WCAG 2.2 AA conformance as separate claims.
