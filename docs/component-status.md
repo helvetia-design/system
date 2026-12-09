@@ -34,7 +34,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 0     | ⭐ `ds-heading`              | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 14.5   | 81        | 🟢 CSS-first  |
 | 0     | ⭐ `ds-icon`                 | Media      | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 4.2    | 79        | 🟢 Scoped     |
 | 2     | ⭐ `ds-list`                 | Structure  | `ds-accordion`, `ds-icon`                              | ⬜ / ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 17.5   | 50        | 🟢 CSS-first  |
-| 1     | `ds-accordion`               | Structure  | `ds-icon`                                              | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 50.2   | 2         | 🟢 Scoped     |
+| 1     | `ds-accordion`               | Structure  | `ds-icon`                                              | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 50.2   | 2         | 🟢 Scoped     |
 | 1     | ⭐ `ds-accordion-list`       | Structure  | `ds-icon`                                              | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 50.2   | 11        | 🟢 Scoped     |
 | 0     | ⭐ `ds-text`                 | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 6.2    | 10        | 🟢 CSS-first  |
 | 2     | `ds-card`                    | Structure  | `ds-button`, `ds-heading`                              | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 35.5   | 10        | 🟢 CSS-first  |

@@ -75,6 +75,20 @@ or the `Anatomy/Marker` or `Anatomy/Legend item` component is missing.
      descendant instead (e.g. the glyph vector inside the wrapper). A part built as two text
      nodes (`PHASE-3-BUILD.md` → "Text properties") is marked on the node visible in the shown
      instance.
+   - **Parts without a visible boundary get a purple dashed outline** (user decision 09.12.2026,
+     precedents `ds-steps`, `ds-accordion`). When a part has no fill or stroke of its own and its
+     extent isn't obvious from its content (a header row, a summary wrapper, a content region),
+     a marker alone leaves open what it labels. Draw one rectangle per such part in
+     `diagram-area`, named `outline-<letter>`: exactly on the part's box (`absoluteBoundingBox`
+     relative to `diagram-area`), no fill, 1px stroke bound to `🌐 Global/🌈 Color/Purple/3`
+     (`importVariableByKeyAsync('8e82539fc939faf98e0fa761281b8f0fc1528320')`), dash `[4, 4]`,
+     not clipped. Layer order: component instance, then outlines, then markers on top. A nested
+     part's outline sits inside its parent's; where two boxes would share an edge, inset the inner
+     one by 4px so both lines read. The outline is now the part's visible edge — its leader ends
+     4px off the outline, not off a descendant. When the top edge is crowded by other markers,
+     the marker may come in from the left or bottom instead (dot 24px outside the outline, leader
+     perpendicular to the edge it hits). A part with its own visible edge (a filled button, a
+     bordered input) gets no outline.
    - `diagram-area` height = component bottom, nothing added (see "Sizing" — its width stays
      `FILL`). The slot's own gap separates it from the legend, and the template's `legend` frame
      carries the bottom padding, so the section reads about 30 / 24 / 30 (top / gap / bottom).
@@ -98,6 +112,8 @@ Phase 3 deleted it) and Measurements in the cloned frame, so nothing is appended
 
 - `diagram-area` holds the fewest instances of the real component that show every part, and exactly one `marker-<letter>` `Anatomy/Marker` instance per
   `anatomy:` entry, in letter order, positioned per the rules above.
+- Every part without a visible boundary has an `outline-<letter>` dashed purple rectangle on its
+  box; parts with their own edge have none.
 - Letters run A, B, C, … from left to right by dot position, and `anatomy:` in `<name>.figma.md`
   uses the same letters.
 - `legend` holds exactly one `Anatomy/Legend item` instance per part, in letter order, with only
