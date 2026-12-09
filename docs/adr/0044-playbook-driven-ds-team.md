@@ -2,6 +2,8 @@
 
 Package: repository (`.claude/`, `docs/agents/`, `scripts/fellowship-board`)
 
+Kind: process
+
 Date: 2026-12-09
 
 ## Status

@@ -6,7 +6,8 @@ description: Research a design issue, a component, a section, page or whole webs
 # ds-design-research
 
 Turn one design problem into a slide deck the team can decide on. You research and propose;
-you change no component, token or docs file.
+you change no component, token or docs file. The only tracked file you write is the ADR of
+step 8.
 
 Input: a component (`toast`) or an issue ("alerts blend into brand pages"), optionally a GitHub
 issue or screenshots. If the problem fits in no single sentence, ask once, then go.
@@ -176,7 +177,18 @@ brief from this file.
 Reply in a few lines: the deck URL (private until the user shares it), the proposal in one
 sentence, the breaking-change count, the research file path, and what was not verified.
 
-## 8. Lessons
+## 8. The decision record
+
+Design decisions are ADRs, same folder and numbering as architecture ones — no second record
+type. Write `docs/adr/NNNN-<slug>.md` (next free number) from the research file with
+`Status: Proposed`, `Kind: design` and the deck URL under `Date:`. Context = problem and pain
+points in a few sentences, Decision = the proposal, Considered options = the two losers and why
+they scored lower (one line each), Consequences = the breaking changes. Keep it to a page; the
+deck holds the evidence. The team's decision flips the status: `ds-feature` or `ds-new` set
+`Accepted` when they build from it, the human sets `Rejected` (keep the file — it records what
+was looked at) or edits the decision when the team picks another option.
+
+## 9. Lessons
 
 Add to `LESSONS.md` what the next run should do differently. A lesson is something this run
 found out the hard way:
@@ -202,5 +214,5 @@ session goes here too.
 - Three distinct options, each scored against every pain point
 - The proposal lists its breaking changes, or states there are none
 - Every slide rendered and seen after its last change
-- Deck published, research file written, `LESSONS.md` updated or nothing learned
-- Nothing else outside `docs/plans/` changed
+- Deck published, research file written, ADR written as `Proposed`, `LESSONS.md` updated or nothing learned
+- Nothing else outside `docs/plans/` and the one ADR changed

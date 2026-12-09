@@ -2,6 +2,8 @@
 
 Package: `packages/core`, `packages/playwright`
 
+Kind: architecture
+
 Date: 2026-11-19
 
 ## Status
