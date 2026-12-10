@@ -7,7 +7,6 @@ import {
   ComponentDesignTokens,
   ComponentParts,
   Footer,
-  WarningQuote,
 } from '../../../../.storybook/blocks'
 import * as LineChartStories from './line-chart.stories'
 import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config'
@@ -57,18 +56,14 @@ A function that returns an empty string leaves the series on its palette color. 
 <ds-line-chart scheme='{"domain":["#6d1e8e","#0a7a3b","#c2410c"]}'></ds-line-chart>
 ```
 
-### Brand schemes
+`scheme` takes a `domain` list only. An unknown value logs a message and falls back to the default palette.
 
-`scheme` also accepts the names `red`, `green`, `purple` and `tangerine`. Each one sets the color of series 1 to 5 from the lightness steps of one brand family (main, light, tint 1 to 3). Series 6 uses the blue accent. From series 7 the family restarts with the next dash pattern.
+### Highlight
 
-```html
-<ds-line-chart scheme="purple" aria-label="Premium income of six regions in CHF million"></ds-line-chart>
-```
+An active series draws a thicker line. The other series keep their full opacity, because `--line-chart-inactive-opacity` is 1 by default. You may lower it. Then you are responsible for the contrast of the dimmed lines. Against a white surface they need at least 3:1 (WCAG 1.4.11), and several default colors have little room above that.
 
-<WarningQuote>
-  **Brand schemes are not WCAG 1.4.11 conformant for lines.** The schemes `red`, `green`, `purple` and `tangerine` contain colors below 3:1 contrast on white. Light lines on white are hard to see for people with low vision. Use them for brand material only. Markers and the data table stay available, and the default palette stays the choice for charts that carry information.
-</WarningQuote>
+## Lines and text
 
-An unknown scheme name logs a message and falls back to the default palette.
+Grid lines use `Border.Color.Grey`. The axis line, the reference lines and the crosshair use `Border.Color.GreyDarker`, a neutral with at least 3:1 on white. The reference label has the color of the tick text. The border of the timeline selection and the border of the chart buttons use `Border.Color.PrimaryActive`. The tables above list the exact tokens per CSS variable.
 
 <Footer />

@@ -62,6 +62,15 @@
             ]
           }
         },
+        "GreyDarker": {
+          "$type": "color",
+          "$value": "{🌐 Global.🌈 Color.Grey.5}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "Primary": {
           "$type": "color",
           "$value": "{🌐 Global.🌈 Color.Primary.5}",
@@ -6367,100 +6376,6 @@
           "8": {
             "$type": "color",
             "$value": "{🌐 Global.🌈 Color.Red.4}"
-          }
-        },
-        "Scheme": {
-          "Red": {
-            "1": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Red.5}",
-              "$description": "Brand family scheme Red, in the brand guide's swatch order Main, Light, Tint 1, Tint 2, Tint 3. Contains colours below 3:1 on white: for brand use only, not WCAG 1.4.11 conformant for lines and not the accessible default (that is Categorical)."
-            },
-            "2": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Red.3}"
-            },
-            "3": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Red.6}"
-            },
-            "4": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Red.4}"
-            },
-            "5": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Red.2}"
-            }
-          },
-          "Green": {
-            "1": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Green.6}",
-              "$description": "Brand family scheme Green, in the brand guide's swatch order Main, Light, Tint 1, Tint 2, Tint 3. Contains colours below 3:1 on white: for brand use only, not WCAG 1.4.11 conformant for lines and not the accessible default (that is Categorical)."
-            },
-            "2": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Green.3}"
-            },
-            "3": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Green.5}"
-            },
-            "4": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Green.4}"
-            },
-            "5": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Green.2}"
-            }
-          },
-          "Purple": {
-            "1": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Purple.6}",
-              "$description": "Brand family scheme Purple, in the brand guide's swatch order Main, Light, Tint 1, Tint 2, Tint 3. Contains colours below 3:1 on white: for brand use only, not WCAG 1.4.11 conformant for lines and not the accessible default (that is Categorical)."
-            },
-            "2": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Purple.3}"
-            },
-            "3": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Purple.5}"
-            },
-            "4": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Purple.4}"
-            },
-            "5": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Purple.2}"
-            }
-          },
-          "Tangerine": {
-            "1": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Yellow.5}",
-              "$description": "Brand family scheme Tangerine (Global Yellow), in the brand guide's swatch order Main, Light, Tint 1, Tint 2, Tint 3. Contains colours below 3:1 on white: for brand use only, not WCAG 1.4.11 conformant for lines and not the accessible default (that is Categorical)."
-            },
-            "2": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Yellow.3}"
-            },
-            "3": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Yellow.6}"
-            },
-            "4": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Yellow.4}"
-            },
-            "5": {
-              "$type": "color",
-              "$value": "{🌐 Global.🌈 Color.Yellow.2}"
-            }
           }
         }
       }
@@ -26026,105 +25941,6 @@
           "$value": "{🔗 Alias.📊 Data.Color.Categorical.8}"
         }
       },
-      "Scheme": {
-        "Red": {
-          "Color": {
-            "1": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Red.1}",
-              "$description": "Series colours of the brand family schemes Red, Green, Purple and Tangerine, step 1 to 5. Brand use only: contains colours below 3:1 on white."
-            },
-            "2": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Red.2}"
-            },
-            "3": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Red.3}"
-            },
-            "4": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Red.4}"
-            },
-            "5": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Red.5}"
-            }
-          }
-        },
-        "Green": {
-          "Color": {
-            "1": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Green.1}"
-            },
-            "2": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Green.2}"
-            },
-            "3": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Green.3}"
-            },
-            "4": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Green.4}"
-            },
-            "5": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Green.5}"
-            }
-          }
-        },
-        "Purple": {
-          "Color": {
-            "1": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Purple.1}"
-            },
-            "2": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Purple.2}"
-            },
-            "3": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Purple.3}"
-            },
-            "4": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Purple.4}"
-            },
-            "5": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Purple.5}"
-            }
-          }
-        },
-        "Tangerine": {
-          "Color": {
-            "1": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Tangerine.1}"
-            },
-            "2": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Tangerine.2}"
-            },
-            "3": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Tangerine.3}"
-            },
-            "4": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Tangerine.4}"
-            },
-            "5": {
-              "$type": "color",
-              "$value": "{🔗 Alias.📊 Data.Color.Scheme.Tangerine.5}"
-            }
-          }
-        }
-      },
       "Line": {
         "Width": {
           "$type": "dimension",
@@ -26162,7 +25978,7 @@
       "AxisLine": {
         "Color": {
           "$type": "color",
-          "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+          "$value": "{🔗 Alias.▭ Border.Color.GreyDarker}"
         },
         "Width": {
           "$type": "dimension",
@@ -26172,8 +25988,8 @@
       "GridLine": {
         "Color": {
           "$type": "color",
-          "$value": "{🔗 Alias.▭ Border.Color.Primary}",
-          "$description": "Full Primary, as in the brand chart guide; the hairline width keeps the grid lighter than the series."
+          "$value": "{🔗 Alias.▭ Border.Color.Grey}",
+          "$description": "Neutral grey, so the grid stays behind the series in every brand. Decorative, so WCAG 1.4.11 does not apply."
         },
         "Width": {
           "$type": "dimension",
@@ -26248,13 +26064,13 @@
       "Crosshair": {
         "Color": {
           "$type": "color",
-          "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+          "$value": "{🔗 Alias.▭ Border.Color.GreyDarker}"
         }
       },
       "ReferenceLine": {
         "Color": {
           "$type": "color",
-          "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+          "$value": "{🔗 Alias.▭ Border.Color.GreyDarker}"
         }
       },
       "Focus": {
@@ -26328,7 +26144,7 @@
             },
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+              "$value": "{🔗 Alias.▭ Border.Color.PrimaryActive}"
             }
           }
         }
@@ -26354,7 +26170,7 @@
         "Color": {
           "Border": {
             "$type": "color",
-            "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+            "$value": "{🔗 Alias.▭ Border.Color.PrimaryActive}"
           }
         },
         "BorderWidth": {

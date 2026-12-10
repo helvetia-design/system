@@ -36,9 +36,15 @@ release in lockstep, so a separate package is not an option.
 
 ## Consequences
 
-- Core gains four runtime dependencies. The `ds-line-chart` chunk of an unminified development
-  build is 318 kB raw and 71 kB gzip. The production size was not measured in this change.
-- Dates, numbers and ordinal values drive three scale types, so `results` handling differs per type.
+- Core gains four runtime dependencies. Measured on the production build of 2026-12-10: the
+  minified custom element `components/ds-line-chart.js` is 158 kB raw and 43 kB gzip, the lazy
+  entry `dist/esm/ds-line-chart.entry.js` is 271 kB raw and 62 kB gzip. Both include the 31 kB of
+  minified host CSS. Shared core chunks (Stencil runtime, floating-ui) come on top.
+- The chunk also ships `d3-format` (through `scaleLinear` tick formatting) and `d3-time-format`
+  (through the construction of `scaleTime`), plus `d3-interpolate` and `d3-color` (through
+  `scaleLinear` and the value color scales). Dropping them needs a replacement for the linear and
+  the time scale, which is a separate change.
+- Dates, numbers and ordinal values drive three scale types, so `data` handling differs per type.
 - D3 reads no CSS, so colors that come from tokens are resolved in the component with
   `getComputedStyle` when D3 must interpolate them (`schemeType` `linear` and `quantile`).
 - Server rendering draws the chart at `view` or 600 by 400, and text widths are estimates until the

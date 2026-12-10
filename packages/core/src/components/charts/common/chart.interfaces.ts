@@ -45,7 +45,7 @@ export interface ChartCustomColor {
 }
 
 export interface ChartActiveEntry {
-  name: string | ChartXValue
+  name: string
   value?: number
   series?: string
 }

@@ -52,7 +52,7 @@ The legend entries, the "Data table" button and the timeline thumbs are all reac
 
 ## Data table
 
-Every chart offers its values as a table behind the "Data table" button. The button has `aria-expanded`, and the table has a caption and column and row headers. It is closed by default and so absent from server-rendered markup. `showDataTable` opens it from the start, also in server-rendered markup. Point formatters do not change the table. Missing values read "No value".
+Every chart offers its values as a table behind the "Data table" button. The button has `aria-expanded`, and the table has a caption and column and row headers. It is closed by default and so absent from server-rendered markup. `showDataTable` opens it from the start, also in server-rendered markup. The table, the point names and the tooltip use the tooltip value format. `yAxisTickFormatting` changes the axis ticks only. Missing values read "No value".
 
 ## What you must provide
 
@@ -90,11 +90,12 @@ Every chart offers its values as a table behind the "Data table" button. The but
     },
     {
       type: 'dont',
-      title: 'Do not use the brand schemes for information',
+      title: 'Do not use custom colors below 3:1',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          The schemes <code>red</code>, <code>green</code>, <code>purple</code> and <code>tangerine</code> contain
-          colors below 3:1 on white. They are not conformant with WCAG 1.4.11 for lines.
+          <code>customColors</code> and <code>scheme</code> replace the default palette, and its colors are chosen for
+          3:1 on white. Check every color you set against the chart background, because light lines are hard to see
+          for people with low vision.
         </p>
       ),
     },

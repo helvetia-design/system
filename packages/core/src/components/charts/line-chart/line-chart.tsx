@@ -15,7 +15,6 @@ import {
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { HEADING_TAGS, type HeadingTag } from '../../structure/heading/heading.interfaces'
 import { bisector } from 'd3-array'
-import { area, line } from 'd3-shape'
 import { DsComponentInterface, DsConfigState, DsLanguage, DsRegion, ListenToConfig, defaultConfig } from '@global'
 import {
   inheritAttributes,
@@ -37,51 +36,12 @@ import {
   isViewTuple,
   isXTickList,
   parseJsonProp,
-  toXValue,
 } from '../common/chart.props'
-import {
-  buildXScale,
-  buildYScale,
-  getXValues,
-  getYDomain,
-  numberExtent,
-  resolveRoundDomains,
-  resolveScaleType,
-  sortSeriesByX,
-  type ChartXScale,
-} from '../common/chart.scales'
-import { toAreaCurveFactory, toCurveFactory } from '../common/chart.curves'
-import {
-  createColorScale,
-  getCustomColor,
-  getValueColorStops,
-  getDashArray,
-  getNamedSchemePalette,
-  getSeriesColor,
-  getSeriesStyle,
-  isChartColorSchemeName,
-  CHART_DEFAULT_COLORS,
-  type ChartColorSchemeName,
-} from '../common/chart.colors'
-import {
-  createXLabelFormatter,
-  createYLabelFormatter,
-  formatTooltipDate,
-  formatTooltipValue,
-  formatTooltipXValue,
-  trimLabel,
-} from '../common/chart.format'
-import {
-  getTickCount,
-  getTickStep,
-  getTickValues,
-  getYAxisWidth,
-  layoutXTicks,
-  type TextMeasurer,
-} from '../common/chart.ticks'
+import { CHART_DEFAULT_COLORS } from '../common/chart.colors'
+import { formatTooltipDate, formatTooltipValue, formatTooltipXValue, trimLabel } from '../common/chart.format'
+import type { TextMeasurer } from '../common/chart.ticks'
 import { createTextMeasurer } from '../common/chart.measure'
-import { computeLayout, TIMELINE_PADDING } from '../common/chart.layout'
-import { TICK_MARK, XAxis, YAxis } from '../common/chart-axis'
+import { XAxis, YAxis } from '../common/chart-axis'
 import type { ChartSwatchSize } from '../common/chart-swatch'
 import { getMarkerExtent, getMarkerPath } from '../common/chart.markers'
 import { resolveColor, resolvePx } from '../common/chart.css'
@@ -104,7 +64,6 @@ import type {
   ChartDataItem,
   ChartPointTooltipContext,
   ChartReferenceLine,
-  ChartScaleType,
   ChartSelectDetail,
   ChartSeries,
   ChartSeriesTooltipContext,
@@ -123,55 +82,42 @@ import {
   type LineChartSchemeType,
   type LineChartSeries,
 } from './line-chart.interfaces'
+import {
+  buildLineChartModel,
+  DEFAULT_VIEW,
+  hasRange,
+  hasValue,
+  rawNameOf,
+  sameModelInput,
+  TICK_GAP,
+  xKey,
+  type Column,
+  type GridCell,
+  type GridRow,
+  type LineChartModelInput,
+  type Model,
+} from './line-chart.model'
 
-// ds-token-check: intentional — SVG plot geometry in user units, the same in every brand
-const DEFAULT_VIEW: [number, number] = [600, 400]
-const MARGIN = { top: 10, right: 20, bottom: 10, left: 20 }
 const MARKER_SPACING = 12
 const POINT_RADIUS = 12
 const RING_MIN_RADIUS = 10.5
 const RING_CLEARANCE = 4
 const TIMELINE_HIT_SIZE = 24
-const TICK_GAP = 4
 // ds-token-check: intentional — fallbacks for the server, where a custom property does not resolve
 const MARKER_SIZE_FALLBACK = 8
 const SWATCH_WIDTH_FALLBACK = 24
 const SWATCH_HEIGHT_FALLBACK = 16
 const TIMELINE_HEIGHT_FALLBACK = 48
 const TICK_FONT_FALLBACK = 12
+const TOOLTIP_OFFSET_FALLBACK = 8
 const TOOLTIP_HIDE_DELAY = 100
 const PAGE_STEP = 10
 const LIVE_DELAY = 500
+const POINT_BUDGET = 5000
 const PALETTE = Array.from({ length: CHART_DEFAULT_COLORS.length }, (_, i) => `var(--_line-chart-color-${i + 1})`)
 
-interface ModelItem extends ChartDataItem {
-  /** The x value as the consumer passed it, before a time scale parsed it. */
-  rawName?: ChartXValue
-}
-
-const rawNameOf = (item: ChartDataItem): ChartXValue => (item as ModelItem).rawName ?? item.name
-
-interface Column {
-  key: string | number
-  name: ChartXValue
-  rawName: ChartXValue
-  x: number
-}
-
-interface GridCell {
-  key: string | number
-  columnIndex: number
-  item: ChartDataItem
-}
-
-interface GridRow {
-  series: string
-  rowIndex: number
-  cells: GridCell[]
-}
-
 interface FocusCell {
-  series: string
+  rowIndex: number
   key: string | number
   index: number
 }
@@ -179,52 +125,6 @@ interface FocusCell {
 interface Roving {
   row: number
   cell: number
-}
-
-interface Model {
-  width: number
-  height: number
-  plotWidth: number
-  plotHeight: number
-  plotLeft: number
-  plotTop: number
-  xTicks: { x: number; lines: string[] }[]
-  xAngle: 0 | -30
-  yTicks: { y: number; label: string }[]
-  xLabelY: number
-  yLabelX: number
-  lineHeight: number
-  scaleType: Exclude<ChartScaleType, 'auto'>
-  /** A time scale where any visible x has a time of day. */
-  timeClock: boolean
-  results: ChartSeries[]
-  entries: ChartLegendEntry[]
-  columns: Column[]
-  rows: GridRow[]
-  colIndex: Map<string | number, number>
-  yDomain: [number, number]
-  lookup: Map<string, Map<string | number, ChartDataItem>>
-  yScale: (value: number) => number
-  /** Present for `schemeType` linear and quantile: the color follows the y value. */
-  valueColor?: {
-    /** Undefined when all values are equal, so there is nothing to spread. */
-    gradientId?: string
-    domain: [number, number]
-    stops: { offset: number; color: string }[]
-    colorAt: (value: number) => string
-    isSolid: (name: string) => boolean
-  }
-  xPosition: (name: ChartXValue) => number
-  /** Present when the timeline is shown, with everything its handlers need. */
-  timeline?: {
-    height: number
-    top: number
-    fullDomain: TimelineSelection
-    selection: TimelineSelection
-    allX: number[]
-    toX: (value: number) => number
-    paths: { series: string; d: string; color: string }[]
-  }
 }
 
 interface TimelineDrag {
@@ -243,22 +143,15 @@ interface Hover {
   column: number
   clientX: number
   clientY: number
-  /** Series whose point lies within the pointer radius, if any. */
-  point?: string
-  /** Series whose point at this x is closest to the pointer. */
-  nearest?: string
+  /** Index of the series whose point lies within the pointer radius, if any. */
+  point?: number
+  /** Index of the series whose point at this x is closest to the pointer. */
+  nearest?: number
   /** The focused grid cell when the keyboard drives the tooltip. */
   cell?: Element
   /** Screen radius of the focus ring around the cell, the box the tooltip keeps clear of. */
   radius?: number
 }
-
-const hasRange = (item: ChartDataItem): boolean => Number.isFinite(item.min) && Number.isFinite(item.max)
-
-const hasValue = (item: ChartDataItem | undefined): item is ChartDataItem & { value: number } =>
-  typeof item?.value === 'number' && Number.isFinite(item.value)
-
-const xKey = (name: ChartXValue): string | number => (name instanceof Date ? name.getTime() : String(name))
 
 let chartIds = 0
 
@@ -296,6 +189,12 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   private scrollFrame?: number
   private pendingMove?: { clientX: number; clientY: number }
   private remeasure = false
+  private modelInput?: LineChartModelInput
+  private pointerActive?: string
+  private keyboardSeries?: string
+  private parsedActiveEntries: ChartActiveEntry[] = []
+  private tooltipOffset = TOOLTIP_OFFSET_FALLBACK
+  private resolvedPalette: readonly string[] = CHART_DEFAULT_COLORS
   private colorCache = new Map<string, string>()
   private cellNames = new Map<string, string>()
   private cellNameInputs: unknown[] = []
@@ -340,6 +239,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   @State() tooltipDismissed = false
   @State() tableOpen = false
   @State() tableScrolls = false
+  @State() metricsVersion = 0
 
   /**
    * PUBLIC PROPERTY API
@@ -376,21 +276,34 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   @Watch('timeline')
   timelineChanged() {
     this.brush = undefined
-    this.hover = undefined
+    this.clearHover()
   }
 
   @Watch('xScaleType')
   xScaleTypeChanged() {
     this.brush = undefined
-    this.hover = undefined
+    this.clearHover()
   }
 
   @Watch('data')
   dataChanged() {
     this.restoreFocus = !!this.el.shadowRoot?.activeElement?.matches?.('[role="gridcell"]')
     this.brush = undefined
-    this.hover = undefined
+    this.clearHover()
     this.parsedResults = parseJsonProp<ChartSeries[]>(this.data, 'data', [], message => this.log(message), isSeriesList)
+    const names = this.parsedResults.map(result => result.name)
+    const duplicates = [...new Set(names.filter((name, index) => names.indexOf(name) !== index))]
+    if (duplicates.length > 0) {
+      this.log(
+        `"data" has more than one series named ${duplicates.map(name => `"${name}"`).join(', ')}. They share color, highlight and events.`,
+      )
+    }
+    const points = this.parsedResults.reduce((sum, result) => sum + result.series.length, 0)
+    if (Build.isDev && points > POINT_BUDGET) {
+      console.warn(
+        `[ds-line-chart] "data" has ${points} points. Above ${POINT_BUDGET} points, hover and timeline drag get slow.`,
+      )
+    }
   }
 
   /**
@@ -440,42 +353,28 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   readonly legendPosition: LineChartLegendPosition = 'below'
 
   /**
-   * Shows the x axis with ticks.
+   * Shows the x axis with ticks. Set `false` to hide it.
    */
   @Prop()
   @Type('boolean')
-  readonly xAxis: boolean = false
+  readonly xAxis: boolean = true
 
   /**
-   * Shows the y axis with ticks.
+   * Shows the y axis with ticks. Set `false` to hide it.
    */
   @Prop()
   @Type('boolean')
-  readonly yAxis: boolean = false
+  readonly yAxis: boolean = true
 
   /**
-   * Shows the x axis label. Needs `xAxis` and `xAxisLabel`.
-   */
-  @Prop()
-  @Type('boolean')
-  readonly showXAxisLabel: boolean = false
-
-  /**
-   * Shows the y axis label. Needs `yAxis` and `yAxisLabel`.
-   */
-  @Prop()
-  @Type('boolean')
-  readonly showYAxisLabel: boolean = false
-
-  /**
-   * Text of the x axis label.
+   * Text of the x axis label. Shows when the x axis is shown.
    */
   @Prop()
   @Type('string')
   readonly xAxisLabel?: string
 
   /**
-   * Text of the y axis label.
+   * Text of the y axis label. Shows when the y axis is shown.
    */
   @Prop()
   @Type('string')
@@ -588,7 +487,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   readonly xAxisTickFormatting?: ChartXFormatter
 
   /**
-   * Formats y tick labels. JS property only.
+   * Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.
    */
   @Prop()
   readonly yAxisTickFormatting?: ChartYFormatter
@@ -628,18 +527,13 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   /**
-   * Colors that replace the built-in palette. Either a family name (`red`, `green`, `purple` or `tangerine`), which colors series 1 to 5 with the family tokens and series 6 with the primary accent, or `{ domain: [...] }` as object or JSON string. Markers and dashes stay.
-   * The family names contain colors below 3:1 on white. They do not meet WCAG 1.4.11 for lines.
+   * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
    */
   @Prop()
-  readonly scheme?: ChartColorScheme | ChartColorSchemeName | string
+  readonly scheme?: ChartColorScheme | string
 
   @Watch('scheme')
   schemeChanged() {
-    if (isChartColorSchemeName(this.scheme)) {
-      this.parsedScheme = undefined
-      return
-    }
     this.parsedScheme = parseJsonProp<ChartColorScheme | undefined>(
       this.scheme,
       'scheme',
@@ -674,13 +568,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   /**
-   * Accepted for compatibility with ngx-charts. It has no effect.
-   */
-  @Prop()
-  @Type('boolean')
-  readonly gradient: boolean = false
-
-  /**
    * Shows a timeline under the plot to zoom the x range. Hidden for an ordinal x scale.
    */
   @Prop()
@@ -709,13 +596,14 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Watch('activeEntries')
   activeEntriesChanged() {
-    this.active = parseJsonProp<ChartActiveEntry[]>(
+    this.parsedActiveEntries = parseJsonProp<ChartActiveEntry[]>(
       this.activeEntries,
       'activeEntries',
       [],
       message => this.log(message),
       isActiveEntryList,
     )
+    this.active = this.parsedActiveEntries
   }
 
   /**
@@ -726,14 +614,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   readonly curve: LineChartCurve = 'linear'
 
   /**
-   * Draws the reference lines.
-   */
-  @Prop()
-  @Type('boolean')
-  readonly showRefLines: boolean = false
-
-  /**
-   * Horizontal reference lines as `[{ name, value }]`, or as a JSON string.
+   * Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.
    */
   @Prop()
   readonly referenceLines?: ChartReferenceLine[] | string
@@ -781,7 +662,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   @Event({ eventName: 'dsSelect' }) dsSelectEventEmitter!: EventEmitter<ChartSelectDetail>
 
   /**
-   * Emits when a series gets highlighted by hover or focus.
+   * Emits when a series gets highlighted: pointer hover on one of its points, keyboard focus on a point, or hover or focus on its legend entry.
    */
   @Event({ eventName: 'dsActivate' }) dsActivateEventEmitter!: EventEmitter<ChartActivateDetail>
 
@@ -806,6 +687,13 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     this.schemeChanged()
     this.customColorsChanged()
     this.inherited = inheritAttributes(this.el, ['aria-label', 'aria-labelledby'])
+    this.refreshProbes()
+  }
+
+  connectedCallback() {
+    if (!Build.isBrowser || !document.fonts) return
+    document.fonts.addEventListener('loadingdone', this.handleFontsLoaded)
+    void document.fonts.ready.then(this.handleFontsLoaded)
   }
 
   componentDidLoad() {
@@ -850,6 +738,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     this.scrollFrame = undefined
     clearTimeout(this.hideTimer)
     clearTimeout(this.liveTimer)
+    if (Build.isBrowser && document.fonts) document.fonts.removeEventListener('loadingdone', this.handleFontsLoaded)
   }
 
   /**
@@ -859,7 +748,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Listen('pointerdown', { target: 'document' })
   listenToPointerDown(event: PointerEvent) {
-    if (this.hover && !event.composedPath().includes(this.el)) this.hover = undefined
+    if (this.hover && !event.composedPath().includes(this.el)) this.clearHover()
   }
 
   @Listen('keydown', { target: 'document', capture: true })
@@ -915,17 +804,17 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const pointerY = (clientY - rect.top) * scale - model.plotTop
     const screenX = rect.left + (model.plotLeft + model.columns[column].x) / scale
 
-    let nearest: string | undefined
+    let nearest: number | undefined
     let nearestDistance = Infinity
-    for (const entry of model.entries) {
-      const item = model.lookup.get(entry.name)?.get(model.columns[column].key)
-      if (!hasValue(item)) continue
+    model.lookup.forEach((items, index) => {
+      const item = items.get(model.columns[column].key)
+      if (!hasValue(item)) return
       const distance = Math.hypot(model.columns[column].x - pointerX, model.yScale(item.value) - pointerY)
       if (distance < nearestDistance) {
-        nearest = entry.name
+        nearest = index
         nearestDistance = distance
       }
-    }
+    })
     const point = nearestDistance <= POINT_RADIUS ? nearest : undefined
     return { column, screenX, point, nearest }
   }
@@ -943,6 +832,8 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   private applyPointer(clientX: number, clientY: number) {
     const hit = this.hitTest(clientX, clientY)
     if (!hit) return
+    this.setPointerActive(hit.point)
+    if (this.tooltipDisabled) return
     const previous = this.hover
     if (this.tooltipDismissed && previous?.column !== hit.column) this.tooltipDismissed = false
     if (
@@ -969,7 +860,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   private handlePointerMove = (event: PointerEvent) => {
-    if (this.tooltipDisabled || !this.model) return
+    if (!this.model) return
     clearTimeout(this.hideTimer)
     this.pendingMove = { clientX: event.clientX, clientY: event.clientY }
     if (this.moveFrame !== undefined) return
@@ -982,20 +873,20 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   private handleClick = (event: PointerEvent) => {
-    if (!this.tooltipDisabled && this.model) {
+    if (this.model) {
       clearTimeout(this.hideTimer)
       this.pendingMove = undefined
       this.applyPointer(event.clientX, event.clientY)
     }
     const model = this.model
     const hit = this.hitTest(event.clientX, event.clientY)
-    if (!model || !hit?.point) return
+    if (!model || hit?.point === undefined) return
     const column = model.columns[hit.column]
-    const item = model.lookup.get(hit.point)?.get(column.key)
+    const item = model.lookup[hit.point]?.get(column.key)
     if (!hasValue(item)) return
     this.dsSelectEventEmitter.emit({
       source: 'point',
-      series: hit.point,
+      series: model.entries[hit.point].name,
       name: rawNameOf(item),
       ...this.dateDetail(model, item.name),
       value: item.value,
@@ -1164,7 +1055,31 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   private scheduleHide = (event?: PointerEvent) => {
     if (event?.pointerType === 'touch') return
     clearTimeout(this.hideTimer)
-    this.hideTimer = setTimeout(() => (this.hover = undefined), TOOLTIP_HIDE_DELAY)
+    this.hideTimer = setTimeout(() => this.clearHover(), TOOLTIP_HIDE_DELAY)
+  }
+
+  private clearHover() {
+    this.hover = undefined
+    this.setPointerActive(undefined)
+  }
+
+  /** Highlights the series under the pointer, without dropping a highlight from keyboard focus or `activeEntries`. */
+  private setPointerActive(index: number | undefined) {
+    const name = index === undefined ? undefined : this.model?.entries[index]?.name
+    if (name === this.pointerActive) return
+    const previous = this.pointerActive
+    this.pointerActive = name
+    if (previous !== undefined && !this.isHeldElsewhere(previous)) this.deactivateEntry({ name: previous })
+    if (name !== undefined) this.activateEntry({ name })
+  }
+
+  private isHeldElsewhere(name: string): boolean {
+    return this.keyboardSeries === name || this.parsedActiveEntries.some(entry => entry.name === name)
+  }
+
+  private handleFontsLoaded = () => {
+    this.measurerKey = ''
+    this.refreshProbes()
   }
 
   private cancelHide = () => clearTimeout(this.hideTimer)
@@ -1173,10 +1088,12 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const model = this.model
     const cell = row.cells[cellIndex]
     if (!model || !cell) return
+    // Moves the tab stop now, not on the next render, so a Tab right after an arrow key leaves from the focused cell.
     this.el.shadowRoot
       ?.querySelectorAll('[role="gridcell"]')
       .forEach(element => element.setAttribute('tabindex', element === event.target ? '0' : '-1'))
-    this.focusCell = { series: row.series, key: cell.key, index: cellIndex }
+    this.focusCell = { rowIndex: row.rowIndex, key: cell.key, index: cellIndex }
+    this.keyboardSeries = row.series
     this.tooltipDismissed = false
     const target = event.target as SVGElement
     try {
@@ -1191,7 +1108,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       column: cell.columnIndex,
       clientX: rect.left + rect.width / 2,
       clientY: rect.top + rect.height / 2,
-      nearest: row.series,
+      nearest: row.rowIndex,
       cell: target,
       radius: this.ringRadius(model.entries[row.rowIndex]) * (rect.width / (2 * POINT_RADIUS)),
     }
@@ -1200,10 +1117,17 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   private handleCellBlur(row: GridRow, event: FocusEvent) {
     const next = event.relatedTarget as Element | null
     const staysInRow =
-      next?.getAttribute?.('role') === 'gridcell' && next.parentElement?.getAttribute('data-series') === row.series
-    this.hover = undefined
+      next?.getAttribute?.('role') === 'gridcell' && next.getAttribute('data-row') === String(row.rowIndex)
     this.ringVisible = false
-    if (!staysInRow) this.deactivateEntry({ name: row.series })
+    if (staysInRow) {
+      this.clearHover()
+      return
+    }
+    this.keyboardSeries = undefined
+    if (this.pointerActive !== row.series && !this.parsedActiveEntries.some(entry => entry.name === row.series)) {
+      this.deactivateEntry({ name: row.series })
+    }
+    this.clearHover()
   }
 
   private handleGridKeyDown = (event: KeyboardEvent) => {
@@ -1297,9 +1221,9 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   private measure() {
+    this.refreshProbes()
     if (this.parsedView || !this.plotEl) return
     const rect = this.plotEl.getBoundingClientRect()
-    this.timelineHeight = resolvePx(this.el, '--_line-chart-timeline-height', TIMELINE_HEIGHT_FALLBACK)
     const width = Math.round(rect.width)
     const height = Math.round(rect.height) || DEFAULT_VIEW[1]
     if (width <= 0) return
@@ -1307,22 +1231,48 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     this.measured = [width, height]
   }
 
-  private refreshMeasurer() {
+  /** Reads the CSS metrics the model needs. Probing forces a layout, so it runs on load, resize and font load, never per render. */
+  private refreshProbes() {
+    let changed = this.refreshMeasurer()
+    const timelineHeight = resolvePx(this.el, '--_line-chart-timeline-height', TIMELINE_HEIGHT_FALLBACK)
+    if (timelineHeight !== this.timelineHeight) {
+      this.timelineHeight = timelineHeight
+      changed = true
+    }
+    this.markerSize = resolvePx(this.el, '--_line-chart-marker-size', MARKER_SIZE_FALLBACK)
+    const width = resolvePx(this.el, '--_line-chart-swatch-width', SWATCH_WIDTH_FALLBACK)
+    const height = resolvePx(this.el, '--_line-chart-swatch-height', SWATCH_HEIGHT_FALLBACK)
+    if (width !== this.swatch.width || height !== this.swatch.height || this.markerSize !== this.swatch.marker) {
+      this.swatch = { width, height, marker: this.markerSize }
+      changed = true
+    }
+    this.tooltipOffset = resolvePx(this.el, '--_line-chart-tooltip-offset', TOOLTIP_OFFSET_FALLBACK)
+    this.colorCache.clear()
+    const palette = PALETTE.map((color, index) => {
+      const resolved = resolveColor(this.el, color)
+      return resolved.startsWith('var(') ? CHART_DEFAULT_COLORS[index] : resolved
+    })
+    if (palette.some((color, index) => color !== this.resolvedPalette[index])) {
+      this.resolvedPalette = palette
+      changed = true
+    }
+    if (this.model) this.warmColors(this.model)
+    if (changed) this.metricsVersion++
+  }
+
+  private refreshMeasurer(): boolean {
     const fontSize = resolvePx(this.el, '--_line-chart-tick-font-size', TICK_FONT_FALLBACK)
     const family = Build.isBrowser ? getComputedStyle(this.el).fontFamily || 'sans-serif' : 'sans-serif'
     const key = `${fontSize}|${family}`
-    if (key === this.measurerKey) return
+    if (key === this.measurerKey) return false
     this.measurerKey = key
     this.tickFontSize = fontSize
     this.measureText = createTextMeasurer(fontSize, family)
+    return true
   }
 
-  private get namedScheme(): ChartColorSchemeName | undefined {
-    return isChartColorSchemeName(this.scheme) ? this.scheme : undefined
-  }
-
-  private get schemePalette(): string[] {
-    return this.namedScheme ? getNamedSchemePalette(this.namedScheme, '--_line-chart-') : PALETTE
+  private warmColors(model: Model) {
+    model.entries.forEach(entry => this.colorOf(entry.color))
   }
 
   private get locale(): string {
@@ -1339,36 +1289,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   private placeTooltip(clientX: number, clientY: number, radius?: number) {
     if (!this.tooltipEl) return
-    const gap = resolvePx(this.el, '--_line-chart-tooltip-offset', 8)
-    void positionTooltip(this.tooltipEl, clientX, clientY, gap, radius)
-  }
-
-  private getValueColor(results: ChartSeries[]): Model['valueColor'] {
-    const schemeType = this.schemeType
-    if (schemeType === 'ordinal') return undefined
-    const values = results.flatMap(result =>
-      result.series.flatMap(item => [item.value, item.min, item.max]).filter((v): v is number => Number.isFinite(v)),
-    )
-    if (values.length === 0) return undefined
-    const colors = this.parsedScheme?.domain?.length
-      ? this.parsedScheme.domain
-      : this.schemePalette.map((color, index) => {
-          const resolved = Build.isBrowser ? resolveColor(this.el, color) : color
-          return resolved.startsWith('var(') ? CHART_DEFAULT_COLORS[index] : resolved
-        })
-    const scale = createColorScale(schemeType, values, colors)
-    const [min, max] = numberExtent(values) as [number, number]
-    const span = max - min
-    return {
-      gradientId: span > 0 ? `${this.tooltipId}-value-gradient` : undefined,
-      domain: [min, max],
-      stops: getValueColorStops(schemeType, values, colors).map(stop => ({
-        offset: span > 0 ? (stop.value - min) / span : 0,
-        color: stop.color,
-      })),
-      colorAt: value => scale(value),
-      isSolid: name => getCustomColor(name, this.parsedCustomColors) !== undefined,
-    }
+    void positionTooltip(this.tooltipEl, clientX, clientY, this.tooltipOffset, radius)
   }
 
   private markerColor(model: Model, entry: ChartLegendEntry, value: number): string {
@@ -1376,269 +1297,75 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     return valueColor && !valueColor.isSolid(entry.name) ? valueColor.colorAt(value) : entry.color
   }
 
-  private refreshMetrics() {
-    this.markerSize = resolvePx(this.el, '--_line-chart-marker-size', MARKER_SIZE_FALLBACK)
-    const width = resolvePx(this.el, '--_line-chart-swatch-width', SWATCH_WIDTH_FALLBACK)
-    const height = resolvePx(this.el, '--_line-chart-swatch-height', SWATCH_HEIGHT_FALLBACK)
-    if (width !== this.swatch.width || height !== this.swatch.height || this.markerSize !== this.swatch.marker) {
-      this.swatch = { width, height, marker: this.markerSize }
-    }
-  }
-
   private ringRadius(entry: ChartLegendEntry | undefined): number {
     const extent = entry ? getMarkerExtent(entry.marker, this.markerSize) : this.markerSize
     return Math.max(RING_MIN_RADIUS, extent + RING_CLEARANCE)
   }
 
-  private buildModel(): Model {
-    this.refreshMeasurer()
-    this.refreshMetrics()
-    this.colorCache.clear()
+  private tryFormat = <A,>(label: string, formatter: (argument: A) => unknown, argument: A): string | undefined => {
+    try {
+      return String(formatter(argument) ?? '')
+    } catch (error) {
+      if (!this.warnedFormatters.has(label)) {
+        this.warnedFormatters.add(label)
+        this.log(`"${label}" threw, using the default text instead: ${String(error)}`)
+      }
+      return undefined
+    }
+  }
+
+  private logMessage = (message: string) => this.log(message)
+
+  /** Returns the last model while every input is unchanged, so hover and focus renders skip the layout work. */
+  private getModel(): Model {
     const [width, height] = this.getSize()
-    const requested = this.xScaleType
-    const converted: ChartSeries[] = this.parsedResults.map(result => ({
-      ...result,
-      series: result.series.map<ModelItem>(item => ({
-        ...item,
-        name: toXValue(item.name, requested),
-        rawName: item.name,
-      })),
-    }))
-    const scaleType = resolveScaleType(requested, getXValues(converted))
-    const results = converted.map(result => ({ ...result, series: sortSeriesByX(result.series, scaleType) }))
-
-    const xValues = getXValues(results)
-    const numericX = scaleType === 'ordinal' ? [] : [...new Set(xValues.map(Number))].sort((a, b) => a - b)
-    const hasTimeline = this.timeline && scaleType !== 'ordinal' && numericX.length > 1
-    const timelineBlock = hasTimeline ? this.timelineHeight + TIMELINE_PADDING : 0
-
-    const referenceValues = this.showRefLines ? this.parsedReferenceLines.map(ref => ref.value) : []
-    const yDomain = getYDomain(results, {
+    const input: LineChartModelInput = {
+      width,
+      height,
+      results: this.parsedResults,
+      xScaleType: this.xScaleType,
+      timeline: this.timeline,
+      timelineHeight: this.timelineHeight,
+      referenceLines: this.parsedReferenceLines,
       autoScale: this.autoScale,
       yScaleMin: this.yScaleMin,
       yScaleMax: this.yScaleMax,
-      include: referenceValues,
-    })
-
-    const fontSize = this.tickFontSize
-    const measure = this.measureText
-    const lineHeight = fontSize * 1.2
-    const hasXLabel = this.xAxis && this.showXAxisLabel && !!this.xAxisLabel
-    const hasYLabel = this.yAxis && this.showYAxisLabel && !!this.yAxisLabel
-    const xLabelHeight = hasXLabel ? fontSize * 1.5 : 0
-    const yLabelWidth = hasYLabel ? fontSize * 1.5 : 0
-
-    const roughHeight = Math.max(
-      0,
-      height - MARGIN.top - MARGIN.bottom - timelineBlock - xLabelHeight - (this.xAxis ? fontSize * 2 + TICK_MARK : 0),
-    )
-    const roughY = buildYScale(yDomain, roughHeight, resolveRoundDomains(this.roundDomains).y)
-    const yTickValues = this.yAxis ? getTickValues(roughY, this.parsedYTicks, getTickCount('y', roughHeight)) : []
-    const yStep = getTickStep(yTickValues)
-    const baseFormatY = createYLabelFormatter({ locale: this.locale, step: yStep })
-    const customY = this.yAxisTickFormatting
-    const formatY = customY
-      ? (value: number) => this.tryFormat('yAxisTickFormatting', customY, value) ?? baseFormatY(value)
-      : baseFormatY
-    const yLabels = yTickValues.map(value => {
-      const text = formatY(value)
-      return this.trimYAxisTicks ? trimLabel(text, this.maxYAxisTickLength) : text
-    })
-    const yAxisWidth = this.yAxis ? getYAxisWidth(yLabels, measure) + TICK_MARK : 0
-    const widthLayout = computeLayout({
-      width,
-      height,
-      margin: MARGIN,
-      yAxisWidth,
-      yLabelWidth,
-      xAxisHeight: 0,
-      xLabelHeight: 0,
-      timelineBlock: 0,
-    })
-    const plotWidth = widthLayout.plotWidth
-
-    const userMin = this.xScaleMin === undefined ? undefined : toXValue(this.xScaleMin, scaleType)
-    const userMax = this.xScaleMax === undefined ? undefined : toXValue(this.xScaleMax, scaleType)
-    const unbrushedScale: ChartXScale = buildXScale(scaleType, xValues, plotWidth, {
-      xScaleMin: userMin,
-      xScaleMax: userMax,
-      roundDomains: resolveRoundDomains(this.roundDomains).x,
-    })
-    const fullDomain: TimelineSelection =
-      scaleType === 'ordinal' ? [0, 1] : [Number(unbrushedScale.domain()[0]), Number(unbrushedScale.domain()[1])]
-    const selection = this.brush ?? fullDomain
-    const xScale: ChartXScale =
-      hasTimeline && this.brush
-        ? buildXScale(scaleType, xValues, plotWidth, { xScaleMin: selection[0], xScaleMax: selection[1] })
-        : unbrushedScale
-    const xTickValues: ChartXValue[] = this.xAxis
-      ? getTickValues<ChartXValue>(
-          xScale as { domain(): ChartXValue[]; ticks?(count?: number): ChartXValue[] },
-          this.parsedXTicks?.map(tick => toXValue(tick, scaleType)),
-          getTickCount('x', plotWidth),
-        )
-      : []
-    const numericTicks = xTickValues.map(tick => (tick instanceof Date ? tick.getTime() : Number(tick)))
-    const xStep = scaleType === 'ordinal' ? 1 : getTickStep(numericTicks)
-    const baseFormatX = createXLabelFormatter({ scaleType, locale: this.locale, step: xStep })
-    const customX = this.xAxisTickFormatting
-    const formatX: ChartXFormatter = customX
-      ? value => this.tryFormat('xAxisTickFormatting', customX, value) ?? baseFormatX(value)
-      : baseFormatX
-    const xLayout = layoutXTicks(
-      xTickValues.map(tick => formatX(tick)),
-      {
-        spacing: plotWidth / Math.max(1, xTickValues.length),
-        rotate: this.rotateXAxisTicks,
-        wrap: this.wrapTicks,
-        trim: this.trimXAxisTicks,
-        maxLength: this.maxXAxisTickLength,
-        measure,
-      },
-    )
-    const widestX = Math.max(0, ...xLayout.labels.map(measure))
-    const xTickHeight = !this.xAxis
-      ? 0
-      : TICK_MARK +
-        TICK_GAP +
-        (xLayout.angle
-          ? widestX * Math.sin(Math.PI / 6) + fontSize
-          : Math.max(...xLayout.lines.map(l => l.length), 1) * lineHeight)
-    const layout = computeLayout({
-      width,
-      height,
-      margin: MARGIN,
-      yAxisWidth,
-      yLabelWidth,
-      xAxisHeight: xTickHeight,
-      xLabelHeight,
-      timelineBlock,
-    })
-    const plotHeight = layout.plotHeight
-    const yScale = buildYScale(yDomain, plotHeight, resolveRoundDomains(this.roundDomains).y)
-    const xPosition = (name: ChartXValue): number => {
-      if (scaleType === 'ordinal') return (xScale as (value: string) => number | undefined)(String(name)) ?? 0
-      return (xScale as (value: number) => number)(name instanceof Date ? name.getTime() : Number(name))
+      xScaleMin: this.xScaleMin,
+      xScaleMax: this.xScaleMax,
+      xAxis: this.xAxis,
+      yAxis: this.yAxis,
+      xAxisLabel: this.xAxisLabel,
+      yAxisLabel: this.yAxisLabel,
+      roundDomains: this.roundDomains,
+      xTicks: this.parsedXTicks,
+      yTicks: this.parsedYTicks,
+      trimXAxisTicks: this.trimXAxisTicks,
+      trimYAxisTicks: this.trimYAxisTicks,
+      maxXAxisTickLength: this.maxXAxisTickLength,
+      maxYAxisTickLength: this.maxYAxisTickLength,
+      rotateXAxisTicks: this.rotateXAxisTicks,
+      wrapTicks: this.wrapTicks,
+      xAxisTickFormatting: this.xAxisTickFormatting,
+      yAxisTickFormatting: this.yAxisTickFormatting,
+      brush: this.brush,
+      locale: this.locale,
+      tickFontSize: this.tickFontSize,
+      measureText: this.measureText,
+      palette: PALETTE,
+      resolvedSchemeColors: this.resolvedPalette,
+      scheme: this.parsedScheme,
+      schemeType: this.schemeType,
+      customColors: this.parsedCustomColors,
+      curve: this.curve,
+      gradientId: `${this.tooltipId}-value-gradient`,
+      tryFormat: this.tryFormat,
+      log: this.logMessage,
+      metricsVersion: this.metricsVersion,
     }
-    const inBrush = (name: ChartXValue): boolean => {
-      if (!hasTimeline || !this.brush) return true
-      const value = name instanceof Date ? name.getTime() : Number(name)
-      return value >= selection[0] && value <= selection[1]
-    }
-
-    const columnMap = new Map<string | number, Column>()
-    const lookup = new Map<string, Map<string | number, ChartDataItem>>()
-    for (const result of results) {
-      const items = new Map<string | number, ChartDataItem>()
-      for (const item of result.series) {
-        const key = xKey(item.name)
-        items.set(key, item)
-        if (inBrush(item.name) && !columnMap.has(key)) {
-          columnMap.set(key, { key, name: item.name, rawName: rawNameOf(item), x: xPosition(item.name) })
-        }
-      }
-      lookup.set(result.name, items)
-    }
-    const columns = [...columnMap.values()].sort((a, b) => a.x - b.x)
-    const allPositions = new Map<string | number, number>()
-    for (const result of results) {
-      for (const item of result.series) {
-        const key = xKey(item.name)
-        if (!allPositions.has(key)) allPositions.set(key, xPosition(item.name))
-      }
-    }
-    const timeClock =
-      scaleType === 'time' &&
-      columns.some(column => {
-        const date = new Date(column.key as number)
-        return date.getHours() + date.getMinutes() + date.getSeconds() > 0
-      })
-    const colIndex = new Map<string | number, number>(
-      [...allPositions.entries()].sort((a, b) => a[1] - b[1]).map(([key], index) => [key, index + 1]),
-    )
-    const rows: GridRow[] = results.map((result, rowIndex) => ({
-      series: result.name,
-      rowIndex,
-      cells: columns.flatMap<GridCell>((column, columnIndex) => {
-        const item = lookup.get(result.name)?.get(column.key)
-        return hasValue(item) ? [{ key: column.key, columnIndex, item }] : []
-      }),
-    }))
-
-    const valueColor = this.getValueColor(results)
-    const palette = valueColor
-      ? results.map(result => {
-          const finite = result.series.map(item => item.value).filter((v): v is number => Number.isFinite(v))
-          const maxValue = numberExtent(finite)?.[1]
-          return valueColor.colorAt(maxValue ?? valueColor.domain[0])
-        })
-      : this.schemePalette
-    const entries: ChartLegendEntry[] = results.map((result, index) => {
-      const style = getSeriesStyle(index, this.schemePalette.length)
-      return {
-        name: result.name,
-        color: getSeriesColor(result.name, index, {
-          palette,
-          scheme: this.schemeType === 'ordinal' ? this.parsedScheme : undefined,
-          customColors: this.parsedCustomColors,
-        }),
-        marker: style.marker,
-        markerFilled: style.markerFilled,
-        dashArray: getDashArray(style.dash, 2),
-      }
-    })
-
-    let timeline: Model['timeline']
-    if (hasTimeline) {
-      const span = fullDomain[1] - fullDomain[0] || 1
-      const toX = (value: number) => ((value - fullDomain[0]) / span) * plotWidth
-      const miniY = buildYScale(yDomain, this.timelineHeight, false)
-      const miniLine = line<ChartDataItem>()
-        .defined(hasValue)
-        .x(item => toX(item.name instanceof Date ? item.name.getTime() : Number(item.name)))
-        .y(item => miniY(item.value as number))
-      timeline = {
-        height: this.timelineHeight,
-        top: layout.timelineTop,
-        fullDomain,
-        selection,
-        allX: numericX,
-        toX,
-        paths: results.map((result, index) => ({
-          series: result.name,
-          d: miniLine(result.series) ?? '',
-          color: entries[index].color,
-        })),
-      }
-    }
-
-    this.model = {
-      width,
-      height,
-      plotWidth,
-      plotHeight,
-      plotLeft: layout.plotLeft,
-      plotTop: layout.plotTop,
-      xTicks: xTickValues.map((tick, index) => ({ x: xPosition(tick), lines: xLayout.lines[index] })),
-      xAngle: xLayout.angle,
-      yTicks: yTickValues.map((value, index) => ({ y: yScale(value), label: yLabels[index] })),
-      xLabelY: plotHeight + xTickHeight + fontSize * 0.25,
-      yLabelX: -(yAxisWidth + yLabelWidth - fontSize * 0.25),
-      lineHeight,
-      scaleType,
-      timeClock,
-      results,
-      entries,
-      columns,
-      rows,
-      colIndex,
-      yDomain,
-      lookup,
-      yScale: value => yScale(value),
-      valueColor,
-      xPosition,
-      timeline,
-    }
+    if (this.model && sameModelInput(this.modelInput, input)) return this.model
+    this.modelInput = input
+    this.model = buildLineChartModel(input)
+    this.warmColors(this.model)
     return this.model
   }
 
@@ -1664,18 +1391,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   private getLegendTitle(): string {
     return this.legendTitle ?? ''
-  }
-
-  private tryFormat<A>(label: string, formatter: (argument: A) => unknown, argument: A): string | undefined {
-    try {
-      return String(formatter(argument) ?? '')
-    } catch (error) {
-      if (!this.warnedFormatters.has(label)) {
-        this.warnedFormatters.add(label)
-        this.log(`"${label}" threw, using the default text instead: ${String(error)}`)
-      }
-      return undefined
-    }
   }
 
   private colorOf(color: string): string {
@@ -1709,7 +1424,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       min: item.min,
       max: item.max,
       formattedName,
-      formattedValue: formatTooltipValue(item.value as number, this.locale),
+      formattedValue: this.formatValue(item.value as number),
       color: this.colorOf(entry.color),
     }
   }
@@ -1725,7 +1440,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       .join(' ')
     if (text) return { name: text, fallback: false, fromHeading: false }
     if (this.heading.trim()) return { name: this.heading.trim(), fallback: false, fromHeading: true }
-    return { name: i18nChart[this.language].chartFallbackName, fallback: true, fromHeading: false }
+    return { name: i18nChart[this.language].lineChartFallbackName, fallback: true, fromHeading: false }
   }
 
   private refreshCellNames(model: Model) {
@@ -1735,11 +1450,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.region,
       this.xScaleType,
       this.tooltipFormatting,
-      this.yAxisTickFormatting,
-      this.scheme,
-      this.schemeType,
-      this.parsedScheme,
-      this.parsedCustomColors,
       model.timeClock,
     ]
     if (
@@ -1752,7 +1462,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   private getCellName(model: Model, row: GridRow, cell: GridCell): string {
-    const cacheKey = `${row.series}\u0000${cell.key}`
+    const cacheKey = `${row.rowIndex}\u0000${cell.key}`
     let name = this.cellNames.get(cacheKey)
     if (name === undefined) {
       name = this.buildCellName(model, row, cell)
@@ -1772,11 +1482,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     if (custom !== undefined) return custom.replace(/\s*\n\s*/g, ', ')
     const range = hasRange(cell.item)
       ? `, ${fillTemplate(i18nChart[this.language].range, {
-          min: this.formatCellValue(cell.item.min as number),
-          max: this.formatCellValue(cell.item.max as number),
+          min: this.formatValue(cell.item.min as number),
+          max: this.formatValue(cell.item.max as number),
         })}`
       : ''
-    return `${row.series}, ${formattedName}, ${this.formatCellValue(cell.item.value as number)}${range}`
+    return `${row.series}, ${formattedName}, ${this.formatValue(cell.item.value as number)}${range}`
   }
 
   private getAxisName(word: string, label: string | undefined): string {
@@ -1784,12 +1494,9 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     return text ? `${word} (${text})` : word
   }
 
-  private formatCellValue(value: number): string {
-    const custom = this.yAxisTickFormatting
-    return (
-      (custom ? this.tryFormat('yAxisTickFormatting', custom, value) : undefined) ??
-      formatTooltipValue(value, this.locale)
-    )
+  /** The exact value text of the cell names, the data table and the tooltip. */
+  private formatValue(value: number): string {
+    return formatTooltipValue(value, this.locale)
   }
 
   private getSummary(model: Model): string {
@@ -1814,7 +1521,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   private getReferenceTexts(): string[] {
-    if (!this.showRefLines) return []
     return this.parsedReferenceLines.map(ref =>
       fillTemplate(i18nChart[this.language].referenceLine, {
         name: ref.name,
@@ -1827,7 +1533,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const filled = model.rows.filter(row => row.cells.length > 0)
     if (filled.length === 0) return undefined
     const last = this.focusCell
-    const row = last ? filled.find(entry => entry.series === last.series) : undefined
+    const row = last ? filled.find(entry => entry.rowIndex === last.rowIndex) : undefined
     if (!last || !row) return { row: filled[0].rowIndex, cell: 0 }
     const exact = row.cells.findIndex(cell => cell.key === last.key)
     if (exact >= 0) return { row: row.rowIndex, cell: exact }
@@ -1851,16 +1557,16 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const column = model.columns[this.hover.column]
     if (!column) return undefined
     const formattedName = this.formatXName(column.name, model)
-    const items = model.entries.flatMap(entry => {
-      const item = model.lookup.get(entry.name)?.get(column.key)
+    const items = model.entries.flatMap((entry, index) => {
+      const item = model.lookup[index]?.get(column.key)
       if (!hasValue(item)) return []
       const context = this.getPointContext(entry, item, formattedName, model)
-      return [{ entry, context }]
+      return [{ entry, index, context }]
     })
     const toRow = ({ entry, context }: (typeof items)[number]) => {
       const range =
         context.min !== undefined && context.max !== undefined
-          ? ` (${formatTooltipValue(context.min, this.locale)} – ${formatTooltipValue(context.max, this.locale)})`
+          ? ` (${this.formatValue(context.min)} – ${this.formatValue(context.max)})`
           : ''
       return {
         series: entry.name,
@@ -1872,7 +1578,8 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       }
     }
 
-    const pointItem = this.hover.point ? items.find(({ entry }) => entry.name === this.hover?.point) : undefined
+    const point = this.hover.point
+    const pointItem = point === undefined ? undefined : items.find(({ index }) => index === point)
     if (pointItem) {
       return {
         title: formattedName,
@@ -1937,7 +1644,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       <g key="hover" class="ds-line-chart__hover" aria-hidden="true">
         <line class="ds-line-chart__crosshair" x1={column.x} x2={column.x} y1={0} y2={model.plotHeight} />
         {model.results.map((result, index) => {
-          const item = model.lookup.get(result.name)?.get(column.key)
+          const item = model.lookup[index]?.get(column.key)
           if (!hasValue(item)) return null
           const entry = model.entries[index]
           return (
@@ -1970,7 +1677,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
         onKeyDown={this.handleGridKeyDown}
       >
         {model.rows.map(row => (
-          <g role="row" aria-rowindex={row.rowIndex + 1} data-series={row.series}>
+          <g key={`row-${row.rowIndex}`} role="row" aria-rowindex={row.rowIndex + 1} data-series={row.series}>
             <text role="rowheader" class="ds-line-chart__rowheader" aria-colindex={1}>
               {row.series}
             </text>
@@ -1999,7 +1706,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   private renderFocusRing(model: Model) {
     const cell = this.focusCell
     if (!this.ringVisible || !cell) return null
-    const row = model.rows.find(entry => entry.series === cell.series)
+    const row = model.rows[cell.rowIndex]
     const target = row?.cells.find(entry => entry.key === cell.key)
     if (!row || !target) return null
     const cx = model.columns[target.columnIndex].x
@@ -2026,11 +1733,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const caption = [chartName, [xLabel, xRange].filter(Boolean).join(' '), yLabel].filter(Boolean).join(', ')
     const cellText = (item: ChartDataItem | undefined): string => {
       if (!hasValue(item)) return strings.noValue
-      const value = formatTooltipValue(item.value, this.locale)
+      const value = this.formatValue(item.value)
       if (!hasRange(item)) return value
       const range = fillTemplate(strings.range, {
-        min: formatTooltipValue(item.min as number, this.locale),
-        max: formatTooltipValue(item.max as number, this.locale),
+        min: this.formatValue(item.min as number),
+        max: this.formatValue(item.max as number),
       })
       return `${value} (${range})`
     }
@@ -2068,8 +1775,8 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                   {columns.map(column => (
                     <tr>
                       <th scope="row">{this.formatXName(column.name, model)}</th>
-                      {model.results.map(result => (
-                        <td>{cellText(model.lookup.get(result.name)?.get(column.key))}</td>
+                      {model.results.map((_, index) => (
+                        <td>{cellText(model.lookup[index]?.get(column.key))}</td>
                       ))}
                     </tr>
                   ))}
@@ -2119,18 +1826,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   render() {
-    const model = this.buildModel()
-    const pathGenerator = line<ChartDataItem>()
-      .defined(hasValue)
-      .x(item => model.xPosition(item.name))
-      .y(item => model.yScale(item.value as number))
-      .curve(toCurveFactory(this.curve, message => this.log(message)))
-    const areaGenerator = area<ChartDataItem>()
-      .defined(hasRange)
-      .x(item => model.xPosition(item.name))
-      .y0(item => model.yScale(item.min as number))
-      .y1(item => model.yScale(item.max as number))
-      .curve(toAreaCurveFactory(this.curve))
+    const model = this.getModel()
     const showLegend = this.legend && model.entries.length > 0
     const tooltipContent = this.getTooltipContent(model)
     const roving = this.getRoving(model)
@@ -2217,7 +1913,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                       plotHeight={model.plotHeight}
                       tickGap={TICK_GAP}
                       showGrid={this.showGridLines}
-                      label={this.showYAxisLabel ? this.fitLabel(this.yAxisLabel, model.plotHeight) : undefined}
+                      label={this.fitLabel(this.yAxisLabel, model.plotHeight)}
                       labelX={model.yLabelX}
                     />
                   )}
@@ -2229,7 +1925,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                       plotHeight={model.plotHeight}
                       tickGap={TICK_GAP}
                       lineHeight={model.lineHeight}
-                      label={this.showXAxisLabel ? this.fitLabel(this.xAxisLabel, model.plotWidth) : undefined}
+                      label={this.fitLabel(this.xAxisLabel, model.plotWidth)}
                       labelY={model.xLabelY}
                     />
                   )}
@@ -2241,6 +1937,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                   >
                     {model.results.map((result, index) => (
                       <g
+                        key={`series-${index}`}
                         data-series={result.name}
                         class={{
                           'ds-line-chart__series': true,
@@ -2248,11 +1945,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                           'is-inactive': this.isInactive(result.name),
                         }}
                       >
-                        {result.series.some(hasRange) && (
+                        {model.paths[index].range !== undefined && (
                           <path
                             data-series={result.name}
                             class="ds-line-chart__range"
-                            d={areaGenerator(result.series) ?? ''}
+                            d={model.paths[index].range}
                             style={{
                               '--_c': model.entries[index].color,
                               ...(this.rangeFillOpacity !== undefined && {
@@ -2264,7 +1961,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                         <path
                           data-series={result.name}
                           class="ds-line-chart__line"
-                          d={pathGenerator(result.series) ?? ''}
+                          d={model.paths[index].line}
                           stroke-dasharray={model.entries[index].dashArray}
                           style={{
                             '--_c':
@@ -2276,28 +1973,27 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                       </g>
                     ))}
                   </g>
-                  {this.showRefLines &&
-                    this.parsedReferenceLines.map(ref => (
-                      <g key={`ref-${ref.name}`} class="ds-line-chart__ref" aria-hidden="true">
-                        <line
-                          class="ds-line-chart__ref-line"
-                          x1={0}
-                          x2={model.plotWidth}
-                          y1={model.yScale(ref.value)}
-                          y2={model.yScale(ref.value)}
-                        />
-                        {this.showRefLabels && (
-                          <text
-                            class="ds-line-chart__ref-label"
-                            x={model.plotWidth}
-                            y={model.yScale(ref.value) - 4}
-                            text-anchor="end"
-                          >
-                            {ref.name}
-                          </text>
-                        )}
-                      </g>
-                    ))}
+                  {this.parsedReferenceLines.map((ref, index) => (
+                    <g key={`ref-${index}`} class="ds-line-chart__ref" aria-hidden="true">
+                      <line
+                        class="ds-line-chart__ref-line"
+                        x1={0}
+                        x2={model.plotWidth}
+                        y1={model.yScale(ref.value)}
+                        y2={model.yScale(ref.value)}
+                      />
+                      {this.showRefLabels && (
+                        <text
+                          class="ds-line-chart__ref-label"
+                          x={model.plotWidth}
+                          y={model.yScale(ref.value) - 4}
+                          text-anchor="end"
+                        >
+                          {ref.name}
+                        </text>
+                      )}
+                    </g>
+                  ))}
                   <g key="markers" aria-hidden="true">
                     {this.renderMarkers(model)}
                   </g>

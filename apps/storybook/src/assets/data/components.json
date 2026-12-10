@@ -40556,35 +40556,6 @@
           "setter": false
         },
         {
-          "name": "gradient",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "gradient",
-          "reflectToAttr": false,
-          "docs": "Accepted for compatibility with ngx-charts. It has no effect.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
           "name": "heading",
           "type": "string",
           "complexType": {
@@ -40872,7 +40843,7 @@
           "mutable": false,
           "attr": "reference-lines",
           "reflectToAttr": false,
-          "docs": "Horizontal reference lines as `[{ name, value }]`, or as a JSON string.",
+          "docs": "Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.",
           "docsTags": [],
           "values": [
             {
@@ -40956,7 +40927,7 @@
           "name": "scheme",
           "type": "ChartColorScheme | string | undefined",
           "complexType": {
-            "original": "ChartColorScheme | ChartColorSchemeName | string",
+            "original": "ChartColorScheme | string",
             "resolved": "ChartColorScheme | string | undefined",
             "references": {
               "ChartColorScheme": {
@@ -40964,19 +40935,13 @@
                 "path": "../common/chart.interfaces",
                 "id": "src/components/charts/common/chart.interfaces.ts::ChartColorScheme",
                 "referenceLocation": "ChartColorScheme"
-              },
-              "ChartColorSchemeName": {
-                "location": "import",
-                "path": "../common/chart.colors",
-                "id": "src/components/charts/common/chart.colors.ts::ChartColorSchemeName",
-                "referenceLocation": "ChartColorSchemeName"
               }
             }
           },
           "mutable": false,
           "attr": "scheme",
           "reflectToAttr": false,
-          "docs": "Colors that replace the built-in palette. Either a family name (`red`, `green`, `purple` or `tangerine`), which colors series 1 to 5 with the family tokens and series 6 with the primary accent, or `{ domain: [...] }` as object or JSON string. Markers and dashes stay.\nThe family names contain colors below 3:1 on white. They do not meet WCAG 1.4.11 for lines.",
+          "docs": "Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.",
           "docsTags": [],
           "values": [
             {
@@ -41148,93 +41113,6 @@
             }
           ],
           "default": "true",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "showRefLines",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "show-ref-lines",
-          "reflectToAttr": false,
-          "docs": "Draws the reference lines.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "showXAxisLabel",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "show-x-axis-label",
-          "reflectToAttr": false,
-          "docs": "Shows the x axis label. Needs `xAxis` and `xAxisLabel`.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            }
-          ],
-          "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "showYAxisLabel",
-          "type": "boolean",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "show-y-axis-label",
-          "reflectToAttr": false,
-          "docs": "Shows the y axis label. Needs `yAxis` and `yAxisLabel`.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
           "values": [
             {
               "type": "boolean"
@@ -41491,14 +41369,14 @@
           "mutable": false,
           "attr": "x-axis",
           "reflectToAttr": false,
-          "docs": "Shows the x axis with ticks.",
+          "docs": "Shows the x axis with ticks. Set `false` to hide it.",
           "docsTags": [
             {
               "name": "default",
-              "text": "false"
+              "text": "true"
             }
           ],
-          "default": "false",
+          "default": "true",
           "values": [
             {
               "type": "boolean"
@@ -41520,7 +41398,7 @@
           "mutable": false,
           "attr": "x-axis-label",
           "reflectToAttr": false,
-          "docs": "Text of the x axis label.",
+          "docs": "Text of the x axis label. Shows when the x axis is shown.",
           "docsTags": [],
           "values": [
             {
@@ -41737,14 +41615,14 @@
           "mutable": false,
           "attr": "y-axis",
           "reflectToAttr": false,
-          "docs": "Shows the y axis with ticks.",
+          "docs": "Shows the y axis with ticks. Set `false` to hide it.",
           "docsTags": [
             {
               "name": "default",
-              "text": "false"
+              "text": "true"
             }
           ],
-          "default": "false",
+          "default": "true",
           "values": [
             {
               "type": "boolean"
@@ -41766,7 +41644,7 @@
           "mutable": false,
           "attr": "y-axis-label",
           "reflectToAttr": false,
-          "docs": "Text of the y axis label.",
+          "docs": "Text of the y axis label. Shows when the y axis is shown.",
           "docsTags": [],
           "values": [
             {
@@ -41798,7 +41676,7 @@
           },
           "mutable": false,
           "reflectToAttr": false,
-          "docs": "Formats y tick labels. JS property only.",
+          "docs": "Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.",
           "docsTags": [],
           "values": [
             {
@@ -41915,7 +41793,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emits when a series gets highlighted by hover or focus.",
+          "docs": "Emits when a series gets highlighted: pointer hover on one of its points, keyboard focus on a point, or hover or focus on its legend entry.",
           "docsTags": []
         },
         {
@@ -42204,7 +42082,7 @@
         },
         {
           "name": "--line-chart-ref-line-color",
-          "docs": "Color of the reference lines and their labels."
+          "docs": "Color of the reference lines. Their labels use the tick color."
         },
         {
           "name": "--line-chart-tooltip-bg",
@@ -42598,7 +42476,7 @@
                 "type": "number"
               }
             ],
-            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */ async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) { const page = this.el.page() const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! const thumb = (await this.timelineHandle(handle).boundingBox())! const y = thumb.y + thumb.height / 2 await page.mouse.move(thumb.x + thumb.width / 2, y) await page.mouse.down() await page.mouse.move(track.x + track.width * toFraction, y, { steps: 8 }) await page.mouse.up() } /** Taps the timeline track at a fraction (0 to 1) of its width. */ async tapTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().touchscreen.tap(track.x + track.width * fraction, track.y + track.height / 2) } /** The grid cell of a series at a position in that series, counting only the visible points. */ cell(series: string, index: number): Locator { return this.el.locator(`[role=\"row\"][data-series=\"${series}\"] [role=\"gridcell\"]`).nth(index) } /** Clicks the timeline track at a fraction (0 to 1) of its width."
+            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */ async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) { const page = this.el.page() const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! const thumb = (await this.timelineHandle(handle).boundingBox())! const y = thumb.y + thumb.height / 2 await page.mouse.move(thumb.x + thumb.width / 2, y) await page.mouse.down() await page.mouse.move(track.x + track.width * toFraction, y, { steps: 8 }) await page.mouse.up() } /** Taps the timeline track at a fraction (0 to 1) of its width. */ async tapTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().touchscreen.tap(track.x + track.width * fraction, track.y + track.height / 2) } /** The grid cell of a series at a position in that series, counting only the visible points. */ cell(series: string, index: number): Locator { return this.el.locator(`[role=\"row\"][data-series=\"${series}\"] [role=\"gridcell\"]`).nth(index) } /** The grid cell at a zero-based row and position, which also tells apart series that share a name. */ cellAt(rowIndex: number, index: number): Locator { return this.el.locator('[role=\"row\"]').nth(rowIndex).locator('[role=\"gridcell\"]').nth(index) } /** Clicks the timeline track at a fraction (0 to 1) of its width."
           },
           {
             "name": "tapAt",
@@ -42612,7 +42490,7 @@
                 "type": "unknown"
               }
             ],
-            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */ async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) { const page = this.el.page() const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! const thumb = (await this.timelineHandle(handle).boundingBox())! const y = thumb.y + thumb.height / 2 await page.mouse.move(thumb.x + thumb.width / 2, y) await page.mouse.down() await page.mouse.move(track.x + track.width * toFraction, y, { steps: 8 }) await page.mouse.up() } /** Taps the timeline track at a fraction (0 to 1) of its width. */ async tapTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().touchscreen.tap(track.x + track.width * fraction, track.y + track.height / 2) } /** The grid cell of a series at a position in that series, counting only the visible points. */ cell(series: string, index: number): Locator { return this.el.locator(`[role=\"row\"][data-series=\"${series}\"] [role=\"gridcell\"]`).nth(index) } /** Clicks the timeline track at a fraction (0 to 1) of its width. */ async clickTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().mouse.click(track.x + track.width * fraction, track.y + track.height / 2) } rangeBand(name: string): Locator { return this.el.locator(`.ds-line-chart__range[data-series=\"${name}\"]`) } /** Taps a fraction (0 to 1) of the chart box. Needs a context with `hasTouch`."
+            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */ async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) { const page = this.el.page() const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! const thumb = (await this.timelineHandle(handle).boundingBox())! const y = thumb.y + thumb.height / 2 await page.mouse.move(thumb.x + thumb.width / 2, y) await page.mouse.down() await page.mouse.move(track.x + track.width * toFraction, y, { steps: 8 }) await page.mouse.up() } /** Taps the timeline track at a fraction (0 to 1) of its width. */ async tapTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().touchscreen.tap(track.x + track.width * fraction, track.y + track.height / 2) } /** The grid cell of a series at a position in that series, counting only the visible points. */ cell(series: string, index: number): Locator { return this.el.locator(`[role=\"row\"][data-series=\"${series}\"] [role=\"gridcell\"]`).nth(index) } /** The grid cell at a zero-based row and position, which also tells apart series that share a name. */ cellAt(rowIndex: number, index: number): Locator { return this.el.locator('[role=\"row\"]').nth(rowIndex).locator('[role=\"gridcell\"]').nth(index) } /** Clicks the timeline track at a fraction (0 to 1) of its width. */ async clickTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().mouse.click(track.x + track.width * fraction, track.y + track.height / 2) } rangeBand(name: string): Locator { return this.el.locator(`.ds-line-chart__range[data-series=\"${name}\"]`) } /** Taps a fraction (0 to 1) of the chart box. Needs a context with `hasTouch`."
           },
           {
             "name": "hoverAt",
@@ -42626,7 +42504,7 @@
                 "type": "unknown"
               }
             ],
-            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */ async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) { const page = this.el.page() const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! const thumb = (await this.timelineHandle(handle).boundingBox())! const y = thumb.y + thumb.height / 2 await page.mouse.move(thumb.x + thumb.width / 2, y) await page.mouse.down() await page.mouse.move(track.x + track.width * toFraction, y, { steps: 8 }) await page.mouse.up() } /** Taps the timeline track at a fraction (0 to 1) of its width. */ async tapTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().touchscreen.tap(track.x + track.width * fraction, track.y + track.height / 2) } /** The grid cell of a series at a position in that series, counting only the visible points. */ cell(series: string, index: number): Locator { return this.el.locator(`[role=\"row\"][data-series=\"${series}\"] [role=\"gridcell\"]`).nth(index) } /** Clicks the timeline track at a fraction (0 to 1) of its width. */ async clickTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().mouse.click(track.x + track.width * fraction, track.y + track.height / 2) } rangeBand(name: string): Locator { return this.el.locator(`.ds-line-chart__range[data-series=\"${name}\"]`) } /** Taps a fraction (0 to 1) of the chart box. Needs a context with `hasTouch`. */ async tapAt(xFraction: number, yFraction = 0.5) { const box = (await this.chart.boundingBox())! await this.el.page().touchscreen.tap(box.x + box.width * xFraction, box.y + box.height * yFraction) } /** Moves the pointer to a fraction (0 to 1) of the chart box."
+            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */ async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) { const page = this.el.page() const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! const thumb = (await this.timelineHandle(handle).boundingBox())! const y = thumb.y + thumb.height / 2 await page.mouse.move(thumb.x + thumb.width / 2, y) await page.mouse.down() await page.mouse.move(track.x + track.width * toFraction, y, { steps: 8 }) await page.mouse.up() } /** Taps the timeline track at a fraction (0 to 1) of its width. */ async tapTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().touchscreen.tap(track.x + track.width * fraction, track.y + track.height / 2) } /** The grid cell of a series at a position in that series, counting only the visible points. */ cell(series: string, index: number): Locator { return this.el.locator(`[role=\"row\"][data-series=\"${series}\"] [role=\"gridcell\"]`).nth(index) } /** The grid cell at a zero-based row and position, which also tells apart series that share a name. */ cellAt(rowIndex: number, index: number): Locator { return this.el.locator('[role=\"row\"]').nth(rowIndex).locator('[role=\"gridcell\"]').nth(index) } /** Clicks the timeline track at a fraction (0 to 1) of its width. */ async clickTimelineAt(fraction: number) { const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())! await this.el.page().mouse.click(track.x + track.width * fraction, track.y + track.height / 2) } rangeBand(name: string): Locator { return this.el.locator(`.ds-line-chart__range[data-series=\"${name}\"]`) } /** Taps a fraction (0 to 1) of the chart box. Needs a context with `hasTouch`. */ async tapAt(xFraction: number, yFraction = 0.5) { const box = (await this.chart.boundingBox())! await this.el.page().touchscreen.tap(box.x + box.width * xFraction, box.y + box.height * yFraction) } /** Moves the pointer to a fraction (0 to 1) of the chart box."
           },
           {
             "name": "pointCenter",
@@ -84721,11 +84599,6 @@
       "docstring": "",
       "path": "src/components/charts/common/chart.interfaces.ts"
     },
-    "src/components/charts/common/chart.colors.ts::ChartColorSchemeName": {
-      "declaration": "\"purple\" | \"red\" | \"green\" | \"tangerine\"",
-      "docstring": "",
-      "path": "src/components/charts/common/chart.colors.ts"
-    },
     "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartSchemeType": {
       "declaration": "\"linear\" | \"ordinal\" | \"quantile\"",
       "docstring": "",
@@ -84737,7 +84610,7 @@
       "path": "src/components/charts/common/chart.interfaces.ts"
     },
     "src/components/charts/common/chart.interfaces.ts::ChartActiveEntry": {
-      "declaration": "export interface ChartActiveEntry {\n  name: string | ChartXValue\n  value?: number\n  series?: string\n}",
+      "declaration": "export interface ChartActiveEntry {\n  name: string\n  value?: number\n  series?: string\n}",
       "docstring": "",
       "path": "src/components/charts/common/chart.interfaces.ts"
     },

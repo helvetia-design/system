@@ -23,6 +23,10 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
 - **X scale.** `xScaleType` is `auto`, `time`, `linear` or `ordinal`. `auto` infers it from the
   values. ISO strings become dates only with `time`.
 - **Round domains.** `roundDomains` is `'y'` (default), `true` or `false`. `'y'` rounds only the y axis, so an x axis of years 2010 to 2021 ends at 2021 at every width. `true` rounds both axes, as ngx-charts does. `false` keeps the raw data extent. A rounded axis ends on a round tick at or above the data maximum, because `buildYScale` and `buildXScale` round with the same tick count the axis draws. Attributes: `round-domains="y"`, `round-domains` or `round-domains="true"`, `round-domains="false"`. `resolveRoundDomains` maps the prop to the axes.
+- **Duplicate series names.** Rows, markers, tooltip and data table are keyed by series index, so
+  two series with one name render their own values. `customColors`, `activeEntries` and the events
+  address a name, so such series share color, highlight and events. A change of `data` with a
+  duplicate name logs a warning.
 - **Series style.** Every series has a color, a marker shape and a dash pattern
   (`getSeriesStyle`). The marker changes per series, the color cycles at eight, the dash changes
   per cycle of eight. Custom colors replace the color only.
@@ -31,13 +35,13 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   `scheme.domain` (or the resolved palette). The line is one userSpaceOnUse gradient
   (`getValueColorStops`), markers use the color of their own value, and the legend and tooltip use
   the color of the series maximum. A custom color keeps a solid line.
-- **Named schemes.** `scheme` also takes `red`, `green`, `purple` or `tangerine`
-  (`getNamedSchemePalette`). Series 1 to 5 use `--_line-chart-scheme-<family>-color-<n>`, series 6
-  uses `--_line-chart-color-1`, and series 7 restarts the family with the next dash pattern (cycle
-  of six, `getSeriesStyle(index, 6)`). Markers, legend, tooltip, data table and `schemeType` work as
-  with the default palette. The family tokens contain colors below 3:1 on white, so these schemes
-  are not WCAG 1.4.11 conformant for lines. Use them for brand material only. An unknown name logs a
-  JSON parse message and falls back to the default palette.
+- **Highlight.** The active series doubles its line width. The inactive opacity token
+  `--line-chart-inactive-opacity` is `Opacity.Full` on purpose, so the highlight is the thicker
+  line and nothing dims. A consumer may lower it. Then the consumer owns the contrast of the dimmed
+  lines (WCAG 1.4.11, 3:1 on the chart background).
+- **Line colors.** Grid lines use `Border.Color.Grey`. Axis line, reference line and crosshair use
+  `Border.Color.GreyDarker` (Global Grey.5, 4.67:1 on white). The reference label has the tick text
+  color. The timeline selection border and the chart button border use `Border.Color.PrimaryActive`.
 - **Grid and legend.** Grid lines are horizontal only (`showGridLines` switches them). The legend
   rows are packed with no gap at the 24 px target height (the list items are `display: flex`, so the
   inline button adds no line-box space). The legend sits below by default, left-aligned, one entry per line, with no visible title unless
@@ -46,6 +50,19 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
 - **Size.** Without `view` the plot fills the container width and measures itself with a
   `ResizeObserver` (`@ListenToResize`). Height is `--line-chart-height`, and it is the height of the
   plot only. Legend, reset button and data table sit outside it. `view` fixes the plot size.
+- **Value format.** One value format serves the grid cell names (including range parts), the data
+  table and the tooltip: `formatTooltipValue`. `yAxisTickFormatting` shapes the axis ticks only, so
+  a tick formatter may abbreviate while the exact value stays available to assistive technology.
+- **Memoized model.** `render()` rebuilds the model only when an input changes (shallow compare of
+  the model input). A consumer formatter that reads outside state no longer re-formats on a bare
+  re-render. It re-formats when the formatter function or another input changes.
+- **Time zone.** Time ticks, tick labels, timeline labels and the dates in tooltip and table use the
+  runtime time zone. Server-rendered output can change after hydration when the zones differ.
+  Date-only strings (`YYYY-MM-DD`) stay on the same day. Timestamps can shift. A `timeZone` prop does
+  not exist.
+- **Structured props.** `data`, `view`, `scheme`, `customColors`, `activeEntries`, `referenceLines`,
+  `xAxisTicks` and `yAxisTicks` accept the value or its JSON string. The rule is in
+  `docs/STYLE_GUIDE.md`.
 - **Language.** Strings come from `chart.i18n.ts` (all ten languages). Numbers and dates use `Intl`
   with `language-region` of the DS config. Formatter props override it.
 - **Stencil keys.** Sibling `<g>` elements inside the SVG carry `key` props. Without them Stencil
@@ -66,6 +83,9 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   Ctrl+End jump across series, PageUp and PageDown move ten points, Enter and Space emit
   `dsSelect`, Escape hides the tooltip. The Escape listener is a capturing document listener that
   does not stop propagation, so a surrounding modal still sees Escape.
+- **Activation.** `dsActivate` and `dsDeactivate` fire for keyboard focus on a point, pointer hover
+  within the point radius (also with `tooltipDisabled`), and legend hover or focus. A pointer leave
+  never drops a series that keyboard focus or `activeEntries` keeps active.
 - **X value in events and formatters.** `dsSelect.detail.name`, the tooltip context `name` and the
   series tooltip context `name` carry the x value as the consumer passed it, for example the ISO
   string. With `xScaleType` `time`, `date` carries the parsed `Date` next to it.
@@ -73,7 +93,10 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   `yAxisTickFormatting`) run inside try/catch. A throw logs once and falls back to the default
   text. The result is coerced with `String(result ?? '')`.
 - Focus ring is an SVG circle stroked with the focus token, drawn after the series. `box-shadow`
-  focus does not render on SVG. It shows only for `:focus-visible`.
+  focus does not render on SVG. It shows only for `:focus-visible`. A timeline thumb gets a ring
+  and a halo rect (`__focus-ring`, `__focus-ring-halo`) around the handle, because the focus color
+  does not contrast with the handle itself. Forced colors use `Highlight` for the ring and `Canvas`
+  for the halo.
 - The data table sits behind a "Show data table" toggle and is closed by default, so it is not in
   server-rendered output. `showDataTable` opens it from the start, also in server-rendered output.
 - Legend entries, reset and the table toggle are at least 24 px. Data point hit areas are 24 px
@@ -81,7 +104,12 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
 
 ## Known gaps
 
-- `gradient` is accepted and does nothing, as in ngx-charts.
+- A brand or theme switch (`data-theme`) and a custom property changed at runtime take effect after
+  the next resize. No core component observes theme changes. `spinner.tsx` documents the same limit.
+- Tested budget: 5000 points in total (5 series of 1000). Measured 2026-12-10 in Chrome: first render
+  about 100 ms, hover and timeline drag within two frames. At 5 series of 5000 points a drag frame
+  takes about 170 ms, because every grid cell re-renders. The dev build warns above the budget.
+  Thinning grid cells would change which points a keyboard user reaches, so it is not done.
 - `ssr.mjs` does not list `ds-line-chart` yet. It comes with the SSR branch.
 - The `--ds-chart-*` tokens belong to the token-engineer. Variables without a token resolve to the
   built-in fallbacks (colors) or to nothing.

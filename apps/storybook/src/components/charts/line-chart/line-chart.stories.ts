@@ -71,8 +71,6 @@ const meta: Meta<Args> = {
   args: {
     ariaLabel: 'Premium income per line of business in CHF million',
     data: PREMIUMS,
-    xAxis: true,
-    yAxis: true,
     legend: true,
   },
   argTypes: {
@@ -117,8 +115,6 @@ LegendRight.storyName = '🧩 Legend right with title'
 export const AxisLabels = Story({
   args: {
     ariaLabel: 'Premium income per year in CHF million',
-    showXAxisLabel: true,
-    showYAxisLabel: true,
     xAxisLabel: 'Year',
     yAxisLabel: 'Premium income in CHF million',
   },
@@ -136,12 +132,21 @@ export const Timeline = Story({
 })
 Timeline.storyName = '🧩 Timeline'
 
+export const TimeSeries = Story({
+  args: {
+    ariaLabel: 'Reported claims per day in January 2025',
+    data: DAILY_CLAIMS,
+    xScaleType: 'time',
+    legend: false,
+  },
+})
+TimeSeries.storyName = '🧩 Time series'
+
 export const ReferenceLines = Story({
   args: {
     ariaLabel: 'Motor premium income against target',
     data: [PREMIUMS[0]],
     legend: false,
-    showRefLines: true,
     referenceLines: [
       { name: 'Target', value: 350 },
       { name: 'Minimum', value: 300 },
@@ -235,24 +240,3 @@ export const CustomScheme = Story({
   },
 })
 CustomScheme.storyName = '🧩 Custom scheme'
-
-const brandScheme = (name: 'red' | 'green' | 'purple' | 'tangerine') =>
-  Story({
-    args: {
-      ariaLabel: `Premium income of six regions, ${name} scheme`,
-      data: EIGHT_SERIES.slice(0, 6),
-      scheme: name,
-    },
-  })
-
-export const SchemeRed = brandScheme('red')
-SchemeRed.storyName = '🧩 Scheme red'
-
-export const SchemeGreen = brandScheme('green')
-SchemeGreen.storyName = '🧩 Scheme green'
-
-export const SchemePurple = brandScheme('purple')
-SchemePurple.storyName = '🧩 Scheme purple'
-
-export const SchemeTangerine = brandScheme('tangerine')
-SchemeTangerine.storyName = '🧩 Scheme tangerine'

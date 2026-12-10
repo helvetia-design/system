@@ -2,11 +2,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  CHART_COLOR_SCHEMES,
   CHART_DEFAULT_COLORS,
   createColorScale,
   getDashArray,
-  getNamedSchemePalette,
   getValueColorStops,
   getSeriesColor,
   getSeriesStyle,
@@ -115,22 +113,7 @@ describe('color scales (S6)', () => {
   })
 })
 
-describe('named schemes (gate decision 26)', () => {
-  it('lists the four family names', () => {
-    expect([...CHART_COLOR_SCHEMES]).toEqual(['red', 'green', 'purple', 'tangerine'])
-  })
-
-  it('builds five family tokens and the primary accent as sixth color', () => {
-    expect(getNamedSchemePalette('green', '--_x-')).toEqual([
-      'var(--_x-scheme-green-color-1)',
-      'var(--_x-scheme-green-color-2)',
-      'var(--_x-scheme-green-color-3)',
-      'var(--_x-scheme-green-color-4)',
-      'var(--_x-scheme-green-color-5)',
-      'var(--_x-color-1)',
-    ])
-  })
-
+describe('series style cycle', () => {
   it('cycles color and dash at the size of a six-color scheme', () => {
     expect(getSeriesStyle(5, 6).dash).toBe(0)
     expect(getSeriesStyle(6, 6).dash).toBe(1)

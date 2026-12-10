@@ -1,7 +1,7 @@
 import { I18n } from '../../../interfaces'
 
 export interface I18nChart {
-  chartFallbackName: string
+  lineChartFallbackName: string
   legend: string
   dataPoints: string
   keyboardHint: string
@@ -24,7 +24,7 @@ export interface I18nChart {
 
 export const i18nChart: I18n<I18nChart> = {
   en: {
-    chartFallbackName: 'Line chart',
+    lineChartFallbackName: 'Line chart',
     legend: 'Legend',
     dataPoints: '{name}, data points',
     keyboardHint: 'Use arrow keys to move between data points and series. Press Enter to select.',
@@ -45,7 +45,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'Showing {from} to {to}',
   },
   de: {
-    chartFallbackName: 'Liniendiagramm',
+    lineChartFallbackName: 'Liniendiagramm',
     legend: 'Legende',
     dataPoints: '{name}, Datenpunkte',
     keyboardHint: 'Mit den Pfeiltasten zwischen Datenpunkten und Reihen wechseln. Mit Enter auswählen.',
@@ -66,7 +66,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'Angezeigt: {from} bis {to}',
   },
   fr: {
-    chartFallbackName: 'Graphique linéaire',
+    lineChartFallbackName: 'Graphique linéaire',
     legend: 'Légende',
     dataPoints: '{name}, points de données',
     keyboardHint:
@@ -88,7 +88,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'Affichage de {from} à {to}',
   },
   it: {
-    chartFallbackName: 'Grafico a linee',
+    lineChartFallbackName: 'Grafico a linee',
     legend: 'Legenda',
     dataPoints: '{name}, punti dati',
     keyboardHint: 'Usa le frecce per spostarti tra punti dati e serie. Premi Invio per selezionare.',
@@ -109,7 +109,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'Visualizzati da {from} a {to}',
   },
   nl: {
-    chartFallbackName: 'Lijndiagram',
+    lineChartFallbackName: 'Lijndiagram',
     legend: 'Legenda',
     dataPoints: '{name}, gegevenspunten',
     keyboardHint:
@@ -131,7 +131,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'Weergave van {from} tot {to}',
   },
   es: {
-    chartFallbackName: 'Gráfico de líneas',
+    lineChartFallbackName: 'Gráfico de líneas',
     legend: 'Leyenda',
     dataPoints: '{name}, puntos de datos',
     keyboardHint: 'Use las flechas para moverse entre puntos de datos y series. Pulse Intro para seleccionar.',
@@ -152,7 +152,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'Mostrando de {from} a {to}',
   },
   pl: {
-    chartFallbackName: 'Wykres liniowy',
+    lineChartFallbackName: 'Wykres liniowy',
     legend: 'Legenda',
     dataPoints: '{name}, punkty danych',
     keyboardHint: 'Użyj strzałek, aby przechodzić między punktami danych i seriami. Naciśnij Enter, aby wybrać.',
@@ -173,7 +173,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'Wyświetlanie od {from} do {to}',
   },
   pt: {
-    chartFallbackName: 'Gráfico de linhas',
+    lineChartFallbackName: 'Gráfico de linhas',
     legend: 'Legenda',
     dataPoints: '{name}, pontos de dados',
     keyboardHint: 'Use as setas para mover entre pontos de dados e séries. Prima Enter para selecionar.',
@@ -194,7 +194,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'A mostrar de {from} a {to}',
   },
   sv: {
-    chartFallbackName: 'Linjediagram',
+    lineChartFallbackName: 'Linjediagram',
     legend: 'Förklaring',
     dataPoints: '{name}, datapunkter',
     keyboardHint: 'Använd piltangenterna för att flytta mellan datapunkter och serier. Tryck på Retur för att välja.',
@@ -215,7 +215,7 @@ export const i18nChart: I18n<I18nChart> = {
     showingRange: 'Visar {from} till {to}',
   },
   fi: {
-    chartFallbackName: 'Viivakaavio',
+    lineChartFallbackName: 'Viivakaavio',
     legend: 'Selite',
     dataPoints: '{name}, datapisteet',
     keyboardHint: 'Siirry datapisteiden ja sarjojen välillä nuolinäppäimillä. Valitse painamalla Enteriä.',

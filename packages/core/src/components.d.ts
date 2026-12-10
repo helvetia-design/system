@@ -35,7 +35,6 @@ import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } 
 import { LabelSize } from "./components/forms/label/label.interfaces";
 import { LineChartCurve, LineChartLegendPosition, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
 import { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
-import { ChartColorSchemeName } from "./components/charts/common/chart.colors";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
 import { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/overlays/notification/notification.interfaces";
@@ -88,7 +87,6 @@ export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } 
 export { LabelSize } from "./components/forms/label/label.interfaces";
 export { LineChartCurve, LineChartLegendPosition, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
 export { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
-export { ChartColorSchemeName } from "./components/charts/common/chart.colors";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
 export { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/overlays/notification/notification.interfaces";
@@ -2054,11 +2052,6 @@ export namespace Components {
          */
         "data": LineChartSeries[] | string;
         /**
-          * Accepted for compatibility with ngx-charts. It has no effect.
-          * @default false
-         */
-        "gradient": boolean;
-        /**
           * Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.
           * @default ''
          */
@@ -2097,7 +2090,7 @@ export namespace Components {
          */
         "rangeFillOpacity"?: number;
         /**
-          * Horizontal reference lines as `[{ name, value }]`, or as a JSON string.
+          * Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.
          */
         "referenceLines"?: ChartReferenceLine[] | string;
         /**
@@ -2111,9 +2104,9 @@ export namespace Components {
          */
         "roundDomains": boolean | 'y';
         /**
-          * Colors that replace the built-in palette. Either a family name (`red`, `green`, `purple` or `tangerine`), which colors series 1 to 5 with the family tokens and series 6 with the primary accent, or `{ domain: [...] }` as object or JSON string. Markers and dashes stay. The family names contain colors below 3:1 on white. They do not meet WCAG 1.4.11 for lines.
+          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
          */
-        "scheme"?: ChartColorScheme | ChartColorSchemeName | string;
+        "scheme"?: ChartColorScheme | string;
         /**
           * How the scheme colors map to the series. `ordinal` picks one color per series, `linear` interpolates across the series and `quantile` groups them.
           * @default 'ordinal'
@@ -2138,21 +2131,6 @@ export namespace Components {
           * @default true
          */
         "showRefLabels": boolean;
-        /**
-          * Draws the reference lines.
-          * @default false
-         */
-        "showRefLines": boolean;
-        /**
-          * Shows the x axis label. Needs `xAxis` and `xAxisLabel`.
-          * @default false
-         */
-        "showXAxisLabel": boolean;
-        /**
-          * Shows the y axis label. Needs `yAxis` and `yAxisLabel`.
-          * @default false
-         */
-        "showYAxisLabel": boolean;
         /**
           * Subheading below the heading.
           * @default ''
@@ -2192,12 +2170,12 @@ export namespace Components {
          */
         "wrapTicks": boolean;
         /**
-          * Shows the x axis with ticks.
-          * @default false
+          * Shows the x axis with ticks. Set `false` to hide it.
+          * @default true
          */
         "xAxis": boolean;
         /**
-          * Text of the x axis label.
+          * Text of the x axis label. Shows when the x axis is shown.
          */
         "xAxisLabel"?: string;
         /**
@@ -2222,16 +2200,16 @@ export namespace Components {
          */
         "xScaleType": LineChartScaleType;
         /**
-          * Shows the y axis with ticks.
-          * @default false
+          * Shows the y axis with ticks. Set `false` to hide it.
+          * @default true
          */
         "yAxis": boolean;
         /**
-          * Text of the y axis label.
+          * Text of the y axis label. Shows when the y axis is shown.
          */
         "yAxisLabel"?: string;
         /**
-          * Formats y tick labels. JS property only.
+          * Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.
          */
         "yAxisTickFormatting"?: ChartYFormatter;
         /**
@@ -7848,11 +7826,6 @@ declare namespace LocalJSX {
          */
         "data"?: LineChartSeries[] | string;
         /**
-          * Accepted for compatibility with ngx-charts. It has no effect.
-          * @default false
-         */
-        "gradient"?: boolean;
-        /**
           * Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.
           * @default ''
          */
@@ -7887,7 +7860,7 @@ declare namespace LocalJSX {
          */
         "maxYAxisTickLength"?: number;
         /**
-          * Emits when a series gets highlighted by hover or focus.
+          * Emits when a series gets highlighted: pointer hover on one of its points, keyboard focus on a point, or hover or focus on its legend entry.
          */
         "onDsActivate"?: (event: DsLineChartCustomEvent<ChartActivateDetail>) => void;
         /**
@@ -7903,7 +7876,7 @@ declare namespace LocalJSX {
          */
         "rangeFillOpacity"?: number;
         /**
-          * Horizontal reference lines as `[{ name, value }]`, or as a JSON string.
+          * Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.
          */
         "referenceLines"?: ChartReferenceLine[] | string;
         /**
@@ -7917,9 +7890,9 @@ declare namespace LocalJSX {
          */
         "roundDomains"?: boolean | 'y';
         /**
-          * Colors that replace the built-in palette. Either a family name (`red`, `green`, `purple` or `tangerine`), which colors series 1 to 5 with the family tokens and series 6 with the primary accent, or `{ domain: [...] }` as object or JSON string. Markers and dashes stay. The family names contain colors below 3:1 on white. They do not meet WCAG 1.4.11 for lines.
+          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
          */
-        "scheme"?: ChartColorScheme | ChartColorSchemeName | string;
+        "scheme"?: ChartColorScheme | string;
         /**
           * How the scheme colors map to the series. `ordinal` picks one color per series, `linear` interpolates across the series and `quantile` groups them.
           * @default 'ordinal'
@@ -7944,21 +7917,6 @@ declare namespace LocalJSX {
           * @default true
          */
         "showRefLabels"?: boolean;
-        /**
-          * Draws the reference lines.
-          * @default false
-         */
-        "showRefLines"?: boolean;
-        /**
-          * Shows the x axis label. Needs `xAxis` and `xAxisLabel`.
-          * @default false
-         */
-        "showXAxisLabel"?: boolean;
-        /**
-          * Shows the y axis label. Needs `yAxis` and `yAxisLabel`.
-          * @default false
-         */
-        "showYAxisLabel"?: boolean;
         /**
           * Subheading below the heading.
           * @default ''
@@ -7998,12 +7956,12 @@ declare namespace LocalJSX {
          */
         "wrapTicks"?: boolean;
         /**
-          * Shows the x axis with ticks.
-          * @default false
+          * Shows the x axis with ticks. Set `false` to hide it.
+          * @default true
          */
         "xAxis"?: boolean;
         /**
-          * Text of the x axis label.
+          * Text of the x axis label. Shows when the x axis is shown.
          */
         "xAxisLabel"?: string;
         /**
@@ -8028,16 +7986,16 @@ declare namespace LocalJSX {
          */
         "xScaleType"?: LineChartScaleType;
         /**
-          * Shows the y axis with ticks.
-          * @default false
+          * Shows the y axis with ticks. Set `false` to hide it.
+          * @default true
          */
         "yAxis"?: boolean;
         /**
-          * Text of the y axis label.
+          * Text of the y axis label. Shows when the y axis is shown.
          */
         "yAxisLabel"?: string;
         /**
-          * Formats y tick labels. JS property only.
+          * Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.
          */
         "yAxisTickFormatting"?: ChartYFormatter;
         /**
@@ -10612,8 +10570,6 @@ declare namespace LocalJSX {
         "legendPosition": LineChartLegendPosition;
         "xAxis": boolean;
         "yAxis": boolean;
-        "showXAxisLabel": boolean;
-        "showYAxisLabel": boolean;
         "xAxisLabel": string;
         "yAxisLabel": string;
         "showDataTable": boolean;
@@ -10632,16 +10588,14 @@ declare namespace LocalJSX {
         "wrapTicks": boolean;
         "xAxisTicks": ChartXValue[] | string;
         "yAxisTicks": number[] | string;
-        "scheme": ChartColorScheme | ChartColorSchemeName | string;
+        "scheme": ChartColorScheme | string;
         "schemeType": LineChartSchemeType;
         "customColors": ChartCustomColor[] | string | ((name: string) => string);
-        "gradient": boolean;
         "timeline": boolean;
         "animations": boolean;
         "tooltipDisabled": boolean;
         "activeEntries": ChartActiveEntry[] | string;
         "curve": LineChartCurve;
-        "showRefLines": boolean;
         "referenceLines": ChartReferenceLine[] | string;
         "showRefLabels": boolean;
         "rangeFillOpacity": number;

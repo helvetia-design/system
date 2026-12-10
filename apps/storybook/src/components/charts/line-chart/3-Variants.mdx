@@ -38,7 +38,7 @@ import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config
 
 <StoryHeading of={LineChartStories.AxisLabels}></StoryHeading>
 
-Axis labels need `xAxis` or `yAxis`, the matching `show…AxisLabel` flag and the label text.
+A set `xAxisLabel` or `yAxisLabel` shows when its axis is on. Both axes are on by default.
 
 <CanvasWithCodePen of={LineChartStories.AxisLabels} sourceState="shown" />
 
@@ -54,7 +54,7 @@ Axis labels need `xAxis` or `yAxis`, the matching `show…AxisLabel` flag and th
 
 <StoryHeading of={LineChartStories.ReferenceLines}></StoryHeading>
 
-`referenceLines` takes `[{ name, value }]` and draws horizontal lines when `showRefLines` is on. `showRefLabels` (default on) prints each name next to its line.
+`referenceLines` takes `[{ name, value }]` and draws horizontal lines. `showRefLabels` (default on) prints each name next to its line.
 
 <CanvasWithCodePen of={LineChartStories.ReferenceLines} sourceState="shown" />
 
@@ -129,37 +129,5 @@ The default palette has eight colors. Each series also gets a marker shape and a
 `scheme` with a `domain` list replaces the palette.
 
 <CanvasWithCodePen of={LineChartStories.CustomScheme} sourceState="shown" />
-
-{/* ------------------------------------------------------ */}
-
-<StoryHeading of={LineChartStories.SchemeRed}></StoryHeading>
-
-Brand scheme `red`. Contains colors below 3:1 on white. Not WCAG 1.4.11 conformant for lines. See Styling.
-
-<CanvasWithCodePen of={LineChartStories.SchemeRed} sourceState="shown" />
-
-{/* ------------------------------------------------------ */}
-
-<StoryHeading of={LineChartStories.SchemeGreen}></StoryHeading>
-
-Brand scheme `green`. Same restriction as `red`.
-
-<CanvasWithCodePen of={LineChartStories.SchemeGreen} sourceState="shown" />
-
-{/* ------------------------------------------------------ */}
-
-<StoryHeading of={LineChartStories.SchemePurple}></StoryHeading>
-
-Brand scheme `purple`. Same restriction as `red`.
-
-<CanvasWithCodePen of={LineChartStories.SchemePurple} sourceState="shown" />
-
-{/* ------------------------------------------------------ */}
-
-<StoryHeading of={LineChartStories.SchemeTangerine}></StoryHeading>
-
-Brand scheme `tangerine`. Same restriction as `red`.
-
-<CanvasWithCodePen of={LineChartStories.SchemeTangerine} sourceState="shown" />
 
 <Footer />

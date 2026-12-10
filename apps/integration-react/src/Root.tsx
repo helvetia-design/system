@@ -206,8 +206,6 @@ export const Root = () => {
           data-testid="line-chart"
           aria-label="Revenue and costs"
           legend
-          xAxis
-          yAxis
           data={LINE_CHART_RESULTS}
           onDsSelect={event => setChartSelection(event.detail.series)}
         />

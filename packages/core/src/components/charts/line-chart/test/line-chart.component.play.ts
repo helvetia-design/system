@@ -195,7 +195,7 @@ test.describe('legend events', () => {
 
 test.describe('series tooltip', () => {
   test('pointer move shows the crosshair and every series at the nearest x', async ({ page }) => {
-    await page.mount(mountTwoSeries('x-axis y-axis'))
+    await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await page.evaluate(() => {
       ;(window as any).DesignSystem.config.language = 'en'
@@ -484,8 +484,8 @@ test.describe('motion', () => {
 const REF_LINES = `reference-lines='[{"name":"Target","value":25},{"name":"Limit","value":100}]'`
 
 test.describe('reference lines', () => {
-  test('showRefLines draws one line per entry and keeps them inside the plot', async ({ page }) => {
-    await page.mount(mountTwoSeries(`show-ref-lines ${REF_LINES}`))
+  test('referenceLines draw one line per entry and keep them inside the plot', async ({ page }) => {
+    await page.mount(mountTwoSeries(REF_LINES))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
 
     await expect(chart.refLines).toHaveCount(2)
@@ -494,7 +494,7 @@ test.describe('reference lines', () => {
   })
 
   test('showRefLabels controls the labels', async ({ page }) => {
-    await page.mount(mountTwoSeries(`show-ref-lines ${REF_LINES}`))
+    await page.mount(mountTwoSeries(REF_LINES))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
 
     await expect(chart.refLabels).toHaveCount(2)
@@ -505,12 +505,31 @@ test.describe('reference lines', () => {
     await expect(chart.refLines).toHaveCount(2)
   })
 
-  test('no reference lines without showRefLines', async ({ page }) => {
-    await page.mount(mountTwoSeries(REF_LINES))
+  test('no reference lines without referenceLines', async ({ page }) => {
+    await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
 
     await expect(chart.chart).toBeVisible()
     await expect(chart.refLines).toHaveCount(0)
+  })
+
+  test('a reference line above the data extends the y domain', async ({ page }) => {
+    await page.mount(mountTwoSeries(`reference-lines='[{"name":"Limit","value":100}]'`))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+
+    await expect.poll(async () => Math.max(...(await texts(chart.yTickTexts)).map(Number))).toBeGreaterThanOrEqual(100)
+    await expect(chart.refLines).toHaveCount(1)
+    const y = Number(await chart.refLines.first().getAttribute('y1'))
+    expect(y).toBeGreaterThanOrEqual(0)
+  })
+
+  test('the removed show flags no longer switch anything', async ({ page }) => {
+    await page.mount(mountTwoSeries(`show-ref-lines show-x-axis-label x-axis-label="Month" ${REF_LINES}`))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+
+    await expect(chart.refLines).toHaveCount(2)
+    await expect(chart.axisLabels).toHaveCount(1)
+    await expect(chart.axisLabels).toHaveText('Month')
   })
 })
 
@@ -642,24 +661,24 @@ const setAttr = (chart: DsLineChart, name: string, value = '') =>
   chart.el.evaluate((el: HTMLDsLineChartElement, [n, v]) => el.setAttribute(n, v), [name, value])
 
 test.describe('axes', () => {
-  test('no axes by default, xAxis and yAxis draw ticks', async ({ page }) => {
+  test('both axes draw ticks by default, x-axis="false" and y-axis="false" hide them', async ({ page }) => {
     await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    await expect(chart.chart).toBeVisible()
-    await expect(chart.xAxisGroup).toHaveCount(0)
-    await expect(chart.yAxisGroup).toHaveCount(0)
-
-    await setAttr(chart, 'x-axis')
     await expect(chart.xAxisGroup).toHaveCount(1)
-    await expect(chart.yAxisGroup).toHaveCount(0)
-    await setAttr(chart, 'y-axis')
     await expect(chart.yAxisGroup).toHaveCount(1)
     expect(await chart.xTickTexts.count()).toBeGreaterThan(1)
     expect(await chart.yTickTexts.count()).toBeGreaterThan(1)
+
+    await setAttr(chart, 'x-axis', 'false')
+    await expect(chart.xAxisGroup).toHaveCount(0)
+    await expect(chart.yAxisGroup).toHaveCount(1)
+    await setAttr(chart, 'y-axis', 'false')
+    await expect(chart.yAxisGroup).toHaveCount(0)
+    await expect(chart.chart).toBeVisible()
   })
 
   test('showGridLines draws grid lines by default and false removes them', async ({ page }) => {
-    await page.mount(mountTwoSeries('x-axis y-axis'))
+    await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     expect(await chart.gridLines.count()).toBeGreaterThan(0)
 
@@ -669,7 +688,7 @@ test.describe('axes', () => {
   })
 
   test('grid lines are horizontal only, one per y tick', async ({ page }) => {
-    await page.mount(mountTwoSeries('x-axis y-axis'))
+    await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.yTickTexts.first()).toBeVisible()
     const yTicks = await chart.yTickTexts.count()
@@ -678,32 +697,35 @@ test.describe('axes', () => {
     await expect(chart.xAxisGroup.locator('.ds-line-chart__grid-line')).toHaveCount(0)
   })
 
-  test('axis labels need the show flag and a text', async ({ page }) => {
-    await page.mount(mountTwoSeries('x-axis y-axis x-axis-label="Month" y-axis-label="CHF"'))
+  test('an axis label shows whenever its axis shows and has a text', async ({ page }) => {
+    await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.chart).toBeVisible()
     await expect(chart.axisLabels).toHaveCount(0)
 
-    await setAttr(chart, 'show-x-axis-label')
+    await setAttr(chart, 'x-axis-label', 'Month')
     await expect(chart.axisLabels).toHaveCount(1)
     await expect(chart.axisLabels).toHaveText('Month')
 
-    await setAttr(chart, 'show-y-axis-label')
+    await setAttr(chart, 'y-axis-label', 'CHF')
     await expect(chart.axisLabels).toHaveCount(2)
     expect((await texts(chart.axisLabels)).sort()).toEqual(['CHF', 'Month'])
   })
 
   test('an axis label without its axis is not drawn', async ({ page }) => {
-    await page.mount(mountTwoSeries('show-x-axis-label x-axis-label="Month"'))
+    await page.mount(mountTwoSeries('x-axis="false" x-axis-label="Month"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.chart).toBeVisible()
     await expect(chart.axisLabels).toHaveCount(0)
+
+    await setAttr(chart, 'x-axis', 'true')
+    await expect(chart.axisLabels).toHaveText('Month')
   })
 
   test('a long axis label is trimmed to the plot instead of overflowing', async ({ page }) => {
     const label = 'Kfz-Haftpflichtversicherungsbeitragsrückerstattung nach Vertragsjahr und Region und Kanton'
     await page.mount(
-      `<ds-line-chart view="[300,300]" x-axis y-axis show-x-axis-label show-y-axis-label x-axis-label="${label}" y-axis-label="${label}" data='${JSON.stringify(TWO_SERIES)}'></ds-line-chart>`,
+      `<ds-line-chart view="[300,300]" x-axis-label="${label}" y-axis-label="${label}" data='${JSON.stringify(TWO_SERIES)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.axisLabels).toHaveCount(2)
@@ -717,16 +739,26 @@ test.describe('axes', () => {
   })
 
   test('the y domain includes zero unless autoScale is set', async ({ page }) => {
-    await page.mount(mountTwoSeries('y-axis'))
+    const high = [
+      {
+        name: 'A',
+        series: [
+          { name: 1, value: 100 },
+          { name: 2, value: 130 },
+          { name: 3, value: 120 },
+        ],
+      },
+    ]
+    await page.mount(`<ds-line-chart view="[600,400]" data='${JSON.stringify(high)}'></ds-line-chart>`)
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect.poll(() => texts(chart.yTickTexts)).toContain('0')
 
     await setAttr(chart, 'auto-scale')
-    await expect.poll(() => texts(chart.yTickTexts)).not.toContain('0')
+    await expect.poll(async () => Math.min(...(await texts(chart.yTickTexts)).map(Number))).toBeGreaterThanOrEqual(90)
   })
 
   test('yScaleMin and yScaleMax bound the y axis', async ({ page }) => {
-    await page.mount(mountTwoSeries('y-axis y-scale-min="-20" y-scale-max="100"'))
+    await page.mount(mountTwoSeries('y-scale-min="-20" y-scale-max="100"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const numbers = (await texts(chart.yTickTexts)).map(label => Number(label.replace('−', '-').replace(/[’']/g, '')))
     expect(Math.min(...numbers)).toBe(-20)
@@ -743,7 +775,7 @@ test.describe('axes', () => {
         ],
       },
     ]
-    await page.mount(`<ds-line-chart view="[600,400]" y-axis auto-scale data='${JSON.stringify(odd)}'></ds-line-chart>`)
+    await page.mount(`<ds-line-chart view="[600,400]" auto-scale data='${JSON.stringify(odd)}'></ds-line-chart>`)
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     expect((await texts(chart.yTickTexts)).map(Number)).toContain(100)
 
@@ -764,7 +796,7 @@ test.describe('axes', () => {
     }
     for (const width of ['320px', '1200px']) {
       await page.mount(
-        `<div style="width: ${width}"><ds-line-chart x-axis y-axis data='${JSON.stringify(years)}'></ds-line-chart></div>`,
+        `<div style="width: ${width}"><ds-line-chart data='${JSON.stringify(years)}'></ds-line-chart></div>`,
       )
       const chart = new DsLineChart(page.locator('ds-line-chart'))
       await expect.poll(() => lastX(chart)).toBeLessThanOrEqual(2021)
@@ -776,7 +808,7 @@ test.describe('axes', () => {
   })
 
   test('xScaleMin and xScaleMax bound the x axis', async ({ page }) => {
-    await page.mount(mountTwoSeries('x-axis x-scale-min="0" x-scale-max="6"'))
+    await page.mount(mountTwoSeries('x-scale-min="0" x-scale-max="6"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const numbers = (await texts(chart.xTickTexts)).map(Number)
     expect(Math.min(...numbers)).toBe(0)
@@ -784,7 +816,7 @@ test.describe('axes', () => {
   })
 
   test('tick formatters replace the labels', async ({ page }) => {
-    await page.mount(mountTwoSeries('x-axis y-axis'))
+    await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.el.evaluate((el: HTMLDsLineChartElement) => {
       el.xAxisTickFormatting = value => `x${value}`
@@ -795,7 +827,7 @@ test.describe('axes', () => {
   })
 
   test('xAxisTicks and yAxisTicks set the ticks, as JSON or list', async ({ page }) => {
-    await page.mount(mountTwoSeries(`x-axis y-axis x-axis-ticks="[1,3]" y-axis-ticks="[0,15,30]"`))
+    await page.mount(mountTwoSeries(`x-axis-ticks="[1,3]" y-axis-ticks="[0,15,30]"`))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect.poll(() => texts(chart.xTickTexts)).toEqual(['1', '3'])
     await expect.poll(() => texts(chart.yTickTexts)).toEqual(['0', '15', '30'])
@@ -810,7 +842,7 @@ test.describe('axes', () => {
 
   test('trimXAxisTicks shortens labels to maxXAxisTickLength', async ({ page }) => {
     await page.mount(
-      `<ds-line-chart view="[900,400]" x-axis max-x-axis-tick-length="10" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
+      `<ds-line-chart view="[900,400]" max-x-axis-tick-length="10" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const trimmed = await texts(chart.xTickTexts)
@@ -823,7 +855,7 @@ test.describe('axes', () => {
   })
 
   test('trimYAxisTicks shortens y labels to maxYAxisTickLength', async ({ page }) => {
-    await page.mount(mountTwoSeries('y-axis max-y-axis-tick-length="4"'))
+    await page.mount(mountTwoSeries('max-y-axis-tick-length="4"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.el.evaluate((el: HTMLDsLineChartElement) => {
       el.yAxisTickFormatting = value => `${value} francs`
@@ -836,7 +868,7 @@ test.describe('axes', () => {
 
   test('overlapping x labels rotate unless rotateXAxisTicks is false', async ({ page }) => {
     await page.mount(
-      `<ds-line-chart view="[300,400]" x-axis trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
+      `<ds-line-chart view="[300,400]" trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.xTickTexts.first()).toHaveAttribute('transform', /rotate\(-30\)/)
@@ -847,7 +879,7 @@ test.describe('axes', () => {
 
   test('wrapTicks wraps overlapping x labels onto two lines', async ({ page }) => {
     await page.mount(
-      `<ds-line-chart view="[300,400]" x-axis wrap-ticks trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
+      `<ds-line-chart view="[300,400]" wrap-ticks trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.xTickTexts.first().locator('tspan')).toHaveCount(2)
@@ -882,10 +914,12 @@ test.describe('accessible name and summary', () => {
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await english(page)
     await expect(chart.figure).toHaveAttribute('aria-label', 'Line chart')
-    await chart.el.evaluate((el: HTMLDsLineChartElement) => el.setAttribute('x-axis', ''))
-    expect(warnings.filter(text => text.includes('[ds-line-chart]') && text.includes('accessible name'))).toHaveLength(
-      1,
-    )
+    const nameWarnings = () =>
+      warnings.filter(text => text.includes('[ds-line-chart]') && text.includes('accessible name')).length
+    await expect.poll(nameWarnings).toBe(1)
+    await setAttr(chart, 'show-grid-lines', 'false')
+    await expect(chart.gridLines).toHaveCount(0)
+    expect(nameWarnings()).toBe(1)
   })
 
   test('heading and subheading render above the chart, the heading is bold', async ({ page }) => {
@@ -926,8 +960,8 @@ test.describe('accessible name and summary', () => {
     await page.mount(mountTwoSeries('heading="Revenue"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.figure).toHaveAccessibleName('Revenue')
-    await chart.el.evaluate((el: HTMLDsLineChartElement) => el.setAttribute('x-axis', ''))
-    await expect(chart.xAxisGroup).toHaveCount(1)
+    await setAttr(chart, 'show-grid-lines', 'false')
+    await expect(chart.gridLines).toHaveCount(0)
     expect(warnings.filter(text => text.includes('accessible name'))).toHaveLength(0)
   })
 
@@ -948,7 +982,7 @@ test.describe('accessible name and summary', () => {
   })
 
   test('the summary lists reference lines', async ({ page }) => {
-    await page.mount(mountTwoSeries(`aria-label="Chart" show-ref-lines ${REF_LINES}`))
+    await page.mount(mountTwoSeries(`aria-label="Chart" ${REF_LINES}`))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await english(page)
     await expect(chart.summary).toContainText('Reference line Target: 25')
@@ -1010,7 +1044,7 @@ test.describe('grid semantics', () => {
   })
 
   test('decorative layers are hidden from assistive technology', async ({ page }) => {
-    await page.mount(mountTwoSeries('x-axis y-axis show-ref-lines ' + REF_LINES))
+    await page.mount(mountTwoSeries(REF_LINES))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.chart).toHaveAttribute('role', 'none')
     await expect(chart.xAxisGroup).toHaveAttribute('aria-hidden', 'true')
@@ -1311,7 +1345,7 @@ test.describe('data table', () => {
   })
 
   test('reference lines are listed after the table', async ({ page }) => {
-    await page.mount(mountTwoSeries(`aria-label="Chart" show-ref-lines ${REF_LINES}`))
+    await page.mount(mountTwoSeries(`aria-label="Chart" ${REF_LINES}`))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await english(page)
     await chart.tableToggle.click()
@@ -1500,20 +1534,9 @@ test.describe('colors', () => {
     await expect(chart.seriesPath('B')).toHaveCSS('stroke', 'rgb(0, 0, 255)')
     await expect(chart.markers('B').first()).toHaveCSS('stroke', 'rgb(0, 0, 255)')
   })
-
-  test('gradient is accepted and has no effect', async ({ page }) => {
-    await page.mount(mountThree(''))
-    const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const before = await chart.seriesPath('A').getAttribute('d')
-    await setAttr(chart, 'gradient')
-    await expect(chart.chart).toBeVisible()
-    await expect(chart.el.locator('linearGradient')).toHaveCount(0)
-    await expect(chart.seriesPath('A')).toHaveCSS('stroke', 'rgb(0, 13, 110)')
-    await expect(chart.seriesPath('A')).toHaveAttribute('d', before!)
-  })
 })
 
-const SIX_SERIES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((name, index) => ({
+const NINE_SERIES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map((name, index) => ({
   name,
   series: [
     { name: 1, value: 10 + index * 3 },
@@ -1522,78 +1545,30 @@ const SIX_SERIES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((name, index) => ({
   ],
 }))
 
-const mountSix = (attributes: string) =>
-  `<ds-line-chart view="[600,400]" ${attributes} data='${JSON.stringify(SIX_SERIES)}'></ds-line-chart>`
+const mountNine = (attributes: string) =>
+  `<ds-line-chart view="[600,400]" ${attributes} data='${JSON.stringify(NINE_SERIES)}'></ds-line-chart>`
 
-const tokenColor = (page: import('@playwright/test').Page, token: string) =>
-  page.evaluate((name: string) => {
-    const probe = document.createElement('span')
-    probe.style.color = `var(${name})`
-    document.body.appendChild(probe)
-    const color = getComputedStyle(probe).color
-    probe.remove()
-    return color
-  }, token)
-
-test.describe('named color schemes', () => {
-  for (const family of ['red', 'green', 'purple', 'tangerine']) {
-    test(`scheme="${family}" colors series 1 to 5 with the family tokens and series 6 with the primary accent`, async ({
-      page,
-    }) => {
-      await page.mount(mountSix(`scheme="${family}" legend`))
-      const chart = new DsLineChart(page.locator('ds-line-chart'))
-      const names = ['A', 'B', 'C', 'D', 'E']
-      for (const [index, name] of names.entries()) {
-        const expected = await tokenColor(page, `--ds-chart-scheme-${family}-color-${index + 1}`)
-        expect(expected).not.toBe('rgba(0, 0, 0, 0)')
-        await expect(chart.seriesPath(name)).toHaveCSS('stroke', expected)
-        await expect(chart.legendItem(name).locator('line')).toHaveCSS('stroke', expected)
-      }
-      const accent = await tokenColor(page, '--ds-chart-color-1')
-      await expect(chart.seriesPath('F')).toHaveCSS('stroke', accent)
-    })
-  }
-
-  test('series 7 restarts the family colors with the next dash pattern', async ({ page }) => {
-    await page.mount(mountSix('scheme="red"'))
+test.describe('default palette cycling', () => {
+  test('series 9 restarts the palette with the next dash pattern', async ({ page }) => {
+    await page.mount(mountNine(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    await expect(chart.seriesPath('G')).toHaveCSS('stroke', await tokenColor(page, '--ds-chart-scheme-red-color-1'))
+    const first = await chart.seriesPath('A').evaluate(el => getComputedStyle(el).stroke)
+    await expect(chart.seriesPath('I')).toHaveCSS('stroke', first)
     await expect(chart.seriesPath('A')).not.toHaveAttribute('stroke-dasharray', /.+/)
-    await expect(chart.seriesPath('G')).toHaveAttribute('stroke-dasharray', /.+/)
+    await expect(chart.seriesPath('I')).toHaveAttribute('stroke-dasharray', /.+/)
   })
 
-  test('markers stay under a named scheme', async ({ page }) => {
-    await page.mount(mountSix('scheme="green"'))
-    const chart = new DsLineChart(page.locator('ds-line-chart'))
-    await expect(chart.markers('A')).toHaveCount(3)
-  })
-
-  test('an unknown name falls back to the default palette', async ({ page }) => {
-    await page.mount(mountSix('scheme="magenta"'))
+  test('a scheme name as string no longer selects a family palette', async ({ page }) => {
+    await page.mount(mountNine('scheme="red"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.seriesPath('A')).toHaveCSS('stroke', 'rgb(0, 13, 110)')
+    await expect(chart.seriesPath('B')).toHaveCSS('stroke', 'rgb(217, 48, 76)')
   })
 
-  test('a custom { domain } object still works next to the names', async ({ page }) => {
-    await page.mount(mountSix(`scheme='{"domain":["#ff0000"]}'`))
+  test('a { domain } object colors the series and the data table still opens', async ({ page }) => {
+    await page.mount(mountNine(`scheme='{"domain":["#ff0000"]}' aria-label="Chart"`))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.seriesPath('B')).toHaveCSS('stroke', 'rgb(255, 0, 0)')
-  })
-
-  test('schemeType linear and quantile use the family colors', async ({ page }) => {
-    await page.mount(mountSix('scheme="purple" scheme-type="linear"'))
-    const chart = new DsLineChart(page.locator('ds-line-chart'))
-    await expect(chart.seriesPath('A')).toHaveCSS('stroke', /^url\(/)
-    const first = await tokenColor(page, '--ds-chart-scheme-purple-color-1')
-    await expect(chart.markers('A').first()).toHaveCSS('stroke', first)
-
-    await chart.el.evaluate((el: HTMLDsLineChartElement) => el.setAttribute('scheme-type', 'quantile'))
-    await expect(chart.markers('A').first()).toHaveCSS('stroke', first)
-  })
-
-  test('the data table works under a named scheme', async ({ page }) => {
-    await page.mount(mountSix('scheme="tangerine" aria-label="Chart"'))
-    const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.tableToggle.click()
     await expect(chart.table).toBeVisible()
   })
@@ -1652,7 +1627,7 @@ test.describe('interaction and data handling', () => {
       ['y-axis-ticks', '{}'],
       ['view', '{}'],
     ]) {
-      await page.mount(`<ds-line-chart ${attribute}='${value}' show-ref-lines x-axis y-axis></ds-line-chart>`)
+      await page.mount(`<ds-line-chart ${attribute}='${value}'></ds-line-chart>`)
       await expect(new DsLineChart(page.locator('ds-line-chart')).chart).toBeVisible()
     }
     expect(errors).toEqual([])
@@ -1738,7 +1713,7 @@ test.describe('interaction and data handling', () => {
   test('a throwing or non-string formatter does not blank the chart', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
-    await page.mount(mountTwoSeries('x-axis y-axis aria-label="Chart"'))
+    await page.mount(mountTwoSeries('aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await chart.el.evaluate((el: HTMLDsLineChartElement) => {
       el.tooltipFormatting = () => {
@@ -1835,7 +1810,7 @@ const mountDense = (attributes = '') =>
 test.describe('forced colors and highlight', () => {
   test('in forced colors line, marker, swatch and tooltip swatch follow the system colors', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' })
-    await page.mount(mountTwoSeries('x-axis legend'))
+    await page.mount(mountTwoSeries('legend'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const axis = await chart.el
       .locator('.ds-line-chart__axis-line')
@@ -1873,7 +1848,7 @@ test.describe('forced colors and highlight', () => {
     await chart.legendItem('Revenue').hover()
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
     await expect(chart.seriesGroup('Costs')).toHaveCSS('opacity', '1')
-    expect(await width('Revenue')).toBeGreaterThan(await width('Costs'))
+    await expect.poll(async () => (await width('Revenue')) > (await width('Costs'))).toBe(true)
     expect(await width('Costs')).toBe(base)
   })
 
@@ -1886,15 +1861,13 @@ test.describe('forced colors and highlight', () => {
     await chart.el.evaluate((el: HTMLDsLineChartElement) => (el.activeEntries = []))
     await chart.cell('Revenue', 0).focus()
     await expect(chart.seriesGroup('Revenue')).toHaveClass(/is-active/)
-    expect(await width('Revenue')).toBeGreaterThan(await width('Costs'))
+    await expect.poll(async () => (await width('Revenue')) > (await width('Costs'))).toBe(true)
   })
 })
 
 test.describe('names and table', () => {
   test('axis titles are part of the summary, the caption and the table corner', async ({ page }) => {
-    await page.mount(
-      mountTwoSeries('aria-label="Sales" x-axis y-axis x-axis-label="Year" y-axis-label="Amount" show-data-table'),
-    )
+    await page.mount(mountTwoSeries('aria-label="Sales" x-axis-label="Year" y-axis-label="Amount" show-data-table'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await english(page)
     await expect(chart.summary).toContainText('X axis (Year)')
@@ -1912,11 +1885,37 @@ test.describe('names and table', () => {
     await expect(chart.table.locator('thead th').first()).toHaveText('X axis')
   })
 
-  test('yAxisTickFormatting feeds the cell names', async ({ page }) => {
-    await page.mount(mountTwoSeries('aria-label="Sales"'))
+  test('yAxisTickFormatting shapes the ticks only, cell names, table and tooltip share one value format', async ({
+    page,
+  }) => {
+    const big = [
+      {
+        name: 'Revenue',
+        series: [
+          { name: 1, value: 1500000 },
+          { name: 2, value: 2500000 },
+        ],
+      },
+    ]
+    await page.mount(
+      `<ds-line-chart view="[600,400]" aria-label="Sales" show-data-table data='${JSON.stringify(big)}'></ds-line-chart>`,
+    )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    await chart.el.evaluate((el: HTMLDsLineChartElement) => (el.yAxisTickFormatting = value => `${value} CHF`))
-    await expect(chart.cell('Revenue', 1)).toHaveAttribute('aria-label', /30 CHF/)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.language = 'de'
+      ;(window as any).DesignSystem.config.region = 'CH'
+    })
+    const exact = await page.evaluate(() => new Intl.NumberFormat('de-CH').format(2500000))
+    await chart.el.evaluate((el: HTMLDsLineChartElement) => (el.yAxisTickFormatting = value => `${value / 1e6} Mio`))
+
+    await expect.poll(async () => (await texts(chart.yTickTexts)).every(label => /Mio$/.test(label))).toBe(true)
+    await expect(chart.cell('Revenue', 1)).toHaveAttribute('aria-label', new RegExp(exact))
+    await expect(chart.cell('Revenue', 1)).not.toHaveAttribute('aria-label', /Mio/)
+    await expect(chart.table).toContainText(exact)
+    await expect(chart.table).not.toContainText('Mio')
+    await chart.hoverPoint('Revenue', 1)
+    await expect(chart.tooltip).toContainText(exact)
+    await expect(chart.tooltip).not.toContainText('Mio')
   })
 
   test('the rowheader is column 1, cells start at 2 and the grid has a column count', async ({ page }) => {
@@ -2027,7 +2026,7 @@ test.describe('pointer and focus', () => {
 
 test.describe('polish and tokens', () => {
   test('numbers use tabular figures', async ({ page }) => {
-    await page.mount(mountTwoSeries('x-axis y-axis show-data-table aria-label="Chart"'))
+    await page.mount(mountTwoSeries('show-data-table aria-label="Chart"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.xTickTexts.first()).toHaveCSS('font-variant-numeric', 'tabular-nums')
     await expect(chart.table.locator('td').first()).toHaveCSS('font-variant-numeric', 'tabular-nums')
@@ -2119,7 +2118,7 @@ test.describe('scale types, curve and language', () => {
       },
     ]
     await page.mount(
-      `<ds-line-chart view="[600,400]" x-axis aria-label="Chart" x-scale-type="time" data='${JSON.stringify(data)}'></ds-line-chart>`,
+      `<ds-line-chart view="[600,400]" aria-label="Chart" x-scale-type="time" data='${JSON.stringify(data)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await english(page)
@@ -2155,7 +2154,7 @@ test.describe('scale types, curve and language', () => {
       },
     ]
     await page.mount(
-      `<ds-line-chart view="[600,400]" y-axis aria-label="Chart" data='${JSON.stringify(big)}'></ds-line-chart>`,
+      `<ds-line-chart view="[600,400]" aria-label="Chart" data='${JSON.stringify(big)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await page.evaluate(() => {
@@ -2182,5 +2181,402 @@ test.describe('page object', () => {
     expect((await chart.timelineHit('end').boundingBox())!.width).toBeGreaterThanOrEqual(24)
     await expect(chart.legendItems).toHaveCount(2)
     await expect(chart.tableRegion).toHaveCount(1)
+  })
+})
+
+const DUPLICATE_NAMES = [
+  {
+    name: 'A',
+    series: [
+      { name: 1, value: 10 },
+      { name: 2, value: 30 },
+      { name: 3, value: 20 },
+    ],
+  },
+  {
+    name: 'A',
+    series: [
+      { name: 1, value: 5 },
+      { name: 2, value: 12 },
+      { name: 3, value: 18 },
+    ],
+  },
+]
+
+test.describe('y ticks and y domain', () => {
+  test('the top y tick sits at the top of the plot when rough and final heights fall on different tick counts', async ({
+    page,
+  }) => {
+    const tall = [
+      {
+        name: 'A',
+        series: [
+          { name: 1, value: 100 },
+          { name: 2, value: 450 },
+        ],
+      },
+    ]
+    await page.mount(
+      `<ds-line-chart view="[600,208]" style="--line-chart-tick-font-size: 14px" aria-label="Chart" data='${JSON.stringify(tall)}'></ds-line-chart>`,
+    )
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.gridLines.first()).toBeAttached()
+    const ys = await chart.gridLines.evaluateAll(lines => lines.map(line => Number(line.getAttribute('y1'))))
+    const plotHeight = await chart.yAxisGroup
+      .locator('.ds-line-chart__axis-line')
+      .first()
+      .evaluate(line => Number(line.getAttribute('y2')))
+    expect(Math.min(...ys)).toBeCloseTo(0, 1)
+    expect(Math.max(...ys)).toBeLessThanOrEqual(plotHeight + 0.01)
+  })
+})
+
+test.describe('series with the same name', () => {
+  test('each series keeps its own cells, table column and warns once', async ({ page }) => {
+    const logs: string[] = []
+    page.on('console', message => logs.push(message.text()))
+    await page.mount(`<ds-line-chart view="[600,400]" aria-label="Chart" show-data-table></ds-line-chart>`)
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await english(page)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.logger = {
+        components: ['line-chart'],
+        custom: true,
+        lifecycle: false,
+        render: false,
+        event: false,
+      }
+    })
+    await chart.el.evaluate((el: HTMLDsLineChartElement, data) => (el.data = data), DUPLICATE_NAMES)
+
+    await expect(chart.grid).toHaveAttribute('aria-rowcount', '2')
+    await expect(chart.cellAt(0, 1)).toHaveAttribute('aria-label', 'A, 2, 30')
+    await expect(chart.cellAt(1, 1)).toHaveAttribute('aria-label', 'A, 2, 12')
+    await expect(chart.cellAt(1, 2)).toHaveAttribute('aria-label', 'A, 3, 18')
+    const bodyRow = chart.table.locator('tbody tr').nth(1)
+    await expect(bodyRow).toContainText('30')
+    await expect(bodyRow).toContainText('12')
+    await expect
+      .poll(() => logs.filter(entry => entry.includes('[line-chart]') && entry.includes('more than one series')).length)
+      .toBe(1)
+  })
+
+  test('hovering a point of the second series shows the second series values', async ({ page }) => {
+    await page.mount(
+      `<ds-line-chart view="[600,400]" aria-label="Chart" data='${JSON.stringify(DUPLICATE_NAMES)}'></ds-line-chart>`,
+    )
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const box = (await chart.el.locator('.ds-line-chart__marker').nth(4).boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+
+    await expect(chart.tooltip).toBeVisible()
+    await expect(chart.tooltip).toContainText('12')
+    await expect(chart.tooltip).not.toContainText('30')
+  })
+})
+
+test.describe('pointer events', () => {
+  test('hovering a point emits dsActivate for its series, leaving emits dsDeactivate', async ({ page }) => {
+    await page.mount(mountTwoSeries(''))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const activate = await chart.el.spyOnEvent('dsActivate')
+    const deactivate = await chart.el.spyOnEvent('dsDeactivate')
+
+    await chart.hoverPoint('Revenue', 1)
+
+    await expect.poll(() => activate.length).toBe(1)
+    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
+    await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
+
+    await page.mouse.move(0, 0)
+
+    await expect.poll(() => deactivate.length).toBe(1)
+    expect(deactivate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [] })
+    await expect(chart.seriesGroup('Costs')).not.toHaveClass(/is-inactive/)
+  })
+
+  test('a pointer within the point radius but off the marker activates the series', async ({ page }) => {
+    await page.mount(mountTwoSeries(''))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const activate = await chart.el.spyOnEvent('dsActivate')
+    const box = (await chart.markers('Revenue').nth(1).boundingBox())!
+
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 9)
+
+    await expect.poll(() => activate.length).toBe(1)
+    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
+  })
+
+  test('a pointer between the points activates nothing', async ({ page }) => {
+    await page.mount(mountTwoSeries(''))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const activate = await chart.el.spyOnEvent('dsActivate')
+
+    await chart.hoverAt(0.5, 0.3)
+    await expect(chart.tooltip).toBeVisible()
+
+    expect(activate.length).toBe(0)
+  })
+
+  test('tooltipDisabled still emits dsActivate and dsDeactivate', async ({ page }) => {
+    await page.mount(mountTwoSeries('tooltip-disabled'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const activate = await chart.el.spyOnEvent('dsActivate')
+    const deactivate = await chart.el.spyOnEvent('dsDeactivate')
+
+    await chart.hoverPoint('Costs', 1)
+    await expect.poll(() => activate.length).toBe(1)
+    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Costs' }, entries: [{ name: 'Costs' }] })
+    await expect(chart.tooltip).toBeHidden()
+
+    await page.mouse.move(0, 0)
+    await expect.poll(() => deactivate.length).toBe(1)
+  })
+
+  test('a keyboard-focused series stays active after the pointer leaves', async ({ page }) => {
+    await page.mount(mountTwoSeries('aria-label="Chart"'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await chart.cell('Revenue', 0).evaluate(el => (el as unknown as HTMLElement).focus())
+    await expect(chart.seriesGroup('Revenue')).toHaveClass(/is-active/)
+    const deactivate = await chart.el.spyOnEvent('dsDeactivate')
+
+    await chart.hoverPoint('Revenue', 1)
+    await expect(chart.tooltip).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(chart.tooltip).toBeHidden()
+
+    expect(deactivate.length).toBe(0)
+    await expect(chart.seriesGroup('Revenue')).toHaveClass(/is-active/)
+  })
+
+  test('a series in activeEntries stays active after the pointer leaves', async ({ page }) => {
+    await page.mount(mountTwoSeries(`active-entries='[{"name":"Costs"}]'`))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const deactivate = await chart.el.spyOnEvent('dsDeactivate')
+
+    await chart.hoverPoint('Costs', 1)
+    await expect(chart.tooltip).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(chart.tooltip).toBeHidden()
+
+    expect(deactivate.length).toBe(0)
+    await expect(chart.seriesGroup('Costs')).toHaveClass(/is-active/)
+  })
+})
+
+test.describe('recalculation', () => {
+  const observe = (chart: DsLineChart) =>
+    chart.el.evaluate((el: HTMLElement) => {
+      const root = el.shadowRoot!
+      const state = { probes: [] as string[], pathChanges: 0 }
+      ;(window as any).__lineChartMutations = state
+      new MutationObserver(records => {
+        for (const record of records) {
+          record.addedNodes.forEach(node => {
+            if (node.nodeName === 'DIV' || node.nodeName === 'SPAN') state.probes.push(node.nodeName)
+          })
+        }
+      }).observe(root, { childList: true })
+      new MutationObserver(records => {
+        state.pathChanges += records.filter(record =>
+          (record.target as Element).classList.contains('ds-line-chart__line'),
+        ).length
+      }).observe(root, { attributes: true, attributeFilter: ['d'], subtree: true })
+    })
+
+  const mutations = (page: Page) =>
+    page.evaluate(() => {
+      const state = (window as any).__lineChartMutations as { probes: string[]; pathChanges: number }
+      return { probes: state.probes.length, pathChanges: state.pathChanges }
+    })
+
+  test('hovering and focusing a cell insert no measuring probes and leave the paths alone', async ({ page }) => {
+    await page.mount(mountTwoSeries('aria-label="Chart"'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.seriesPath('Revenue')).toBeVisible()
+    await chart.hoverPoint('Revenue', 1)
+    await expect(chart.tooltip).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(chart.tooltip).toBeHidden()
+    await page.evaluate(() => document.fonts.ready)
+    await settle(page)
+    await observe(chart)
+
+    await chart.hoverPoint('Revenue', 1)
+    await expect(chart.tooltip).toBeVisible()
+    await chart.hoverPoint('Costs', 2)
+    await expect(chart.tooltip).toContainText('Costs')
+    await chart.cell('Revenue', 0).evaluate(el => (el as unknown as HTMLElement).focus())
+    await expect(chart.focusRing).toHaveCount(1)
+    await settle(page)
+
+    expect(await mutations(page)).toEqual({ probes: 0, pathChanges: 0 })
+  })
+
+  test('a prop change still updates the paths and the ticks', async ({ page }) => {
+    await page.mount(mountTwoSeries('aria-label="Chart"'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.seriesPath('Revenue')).toBeVisible()
+    await settle(page)
+    await observe(chart)
+    const before = await chart.seriesPath('Revenue').getAttribute('d')
+    const ticks = await texts(chart.yTickTexts)
+
+    await chart.el.evaluate((el: HTMLDsLineChartElement) => (el.yScaleMax = 200))
+
+    await expect.poll(() => chart.seriesPath('Revenue').getAttribute('d')).not.toBe(before)
+    await expect.poll(() => texts(chart.yTickTexts)).not.toEqual(ticks)
+    expect((await mutations(page)).pathChanges).toBeGreaterThan(0)
+  })
+
+  test('a changed probed token is picked up on resize', async ({ page }) => {
+    await page.mount(mountSized('aria-label="Chart" legend', '700px', '320px'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const swatch = chart.legendItems.first().locator('svg')
+    await expect(swatch).toBeVisible()
+    const before = (await swatch.boundingBox())!.width
+
+    await chart.el.evaluate(el => el.style.setProperty('--ds-chart-swatch-width', '60px'))
+    await page.locator('#box').evaluate(box => (box.style.width = '600px'))
+
+    await expect.poll(async () => (await swatch.boundingBox())!.width).toBeGreaterThan(before)
+  })
+})
+
+test.describe('timeline height with view', () => {
+  test('--line-chart-timeline-height applies when view is set', async ({ page }) => {
+    await page.mount(mountTwoSeries('timeline', '--line-chart-timeline-height: 96px'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const track = chart.el.locator('.ds-line-chart__timeline-track')
+
+    await expect(track).toHaveCount(1)
+    await expect.poll(async () => (await track.boundingBox())!.height).toBeGreaterThanOrEqual(96)
+    expect((await track.boundingBox())!.height).toBeLessThan(99)
+  })
+})
+
+test.describe('timeline thumb focus', () => {
+  test('the focus ring shows only while the thumb is focused with the keyboard and no outline is drawn', async ({
+    page,
+  }) => {
+    await page.mount(mountTwoSeries('timeline'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const ring = chart.timelineHandle('start').locator('.ds-line-chart__timeline-focus.ds-line-chart__focus-ring')
+    const halo = chart.timelineHandle('start').locator('.ds-line-chart__timeline-focus.ds-line-chart__focus-ring-halo')
+    await expect(ring).toHaveCount(1)
+    await expect(halo).toHaveCount(1)
+    await expect(ring).toHaveCSS('display', 'none')
+
+    await chart.timelineHandle('start').focus()
+    await page.keyboard.press('ArrowRight')
+
+    await expect(ring).toHaveCSS('display', 'inline')
+    await expect(halo).toHaveCSS('display', 'inline')
+    await expect(chart.timelineHandle('start')).toHaveCSS('outline-style', 'none')
+    await expect(chart.timelineHandle('end').locator('.ds-line-chart__focus-ring')).toHaveCSS('display', 'none')
+  })
+
+  test('in forced colors the thumb ring uses Highlight and the halo Canvas', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(mountTwoSeries('timeline'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const colorOf = (keyword: string) =>
+      page.evaluate(name => {
+        const probe = document.createElement('div')
+        probe.style.color = name
+        document.body.append(probe)
+        const color = getComputedStyle(probe).color
+        probe.remove()
+        return color
+      }, keyword)
+
+    await chart.timelineHandle('start').focus()
+    await page.keyboard.press('ArrowRight')
+
+    const thumb = chart.timelineHandle('start')
+    await expect(thumb.locator('.ds-line-chart__timeline-focus.ds-line-chart__focus-ring')).toHaveCSS(
+      'stroke',
+      await colorOf('Highlight'),
+    )
+    await expect(thumb.locator('.ds-line-chart__timeline-focus.ds-line-chart__focus-ring-halo')).toHaveCSS(
+      'stroke',
+      await colorOf('Canvas'),
+    )
+  })
+})
+
+test.describe('one tab stop with duplicate names', () => {
+  test('focusing a cell in the second of two same-named series leaves exactly that cell as the tab stop', async ({
+    page,
+  }) => {
+    await page.mount(
+      `<ds-line-chart view="[600,400]" aria-label="Chart" data='${JSON.stringify(DUPLICATE_NAMES)}'></ds-line-chart>`,
+    )
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.cells).toHaveCount(6)
+
+    await chart.cellAt(1, 1).evaluate(el => (el as unknown as HTMLElement).focus())
+
+    const tabStops = chart.el.locator('[role="gridcell"][tabindex="0"]')
+    await expect(tabStops).toHaveCount(1)
+    await expect(chart.cellAt(1, 1)).toHaveAttribute('tabindex', '0')
+    await expect(chart.cellAt(1, 1)).toBeFocused()
+  })
+})
+
+test.describe('data budget', () => {
+  test('warns above 5000 points', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', message => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+    await page.mount(`<ds-line-chart aria-label="Chart" view="[600,400]"></ds-line-chart>`)
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const budgetWarnings = () =>
+      warnings.filter(text => text.includes('[ds-line-chart]') && text.includes('points')).length
+
+    await chart.el.evaluate((el: HTMLDsLineChartElement) => {
+      el.data = [{ name: 'A', series: Array.from({ length: 5000 }, (_, i) => ({ name: i, value: i })) }]
+    })
+    await settle(page)
+    expect(budgetWarnings()).toBe(0)
+
+    await chart.el.evaluate((el: HTMLDsLineChartElement) => {
+      el.data = [{ name: 'A', series: Array.from({ length: 5001 }, (_, i) => ({ name: i, value: i })) }]
+    })
+    await expect.poll(budgetWarnings).toBe(1)
+  })
+})
+
+test.describe('webfont timing', () => {
+  test('re-measures the ticks when a late webfont arrives', async ({ page }) => {
+    let release!: () => void
+    const held = new Promise<void>(resolve => (release = resolve))
+    const fontRequests: string[] = []
+    await page.route('**/*.woff2', async route => {
+      fontRequests.push(route.request().url())
+      await held
+      await route.continue()
+    })
+    const markup = `<ds-line-chart aria-label="Chart" view="[600,300]" data='${JSON.stringify(TWO_SERIES)}'></ds-line-chart>`
+    const mounted = page.mount(`<div id="early">${markup}</div>`)
+    await expect.poll(() => fontRequests.length, { timeout: 10000 }).toBeGreaterThan(0)
+    await page.locator('#early ds-line-chart .ds-line-chart__tick-text').first().waitFor({ state: 'attached' })
+
+    const layout = (selector: string) =>
+      page.locator(selector).evaluate(host => {
+        const root = host.querySelector('ds-line-chart')!.shadowRoot!
+        const plot = root.querySelector('svg > g')!.getAttribute('transform')
+        const ticks = Array.from(root.querySelectorAll('.ds-line-chart__tick-text'), text => text.getAttribute('x'))
+        return JSON.stringify({ plot, ticks })
+      })
+
+    release()
+    await mounted
+    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(html => document.body.insertAdjacentHTML('beforeend', `<div id="late">${html}</div>`), markup)
+    await settle(page)
+    const expected = await layout('#late')
+    await expect.poll(() => layout('#early')).toBe(expected)
   })
 })

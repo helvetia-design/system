@@ -31,6 +31,7 @@ export interface ChartTimelineProps {
 
 // ds-token-check: intentional - SVG plot geometry in user units
 const HANDLE_WIDTH = 6
+const FOCUS_OFFSET = 3
 
 export const ChartTimeline: FunctionalComponent<ChartTimelineProps> = props => {
   const { width, height, startX, endX, paths, labels, values, valueText, hitSize } = props
@@ -69,6 +70,16 @@ export const ChartTimeline: FunctionalComponent<ChartTimelineProps> = props => {
           width={HANDLE_WIDTH}
           height={height}
         />
+        {['ds-line-chart__focus-ring-halo', 'ds-line-chart__focus-ring'].map(ring => (
+          <rect
+            class={`ds-line-chart__timeline-focus ${ring}`}
+            aria-hidden="true"
+            x={x - HANDLE_WIDTH / 2 - FOCUS_OFFSET}
+            y={-FOCUS_OFFSET}
+            width={HANDLE_WIDTH + 2 * FOCUS_OFFSET}
+            height={height + 2 * FOCUS_OFFSET}
+          />
+        ))}
       </g>
     )
   }

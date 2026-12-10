@@ -17,10 +17,6 @@ export const HOST_VARIANTS = [
   'many-series',
   // cspell:disable-next-line
   'colours',
-  'scheme-red',
-  'scheme-green',
-  'scheme-purple',
-  'scheme-tangerine',
   'active-entries',
   'fixed-size',
   'stress',

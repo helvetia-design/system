@@ -106,6 +106,11 @@ export class DsLineChart extends PageObject {
     return this.el.locator(`[role="row"][data-series="${series}"] [role="gridcell"]`).nth(index)
   }
 
+  /** The grid cell at a zero-based row and position, which also tells apart series that share a name. */
+  cellAt(rowIndex: number, index: number): Locator {
+    return this.el.locator('[role="row"]').nth(rowIndex).locator('[role="gridcell"]').nth(index)
+  }
+
   /** Clicks the timeline track at a fraction (0 to 1) of its width. */
   async clickTimelineAt(fraction: number) {
     const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())!

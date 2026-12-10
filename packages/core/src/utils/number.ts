@@ -3,6 +3,8 @@
 // which would pull in a module cycle (see the same workaround in ./helpers.ts).
 const DEFAULT_LOCALE = 'de-CH'
 
+export const toNumberLocale = (locale: string): string => (locale === 'fr-CH' ? DEFAULT_LOCALE : locale)
+
 const getDsConfig = (): { locale?: string } | undefined => {
   const win = window as any
   return win && win.DesignSystem && win.DesignSystem.config
@@ -10,11 +12,7 @@ const getDsConfig = (): { locale?: string } | undefined => {
 
 const getLocale = (): string => {
   const config = getDsConfig()
-  // workaround for swiss french locale which uses non standard number formatting
-  if (config && config.locale && config.locale === 'fr-CH') {
-    return DEFAULT_LOCALE
-  }
-  return (config && config.locale) || DEFAULT_LOCALE
+  return toNumberLocale((config && config.locale) || DEFAULT_LOCALE)
 }
 
 export function getDecimalSeparator(): string {

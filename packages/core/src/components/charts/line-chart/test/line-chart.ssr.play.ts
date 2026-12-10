@@ -63,7 +63,7 @@ test.describe('ssr', () => {
 
 test.describe('server markup', () => {
   test('without view the svg uses the 600x400 viewBox', async () => {
-    const html = await render(`x-axis y-axis data='${RESULTS}'`)
+    const html = await render(`data='${RESULTS}'`)
 
     expect(html).toContain('viewBox="0 0 600 400"')
   })

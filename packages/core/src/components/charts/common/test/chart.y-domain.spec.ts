@@ -107,4 +107,13 @@ describe('y domain (S4)', () => {
     expect(ticks[ticks.length - 1]).toBeGreaterThanOrEqual(max)
     expect(scale.domain()[1]).toBe(ticks[ticks.length - 1])
   })
+
+  it('keeps ticks and domain together when the rough and final heights straddle a tick step', () => {
+    const count = getTickCount('y', 155)
+    expect(getTickCount('y', 161)).not.toBe(count)
+    const rough = buildYScale([0, 450], 155, true, count)
+    const final = buildYScale([0, 450], 161, true, count)
+    const ticks = rough.ticks(count)
+    expect(ticks[ticks.length - 1]).toBe(final.domain()[1])
+  })
 })

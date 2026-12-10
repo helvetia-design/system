@@ -70,6 +70,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 
 | Level | Component         | Category   | Nested                                                                    | Status                                      | CSS KB | Web usage | CMS           |
 | ----- | ----------------- | ---------- | ------------------------------------------------------------------------- | ------------------------------------------- | ------ | --------- | ------------- |
+| 0     | `ds-line-chart`   | Charts     | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 30.7   | –         | 👻 Shadow DOM |
 | 0     | `ds-checkbox`     | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 26.4   | –         | 🟢 CSS-first  |
 | 0     | `ds-form`         | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 14.7   | –         | 🟢 CSS-first  |
 | 0     | `ds-label`        | Forms      | –                                                                         | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 5.8    | –         | 🟢 CSS-first  |

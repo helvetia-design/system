@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createXLabelFormatter,
   createYLabelFormatter,
   formatNumberTick,
   formatTimeTick,
+  formatTooltipDate,
+  YEAR_GROUPING,
   formatTooltipValue,
   formatTooltipXValue,
   trimLabel,
@@ -83,5 +85,59 @@ describe('label helpers (S7)', () => {
     expect(x(2010)).toBe('2010')
     expect(x(10000)).toMatch(/^10['’]000$/)
     expect(y(2010)).toMatch(/^2['’]010$/)
+  })
+})
+
+describe('year grouping', () => {
+  it('exports one shared grouping option', () => {
+    expect(YEAR_GROUPING).toEqual({ useGrouping: 'min2' })
+  })
+
+  it('does not group years but groups larger values in de-CH', () => {
+    expect(formatNumberTick(2024, 1, 'de-CH', true)).toBe('2024')
+    expect(formatNumberTick(12024, 1, 'de-CH', true)).toBe(new Intl.NumberFormat('de-CH').format(12024))
+    expect(formatTooltipXValue(2024, 'de-CH')).toBe('2024')
+    expect(formatTooltipXValue(12024, 'de-CH')).toBe(new Intl.NumberFormat('de-CH').format(12024))
+  })
+})
+
+describe('formatter cache', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('constructs Intl.NumberFormat once per locale and options', () => {
+    const Original = Intl.NumberFormat
+    const spy = vi.spyOn(Intl, 'NumberFormat').mockImplementation(function (locale?: string, options?: object) {
+      return new Original(locale, options)
+    } as unknown as typeof Intl.NumberFormat)
+    formatTooltipValue(1, 'de-CH')
+    const afterFirst = spy.mock.calls.length
+    formatTooltipValue(2, 'de-CH')
+    expect(spy.mock.calls.length).toBe(afterFirst)
+    formatTooltipValue(3, 'fr-CH')
+    expect(spy.mock.calls.length).toBe(afterFirst)
+    spy.mockRestore()
+  })
+
+  it('constructs Intl.DateTimeFormat once per locale and options', () => {
+    const date = new Date(2024, 0, 15)
+    const Original = Intl.DateTimeFormat
+    const spy = vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(function (locale?: string, options?: object) {
+      return new Original(locale, options)
+    } as unknown as typeof Intl.DateTimeFormat)
+    formatTooltipDate(date, 'en-GB', false)
+    const afterFirst = spy.mock.calls.length
+    formatTooltipDate(date, 'en-GB', false)
+    formatTooltipDate(new Date(2025, 5, 1), 'en-GB', false)
+    expect(spy.mock.calls.length).toBe(afterFirst)
+    spy.mockRestore()
+  })
+
+  it('keeps distinct options apart', () => {
+    expect(formatTooltipDate(new Date(2024, 0, 15, 9, 5), 'en-GB', true)).not.toBe(
+      formatTooltipDate(new Date(2024, 0, 15, 9, 5), 'en-GB', false),
+    )
+    expect(formatTooltipValue(1234.5678, 'en-US')).toBe('1,234.568')
   })
 })

@@ -7,18 +7,6 @@ export type ChartMarker = (typeof CHART_MARKERS)[number]
 
 export const CHART_PALETTE_SIZE = 8
 
-export const CHART_COLOR_SCHEMES = ['red', 'green', 'purple', 'tangerine'] as const
-export type ChartColorSchemeName = (typeof CHART_COLOR_SCHEMES)[number]
-
-export const isChartColorSchemeName = (value: unknown): value is ChartColorSchemeName =>
-  typeof value === 'string' && (CHART_COLOR_SCHEMES as readonly string[]).includes(value)
-
-/** Five family tokens plus the primary accent as sixth color. `varPrefix` is the local custom property prefix, such as `--_line-chart-`. */
-export const getNamedSchemePalette = (name: ChartColorSchemeName, varPrefix: string): string[] => [
-  ...Array.from({ length: 5 }, (_, i) => `var(${varPrefix}scheme-${name}-color-${i + 1})`),
-  `var(${varPrefix}color-1)`,
-]
-
 /** Built-in categorical colors, used when the `--ds-chart-color-*` tokens are missing. Kept in sync with the SCSS fallbacks. */
 export const CHART_DEFAULT_COLORS = [
   '#000d6e',

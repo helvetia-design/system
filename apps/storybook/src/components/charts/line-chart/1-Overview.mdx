@@ -43,8 +43,6 @@ Set `data` as a JavaScript property, or as a JSON string in the attribute. The a
 ```html
 <ds-line-chart
   aria-label="Premium income per year in CHF million"
-  x-axis
-  y-axis
   data='[{"name":"Motor","series":[{"name":2020,"value":358},{"name":2021,"value":372}]}]'
 ></ds-line-chart>
 ```
@@ -60,13 +58,25 @@ Function props have no attribute form and are set through JavaScript: `tooltipFo
 - `linear` places numbers on a number axis.
 - `ordinal` spaces points evenly by name and hides the `timeline`.
 
+With `x-scale-type="time"`, a list of ISO dates becomes a time axis.
+
+<CanvasWithCodePen of={LineChartStories.TimeSeries} sourceState="shown" />
+
 ### Size
 
 Without `view` the chart fills the width of its container and measures itself when the container resizes. The plot height is `--line-chart-height`. Legend, reset button and data table sit outside that height. `view="[600,400]"` fixes the plot size.
 
+### Time zone
+
+Time ticks, tick labels, timeline labels and the dates in the tooltip and the data table use the time zone of the runtime. Server-rendered output can change after hydration when the server and the browser use different zones. Date-only strings (`YYYY-MM-DD`) stay on the same day. Timestamps can shift.
+
+### Number format
+
+The data table, the accessible name of each data point and the tooltip format a value with the tooltip value format. `yAxisTickFormatting` shapes the axis ticks only, so a tick formatter may abbreviate ("1.2M") while the other places show the exact value.
+
 ### Events
 
-`dsSelect` fires when a point or a legend entry is selected. `dsActivate` and `dsDeactivate` fire when a series gets or loses the highlight through hover or focus. The Controls table lists them with their detail types.
+`dsSelect` fires when a point or a legend entry is selected. `dsActivate` and `dsDeactivate` fire when a series gets or loses the highlight when the pointer is within the radius of one of its points, when a point has keyboard focus, or when a legend entry is hovered or focused. The Controls table lists them with their detail types.
 
 <ComponentPublicMethods component="line-chart" />
 

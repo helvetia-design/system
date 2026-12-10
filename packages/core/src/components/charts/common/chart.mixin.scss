@@ -16,12 +16,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     @include vars.local(#{$name}-color-#{$i}, var(--ds-chart-color-#{$i}, #{list.nth($default-colors, $i)}));
   }
 
-  @each $family in red, green, purple, tangerine {
-    @for $i from 1 through 5 {
-      @include vars.local(#{$name}-scheme-#{$family}-color-#{$i}, var(--ds-chart-scheme-#{$family}-color-#{$i}));
-    }
-  }
-
   @include vars.local(#{$name}-line-width, var(--ds-chart-line-width));
   @include vars.local(#{$name}-inactive-opacity, var(--ds-chart-inactive-opacity));
   @include vars.local(#{$name}-range-opacity, var(--ds-chart-range-opacity));
@@ -197,6 +191,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     stroke-width: var(--_#{$name}-line-width);
     stroke-linejoin: round;
     stroke-linecap: round;
+    transition: stroke-width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
   }
 
   #{$root}__series.is-active #{$root}__line {
@@ -242,7 +237,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   #{$root}__ref-label {
     @include typo.apply(#{$name}-tick);
     font-variant-numeric: tabular-nums;
-    fill: var(--_#{$name}-ref-line-color);
+    fill: var(--_#{$name}-tick-color);
   }
 
   #{$root}__crosshair {
@@ -278,7 +273,8 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
       animation: none;
     }
 
-    #{$root}__series {
+    #{$root}__series,
+    #{$root}__line {
       transition: none;
     }
   }
@@ -421,8 +417,15 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   }
 
   #{$root}__timeline-thumb:focus-visible {
-    outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid var(--_#{$name}-focus);
-    outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
+    outline: none;
+  }
+
+  #{$root}__timeline-focus {
+    display: none;
+  }
+
+  #{$root}__timeline-thumb:focus-visible #{$root}__timeline-focus {
+    display: inline;
   }
 
   #{$root}__reset {
@@ -612,8 +615,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
 
     #{$root}__legend-item:focus-visible,
     #{$root}__reset:focus-visible,
-    #{$root}__table-toggle:focus-visible,
-    #{$root}__timeline-thumb:focus-visible {
+    #{$root}__table-toggle:focus-visible {
       outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid Highlight;
     }
 

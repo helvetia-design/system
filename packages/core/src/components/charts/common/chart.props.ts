@@ -46,7 +46,7 @@ export const isSeriesList = (value: unknown): value is ChartSeries[] =>
   )
 
 export const isActiveEntryList = (value: unknown): value is ChartActiveEntry[] =>
-  isList(value, entry => isRecord(entry) && (typeof entry['name'] === 'string' || isXValue(entry['name'])))
+  isList(value, entry => isRecord(entry) && typeof entry['name'] === 'string')
 
 export const isReferenceLineList = (value: unknown): value is ChartReferenceLine[] =>
   isList(value, entry => isRecord(entry) && typeof entry['name'] === 'string' && typeof entry['value'] === 'number')

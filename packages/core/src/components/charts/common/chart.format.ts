@@ -1,23 +1,48 @@
+// Not `@utils`: the barrel pulls in `@helvetia-design/tokens`, which does not resolve under Vitest.
+import { toNumberLocale } from '../../../utils/number'
 import { timeDay, timeMinute, timeMonth, timeYear } from 'd3-time'
 import type { ChartScaleType, ChartXFormatter, ChartXValue, ChartYFormatter } from './chart.interfaces'
 
-/** Swiss French uses non-standard number formatting, so it follows de-CH (same workaround as `formatLocaleNumber`). */
-const numberLocale = (locale: string): string => (locale === 'fr-CH' ? 'de-CH' : locale)
+// `min2` is missing from the es2020 lib typings, every supported browser accepts it.
+export const YEAR_GROUPING: Intl.NumberFormatOptions = { useGrouping: 'min2' as unknown as boolean }
+
+const numberFormats = new Map<string, Intl.NumberFormat>()
+const dateFormats = new Map<string, Intl.DateTimeFormat>()
+
+const getNumberFormat = (locale: string, options: Intl.NumberFormatOptions = {}): Intl.NumberFormat => {
+  const resolved = toNumberLocale(locale)
+  const key = `${resolved}|${JSON.stringify(options)}`
+  let format = numberFormats.get(key)
+  if (!format) {
+    format = new Intl.NumberFormat(resolved, options)
+    numberFormats.set(key, format)
+  }
+  return format
+}
+
+const getDateFormat = (locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
+  const key = `${locale}|${JSON.stringify(options)}`
+  let format = dateFormats.get(key)
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, options)
+    dateFormats.set(key, format)
+  }
+  return format
+}
 
 export const formatNumberTick = (value: number, step: number, locale: string, ungroupedYears = false): string => {
   const digits = step > 0 && step < 1 ? Math.min(20, Math.max(0, -Math.floor(Math.log10(step)))) : 0
-  return new Intl.NumberFormat(numberLocale(locale), {
+  return getNumberFormat(locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-    ...(ungroupedYears ? { useGrouping: 'min2' as unknown as boolean } : {}),
+    ...(ungroupedYears ? YEAR_GROUPING : {}),
   }).format(value)
 }
 
-export const formatTooltipValue = (value: number, locale: string): string =>
-  new Intl.NumberFormat(numberLocale(locale)).format(value)
+export const formatTooltipValue = (value: number, locale: string): string => getNumberFormat(locale).format(value)
 
 export const formatTooltipXValue = (value: number, locale: string): string =>
-  new Intl.NumberFormat(numberLocale(locale), { useGrouping: 'min2' as unknown as boolean }).format(value)
+  getNumberFormat(locale, YEAR_GROUPING).format(value)
 
 export const formatTimeTick = (date: Date, locale: string): string => {
   let options: Intl.DateTimeFormatOptions
@@ -32,14 +57,11 @@ export const formatTimeTick = (date: Date, locale: string): string => {
   } else {
     options = { year: 'numeric' }
   }
-  return new Intl.DateTimeFormat(locale, options).format(date)
+  return getDateFormat(locale, options).format(date)
 }
 
 export const formatTooltipDate = (date: Date, locale: string, withTime: boolean): string =>
-  new Intl.DateTimeFormat(
-    locale,
-    withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' },
-  ).format(date)
+  getDateFormat(locale, withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(date)
 
 export const trimLabel = (label: string, maxLength: number): string =>
   label.length <= maxLength ? label : `${label.slice(0, Math.max(0, maxLength - 1)).trimEnd()}…`

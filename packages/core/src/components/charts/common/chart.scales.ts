@@ -101,7 +101,12 @@ export const buildXScale = (
   return options.roundDomains ? scale.nice(getTickCount('x', width)) : scale
 }
 
-export const buildYScale = (domain: [number, number], height: number, roundDomains: boolean) => {
+export const buildYScale = (
+  domain: [number, number],
+  height: number,
+  roundDomains: boolean,
+  tickCount: number = getTickCount('y', height),
+) => {
   const scale = scaleLinear().domain(domain).range([height, 0])
-  return roundDomains ? scale.nice(getTickCount('y', height)) : scale
+  return roundDomains ? scale.nice(tickCount) : scale
 }

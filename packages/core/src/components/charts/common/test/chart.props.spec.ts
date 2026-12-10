@@ -53,6 +53,8 @@ describe('shape validation (G2)', () => {
   it('validates the other list props', () => {
     expect(isActiveEntryList([{ name: 'A' }])).toBe(true)
     expect(isActiveEntryList({})).toBe(false)
+    expect(isActiveEntryList([{ name: 2 }])).toBe(false)
+    expect(isActiveEntryList([{ name: new Date() }])).toBe(false)
     expect(isReferenceLineList([{ name: 'T', value: 3 }])).toBe(true)
     expect(isReferenceLineList([{ name: 'T' }])).toBe(false)
     expect(isXTickList([1, 'a'])).toBe(true)

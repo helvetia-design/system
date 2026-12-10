@@ -106,11 +106,7 @@ test.describe('axe scans', () => {
   })
 
   test('axes with labels and grid lines', async ({ page, a11y }) => {
-    await page.mount(
-      mount(
-        'aria-label="Revenue and costs" x-axis y-axis show-x-axis-label show-y-axis-label x-axis-label="Year" y-axis-label="Amount" legend',
-      ),
-    )
+    await page.mount(mount('aria-label="Revenue and costs" x-axis-label="Year" y-axis-label="Amount" legend'))
     await a11y('ds-line-chart')
   })
 
@@ -178,24 +174,9 @@ test.describe('axe scans', () => {
 
   test('reference lines and range bands', async ({ page, a11y }) => {
     await page.mount(
-      mount(
-        `aria-label="Revenue" show-ref-lines reference-lines='[{"name":"Target","value":25}]' show-data-table`,
-        RANGE_SERIES,
-      ),
+      mount(`aria-label="Revenue" reference-lines='[{"name":"Target","value":25}]' show-data-table`, RANGE_SERIES),
     )
     await a11y('ds-line-chart')
-  })
-
-  test.describe('named brand schemes', () => {
-    // The brand schemes knowingly contain colours below 3:1 on white (gate decision 26, WCAG 1.4.11 for lines).
-    // axe does not evaluate SVG stroke contrast, so these scans cover names, roles and HTML text only.
-    // Line contrast of these schemes is NOT verified here and stays a documented exception.
-    for (const scheme of ['red', 'green', 'purple', 'tangerine']) {
-      test(`scheme ${scheme}`, async ({ page, a11y }) => {
-        await page.mount(mount(`aria-label="Revenue and costs" scheme="${scheme}" legend`))
-        await a11y('ds-line-chart')
-      })
-    }
   })
 })
 
@@ -231,9 +212,7 @@ test.describe('semantics and ARIA', () => {
   })
 
   test('axes, lines and markers are hidden from the accessibility tree', async ({ page }) => {
-    await page.mount(
-      mount('aria-label="Chart" x-axis y-axis show-ref-lines reference-lines=\'[{"name":"Target","value":25}]\''),
-    )
+    await page.mount(mount('aria-label="Chart" reference-lines=\'[{"name":"Target","value":25}]\''))
     const chart = chartOf(page)
     const hidden = (locator: import('@playwright/test').Locator) =>
       locator.first().evaluate(el => !!el.closest('[aria-hidden="true"]'))
@@ -613,6 +592,7 @@ test.describe('keyboard', () => {
     await page.keyboard.press('ArrowRight')
     await expect(chart.cell('Revenue', 2)).toBeFocused()
     await page.locator('ds-line-chart').evaluate((el: any) => {
+      const current = typeof el.data === 'string' ? JSON.parse(el.data) : el.data
       el.data = [
         {
           name: 'Revenue',
@@ -621,7 +601,7 @@ test.describe('keyboard', () => {
             { name: 2, value: 31 },
           ],
         },
-        el.data[1],
+        current[1],
       ]
     })
     await expect(chart.el.locator('[role="gridcell"]:focus')).toHaveCount(1)
