@@ -1,4 +1,4 @@
-import { Component, Element, Event, EventEmitter, h, Host, Listen, Prop } from '@stencil/core'
+import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import {
   Logger,
@@ -12,22 +12,33 @@ import {
   Type,
   watchSubtree,
 } from '@utils'
-import { DsComponentInterface } from '@global'
+import {
+  DsComponentInterface,
+  DsConfigObserver,
+  DsConfigState,
+  ListenToConfig,
+  defaultConfig,
+  type DsLanguage,
+} from '@global'
+import { i18nDsStep } from '../step/step.i18n'
 import { STEPS_COLORS, StepsColor, StepsChangeDetail } from '../steps.interfaces'
 
 /**
  * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
  *
+ * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+ * when no step has it.
+ *
  * @slot - ds-step-panel children (panels variant).
  * @slot step - ds-step children; managed automatically by ds-steps.
- * @part steplist - The steplist container.
+ * @part steplist - The row of ds-step children (a column when `vertical`). It is the `tablist` in panels mode, and the list inside the `nav` landmark in navigation mode.
  */
 @Component({
   tag: 'ds-steps',
   styleUrl: 'steps.host.scss',
   shadow: true,
 })
-export class Steps implements DsComponentInterface {
+export class Steps implements DsComponentInterface, DsConfigObserver {
   log!: LogInstance
 
   @Logger('steps')
@@ -36,6 +47,10 @@ export class Steps implements DsComponentInterface {
   }
 
   @Element() el!: HTMLStencilElement
+
+  @State() language: DsLanguage = defaultConfig.language
+
+  private currentWarned = false
 
   /**
    * PUBLIC PROPERTY API
@@ -50,7 +65,8 @@ export class Steps implements DsComponentInterface {
   readonly color?: StepsColor
 
   /**
-   * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
+   * Accessible label of the tablist (panels variant) or the navigation landmark (navigation variant). The navigation landmark falls
+   * back to a translated "Steps".
    */
   @Prop()
   @Type('string')
@@ -74,6 +90,15 @@ export class Steps implements DsComponentInterface {
    * Emitted when the selected step changes (panels variant only).
    */
   @Event() dsChange!: EventEmitter<StepsChangeDetail>
+
+  /**
+   * @internal
+   */
+  @Method()
+  @ListenToConfig()
+  async configChanged(state: DsConfigState): Promise<void> {
+    this.language = state.language
+  }
 
   private steplistEl?: HTMLElement
   private stopWatching?: () => void
@@ -184,9 +209,17 @@ export class Steps implements DsComponentInterface {
       : steps.find(s => s.name === this.value)
     const activeIndex = activeStep ? activeStep.index : 0
 
+    if (isNav && steps.length && !activeStep && !this.currentWarned) {
+      this.currentWarned = true
+      console.warn('[ds-steps] No step has `aria-current="step"` on its link, so no step is marked as the current one.')
+    }
+
+    const lastVisible = [...steps].reverse().find(s => !s.hidden)
+
     steps.forEach(step => {
       step.navigation = isNav
       step.vertical = this.vertical
+      step.last = step === lastVisible
       step.selected = step === activeStep
       step.activeIndex = activeIndex
     })
@@ -253,7 +286,7 @@ export class Steps implements DsComponentInterface {
     if (isNav) {
       return (
         <Host class={hostClass}>
-          <nav aria-label={this.label || undefined}>
+          <nav aria-label={this.label || i18nDsStep[this.language].steps}>
             <ol id="steplist" part="steplist" ref={slotRef}>
               <slot name="step" onSlotchange={this.handleSlotChange} />
             </ol>

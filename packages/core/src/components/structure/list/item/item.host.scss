@@ -16,13 +16,15 @@
  * @prop --list-item-gap: Horizontal gap between the icon slot, content, and action icon.
  * @prop --list-item-py: Vertical padding applied to the top and bottom of a list item.
  * @prop --list-item-px: Horizontal padding applied to the left and right of a list item.
- * @prop --list-item-content-min-height: Minimum height of slotted content.
+ * @prop --list-item-content-min-height: Minimum height of slotted content. Not set by default.
  * @prop --list-item-content-gap: Vertical gap between the label and description inside the content area.
  * @prop --list-item-color: Text color of the list item.
  * @prop --list-item-color-hover: Text color of a clickable (link or button) list item on hover.
  * @prop --list-item-color-active: Text color of a clickable (link or button) list item when active.
  * @prop --list-item-color-disabled: Text color of a disabled list item.
- * @prop --list-item-border-color: Color of the bottom border line drawn after each list item.
+ * @prop --list-item-border-color-base: Color of the bottom border line drawn after each list item.
+ * @prop --list-item-border-color-hover: Color of the bottom border line of a clickable (link or button) list item on hover.
+ * @prop --list-item-border-color-active: Color of the bottom border line of a clickable (link or button) list item when active.
  * @prop --list-item-border-width: Thickness of the bottom border line drawn after each list item.
  * @prop --list-item-border-radius: Border radius of the bottom border line drawn after each list item.
  * @prop --list-item-background-base: Background of a clickable list item.
@@ -72,14 +74,7 @@
   @include vars.local(list-item-background-hover, var(--ds-list-item-background-hover));
   @include vars.local(list-item-background-active, var(--ds-list-item-background-active));
 
-  @include vars.local(
-    list-item-content-min-height,
-    calc(
-      var(--ds-list-item-size-base-min-height) - var(--ds-list-item-size-base-padding-y) - var(
-          --ds-list-item-border-width
-        )
-    )
-  );
+  @include vars.local(list-item-content-min-height);
 
   @include vars.local(list-item-action-icon-size, var(--ds-list-item-action-icon-size));
 

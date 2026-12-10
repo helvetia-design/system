@@ -1,12 +1,12 @@
 # item → Figma validation (Phase 4)
 
-> **Stale since 07.12.2026:** `variant="accordion"` was removed from `ds-item` (#441). Every `ItemAccordion*` row below describes sets that no longer map to code. Re-run Phase 4 (`ds-figma-review`) once the Figma sets are deleted.
+> **Re-run 07.12.2026 (after the accordion split, #441) — verdict `pass` for Item / ItemInverted.** `check-mapping-coverage.mjs list`: all rows `pass` (ds-item props 13 / 13, parts 4 / 4). `figma-check-set.mjs list`: every Item / ItemInverted row `pass` except `numeric bindings` `review` = documented `(variant root).width=480` (×120 each, `bind: false`). The first run had `reactions` `fail` on Item (`size=base, variant=button, label size=h2, state=hover`: 1 extra, a stray `ON_CLICK` → `link/h1/default`). Repair 1: reaction removed (`6551:2561`); re-check Item 72 / 72, ItemInverted 72 / 72, none extra → `pass`. Enum check, code → Figma: `variant` default · link · button, `size` lg (+ base), `labelSize` h1…h5 (aliases collapsed, + base) all present. Figma → code: no extra value, no `open` axis, no accordion option on any Item set. The `ItemAccordion*` rows below are history: those sets no longer map to code and are deleted from Figma (07.12.2026). 6e (snapshots) unchanged from 23.11.2026.
 >
 > Run: 23.11.2026. File `NzMFv5HwO14Mmro8bWyvlO`, page `Core / Structure`, doc frame `6548:2182` (family doc frame, owner `ds-list`).
 > Read-only; temporary instances for 4c: created 432, removed 432 (off the sets, same script).
 > Sets: Item `6551:3200`, ItemInverted `6555:2540`, ItemAccordion `6558:3886`, ItemAccordionInverted `6560:2893`.
 
-**Verdict: `blocked`** (family verdict: see `list.figma-validation.md`) — no failing check; 1 check `not verified` (6e: 13 of 20 variations have no baselined snapshot).
+**Verdict: `pass`** (family verdict: see `list.figma-validation.md`) — no failing check. 6e re-run 08.12.2026 on the new baselines (`da834bede`): all 10 Item variations and `ItemInverted` match; 0 mismatches, 0 repairs. Re-checked the same day after the human decision that the `content` slot replaces label / description (not combined with them): `show content` now mirrors `list-basic` Item 3 and `all on` became `show label · show description · show icon` (content off, maps to `list-basic` Item 4, and to `list-all-parts` once that test drops content). `show content` later reduced to a single bare text "Custom content" (human-approved), row 56px; the content-row height gap is resolved by the code fix `ef7202eb9` (no 46px content min height). 6e closed 08.12.2026 on the new baselines (`030cdbec7`, after the content min-height fix `ef7202eb9`): `show content` (56px, single 16px body line) is consistent with `list-basic` Item 3 (~63px = row minimum grown by its two-line consumer `<h5>` + `<span>`, text at 16px body size; the older 14px baseline was stale), and `show label · show description · show icon` (61px) matches `list-all-parts` (icon + label + description, no content) → pass, no Figma change. Earlier the same day: `blocked` (6 variations and `ItemInverted` had no baseline).
 
 > History: run 1 (23.11.2026, morning) was `fail`: 4a (token list incomplete) and step 0 axis / combination rows (script limit with split sets). Both fixed (mapping file, script `axes:` / `figmaCheck.stateless`); this is re-run 2, full step 0 on the updated script. See "Repair log".
 
@@ -136,11 +136,29 @@ Screenshots (every vertical / horizontal grid line visible): Item `6553:2456`, I
 
 ### 6d — pass
 
-Hover / active / disabled and `inverted` are not in the snapshots (no `inverted` case in `list.visual.play.ts` `VARIANTS_HOST`) — skipped.
+Hover / active are not in the snapshots — skipped. Disabled and `inverted` are now in `list-inverted` / `list-linked` (08.12.2026) and are compared in 6e.
 
-### 6e — not verified
+### 6e — pass (re-run 08.12.2026 on `da834bede`)
 
-Variations whose test case is in `list.visual.html` but not in the baselined snapshots: `show label · label size h1…h5`, `show description`, `show icon`, `show content`, `all on` (`list-basic`, 6 of 10 are new), `list-accordion` equivalents (7 of 10). `show label` (both previews) compare with the existing snapshot ✓ (label left, border; accordion caret). Needs `/update-screenshots` on the PR, then re-run.
+New baselines from `c6c741fe0` / `da834bede`: `list-label-sizes`, `list-all-parts`, `list-inverted`, `list-large` (Desktop + Mobile linux). Preview screenshot: Item Variations `I6548:2187;2192:7515;2192:5066;6548:2340`.
+
+- `show label · label size h1…h5` ↔ `list-label-sizes`: bold navy label, size decreasing h1 → h5, grey bottom border → pass. Each label binds `Component/Heading/Level/N/FontSize` → `Device/Text/Size/…/Device` (Device-mode alias): Figma shows the Mobile values 28 / 24 / 20 / 18 / 16, which matches the Mobile baseline; the Desktop mode gives 40 / 32 / 24 / 18 / 16, which matches the Desktop baseline (h1 about 2.5× h5). The snapshot rows also show a description; the variations show the label only, as specified in the mapping.
+- `show label · show description · show icon` (was `all on`; content turned off 08.12.2026 by human decision, see `list.figma.md`) ↔ `list-basic` Item 4: `IconFile` 16px navy glyph left, vertically centred (`counterAxisAlignItems=CENTER`), text column at x 36 (16 icon + 16 gap + 4 padding), bold navy label above the regular navy description, row 61px, bottom border ✓ → pass. The code test `list-all-parts` now renders icon + label + description (no content): `030cdbec7` baseline shows the 16px navy file icon left, bold navy label over the regular navy description, one row with bottom border — matches this preview → pass. The earlier min-height note for label + content (Figma 86 vs code about 108) no longer applies, since no preview combines them.
+- `show label · show description` ↔ `list-basic` Item 2 (re-checked 08.12.2026, label turned on in the preview): bold navy label, regular navy description under it, row 61px, grey bottom border ✓ → pass.
+- `show label · show icon` ↔ `list-basic` Item 4 (re-checked 08.12.2026, preview filled with `IconFile` 16px, label turned on): navy file glyph left, vertically centred, 16 gap to the bold navy label ✓ → pass. Item 4 also has a description; that part is checked under `show label · show description` and `show label · show description · show icon`.
+- `show content` ↔ `list-basic` Item 3 (content slot instead of label / description; updated 08.12.2026, human-approved): `show label` and `show description` off, content slot holds a single bare text "Custom content", styled the way code renders a bare text node in the slot — `List/Item/Text/Typo/FontFamily` + `FontWeight` (`#content`), `Body/Font/FontSize` 16, fill `List/Item/Color/Text/Base`, line height 150%, no label / description styling (Item 3's `<h5>` + `<span>` are consumer markup). Row 56px (row minimum, base). Height: the code fix in progress removes the content slot's 46px default min height (accordion leftover), so the content-only row in code becomes the row minimum (56px base); the Figma `content` SLOT has no minimum either → resolved by `ef7202eb9`. `030cdbec7` baseline: Item 3 is ~63px (two-line `<h5>` + `<span>` consumer markup, its text at 16px body size; the previous 14px baseline was stale but inside the 5% diff tolerance) — the row minimum grown by content, consistent with the single-line 56px preview (read back: text 16 / 150% Regular, row 56) → pass.
+- `ItemInverted` (`6555:2540`, `size=lg`, `variant=link`) ↔ `list-inverted`: white label, description and caret, divider `#293485`, disabled `#656ea8`, row 72px → pass.
+
+0 mismatches, 0 repairs. Pending items closed on `030cdbec7` baselines: `show content` row height and `list-all-parts` (icon + label + description) both pass; no Figma change.
+
+History (08.12.2026, before the new cases): After the accordion split the Variations section (`6548:2187`) holds 10 `Item` previews (the `ItemAccordion` ones are deleted). The new baselines (`ca55542d3`) only changed `list-ordered` / `list-download`; `list-basic` (unchanged) is the only baseline with Item variations. Compared with `list-basic` Desktop linux:
+
+- `show label` ↔ Item 1: bold navy label, grey bottom border ✓
+- `show description` ↔ Item 2: regular navy description under the label ✓ (baseline also shows the label)
+- `show icon` ↔ Item 4: icon slot left of the text, text offset 32px (16 glyph + 16 gap) ✓; the Figma preview is blank because the slot `defaultFill: empty` (mapping decision, code `<slot name="icon">` renders only what is slotted)
+- `show content` ↔ Item 3: content slot in the text column ✓; Figma preview blank for the same reason
+
+**Not verified (6):** `show label · label size h1…h5` (5) and `all on` (1). These are missing because `list.visual.html` has **no case** for them — no `label-size` attribute anywhere in `test/`, and no item with icon, label, description and content together — so `/update-screenshots` will not produce them. `ItemInverted` is also unbaselined: the `inverted` section exists in `list.visual.html`, but `VARIANTS_HOST` in `list.variants.ts` leaves `inverted` out. Closing the gap needs new test cases (handoff to the component-engineer), not re-baselining. 0 mismatches, 0 repairs.
 
 ### 6f — pass
 

@@ -34,6 +34,7 @@
  * @prop --steps-step-color-selected: Text color for step labels (selected state).
  * @prop --steps-step-color-done: Text color for step labels (done state).
  * @prop --steps-step-color-invalid: Text color for step labels (invalid state).
+ * @prop --steps-step-color-disabled: Text color for step labels (disabled state).
  * @prop --steps-step-color-focus: Focus ring color for step buttons.
  * @prop --steps-step-opacity-disabled: Opacity of step labels (disabled state).
  * @prop --steps-step-gap: Space between the circle and its label (horizontal layout).
@@ -140,8 +141,7 @@
 :host(.is-vertical) #steplist::before {
   content: '';
   position: absolute;
-  left: calc(var(--_steps-circle-size) / 2);
-  transform: translateX(-50%);
+  inset-inline-start: calc(var(--_steps-circle-size) / 2 - var(--_steps-connector-height) / 2);
   top: calc(var(--_steps-circle-size) / 2);
   bottom: calc(var(--_steps-circle-size) / 2);
   width: var(--_steps-connector-height);
@@ -151,7 +151,7 @@
 
 @include mobile {
   :host(.is-vertical) #steplist::before {
-    left: calc(var(--_steps-circle-size-sm) / 2);
+    inset-inline-start: calc(var(--_steps-circle-size-sm) / 2 - var(--_steps-connector-height) / 2);
     top: calc(var(--_steps-circle-size-sm) / 2);
     bottom: calc(var(--_steps-circle-size-sm) / 2);
   }

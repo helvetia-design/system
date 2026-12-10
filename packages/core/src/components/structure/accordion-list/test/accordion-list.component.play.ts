@@ -328,6 +328,30 @@ test.describe('component', () => {
       expect(await markerColor(disabled)).not.toBe(await markerColor(enabled))
     })
 
+    test('should paint the disabled summary and marker in the grey disabled color', async ({ page }) => {
+      await page.mount(pair)
+      const disabled = rowAt(page, 1)
+      const resolve = (el: Element) => {
+        const probe = document.createElement('span')
+        probe.style.color = getComputedStyle(el).getPropertyValue('--icon-color').trim()
+        document.body.append(probe)
+        const color = getComputedStyle(probe).color
+        probe.remove()
+        return color
+      }
+
+      expect(await textColor(disabled)).toBe('rgb(116, 116, 116)')
+      expect(await disabled.marker.evaluate(resolve)).toBe('rgb(116, 116, 116)')
+    })
+
+    test('should keep the inverted disabled summary color', async ({ page }) => {
+      await page.mount(
+        `<ds-accordion-list inverted disabled><span slot="summary">Row</span><span slot="content">Content</span></ds-accordion-list>`,
+      )
+
+      expect(await textColor(rowAt(page, 0))).toBe('rgb(101, 110, 168)')
+    })
+
     test('should not react to hover or press when disabled', async ({ page }) => {
       await page.mount(pair)
       const enabled = rowAt(page, 0)
