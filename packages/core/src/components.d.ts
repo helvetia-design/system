@@ -3278,7 +3278,7 @@ export namespace Components {
         "visible": boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -5150,7 +5150,7 @@ declare global {
         new (): HTMLDsSnackbarElement;
     };
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface HTMLDsSpinnerElement extends Components.DsSpinner, HTMLStencilElement {
     }
@@ -8955,7 +8955,7 @@ declare namespace LocalJSX {
         "visible"?: boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         /**
@@ -10868,7 +10868,7 @@ declare module "@stencil/core" {
              */
             "ds-snackbar": LocalJSX.IntrinsicElements["ds-snackbar"] & JSXBase.HTMLAttributes<HTMLDsSnackbarElement>;
             /**
-             * Spinner displays an animated loading indicator with customizable color, size, and variation.
+             * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
              */
             "ds-spinner": LocalJSX.IntrinsicElements["ds-spinner"] & JSXBase.HTMLAttributes<HTMLDsSpinnerElement>;
             /**

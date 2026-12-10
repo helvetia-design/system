@@ -59,7 +59,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 0     | `ds-container`               | Structure  | –                                                      | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 0.7    | –         | 🟢 CSS-first  |
 | 0     | `ds-content`                 | Structure  | –                                                      | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 28.9   | –         | 🟢 Scoped     |
 | 0     | `ds-divider`                 | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 4.0    | –         | 🟢 CSS-first  |
-| 0     | `ds-spinner`                 | Indicators | –                                                      | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.7    | –         | 🟢 Scoped     |
+| 0     | `ds-spinner`                 | Indicators | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.7    | –         | 🟢 Scoped     |
 | 0     | `ds-table`                   | Structure  | –                                                      | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.5    | –         | 🟢 CSS-first  |
 | 0     | `ds-tooltip`                 | Overlays   | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.4    | –         | 🟢 Scoped     |
 | 1     | `ds-badge`                   | Indicators | `ds-icon`                                              | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 7.6    | –         | 🟢 Scoped     |

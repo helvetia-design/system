@@ -22,6 +22,8 @@ import { SPINNER_DOC_CONFIG, getSpinnerTabs } from './spinner.doc-config'
 
 `--ds-spinner-logo-enabled` is set per brand mode: `1` (Helvetia) shows the logo animation for `variation="logo"`, `0` forces the circle. Brand tokens own it; consumers must not set it. It is re-read when the spinner loads and before each animation, so late brand CSS is picked up. A brand mode switch while a spinner is mounted is not. See [Variants](/?path=/docs/components-indicators-spinner-variants-overview--documentation).
 
+`--spinner-animation-duration` (default `1.6s`) and `--spinner-animation-easing` (default linear) set the rotation loop of the animated element (the `inner` part). With reduced motion the duration is fixed at `6.4s`. In forced-colors mode the circle and logo use system colors (`GrayText`, `CanvasText`), so token colors do not apply there.
+
 <ComponentDesignTokens component="spinner" />
 
 <Footer />
