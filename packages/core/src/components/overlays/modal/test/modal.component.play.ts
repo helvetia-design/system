@@ -543,8 +543,9 @@ test.describe('component', () => {
       )
       const first = modalByName(page, 'First')
       const second = modalByName(page, 'Second')
-      await first.assertToBeOpen()
-      await second.assertToBeOpen()
+      // `open` is a plain attribute, so assertToBeOpen passes before hydration; the stack only knows hydrated modals.
+      await expect(first.el).toHaveClass(/is-open/)
+      await expect(second.el).toHaveClass(/is-open/)
 
       await dismiss(page)
 

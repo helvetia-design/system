@@ -6,9 +6,15 @@ const openModals = (): HTMLDsModalElement[] => {
   return (scope[STACK_KEY] ??= [])
 }
 
-export const pushOpenModal = (modal: HTMLDsModalElement): void => {
+// Declarative modals connect in an arbitrary order, so `byDocumentOrder` slots them in before the first open modal that follows them in the DOM.
+export const pushOpenModal = (modal: HTMLDsModalElement, byDocumentOrder = false): void => {
   const stack = openModals()
-  if (!stack.includes(modal)) stack.push(modal)
+  if (stack.includes(modal)) return
+  const index = byDocumentOrder
+    ? stack.findIndex(other => modal.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
+    : -1
+  if (index === -1) stack.push(modal)
+  else stack.splice(index, 0, modal)
 }
 
 export const removeOpenModal = (modal: HTMLDsModalElement): void => {
