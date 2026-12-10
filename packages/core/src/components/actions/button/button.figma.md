@@ -4,7 +4,7 @@
 > (plan `docs/plans/components/ds-button-square-plan.md`). Checkpoints:
 >
 > - Default variant 8572:2462 — **approved** by the user 08.12.2026; padding-x bound to `Square/PaddingX` after the Foundation publish.
-> - Component sets + Variations (stacks 8577:1839 / 8577:3507, cards 8577:4456 / 8577:4592) — built 08.12.2026, **approved** by the user 08.12.2026. No prototype reactions: `reactions` is not available in the `use_figma` runtime (wire hover / press by hand or in a later run).
+> - Component sets + Variations (stacks 8577:1839 / 8577:3507, cards 8577:4456 / 8577:4592) — built 08.12.2026, **approved** by the user 08.12.2026. No prototype reactions: the `use_figma` runtime exposes neither the `reactions` getter nor `setReactionsAsync` / `getReactionsAsync` ("no such property" on COMPONENT, re-checked 08.12.2026 on Button `6277:1671` too), so hover / press must be wired by hand in the Figma editor (pattern: `.claude/skills/ds-figma-build/PHASE-3-BUILD.md` → Interactions).
 > - Review (Run 7, `button.figma-validation.md`) — `fail` on script / runtime / stale-snapshot rows only; header VERSION + LAST UPDATED repaired.
 > - Copy me 6252:10 — unchanged (owner Button default 6430:12147, 0 overrides), verified 08.12.2026.
 > - Anatomy 6252:12 — `ButtonSquare (lg)` instance + B / C markers added 08.12.2026; B/C overlap repaired 08.12.2026 (B upright over the native's top-left corner, C nudged right over the icon, 6px head gap), **approved** by the user 08.12.2026.
