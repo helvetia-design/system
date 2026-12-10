@@ -256,31 +256,3 @@ test.describe('navigation variant', () => {
     await steps.assertStepNotSelected('second')
   })
 })
-
-test.describe('state text for assistive tech', () => {
-  test('adds visually hidden completed and error text in panels mode', async ({ page }) => {
-    await page.mount(`
-      <ds-steps>
-        <ds-step name="a" label="Cart" done></ds-step>
-        <ds-step name="b" label="Shipping" invalid></ds-step>
-        <ds-step name="c" label="Payment"></ds-step>
-      </ds-steps>
-    `)
-
-    await expect(page.locator('ds-step[name="a"] .step-state')).toHaveText('abgeschlossen')
-    await expect(page.locator('ds-step[name="b"] .step-state')).toHaveText('hat einen Fehler')
-    await expect(page.locator('ds-step[name="c"] .step-state')).toHaveCount(0)
-  })
-
-  test('adds state text in navigation mode', async ({ page }) => {
-    await page.mount(`
-      <ds-steps label="Checkout">
-        <ds-step name="first" label="Cart" done><a href="/first">Cart</a></ds-step>
-        <ds-step name="second" label="Shipping" invalid><a href="/second">Shipping</a></ds-step>
-      </ds-steps>
-    `)
-
-    await expect(page.locator('ds-step[name="first"] .step-state')).toHaveText('abgeschlossen')
-    await expect(page.locator('ds-step[name="second"] .step-state')).toHaveText('hat einen Fehler')
-  })
-})

@@ -18,7 +18,7 @@
         },
         {
           "name": "slot",
-          "text": "summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion."
+          "text": "summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control."
         },
         {
           "name": "part",
@@ -30,7 +30,7 @@
         },
         {
           "name": "part",
-          "text": "summary - The summary element that wraps the label, marker and the toggle button."
+          "text": "summary - The summary element that serves as the toggle button."
         },
         {
           "name": "part",
@@ -832,7 +832,7 @@
         },
         {
           "name": "summary",
-          "docs": "The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion."
+          "docs": "The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control."
         }
       ],
       "parts": [
@@ -854,7 +854,7 @@
         },
         {
           "name": "summary",
-          "docs": "The summary element that wraps the label, marker and the toggle button."
+          "docs": "The summary element that serves as the toggle button."
         }
       ],
       "customStates": [],
@@ -2026,11 +2026,6 @@
           },
           {
             "name": "summary",
-            "type": "Locator",
-            "docs": ""
-          },
-          {
-            "name": "toggle",
             "type": "Locator",
             "docs": ""
           },
@@ -17142,11 +17137,7 @@
         },
         {
           "name": "slot",
-          "text": "header - Content displayed in the card header."
-        },
-        {
-          "name": "slot",
-          "text": "footer - Content displayed in the card footer."
+          "text": "picture - Image shown above the card, used with image-teaser."
         },
         {
           "name": "part",
@@ -17755,10 +17746,6 @@
           "docs": "Border radius of the card."
         },
         {
-          "name": "--card-p",
-          "docs": "Padding inside the card."
-        },
-        {
           "name": "--card-gap",
           "docs": "Gap between card sections."
         },
@@ -17767,20 +17754,20 @@
           "docs": "Box shadow of the card."
         },
         {
-          "name": "--card-header-background",
-          "docs": "Background color of the card header."
+          "name": "--card-pl",
+          "docs": "Left padding inside the card."
         },
         {
-          "name": "--card-header-p",
-          "docs": "Padding inside the header section."
+          "name": "--card-pr",
+          "docs": "Right padding inside the card."
         },
         {
-          "name": "--card-footer-background",
-          "docs": "Background color of the card footer."
+          "name": "--card-pt",
+          "docs": "Top padding inside the card."
         },
         {
-          "name": "--card-footer-p",
-          "docs": "Padding inside the footer section."
+          "name": "--card-pb",
+          "docs": "Bottom padding inside the card."
         }
       ],
       "slots": [
@@ -17789,16 +17776,8 @@
           "docs": "The main card content."
         },
         {
-          "name": "footer",
-          "docs": "Content displayed in the card footer."
-        },
-        {
-          "name": "header",
-          "docs": "Content displayed in the card header."
-        },
-        {
           "name": "picture",
-          "docs": ""
+          "docs": "Image shown above the card, used with image-teaser."
         }
       ],
       "parts": [
@@ -19193,10 +19172,6 @@
         {
           "name": "slot",
           "text": "- Action buttons or controls."
-        },
-        {
-          "name": "part",
-          "text": "card-actions - The card actions container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19228,7 +19203,7 @@
           "mutable": false,
           "attr": "align",
           "reflectToAttr": false,
-          "docs": "The value of the button, which is submitted with the form data.",
+          "docs": "Horizontal alignment of the action buttons from tablet up.",
           "docsTags": [],
           "values": [
             {
@@ -19262,12 +19237,7 @@
           "docs": "Action buttons or controls."
         }
       ],
-      "parts": [
-        {
-          "name": "card-actions",
-          "docs": "The card actions container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19282,10 +19252,6 @@
         {
           "name": "slot",
           "text": "- The card content (text, images, etc.)."
-        },
-        {
-          "name": "part",
-          "text": "card-content - The card content container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19302,12 +19268,7 @@
           "docs": "The card content (text, images, etc.)."
         }
       ],
-      "parts": [
-        {
-          "name": "card-content",
-          "docs": "The card content container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19315,17 +19276,13 @@
     {
       "fileName": "card-header.tsx",
       "tag": "ds-card-header",
-      "overview": "Card header renders the header section of a card with optional layout direction for title and image/icon.",
+      "overview": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "usage": {},
-      "docs": "Card header renders the header section of a card with optional layout direction for title and image/icon.",
+      "docs": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "docsTags": [
         {
           "name": "slot",
           "text": "- Header content (title, icon, image, etc.)."
-        },
-        {
-          "name": "part",
-          "text": "card-header - The card header container element."
         }
       ],
       "encapsulation": "shadow",
@@ -19384,12 +19341,7 @@
           "docs": "Header content (title, icon, image, etc.)."
         }
       ],
-      "parts": [
-        {
-          "name": "card-header",
-          "docs": "The card header container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -19397,9 +19349,9 @@
     {
       "fileName": "card-subtitle.tsx",
       "tag": "ds-card-subtitle",
-      "overview": "Card subtitle renders a subtitle heading for cards with an optional inverted style.",
+      "overview": "Card subtitle renders secondary text below the card title.",
       "usage": {},
-      "docs": "Card subtitle renders a subtitle heading for cards with an optional inverted style.",
+      "docs": "Card subtitle renders secondary text below the card title.",
       "docsTags": [
         {
           "name": "slot",
@@ -51532,27 +51484,23 @@
         },
         {
           "name": "slot",
-          "text": "helper - The helper or hint text below the radio."
-        },
-        {
-          "name": "slot",
           "text": "hint - A `ds-hint` shown alongside the label. In tile layout it is positioned in the top right corner."
         },
         {
           "name": "part",
-          "text": "label - The label wrapper element."
+          "text": "label - The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "part",
-          "text": "input - The native HTML input element."
+          "text": "input - The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "part",
-          "text": "slot - The content slot wrapper."
+          "text": "slot - The label text: the default slot content, or the `label` prop when the slot is empty."
         },
         {
           "name": "part",
-          "text": "hint - The hint slot wrapper."
+          "text": "hint - The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         }
       ],
       "encapsulation": "shadow",
@@ -51600,7 +51548,7 @@
           "mutable": true,
           "attr": "checked",
           "reflectToAttr": true,
-          "docs": "If `true`, the checkbox is selected.",
+          "docs": "If `true`, the radio is selected.",
           "docsTags": [
             {
               "name": "default",
@@ -51824,7 +51772,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -51853,7 +51801,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.",
           "docsTags": [
             {
               "name": "default",
@@ -51996,7 +51944,7 @@
           },
           "signature": "setFocus() => Promise<void>",
           "parameters": [],
-          "docs": "Sets the focus on the checkbox input element.",
+          "docs": "Sets the focus on the radio input element.",
           "docsTags": []
         }
       ],
@@ -52019,7 +51967,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle loses focus.",
+          "docs": "Emitted when the radio loses focus.",
           "docsTags": []
         },
         {
@@ -52061,7 +52009,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle has focus.",
+          "docs": "Emitted when the radio has focus.",
           "docsTags": []
         }
       ],
@@ -52161,16 +52109,16 @@
         {
           "name": "--radio-tile-gutter",
           "docs": "Gutter between tile columns."
+        },
+        {
+          "name": "--radio-tile-hint-reserve",
+          "docs": "Inline-end space reserved for the hint in a tile, so the label does not run under it."
         }
       ],
       "slots": [
         {
           "name": "",
           "docs": "The radio label content."
-        },
-        {
-          "name": "helper",
-          "docs": "The helper or hint text below the radio."
         },
         {
           "name": "hint",
@@ -52180,19 +52128,19 @@
       "parts": [
         {
           "name": "hint",
-          "docs": "The hint slot wrapper."
+          "docs": "The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         },
         {
           "name": "input",
-          "docs": "The native HTML input element."
+          "docs": "The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "label",
-          "docs": "The label wrapper element."
+          "docs": "The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "slot",
-          "docs": "The content slot wrapper."
+          "docs": "The label text: the default slot content, or the `label` prop when the slot is empty."
         }
       ],
       "customStates": [],
@@ -52657,6 +52605,33 @@
             "Radio",
             "Tile",
             "Padding"
+          ]
+        },
+        {
+          "name": "🧩 Component / Radio / Tile / Hint / Reserve",
+          "cssVarName": "--ds-radio-tile-hint-reserve",
+          "value": "{🔗 Alias.↔️ Space.Gap.XL}",
+          "nativeValue": "{\"value\":2,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-32",
+              "figmaName": "Global / Dimension / Space / 32"
+            },
+            {
+              "cssVar": "--ds-space-gap-xl",
+              "figmaName": "Alias / Space / Gap / XL"
+            },
+            {
+              "cssVar": "--ds-radio-tile-hint-reserve",
+              "figmaName": "Component / Radio / Tile / Hint / Reserve"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Radio",
+            "Tile",
+            "Hint",
+            "Reserve"
           ]
         },
         {
@@ -54112,6 +54087,46 @@
         {
           "name": "slot",
           "text": "invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "slot",
+          "text": "label - Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "slot",
+          "text": "description - Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "slot",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "slot",
+          "text": "end - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "inner - The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "part",
+          "text": "label - The group legend."
+        },
+        {
+          "name": "part",
+          "text": "control - The container that lays out the radios."
+        },
+        {
+          "name": "part",
+          "text": "description - The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "part",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "end - Not supported in a radio group."
         }
       ],
       "encapsulation": "shadow",
@@ -54203,7 +54218,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the input. The default value is `primary`.",
+          "docs": "Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.",
           "docsTags": [
             {
               "name": "default",
@@ -54611,7 +54626,7 @@
           "mutable": false,
           "attr": "loading",
           "reflectToAttr": true,
-          "docs": "Shows a loading indicator at the end of the input and replaces the end slot content.",
+          "docs": "Shows a loading indicator at the end of the group.",
           "docsTags": [
             {
               "name": "default",
@@ -54669,7 +54684,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -54698,7 +54713,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.",
           "docsTags": [
             {
               "name": "default",
@@ -54763,7 +54778,7 @@
           "mutable": false,
           "attr": "tile-color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the tile checkbox.",
+          "docs": "Defines the color of the tile radio.",
           "docsTags": [],
           "values": [
             {
@@ -54982,11 +54997,52 @@
           "docs": "The radio items to display inside the group."
         },
         {
+          "name": "description",
+          "docs": "Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
           "name": "invalid-text",
           "docs": "Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "label",
+          "docs": "Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
         }
       ],
-      "parts": [],
+      "parts": [
+        {
+          "name": "control",
+          "docs": "The container that lays out the radios."
+        },
+        {
+          "name": "description",
+          "docs": "The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
+          "name": "inner",
+          "docs": "The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "label",
+          "docs": "The group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
+        }
+      ],
       "customStates": [],
       "listeners": [
         {

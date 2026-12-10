@@ -89,8 +89,7 @@ test.describe('contrast inverted', () => {
   test('focus ring >= 3:1', async ({ page }) => {
     const accordion = await mountInverted(page)
     await page.keyboard.press('Tab')
-    // the toggle button takes focus; the ring is drawn on the summary wrapper around it
-    await expect(new DsAccordion(accordion).toggle).toBeFocused()
+    await expect(shadowSummary(accordion)).toBeFocused()
     const result = await contrast(shadowSummary(accordion), 'focus')
     expect(result.ratio, JSON.stringify(result)).toBeGreaterThanOrEqual(3)
   })

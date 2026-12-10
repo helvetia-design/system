@@ -42,37 +42,6 @@
 @include accordion-shared.base();
 
 //
-// Toggle button: stretched, invisible hit area behind the label (a sibling of the slot).
-// ds-accordion only; ds-accordion-list's summary is itself the button.
-:host #toggle {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: inherit;
-  background: transparent;
-  appearance: none;
-  cursor: pointer;
-  outline: none;
-}
-
-:host #summary #label,
-:host #summary #marker {
-  position: relative;
-}
-
-:host #summary.ds-button:has(#toggle:focus-visible):not(:active) {
-  @include focus-shadow(var(--_button-focus-shadow));
-}
-
-:host(.is-disabled) #toggle {
-  cursor: default;
-}
-
-//
 // Summary as a title and visual levels
 :host(.is-title) {
   @include typo.mod(accordion-summary, 'accordion-summary-title-typo');

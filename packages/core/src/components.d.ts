@@ -3372,7 +3372,6 @@ export namespace Components {
           * @default 0
          */
         "activeIndex": number;
-        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true`, the step cannot be selected.
           * @default false

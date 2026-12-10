@@ -277,8 +277,7 @@ test.describe('component', () => {
     await expect(tooltip).toHaveAttribute('aria-hidden', 'true')
 
     await nativeButton.hover()
-    await expect(tooltip).toHaveAttribute('data-presented')
-    await expect(tooltip).toHaveAttribute('aria-hidden', 'true')
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
   })
 
   test('should not derive aria-label from a11yTitle when the button has text', async ({ page }) => {

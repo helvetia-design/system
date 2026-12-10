@@ -178,7 +178,7 @@ export class CarouselItem implements DsComponentInterface {
       <Host
         class={hostClass}
         role="group"
-        aria-roledescription={this.i18nSlide.slide.toLowerCase()}
+        aria-roledescription={this.i18nSlide.slide}
         aria-label={
           this.count > 0
             ? `${this.index} ${this.i18nSlide.slideOf} ${this.count}`

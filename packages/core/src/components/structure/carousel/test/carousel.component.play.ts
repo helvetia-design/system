@@ -321,7 +321,7 @@ test.describe('accessible names', () => {
     const second = page.locator('ds-carousel-item[name="s2"]')
 
     await expect(second).toHaveAttribute('role', 'group')
-    await expect(second).toHaveAttribute('aria-roledescription', 'folie')
+    await expect(second).toHaveAttribute('aria-roledescription', 'Folie')
     await expect(second).toHaveAttribute('aria-label', '2 von 3')
   })
 })

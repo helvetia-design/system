@@ -1,15 +1,7 @@
-import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State } from '@stencil/core'
+import { Component, Element, Event, EventEmitter, h, Host, Prop } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import {
-  DsComponentInterface,
-  DsConfigObserver,
-  DsConfigState,
-  DsLanguage,
-  ListenToConfig,
-  defaultConfig,
-} from '@global'
+import { DsComponentInterface } from '@global'
 import { Logger, type LogInstance, Required, Type } from '@utils'
-import { i18nDsStep } from './step.i18n'
 
 /**
  * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
@@ -21,7 +13,7 @@ import { i18nDsStep } from './step.i18n'
   styleUrl: 'step.host.scss',
   shadow: true,
 })
-export class Step implements DsComponentInterface, DsConfigObserver {
+export class Step implements DsComponentInterface {
   log!: LogInstance
 
   @Logger('step')
@@ -30,8 +22,6 @@ export class Step implements DsComponentInterface, DsConfigObserver {
   }
 
   @Element() el!: HTMLStencilElement
-
-  @State() language: DsLanguage = defaultConfig.language
 
   /**
    * PUBLIC PROPERTY API
@@ -132,15 +122,6 @@ export class Step implements DsComponentInterface, DsConfigObserver {
    */
 
   /**
-   * @internal define config for the component
-   */
-  @Method()
-  @ListenToConfig()
-  async configChanged(state: DsConfigState): Promise<void> {
-    this.language = state.language
-  }
-
-  /**
    * EVENT HANDLERS
    * ─────────────────────────────────────────────────────
    */
@@ -188,10 +169,6 @@ export class Step implements DsComponentInterface, DsConfigObserver {
       </span>
     )
 
-    const i18n = i18nDsStep[this.language]
-    const stateText = this.done ? i18n.completed : this.invalid ? i18n.error : ''
-    const stateNode = stateText && <span class="step-state">{stateText}</span>
-
     if (this.navigation) {
       return (
         <Host role="listitem" class={hostClass}>
@@ -199,7 +176,6 @@ export class Step implements DsComponentInterface, DsConfigObserver {
             {circleContent}
           </span>
           <slot />
-          {stateNode}
           <span class="connector" aria-hidden="true" />
         </Host>
       )
@@ -217,7 +193,6 @@ export class Step implements DsComponentInterface, DsConfigObserver {
       >
         <span class="circle">{circleContent}</span>
         {this.label && <span class="step-label">{this.label}</span>}
-        {stateNode}
         <span class="connector" aria-hidden="true" />
       </Host>
     )

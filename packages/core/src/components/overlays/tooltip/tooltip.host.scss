@@ -89,7 +89,7 @@
   z-index: var(--_tooltip-z-index);
 }
 
-:host([data-presented]) [part='container'] {
+:host([aria-hidden='false']) [part='container'] {
   // ds-token-check: intentional — binary visibility toggle, not a themeable value
   opacity: 1;
   visibility: visible;

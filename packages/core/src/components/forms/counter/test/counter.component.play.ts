@@ -144,7 +144,7 @@ test.describe('disabled', () => {
     await counter.assertToBeDisabled()
     expect(await getFormEntries(page)).not.toContainEqual(['quantity', expect.anything()])
 
-    await page.locator('fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
+    await page.locator('form > fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
     await page.waitForChanges()
 
     expect(await getFormEntries(page)).toContainEqual(['quantity', expect.anything()])
@@ -256,12 +256,12 @@ test.describe('semantics', () => {
     await expect(counter.el.getByTestId('ds-counter-value')).toHaveAttribute('aria-live', 'polite')
   })
 
-  test('should not render a group role without a label', async ({ page }) => {
-    await page.mount(`<ds-counter value="3"></ds-counter>`)
+  test('should keep the group role and description link without a label', async ({ page }) => {
+    await page.mount(`<ds-counter description="Anzahl Artikel" value="3"></ds-counter>`)
     const counter = new DsCounter(page.locator('ds-counter'))
 
-    await expect(counter.el.getByRole('group')).toHaveCount(0)
-    await expect(counter.el.locator('#counter')).not.toHaveAttribute('aria-labelledby')
+    await expect(counter.el.getByRole('group')).toHaveCount(1)
+    await expect(counter.el.getByRole('group')).toHaveAttribute('aria-describedby', 'description')
   })
 })
 

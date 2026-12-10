@@ -507,6 +507,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
     return (
       <Field
         disabled={this.isDisabled || this.readonly}
+        role="fieldset"
         color={this.color}
         invalid={this.invalid}
         label={this.label}
@@ -515,14 +516,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
         required={this.required}
         language={this.language}
       >
-        <div
-          id="counter"
-          part="counter"
-          role={this.label ? 'group' : undefined}
-          aria-labelledby={this.label ? 'label' : undefined}
-          onKeyDown={this.handleKeyDown}
-          {...this.inheritedAttributes}
-        >
+        <div id="counter" part="counter" onKeyDown={this.handleKeyDown} {...this.inheritedAttributes}>
           <ds-button
             ref={el => (this.decreaseButtonEl = el as HTMLDsButtonElement)}
             part="decrease"

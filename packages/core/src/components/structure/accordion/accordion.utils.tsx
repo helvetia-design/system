@@ -20,18 +20,11 @@ export const shouldCloseForGroup = (self: { id: string; group: string; open: boo
   return self.open
 }
 
-/**
- * `true` when the click hit a nested interactive element of the summary, which must not toggle.
- * The summary's own toggle button (`toggleEl`) is not nested: clicking it must toggle.
- */
-export const isNestedInteractiveClick = (event: MouseEvent, toggleEl?: HTMLElement) => {
+/** `true` when the click hit a nested interactive element of the summary, which must not toggle. */
+export const isNestedInteractiveClick = (event: MouseEvent) => {
   const target = event.target as HTMLElement
   const interactiveElement = target.closest('a, button, input, ds-toggle, ds-checkbox')
-  return (
-    !!interactiveElement &&
-    interactiveElement !== (event.currentTarget as HTMLElement) &&
-    interactiveElement !== toggleEl
-  )
+  return !!interactiveElement && interactiveElement !== (event.currentTarget as HTMLElement)
 }
 
 export const emitToggle = (

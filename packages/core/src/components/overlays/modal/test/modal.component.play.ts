@@ -509,7 +509,7 @@ test.describe('component', () => {
     await page.evaluate(() => (document.querySelector('ds-modal') as any).present())
     await ds.assertToBeOpen()
     await page.waitForChanges()
-    await expect(tooltip).not.toHaveAttribute('data-presented')
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'true')
 
     // Programmatic refocus (what showModal() does on open) must not present the tooltip either.
     await page.evaluate(() => {
@@ -521,11 +521,11 @@ test.describe('component', () => {
       button.focus()
     })
     await page.waitForChanges()
-    await expect(tooltip).not.toHaveAttribute('data-presented')
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'true')
 
     await page.keyboard.press('Tab')
     await page.keyboard.press('Shift+Tab')
-    await expect(tooltip).toHaveAttribute('data-presented', '')
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
   })
 })
 

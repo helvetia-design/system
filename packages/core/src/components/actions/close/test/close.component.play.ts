@@ -33,20 +33,6 @@ test.describe('component', () => {
     await expect(tooltip).toHaveText('Schliessen')
 
     await nativeButton.hover()
-    await expect(tooltip).toHaveAttribute('data-presented')
-    await expect(tooltip).toHaveAttribute('aria-hidden', 'true')
-  })
-})
-
-test.describe('tooltip', () => {
-  test('should be visual-only for assistive tech since it repeats the button name', async ({ page }) => {
-    await page.mount(`<ds-close></ds-close>`)
-    const dsClose = new DsClose(page.locator('ds-close'))
-    const button = dsClose.el.getByRole('button')
-
-    await expect(button).toHaveAccessibleName(/.+/)
-    await expect(button).not.toHaveAttribute('aria-describedby')
-    await button.focus()
-    await expect(dsClose.el.locator('ds-tooltip')).toHaveAttribute('aria-hidden', 'true')
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
   })
 })
