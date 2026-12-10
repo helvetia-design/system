@@ -10,11 +10,11 @@
     "play:run": "pnpm exec playwright test"
   },
   "dependencies": {
-    "@angular/common": "22.3.0",
-    "@angular/compiler": "22.3.0",
-    "@angular/core": "22.3.0",
-    "@angular/forms": "22.3.0",
-    "@angular/platform-browser": "22.3.0",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
     "@helvetia-design/angular": "workspace:*",
     "@helvetia-design/styles": "workspace:*",
     "@helvetia-design/tokens": "workspace:*",
@@ -24,7 +24,7 @@
   "devDependencies": {
     "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
-    "@angular/compiler-cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.2",
     "eslint": "catalog:",
     "typescript": "6.0.3"
   }
