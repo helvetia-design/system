@@ -402,6 +402,15 @@ transition: null }` (instant). Both triggers revert by themselves on mouse-leave
 - A CSS `transition` in code is not copied into Figma — note it in the mapping file.
 - Set reactions after the grid is final (variants recreated later lose them).
 
+**Fallback — the human wires them.** Only when `setReactionsAsync` / `node.reactions` throws
+`no such property … on COMPONENT node` (the MCP runtime did 08–09.12.2026, then worked again;
+retry once first). Then: run `figma-check-set.mjs` (`PHASE-4-VALIDATE.md` → step 0) — its
+`reactions` result lists every expected reaction per set as
+`<fromId> <TRIGGER> <toId>  # <variant> → state=<target>` — and hand that list to the user as a
+**⛔ gate**: they wire it in Figma's Prototype tab (select the variant → `+` → trigger
+`While hovering` / `While pressing` → `Change to` → target state, instant). Phase 4e checks the
+result.
+
 ### Variations
 
 The second section of the `Documentation` column, right after Copy me, shows every `show <name>` layer turned on, so
