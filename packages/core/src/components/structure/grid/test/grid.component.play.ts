@@ -1,4 +1,4 @@
-import { expect, test } from '@helvetia-design/playwright'
+import { type DsPage, expect, test } from '@helvetia-design/playwright'
 
 const padTop = (page: any, sel: string) =>
   page.locator(sel).evaluate((el: Element) => parseFloat(getComputedStyle(el).paddingTop))
@@ -27,5 +27,30 @@ test.describe('grid row gap', () => {
     await expect(page.locator('#n')).toBeVisible()
     expect(await padTop(page, '#o')).toBeGreaterThan(16)
     expect(await padTop(page, '#n')).toBe(16)
+  })
+})
+
+test.describe('mobile offset', () => {
+  test.use({ viewport: { width: 400, height: 800 } })
+
+  const offsetRatio = (page: DsPage, sel: string) =>
+    page
+      .locator(sel)
+      .evaluate((el: HTMLElement) => parseFloat(getComputedStyle(el).marginLeft) / el.parentElement!.clientWidth)
+
+  test('should offset the column by 80% with mobile:is-offset-four-fifths', async ({ page }) => {
+    await page.mount(
+      `<div class="ds-grid is-mobile"><div class="ds-col is-narrow mobile:is-offset-four-fifths" id="c">A</div></div>`,
+    )
+    await expect(page.locator('#c')).toBeVisible()
+    expect(await offsetRatio(page, '#c')).toBeCloseTo(0.8, 2)
+  })
+
+  test('should keep the deprecated mobile-offset-four-fifths working', async ({ page }) => {
+    await page.mount(
+      `<div class="ds-grid is-mobile"><div class="ds-col is-narrow mobile-offset-four-fifths" id="c">A</div></div>`,
+    )
+    await expect(page.locator('#c')).toBeVisible()
+    expect(await offsetRatio(page, '#c')).toBeCloseTo(0.8, 2)
   })
 })
