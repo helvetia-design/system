@@ -5,9 +5,9 @@ import {
   dsBrowser,
   getRootElement,
   removeEventListener,
+  topmostOpenModal,
 } from '@utils'
 import { ModalController, ModalOptions } from './modal.interfaces'
-import { topmostOpenModal } from './modal.stack'
 
 export type { ModalOptions, ModalController } from './modal.interfaces'
 

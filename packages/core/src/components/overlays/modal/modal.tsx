@@ -1,9 +1,17 @@
 import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, wait, motionDurationMs, ScrollHandler, Type } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  wait,
+  motionDurationMs,
+  pushOpenModal,
+  removeOpenModal,
+  ScrollHandler,
+  Type,
+} from '@utils'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
 import { ModalPresentDetail, ModalDismissDetail } from './modal.interfaces'
-import { pushOpenModal, removeOpenModal } from './modal.stack'
 
 /**
  * Modal displays content in a dialog overlay using the native dialog element.
