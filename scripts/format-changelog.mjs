@@ -70,7 +70,8 @@ const LINK_RE = /\s*\(\s(\[[^\]]*\]\([^)]*\)|null)\)$/
 /**
  * Regroups changeset bullets (one per changeset, one `**scope**: text` per line) into one
  * bullet per scope, sorted by scope. Every line keeps its changeset's PR/commit link.
- * `⭐` lines are also pushed to `highlights`, without the link.
+ * `⭐` lines (before the label or before the text) are also pushed to `highlights`, without
+ * the link. A text repeated within a scope ("Internal improvements.") is listed once.
  */
 function groupByScope(bullets, highlights) {
   const groups = new Map()
@@ -83,17 +84,19 @@ function groupByScope(bullets, highlights) {
     const link = first.match(LINK_RE)?.[1]
     const suffix = link && link !== 'null' ? ` (${link})` : ''
     let entry
-    for (const line of [first.replace(LINK_RE, ''), ...rest]) {
+    for (const rawLine of [first.replace(LINK_RE, ''), ...rest]) {
+      const line = rawLine.replace(/^⭐\s*/, '')
       const [, scope, text] = line.match(SCOPED_RE) ?? []
       if (scope === undefined && entry) {
         entry.text += ` ${line}` // wrapped line of the previous entry
         continue
       }
-      entry = { text: (text ?? line).replace(/^⭐\s*/, ''), starred: (text ?? line).startsWith('⭐') }
+      const body = text ?? line
       const key = scope ?? 'core'
+      entry = { text: body.replace(/^⭐\s*/, ''), suffix }
+      if (line !== rawLine || body.startsWith('⭐')) highlights.push({ scope: key, entry })
+      if (groups.get(key)?.some(e => e.text === entry.text)) continue
       groups.set(key, [...(groups.get(key) ?? []), entry])
-      if (entry.starred) highlights.push({ scope: key, entry })
-      entry.suffix = suffix
     }
   }
   return [...groups]

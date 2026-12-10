@@ -11,21 +11,28 @@ const block = `## 1.2.0
 
 - **card**: New wide layout. ( [#2](https://x/2))
 
+- ⭐ **popup**: \`role\` is renamed to \`panelRole\`. ( [#4](https://x/4))
+
 ### Patch Changes
 
 - **card**: No longer clips. ( null)
+
+- **core**: Internal improvements. ( [#5](https://x/5))
+
+- **core**: Internal improvements. ( [#6](https://x/6))
 
 - **deps**: dependency updates ( [#3](https://x/3))
   - a: 1 → 2
 `
 
 describe('formatVersionBlock', () => {
-  it('groups lines by scope across changesets and lifts ⭐ lines into Highlights', () => {
+  it('groups lines by scope, lifts ⭐ lines into Highlights, lists a repeated line once', () => {
     expect(formatVersionBlock(block)).toBe(`## 1.2.0
 
 ### 🌟 Highlights
 
 - **card**: New \`href\` prop (see docs).
+- **popup**: \`role\` is renamed to \`panelRole\`.
 
 ### ✨ Features
 
@@ -33,10 +40,12 @@ describe('formatVersionBlock', () => {
 - **card**
   - New \`href\` prop (see docs). ([#1](https://x/1))
   - New wide layout. ([#2](https://x/2))
+- **popup**: \`role\` is renamed to \`panelRole\`. ([#4](https://x/4))
 
 ### 🩹 Fixes
 
 - **card**: No longer clips.
+- **core**: Internal improvements. ([#5](https://x/5))
 
 ### 🧱 Updated Dependencies
 
