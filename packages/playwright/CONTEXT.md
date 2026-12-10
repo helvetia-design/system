@@ -228,7 +228,7 @@ const staticImage = visualBaseline(TAG, `${TAG}.ssr.play.ts`)
 await expectScreenshot(el, staticImage(`${variant}-ssr-static`))
 ```
 
-The `/update-screenshots` bot (`.github/workflows/screenshots.yml`) only runs the visual projects. It never writes SSR baselines. Update `-ssr-static` baselines locally in the Playwright Linux image on amd64 (`docker run --platform linux/amd64 mcr.microsoft.com/playwright:v1.59.1-noble`). The arm64 build of the image renders differently than CI. Never run `--update-snapshots` with the `🧬 SSR` project and without a filter: its template points at the visual baselines, so it would overwrite them with the server render. Limit it to the `-ssr-static` tests with `-g`.
+The `/update-screenshots` bot (`.github/workflows/screenshots.yml`) runs the `🧬 SSR` project after the visual projects and discards anything SSR writes into the visual baseline folders, so from the SSR run it only keeps `-ssr-static` baselines. To update them locally instead, use the Playwright Linux image on amd64 (`docker run --platform linux/amd64 mcr.microsoft.com/playwright:v1.59.1-noble`). The arm64 build of the image renders differently than CI. Never run `--update-snapshots` with the `🧬 SSR` project and without a filter: its template points at the visual baselines, so it would overwrite them with the server render. Limit it to the `-ssr-static` tests with `-g`.
 
 Client-only components (`ds-modal`, `ds-toast`, `ds-snackbar`, see ADR 0031) keep `mountSsr()` with an inline snippet.
 
