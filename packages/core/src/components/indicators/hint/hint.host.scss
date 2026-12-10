@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
@@ -91,6 +92,8 @@
     cursor: pointer;
     color: var(--_hint-trigger-color-icon-base);
     --icon-color: var(--_hint-trigger-color-icon-base);
+    // scoped SSR: the document's `button` font rule would otherwise reach this light-DOM button
+    font: revert;
     line-height: 0;
     transition: color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 

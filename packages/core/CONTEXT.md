@@ -385,15 +385,44 @@ on `@helvetia-design/react`, and a client-only carve-out for the Modal/Toast/Sna
 idioms) is the next ticket — see
 [ADR-0031](../../docs/adr/0031-ssr-hydrate-build.md).
 
-`extras.addGlobalStyleToComponents: true` makes the hydrate build prepend a
-`<style>` with the `globalStyle` (`src/global/global.scss`) to every
-declarative shadow root. Without it the server markup has no reset and native
-elements keep their UA margins (#326). The client keeps that `<style>` after
-hydration, because it has no `sty-id`. Cost: about 2.5 KB of CSS per shadow
-root in the SSR output. Known limitation: Stencil (4.45.x) does not set the
-CSP `nonce` on this `<style>`, while component styles get it from
-`<meta name="csp-nonce">`. With a nonce-based `style-src` policy the browser
-blocks the reset in SSR markup.
+**Shadow-root reset.** Stencil's `extras.addGlobalStyleToComponents` would prepend the whole `globalStyle` (about
+2.5 KB, mostly the `:not(:defined)` gate) to every declarative shadow root, and the client never adds it to a root
+that already exists (#326, #478). It is `false`. The reset (minireset + `:host` box-sizing, about 0.5 KB) lives in
+`src/reset.scss`, and every `shadow: true` component `@use`s it first in its style file, so a shadow root carries
+one `<style sty-id>`. `global/global.scss` (the document stylesheet) reuses it next to the gate. A new shadow
+component needs `@use '<rel>/reset';` as the first `@use`; `config/shadow-reset.spec.ts` fails without it.
+Scoped components get it too. Cost: about 0.5 KB per component style. See [ADR 0044](../../docs/adr/0044-shadow-root-reset-in-component-styles.md).
+
+**CSP nonce.** The reset is part of the component style, which Stencil stamps with the nonce from
+`<meta name="csp-nonce">` (#477). Consumers only need `<meta name="csp-nonce" content="<nonce>">` in the
+server-rendered `<head>`, no `'unsafe-inline'`. Scoped output (ADR-0042) hoists the component styles, reset included,
+into `<head>` with the nonce. Covered by `text.ssr.play.ts` (`csp nonce`).
+
+**Scoped mode (plain HTML / CMS).** `renderToString` also accepts
+`serializeShadowRoot: 'scoped'`. It needs `fullDocument: true`: the component styles are hoisted once
+into `<head>` (`false` leaves them out), and the client converts the scoped light DOM to shadow DOM on
+hydration. On a 1245-element page (mixed config) it ships about 290 KB gzip against 2.0 MB for DSD, has every
+component ready about three times sooner, with the same CLS (0.001); figures in ADR 0042. Only for CMS and plain-HTML pages; framework
+apps (React, Next.js, Angular, …) stay on shadow DOM / DSD.
+
+**Mixed mode (recommended for CMS).** Stencil also takes per-tag modes:
+`serializeShadowRoot: { default: 'scoped', 'declarative-shadow-dom': [...tags] }`. `@helvetia-design/core/ssr`
+exports that object as `ssrSerializeShadowRoot` (a plain `.mjs`, no browser runtime): most components render
+scoped, the families with complex internals (navbar, footer, carousel, datepicker, slider, tabs, steps,
+segment, pagination, overlays, select, phone/number/file inputs, counter) always render as DSD. A scoped
+component nested in one of them gets its style copied into that shadow root by Stencil, so nothing is
+unstyled before hydration (guarded by `src/utils/test/ssr-mixed.ssr.play.ts`). The list moves whole
+families together; `config/ssr.spec.ts` checks every tag exists.
+The same module exports `ssrRenderOptions` = `{ fullDocument: true, serializeShadowRoot: ssrSerializeShadowRoot, maxHydrateCount: Number.MAX_SAFE_INTEGER }`,
+the ready `renderToString` options for CMS pages: Stencil renders only `maxHydrateCount` components (default 300, checked in
+`connectElement`) and leaves later ones as bare unstyled tags, and scoped mode needs `fullDocument`. The generated React
+server wrappers build their `renderToString` options themselves (no `maxHydrateCount` passthrough), so their `hydrateModule`
+is `@helvetia-design/core/ssr-hydrate` (`ssr-hydrate.mjs`): Stencil's hydrate module with `renderToString`/`hydrateDocument`
+defaulting `maxHydrateCount` to the same unlimited value. Guarded by `apps/integration-next/e2e/ssr.spec.ts` (`/many`).
+
+DSD output keeps one inline `<style>` per shadow root (ADR 0045): gzip cannot dedupe the repeated component styles (32 KB window), brotli can (demo, `repeat=10`: DSD HTML 2.2 MB gzip, 77 KB brotli-5). Consumers serving SSR HTML must enable brotli or zstd; the guide says so. Upstream Stencil feature request tracks sharing styles across roots. The `🧬 SSR / Scoped` Playwright project
+renders with it. See [ADR-0042](../../docs/adr/0042-scoped-ssr-for-non-react-consumers.md)
+and [ADR-0043](../../docs/adr/0043-framework-apps-use-shadow-dom.md).
 
 ## Token Preview Listener
 

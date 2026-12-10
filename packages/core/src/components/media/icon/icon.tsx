@@ -5,6 +5,7 @@ import upperFirst from 'lodash/upperFirst'
 import {
   sanitizeSvg,
   fetchSvg,
+  copyScopeClasses,
   normalizeDeprecatedTShirtSize,
   Logger,
   type LogInstance,
@@ -38,6 +39,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
 
   private _fetchedSrc = ''
   private _srcSvg = ''
+  private innerEl?: HTMLElement
 
   @State() icons: DsIcons = defaultConfig.icons
   @State() svgContent = ''
@@ -140,6 +142,10 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
     await this.generateSvgContent(this.name)
   }
 
+  componentDidRender() {
+    copyScopeClasses(this.innerEl) // scoped SSR: the injected svg would miss every rule
+  }
+
   /**
    * LISTENERS
    * ------------------------------------------------------
@@ -232,7 +238,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
           'is-invalid': this.invalid,
         }}
       >
-        <div id="inner" part="inner" innerHTML={this.svgContent}></div>
+        <div id="inner" part="inner" innerHTML={this.svgContent} ref={el => (this.innerEl = el)}></div>
       </Host>
     )
   }
