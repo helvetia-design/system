@@ -397,19 +397,22 @@ test.describe('component', () => {
 
   test('should announce loading in a live region outside the native button', async ({ page }) => {
     await page.mount(`<ds-button>Label</ds-button>`)
-    const region = page.locator('ds-button [role="status"]')
+    const region = page.locator('ds-button .live-region')
     await expect(region).toBeEmpty()
+    await expect(region).toHaveAttribute('aria-live', 'polite')
+    await expect(region).toHaveAttribute('aria-atomic', 'true')
+    await expect(region).not.toHaveAttribute('role')
 
     await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.loading = true))
 
     await expect(region).toHaveText(/^Label, \S+$/)
-    await expect(page.locator('ds-button button [role="status"]')).toHaveCount(0)
+    await expect(page.locator('ds-button button .live-region')).toHaveCount(0)
   })
 
   test('should skip aria-hidden text and collapse whitespace in the loading announcement', async ({ page }) => {
     await page.mount(`<ds-button loading>Save <span aria-hidden="true">★</span>\n  now</ds-button>`)
 
-    await expect(page.locator('ds-button [role="status"]')).toHaveText(/^Save now, \S+$/)
+    await expect(page.locator('ds-button .live-region')).toHaveText(/^Save now, \S+$/)
   })
 
   test('should announce the text instead of a11yTitle when loading', async ({ page }) => {

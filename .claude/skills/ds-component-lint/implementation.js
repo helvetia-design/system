@@ -611,6 +611,9 @@ function matchesType(validator, type) {
   if (['string', 'number', 'boolean'].includes(normalizedType)) {
     return validator === 'Type'
   }
+  if (validator === 'Type' && (/\[\]|Array</.test(type) || type.includes('=>') || type.startsWith('('))) {
+    return true
+  }
   // Enum / other props use @OneOf or a more specific check.
   return ['OneOf', 'Pattern', 'Url', 'DateValue', 'IsoDate', 'ArrayOf'].includes(validator)
 }

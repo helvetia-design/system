@@ -19,12 +19,13 @@ import {
   SpinnerSize,
   SpinnerVariation,
 } from './spinner.interfaces'
+import { DsComponentSpinnerLogoColorInverted, DsComponentSpinnerLogoColorPrimary } from '@helvetia-design/tokens'
 import { i18nDsSpinner } from './spinner.i18n'
 
 type SpinnerAnimationFunction = (el: HTMLElement, color: string) => AnimationItem
 
 /**
- * Spinner displays an animated loading indicator with customizable color, size, and variation.
+ * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
  *
  * @part inner - The spinner animation container element.
  * @part label - The visible label rendered next to the spinner.
@@ -316,8 +317,8 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
       return tokenColor
     }
 
-    // SSR/no-DOM fallback, kept in sync with --ds-spinner-logo-color-primary/-inverted
-    return this.inverted ? '#ffffff' : '#000d6e'
+    // token CSS not loaded: use the generated token values
+    return this.inverted ? DsComponentSpinnerLogoColorInverted : DsComponentSpinnerLogoColorPrimary
   }
 
   /**
@@ -343,7 +344,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
       >
         <div>
           {/* key: remount when switching variation so lottie's svg never leaks into the circle */}
-          <div id="inner" part="inner" key={this.effectiveVariation} ref={el => (this.innerEl = el)}>
+          <div id="inner" part="inner" aria-hidden="true" key={this.effectiveVariation} ref={el => (this.innerEl = el)}>
             {this.effectiveVariation === 'circle' && (
               <svg aria-hidden="true" focusable="false">
                 <circle class="track" cx="50%" cy="50%" />

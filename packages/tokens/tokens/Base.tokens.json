@@ -18615,6 +18615,7 @@
           "Style": {
             "$type": "string",
             "$value": "{🔗 Alias.▭ Border.Style.Solid}",
+            "$description": "Deprecated: no effect since the spinner circle is an SVG stroke; no replacement. Will be removed in the next major release.",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2400",
               "com.figma.scopes": [

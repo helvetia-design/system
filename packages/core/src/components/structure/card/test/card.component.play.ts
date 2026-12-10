@@ -74,6 +74,7 @@ test.describe('component', () => {
     const dsCardActions = new DsCardActions(page.locator('ds-card-actions'))
 
     await dsCardActions.assertToBeVisible()
+    await expect(page.locator('ds-card-actions')).not.toHaveAttribute('role', /.+/)
   })
 
   test('should render ds-card-header', async ({ page }) => {
@@ -87,6 +88,7 @@ test.describe('component', () => {
 
     await dsCardHeader.assertToBeVisible()
     await dsCardHeader.assertToContainText('My Header')
+    await expect(page.locator('ds-card-header')).not.toHaveAttribute('role', /.+/)
   })
 
   test('should apply the wide teaser class for image-teaser wide-left', async ({ page }) => {

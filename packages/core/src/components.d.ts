@@ -848,6 +848,16 @@ export namespace Components {
          */
         "carouselVariant": CarouselVariant;
         /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count": number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide": { slide: string; slideOf: string };
+        /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
          */
@@ -1032,7 +1042,7 @@ export namespace Components {
          */
         "labelPosition": CheckboxLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading spinner after the checkboxes.
           * @default false
          */
         "loading": boolean;
@@ -1531,7 +1541,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+          * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
           * @default ''
          */
         "dropZoneLabel": string;
@@ -2030,7 +2040,7 @@ export namespace Components {
          */
         "noWrap": boolean;
         /**
-          * If `true` the form control needs to be filled. If it is set to `false` an optional label is added to the label..
+          * If `true` the form control needs to be filled. If it is set to `false`, the label shows a localized "(optional)" suffix.
           * @default true
          */
         "required": boolean;
@@ -3311,7 +3321,7 @@ export namespace Components {
         "visible": boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -5193,7 +5203,7 @@ declare global {
         new (): HTMLDsSnackbarElement;
     };
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface HTMLDsSpinnerElement extends Components.DsSpinner, HTMLStencilElement {
     }
@@ -6325,6 +6335,16 @@ declare namespace LocalJSX {
          */
         "carouselVariant"?: CarouselVariant;
         /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count"?: number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide"?: { slide: string; slideOf: string };
+        /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
          */
@@ -6422,7 +6442,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the checkbox loses focus.
          */
         "onDsBlur"?: (event: DsCheckboxCustomEvent<CheckboxBlurDetail>) => void;
         /**
@@ -6430,7 +6450,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsCheckboxCustomEvent<CheckboxChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the checkbox has focus.
          */
         "onDsFocus"?: (event: DsCheckboxCustomEvent<CheckboxFocusDetail>) => void;
         /**
@@ -6532,7 +6552,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: CheckboxLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading spinner after the checkboxes.
           * @default false
          */
         "loading"?: boolean;
@@ -6542,7 +6562,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when focus leaves the group.
          */
         "onDsBlur"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupBlurDetail>) => void;
         /**
@@ -6550,7 +6570,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupChangeDetail>) => void;
         /**
-          * Emitted when the input has focus.
+          * Emitted when focus enters the group.
          */
         "onDsFocus"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupFocusDetail>) => void;
         /**
@@ -7074,7 +7094,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+          * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
           * @default ''
          */
         "dropZoneLabel"?: string;
@@ -7443,7 +7463,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the input loses focus.
          */
         "onDsBlur"?: (event: DsInputCustomEvent<InputBlurDetail>) => void;
         /**
@@ -7459,7 +7479,7 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsInputCustomEvent<InputFocusDetail>) => void;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted on every edit of the input text, before the value is committed.
          */
         "onDsInput"?: (event: DsInputCustomEvent<InputInputDetail>) => void;
         /**
@@ -7605,7 +7625,7 @@ declare namespace LocalJSX {
          */
         "noWrap"?: boolean;
         /**
-          * If `true` the form control needs to be filled. If it is set to `false` an optional label is added to the label..
+          * If `true` the form control needs to be filled. If it is set to `false`, the label shows a localized "(optional)" suffix.
           * @default true
          */
         "required"?: boolean;
@@ -9024,7 +9044,7 @@ declare namespace LocalJSX {
         "visible"?: boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         /**
@@ -9939,6 +9959,7 @@ declare namespace LocalJSX {
         "carouselVariant": CarouselVariant;
         "navigation": boolean;
         "index": number;
+        "count": number;
         "name": string;
         "selected": boolean;
         "src": string;
@@ -10954,7 +10975,7 @@ declare module "@stencil/core" {
              */
             "ds-snackbar": LocalJSX.IntrinsicElements["ds-snackbar"] & JSXBase.HTMLAttributes<HTMLDsSnackbarElement>;
             /**
-             * Spinner displays an animated loading indicator with customizable color, size, and variation.
+             * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
              */
             "ds-spinner": LocalJSX.IntrinsicElements["ds-spinner"] & JSXBase.HTMLAttributes<HTMLDsSpinnerElement>;
             /**

@@ -70,6 +70,8 @@ Match the validator to the prop type:
 
 `@OneOf` takes the const array directly (not spread): `@OneOf(BUTTON_SIZES)`.
 
+Array props (`string[]`, `Array<T>`) and function props (`(...) => void`) accept `@Type('array')` and `@Type('function')`.
+
 For a **required** prop (must never be empty), add `@Required()` above the type/enum check. Empty
 values (`undefined`, `null`, `''`, `NaN`) are skipped by every validator except `@Required()`.
 
