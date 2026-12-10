@@ -38,10 +38,10 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
      `use_figma` code; pass it as `code` unchanged. It checks every set of the family (the owner's
      and every sub-component's mapping file), per set: axes and options, every variant combination
      (blocked / interactive), text properties (default, binding on every variant), reactions
-     (a `review` row plus the `reactions` list only when `node.reactions` can't be read — 4e),
-     paint bindings to library variables, numeric bindings, conditional layers (`figmaCheck:` in
-     the mapping file — a layer that exists only in some variants, e.g. `tooltip-anchor`, needs an
-     entry there, or it isn't checked). `review` rows (unbound numbers) are a `fail` unless the
+     (`blocked` when `node.reactions` can't be read — 4e), paint bindings to library variables,
+     numeric bindings, conditional layers (`figmaCheck:` in the mapping file — a layer that
+     exists only in some variants, e.g. `tooltip-anchor`, needs an entry there, or it isn't
+     checked). `review` rows (unbound numbers) are a `fail` unless the
      mapping file's `tokens:` lists that value as `bind: false`. Sets of one mapping file with
      different variant props (rule 1 split) declare `axes:` per set — see
      `examples/mapping-file-format.md` → "`axes` on a set entry".
@@ -130,12 +130,8 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
    exactly the listed reactions (trigger type, `CHANGE_TO`, instant), each pointing at the variant
    with the same other axes (component states included) and the target `state`; every other
    variant has none. Report found vs. expected counts per set.
-   Fallback, only when the `reactions` row is `review` (`node.reactions` unreadable, as
-   08–09.12.2026): save `figma-check-set`'s `reactions` result as JSON; per set, call `get_interaction_context`
-   (`nodeId` = the set id, `mode: overview`, `limit: 1000`) and save its output as it is, one file
-   per set; then run `figma-check-reactions.mjs <expected.json> <overview.txt>…` (in
-   `.claude/skills/ds-figma-build/scripts/`). Its rows replace the `review` row. The overview
-   doesn't show the transition, so "instant" is not checked — say so.
+   A `blocked` reactions row (`node.reactions` unreadable, as 08–09.12.2026) means 4e is
+   `blocked`: report it so and re-run 4e in a later run.
 5. **Check the component set's layout against the template** (`🗂️ Template / Category` →
    `Labeled component set` in `PHASE-3-BUILD.md`):
    a. **Outer stroke and grid dividers**, per set. Find the set's own `Grid` through its parent

@@ -1,12 +1,9 @@
 // Phase 4 check body — runs inside `use_figma` (Plugin API). Never run it by hand: generate the
 // full script with `node scripts/figma-check-set.mjs <component>`, which puts `SPEC` above this.
-// Read-only: it changes nothing in the file. Returns { rows, reactions } — one row per check and set:
-// { set, check, verdict: pass | fail | review, found, expected, details }. `reactions` is only filled
-// when the runtime can't read `node.reactions` (fallback, PHASE-4-VALIDATE.md → 4e): the expected
-// reactions per set for figma-check-reactions.mjs.
+// Read-only: it changes nothing in the file. Returns { rows } — one row per check and set:
+// { set, check, verdict: pass | fail | review | blocked, found, expected, details }.
 
 const rows = []
-const reactions = [] // fallback only: { set, id, expected: ['<fromId> <TRIGGER> <toId>  # …'] }
 const row = (set, check, verdict, found, expected, details = '') =>
   rows.push({ set, check, verdict, found: String(found), expected: String(expected), details })
 const sample = (list, n = 5) =>
@@ -174,8 +171,8 @@ for (const M of SPEC.members)
 
     // 5. Reactions (PHASE-3-BUILD.md → Interactions), per row: in the all-false group and in each
     //    interactive component state's group. Every other variant has none. If the runtime can't
-    //    read `node.reactions` (it threw `no such property` 08–09.12.2026, then worked again), list
-    //    the expected ones instead: a `review` row, compared by figma-check-reactions.mjs (4e).
+    //    read `node.reactions` (it threw `no such property` 08–09.12.2026, then worked again), the
+    //    row is `blocked` with the expected count: 4e is re-run later.
     if (M.state && M.reactions.length) {
       const byKey = new Map(variants.map(v => [key(parseVariant(v.name)), v]))
       let readable = true
@@ -187,7 +184,6 @@ for (const M of SPEC.members)
       let ok = 0,
         want = 0
       const problems = []
-      const expected = []
       for (const v of variants) {
         const p = parseVariant(v.name)
         const trues = M.componentStates.filter(c => p[c.name] === 'true')
@@ -195,13 +191,8 @@ for (const M of SPEC.members)
         const expectedHere = inGroup
           ? M.reactions.filter(r => r.from === p.state && byKey.has(key({ ...p, state: r.to })))
           : []
-        if (!readable) {
-          for (const r of expectedHere)
-            expected.push(
-              `${v.id} ${r.trigger} ${byKey.get(key({ ...p, state: r.to })).id}  # ${v.name} → state=${r.to}`,
-            )
-          continue
-        }
+        want += expectedHere.length
+        if (!readable) continue
         const found = (v.reactions || []).flatMap(r =>
           (r.actions || (r.action ? [r.action] : [])).map(a => ({
             trigger: r.trigger?.type,
@@ -209,7 +200,6 @@ for (const M of SPEC.members)
             nav: a.navigation,
           })),
         )
-        want += expectedHere.length
         for (const r of expectedHere) {
           const dest = byKey.get(key({ ...p, state: r.to })).id
           if (found.some(f => f.trigger === r.trigger && f.dest === dest && f.nav === 'CHANGE_TO')) ok++
@@ -219,17 +209,7 @@ for (const M of SPEC.members)
       }
       if (readable)
         row(S, 'reactions', ok === want && !problems.length ? 'pass' : 'fail', ok, want, sample(problems, 3))
-      else {
-        reactions.push({ set: S, id: set.id, expected })
-        row(
-          S,
-          'reactions',
-          'review',
-          '—',
-          expected.length,
-          'node.reactions unreadable — compare with get_interaction_context (4e)',
-        )
-      }
+      else row(S, 'reactions', 'blocked', '—', want, 'node.reactions unreadable — re-run 4e later')
     }
 
     // 6. Paint bindings: every visible solid fill / stroke on the variants' own layers is bound to a
@@ -351,4 +331,4 @@ for (const M of SPEC.members)
     }
   }
 
-return { rows, reactions }
+return { rows }
