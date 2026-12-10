@@ -10,6 +10,15 @@ test.describe('component', () => {
     await dsBadge.assertToBeDot()
   })
 
+  test('should reflect color and size as host classes', async ({ page }) => {
+    await page.mount(`<ds-badge color="green" size="sm">42</ds-badge>`)
+
+    const badge = page.locator('ds-badge')
+
+    await expect(badge).toHaveClass(/\bis-green\b/)
+    await expect(badge).toHaveClass(/\bis-sm\b/)
+  })
+
   test('renders the value and no dot', async ({ page }) => {
     await page.mount(`<ds-badge value="3" label="3 unread"></ds-badge>`)
     const dsBadge = new DsBadge(page.locator('ds-badge'))

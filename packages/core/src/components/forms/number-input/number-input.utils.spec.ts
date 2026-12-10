@@ -1,4 +1,5 @@
 import {
+  clampToRange,
   countDecimalSeparators,
   isNotNumber,
   isNumber,
@@ -648,6 +649,37 @@ describe('bal-number-input', () => {
     test('should still treat "," as the locale decimal mark (unaffected by de-CH handling)', () => {
       expect(toNumber('1,5', 2)).toBe(1.5)
       expect(toFixedNumber('1,5', 2)).toBe('1.50')
+    })
+  })
+
+  describe('clampToRange', () => {
+    test('should return the value when it is inside the range', () => {
+      expect(clampToRange(5, 0, 10, 0)).toBe(5)
+      expect(clampToRange(0, 0, 10, 0)).toBe(0)
+      expect(clampToRange(10, 0, 10, 0)).toBe(10)
+    })
+
+    test('should clamp to min and max', () => {
+      expect(clampToRange(-3, 0, 10, 0)).toBe(0)
+      expect(clampToRange(15, 0, 10, 0)).toBe(10)
+    })
+
+    test('should ignore a missing bound', () => {
+      expect(clampToRange(-100, undefined, 10, 0)).toBe(-100)
+      expect(clampToRange(100, 0, undefined, 0)).toBe(100)
+      expect(clampToRange(42, undefined, undefined, 0)).toBe(42)
+    })
+
+    test('should round min up to the decimal places so the result stays within the range', () => {
+      expect(clampToRange(0, 0.5, undefined, 0)).toBe(1)
+      expect(clampToRange(0, 0.51, undefined, 1)).toBe(0.6)
+      expect(clampToRange(1, 1.1, undefined, 1)).toBe(1.1)
+    })
+
+    test('should round max down to the decimal places so the result stays within the range', () => {
+      expect(clampToRange(5, undefined, 4.9, 0)).toBe(4)
+      expect(clampToRange(5, undefined, 4.99, 1)).toBe(4.9)
+      expect(clampToRange(5, undefined, 4.9, 1)).toBe(4.9)
     })
   })
 })

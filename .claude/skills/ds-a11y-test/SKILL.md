@@ -11,7 +11,7 @@ Write the automated accessibility coverage for a component.
 
 **Everything a11y lives in `test/<name>.a11y.play.ts`** — the axe scans _and_ the keyboard,
 focus-order and ARIA-state tests. It is your file alone; you never write
-`.component.play.ts` (component-engineer's behavior suite) or `.po.ts`.
+`.component.play.ts` (build step's behavior suite) or `.po.ts`.
 
 It is one ordinary Playwright suite: the `a11y` fixture is an extra scan helper on a live
 page, so the same test can press keys, open overlays and assert focus.
@@ -78,16 +78,19 @@ plan's keyboard map:
   it rather than writing a mouse-only test.
 
 Use the component's Page Object from `@helvetia-design/playwright` where it has what you need.
-`.po.ts` is the component-engineer's file: if a locator is missing, use a local locator in your test and
+`.po.ts` is the build step's file: if a locator is missing, use a local locator in your test and
 report the gap instead of editing the PO.
 
 ## Phase 4: Run and report
 
 ```bash
-pnpm play:a11y                          # the ♿️ A11Y project — your whole suite
-pnpm play:file -- --grep="<test name>"  # one test
+pnpm play:component <name> "<test name>" --suite a11y   # while iterating: one test
+pnpm play:component <name> --suite a11y                 # once, before you report: the whole file
 ```
+
+The command waits for the dev server's rebuild and queues behind another run. No server →
+`BLOCKED`; never start one here.
 
 Report the tests added, the matrix they cover, and — explicitly — the cases you did **not**
 cover and why. Never weaken an assertion to make a test pass; a failing a11y test is a finding
-for `ds-a11y-audit` or `ds-repair-component`.
+for `ds-a11y-audit` or `ds-component-modify`.

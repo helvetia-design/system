@@ -5,6 +5,7 @@ import {
   normalizeDeprecatedTShirtSize,
   Logger,
   type LogInstance,
+  getSlottedText,
   hasValue,
   ListenToResize,
   OneOf,
@@ -18,7 +19,15 @@ import {
   type TagChangeDetail,
   type TagCloseClickDetail,
 } from './tag.interfaces'
-import { DsComponentInterface, defaultConfig, DsConfigState, DsLanguage, ListenToConfig } from '@global'
+import {
+  DsComponentInterface,
+  DsConfigObserver,
+  DsConfigState,
+  DsLanguage,
+  ListenToConfig,
+  defaultConfig,
+} from '@global'
+import { i18nTag } from './tag.i18n'
 
 /**
  * Tag answers "what is it?": a category, a removable choice, a filter toggle or a box label. Often several.
@@ -36,7 +45,7 @@ import { DsComponentInterface, defaultConfig, DsConfigState, DsLanguage, ListenT
   styleUrl: 'tag.host.scss',
   shadow: true,
 })
-export class Tag implements DsComponentInterface {
+export class Tag implements DsComponentInterface, DsConfigObserver {
   log!: LogInstance
 
   @Logger('tag')
@@ -46,14 +55,16 @@ export class Tag implements DsComponentInterface {
 
   @Element() el!: HTMLStencilElement
 
+  @State() language: DsLanguage = defaultConfig.language
+
   private inheritedAttributesClose: { [k: string]: any } = {}
   private labelEl?: HTMLElement
+  private textObserver?: MutationObserver
 
   private tooltipPresented = false
 
   @State() truncated = false
   @State() text = ''
-  @State() language: DsLanguage = defaultConfig.language
 
   /**
    * PUBLIC PROPERTY API
@@ -137,6 +148,17 @@ export class Tag implements DsComponentInterface {
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
+
+  connectedCallback(): void {
+    this.updateText()
+    if (typeof MutationObserver === 'undefined') return
+    this.textObserver = new MutationObserver(() => this.handleSlotChange())
+    this.textObserver.observe(this.el, { characterData: true, childList: true, subtree: true })
+  }
+
+  disconnectedCallback(): void {
+    this.textObserver?.disconnect()
+  }
 
   componentWillLoad() {
     this.inheritedAttributesClose = inheritAttributes(this.el, ['tabindex'])
@@ -235,7 +257,7 @@ export class Tag implements DsComponentInterface {
 
   /** The tag text, kept in state so the remove button name and the tooltip follow slot changes. */
   private updateText() {
-    this.text = (this.el.textContent ?? '').trim()
+    this.text = getSlottedText(this.el).trim()
   }
 
   private handleSlotChange = () => {
@@ -250,6 +272,11 @@ export class Tag implements DsComponentInterface {
     // Never drop the tabindex while the label has focus (WCAG 2.4.3) — re-checked on blur.
     if (!next && this.truncated && this.el.shadowRoot?.activeElement === el) return
     this.truncated = next
+  }
+
+  /** Localised "Remove <text>" in the word order of the language; without text ds-close names itself. */
+  private get closeLabel(): string | undefined {
+    return this.text ? i18nTag[this.language].remove.replace('{text}', this.text) : undefined
   }
 
   /**
@@ -325,6 +352,7 @@ export class Tag implements DsComponentInterface {
               <ds-close
                 {...this.inheritedAttributesClose}
                 action="remove"
+                closeLabel={this.closeLabel}
                 subject={this.text}
                 onClick={(ev: MouseEvent) => this.dsCloseClick.emit(ev)}
               ></ds-close>

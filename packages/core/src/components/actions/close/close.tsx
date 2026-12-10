@@ -107,6 +107,14 @@ export class Close implements DsComponentInterface, DsConfigObserver {
   readonly buttonSize?: CloseButtonSize
 
   /**
+   * Accessible name and tooltip text of the close button.
+   * When omitted the label is localised from the language config.
+   */
+  @Prop()
+  @Type('string')
+  readonly closeLabel: string | undefined = undefined
+
+  /**
    * PUBLIC METHODS
    * ─────────────────────────────────────────────────────
    */
@@ -127,7 +135,7 @@ export class Close implements DsComponentInterface, DsConfigObserver {
    */
 
   render() {
-    const label = [i18nDsClose[this.language][this.action], this.subject].filter(Boolean).join(' ')
+    const label = this.closeLabel || [i18nDsClose[this.language][this.action], this.subject].filter(Boolean).join(' ')
 
     if (this.button) {
       return (

@@ -38,12 +38,14 @@
         <span>Ordered</span>
 
         <ds-list ordered>
-          <ds-item variant="link" href="https://www.helvetia-baloise.com/" target="_blank">
+          <ds-item
+            variant="link"
+            href="https://www.helvetia-baloise.com/"
+            target="_blank"
+            label="Item 1"
+            description="This is a description for item"
+          >
             <ds-badge color="done" slot="icon" label="Step 1, completed"></ds-badge>
-            <div slot="content">
-              <h5>Item 1</h5>
-              <span>This is a description for item</span>
-            </div>
           </ds-item>
 
           <ds-item label="Item 2" description="This is a description for item">
@@ -119,6 +121,43 @@
             href="https://www.helvetia-baloise.com/"
             target="_blank"
           ></ds-item>
+        </ds-list>
+      </section>
+
+      <!-- Large -->
+      <section data-testid="large">
+        <span>Large</span>
+
+        <ds-list size="lg">
+          <ds-item label="Item 1"></ds-item>
+          <ds-item label="Item 2" description="This is a description for item"></ds-item>
+          <ds-item label="Item 3" description="This is a description for item">
+            <ds-icon slot="icon" name="file"></ds-icon>
+          </ds-item>
+        </ds-list>
+      </section>
+
+      <!-- Label Sizes -->
+      <section data-testid="label-sizes">
+        <span>Label Sizes</span>
+
+        <ds-list>
+          <ds-item label-size="h1" label="Label size h1" description="This is a description for item"></ds-item>
+          <ds-item label-size="h2" label="Label size h2" description="This is a description for item"></ds-item>
+          <ds-item label-size="h3" label="Label size h3" description="This is a description for item"></ds-item>
+          <ds-item label-size="h4" label="Label size h4" description="This is a description for item"></ds-item>
+          <ds-item label-size="h5" label="Label size h5" description="This is a description for item"></ds-item>
+        </ds-list>
+      </section>
+
+      <!-- All Parts -->
+      <section data-testid="all-parts">
+        <span>All Parts</span>
+
+        <ds-list>
+          <ds-item label="Item with all parts" description="This is a description for item">
+            <ds-icon slot="icon" name="file"></ds-icon>
+          </ds-item>
         </ds-list>
       </section>
 

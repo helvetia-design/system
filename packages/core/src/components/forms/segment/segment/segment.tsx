@@ -197,7 +197,7 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
   readonly wide: boolean = false
 
   /**
-   * Emitted when a keyboard input occurred.
+   * Emitted when the control loses focus.
    */
   @Event() dsBlur!: EventEmitter<SegmentBlurDetail>
 
@@ -312,9 +312,7 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
     this.region = state.region
   }
 
-  /**
-   * @internal define config for the component
-   */
+  /** @internal */
   @Method()
   @ListenToResize()
   async listenToResize(): Promise<void> {
@@ -327,7 +325,7 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
    */
 
   private handleInputChange = (itemValue: any) => {
-    if (this.isDisabled || this.readonly) return
+    if (this.isInteractionBlocked) return
     this.value = itemValue
     this.dsChange.emit(this.value)
   }
@@ -359,6 +357,10 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
 
   private get isDisabled(): boolean {
     return this.disabled || this.fieldsetDisabled
+  }
+
+  private get isInteractionBlocked(): boolean {
+    return this.isDisabled || this.readonly
   }
 
   private updateFormValue() {
@@ -395,20 +397,28 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
 
     const selectedLabel = group.querySelector<HTMLLabelElement>('label:has(input:checked)')
     if (!selectedLabel) {
+      group.classList.remove('has-pill')
       pill.style.display = 'none'
       return
     }
 
-    // No layout (SSR renderer: offsets are undefined; hidden: 0) — keep the label drawing the selection.
-    if (!selectedLabel.offsetWidth) return
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = selectedLabel
 
-    // From here the pill draws the selection instead of the label.
+    // No layout (SSR renderer: offsets are undefined; hidden: 0) — keep the label drawing the selection.
+    if (!offsetWidth) return
+
+    // classList instead of @State: updatePill runs in componentDidRender, where a state change forces a second render.
     group.classList.add('has-pill')
-    pill.style.display = 'block'
-    pill.style.left = `${selectedLabel.offsetLeft}px`
-    pill.style.top = `${selectedLabel.offsetTop}px`
-    pill.style.width = `${selectedLabel.offsetWidth}px`
-    pill.style.height = `${selectedLabel.offsetHeight}px`
+    const pillStyle = {
+      display: 'block',
+      left: `${offsetLeft}px`,
+      top: `${offsetTop}px`,
+      width: `${offsetWidth}px`,
+      height: `${offsetHeight}px`,
+    }
+    for (const [property, value] of Object.entries(pillStyle)) {
+      if (pill.style.getPropertyValue(property) !== value) pill.style.setProperty(property, value)
+    }
   }
 
   // Checks whether items overflow the available host width and switches between
@@ -480,6 +490,7 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
             ) : (
               ''
             )
+            const name = item.description ? `${item.label}, ${item.description}` : item.label
 
             return (
               <label
@@ -491,8 +502,8 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
                 aria-disabled={this.isDisabled ? 'true' : null}
                 {...(this.iconOnly
                   ? {
-                      'aria-label': `${item.label}${item.description ? `- ${item.description}` : ''}${hasValue(item.badge) ? ` ${item.badgeLabel || item.badge}` : ''}`,
-                      'title': `${item.label}${item.description ? `- ${item.description}` : ''}`,
+                      'aria-label': `${name}${hasValue(item.badge) ? ` ${item.badgeLabel || item.badge}` : ''}`,
+                      'title': name,
                     }
                   : {})}
               >

@@ -208,6 +208,51 @@ test.describe('min / max', () => {
   })
 })
 
+test.describe('runtime prop changes', () => {
+  test('should accept a typed date before min when min-year allows it', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Label" min="2024-06-15" min-year="2020"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    const changeSpy = await date.el.spyOnEvent('dsChange')
+
+    await date.type('01.01.2023')
+    await date.blur()
+    await page.waitForChanges()
+
+    expect(changeSpy).toHaveReceivedEventDetail('2023-01-01')
+    await date.assertValue('01.01.2023')
+  })
+
+  test('should disable calendar dates when allowedDates changes after load', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Label" value="2026-07-13"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+      el.allowedDates = iso => iso !== '2026-07-20'
+    })
+    await page.waitForChanges()
+    await date.triggerButton.click()
+
+    await expect(
+      date.el.locator('.air-datepicker-cell.-day-[data-year="2026"][data-month="6"][data-date="20"]'),
+    ).toHaveClass(/-disabled-/)
+  })
+
+  test('should open on the new defaultDate when it changes after load', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Label"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+      el.defaultDate = '2031-05-10'
+    })
+    await page.waitForChanges()
+    await date.triggerButton.click()
+
+    await expect(
+      date.el.locator('.air-datepicker-cell.-day-[data-year="2031"][data-month="4"][data-date="10"]'),
+    ).toBeVisible()
+  })
+})
+
 test.describe('pick', () => {
   test('should select date via picker and emit dsChange', async ({ page }) => {
     await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
@@ -349,6 +394,21 @@ test.describe('disabled', () => {
   })
 })
 
+test.describe('disabled cells', () => {
+  test('should mark out-of-range day cells with aria-disabled', async ({ page }) => {
+    await page.mount(
+      `<ds-datepicker label="Date" inline value="2026-07-15" min="2026-07-10" max="2026-07-20"></ds-datepicker>`,
+    )
+    const date = new DsDatepicker(page.locator('ds-datepicker'), { inline: true })
+    const disabledCells = date.el.locator('.air-datepicker-cell.-day-.-disabled-')
+    const enabledCells = date.el.locator('.air-datepicker-cell.-day-:not(.-disabled-):not(.-other-month-)')
+
+    expect(await disabledCells.count()).toBeGreaterThan(0)
+    for (const cell of await disabledCells.all()) await expect(cell).toHaveAttribute('aria-disabled', 'true')
+    for (const cell of await enabledCells.all()) await expect(cell).not.toHaveAttribute('aria-disabled')
+  })
+})
+
 test.describe('moved in the DOM', () => {
   test('should still open the calendar and accept a typed date after being moved', async ({ page }) => {
     await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
@@ -435,5 +495,37 @@ test.describe('native form', () => {
 
     expect(await getFormEntries(page)).toEqual([['field', '2026-07-13']])
     await date.assertValue('13.07.2026')
+  })
+})
+
+test.describe('form reset', () => {
+  const mount = (page: DsPage) =>
+    page.mount(`
+      <form id="own"><ds-datepicker name="field" label="Date"></ds-datepicker></form>
+      <form id="other"><input name="other" /></form>
+    `)
+
+  test('should keep a partially typed date when an unrelated form is reset', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.type('13.07.20')
+    await resetForm(page, '#other')
+    await page.waitForChanges()
+
+    await date.assertValue('13.07.20__')
+  })
+
+  test('should clear a typed date when its own form is reset', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.type('13.07.2026')
+    await date.blur()
+    await resetForm(page, '#own')
+    await page.waitForChanges()
+
+    await expect(date.el).not.toHaveAttribute('value')
+    await date.assertValue('')
   })
 })

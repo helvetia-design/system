@@ -60,4 +60,121 @@ A row summary is the only thing visible before opening. Write the question or to
   ]}
 />
 
+### Standalone or stacked
+
+A row draws a bottom line and hover background, which only make sense next to other rows. A lone collapsible section belongs in `ds-accordion`.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Rows stacked as a list',
+      contentIsLeftAligned: true,
+      content: (
+        <>
+          <ds-accordion-list group="faq">
+            <span slot="summary">Which belongings are covered?</span>
+            <p slot="content">Furniture, clothing and electronics in your home are covered.</p>
+          </ds-accordion-list>
+          <ds-accordion-list group="faq">
+            <span slot="summary">What happens if I move?</span>
+            <p slot="content">Your cover moves with you. Tell us your new address within 30 days.</p>
+          </ds-accordion-list>
+        </>
+      ),
+      description: 'The bottom lines separate the rows, and the group keeps one answer open at a time',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: One row on its own',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion-list>
+          <span slot="summary">Policy conditions</span>
+          <p slot="content">The general conditions apply to all household contents policies.</p>
+        </ds-accordion-list>
+      ),
+      description: 'A single row has a stray bottom line and no neighbors to belong to. Use ds-accordion',
+    },
+  ]}
+/>
+
+### Nesting depth
+
+Nested rows indent with each level. Use one level to expose a hierarchy, such as a country and its cities.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: One level of nesting',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion-list open>
+          <span slot="summary">Switzerland</span>
+          <ds-accordion-list slot="content" summary-level="h4">
+            <span slot="summary">Bern</span>
+            <p slot="content">Claims office open Monday to Friday.</p>
+          </ds-accordion-list>
+        </ds-accordion-list>
+      ),
+      description: 'Readers see the hierarchy at a glance',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Rows inside rows inside rows',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion-list open>
+          <span slot="summary">Switzerland</span>
+          <ds-accordion-list slot="content" summary-level="h4" open>
+            <span slot="summary">Canton of Bern</span>
+            <ds-accordion-list slot="content" summary-level="h5" open>
+              <span slot="summary">Bern</span>
+              <ds-accordion-list slot="content" summary-level="h5" open>
+                <span slot="summary">Claims office</span>
+                <p slot="content">Open Monday to Friday.</p>
+              </ds-accordion-list>
+            </ds-accordion-list>
+          </ds-accordion-list>
+        </ds-accordion-list>
+      ),
+      description: 'Every level narrows the content, and readers lose track of where they are',
+    },
+  ]}
+/>
+
+### Disabled rows
+
+A disabled row cannot be opened and shows greyed-out text and marker. Say in the summary why it is unavailable.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Reason in the summary',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion-list disabled>
+          <span slot="summary">Legal protection (not part of your plan)</span>
+          <p slot="content">Covers court and lawyer costs.</p>
+        </ds-accordion-list>
+      ),
+      description: 'Readers understand why they cannot open the row',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Disabled without a reason',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion-list disabled>
+          <span slot="summary">Legal protection</span>
+          <p slot="content">Covers court and lawyer costs.</p>
+        </ds-accordion-list>
+      ),
+      description: 'Looks broken, and readers cannot find out what is behind it',
+    },
+  ]}
+/>
+
 <Footer />

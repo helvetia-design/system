@@ -24,7 +24,6 @@ const meta: Meta<Args> = {
     <ds-icon slot="icon" name="file"></ds-icon>
   </ds-item>
 </ds-list>
-</ds-list>
   `,
   ),
 }
@@ -300,12 +299,8 @@ export const OrderedList = Story({
   ...withRender(
     ({ ...args }) => `
         <ds-list ${props(args, 'ds-list')}>
-          <ds-item variant="link" href="https://www.helvetia-baloise.com/" target="_blank">
+          <ds-item variant="link" href="https://www.helvetia-baloise.com/" target="_blank" label="Personal data" description="Completed">
             <ds-badge color="done" slot="icon" label="Step 1, completed"></ds-badge>
-            <div slot="content">
-              <h5>Personal data</h5>
-              <span>Completed</span>
-            </div>
           </ds-item>
 
           <ds-item label="Coverage" description="Current step">

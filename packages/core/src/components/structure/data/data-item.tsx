@@ -12,6 +12,8 @@ import {
 import { Logger, type LogInstance, Type } from '@utils'
 import { i18nDsDataItem } from './data-item.i18n'
 
+let DataItemIds = 0
+
 /**
  * DataItem is a container for label-value pairs within ds-data.
  * Provides separate slots for label and value for semantic linking.
@@ -38,9 +40,15 @@ export class DataItem implements DsComponentInterface, DsConfigObserver {
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
 
-  private labelId = `data-item-label-${Math.random().toString(36).slice(2, 9)}`
-  private valueId = `data-item-value-${Math.random().toString(36).slice(2, 9)}`
+  private readonly uid = DataItemIds++
+  private labelId = `data-item-label-${this.uid}`
+  private valueId = `data-item-value-${this.uid}`
   private hasCustomLabel = false
+
+  /**
+   * PUBLIC PROPERTY API
+   * ─────────────────────────────────────────────────────
+   */
 
   /**
    * If `true` the item gets a lighter font color.
@@ -71,10 +79,23 @@ export class DataItem implements DsComponentInterface, DsConfigObserver {
   @Type('string')
   readonly editLabel: string | undefined = undefined
 
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
   connectedCallback(): void {
     this.assignSlotsToComponents()
   }
 
+  /**
+   * PUBLIC METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  /**
+   * @internal define config for the component
+   */
   @Method()
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
@@ -85,6 +106,11 @@ export class DataItem implements DsComponentInterface, DsConfigObserver {
       this.innerEditLabel = label
     }
   }
+
+  /**
+   * PRIVATE METHODS
+   * ─────────────────────────────────────────────────────
+   */
 
   private assignSlotsToComponents(): void {
     // For backward compatibility: assign slot names to sub-components if no explicit slot is set
@@ -107,6 +133,11 @@ export class DataItem implements DsComponentInterface, DsConfigObserver {
     this.hasCustomLabel = labelSlotContent?.tagName === 'LABEL'
   }
 
+  /**
+   * RENDER
+   * ─────────────────────────────────────────────────────
+   */
+
   render() {
     return (
       <Host
@@ -122,13 +153,14 @@ export class DataItem implements DsComponentInterface, DsConfigObserver {
               <slot name="label"></slot>
             </div>
           ) : (
-            <label id={this.labelId} class="label-container">
+            <span id={this.labelId} class="label-container">
               <slot name="label"></slot>
-            </label>
+            </span>
           )}
           <div
             id={this.valueId}
             class="value-container"
+            role={this.hasCustomLabel ? undefined : 'group'}
             aria-labelledby={this.hasCustomLabel ? undefined : this.labelId}
           >
             <slot></slot>

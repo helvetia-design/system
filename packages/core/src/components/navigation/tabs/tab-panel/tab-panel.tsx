@@ -1,7 +1,7 @@
 import { Component, Element, h, Host, Prop } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
-import { Logger, type LogInstance, Required, Type } from '@utils'
+import { Logger, type LogInstance, Required, tabPanelHostAttributes, Type } from '@utils'
 
 /**
  * Tab Panel displays the content area associated with a ds-tab, visible when its controlling tab is selected.
@@ -44,23 +44,13 @@ export class TabPanel implements DsComponentInterface {
   readonly selected: boolean = false
 
   /**
-   * PROPERTY VALIDATION
-   * ------------------------------------------------------
-   */
-
-  /**
    * RENDER
    * ─────────────────────────────────────────────────────
    */
 
   render() {
     return (
-      <Host
-        role="tabpanel"
-        class={{ 'is-selected': this.selected }}
-        aria-hidden={this.selected ? null : 'true'}
-        tabIndex={this.selected ? 0 : -1}
-      >
+      <Host {...tabPanelHostAttributes(this.selected)}>
         <slot />
       </Host>
     )

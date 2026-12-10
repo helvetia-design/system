@@ -177,12 +177,12 @@ test.describe('keyboard: selectable', () => {
   })
 })
 
-// Default language is de: "Entfernen <text>" (T-4).
+// Default language is de: "<text> entfernen" (T-4).
 test.describe('keyboard: closable', () => {
-  test('Tab reaches the ✕ named "Entfernen <text>"; Enter and Space emit dsCloseClick', async ({ page }) => {
+  test('Tab reaches the ✕ named "<text> entfernen"; Enter and Space emit dsCloseClick', async ({ page }) => {
     await page.mount('<ds-tag closable>Auto</ds-tag>')
     const spy = await page.locator('ds-tag').spyOnEvent('dsCloseClick')
-    const close = page.getByRole('button', { name: 'Entfernen Auto' })
+    const close = page.getByRole('button', { name: 'Auto entfernen' })
 
     await page.keyboard.press('Tab')
     await expect(close).toBeFocused()
@@ -194,13 +194,13 @@ test.describe('keyboard: closable', () => {
   test('remove names are unique in a group (2.4.6)', async ({ page }) => {
     await page.mount('<ds-tag closable>Auto</ds-tag><ds-tag closable>Haus</ds-tag>')
 
-    await expect(page.getByRole('button', { name: 'Entfernen Auto' })).toHaveCount(1)
-    await expect(page.getByRole('button', { name: 'Entfernen Haus' })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Auto entfernen' })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Haus entfernen' })).toHaveCount(1)
   })
 
   test('✕ target size ≥ 24', async ({ page }) => {
     await page.mount('<ds-tag closable>A</ds-tag>')
-    await expectMinTargetSize(page.getByRole('button', { name: 'Entfernen A' }))
+    await expectMinTargetSize(page.getByRole('button', { name: 'A entfernen' }))
   })
 
   test('disabled renders no ✕', async ({ page }) => {

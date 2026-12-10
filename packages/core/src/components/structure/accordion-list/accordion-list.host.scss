@@ -10,7 +10,6 @@
  * Define here the css variables for the component to be able to use it in host or non-host mode
  * These variables can be used in the component styles below and later on be overridden in themes.
  *
- * @prop --accordion-header-min-height: Minimum height of the header row.
  * @prop --accordion-marker-size: Height and minimum width of the expand/collapse marker icon.
  * @prop --accordion-marker-width: Width of the expand/collapse marker box.
  * @prop --accordion-summary-color: Text color of the summary label.
@@ -95,8 +94,8 @@
   }
 
   @include hover {
-    &:hover,
-    &.is-hovered {
+    &:hover:not(:disabled),
+    &.is-hovered:not(:disabled) {
       background: var(--_accordion-list-color-background-hover);
 
       &::after {
@@ -105,8 +104,8 @@
     }
   }
 
-  &:active,
-  &.is-pressed {
+  &:active:not(:disabled),
+  &.is-pressed:not(:disabled) {
     background: var(--_accordion-list-color-background-active);
 
     &::after {
@@ -119,7 +118,7 @@
   position: relative;
 }
 
-:host([open]:not([open=' false '])) #content::after {
+:host([open]) #content::after {
   content: '';
   position: absolute;
   bottom: 0;

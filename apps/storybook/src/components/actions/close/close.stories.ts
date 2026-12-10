@@ -41,3 +41,10 @@ export const Remove = Story({
   },
 })
 Remove.storyName = '🧩 Remove'
+
+export const WithCloseLabel = Story({
+  args: {
+    closeLabel: 'Remove Apple',
+  },
+})
+WithCloseLabel.storyName = '🧩 Close label'

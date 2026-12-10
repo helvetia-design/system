@@ -23,6 +23,10 @@ export class DsSegment extends PageObject {
     expect(badge.x + badge.width).toBeLessThanOrEqual(label.x + label.width + 1)
   }
 
+  itemLabel(value: string): Locator {
+    return this.el.locator(`#group label:has(input[value="${value}"])`)
+  }
+
   async select(value: string) {
     await this.itemInput(value).click()
   }

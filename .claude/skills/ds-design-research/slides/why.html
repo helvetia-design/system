@@ -1,0 +1,52 @@
+<section id="why">
+  <p class="eyebrow">Why it matters</p>
+  <h2>Six things users run into today</h2>
+  <div class="kp">
+    <div class="card">
+      <p class="tag">Accessibility</p>
+      <h3>1 · Hard to see</h3>
+      <p class="sm">
+        The light box almost matches white, coral and yellow pages. People with low vision lose the edge of the message.
+      </p>
+    </div>
+    <div class="card">
+      <p class="tag">Accessibility</p>
+      <h3>2 · Warning looks like error</h3>
+      <p class="sm">
+        Both show the same “!”. Only the colour differs, so people who cannot tell red from brown see the same toast
+        twice.
+      </p>
+    </div>
+    <div class="card">
+      <p class="tag">Accessibility</p>
+      <h3>3 · Every toast interrupts</h3>
+      <p class="sm">A screen reader stops what it is reading for every toast, even for “Saved”.</p>
+    </div>
+    <div class="card">
+      <p class="tag">Brand</p>
+      <h3>4 · Looks like the brand</h3>
+      <p class="sm">
+        The toast uses the same light tints our pages use for coloured sections. Feedback reads as layout.
+      </p>
+    </div>
+    <div class="card">
+      <p class="tag">UX · mobile</p>
+      <h3>5 · Tight on a phone</h3>
+      <p class="sm">Icon, text, button and close share one row. The message breaks into two words per line.</p>
+    </div>
+    <div class="card">
+      <p class="tag">UX</p>
+      <h3>6 · Covers the navigation</h3>
+      <p class="sm">It lies across the top of the page, over the menu the user may need next.</p>
+    </div>
+  </div>
+  <aside>
+    Pain points P1–P6 with evidence. P1: box-to-page contrast 1.1–1.7:1 on white, coral, yellow and the blue banner;
+    WCAG 1.4.11 asks 3:1 for the boundary of a UI component. P2: toast.tsx maps both warning and danger to the “alert”
+    icon; WCAG 1.4.1 use of colour. P3: the content wrapper is role="alert" with aria-live="assertive" for every colour.
+    P4: Foundation/Colors allows tints 1–3 of red, yellow, green and purple as section backgrounds and says the brand
+    has no colour coding; the toast surfaces are tint 1 of the alert colours. P5: visual baseline toast-variants,
+    mobile. P6: the alert container is fixed at the top with a 16px offset, full width. Also noted, not on the slide:
+    P7, no rule for Windows high-contrast mode and no border, so the box has no edge there.
+  </aside>
+</section>
