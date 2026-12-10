@@ -387,6 +387,52 @@ test.describe('component', () => {
     await expect(trigger).not.toHaveAttribute('aria-controls')
   })
 
+  test('should reset aria-expanded on the opening trigger when closed via a second trigger', async ({ page }) => {
+    await page.mount(`
+      <button id="a" data-popup="multi">A</button>
+      <button id="b" data-popup="multi">B</button>
+      <ds-popup id="multi" label="Popup"><button>Inside</button></ds-popup>
+    `)
+    const dsPopup = new DsPopup(page.locator('ds-popup'))
+
+    await page.locator('#a').click()
+    await dsPopup.assertToBeOpen()
+    await expect(page.locator('#a')).toHaveAttribute('aria-expanded', 'true')
+
+    const dismissTriggers = page.evaluate(() => {
+      const popup = document.querySelector('ds-popup')!
+      const triggerId = (name: string) =>
+        new Promise<string | undefined>(resolve =>
+          popup.addEventListener(name, ev => resolve((ev as CustomEvent).detail.trigger?.id), { once: true }),
+        )
+      return Promise.all([triggerId('dsWillDismiss'), triggerId('dsDidDismiss')])
+    })
+    await page.locator('#b').dispatchEvent('click')
+    await dsPopup.assertToBeClosed()
+
+    expect(await dismissTriggers).toEqual(['a', 'a'])
+    await expect(page.locator('#a')).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('#b')).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('should restore focus to the opening trigger when closed via a second trigger', async ({ page }) => {
+    await page.mount(`
+      <button id="a" data-popup="multi">A</button>
+      <button id="b" data-popup="multi">B</button>
+      <ds-popup id="multi" label="Popup"><button id="inside">Inside</button></ds-popup>
+    `)
+    const dsPopup = new DsPopup(page.locator('ds-popup'))
+
+    await page.locator('#a').click()
+    await dsPopup.assertToBeOpen()
+    await page.locator('#inside').focus()
+
+    await page.locator('#b').dispatchEvent('click')
+    await dsPopup.assertToBeClosed()
+
+    await expect(page.locator('#a')).toBeFocused()
+  })
+
   test('should close the topmost closable popup on Escape when a non-closable popup is on top', async ({ page }) => {
     await page.mount(`
       <ds-popup id="closable" label="Closable" closable><p>Closable</p></ds-popup>

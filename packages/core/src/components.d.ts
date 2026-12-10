@@ -5141,6 +5141,8 @@ declare global {
         "dsCloseClick": SnackbarCloseClickDetail;
         "dsActionClick": SnackbarActionClickDetail;
         "dsDidLoad": void;
+        "dsDidPause": void;
+        "dsDidResume": void;
     }
     /**
      * Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.
@@ -8964,6 +8966,8 @@ declare namespace LocalJSX {
          */
         "onDsCloseClick"?: (event: DsSnackbarCustomEvent<SnackbarCloseClickDetail>) => void;
         "onDsDidLoad"?: (event: DsSnackbarCustomEvent<void>) => void;
+        "onDsDidPause"?: (event: DsSnackbarCustomEvent<void>) => void;
+        "onDsDidResume"?: (event: DsSnackbarCustomEvent<void>) => void;
         /**
           * Defines the svg content of the icon
           * @default ''

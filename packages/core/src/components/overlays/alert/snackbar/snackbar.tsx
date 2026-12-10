@@ -33,6 +33,7 @@ import {
 import { i18nDsSnackbar } from './snackbar.i18n'
 import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
+import { pauseHandlers } from '../alert-pause-handlers'
 
 /**
  * Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.
@@ -193,6 +194,18 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   @Event() dsDidLoad!: EventEmitter<void>
 
   /**
+   * @internal
+   * Emitted when the snackbar got paused, either by mouse enter or by focus.
+   */
+  @Event() dsDidPause!: EventEmitter<void>
+
+  /**
+   * @internal
+   * Emitted when the snackbar got resumed, either by mouse leave or by focus leaving the snackbar.
+   */
+  @Event() dsDidResume!: EventEmitter<void>
+
+  /**
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
@@ -268,6 +281,14 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
     }
   }
 
+  private pause = () => {
+    this.dsDidPause.emit()
+  }
+
+  private resume = () => {
+    this.dsDidResume.emit()
+  }
+
   /**
    * RENDER
    * ─────────────────────────────────────────────────────
@@ -288,6 +309,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
           [`is-mobile-closed`]: this.isMobile && !this.mobileOpenState,
           [`is-${this.color}`]: hasValue(this.color),
         }}
+        {...pauseHandlers(this.el, this.pause, this.resume)}
       >
         {/* --------------------------------------*/}
         {/* Mobile                                */}
