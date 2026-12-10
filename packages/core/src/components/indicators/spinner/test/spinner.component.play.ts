@@ -1,4 +1,4 @@
-import { expect, test } from '@helvetia-design/playwright'
+import { expect, mountAnimated, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   const LOGO_SIZE_MD = 64
@@ -193,6 +193,14 @@ test.describe('component', () => {
 
     await page.evaluate(() => ((window as any).DesignSystem.config.animated = true))
     await expect(svg).toBeAttached()
+  })
+
+  test('should animate the logo through lottie only, without a CSS rotation', async ({ page }) => {
+    await mountAnimated(page, '<div style="--ds-spinner-logo-enabled: 1"><ds-spinner></ds-spinner></div>')
+    const inner = page.locator('ds-spinner #inner')
+    await expect(page.locator('ds-spinner #inner svg')).toBeAttached()
+    await expect(inner).toHaveCSS('animation-name', 'none')
+    expect(await inner.evaluate(el => el.getAnimations().length)).toBe(0)
   })
 
   const CIRCLE_DURATION_CASES = [

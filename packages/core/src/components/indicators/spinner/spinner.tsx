@@ -343,7 +343,7 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
       >
         <div>
           {/* key: remount when switching variation so lottie's svg never leaks into the circle */}
-          <div id="inner" part="inner" key={this.effectiveVariation} ref={el => (this.innerEl = el)}>
+          <div id="inner" part="inner" aria-hidden="true" key={this.effectiveVariation} ref={el => (this.innerEl = el)}>
             {this.effectiveVariation === 'circle' && (
               <svg aria-hidden="true" focusable="false">
                 <circle class="track" cx="50%" cy="50%" />
