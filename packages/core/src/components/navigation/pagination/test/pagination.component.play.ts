@@ -1,4 +1,5 @@
 import { DsPagination, expect, test } from '@helvetia-design/playwright'
+import type { Page } from '@playwright/test'
 
 test.describe('dsChange — page click', () => {
   test('should fire dsChange with the clicked page number', async ({ page }) => {
@@ -274,5 +275,116 @@ test.describe('sticky', () => {
       el.top = 50
     })
     await expect(pagination.el).toHaveCSS('top', '50px')
+  })
+})
+
+test.describe('value out of range', () => {
+  const appendWithListener = (page: Page, value: number, totalPages: number) =>
+    page.evaluate(
+      ([v, total]) => {
+        const el = document.createElement('ds-pagination')
+        ;(window as any).changes = []
+        el.addEventListener('dsChange', ev => (window as any).changes.push((ev as CustomEvent).detail))
+        el.setAttribute('value', String(v))
+        el.setAttribute('total-pages', String(total))
+        document.body.appendChild(el)
+      },
+      [value, totalPages],
+    )
+
+  test('should clamp a value above totalPages on mount and emit dsChange once', async ({ page }) => {
+    await page.mount('')
+    await appendWithListener(page, 8, 3)
+    await page.waitForChanges()
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await pagination.assertCurrentPage(3)
+    await expect(pagination.el).toHaveAttribute('value', '3')
+    expect(await page.evaluate(() => (window as any).changes)).toEqual([3])
+  })
+
+  test('should step back from the clamped page when previous is clicked', async ({ page }) => {
+    await page.mount(`<ds-pagination page-range="2" total-pages="3" value="8"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
+
+    await pagination.assertCurrentPage(3)
+    await pagination.clickPrevious()
+
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail(2)
+    await pagination.assertCurrentPage(2)
+  })
+
+  test('should clamp to the new last page when totalPages shrinks and emit dsChange once', async ({ page }) => {
+    await page.mount(`<ds-pagination page-range="2" total-pages="10" value="8"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.totalPages = 3
+    })
+
+    await pagination.assertCurrentPage(3)
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail(3)
+
+    await pagination.clickPrevious()
+
+    expect(changeSpy).toHaveReceivedEventTimes(2)
+    expect(changeSpy).toHaveReceivedEventDetail(2)
+  })
+
+  test('should clamp a value below 1 to the first page and emit dsChange once', async ({ page }) => {
+    await page.mount(`<ds-pagination page-range="2" total-pages="3" value="5"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.value = 0
+    })
+
+    await pagination.assertCurrentPage(1)
+    await pagination.assertPreviousToBeDisabled()
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail(1)
+  })
+
+  test('should not emit dsChange for a value in range', async ({ page }) => {
+    await page.mount(`<ds-pagination page-range="2" total-pages="3" value="2"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.value = 3
+    })
+
+    await pagination.assertCurrentPage(3)
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not clamp or emit dsChange when totalPages is 0', async ({ page }) => {
+    await page.mount('')
+    await appendWithListener(page, 4, 0)
+    await page.waitForChanges()
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    expect(await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.value)).toBe(4)
+    expect(await page.evaluate(() => (window as any).changes)).toEqual([])
+  })
+
+  test('should not clamp or emit dsChange when totalPages becomes NaN', async ({ page }) => {
+    await page.mount('')
+    await appendWithListener(page, 4, 10)
+    await page.waitForChanges()
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => {
+      el.totalPages = NaN
+    })
+    await page.waitForChanges()
+
+    expect(await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.value)).toBe(4)
+    expect(await page.evaluate(() => (window as any).changes)).toEqual([])
   })
 })

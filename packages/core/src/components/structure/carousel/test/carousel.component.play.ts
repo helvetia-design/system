@@ -47,6 +47,177 @@ test.describe('image variant — initial state', () => {
   })
 })
 
+test.describe('stale value', () => {
+  const pageOf = (page: Page, index: number) => page.locator('ds-carousel ds-pagination').locator('.dot').nth(index)
+
+  const appendWithListener = (page: Page, html: string, attrs: Record<string, string>) =>
+    page.evaluate(
+      ({ html: markup, attrs: attributes }) => {
+        const el = document.createElement('ds-carousel')
+        ;(window as any).changes = []
+        el.addEventListener('dsChange', ev => (window as any).changes.push((ev as CustomEvent).detail))
+        for (const [name, v] of Object.entries(attributes)) el.setAttribute(name, v)
+        el.innerHTML = markup
+        document.body.appendChild(el)
+      },
+      { html, attrs },
+    )
+
+  const track = (page: Page) => page.locator('ds-carousel .carousel-track')
+
+  // `none` has no ds-pagination to repair the selection, so the carousel has to correct itself.
+  for (const controls of ['dots', 'none']) {
+    const mountItems = (page: Page & { mount: (html: string) => Promise<void> }, value: string) =>
+      page.mount(`<ds-carousel style="width:300px" controls="${controls}" value="${value}">${ITEMS}</ds-carousel>`)
+
+    test.describe(`controls="${controls}"`, () => {
+      test('falls back to the first item when the selected item is removed', async ({ page }) => {
+        await mountItems(page, 's2')
+        const carousel = new DsCarousel(page.locator('ds-carousel'))
+        const spy = await carousel.el.spyOnEvent('dsChange')
+
+        await carousel.item('s2').evaluate(el => el.remove())
+
+        await carousel.assertItemSelected('s1')
+        await settle(page)
+        expect(spy).toHaveReceivedEventTimes(1)
+        expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+      })
+
+      test('starts keyboard navigation from the fallback item', async ({ page }) => {
+        await mountItems(page, 's2')
+        const carousel = new DsCarousel(page.locator('ds-carousel'))
+        await carousel.item('s2').evaluate(el => el.remove())
+        await carousel.assertItemSelected('s1')
+
+        await page.locator('ds-carousel .carousel-track').focus()
+        await page.keyboard.press('ArrowRight')
+        await carousel.assertItemSelected('s3')
+
+        await page.keyboard.press('Home')
+        await page.keyboard.press('ArrowLeft')
+        await carousel.assertItemSelected('s3')
+      })
+
+      test('emits dsChange once when the selected last item is removed', async ({ page }) => {
+        await mountItems(page, 's3')
+        const carousel = new DsCarousel(page.locator('ds-carousel'))
+        const spy = await carousel.el.spyOnEvent('dsChange')
+
+        await carousel.item('s3').evaluate(el => el.remove())
+
+        await carousel.assertItemSelected('s1')
+        await settle(page)
+        expect(spy).toHaveReceivedEventTimes(1)
+        expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+      })
+
+      test('falls back to the first item when value is set to an unknown name', async ({ page }) => {
+        await mountItems(page, 's2')
+        const carousel = new DsCarousel(page.locator('ds-carousel'))
+        const spy = await carousel.el.spyOnEvent('dsChange')
+
+        await carousel.el.evaluate((el: HTMLDsCarouselElement) => (el.value = 'missing'))
+
+        await carousel.assertItemSelected('s1')
+        await settle(page)
+        expect(spy).toHaveReceivedEventTimes(1)
+        expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+      })
+    })
+  }
+
+  test('syncs the pagination to the first item after the selected last item is removed', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px" value="s3">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await carousel.item('s3').evaluate(el => el.remove())
+
+    await expect(pageOf(page, 0)).toHaveAttribute('aria-current', 'page')
+    await settle(page)
+    expect(spy).toHaveReceivedEventTimes(1)
+    expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+  })
+
+  test('falls back to the first item on mount when the value matches no item', async ({ page }) => {
+    await page.mount('')
+    await appendWithListener(page, ITEMS, { controls: 'none', value: 'missing' })
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+
+    await carousel.assertItemSelected('s1')
+    await settle(page)
+    expect(await page.evaluate(() => (window as any).changes)).toEqual([{ value: 's1' }])
+  })
+
+  test('marks the first dot current and emits dsChange once when the value matches no item on mount', async ({
+    page,
+  }) => {
+    await page.mount('')
+    await appendWithListener(page, ITEMS, { value: 'missing', style: 'width:300px' })
+
+    await expect(pageOf(page, 0)).toHaveAttribute('aria-current', 'page')
+    await settle(page)
+    expect(await page.evaluate(() => (window as any).changes)).toEqual([{ value: 's1' }])
+  })
+
+  test('scrolls the slide track back to the first item when the selected last item is removed', async ({ page }) => {
+    await page.mount(`<ds-carousel variant="slide" style="width:300px" value="s3">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    await expect.poll(() => track(page).evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await settle(page)
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await carousel.item('s3').evaluate(el => el.remove())
+
+    await carousel.assertItemSelected('s1')
+    await expect.poll(() => track(page).evaluate(el => el.scrollLeft)).toBe(0)
+    await settle(page)
+    expect(spy).toHaveReceivedEventTimes(1)
+    expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+  })
+
+  test('scrolls the slide track back to the first item when value is set to an unknown name', async ({ page }) => {
+    await page.mount(`<ds-carousel variant="slide" style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    await settle(page)
+    await carousel.el.evaluate((el: HTMLDsCarouselElement) => (el.value = 's2'))
+    await carousel.assertItemSelected('s2')
+    await expect.poll(() => track(page).evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await settle(page)
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await carousel.el.evaluate((el: HTMLDsCarouselElement) => (el.value = 'missing'))
+
+    await carousel.assertItemSelected('s1')
+    await expect.poll(() => track(page).evaluate(el => el.scrollLeft)).toBe(0)
+    await settle(page)
+    expect(spy).toHaveReceivedEventTimes(1)
+    expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+  })
+
+  test('keeps the value when the matching item is appended in the same task', async ({ page }) => {
+    await page.mount('<ds-carousel style="width:300px"></ds-carousel>')
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await carousel.el.evaluate((el: HTMLDsCarouselElement) => {
+      el.value = 's3'
+      for (const name of ['s1', 's2', 's3']) {
+        const item = document.createElement('ds-carousel-item')
+        item.setAttribute('name', name)
+        item.textContent = name
+        el.appendChild(item)
+      }
+    })
+
+    await carousel.assertItemSelected('s3')
+    await settle(page)
+    expect(await carousel.el.evaluate((el: HTMLDsCarouselElement) => el.value)).toBe('s3')
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+})
+
 test.describe('image variant — dsChange event', () => {
   test('emits dsChange when dot is clicked', async ({ page }) => {
     await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)

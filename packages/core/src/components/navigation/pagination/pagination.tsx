@@ -182,6 +182,10 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
     this.applyStickyTop()
   }
 
+  componentWillRender() {
+    this.clampValue()
+  }
+
   /**
    * PUBLIC LISTENERS
    * ─────────────────────────────────────────────────────
@@ -213,7 +217,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
    */
   @Method()
   async previous() {
-    if (this.value !== 1) {
+    if (this.value > 1) {
       this.value = this.value - 1
       this.dsChangeEventEmitter.emit(this.value)
     }
@@ -237,6 +241,14 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
     if (this.sticky) {
       this.el.style.top = `${this.top}px`
     }
+  }
+
+  private clampValue() {
+    if (!Number.isFinite(this.totalPages) || this.totalPages < 1 || !Number.isFinite(this.value)) return
+    const clamped = Math.min(Math.max(this.value, 1), this.totalPages)
+    if (clamped === this.value) return
+    this.value = clamped
+    this.dsChangeEventEmitter.emit(clamped)
   }
 
   private selectPage(pageNumber: number) {

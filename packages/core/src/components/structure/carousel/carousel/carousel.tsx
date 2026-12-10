@@ -176,6 +176,10 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     this.setup()
   }
 
+  componentWillRender() {
+    this.ensureValidValue()
+  }
+
   componentDidLoad() {
     this.setupTracking()
     if (this.hasPresetValue) this.scrollToActive('instant')
@@ -436,11 +440,19 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
       }
     })
 
-    if (!this.value && items.length) {
-      this.setValue(items[0].name)
-    }
-
+    this.ensureValidValue()
     this.updateChildren()
+  }
+
+  private ensureValidValue() {
+    const items = this.getItems()
+    if (!items.length) return
+    if (items.some(i => i.name === this.value)) return
+    const hadValue = !!this.value
+    this.setValue(items[0].name)
+    if (!hadValue) return
+    this.dsChange.emit({ value: items[0].name })
+    if (this.trackEl) this.scrollToActive('instant')
   }
 
   private updateChildren() {
