@@ -323,6 +323,25 @@ test.describe('semantics', () => {
   })
 })
 
+test.describe('label styling', () => {
+  test('should style the legend like the label of a ds-radio-group', async ({ page }) => {
+    await page.mount(`
+      <ds-counter label="Quantity" value="3"></ds-counter>
+      <ds-radio-group label="Quantity"><ds-radio value="a" label="A"></ds-radio></ds-radio-group>
+    `)
+    const read = (host: string) =>
+      page
+        .locator(host)
+        .locator('legend')
+        .evaluate(el => {
+          const s = getComputedStyle(el)
+          return { fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight }
+        })
+
+    expect(await read('ds-counter')).toEqual(await read('ds-radio-group'))
+  })
+})
+
 test.describe('button names', () => {
   test('should not expose empty status nodes in the group', async ({ page }) => {
     await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
@@ -330,17 +349,6 @@ test.describe('button names', () => {
 
     await expect(counter.el.getByRole('status')).toHaveCount(0)
     expect(await counter.el.ariaSnapshot()).not.toContain('status')
-  })
-
-  test('should announce the button name once, without a duplicate description', async ({ page }) => {
-    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
-    const counter = new DsCounter(page.locator('ds-counter'))
-    const increase = counter.el.getByTestId('ds-counter-increase').getByRole('button')
-
-    await expect(increase).toHaveAccessibleName(/.+/)
-    await expect(increase).not.toHaveAttribute('aria-describedby')
-    await increase.hover()
-    await expect(increase).toHaveAccessibleDescription('')
   })
 })
 

@@ -445,7 +445,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
 
   private updateChildren() {
     const items = this.getItems()
-    const { slide, slideOf } = i18nDsCarousel[this.language]
+    const { slide, slideOf } = i18nDsCarousel[this.language] ?? i18nDsCarousel.en
     items.forEach(item => {
       item.carouselVariant = this.variant
       item.count = items.length
