@@ -8,6 +8,8 @@ name: 📸 Screenshots
 #   /update-screenshots hint,popup   - Update multiple components (comma-separated)
 #   /update-screenshots hint, popup, drawer - Spaces are trimmed automatically
 #   /update-screenshots colors       - Update single foundation test (colors)
+#   /update-screenshots button --all - Rewrite every screenshot of button, not just failing ones
+#                                      (needs a component; catches changes under the 5% diff threshold)
 #
 # The workflow:
 # 1. Extracts component names from the comment
@@ -49,6 +51,7 @@ jobs:
       repo: ${{ steps.branch.outputs.repo }}
       command: ${{ steps.command.outputs.result }}
       specs: ${{ steps.specs.outputs.result }}
+      mode: ${{ steps.command.outputs.mode }}
     steps:
       - name: Get Action URL
         id: action
@@ -61,45 +64,62 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           result-encoding: string
+          # Outputs: result = component list ('all' = every component), mode = 'changed' | 'all'
+          # (Playwright --update-snapshots value), error = reason to reject the command.
           script: |
             const comment = context.payload.comment.body.trim();
             const regex = /\/update-screenshots(?:\s+(.*))?/;
-            if (regex.test(comment)) {
-              const match = comment.match(regex);
-              const imageName = match[1] ? match[1].trim() : '';
-              if(imageName !== ''){
-                return imageName
+            core.setOutput('mode', 'changed');
+            if (!regex.test(comment)) return 'none';
+            const match = comment.match(regex);
+            const args = (match[1] ?? '').split(/[\s,]+/).filter(Boolean);
+            const rewriteAll = args.includes('--all');
+            const components = args.filter(a => a !== '--all');
+            if (rewriteAll) {
+              if (components.length === 0) {
+                core.setOutput('error', '`--all` needs at least one component, e.g. `/update-screenshots button --all`. It would otherwise rewrite every screenshot of the suite.');
+                return 'none';
               }
-              return 'all'
+              core.setOutput('mode', 'all');
             }
-            return 'none'
+            return components.length > 0 ? components.join(',') : 'all';
 
       - name: Filter specs
         uses: actions/github-script@v9
         id: specs
+        env:
+          COMMAND: ${{ steps.command.outputs.result }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           result-encoding: string
           script: |
-            const comment = context.payload.comment.body.trim();
-            const regex = /\/update-screenshots(?:\s+(.*))?/;
-            if (regex.test(comment)) {
-              const match = comment.match(regex);
-              const imageName = match[1] ? match[1].trim() : '';
-              if(imageName !== ''){
-                return imageName.split(',').map(v => `${v}`);
-              }
-              return 'all'
-            }
-            return 'none'
+            const command = process.env.COMMAND;
+            return command === 'all' || command === 'none' ? command : command.split(',');
 
       - name: Get results
         env:
           COMMAND: ${{ steps.command.outputs.result }}
           SPECS: ${{ steps.specs.outputs.result }}
+          MODE: ${{ steps.command.outputs.mode }}
         run: |
           echo "$COMMAND"
           echo "$SPECS"
+          echo "$MODE"
+
+      - name: Reject invalid command
+        if: steps.command.outputs.error != ''
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🚫 Update Screenshots not started**
+
+            ${{ steps.command.outputs.error }}
+
+      - name: Stop on invalid command
+        if: steps.command.outputs.error != ''
+        run: exit 1
 
       - name: Get Branch Name
         id: branch
@@ -119,7 +139,7 @@ jobs:
           body: |
             **📸 Update Screenshots in Progress...**
 
-            Specs: `${{ steps.command.outputs.result }}`
+            Specs: `${{ steps.command.outputs.result }}` · Mode: `${{ steps.command.outputs.mode }}`
 
             [Check out the action on GitHub ↗︎](${{ steps.action.outputs.url }})
 
@@ -248,7 +268,8 @@ jobs:
         # Comment text reaches the config via env only, never via shell/source interpolation.
         env:
           TAG: ${{ needs.assembleInformation.outputs.command }}
-        run: pnpm exec playwright test --config=playwright.visual.config.mts --update-snapshots
+          UPDATE_MODE: ${{ needs.assembleInformation.outputs.mode }}
+        run: pnpm exec playwright test --config=playwright.visual.config.mts --update-snapshots="$UPDATE_MODE"
 
       - name: Collect changed screenshots
         id: collect
@@ -327,7 +348,7 @@ jobs:
           add: packages/core/src
           author_name: Helvetia Design System
           author_email: design-system@helvetia.ch
-          message: 'chore: update screenshots for ${{ needs.assembleInformation.outputs.command }}'
+          message: 'chore: update screenshots for ${{ needs.assembleInformation.outputs.command }} (${{ needs.assembleInformation.outputs.mode }})'
 
       - name: Create comment
         if: success()
@@ -338,7 +359,7 @@ jobs:
           body: |
             **📸 Update Screenshots finished!**
 
-            Specs: `${{ needs.assembleInformation.outputs.command }}`
+            Specs: `${{ needs.assembleInformation.outputs.command }}` · Mode: `${{ needs.assembleInformation.outputs.mode }}`
 
             [Check out the action on GitHub ↗︎](${{ needs.assembleInformation.outputs.action }})
 
@@ -351,6 +372,6 @@ jobs:
           body: |
             **🚨 Update Screenshots Failed!**
 
-            Specs: `${{ needs.assembleInformation.outputs.command }}`
+            Specs: `${{ needs.assembleInformation.outputs.command }}` · Mode: `${{ needs.assembleInformation.outputs.mode }}`
 
             [Check out the action on GitHub ↗︎](${{ needs.assembleInformation.outputs.action }})
