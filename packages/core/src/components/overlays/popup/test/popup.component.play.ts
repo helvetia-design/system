@@ -399,9 +399,18 @@ test.describe('component', () => {
     await dsPopup.assertToBeOpen()
     await expect(page.locator('#a')).toHaveAttribute('aria-expanded', 'true')
 
+    const dismissTriggers = page.evaluate(() => {
+      const popup = document.querySelector('ds-popup')!
+      const triggerId = (name: string) =>
+        new Promise<string | undefined>(resolve =>
+          popup.addEventListener(name, ev => resolve((ev as CustomEvent).detail.trigger?.id), { once: true }),
+        )
+      return Promise.all([triggerId('dsWillDismiss'), triggerId('dsDidDismiss')])
+    })
     await page.locator('#b').dispatchEvent('click')
     await dsPopup.assertToBeClosed()
 
+    expect(await dismissTriggers).toEqual(['a', 'a'])
     await expect(page.locator('#a')).toHaveAttribute('aria-expanded', 'false')
     await expect(page.locator('#b')).toHaveAttribute('aria-expanded', 'false')
   })

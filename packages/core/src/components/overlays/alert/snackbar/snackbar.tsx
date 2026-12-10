@@ -33,6 +33,7 @@ import {
 import { i18nDsSnackbar } from './snackbar.i18n'
 import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
+import { pauseHandlers } from '../alert-pause-handlers'
 
 /**
  * Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.
@@ -308,15 +309,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
           [`is-mobile-closed`]: this.isMobile && !this.mobileOpenState,
           [`is-${this.color}`]: hasValue(this.color),
         }}
-        onMouseEnter={this.pause}
-        onMouseLeave={() => {
-          if (!this.el.matches(':focus-within')) this.resume()
-        }}
-        onFocusin={this.pause}
-        onFocusout={(ev: FocusEvent) => {
-          const focusStaysInside = ev.relatedTarget instanceof Node && this.el.contains(ev.relatedTarget)
-          if (!focusStaysInside && !this.el.matches(':hover')) this.resume()
-        }}
+        {...pauseHandlers(this.el, this.pause, this.resume)}
       >
         {/* --------------------------------------*/}
         {/* Mobile                                */}

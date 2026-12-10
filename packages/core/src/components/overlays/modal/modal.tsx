@@ -120,6 +120,7 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
 
   connectedCallback(): void {
     this.scrollHandler.connect()
+    if (this.open) pushOpenModal(this.el as HTMLDsModalElement)
   }
 
   componentDidLoad(): void {
