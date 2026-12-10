@@ -192,6 +192,107 @@ test.describe('component', () => {
       await expect(page.getByRole('link', { name: 'Open offer' })).toBeVisible()
     })
 
+    test('should rename the link when the card title text changes', async ({ page }) => {
+      await page.mount(`
+        <ds-card href="/target">
+          <ds-card-title>Old title</ds-card-title>
+        </ds-card>
+      `)
+      await expect(page.getByRole('link', { name: 'Old title' })).toBeVisible()
+
+      await page.locator('ds-card-title').evaluate(el => (el.textContent = 'New title'))
+
+      await expect(page.getByRole('link', { name: 'New title' })).toBeVisible()
+    })
+
+    test('should warn once when the link has no name source', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(`<ds-card href="/target"><ds-card-content>Content</ds-card-content></ds-card>`)
+
+      await expect.poll(() => warnings.length).toBe(1)
+      expect(warnings[0]).toContain('a11yLabel')
+    })
+
+    test('should not warn when the card title names the link', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(`<ds-card href="/target"><ds-card-title>My Title</ds-card-title></ds-card>`)
+      await expect(page.getByRole('link', { name: 'My Title' })).toBeVisible()
+      await page.waitForChanges()
+
+      expect(warnings).toHaveLength(0)
+    })
+
+    test('should not warn when a11yLabel names the link', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(
+        `<ds-card href="/target" a-1-1y-label="Open offer"><ds-card-content>Content</ds-card-content></ds-card>`,
+      )
+      await expect(page.getByRole('link', { name: 'Open offer' })).toBeVisible()
+      await page.waitForChanges()
+
+      expect(warnings).toHaveLength(0)
+    })
+
+    test('should not warn without href', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(`<ds-card><ds-card-content>Content</ds-card-content></ds-card>`)
+      await page.waitForChanges()
+
+      expect(warnings).toHaveLength(0)
+    })
+
+    test('should warn when the card title is blank', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(`<ds-card href="/target"><ds-card-title>   </ds-card-title></ds-card>`)
+
+      await expect.poll(() => warnings.length).toBe(1)
+    })
+
+    test('should rename the link when a nested title text node changes', async ({ page }) => {
+      await page.mount(`
+        <ds-card href="/target">
+          <ds-card-title><span>Old title</span></ds-card-title>
+        </ds-card>
+      `)
+      await expect(page.getByRole('link', { name: 'Old title' })).toBeVisible()
+
+      await page.locator('ds-card-title span').evaluate(el => ((el.firstChild as Text).data = 'New title'))
+
+      await expect(page.getByRole('link', { name: 'New title' })).toBeVisible()
+    })
+
+    test('should name the link when the title is added after mount', async ({ page }) => {
+      await page.mount(`<ds-card href="/target"><ds-card-content>Content</ds-card-content></ds-card>`)
+
+      await page.locator('ds-card').evaluate(el => {
+        const title = document.createElement('ds-card-title')
+        title.textContent = 'Late title'
+        el.prepend(title)
+      })
+
+      await expect(page.getByRole('link', { name: 'Late title' })).toBeVisible()
+    })
+
     test('should be reachable with the Tab key', async ({ page }) => {
       await page.mount(`
         <ds-card href="/target">

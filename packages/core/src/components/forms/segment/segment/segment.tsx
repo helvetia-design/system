@@ -463,6 +463,7 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         cssClasses={{

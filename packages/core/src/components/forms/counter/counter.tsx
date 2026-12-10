@@ -27,6 +27,7 @@ import {
   setFormValue,
   motionDurationMs,
   prefersReducedMotion,
+  watchInvalidTextSlot,
 } from '@utils'
 import { defaultConfig, DsComponentInterface, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
 import { Field, FieldInterface } from '../input/field.util'
@@ -96,6 +97,9 @@ export class Counter implements DsComponentInterface, FieldInterface {
    */
   @State() valueDirection: 'increase' | 'decrease' | null = null
   @State() private fieldsetDisabled = false
+  @State() hasInvalidTextSlotContent = false
+
+  private disconnectInvalidTextSlotWatcher?: () => void
 
   /**
    * PUBLIC PROPERTY API
@@ -298,6 +302,9 @@ export class Counter implements DsComponentInterface, FieldInterface {
     this.value = clampValue(this.value, this.min, this.max)
     this.initialValue = this.value
     this.syncFormValue(this.value)
+    this.disconnectInvalidTextSlotWatcher = watchInvalidTextSlot(this.el, hasContent => {
+      this.hasInvalidTextSlotContent = hasContent
+    })
   }
 
   componentWillLoad() {
@@ -306,6 +313,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
 
   disconnectedCallback() {
     clearTimeout(this.valueAnimationTimer)
+    this.disconnectInvalidTextSlotWatcher?.()
   }
 
   formDisabledCallback(disabled: boolean) {
@@ -505,15 +513,17 @@ export class Counter implements DsComponentInterface, FieldInterface {
     const increaseLabel = i18nDsCounter[this.language].increase
     const decreaseDisabled = this.isDisabled || this.readonly || this.value <= this.min
     const increaseDisabled = this.isDisabled || this.readonly || this.value >= this.max
+    const isInvalid = this.invalid || this.hasInvalidTextSlotContent
 
     return (
       <Field
         disabled={this.isDisabled || this.readonly}
         color={this.color}
-        invalid={this.invalid}
+        invalid={isInvalid}
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
       >
@@ -523,7 +533,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
             part="decrease"
             data-testid="ds-counter-decrease"
             color={
-              this.invalid
+              isInvalid
                 ? 'danger'
                 : this.color === 'danger' || this.color === 'warning' || this.color === 'success'
                   ? this.color
@@ -571,7 +581,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
             part="increase"
             data-testid="ds-counter-increase"
             color={
-              this.invalid
+              isInvalid
                 ? 'danger'
                 : this.color === 'danger' || this.color === 'warning' || this.color === 'success'
                   ? this.color

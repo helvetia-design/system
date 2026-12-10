@@ -78,3 +78,12 @@ test.describe('motion', () => {
     })
   })
 })
+
+test('slotted invalid text gets the alert icon and role alert (3.3.1, 4.1.3)', async ({ page, a11y }) => {
+  await page.mount(
+    `<ds-counter label="Guests" value="5" invalid><span slot="invalid-text">Too many guests</span></ds-counter>`,
+  )
+  await expect(page.locator('ds-counter').getByRole('alert')).toHaveCount(1)
+  await expect(page.locator('ds-counter #description ds-icon[name="alert"]')).toHaveCount(1)
+  await a11y('ds-counter')
+})

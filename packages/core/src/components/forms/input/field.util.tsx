@@ -12,6 +12,7 @@ export type FieldInterface = {
   label: string
   description: string
   invalidText: string
+  hasInvalidTextSlot?: boolean
   required: boolean
   language: DsLanguage
   inputId?: string
@@ -33,6 +34,7 @@ export const Field: FunctionalComponent<FieldProps> = (props, children) => {
   const inputId = props.inputId ?? 'input'
   const role = props.role === 'fieldset' ? (props.radiogroupReadonly ? 'radiogroup' : 'group') : undefined
   const RoleTag = props.role === 'fieldset' ? 'fieldset' : 'div'
+  const showsInvalidText = !!props.invalid && (!!props.invalidText || !!props.hasInvalidTextSlot)
   return (
     <Host
       class={{
@@ -86,8 +88,8 @@ export const Field: FunctionalComponent<FieldProps> = (props, children) => {
         {/* Description / Invalid Text               */}
         {/* ---------------------------------------- */}
         {(props.label || props.description || props.invalidText || props.invalid) && (
-          <span id="description" part="description" role={props.invalid && props.invalidText ? 'alert' : undefined}>
-            {props.invalid && props.invalidText && <ds-icon name="alert"></ds-icon>}
+          <span id="description" part="description" role={showsInvalidText ? 'alert' : undefined}>
+            {showsInvalidText && <ds-icon name="alert"></ds-icon>}
             {props.invalid ? (
               <slot name="invalid-text">{props.invalidText || props.description}</slot>
             ) : (
