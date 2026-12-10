@@ -17,8 +17,12 @@
  *     "storybookComponents": "apps/storybook/src/components",
  *     "tokensCss": null,    // null means "this repo has no token package"
  *     "tokensJson": null,
- *     "categorized": false  // components sit directly under the root, not under a category
+ *     "categorized": false, // components sit directly under the root, not under a category
+ *     "apl": { … }          // read by ds-migrate-from-apl; see that skill for its shape
  *   }
+ *
+ * Unknown keys are passed through untouched, so a repo may declare blocks that only one skill
+ * knows about. loadDsContext() is the way to read them.
  */
 
 const path = require('path')
