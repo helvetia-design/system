@@ -234,7 +234,10 @@ export class DatepickerController {
         if (cellType !== 'day') return {}
         const label = this.dayLabelFormat.format(date)
         const disabled = this.config.allowedDates ? !this.config.allowedDates(nativeDateToISO(date)) : false
-        return { attrs: { 'aria-label': label }, disabled }
+        return {
+          attrs: disabled ? { 'aria-label': label, 'aria-disabled': 'true' } : { 'aria-label': label },
+          disabled,
+        }
       },
     })
 
@@ -265,6 +268,11 @@ export class DatepickerController {
       c.setAttribute('aria-selected', c.classList.contains('-selected-') ? 'true' : 'false')
       if (c.classList.contains('-current-')) {
         c.setAttribute('aria-current', 'date')
+      }
+      if (c.classList.contains('-disabled-')) {
+        c.setAttribute('aria-disabled', 'true')
+      } else {
+        c.removeAttribute('aria-disabled')
       }
     })
 

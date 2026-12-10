@@ -271,8 +271,8 @@ folder listing, Storybook sidebar, docs. There are seven categories:
 | `overlays`   | alert, drawer, modal, notification, popup, sheet, tooltip                                                                                               |
 | `structure`  | accordion, app-footer, card, carousel, container, content, data, divider, grid, heading, list, root, stack, table, text                                 |
 
-A new component is scaffolded into `components/<category>/<name>/` by the component-engineer
-(`ds-implement-component`), which mirrors the same category folder in the storybook tree. No
+A new component is scaffolded into `components/<category>/<name>/` by
+`ds-component-implement`, which mirrors the same category folder in the storybook tree. No
 public API, import path, package export, or custom-element tag name is affected by the category
 folder — it is purely an internal organizational convention.
 

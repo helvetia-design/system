@@ -60,3 +60,22 @@ Doc frame `8611:10082`, sets `Accordion` `8618:10916` (420) and `AccordionInvert
 ## Verdict
 
 **pass.** The script `fail` rows are the two deviations the human approved at the plan gate (Q5 `focus` + `disabled` in `state`, as accordion-list; Q6 `none × left` collapsed for the O2 budget). The `review` row is the documented root width literal. No repair needed.
+
+## Drift check 09.12.2026 — disabled grey (PR #553)
+
+Code re-pointed `Component.Accordion.Summary.Color.Disabled` and `Component.Accordion.Marker.Color.Disabled` to `Alias.Text.Color.Grey` (#747474).
+
+- Foundation variables `471:1003` and `471:1007` re-aliased to `🔗 Alias/🔤 Text/Color/Grey` (`13:258`) in Base and OrangeVacations.
+- Disabled variants: label bound to `Summary/Color/Disabled`, marker vector bound to `Marker/Color/Disabled`, no unbound text or vector. Inverted variants stay on `InvertedDisabled`.
+
+**pass.** No component change needed. Takes effect once the Foundation library is published and the update is accepted in the component file.
+
+## Figma-only change 09.12.2026 — text OR slot (approved by the human)
+
+UX feedback: the default text stayed when content was pasted into the slot. No code change.
+
+- New properties on both sets: `show text` (BOOLEAN, true), `text` (TEXT, "Content"), `show content` (BOOLEAN, false). Figma-only; `text` stands for a plain paragraph in the code `content`/default slot.
+- open=true variants (210 + 35): TEXT `text` moved out of SLOT `content` to a sibling before it; slot empty by default, `visible` bound to `show content`.
+- 0 problems across all variants; existing instances unchanged (defaults keep "Content" visible).
+
+**pass.**

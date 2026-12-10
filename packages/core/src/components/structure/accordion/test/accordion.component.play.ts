@@ -281,4 +281,33 @@ test.describe('component', () => {
     expect(await text(disabled)).not.toBe(await text(enabled))
     expect(await marker(disabled)).not.toBe(await marker(enabled))
   })
+
+  test('should paint the disabled summary and marker in the grey disabled color', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion disabled><span slot="summary">Title</span><span slot="content">Content</span></ds-accordion>
+    `)
+    const disabled = new DsAccordion(page.locator('ds-accordion'))
+
+    expect(await disabled.summary.evaluate(el => getComputedStyle(el).color)).toBe('rgb(116, 116, 116)')
+    expect(await disabled.marker.evaluate(resolvedIconColor)).toBe('rgb(116, 116, 116)')
+  })
+
+  test('should keep the inverted disabled summary color', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion inverted disabled><span slot="summary">Title</span><span slot="content">Content</span></ds-accordion>
+    `)
+    const disabled = new DsAccordion(page.locator('ds-accordion'))
+
+    expect(await disabled.summary.evaluate(el => getComputedStyle(el).color)).toBe('rgb(101, 110, 168)')
+  })
 })
+
+// Resolves the `--icon-color` custom property to a computed rgb() string.
+const resolvedIconColor = (el: Element) => {
+  const probe = document.createElement('span')
+  probe.style.color = getComputedStyle(el).getPropertyValue('--icon-color').trim()
+  document.body.append(probe)
+  const color = getComputedStyle(probe).color
+  probe.remove()
+  return color
+}

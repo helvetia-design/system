@@ -148,7 +148,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly shadow: boolean = false
 
   /**
-   * If `true` the width of the buttons is limited
+   * If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.
    */
   @Prop()
   @Type('boolean')
@@ -324,6 +324,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     delete this.inheritAttributes['aria-current']
 
     this.announcement = this.getAnnouncement()
+    this.warnSquareWithoutName()
 
     if (this.el.hasAttribute('ds-popup') && !this.a11yHaspopup) {
       this.a11yHaspopup = 'true'
@@ -387,6 +388,13 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       this.inheritAttributes['aria-label'] ||
       (text ? undefined : this.a11yTitle || this.inheritAttributes['title'])
     )
+  }
+
+  // a square button has no text, so without a name it is announced as just "button"
+  private warnSquareWithoutName() {
+    if (this.square && !this.getAriaLabel(getSlottedText(this.el).trim())) {
+      console.warn('[ds-button] The square button has no accessible name. Set `a11yLabel` or `a11yTitle`.')
+    }
   }
 
   private get isIconInverted() {
@@ -546,7 +554,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
             <ds-icon
               {...this.leftIconAttrs}
               part="icon"
-              class={this.square ? '' : 'icon-left'}
               name={this.icon}
               size={size}
               turn={this.iconTurn}
@@ -558,11 +565,10 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           <span part="label">
             <slot />
           </span>
-          {hasValue(this.iconRight) ? (
+          {hasValue(this.iconRight) && !this.square ? (
             <ds-icon
               {...this.leftRightAttrs}
               part="icon-right"
-              class="icon-right"
               name={this.iconRight}
               size={size}
               turn={this.iconTurn}
@@ -573,7 +579,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           )}
         </TagType>
         {/* always in the DOM so the text change is announced; outside the native control to stay out of its name */}
-        <span class="live-region" role="status">
+        <span class="live-region" aria-live="polite" aria-atomic="true">
           {this.announcement}
         </span>
         {hasValue(this.a11yTitle) ? (

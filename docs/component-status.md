@@ -6,9 +6,9 @@ renders no other `ds-*` component, level _n_ nests components up to level _n−1
 family (e.g. `ds-tab`, `ds-card-title`) belong to their parent row.
 
 - **Status:**
-  - **Figma:** in the Figma Components library — Workflow D finished. `ds-figma-measurements` sets  
+  - **Figma:** in the Figma Components library — the `figma` playbook finished. `ds-figma-docs` sets  
     it when the human approves its section
-  - **Material + App Gap:** gap analysis against Angular Material (`ds-material-gap`, report in  
+  - **Material + App Gap:** gap analysis against Angular Material (`ds-component-material-gap`, report in  
     `docs/plans/components/<name>-material-gap.md`) and against the Figma App Pattern Library both  
     done
   - **CMS:** the component works on CMS pages in the mode of the CMS column
@@ -38,7 +38,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 1     | ⭐ `ds-accordion-list`       | Structure  | `ds-icon`                                              | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 50.2   | 11        | 🟢 Scoped     |
 | 0     | ⭐ `ds-text`                 | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 6.2    | 10        | 🟢 CSS-first  |
 | 2     | `ds-card`                    | Structure  | `ds-button`, `ds-heading`                              | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 35.5   | 10        | 🟢 CSS-first  |
-| 1     | ⭐ `ds-button`               | Actions    | `ds-brand-icon`, `ds-icon`, `ds-spinner`, `ds-tooltip` | ⬜ / ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS | 39.0   | 9         | 🟢 CSS-first  |
+| 1     | ⭐ `ds-button`               | Actions    | `ds-brand-icon`, `ds-icon`, `ds-spinner`, `ds-tooltip` | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 39.0   | 9         | 🟢 CSS-first  |
 | 0     | ⭐ `ds-stack`                | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 28.8   | 8         | 🟢 CSS-first  |
 | 0     | ⭐ `ds-brand-icon`           | Media      | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 6.8    | 7         | 🟢 Scoped     |
 | 2     | `ds-close`                   | Actions    | `ds-button`, `ds-tooltip`                              | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 6.1    | 4         | 👻 Shadow DOM |
@@ -59,7 +59,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 0     | `ds-container`               | Structure  | –                                                      | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 0.7    | –         | 🟢 CSS-first  |
 | 0     | `ds-content`                 | Structure  | –                                                      | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 28.9   | –         | 🟢 Scoped     |
 | 0     | `ds-divider`                 | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 4.0    | –         | 🟢 CSS-first  |
-| 0     | `ds-spinner`                 | Indicators | –                                                      | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.7    | –         | 🟢 Scoped     |
+| 0     | `ds-spinner`                 | Indicators | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.7    | –         | 🟢 Scoped     |
 | 0     | `ds-table`                   | Structure  | –                                                      | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.5    | –         | 🟢 CSS-first  |
 | 0     | `ds-tooltip`                 | Overlays   | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.4    | –         | 🟢 Scoped     |
 | 1     | `ds-badge`                   | Indicators | `ds-icon`                                              | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 7.6    | –         | 🟢 Scoped     |

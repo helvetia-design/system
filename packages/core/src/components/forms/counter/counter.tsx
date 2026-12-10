@@ -523,6 +523,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
     return (
       <Field
         disabled={this.isInactive}
+        role="fieldset"
         color={this.color}
         invalid={this.invalid}
         label={this.label}
@@ -547,7 +548,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
             onDsFocus={this.handleFocusDecrease}
             onDsBlur={this.handleBlurDecrease}
           ></ds-button>
-          <span id="value" part="value" data-testid="ds-counter-value">
+          <span id="value" part="value" aria-live="polite" data-testid="ds-counter-value">
             {this.previousValue !== null && (
               <span
                 key={`prev-${this.previousValue}`}

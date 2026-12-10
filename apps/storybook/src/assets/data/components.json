@@ -18,7 +18,7 @@
         },
         {
           "name": "slot",
-          "text": "summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion."
+          "text": "summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control."
         },
         {
           "name": "part",
@@ -832,7 +832,7 @@
         },
         {
           "name": "summary",
-          "docs": "The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion."
+          "docs": "The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control."
         }
       ],
       "parts": [

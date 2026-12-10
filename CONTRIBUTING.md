@@ -30,7 +30,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md). We are committ
 
 - **Node.js**: >=24 <25
 - **pnpm**: 11.x
-- **Claude Code plugin** (when working with the AI agents): `mattpocock-skills` — the DS workflows use its `grilling`, `/to-spec`, `code-review` and `/retro` skills. Claude Code offers it when you trust the repo; otherwise run `/plugin install mattpocock-skills@claude-plugins-official`. A session without it prints a warning.
+- **Claude Code plugin** (when working with the DS playbooks in Claude Code): `mattpocock-skills` — the DS playbooks use its `grilling`, `/to-spec`, `code-review` and `/retro` skills. Claude Code offers it when you trust the repo; otherwise run `/plugin install mattpocock-skills@claude-plugins-official`. A session without it prints a warning.
 
 ### Setup
 
@@ -102,28 +102,28 @@ Post these as a PR comment to trigger automation:
 
 Type these in a Claude Code session in this repo (defined in `.claude/commands/`):
 
-| Command             | Effect                                                                                                      |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `/dev`              | Starts the core components dev server (`pnpm start`) in the background.                                     |
-| `/docs`             | Starts Storybook (`pnpm run docs`) in the background.                                                       |
-| `/stop`             | Stops the background servers Claude started.                                                                |
-| `/check`            | Runs lint, format check and spell check; reports failures only.                                             |
-| `/test <filter>`    | Runs a single Vitest file in core.                                                                          |
-| `/play <test name>` | Runs a single Playwright test in core (opens the Playwright UI).                                            |
-| `/tokens`           | Rebuilds tokens and styles.                                                                                 |
-| `/new <name>`       | Starts the DS team workflow for a new component (Workflow A).                                               |
-| `/fix <issue>`      | Starts the DS team workflow for a bug fix (Workflow B).                                                     |
-| `/figma <name>`     | Starts the DS team workflow for mirroring a component into Figma (D).                                       |
-| `/ci-report`        | Downloads the Playwright report of the PR's latest failing CI run and opens it in Orca.                     |
-| `/visual-review`    | Walks the CI visual-test failures one component at a time: approve the new screenshot or fix the component. |
+| Command                | Effect                                                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/dev`                 | Starts the dev server for test runs (`pnpm start:test`, port 4000) in the background.                                                                              |
+| `/docs`                | Starts Storybook (`pnpm run docs`) in the background.                                                                                                              |
+| `/stop`                | Stops the background servers Claude started.                                                                                                                       |
+| `/check`               | Runs lint, format check and spell check; reports failures only.                                                                                                    |
+| `/test <filter>`       | Runs a single Vitest file in core.                                                                                                                                 |
+| `/play <component>`    | Runs one component's Playwright tests in core (`pnpm play:component`).                                                                                             |
+| `/tokens`              | Rebuilds tokens and styles.                                                                                                                                        |
+| `/ds-new <name>`       | Runs the playbook for a new component.                                                                                                                             |
+| `/ds-fix <issue>`      | Runs the playbook for a bug fix.                                                                                                                                   |
+| `/ds-feature <issue>`  | Runs the playbook for an additive change to a shipped component.                                                                                                   |
+| `/ds-figma <name>`     | Runs the playbook for mirroring a component into Figma.                                                                                                            |
+| `/ds-ci-visual-review` | Opens the PR's latest failing CI Playwright report in Orca and walks the visual failures one component at a time: approve the new screenshot or fix the component. |
 
-The workflow commands hand the work to the DS agent team — see [docs/agents/ds-team.md](docs/agents/ds-team.md).
+Every DS playbook is a skill — the full list is in the DS team section of [AGENTS.md](AGENTS.md); shared rules in [docs/agents/ds-rules.md](docs/agents/ds-rules.md).
 
-`/ci-report` and `/visual-review` need the [GitHub CLI](https://cli.github.com) (`gh auth login`) and Orca — the report opens in Orca's browser.
+`/ds-ci-visual-review` needs the [GitHub CLI](https://cli.github.com) (`gh auth login`) and Orca — the report opens in Orca's browser.
 
 ### Orca Plugin: Fellowship Board
 
-The DS agent team shows its progress live in the 🧱 Fellowship panel in Orca's right sidebar, with one card per workflow step. To install it, run this from the repo root:
+A playbook run shows its progress live in the 🧱 Fellowship panel in Orca's right sidebar, with one card per playbook step. To install it, run this from the repo root:
 
 ```bash
 orca plugin install ./scripts/fellowship-board
@@ -264,7 +264,7 @@ See [ARCHITECTURE.md — Testing Strategy](docs/ARCHITECTURE.md#testing-strategy
 ```bash
 pnpm test                         # Unit tests
 pnpm play                     # Playwright UI explorer
-pnpm play -- --grep="<name>"  # Single test
+pnpm play:component <name> ["<test>"] [--suite component|a11y|ssr]   # One component, needs `pnpm start:test`
 ```
 
 ## Security

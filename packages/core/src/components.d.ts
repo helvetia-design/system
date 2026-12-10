@@ -591,7 +591,7 @@ export namespace Components {
          */
         "size"?: ButtonSize;
         /**
-          * If `true` the width of the buttons is limited
+          * If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.
           * @default false
          */
         "square": boolean;
@@ -826,6 +826,16 @@ export namespace Components {
           * @default 'slide'
          */
         "carouselVariant": CarouselVariant;
+        /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count": number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide": { slide: string; slideOf: string };
         /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
@@ -1904,7 +1914,7 @@ export namespace Components {
         "value": string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface DsItem {
         /**
@@ -3278,7 +3288,7 @@ export namespace Components {
         "visible": boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -4703,7 +4713,7 @@ declare global {
         "dsClick": ButtonClickDetail;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface HTMLDsItemElement extends Components.DsItem, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsItemElementEventMap>(type: K, listener: (this: HTMLDsItemElement, ev: DsItemCustomEvent<HTMLDsItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5150,7 +5160,7 @@ declare global {
         new (): HTMLDsSnackbarElement;
     };
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface HTMLDsSpinnerElement extends Components.DsSpinner, HTMLStencilElement {
     }
@@ -6028,7 +6038,7 @@ declare namespace LocalJSX {
          */
         "size"?: ButtonSize;
         /**
-          * If `true` the width of the buttons is limited
+          * If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.
           * @default false
          */
         "square"?: boolean;
@@ -6266,6 +6276,16 @@ declare namespace LocalJSX {
           * @default 'slide'
          */
         "carouselVariant"?: CarouselVariant;
+        /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count"?: number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide"?: { slide: string; slideOf: string };
         /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
@@ -7439,7 +7459,7 @@ declare namespace LocalJSX {
         "value"?: string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface DsItem {
         /**
@@ -8955,7 +8975,7 @@ declare namespace LocalJSX {
         "visible"?: boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         /**
@@ -9858,6 +9878,7 @@ declare namespace LocalJSX {
         "carouselVariant": CarouselVariant;
         "navigation": boolean;
         "index": number;
+        "count": number;
         "name": string;
         "selected": boolean;
         "src": string;
@@ -10749,7 +10770,7 @@ declare module "@stencil/core" {
              */
             "ds-input": LocalJSX.IntrinsicElements["ds-input"] & JSXBase.HTMLAttributes<HTMLDsInputElement>;
             /**
-             * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+             * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
              */
             "ds-item": LocalJSX.IntrinsicElements["ds-item"] & JSXBase.HTMLAttributes<HTMLDsItemElement>;
             /**
@@ -10868,7 +10889,7 @@ declare module "@stencil/core" {
              */
             "ds-snackbar": LocalJSX.IntrinsicElements["ds-snackbar"] & JSXBase.HTMLAttributes<HTMLDsSnackbarElement>;
             /**
-             * Spinner displays an animated loading indicator with customizable color, size, and variation.
+             * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
              */
             "ds-spinner": LocalJSX.IntrinsicElements["ds-spinner"] & JSXBase.HTMLAttributes<HTMLDsSpinnerElement>;
             /**

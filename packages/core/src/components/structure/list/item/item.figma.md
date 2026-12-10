@@ -5,6 +5,16 @@
 >
 > **07.12.2026:** `variant="accordion"` removed from `ds-item` (#441, the use case moved to `ds-accordion`). Mapping cleaned; the
 > `ItemAccordion` (`6558:3886`) and `ItemAccordionInverted` (`6560:2893`) sets are still in Figma and must be deleted there.
+> Status 07.12.2026: their only uses (the Variations preview, the `List*` slot preferred values) are removed; the two sets
+> themselves (stacks `6559:2840` / `6560:2840`) were deleted from Figma (07.12.2026, human-approved).
+> Their keys (`c1265a34b0ab56e72e54e246cb861605b1026939`, `bb5f21143d814a2211e36f2652602ed1e9838fb6`) are not in `sets:`.
+> Review re-run 07.12.2026: `pass` for Item / ItemInverted; one repair — stray `ON_CLICK` → `link/h1/default` reaction
+> removed from `size=base, variant=button, label size=h2, state=hover` (`6551:2561`).
+>
+> **07.12.2026 (human-approved library change):** the `icon` SLOT of `Item` (`6551:3200`) and `ItemInverted` (`6555:2540`)
+> changed from FIXED 16×16 to HUG × HUG on all 240 variants (code: plain `<slot>`, sized by its content). Nothing else
+> changed — component keys, property names/keys identical (read back). Verified: default 16px Icon → 16×16 (ListDownload),
+> Badge lg → 32×32, not clipped (ListOrdered); the 8 local slot-sizing overrides in ListOrdered removed (inherit now).
 
 ```yaml
 owner: ../list.figma.md
@@ -119,7 +129,8 @@ slots:
     defaultFill: empty
     figmaPropertyKey: 'icon#6551:121'
     showPropertyKey: 'show icon#6551:0'
-    preferredNote: 'Icon wrapper set only. Badge is not in Figma yet, add it to the preferred instances once it is built (both Item sets).'
+    preferredNote: 'Icon wrapper set + Badge set (fdab22a1…, added to both Item sets 07.12.2026).'
+    figmaSizing: hug # HUG × HUG on every Item / ItemInverted variant (07.12.2026); was FIXED 16×16 and clipped a 32px Badge
   - codeSlot: content # plus the default slot — same #content
     figmaSlot: content
     part: content # #content wrapper (no @part); label and description sit before it
@@ -271,7 +282,7 @@ completeness: # every node × every attribute has a token above; no gaps
 Notes:
 
 - **Disabled** also recolors slotted `ds-icon` / `ds-badge` (item.host.scss:319-335), not only the item's own parts.
-- **Code drift to report, not fix:** (1) `--ds-heading-level-N-font-size` reused for label sizes; (2) description has no explicit color — it inherits the item color; (3) `--list-item-content-min-height` is computed from base tokens (not the lg ones) — verify in Phase 4 that lg `content` min height does not matter visually.
+- **Code drift to report, not fix:** (1) `--ds-heading-level-N-font-size` reused for label sizes; (2) description has no explicit color — it inherits the item color; (3) resolved 08.12.2026: `--list-item-content-min-height` no longer has a default (the computed 46px was an accordion leftover), so a content-only row follows the row min height for base and lg.
 - **Phase 3 build notes (23.11.2026):**
   - Reactions (hover → hover, press → active) are set on both Item sets, `variant=default` has none (no hover/active).
   - `action-icon` is only on `variant=link|button`.
