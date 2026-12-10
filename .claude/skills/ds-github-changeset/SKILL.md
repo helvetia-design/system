@@ -22,19 +22,21 @@ Keep a change only if a consumer will **use it, notice it or have to act on it**
 | Bug fix a user could have hit                | Test, page-object-internal, story and docs-only changes |
 | A11y improvement a user or AT user notices   | Screenshot / re-baseline notes                          |
 | Anything they must act on (rename, removal)  | How it was implemented ("moved to the inner element")   |
+|                                              | Visual tweaks nobody would report (a few px of spacing) |
 
 If the whole PR is internal (nothing in the Keep column), say so in one line under the `core` scope.
 
 ### How it reads
 
-- **One line per change, usually one per component.** Several components with the same change share one line. A single component rarely needs more than two lines; three or more means you are listing implementation steps.
-- **About 25 words per line.** Front-load the news: start with what's new or fixed, not with the mechanism.
+- **At most three lines per changeset.** Several components with the same change share one line. More than three → merge by theme ("With reduced motion on, overlays fade instead of slide"), not one line per component.
+- **One sentence, about 15 words.** Front-load the news: start with what's new or fixed, not with the mechanism. No "so that…" clause selling the change — only what changed and what to do.
 - **Plain words.** Write it the way you would tell a colleague in the hallway. No "AT", "SSR", "live region", "host", "shadow DOM" unless the reader must act on it.
 - **Action first.** Put lines the consumer must act on first in the file.
 - **Fixes say what the user saw**, not what was wrong in code: "Notifications no longer read out the close button with every message", not "Moved `aria-atomic` off the host".
 - **Renames and removals keep the identifiers** so a consumer can grep for them: old → new, in the same line. Example: "`--carousel-scroll-fade-bg` is renamed to `--carousel-scroll-fade-background`".
 - **No "Breaking:" label unless the bump is `major`.**
 - End each line with a period.
+- **Highlight: `⭐` at the start of the text** (`**card**: ⭐ New …`) repeats the line in the release's Highlights on top of the changelog. Only for a change most consumers will use or must act on: a new component, a headline feature, a breaking rename. At most one per changeset; most changesets have none.
 
 ### Examples
 
@@ -45,8 +47,7 @@ If the whole PR is internal (nothing in the Keep column), say so in one line und
 
 <!-- ✅ -->
 
-**notification/toast/snackbar**: New `headingLevel` prop sets the heading level so it fits your page structure. The default stays `h2` and the size does not change.
-**notification**: The spacing around the status icon is slightly adjusted.
+**notification/toast/snackbar**: New `headingLevel` prop sets the heading level; the default stays `h2`.
 ```
 
 ```markdown
@@ -108,6 +109,7 @@ The file should not grow with every step.
 Read the file as the upgrading developer and check:
 
 - [ ] Every line passes the Keep/Drop table.
+- [ ] At most three lines, one sentence each.
 - [ ] No token names, px values, file paths or mechanism words, except identifiers the consumer must rename.
 - [ ] Lines the consumer must act on come first.
 - [ ] The frontmatter is exactly `'@helvetia-design/core': <level>`.
@@ -123,4 +125,4 @@ Do not stage or commit it.
 ## Notes
 
 - All `@helvetia-design/*` packages are one fixed version group. The frontmatter is always `'@helvetia-design/core'`, even for changes in `packages/angular`, `packages/playwright` or `packages/skills`. Never add another package to the frontmatter.
-- The release script (`scripts/format-changelog.mjs`) groups lines by changeset and moves `**deps**:` lines into their own section.
+- At release, CI (`scripts/format-changelog.mjs`) regroups the lines of all changesets by their exact `**scope**` label — one list item per component — so every line must make sense on its own and use the plain component name as scope. `**deps**:` changesets go into their own section.
