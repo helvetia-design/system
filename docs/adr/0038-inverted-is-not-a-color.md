@@ -2,6 +2,8 @@
 
 Package: `packages/core`, `packages/tokens`
 
+Kind: design
+
 Date: 2026-11-18
 
 ## Status

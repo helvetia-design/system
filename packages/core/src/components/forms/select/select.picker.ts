@@ -11,32 +11,19 @@ export function buildSlimData(
   value: string | string[] | null,
 ): (Partial<Option> | Partial<Optgroup>)[] {
   const selected = Array.isArray(value) ? value : value ? [value] : []
-  const data: (Partial<Option> | Partial<Optgroup>)[] = []
-  data.push({ text: placeholder || '', placeholder: true } as Partial<Option>)
+  const placeholderEntry = { text: placeholder || '', placeholder: true } as Partial<Option>
+  const toSlimOption = (opt: SelectOption): Partial<Option> => ({
+    text: opt.label,
+    value: opt.value,
+    disabled: !!opt.disabled,
+    selected: selected.includes(opt.value),
+  })
 
-  if (optionGroups.length > 0) {
-    data.push(
-      ...optionGroups.map(group => ({
-        label: group.label,
-        options: group.options.map(opt => ({
-          text: opt.label,
-          value: opt.value,
-          disabled: !!opt.disabled,
-          selected: selected.includes(opt.value),
-        })),
-      })),
-    )
-  } else {
-    data.push(
-      ...options.map(opt => ({
-        text: opt.label,
-        value: opt.value,
-        disabled: !!opt.disabled,
-        selected: selected.includes(opt.value),
-      })),
-    )
-  }
-  return data
+  const items =
+    optionGroups.length > 0
+      ? optionGroups.map(group => ({ label: group.label, options: group.options.map(toSlimOption) }))
+      : options.map(toSlimOption)
+  return [placeholderEntry, ...items]
 }
 
 export interface SelectPickerConfig {
@@ -45,6 +32,7 @@ export interface SelectPickerConfig {
   shadowRoot: ShadowRoot
   triggerId: string
   ariaLabel?: string
+  tabindex?: string
   language: DsLanguage
   placeholder: string
   searchable: boolean
@@ -67,6 +55,7 @@ export class SelectPickerController {
   private lastPointerY: number | undefined
   private lastDocumentClick: MouseEvent | undefined
   private silent = false
+  private listeners = new AbortController()
 
   constructor(config: SelectPickerConfig) {
     this.config = config
@@ -125,9 +114,17 @@ export class SelectPickerController {
     ssMain.setAttribute('aria-required', state.required ? 'true' : 'false')
   }
 
-  updateSearchPlaceholder(language: DsLanguage) {
+  updateSearchTexts(language: DsLanguage) {
+    const { searchPlaceholder, noResults } = i18nDsSelect[language]
+    if (this.slimSelect) {
+      this.slimSelect.settings.searchPlaceholder = searchPlaceholder
+      this.slimSelect.settings.searchText = noResults
+    }
     const searchInput = this.config.shadowRoot.querySelector<HTMLInputElement>('.ss-search input')
-    if (searchInput) searchInput.placeholder = i18nDsSelect[language].searchPlaceholder
+    if (searchInput) {
+      searchInput.placeholder = searchPlaceholder
+      searchInput.setAttribute('aria-label', searchPlaceholder)
+    }
   }
 
   rememberDocumentClick(ev: MouseEvent) {
@@ -135,6 +132,7 @@ export class SelectPickerController {
   }
 
   destroy() {
+    this.listeners.abort()
     this.slimSelect?.destroy()
     this.slimSelect = undefined
   }
@@ -146,6 +144,12 @@ export class SelectPickerController {
 
   private get trigger(): HTMLElement | null {
     return this.config.shadowRoot.querySelector<HTMLElement>('.ss-main')
+  }
+
+  private getHighlightedOption(): HTMLDivElement | null {
+    const render = this.slimSelect?.render
+    if (!render) return null
+    return this.config.popupEl.querySelector<HTMLDivElement>(`.${render.classes.getFirst('highlighted')}`)
   }
 
   private init() {
@@ -215,7 +219,7 @@ export class SelectPickerController {
   // keyboard users can immediately Enter/Space it. Skip it if something is already highlighted
   // (e.g. from a previous arrow-key navigation).
   private highlightFirstOption() {
-    if (this.config.popupEl.querySelector('.ss-highlighted')) return
+    if (this.getHighlightedOption()) return
     this.slimSelect?.render.highlight('down')
   }
 
@@ -224,7 +228,7 @@ export class SelectPickerController {
   // first option when nothing is selected. Skips entirely if something is already highlighted
   // (e.g. a previous arrow-key navigation left the list open in a filtered state).
   private highlightOnOpen() {
-    if (this.config.popupEl.querySelector('.ss-highlighted')) return
+    if (this.getHighlightedOption()) return
     const selected = this.config.popupEl.querySelector<HTMLDivElement>('.ss-option.ss-selected:not(.ss-disabled)')
     if (selected) {
       this.setHighlightedOption(selected)
@@ -245,6 +249,7 @@ export class SelectPickerController {
   private fixHoverHighlight() {
     this.config.popupEl.addEventListener('pointerenter', ev => this.handlePointerEnter(ev as PointerEvent), {
       capture: true,
+      signal: this.listeners.signal,
     })
   }
 
@@ -277,7 +282,7 @@ export class SelectPickerController {
         this.slimSelect?.search(searchInput.value ?? '')
         this.highlightFirstOption()
       },
-      { capture: true },
+      { capture: true, signal: this.listeners.signal },
     )
   }
 
@@ -321,7 +326,7 @@ export class SelectPickerController {
           this.slimSelect?.open()
         }
       },
-      { capture: true },
+      { capture: true, signal: this.listeners.signal },
     )
   }
 
@@ -351,7 +356,7 @@ export class SelectPickerController {
         const target = ev.target as HTMLElement
         if (target.closest('.ss-option')) ev.preventDefault()
       },
-      { capture: true },
+      { capture: true, signal: this.listeners.signal },
     )
   }
 
@@ -364,7 +369,7 @@ export class SelectPickerController {
     if (this.config.searchable) return
     const trigger = this.trigger
     if (!trigger) return
-    trigger.addEventListener('keydown', ev => this.handleTypeAhead(ev))
+    trigger.addEventListener('keydown', ev => this.handleTypeAhead(ev), { signal: this.listeners.signal })
   }
 
   private handleTypeAhead(ev: KeyboardEvent) {
@@ -384,8 +389,7 @@ export class SelectPickerController {
     const options = render.getOptions(true, true, true)
     if (options.length === 0) return
 
-    const highlightedClass = render.classes.getFirst('highlighted')
-    const highlighted = this.config.popupEl.querySelector<HTMLDivElement>(`.${highlightedClass}`)
+    const highlighted = this.getHighlightedOption()
     const startIndex = highlighted ? options.indexOf(highlighted) : -1
 
     const match = isRepeat
@@ -421,7 +425,7 @@ export class SelectPickerController {
     const render = this.slimSelect?.render
     if (!render) return
     const highlightedClass = render.classes.highlighted
-    const current = this.config.popupEl.querySelector<HTMLElement>(`.${render.classes.getFirst('highlighted')}`)
+    const current = this.getHighlightedOption()
     if (current && current !== target) render.removeClasses(current, highlightedClass)
     render.addClasses(target, highlightedClass)
     render.ensureElementInView(render.content.list, target)
@@ -432,6 +436,7 @@ export class SelectPickerController {
     const ssMain = this.trigger
     if (ssMain) {
       ssMain.id = this.config.triggerId
+      if (this.config.tabindex !== undefined) ssMain.setAttribute('tabindex', this.config.tabindex)
       if (this.config.ariaLabel) {
         ssMain.setAttribute('aria-label', this.config.ariaLabel)
         ssMain.removeAttribute('aria-labelledby')
@@ -446,10 +451,14 @@ export class SelectPickerController {
     // so the browser ignores the for/id link. Wire it manually.
     const label = this.config.shadowRoot.querySelector<HTMLLabelElement>('label')
     if (label && ssMain) {
-      label.addEventListener('click', ev => {
-        ev.preventDefault()
-        ssMain.focus()
-      })
+      label.addEventListener(
+        'click',
+        ev => {
+          ev.preventDefault()
+          ssMain.focus()
+        },
+        { signal: this.listeners.signal },
+      )
     }
   }
 }

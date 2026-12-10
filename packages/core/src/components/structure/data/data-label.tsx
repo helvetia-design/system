@@ -25,11 +25,21 @@ export class DataLabel implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
 
   /**
+   * PUBLIC PROPERTY API
+   * ─────────────────────────────────────────────────────
+   */
+
+  /**
    * If `true` an asterisk is added after the label.
    */
   @Prop({ reflect: true })
   @Type('boolean')
   readonly required: boolean = false
+
+  /**
+   * RENDER
+   * ─────────────────────────────────────────────────────
+   */
 
   render() {
     return (

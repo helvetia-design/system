@@ -55,7 +55,7 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
   @State() doesConfigAllowAnimation = true
   @State() configBrand: LogoBrand = 'helvetia'
 
-  private animationItem!: AnimationItem
+  private animationItem?: AnimationItem
   private animatedLogoElement!: HTMLDivElement
   private animationFunction?: LogoAnimationFunction
   private hostAriaLabel?: string
@@ -169,8 +169,12 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
 
   private async resetAnimation() {
     this.destroyAnimation()
-    if (this.animated) {
+    if (this.isAnimated) {
       await this.loadAnimation()
+
+      if (!this.isAnimated || !this.el.isConnected) {
+        return
+      }
 
       if (this.animationFunction) {
         this.destroyAnimation()
@@ -198,9 +202,8 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
   }
 
   private destroyAnimation() {
-    if (this.animated && this.animationItem && this.animationItem.destroy) {
-      this.animationItem.destroy()
-    }
+    this.animationItem?.destroy()
+    this.animationItem = undefined
     if (this.animatedLogoElement) {
       this.animatedLogoElement.innerHTML = ''
     }
@@ -230,9 +233,9 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
   render() {
     const isHelvetia = this.brand === 'helvetia' || (!hasValue(this.brand) && this.configBrand === 'helvetia')
     const LogoElement = isHelvetia ? (
-      <LogoHelvetia onlyText={this.animated} height={this.getHeight()} />
+      <LogoHelvetia onlyText={this.isAnimated} height={this.getHeight()} />
     ) : (
-      <LogoBaloise onlyText={this.animated} height={this.getHeight()} />
+      <LogoBaloise onlyText={this.isAnimated} height={this.getHeight()} />
     )
 
     return (

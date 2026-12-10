@@ -1,6 +1,17 @@
 import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, stopEventBubbling, byTagName, directChildren, OneOf, Type, raf } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  stopEventBubbling,
+  byTagName,
+  directChildren,
+  OneOf,
+  Type,
+  raf,
+  prefersReducedMotion,
+  scrollBehavior,
+} from '@utils'
 import {
   DsComponentInterface,
   DsConfigObserver,
@@ -46,7 +57,6 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   @State() private itemCount = 0
   @State() private canScrollLeft = false
   @State() private canScrollRight = false
-  @State() private dragging = false
 
   /**
    * PUBLIC PROPERTY API
@@ -66,6 +76,17 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   @Prop()
   @OneOf(CAROUSEL_VARIANTS)
   readonly variant: CarouselVariant = 'slide'
+
+  @Watch('variant')
+  variantChanged() {
+    this.teardownTracking()
+    this.setup()
+    this.setupTracking()
+    if (this.variant !== 'tile') {
+      this.canScrollLeft = false
+      this.canScrollRight = false
+    }
+  }
 
   /**
    * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
@@ -136,6 +157,8 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   // True while `value` is being assigned by the component itself, so the value watcher doesn't scroll.
   private isInternalValueChange = false
   private hasPresetValue = false
+  // Plain field, not @State: the class is toggled on the track directly so a press does not re-render.
+  private dragging = false
 
   /**
    * LIFECYCLE
@@ -144,10 +167,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
 
   connectedCallback() {
     // Reconnecting after a DOM move: componentDidLoad only runs once, but disconnectedCallback tore down the observers.
-    if (this.trackEl) {
-      this.initScroll()
-      this.initIntersection()
-    }
+    if (this.trackEl) this.setupTracking()
   }
 
   componentWillLoad() {
@@ -157,8 +177,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   }
 
   componentDidLoad() {
-    this.initScroll()
-    this.initIntersection()
+    this.setupTracking()
     if (this.hasPresetValue) this.scrollToActive('instant')
   }
 
@@ -168,11 +187,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   }
 
   disconnectedCallback() {
-    this.resizeObserver?.disconnect()
-    this.intersectionObserver?.disconnect()
-    this.trackEl?.removeEventListener('scroll', this.checkOverflow)
-    this.trackEl?.removeEventListener('scrollend', this.handleScrollEnd)
-    this.trackEl?.removeEventListener('scrollend', this.restoreSnap)
+    this.teardownTracking()
     cancelAnimationFrame(this.momentumAnimId)
     clearTimeout(this.programmaticScrollTimeout)
     clearTimeout(this.snapRestoreTimeout)
@@ -235,36 +250,24 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     this.initIntersection()
   }
 
-  private scrollPrev = () => {
-    const el = this.trackEl
-    if (!el) return
-    if (this.variant === 'slide') {
-      el.scrollBy({ left: -(el.clientWidth * this.steps), behavior: 'smooth' })
-      return
-    }
-    const items = this.getItems()
-    const firstVisible = this.getFirstVisibleIndex(items, el)
-    const target = items[Math.max(firstVisible - this.steps, 0)]
-    if (!target) return
-    const fadeWidth = this.getFadeWidthPx()
-    const dx = target.getBoundingClientRect().left - el.getBoundingClientRect().left - fadeWidth
-    el.scrollBy({ left: dx, behavior: 'smooth' })
-  }
+  private scrollPrev = () => this.scrollBySteps(-1)
 
-  private scrollNext = () => {
+  private scrollNext = () => this.scrollBySteps(1)
+
+  private scrollBySteps(direction: 1 | -1) {
     const el = this.trackEl
     if (!el) return
     if (this.variant === 'slide') {
-      el.scrollBy({ left: el.clientWidth * this.steps, behavior: 'smooth' })
+      el.scrollBy({ left: direction * el.clientWidth * this.steps, behavior: scrollBehavior() })
       return
     }
     const items = this.getItems()
     const firstVisible = this.getFirstVisibleIndex(items, el)
-    const target = items[Math.min(firstVisible + this.steps, items.length - 1)]
+    const target = items[Math.min(Math.max(firstVisible + direction * this.steps, 0), items.length - 1)]
     if (!target) return
     const fadeWidth = this.getFadeWidthPx()
     const dx = target.getBoundingClientRect().left - el.getBoundingClientRect().left - fadeWidth
-    el.scrollBy({ left: dx, behavior: 'smooth' })
+    el.scrollBy({ left: dx, behavior: scrollBehavior() })
   }
 
   private getFirstVisibleIndex(items: HTMLDsCarouselItemElement[], trackEl: HTMLElement): number {
@@ -292,7 +295,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     const el = this.trackEl
     if (!el) return
     cancelAnimationFrame(this.momentumAnimId)
-    this.dragging = true
+    this.setDragging(true)
     this.dragStartX = ev.clientX
     this.dragStartScrollLeft = el.scrollLeft
     this.velocityHistory = []
@@ -310,6 +313,11 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
       el.removeEventListener('scrollend', this.restoreSnap)
       el.style.scrollSnapType = 'none'
     }
+  }
+
+  private setDragging(dragging: boolean) {
+    this.dragging = dragging
+    this.trackEl?.classList.toggle('is-dragging', dragging)
   }
 
   private restoreSnap = () => {
@@ -335,7 +343,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   private handlePointerUp = (ev: PointerEvent) => {
     if (!this.dragging || !this.trackEl) return
     const el = this.trackEl
-    this.dragging = false
+    this.setDragging(false)
     el.style.scrollBehavior = ''
     el.releasePointerCapture(ev.pointerId)
 
@@ -354,13 +362,14 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
       // current mid-drag scrollLeft — scrollNext/scrollPrev scroll by a relative clientWidth, which
       // would overshoot past the neighboring slide since the drag already moved partway there.
       if (velocity > 0.3 || travelDx < -(slideWidth * 0.25)) {
-        el.scrollTo({ left: this.dragStartScrollLeft + slideWidth, behavior: 'smooth' })
+        el.scrollTo({ left: this.dragStartScrollLeft + slideWidth, behavior: scrollBehavior() })
       } else if (velocity < -0.3 || travelDx > slideWidth * 0.25) {
-        el.scrollTo({ left: this.dragStartScrollLeft - slideWidth, behavior: 'smooth' })
+        el.scrollTo({ left: this.dragStartScrollLeft - slideWidth, behavior: scrollBehavior() })
       } else {
-        el.scrollTo({ left: this.dragStartScrollLeft, behavior: 'smooth' })
+        el.scrollTo({ left: this.dragStartScrollLeft, behavior: scrollBehavior() })
       }
-    } else {
+    } else if (!prefersReducedMotion()) {
+      // under reduced motion there is no glide: stay where the drag ended
       this.applyMomentum(velocity)
     }
   }
@@ -464,7 +473,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     this.isInternalValueChange = false
   }
 
-  private scrollToActive(behavior: ScrollBehavior = 'smooth') {
+  private scrollToActive(behavior: ScrollBehavior = scrollBehavior()) {
     const items = this.getItems()
     const active = items.find(i => i.name === this.value)
     if (!active) return
@@ -484,6 +493,19 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     this.isProgrammaticScroll = false
     clearTimeout(this.programmaticScrollTimeout)
     this.trackEl?.removeEventListener('scrollend', this.handleScrollEnd)
+  }
+
+  private teardownTracking() {
+    this.resizeObserver?.disconnect()
+    this.intersectionObserver?.disconnect()
+    this.trackEl?.removeEventListener('scroll', this.checkOverflow)
+    this.trackEl?.removeEventListener('scrollend', this.handleScrollEnd)
+    this.trackEl?.removeEventListener('scrollend', this.restoreSnap)
+  }
+
+  private setupTracking() {
+    this.initScroll()
+    this.initIntersection()
   }
 
   private initScroll() {
@@ -541,27 +563,38 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
    */
 
   render() {
-    const i18n = i18nDsCarousel[this.language]
+    const i18n = i18nDsCarousel[this.language] ?? i18nDsCarousel.en
     const isSlide = this.variant === 'slide'
     const showPagination = this.controls === 'dots'
     const showLargeArrows = this.controls === 'large'
     const showBelowArrows = this.controls === 'large-below'
 
-    const prevBtn = (
-      <button class="scroll-btn scroll-btn--prev" aria-label={i18n.scrollLeft} tabIndex={-1} onClick={this.scrollPrev}>
-        <ds-icon name="caret-left" size="sm" />
-      </button>
-    )
-
-    const nextBtn = (
-      <button class="scroll-btn scroll-btn--next" aria-label={i18n.scrollRight} tabIndex={-1} onClick={this.scrollNext}>
-        <ds-icon name="caret-right" size="sm" />
-      </button>
-    )
+    const arrow = (direction: 'prev' | 'next', below: boolean, disabled = false) => {
+      const label = direction === 'prev' ? i18n.scrollLeft : i18n.scrollRight
+      const onClick = direction === 'prev' ? this.scrollPrev : this.scrollNext
+      const icon = <ds-icon name={direction === 'prev' ? 'caret-left' : 'caret-right'} size="sm" />
+      if (!below) {
+        return (
+          <button class={`scroll-btn scroll-btn--${direction}`} aria-label={label} tabIndex={-1} onClick={onClick}>
+            {icon}
+          </button>
+        )
+      }
+      return (
+        <button
+          class={{ 'scroll-btn-below': true, [`scroll-btn-below--${direction}`]: true, 'is-disabled': disabled }}
+          aria-label={label}
+          aria-disabled={disabled ? 'true' : undefined}
+          onClick={disabled ? undefined : onClick}
+        >
+          {icon}
+        </button>
+      )
+    }
 
     const track = (
       <div
-        class={{ 'carousel-track': true, 'is-dragging': this.dragging }}
+        class="carousel-track"
         part="track"
         role="region"
         aria-label={this.label || i18n.carousel}
@@ -587,28 +620,6 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     const belowPrevDisabled = isSlide ? atStart : !this.canScrollLeft
     const belowNextDisabled = isSlide ? atEnd : !this.canScrollRight
 
-    const belowPrevBtn = (
-      <button
-        class={{ 'scroll-btn-below': true, 'scroll-btn-below--prev': true, 'is-disabled': belowPrevDisabled }}
-        aria-label={i18n.scrollLeft}
-        aria-disabled={belowPrevDisabled ? 'true' : undefined}
-        onClick={belowPrevDisabled ? undefined : this.scrollPrev}
-      >
-        <ds-icon name="caret-left" size="sm" />
-      </button>
-    )
-
-    const belowNextBtn = (
-      <button
-        class={{ 'scroll-btn-below': true, 'scroll-btn-below--next': true, 'is-disabled': belowNextDisabled }}
-        aria-label={i18n.scrollRight}
-        aria-disabled={belowNextDisabled ? 'true' : undefined}
-        onClick={belowNextDisabled ? undefined : this.scrollNext}
-      >
-        <ds-icon name="caret-right" size="sm" />
-      </button>
-    )
-
     return (
       <Host
         class={{
@@ -621,9 +632,9 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
         }}
       >
         <div class="carousel-outer">
-          {showLargeArrows && (isSlide ? !atStart && prevBtn : prevBtn)}
+          {showLargeArrows && (isSlide ? !atStart && arrow('prev', false) : arrow('prev', false))}
           {track}
-          {showLargeArrows && (isSlide ? !atEnd && nextBtn : nextBtn)}
+          {showLargeArrows && (isSlide ? !atEnd && arrow('next', false) : arrow('next', false))}
         </div>
         {showPagination && (
           <ds-pagination
@@ -638,8 +649,8 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
         )}
         {showBelowArrows && (
           <div class="scroll-btn-below-group">
-            {belowPrevBtn}
-            {belowNextBtn}
+            {arrow('prev', true, belowPrevDisabled)}
+            {arrow('next', true, belowNextDisabled)}
           </div>
         )}
       </Host>

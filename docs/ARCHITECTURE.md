@@ -124,7 +124,7 @@ export class Button implements ComponentInterface, Loggable {
 
 Methods must be organized by section with dividers — see
 [STYLE_GUIDE.md](STYLE_GUIDE.md#section-dividers) for the order and what each section
-contains. `ds-lint-component` enforces it.
+contains. `ds-component-lint` enforces it.
 
 ### Naming Conventions
 
@@ -231,6 +231,13 @@ The same naming pattern applies to private (`--_`) and modifier (`--mod-`) varia
 See [packages/tokens/CONTEXT.md](../packages/tokens/CONTEXT.md) for the token architecture —
 four layers (Global → Alias → Device → Component), naming patterns per layer, and the naming
 anatomy for Component-layer tokens.
+
+Motion tokens (`--ds-alias-motion-duration-*`, `--ds-alias-motion-easing-*`) are Global + Alias only and
+carry their own reduced-motion switch: alias durations from `base` up have a `com.helvetia.reducedMotion`
+extension, and both CSS formatters append a final `@media (prefers-reduced-motion: reduce)` block that
+re-points them to 100ms (see [ADR 0043](adr/0043-reduced-motion-token-switch.md)). Components therefore
+never write a media query for durations; they only remove movement with the `reduced-motion` and
+`fade-fallback` mixins, and JS reads the effective value with `motionDurationMs()`.
 
 ## Hybrid Component Model
 
@@ -369,7 +376,7 @@ Use this checklist when creating a component from scratch:
 
 ## Changesets & Release Process
 
-All changes affecting end users must be documented in a changeset. Use the `ds-changeset`
+All changes affecting end users must be documented in a changeset. Use the `ds-github-changeset`
 skill to create one — it drives the repo's `scripts/create-changeset.mjs` CLI non-interactively
 and leaves the result unstaged for review.
 

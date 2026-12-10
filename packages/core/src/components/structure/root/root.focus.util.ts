@@ -68,6 +68,7 @@ export const startFocusVisible = (rootEl?: HTMLElement) => {
   ref.addEventListener('mousedown', pointerDown)
 
   const destroy = () => {
+    setFocus([])
     ref.removeEventListener('keydown', onKeydown)
     ref.removeEventListener('focusin', onFocusin)
     ref.removeEventListener('focusout', onFocusout)

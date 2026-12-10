@@ -7,16 +7,17 @@ import {
   HEADING_VISUAL_LEVELS,
   HeadingLevel,
   HeadingSpace,
+  HeadingTag,
   HeadingVisualLevel,
 } from './heading.interfaces'
-import { HEADING_TAG_MAP, HEADING_ORDER, HEADING_SIZES, HeadingSize, HeadingTag } from './heading.const'
+import { HEADING_TAG_MAP, HEADING_ORDER, HEADING_SIZES, HeadingSize } from './heading.const'
 import { DsComponentInterface } from '@global'
 
 /**
- * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+ * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
  *
  * @slot - The heading content.
- * @part heading - The native HTML heading element (h1–h6).
+ * @part heading - The heading element that holds the text — h1 to h5, or span/p when level is span or p.
  */
 @Component({
   tag: 'ds-heading',
@@ -69,7 +70,7 @@ export class Heading implements DsComponentInterface {
   }
 
   /**
-   * The actual heading level used in the HTML markup.
+   * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
    */
   @Prop({ reflect: true })
   @OneOf(HEADING_VISUAL_LEVELS)
@@ -90,7 +91,7 @@ export class Heading implements DsComponentInterface {
   readonly noWrap: boolean = false
 
   /**
-   * If `true` the heading gets displayed slimmer.
+   * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -127,17 +128,10 @@ export class Heading implements DsComponentInterface {
   }
 
   componentDidRender(): void {
-    const autoLevel = this.autoLevel
-    if (autoLevel && this.autoFontSize) {
-      const rows = this.rows
-      if (rows > 1) {
-        const minSize = HEADING_SIZES[autoLevel]
-        if (minSize !== this.autoFontSize) {
-          const nextIndex = HEADING_ORDER.indexOf(this.autoFontSize) + 1
-          this.autoFontSize = HEADING_ORDER[nextIndex]
-        }
-      }
-    }
+    if (!this.autoLevel || !this.autoFontSize) return
+    const minIndex = HEADING_ORDER.indexOf(HEADING_SIZES[this.autoLevel])
+    const index = HEADING_ORDER.indexOf(this.autoFontSize)
+    if (minIndex !== -1 && index < minIndex && this.rows > 1) this.autoFontSize = HEADING_ORDER[index + 1]
   }
 
   /**
@@ -174,19 +168,6 @@ export class Heading implements DsComponentInterface {
 
   render() {
     const Heading = this.tag
-
-    // const levelMap: Record<HeadingSize, string> = {
-    //   '5xl': 'display1',
-    //   '4xl': 'display2',
-    //   '3xl': 'level1',
-    //   '2xl': 'level2',
-    //   'xl': 'level3',
-    //   'lg': 'level4',
-    //   'md': 'level5',
-    //   'base': 'level5',
-    // }
-
-    // const level = `is-${this.subtitle ? 'light' : 'bold'}-${levelMap[this.autoFontSize || '3xl']}`
 
     return (
       <Host

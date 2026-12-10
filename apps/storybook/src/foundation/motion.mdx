@@ -1,0 +1,173 @@
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
+import { Banner, Footer, Lead, LinkCard, LinkCards, TokensMotion } from '../../.storybook/blocks'
+
+<Meta
+  title="Foundation/Motion"
+  parameters={{
+    previewTabs: {
+      canvas: { hidden: true },
+    },
+  }}
+/>
+
+<Banner label="Motion" section="Foundation" color="yellow">
+  <Lead>
+    Motion is calm: it starts fast, lands softly, and only moves to explain a change. Every component uses the same speeds
+    and curves, follows the Baloise motion principles, and respects reduced motion everywhere.
+  </Lead>
+</Banner>
+
+## Principles
+
+The principles follow the Baloise brand guidelines (Digital Media → Motion Principles, Video → Movement Principles).
+
+- **Fast, then smooth.** Movement starts fast and slows down with ease. Never a constant speed, except loops and
+  progress.
+- **Straight lines.** Elements move horizontally or upwards, never at an angle. See [Direction](#direction).
+- **Staggered.** Several elements don't animate at the same moment. Delay consecutive items to guide the eye.
+- **Calm in the interface.** Components don't bounce or overshoot. The brand's dynamic bounce belongs to brand moments
+  (video, campaign, logo animation), see [Brand moments](#brand-moments).
+- **Quick.** Interface motion is 400ms or less. Only brand moments use `slower`.
+- **Respectful.** Reduced motion is honored everywhere.
+
+## Duration
+
+Six named steps. `slower` is for rare brand moments only. Under `prefers-reduced-motion: reduce` every step from `base`
+up becomes 100ms. The reduced durations never drop below 100ms, so `transitionend` still fires. Some components remove the
+transition entirely, see [Reduced motion](#reduced-motion).
+
+<TokensMotion group="Duration" />
+
+## Easing
+
+Four curves, named by intent. Use `enter` when something appears, `exit` when it leaves, `move` when it changes state or
+position on screen, and `linear` for loops and progress only.
+
+`enter` and `move` start fast and land softly, as the brand asks. `exit` is the one deliberate deviation: it starts soft
+and speeds up, so a leaving element gets out of the way instead of lingering at the end of its path.
+
+<TokensMotion group="Easing" />
+
+## Direction
+
+- **In from the left, out to the right.** Content that replaces other content enters from the left and leaves to
+  the right.
+- **Up, not down.** Vertical movement goes upwards: elements rise into place.
+- **Page content rises from the bottom.** Sections and blocks on a page enter from below and move up into place.
+- **Never diagonal.** Move along one axis at a time.
+
+Exceptions, where the movement itself carries meaning:
+
+- **Edge-anchored surfaces move from their edge.** A drawer, sidebar or snackbar attached to a screen edge slides in
+  from that edge and back out to it. Entering from the opposite side would detach it from where it lives.
+- **Modals and toasts come from the top.** They drop in from slightly above and settle in place, like a message
+  arriving.
+- **Counter values follow the change.** Incrementing rolls the value up, decrementing rolls it down.
+- **Carousel slides follow the swipe.** The track scrolls natively, so the next slide comes in from the right, the way the
+  finger moves it.
+- **Tooltips move away from their trigger.** A tooltip placed below its trigger moves down, one placed beside it moves
+  sideways.
+
+## Patterns
+
+Pick a pattern instead of inventing a speed.
+
+<Markdown>
+  {`
+| Pattern      | Duration              | Easing           | Used by                                                  |
+| ------------ | --------------------- | ---------------- | -------------------------------------------------------- |
+| State change | \`fast\`/\`base\`         | \`move\`           | button, link, phone input, checkbox, radio, toggle, segment |
+| Fade         | \`base\`                | \`enter\`/\`exit\`   | tooltip, popup                                           |
+| Expand       | \`moderate\`            | \`move\`           | accordion, dropdowns                                     |
+| Slide        | \`moderate\`            | \`enter\`/\`exit\`   | toast, snackbar, modal, drawer, app navbar sidebar       |
+| Zoom         | \`slow\`                | \`enter\`          | card image                                               |
+| Progress     | \`moderate\` or a loop  | \`linear\`         | progress bar, spinner, badge                             |
+`}
+</Markdown>
+
+Loops (spinner turn, badge pulse) use a literal period outside the duration scale.
+
+Show/hide elements use `exit` on the closed state and `enter` on the open state:
+
+```css
+.panel {
+  transition: opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit);
+}
+
+.panel.is-open {
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
+}
+```
+
+Delays and countdowns (tooltip show/hide delay, toast duration, auto-dismiss, stagger between consecutive items) are
+timing, not motion. They never use duration tokens and don't change under reduced motion.
+
+**Rotation** is reserved for the logo animation. The only exceptions are functional indicators: a chevron turning to show
+open or closed, and the spinner. Never rotate decorative elements.
+
+## Brand moments
+
+Campaign heroes, video and the logo animation follow the brand's movement principles more freely than components do:
+
+- **Dynamic bounce.** Elements scale up fast to slightly more than their final size, then settle back with ease. The
+  overshoot stays small, never extreme.
+- **Counter-movements.** Two elements move in opposite directions to reveal content between them.
+- **Timing.** Appearance, disappearance and order of elements control how the message is read. Keep it legible and
+  logical, not just memorable.
+
+Brand moments use `slower` and still respect reduced motion. There is no bounce easing token, so components never use
+one.
+
+## Reduced motion
+
+The duration cap lives in the token CSS, so components don't need a media query for durations. What a component still
+has to do is remove movement:
+
+<Markdown>
+  {`
+| Pattern      | Under reduced motion                                                                    |
+| ------------ | --------------------------------------------------------------------------------------- |
+| State change | Color and opacity stay. Moving parts (checkbox mark, radio dot, toggle knob, segment indicator) don't move. |
+| Fade         | Capped at 100ms.                                                                        |
+| Expand       | Opens instantly (dropdowns, accordion).                                                 |
+| Slide        | Nothing travels, the element fades in place. The app navbar sidebar panel appears in place while its backdrop fades. |
+| Zoom         | No zoom. The card image stays at its size.                                              |
+| Progress     | The spinner turns more slowly. The badge pulse is off. The progress bar fill has no transition. |
+`}
+</Markdown>
+
+The styles package ships two mixins for this:
+
+```scss
+@use '@helvetia-design/styles/scss/mixins' as *;
+
+.drawer {
+  transition:
+    opacity var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit),
+    transform var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-exit);
+
+  // Under reduced motion: opacity only, and the closed state sits where the open state is.
+  @include fade-fallback(var(--ds-alias-motion-duration-moderate), var(--ds-alias-motion-easing-exit)) {
+    transform: translateY(0);
+  }
+}
+
+.chevron {
+  transition: transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+```
+
+Motion is code-only. The tokens are not synced to Figma.
+
+<Footer>
+  <LinkCards>
+    <LinkCard
+      pageTitle="Tokens/All Tokens"
+      description="Design tokens serve as the definitive source for naming and storing design choices."
+    />
+  </LinkCards>
+</Footer>

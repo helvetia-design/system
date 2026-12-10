@@ -1,4 +1,12 @@
-import { DsModal, expect, test } from '@helvetia-design/playwright'
+import {
+  DsModal,
+  expect,
+  mountAnimated,
+  resolvedToken,
+  test,
+  timeEvent,
+  type DsPage,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-modal with sub-components', async ({ page }) => {
@@ -527,6 +535,42 @@ test.describe('component', () => {
     await page.keyboard.press('Shift+Tab')
     await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
   })
+
+  test('should focus the dialog on open, then the close button on first Tab', async ({ page }) => {
+    await page.mount(
+      `<ds-modal label="Dialog"><ds-modal-header>Title</ds-modal-header><ds-modal-body>Body</ds-modal-body></ds-modal>`,
+    )
+    const ds = new DsModal(page.locator('ds-modal'))
+    await page.evaluate(() => (document.querySelector('ds-modal') as any).present())
+    await ds.assertToBeOpen()
+
+    const focused = () =>
+      page.evaluate(() => {
+        const a = document.querySelector('ds-modal')!.shadowRoot!.activeElement
+        return a?.tagName === 'DIALOG' ? 'dialog' : (a?.tagName ?? 'none').toLowerCase()
+      })
+    expect(await focused()).toBe('dialog')
+    const outline = await page.evaluate(
+      () => getComputedStyle(document.querySelector('ds-modal')!.shadowRoot!.querySelector('dialog')!).outlineStyle,
+    )
+    expect(outline).toBe('none')
+    await expect(page.locator('ds-modal ds-close ds-tooltip')).toHaveAttribute('aria-hidden', 'true')
+
+    await page.keyboard.press('Tab')
+    expect(await focused()).toBe('ds-close')
+    await expect(page.locator('ds-modal ds-close ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
+  })
+
+  test('should let a consumer autofocus element win over the dialog', async ({ page }) => {
+    await page.mount(
+      `<ds-modal label="Dialog"><ds-modal-header>Title</ds-modal-header><ds-modal-body><input id="name" autofocus /></ds-modal-body></ds-modal>`,
+    )
+    const ds = new DsModal(page.locator('ds-modal'))
+    await page.evaluate(() => (document.querySelector('ds-modal') as any).present())
+    await ds.assertToBeOpen()
+    await expect(page.locator('#name')).toBeFocused()
+    expect(await page.evaluate(() => document.querySelector('ds-modal')!.shadowRoot!.activeElement)).toBeNull()
+  })
 })
 
 test.describe('moved in the DOM', () => {
@@ -569,5 +613,41 @@ test.describe('moved in the DOM', () => {
     await page.keyboard.press('Escape')
 
     await ds.assertToBeClosed()
+  })
+})
+
+// Did* events wait for the effective motion token, including the reduced-motion switch in the token CSS.
+// Wall-clock upper bounds are flaky under parallel load, so: a long override proves the token is read,
+// and under reduce the resolved token proves the cap.
+test.describe('motion', () => {
+  const mountModal = async (page: DsPage, hostStyle = '') => {
+    await mountAnimated(page, `<ds-modal style="${hostStyle}"><ds-modal-body>Body</ds-modal-body></ds-modal>`)
+    return new DsModal(page.locator('ds-modal'))
+  }
+
+  // present, then dismiss — the elapsed ms of each Did* event
+  const timeOpenAndDismiss = async (modal: DsModal) => ({
+    present: await timeEvent(modal.el, 'dsDidPresent', () => modal.present()),
+    dismiss: await timeEvent(modal.el, 'dsDidDismiss', () => modal.dismiss()),
+  })
+
+  test('Did* events fire after the moderate token duration', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const modal = await mountModal(page, '--ds-alias-motion-duration-moderate: 600ms')
+    const { present, dismiss } = await timeOpenAndDismiss(modal)
+    expect(present).toBeGreaterThanOrEqual(600)
+    expect(dismiss).toBeGreaterThanOrEqual(600)
+    expect(await modal.dialogOpen()).toBe(false)
+  })
+
+  test('under reduced motion Did* events fire after the 100ms cap and the dialog is released', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const modal = await mountModal(page)
+    const { present, dismiss } = await timeOpenAndDismiss(modal)
+    expect(await resolvedToken(modal.el, '--ds-alias-motion-duration-moderate')).toBe('100ms')
+    expect(present).toBeGreaterThanOrEqual(100)
+    expect(dismiss).toBeGreaterThanOrEqual(100)
+    expect(await modal.dialogOpen()).toBe(false)
+    expect(await modal.dialogIsModal()).toBe(false)
   })
 })

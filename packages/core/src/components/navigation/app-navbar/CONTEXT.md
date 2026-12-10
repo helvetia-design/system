@@ -1,156 +1,78 @@
-# Navigation Pattern (ds-navbar)
+# App navbar (ds-app-navbar)
 
-### Three-Section Horizontal Layout
+Application header with brand, title, inline menu and actions. When the menu does not fit, it
+moves into a sidebar that the hamburger button opens. Website headers are out of scope: ADR-0026
+reserves `ds-web-navbar` for them (not built yet).
 
-The navbar component (`ds-navbar`) uses a **three-section layout**:
+## Public API
 
-1. **Brand** (`slot="brand"`) — Logo, wordmark, or branding element (left, always visible)
-2. **Menu** (`slot="menu-start"` + `slot="menu-end"`) — Navigation links (center and right on desktop)
-3. **Actions** (part of `slot="menu-end"`) — Action buttons, login, etc. (right on desktop)
+**Props**
 
-**Desktop Layout (≥ tablet breakpoint `--ds-alias-breakpoint-tablet`):**
+- `open: boolean` (default `false`, reflected). `true` opens the sidebar, `false` closes it.
+- `light: boolean` (default `false`). Light color scheme (`is-light` host class).
+- `container: 'default' | 'fluid' | 'compact'`. Max width of the inner `#container`, matching
+  the `ds-container` sizes.
 
-```
-[Brand] ·· [Menu-Start Links] [Menu-End Links/Buttons]
-```
+**Methods:** `toggleSidebar()`, `openSidebar()`, `closeSidebar()`, all `Promise<void>`.
 
-**Mobile Layout (< tablet breakpoint):**
+**Events:** `dsMenuOpenStart`, `dsMenuOpenEnd`, `dsMenuCloseStart`, `dsMenuCloseEnd`.
 
-```
-[Brand] [Hamburger Button]
-         ↓ opens dialog ↓
-        [Menu-Start + Menu-End + Actions, stacked vertically]
-```
+**Slots:** `brand`, `title`, `menu-start`, `menu-end`, `actions`. Links are native `<a>`
+elements from the consumer.
 
-### Responsive Behavior
+**Parts:** none rendered yet. The JSDoc lists `nav`, `hamburger` and `sidebar`, but the template sets
+only ids.
 
-- **Breakpoint detection:** Use `@ListenToBreakpoints()` decorator (see `snackbar.tsx` pattern)
-- **State tracking:** `@State() isMobile = dsBreakpoints.isMobile` — syncs with viewport size
-- **Conditional rendering:** Mobile menu (hamburger + dialog) only renders when `isMobile === true`
-- **Auto-close on resize:** When viewport crosses into desktop breakpoint, menu closes automatically
+## Sidebar mode
 
-### Mobile Menu Implementation
+The navbar is in sidebar mode (`is-sidebar-mode` host class) when either is true:
 
-- **Native `<dialog>` element:** Full-height modal panel (not overlay div)
-- **Focus trap:** Automatic via native `<dialog>` (no manual library needed)
-- **Scroll lock:** Automatic via native `<dialog>` (prevents body scroll when open)
-- **Internal scrolling:** Dialog content scrolls internally (`overflow-y: auto`) when taller than viewport
-- **Close triggers:**
-  - Click `<a>` tag inside menu (link navigation)
-  - Click hamburger button again (toggle)
-  - Press Esc key (native dialog behavior)
-  - Viewport resize to desktop (auto-close)
+- the viewport is at the touch breakpoint (`@ListenToBreakpoints()`, `breakpoints.touch`), or
+- the inline content overflows `#container` (`@ListenToResize()`).
 
-### Semantic Navigation Structure
+Overflow uses a 100px hysteresis. The navbar stores the width at which the content first
+overflowed. Sidebar mode ends only when `#container` grows more than 100px beyond that width.
+This stops the navbar from flipping between modes around the threshold.
 
-- **Element:** `<nav role="navigation" aria-label="Main navigation">`
-- **Links:** Consumer provides native `<a>` tags in slots (no wrapper components, no tabs)
-- **SEO benefit:** Semantic structure crawlable by search engines; native links are indexable
-- **Hamburger button:** `<button>` with `aria-label`, `aria-expanded`, `aria-controls` attributes
+In sidebar mode the inline `#menu` is not rendered. The `menu-start` and `menu-end` slots render
+inside the sidebar instead, and the hamburger button appears next to the actions.
 
-### Public API
+## Sidebar
 
-**Props:**
-
-- `open: boolean` (default `false`) — Controls mobile menu visibility; synchronized with internal state
-
-**Methods:**
-
-- `toggleMenu()` → `Promise<void>` — Toggle menu open/closed
-- `openMenu()` → `Promise<void>` — Open menu
-- `closeMenu()` → `Promise<void>` — Close menu
-
-**Events:**
-
-- `dsMenuOpenStart` — Emitted when menu starts opening
-- `dsMenuOpenEnd` — Emitted when menu finishes opening
-- `dsMenuCloseStart` — Emitted when menu starts closing
-- `dsMenuCloseEnd` — Emitted when menu finishes closing
-
-### Mobile Drawer Implementation
-
-The navbar uses a right-side drawer menu on mobile/tablet viewports. The drawer is implemented with an `<aside role="dialog">` that:
-
-- **Slides in from the right** using CSS transforms (GPU-accelerated)
-- **Uses focus-trap library** for keyboard accessibility and focus management
-- **Closes via multiple triggers:** ESC key, backdrop click, close button, burger button click, or menu link click
-- **Prevents background interaction:** aria-hidden on nav, document scroll locked, focus trapped in drawer
-- **Respects prefers-reduced-motion:** Transitions become instant (0.01s) for users with motion preferences
-
-**Drawer Structure:**
-
-```
-<aside role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-  <div class="drawer-backdrop"></div>
-  <div class="drawer-panel">
-    <div class="drawer-header">
-      <h2 id="drawer-title">Menu</h2>
-      <button class="drawer-close">×</button>
-    </div>
-    <div class="drawer-content">
-      <slot name="menu-start"></slot>
-      <slot name="menu-end"></slot>
+```html
+<aside id="sidebar" role="dialog" aria-modal="true" aria-label="{navigationMenu}">
+  <div id="sidebar-backdrop"></div>
+  <div id="sidebar-panel" tabindex="-1">
+    <div id="sidebar-content">
+      <div id="sidebar-start"><slot name="menu-start"></slot></div>
+      <div id="sidebar-end"><slot name="menu-end"></slot></div>
     </div>
   </div>
 </aside>
 ```
 
-**CSS Variables:**
+It is not a native `<dialog>`. Opening the sidebar in sidebar mode:
 
-- `--navbar-drawer-max-width` (default: 400px) — Drawer panel width
-- `--navbar-drawer-slide-duration` (default: 300ms) — Animation duration for slide-in/out
-- `--navbar-drawer-backdrop-color` — Backdrop overlay color (RGB)
-- `--navbar-drawer-backdrop-opacity` (default: 0.5) — Backdrop opacity when open
+- `FocusHandler` (a wrapper around `focus-trap`) traps focus inside `<nav>`, so the hamburger
+  stays reachable, and restores focus to the hamburger on close.
+- `ScrollHandler` locks document scroll (`noscroll` on `<body>`).
+- A document `keydown` listener (Escape) and a sidebar `click` listener are attached.
 
-**ARIA Attributes:**
+Close triggers: Escape, backdrop click, click on an `<a>` inside the sidebar, hamburger click,
+`open = false`, `closeSidebar()`, and leaving sidebar mode (breakpoint change or overflow end).
 
-- `aside[aria-modal="true"]` — Announces drawer as modal dialog
-- `aside[aria-labelledby="drawer-title"]` — Links drawer to its title heading
-- `button[aria-expanded]` — Indicates menu open/closed state
-- `button[aria-controls="drawer-menu"]` — Links burger button to drawer
+The hamburger has `aria-expanded`, `aria-controls="sidebar"` and a localised `aria-label` that
+switches between `openMenu` and `closeMenu` (`app-navbar.i18n.ts`).
 
-**Keyboard Behavior:**
+## Styling
 
-- **Tab/Shift+Tab:** Navigate within drawer only (focus trapped)
-- **Escape:** Close drawer and return focus to burger button
-- **Enter/Space:** Activate links and buttons within drawer
+All CSS custom properties are documented as `@prop` in `app-navbar.host.scss`. The sidebar
+ones are `--app-navbar-sidebar-*`: max width, slide duration, backdrop color and opacity, panel
+and item styles. Under `prefers-reduced-motion` the motion tokens cap the sidebar fade at
+100ms and the panel no longer slides (it appears in place).
 
-**Responsive Behavior:**
+## Out of scope
 
-- **Mobile/Tablet (≤tablet breakpoint):** Drawer visible, burger button visible
-- **Desktop (>tablet breakpoint):** Drawer hidden, burger button hidden, menu content shown inline
-- Auto-closes drawer when viewport resizes from mobile to desktop
-
-### State Management Pattern
-
-- **`isMobile: boolean`** — Breakpoint state (synced via `@ListenToBreakpoints()`)
-- **`isMenuOpen: boolean`** — Mobile menu visibility state
-- **Prop watchers:** Changes to `open` prop sync to `isMenuOpen` and emit lifecycle events
-- **Side effects:** Close menu automatically when `isMobile` changes from `true` → `false` (viewport resize)
-
-### Design Differences from Predecessor (bal-navbar)
-
-| Aspect      | bal-navbar                                         | ds-navbar                                              |
-| ----------- | -------------------------------------------------- | ------------------------------------------------------ |
-| Structure   | Sub-components (bal-navbar-brand, bal-navbar-menu) | Named slots (brand, menu-start, menu-end)              |
-| Navigation  | `bal-tabs` component with JS-based routing         | Native `<a>` tags (semantic, SEO-friendly)             |
-| Mobile menu | Custom scroll lock + event coordination            | Native `<dialog>` (automatic focus trap + scroll lock) |
-| API         | Multiple interfaces (app/simple), custom props     | Single interface (MVP), slot-based                     |
-| Scope       | Full-featured (colors, variants, containers)       | MVP (structure, responsive, accessibility)             |
-
-### Implemented Features (MVP+)
-
-- [x] Mobile drawer menu with focus trap and keyboard support
-- [x] Accessible right-side drawer with backdrop
-- [x] ARIA modal dialog attributes and announcements
-- [x] prefers-reduced-motion support for animations
-- [x] CSS variables for drawer customization (width, duration, colors)
-
-### Future Enhancements (Out of Scope)
-
-- [ ] Color themes and styling variants
-- [ ] Website-context navbar as a separate `ds-web-navbar` component (resolved as a naming strategy in ADR-0026; not yet built) — this component is `ds-app-navbar`, scoped to application usage
-- [ ] Container width options (fluid, compact, etc.)
-- [ ] Custom hamburger icon or styling
-- [ ] Sub-components if composition needs evolve
-- [ ] Animated hamburger icon transitions (current: SVG path swap)
+- Custom hamburger icon or animated icon transitions. The icon swaps between `menu-bars` and
+  `close`.
+- Sub-components. The layout is slot-based.

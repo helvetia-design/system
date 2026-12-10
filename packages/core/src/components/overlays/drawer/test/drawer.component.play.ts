@@ -1,4 +1,12 @@
-import { DsDrawer, expect, test } from '@helvetia-design/playwright'
+import {
+  DsDrawer,
+  expect,
+  mountAnimated,
+  resolvedToken,
+  test,
+  timeEvent,
+  type DsPage,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-drawer closed by default', async ({ page }) => {
@@ -231,6 +239,35 @@ test.describe('accessible name', () => {
     expect(warnings).toHaveLength(0)
   })
 
+  test('should focus the dialog on open, then the close button on first Tab', async ({ page }) => {
+    await page.mount(`<ds-drawer label="Drawer"><p>Body</p></ds-drawer>`)
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    await expect(page.locator('ds-drawer')).toHaveAttribute('open', '')
+
+    const focused = () =>
+      page.evaluate(() => {
+        const a = document.querySelector('ds-drawer')!.shadowRoot!.activeElement
+        return a?.tagName === 'DIALOG' ? 'dialog' : (a?.tagName ?? 'none').toLowerCase()
+      })
+    expect(await focused()).toBe('dialog')
+    const outline = await page.evaluate(
+      () => getComputedStyle(document.querySelector('ds-drawer')!.shadowRoot!.querySelector('dialog')!).outlineStyle,
+    )
+    expect(outline).toBe('none')
+    await expect(page.locator('ds-drawer ds-close ds-tooltip')).toHaveAttribute('aria-hidden', 'true')
+
+    await page.keyboard.press('Tab')
+    expect(await focused()).toBe('ds-close')
+    await expect(page.locator('ds-drawer ds-close ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
+  })
+
+  test('should let a consumer autofocus element win over the dialog', async ({ page }) => {
+    await page.mount(`<ds-drawer label="Drawer"><input id="name" autofocus /></ds-drawer>`)
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    await expect(page.locator('#name')).toBeFocused()
+    expect(await page.evaluate(() => document.querySelector('ds-drawer')!.shadowRoot!.activeElement)).toBeNull()
+  })
+
   test('should name the dialog before it receives focus', async ({ page }) => {
     await page.mount(`
       <ds-drawer>
@@ -260,5 +297,41 @@ test.describe('accessible name', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.waitForChanges()
     expect(warnings).toHaveLength(1)
+  })
+})
+
+// Did* events wait for the effective motion token, including the reduced-motion switch in the token CSS.
+// Wall-clock upper bounds are flaky under parallel load, so: a long override proves the token is read,
+// and under reduce the resolved token proves the cap.
+test.describe('motion', () => {
+  const mountDrawer = async (page: DsPage, hostStyle = '') => {
+    await mountAnimated(page, `<ds-drawer style="${hostStyle}" label="Drawer"><p>Body</p></ds-drawer>`)
+    return new DsDrawer(page.locator('ds-drawer'))
+  }
+
+  // present, then dismiss — the elapsed ms of each Did* event
+  const timeOpenAndDismiss = async (drawer: DsDrawer) => ({
+    present: await timeEvent(drawer.el, 'dsDidPresent', () => drawer.present()),
+    dismiss: await timeEvent(drawer.el, 'dsDidDismiss', () => drawer.dismiss()),
+  })
+
+  test('Did* events fire after the moderate token duration', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const drawer = await mountDrawer(page, '--ds-alias-motion-duration-moderate: 600ms')
+    const { present, dismiss } = await timeOpenAndDismiss(drawer)
+    expect(present).toBeGreaterThanOrEqual(600)
+    expect(dismiss).toBeGreaterThanOrEqual(600)
+    expect(await drawer.dialogOpen()).toBe(false)
+  })
+
+  test('under reduced motion Did* events fire after the 100ms cap and the dialog is released', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const drawer = await mountDrawer(page)
+    const { present, dismiss } = await timeOpenAndDismiss(drawer)
+    expect(await resolvedToken(drawer.el, '--ds-alias-motion-duration-moderate')).toBe('100ms')
+    expect(present).toBeGreaterThanOrEqual(100)
+    expect(dismiss).toBeGreaterThanOrEqual(100)
+    expect(await drawer.dialogOpen()).toBe(false)
+    expect(await drawer.dialogIsModal()).toBe(false)
   })
 })

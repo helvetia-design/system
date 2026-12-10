@@ -15,9 +15,11 @@ import {
 import {
   createAccordionId,
   emitToggle,
+  isOwnContentTransition,
   isNestedInteractiveClick,
   renderMarker,
   shouldCloseForGroup,
+  startsExpandTransition,
 } from '../accordion/accordion.utils'
 import { ACCORDION_LIST_SIZES, type AccordionListSize } from './accordion-list.interfaces'
 
@@ -28,12 +30,12 @@ import { ACCORDION_LIST_SIZES, type AccordionListSize } from './accordion-list.i
  * For a standalone collapsible section use `ds-accordion`.
  *
  * @slot content - The collapsible content of the row, hidden by default and visible when the row is open. Put nested `ds-accordion-list` rows here with `slot="content"`.
+ * @slot - Same as content
  * @slot summary - The always visible summary of the row, which serves as the toggle button.
- * @part accordion - The accordion container element.
- * @part header - The header element that contains the summary and marker.
- * @part summary - The summary element that serves as the toggle button.
- * @part marker - The marker element that indicates the open/close state of the row.
- * @part content - The content element that contains the collapsible content of the row.
+ * @part header - The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button.
+ * @part summary - The toggle button with the summary label and the marker. It draws the row's bottom line and its hover and pressed background.
+ * @part marker - The icon that shows whether the row is open or closed. Not rendered when `marker="none"`.
+ * @part content - The collapsible panel below the summary, holding the `content` slot. Hidden while the row is closed.
  *
  * @variant is-lg - Large size, increasing the minimum height of the row. Set with the `size` prop; nested rows inherit it.
  * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
@@ -108,9 +110,8 @@ export class AccordionList implements DsComponentInterface, DsConfigObserver {
   readonly summaryLevel: AccordionSummaryLevel = 'h3'
 
   /**
-   * The marker variant.
-   * If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`
-   * a plus icon for closed and a minus icon for open state is used.
+   * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross.
+   * `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
    */
   @Prop()
   @OneOf(ACCORDION_MARKERS)
@@ -177,15 +178,15 @@ export class AccordionList implements DsComponentInterface, DsConfigObserver {
   }
 
   private setOpen(open: boolean) {
-    this.isAnimating = !!this.animated
+    this.isAnimating = startsExpandTransition(this.animated, this.el)
 
     this.open = open
 
     emitToggle(this, { id: this.accordionId, group: this.group, open })
   }
 
-  private handleContentTransitionEnd = (_event: TransitionEvent) => {
-    if (this.animated) {
+  private handleContentTransitionEnd = (event: TransitionEvent) => {
+    if (this.animated && isOwnContentTransition(event)) {
       this.isAnimating = false
     }
   }
@@ -231,11 +232,10 @@ export class AccordionList implements DsComponentInterface, DsConfigObserver {
         {/* ---------------------------------------- */}
         <div
           id="content"
-          role="region"
-          aria-labelledby="summary"
           part="content"
           hidden={!this.open}
           onTransitionEnd={this.handleContentTransitionEnd}
+          onTransitionCancel={this.handleContentTransitionEnd}
         >
           <div id="inner">
             <slot name="content" />
