@@ -1,4 +1,13 @@
-import { DsButton, DsPage, expect, getFormEntries, test } from '@helvetia-design/playwright'
+import { BUTTON_COLORS } from '../button.interfaces'
+import {
+  DsButton,
+  DsPage,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  getFormEntries,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should not render a download attribute on a link without download', async ({ page }) => {
@@ -578,5 +587,79 @@ test.describe('form data', () => {
     await page.locator('ds-button button').click()
 
     expect(await submissions(page)).toEqual([[]])
+  })
+
+  test.describe('inverted surface', () => {
+    const PROPS = [
+      '--_button-color-text',
+      '--_button-color-background',
+      '--_button-color-border',
+      '--_button-color-background-hover',
+      '--_button-focus-shadow',
+    ]
+
+    for (const color of BUTTON_COLORS) {
+      for (const state of ['', 'disabled', 'loading']) {
+        test(`should look inverted inside a dark surface: ${color} ${state}`, async ({ page }) => {
+          await page.mount(`
+            <ds-button id="ref" color="${color}" inverted ${state}>A</ds-button>
+            <div style="--ds-surface: inverted"><ds-button id="auto" color="${color}" ${state}>A</ds-button></div>
+          `)
+
+          await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+        })
+      }
+
+      test(`should look inverted inside a dark surface as .ds-button: ${color}`, async ({ page }) => {
+        await page.mount(`
+          <button id="ref" class="ds-button is-${color} is-inverted">A</button>
+          <div style="--ds-surface: inverted"><button id="auto" class="ds-button is-${color}">A</button></div>
+        `)
+
+        await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      })
+    }
+
+    test('should keep its default look outside a dark surface', async ({ page }) => {
+      await page.mount(`
+        <ds-button id="ref" inverted>A</ds-button>
+        <ds-button id="plain">A</ds-button>
+      `)
+
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+
+    test('should keep slotted ds-text in its default look on a white inverted button', async ({ page }) => {
+      await page.mount(`
+        <div style="--ds-surface: inverted">
+          <ds-button><ds-text id="primary">A</ds-text></ds-button>
+          <ds-button inverted><ds-text id="explicit">A</ds-text></ds-button>
+          <ds-button color="secondary"><ds-text id="secondary">A</ds-text></ds-button>
+        </div>
+        <ds-text id="plain">A</ds-text>
+        <ds-text id="inverted" inverted>A</ds-text>
+      `)
+
+      const TEXT = ['--_text-color']
+      await expectSameComputedStyle(page.locator('#primary'), page.locator('#plain'), TEXT)
+      await expectSameComputedStyle(page.locator('#explicit'), page.locator('#plain'), TEXT)
+      await expectSameComputedStyle(page.locator('#secondary'), page.locator('#inverted'), TEXT)
+    })
+
+    test('should reset the surface for its content only when its fill is white', async ({ page }) => {
+      await page.mount(`
+        <ds-button id="ref" inverted>A</ds-button>
+        <div style="--ds-surface: inverted">
+          <ds-button id="primary">A</ds-button>
+          <ds-button id="secondary" color="secondary">A</ds-button>
+        </div>
+      `)
+
+      const flag = (id: string) =>
+        page.locator(id).evaluate(n => getComputedStyle(n).getPropertyValue('--ds-surface').trim())
+      await expect.poll(() => flag('#ref')).toBe('default')
+      await expect.poll(() => flag('#primary')).toBe('default')
+      await expect.poll(() => flag('#secondary')).toBe('inverted')
+    })
   })
 })

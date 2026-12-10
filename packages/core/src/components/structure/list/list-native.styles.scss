@@ -1,5 +1,6 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
+@use '../../../surface';
 @use '../../../typography' as typography;
 
 /**
@@ -258,10 +259,12 @@ ul.unordered-list > li.has-icon-close {
 //
 // Inverted
 // --------------------------------
-ol.ordered-list.is-inverted,
-ul.unordered-list.is-inverted {
-  color: var(--ds-list-native-inverted-color-text);
+ol.ordered-list,
+ul.unordered-list {
+  @include surface.inverted {
+    color: var(--ds-list-native-inverted-color-text);
 
-  --mod-ordered-list-marker-color: var(--ds-list-marker-color-inverted);
-  --mod-unordered-list-marker-color: var(--ds-list-marker-color-inverted);
+    --mod-ordered-list-marker-color: var(--ds-list-marker-color-inverted);
+    --mod-unordered-list-marker-color: var(--ds-list-marker-color-inverted);
+  }
 }

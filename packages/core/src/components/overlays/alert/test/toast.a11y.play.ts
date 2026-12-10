@@ -168,3 +168,21 @@ test.describe('keyboard', () => {
     await expect(toast).toHaveCount(0, { timeout: 5000 })
   })
 })
+
+test('inverted surface: slotted DS components', async ({ page, a11y }) => {
+  await page.mount(`<ds-toast heading="Information">
+      <ds-heading level="h5">Heading</ds-heading>
+      <ds-text>Text with <a class="ds-link" href="#x">a link</a>.</ds-text>
+      <ds-text invalid>Invalid</ds-text>
+      <ds-icon name="edit" invalid></ds-icon>
+      <ul class="unordered-list"><li>Native list item</li></ul>
+      <ds-divider></ds-divider>
+      <ds-icon name="edit"></ds-icon>
+      <ds-tag closable>Tag</ds-tag>
+      <ds-button>Primary</ds-button>
+      <ds-button color="secondary"><ds-text inline>Slotted</ds-text></ds-button>
+      <ds-button color="tertiary">Tertiary</ds-button>
+      <ds-button color="link">Link</ds-button>
+    </ds-toast>`)
+  await a11y('ds-toast')
+})

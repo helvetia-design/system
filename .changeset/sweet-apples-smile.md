@@ -3,7 +3,10 @@
 ---
 
 **notification**: Status icons now match hint, toast and snackbar, and screen readers announce the severity.
-**notification**: `default`, `info`, `success`, `warning` and `danger` are now dark like `ds-toast`: dark surface, white text, the state color on the icon and a left accent bar. Set `inverted` on links and buttons placed inside. The `outline-*` colors are unchanged.
+**notification**: `default`, `info`, `success`, `warning` and `danger` are now dark like `ds-toast`: dark surface, white text, the state color on the icon and a left accent bar. The `outline-*` colors are unchanged.
+**toast/hint/notification/card**: DS components placed inside these dark surfaces or a `primary` card (text, headings, links, lists, buttons, close, icons, dividers, accordions, spinners) now switch to their inverted look by themselves, so `inverted` is no longer needed there. A white card inside them, also inside a `primary` card, keeps its normal colors.
+**card/notification**: In grey and colored cards and in `outline-*` notifications, the separators of lists, accordion lists and plain dividers are now primary instead of grey. Older browsers (before Chrome 111, Safari 18, Firefox 151) keep the light look unless you set `inverted`.
+**text/icon**: `invalid` combined with `inverted`, or inside a dark surface, now uses a lighter red that stays readable on dark backgrounds.
 **hint**: The hint panel is now dark like the toast, with the state icon beside the title and a × top right on desktop and touch. The drawer's full-width close button is gone.
 **hint**: The info icon no longer shows a hover tooltip; it highlights on hover and keeps its accessible label. The `closeLabel` prop has no effect anymore, the × is translated automatically.
 **hint/tooltip**: A hint attached to another element (`reference`) shows the same dark panel with a notch.

@@ -1,4 +1,10 @@
-import { DsClose, expect, test } from '@helvetia-design/playwright'
+import {
+  DsClose,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should be visible', async ({ page }) => {
@@ -51,5 +57,40 @@ test.describe('component', () => {
     `)
 
     await expect(page.locator('ds-close ds-button')).toHaveText('Remove Apple')
+  })
+
+  test.describe('inverted surface', () => {
+    const PROPS = [
+      '--_close-color-icon',
+      '--_close-color-background',
+      '--_close-color-background-hover',
+      '--_close-color-focus',
+    ]
+
+    for (const [state, cls] of [
+      ['', 'ds-close'],
+      ['disabled', 'ds-close is-disabled'],
+    ]) {
+      test(`should look inverted inside a dark surface ${state}`, async ({ page }) => {
+        await page.mount(`
+          <ds-close id="ref" inverted ${state}></ds-close>
+          <div style="--ds-surface: inverted"><ds-close id="auto" ${state}></ds-close></div>
+          <ds-close id="plain" ${state}></ds-close>
+        `)
+
+        await expectSameComputedStyle(page.locator('#auto button'), page.locator('#ref button'), PROPS)
+        // outside a surface the default look stays
+        await expectDifferentComputedStyle(page.locator('#plain button'), page.locator('#ref button'), PROPS)
+      })
+
+      test(`should look inverted inside a dark surface as .ds-close ${state}`, async ({ page }) => {
+        await page.mount(`
+          <button id="ref" class="${cls} is-inverted"></button>
+          <div style="--ds-surface: inverted"><button id="auto" class="${cls}"></button></div>
+        `)
+
+        await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      })
+    }
   })
 })

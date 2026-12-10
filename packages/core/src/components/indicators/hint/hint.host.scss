@@ -1,6 +1,7 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
+@use '../../../surface';
 
 /**
  * @prop --hint-trigger-color-icon-base: Color of the info-circle trigger icon.
@@ -237,6 +238,9 @@
   }
 
   .hint-content {
+    // dark panel: slotted DS components switch to their inverted look (not :host — the trigger sits on the page)
+    @include surface.dark;
+
     display: flex;
     flex-direction: column;
     gap: var(--_hint-header-gap);

@@ -1,5 +1,6 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
+@use '../../../surface';
 
 /**
  * Variables
@@ -129,12 +130,17 @@ $icon-colors: ('primary', 'info', 'success', 'danger', 'warning', 'grey');
   }
 }
 
-:host(.is-inverted) {
+@include surface.host-inverted(':not(.is-invalid, .is-disabled)') {
   --mod-icon-color: var(--ds-icon-color-inverted);
 }
 
 :host(.is-invalid) {
   --mod-icon-color: var(--ds-icon-color-danger);
+}
+
+// invalid on a dark background: a danger tone readable there
+@include surface.host-inverted('.is-invalid:not(.is-disabled)') {
+  --mod-icon-color: var(--ds-icon-color-inverted-danger);
 }
 
 :host(.is-disabled) {

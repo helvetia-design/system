@@ -83,7 +83,7 @@ export class Text implements DsComponentInterface {
   readonly inline: boolean = false
 
   /**
-   * If `true` the component gets a invalid style.
+   * If `true` the component gets a invalid style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
    */
   @Prop({ reflect: true })
   @Type('boolean')

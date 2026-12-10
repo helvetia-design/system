@@ -101,6 +101,12 @@ folder comes from the taxonomy in `packages/core/CONTEXT.md`:
 
 See [REFERENCE.md](REFERENCE.md) for a working template of each, plus the token rules.
 
+**An `inverted` prop's look goes through `src/surface.scss`** (`surface.host-inverted` /
+`surface.inverted`), never a bare `.is-inverted` selector, so it also switches inside a dark
+surface; a dark, colored or opaque white background sets `surface.dark` / `surface.colored` /
+`surface.light`. A grey separator gets a colored look via `surface.host-colored` / `surface.colored-look`. Rules and the
+parity test: STYLE_GUIDE "Inverted look". `ds-component-lint` flags a bare selector.
+
 **Sub-components nest inside their owner's folder** — `tabs/tab/tab.tsx`, never `tabs/` and
 `tab/` as siblings.
 

@@ -1,4 +1,10 @@
-import { DsIcon, expect, test } from '@helvetia-design/playwright'
+import {
+  DsIcon,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should be visible', async ({ page }) => {
@@ -175,4 +181,55 @@ test.describe('component', () => {
       await expect(inner.locator('rect')).toBeAttached()
     })
   })
+})
+
+test.describe('inverted surface', () => {
+  const CASES: [string, string, string][] = [
+    ['base', `<ds-icon id="auto" name="edit"></ds-icon>`, `<ds-icon id="ref" name="edit" inverted></ds-icon>`],
+    [
+      'color',
+      `<ds-icon id="auto" name="edit" color="success"></ds-icon>`,
+      `<ds-icon id="ref" name="edit" color="success" inverted></ds-icon>`,
+    ],
+    [
+      'invalid',
+      `<ds-icon id="auto" name="edit" invalid></ds-icon>`,
+      `<ds-icon id="ref" name="edit" invalid inverted></ds-icon>`,
+    ],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), ['--_icon-color'])
+    })
+  }
+
+  test('should keep its default look outside a dark surface', async ({ page }) => {
+    await page.mount(
+      `<div id="plain-box"><ds-icon id="plain" name="edit"></ds-icon></div><ds-icon id="ref" name="edit" inverted></ds-icon>`,
+    )
+
+    await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), ['--_icon-color'])
+  })
+})
+
+test('should use the inverted danger color when invalid inside a dark surface', async ({ page }) => {
+  await page.mount(`
+    <div style="--ds-surface: inverted"><ds-icon id="auto" name="edit" invalid></ds-icon></div>
+    <ds-icon id="ref" name="edit" invalid inverted></ds-icon>
+  `)
+  const token = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--ds-icon-color-inverted-danger').trim(),
+  )
+
+  await expect
+    .poll(() => page.locator('#auto').evaluate(n => getComputedStyle(n).getPropertyValue('--_icon-color').trim()))
+    .toBe(token)
+  await expect
+    .poll(() => page.locator('#ref').evaluate(n => getComputedStyle(n).getPropertyValue('--_icon-color').trim()))
+    .toBe(token)
 })

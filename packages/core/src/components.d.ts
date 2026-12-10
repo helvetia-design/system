@@ -36,7 +36,7 @@ import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } 
 import { LabelSize } from "./components/forms/label/label.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
-import { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/overlays/notification/notification.interfaces";
+import { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/indicators/notification/notification.interfaces";
 import { NumberInputBlurDetail, NumberInputChangeDetail, NumberInputClickDetail, NumberInputFocusDetail, NumberInputInputDetail, NumberInputKeyPressDetail } from "./components/forms/number-input/number-input.interfaces";
 import { PaginationAlignment, PaginationChangeDetail, PaginationSize, PaginationVariant } from "./components/navigation/pagination/pagination.interfaces";
 import { PhoneChangeDetail, PhoneCountryChangeDetail, PhoneInputDetail } from "./components/forms/phone-input/phone-input.interfaces";
@@ -87,7 +87,7 @@ export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } 
 export { LabelSize } from "./components/forms/label/label.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
-export { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/overlays/notification/notification.interfaces";
+export { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/indicators/notification/notification.interfaces";
 export { NumberInputBlurDetail, NumberInputChangeDetail, NumberInputClickDetail, NumberInputFocusDetail, NumberInputInputDetail, NumberInputKeyPressDetail } from "./components/forms/number-input/number-input.interfaces";
 export { PaginationAlignment, PaginationChangeDetail, PaginationSize, PaginationVariant } from "./components/navigation/pagination/pagination.interfaces";
 export { PhoneChangeDetail, PhoneCountryChangeDetail, PhoneInputDetail } from "./components/forms/phone-input/phone-input.interfaces";
@@ -713,7 +713,7 @@ export namespace Components {
          */
         "imageTeaser"?: CardImageTeaser;
         /**
-          * If `true` the card background color becomes blue.
+          * If `true` the card background color becomes blue, like `color="primary"`. DS components inside switch to their inverted look by themselves.
           * @default false
          */
         "inverted": boolean;
@@ -775,7 +775,7 @@ export namespace Components {
          */
         "bold": boolean;
         /**
-          * If `true` the card text color becomes white.
+          * If `true` the card text color becomes white. Not needed inside a primary card, the text follows the card color.
           * @default false
          */
         "inverted": boolean;
@@ -785,7 +785,7 @@ export namespace Components {
      */
     interface DsCardTitle {
         /**
-          * If `true` the card text color becomes white.
+          * If `true` the card text color becomes white. Not needed inside a primary card, the text follows the card color.
           * @default false
          */
         "inverted": boolean;
@@ -1727,7 +1727,7 @@ export namespace Components {
          */
         "inline": boolean;
         /**
-          * If `true` the component gets a invalid red style.
+          * If `true` the component gets a invalid red style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
           * @default false
          */
         "invalid": boolean;
@@ -3660,7 +3660,7 @@ export namespace Components {
          */
         "inline": boolean;
         /**
-          * If `true` the component gets a invalid style.
+          * If `true` the component gets a invalid style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
           * @default false
          */
         "invalid": boolean;
@@ -6187,7 +6187,7 @@ declare namespace LocalJSX {
          */
         "imageTeaser"?: CardImageTeaser;
         /**
-          * If `true` the card background color becomes blue.
+          * If `true` the card background color becomes blue, like `color="primary"`. DS components inside switch to their inverted look by themselves.
           * @default false
          */
         "inverted"?: boolean;
@@ -6249,7 +6249,7 @@ declare namespace LocalJSX {
          */
         "bold"?: boolean;
         /**
-          * If `true` the card text color becomes white.
+          * If `true` the card text color becomes white. Not needed inside a primary card, the text follows the card color.
           * @default false
          */
         "inverted"?: boolean;
@@ -6259,7 +6259,7 @@ declare namespace LocalJSX {
      */
     interface DsCardTitle {
         /**
-          * If `true` the card text color becomes white.
+          * If `true` the card text color becomes white. Not needed inside a primary card, the text follows the card color.
           * @default false
          */
         "inverted"?: boolean;
@@ -7284,7 +7284,7 @@ declare namespace LocalJSX {
          */
         "inline"?: boolean;
         /**
-          * If `true` the component gets a invalid red style.
+          * If `true` the component gets a invalid red style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
           * @default false
          */
         "invalid"?: boolean;
@@ -9388,7 +9388,7 @@ declare namespace LocalJSX {
          */
         "inline"?: boolean;
         /**
-          * If `true` the component gets a invalid style.
+          * If `true` the component gets a invalid style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
           * @default false
          */
         "invalid"?: boolean;

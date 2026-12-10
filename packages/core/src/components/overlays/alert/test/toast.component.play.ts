@@ -1,4 +1,4 @@
-import { mountAnimated, DsToast, expect, test } from '@helvetia-design/playwright'
+import { mountAnimated, DsToast, expect, expectSameComputedStyle, surfaceFlag, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -229,5 +229,29 @@ test.describe('live region ordering', () => {
     await page.mount(`<ds-root language="en"><ds-toast heading="H" color="success">Done</ds-toast></ds-root>`)
 
     await expect(page.locator('ds-toast .sr-only')).toHaveText('Success: ')
+  })
+})
+
+const flag = surfaceFlag
+const BUTTON = ['--_button-color-text', '--_button-color-background', '--_button-color-border']
+
+test.describe('inverted surface', () => {
+  test('should give slotted DS components their inverted look', async ({ page }) => {
+    await page.mount(`
+      <ds-toast heading="My Toast"><ds-button id="auto" color="secondary">A</ds-button></ds-toast>
+      <ds-button id="ref" color="secondary" inverted>A</ds-button>
+    `)
+
+    await expect.poll(() => flag(page.locator('#auto'))).toBe('inverted')
+    await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), BUTTON)
+  })
+
+  test('should not invert its content in forced colors, where the surface is repainted with Canvas', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(`<ds-toast heading="My Toast"><ds-button id="auto" color="secondary">A</ds-button></ds-toast>`)
+
+    await expect.poll(() => flag(page.locator('#auto'))).toBe('default')
   })
 })

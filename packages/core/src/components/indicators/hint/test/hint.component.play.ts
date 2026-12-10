@@ -1,4 +1,4 @@
-import { DsButton, DsHint, expect, test } from '@helvetia-design/playwright'
+import { DsButton, DsHint, expect, expectSameComputedStyle, surfaceFlag, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-hint closed by default', async ({ page }) => {
@@ -573,5 +573,46 @@ test.describe('reference mode', () => {
     await page.locator('ds-hint').evaluate((el: HTMLDsHintElement) => (el.reference = 'x'))
 
     await expect.poll(() => messages.some(m => m.includes('[hint]') && m.includes('text only'))).toBe(true)
+  })
+})
+
+const flag = surfaceFlag
+const BUTTON = ['--_button-color-text', '--_button-color-background', '--_button-color-border']
+
+test.describe('inverted surface', () => {
+  const markup = (extra = '') => `
+    <ds-button id="x" disabled-interactive>Send</ds-button>
+    <ds-hint ${extra}>
+      <ds-hint-title>Title</ds-hint-title>
+      <ds-button id="auto" color="secondary">A</ds-button>
+    </ds-hint>
+    <ds-button id="ref" color="secondary" inverted>A</ds-button>`
+
+  test('should give slotted DS components in the panel their inverted look, not the page around the trigger', async ({
+    page,
+  }) => {
+    await page.mount(markup())
+    await new DsHint(page.locator('ds-hint')).clickTrigger()
+
+    await expect.poll(() => flag(page.locator('#auto'))).toBe('inverted')
+    await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), BUTTON)
+    expect(await flag(page.locator('ds-hint'))).toBe('')
+  })
+
+  test('should pass the flag through the tooltip panel in reference mode', async ({ page }) => {
+    await page.mount(markup('reference="x"'))
+    await page.locator('ds-button#x').hover()
+
+    await expect.poll(() => flag(page.locator('#auto'))).toBe('inverted')
+    await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), BUTTON)
+  })
+
+  test('should pass the flag to the drawer content, not the drawer', { tag: '@touch' }, async ({ page }) => {
+    await page.mount(markup())
+    await page.locator('ds-hint [part="trigger"]').tap()
+    await expect(page.locator('ds-hint ds-drawer').getByRole('dialog')).toBeVisible()
+
+    await expect.poll(() => flag(page.locator('#auto'))).toBe('inverted')
+    expect(await flag(page.locator('ds-hint ds-drawer'))).toBe('')
   })
 })

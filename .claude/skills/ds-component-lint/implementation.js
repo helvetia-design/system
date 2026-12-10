@@ -370,6 +370,21 @@ async function lintScssFile(filePath) {
 
   // Token layering is audited by the ds-tokens-audit skill, not here.
 
+  // Inverted surface (ADR 0045): an inverted look written as a bare `.is-inverted` selector never
+  // switches inside a dark surface; it must go through surface.host-inverted / surface.inverted.
+  // `:not(.is-inverted)` is fine; `// ds-surface: explicit-only — <reason>` on or above the line opts out.
+  content.split('\n').forEach((line, i, lines) => {
+    const code = line.replace(/\/\/.*$/, '').replace(/:not\([^)]*\)/g, '')
+    const optOut = /ds-surface: explicit-only/.test(line) || /ds-surface: explicit-only/.test(lines[i - 1] ?? '')
+    if (/\.is-inverted\b/.test(code) && !/^\s*\*/.test(line) && !optOut) {
+      violations.push({
+        type: 'inverted-without-surface',
+        severity: 'error',
+        message: `${relPath}:${i + 1} bare .is-inverted selector — use surface.host-inverted / surface.inverted so it also switches inside a dark surface (ADR 0045)`,
+      })
+    }
+  })
+
   return {
     file: relPath,
     violations,

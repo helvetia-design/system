@@ -6,6 +6,8 @@ import {
   DsCardSubtitle,
   DsCardTitle,
   expect,
+  expectSameComputedStyle,
+  surfaceFlag,
   test,
 } from '@helvetia-design/playwright'
 
@@ -226,5 +228,118 @@ test.describe('component', () => {
         expect(hit).toBe(selector.toUpperCase())
       }
     })
+  })
+})
+
+const BUTTON = ['--_button-color-text', '--_button-color-background', '--_button-color-border']
+
+test.describe('inverted surface', () => {
+  test('should give slotted DS components their inverted look on the primary card', async ({ page }) => {
+    await page.mount(`
+      <ds-card color="primary"><ds-button id="auto" color="secondary">A</ds-button></ds-card>
+      <ds-card inverted><span id="inverted">A</span></ds-card>
+      <ds-button id="ref" color="secondary" inverted>A</ds-button>
+    `)
+
+    await expect.poll(() => surfaceFlag(page.locator('#auto'))).toBe('inverted')
+    await expect.poll(() => surfaceFlag(page.locator('#inverted'))).toBe('inverted')
+    await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), BUTTON)
+  })
+
+  test('should reset the white cards inside a dark surface', async ({ page }) => {
+    await page.mount(`
+      <ds-notification>
+        <ds-card><span id="default">A</span></ds-card>
+        <ds-card color="dashed"><span id="dashed">A</span></ds-card>
+      </ds-notification>
+    `)
+
+    await expect.poll(() => surfaceFlag(page.locator('#default'))).toBe('default')
+    await expect.poll(() => surfaceFlag(page.locator('#dashed'))).toBe('default')
+  })
+
+  test('should give a light card nested in a primary card its own colors', async ({ page }) => {
+    await page.mount(`
+      <ds-card color="primary"><ds-card id="nested"><span id="c">A</span></ds-card></ds-card>
+      <ds-card id="ref"></ds-card>
+    `)
+
+    await expect.poll(() => surfaceFlag(page.locator('#c'))).toBe('default')
+    // the card paints on its inner #card element, not the host
+    await expectSameComputedStyle(page.locator('#nested #card'), page.locator('#ref #card'), [
+      'background-color',
+      'color',
+      'border-top-color',
+    ])
+  })
+
+  test('should set the flag on the .ds-card class too', async ({ page }) => {
+    await page.mount(`
+      <div class="ds-card is-primary"><span id="dark">A</span></div>
+      <div class="ds-card"><span id="light">A</span></div>
+    `)
+
+    await expect.poll(() => surfaceFlag(page.locator('#dark'))).toBe('inverted')
+    await expect.poll(() => surfaceFlag(page.locator('#light'))).toBe('default')
+  })
+})
+
+const COLORED = ['grey', 'red', 'red-dark', 'green', 'green-dark', 'purple', 'purple-dark', 'yellow', 'yellow-dark']
+
+test.describe('colored surface', () => {
+  for (const color of COLORED) {
+    test(`should make the ${color} card a colored surface`, async ({ page }) => {
+      await page.mount(`<ds-card color="${color}"><span id="c">A</span></ds-card>`)
+
+      await expect.poll(() => surfaceFlag(page.locator('#c'))).toBe('colored')
+    })
+  }
+
+  test('should set the colored surface on the .ds-card class too', async ({ page }) => {
+    await page.mount(`<div class="ds-card is-red"><span id="c">A</span></div>`)
+
+    await expect.poll(() => surfaceFlag(page.locator('#c'))).toBe('colored')
+  })
+
+  test('should turn the separators primary on a colored card', async ({ page }) => {
+    await page.mount(`
+      <ds-card color="red">
+        <ds-divider id="divider"></ds-divider>
+        <ds-divider id="divider-secondary" color="secondary"></ds-divider>
+        <ds-list><ds-item id="colored-item">A</ds-item></ds-list>
+        <ul class="ds-list"><li class="ds-item" id="css-item">A</li></ul>
+        <ds-accordion-list id="row"><div slot="summary">A</div><div slot="content">B</div></ds-accordion-list>
+      </ds-card>
+      <ds-divider id="ref-primary" color="primary"></ds-divider>
+      <ds-divider id="ref-secondary" color="secondary"></ds-divider>
+      <ds-list><ds-item id="plain-item">A</ds-item></ds-list>
+    `)
+    const primary = await page
+      .locator('#ref-primary')
+      .evaluate(el => getComputedStyle(el).getPropertyValue('--_divider-color').trim())
+    const read = (id: string, prop: string) =>
+      page.locator(id).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim(), prop)
+
+    await expect.poll(() => read('#divider', '--_divider-color')).toBe(primary)
+    await expect.poll(() => read('#colored-item', '--_list-item-border-color-base')).toBe(primary)
+    await expect.poll(() => read('#css-item', '--_list-item-border-color')).toBe(primary)
+    await expect.poll(() => read('#row', '--_accordion-list-color-border-base')).toBe(primary)
+    // explicit colors and the plain page keep their own
+    await expectSameComputedStyle(page.locator('#divider-secondary'), page.locator('#ref-secondary'), [
+      '--_divider-color',
+    ])
+    await expect.poll(() => read('#plain-item', '--_list-item-border-color-base')).not.toBe(primary)
+  })
+
+  test('should keep the default look in a white card inside a colored card', async ({ page }) => {
+    await page.mount(`<ds-card color="green"><ds-card><span id="c">A</span></ds-card></ds-card>`)
+
+    await expect.poll(() => surfaceFlag(page.locator('#c'))).toBe('default')
+  })
+
+  test('should give the inverted look to a primary card inside a colored card', async ({ page }) => {
+    await page.mount(`<ds-card color="green"><ds-card color="primary"><span id="c">A</span></ds-card></ds-card>`)
+
+    await expect.poll(() => surfaceFlag(page.locator('#c'))).toBe('inverted')
   })
 })

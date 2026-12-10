@@ -162,6 +162,20 @@ top of the page, within the layout container width. It is the loudest of the thr
 
 ## Do's and Don'ts
 
+### DS components on the dark surface
+
+The toast is a dark surface. DS components placed inside it — text, headings, links, lists,
+buttons, close, icons, dividers, accordions — switch to their inverted look by themselves. Don't
+add `inverted` to them. A white button keeps its own content in the default look, and a tag keeps
+its own colors.
+
+```html
+<ds-toast heading="Saved">
+  <ds-text>Your changes have been saved.</ds-text>
+  <ds-button color="secondary">Undo</ds-button>
+</ds-toast>
+```
+
 ### Timely and Non-intrusive
 
 <UsageExamples

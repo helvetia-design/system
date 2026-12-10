@@ -50,6 +50,20 @@ clicked.
 
 ## Do's and Don'ts
 
+### DS components on the dark surface
+
+The hint panel is a dark surface. DS components placed inside it — text, headings, links, lists,
+buttons, close, icons, dividers, accordions — switch to their inverted look by themselves. Don't
+add `inverted` to them. A white button keeps its own content in the default look, and a tag keeps
+its own colors.
+
+```html
+<ds-hint label="Deductible">
+  <ds-text>The amount you pay yourself per claim.</ds-text>
+  <a class="ds-link" href="/glossary">Glossary</a>
+</ds-hint>
+```
+
 ### Clear and Concise Content
 
 <UsageExamples

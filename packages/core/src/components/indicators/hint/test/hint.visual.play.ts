@@ -13,6 +13,7 @@ const VARIANTS: { testId: string; description: string }[] = [
   { testId: 'no-title', description: 'Without title' },
   { testId: 'inline', description: 'Inline' },
   { testId: 'form-label', description: 'Form control label' },
+  { testId: 'inverted-surface', description: 'Inverted surface' },
 
   // Raw slots structure for custom styling
   { testId: 'custom-styling', description: 'Custom styling with slots' },

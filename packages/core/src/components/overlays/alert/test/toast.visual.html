@@ -84,6 +84,44 @@
             <ds-toast color="success" heading="Success"> Your changes have been saved. </ds-toast>
           </div>
         </section>
+        <!-- Inverted surface (ADR 0045): slotted DS components take their inverted look by themselves -->
+        <section data-testid="inverted-surface">
+          <ds-toast heading="Inverted surface">
+            <ds-heading level="h5">Heading</ds-heading>
+            <ds-text>Text with <a class="ds-link" href="#x">a link</a>.</ds-text>
+            <ul class="unordered-list">
+              <li>Native list item</li>
+            </ul>
+            <ds-divider></ds-divider>
+            <div class="flex gap-small align-items-center">
+              <ds-icon name="edit"></ds-icon>
+              <ds-tag closable>Tag</ds-tag>
+              <ds-close></ds-close>
+            </div>
+            <div class="flex gap-small flex-wrap">
+              <ds-button>Primary</ds-button>
+              <ds-button color="secondary">Secondary</ds-button>
+              <ds-button color="tertiary">Tertiary</ds-button>
+              <ds-button color="link">Link</ds-button>
+              <ds-button><ds-icon name="edit"></ds-icon><ds-text inline>Slotted</ds-text></ds-button>
+              <ds-button color="secondary"><ds-icon name="edit"></ds-icon><ds-text inline>Slotted</ds-text></ds-button>
+              <ds-button disabled>Disabled</ds-button>
+            </div>
+            <ol class="ordered-list">
+              <li>Ordered list item</li>
+            </ol>
+            <ds-list><ds-item>List item</ds-item></ds-list>
+            <ds-spinner variation="circle" size="sm"></ds-spinner>
+            <ds-accordion-list
+              ><div slot="summary">Accordion list</div>
+              <div slot="content">Content</div></ds-accordion-list
+            >
+            <ds-accordion
+              ><div slot="summary">Accordion</div>
+              <div slot="content">Content</div></ds-accordion
+            >
+          </ds-toast>
+        </section>
       </main>
     </ds-root>
   </body>

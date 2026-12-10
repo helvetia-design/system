@@ -1,0 +1,336 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../hybrid' as hybrid;
+@use '../../../vars' as vars;
+@use '../../../typography' as typo;
+@use '../../../host' as host;
+@use '../../../surface';
+
+$name: notification;
+$use-host: false !default;
+$css-selector: ('.ds-notification');
+$host-selector: ('#notification');
+
+/**
+ * Variables
+ * --------------------------------
+ * Define here the css variables for the component to be able to use it in host or non-host mode
+ * These variables can be used in the component styles below and later on be overridden in themes.
+ */
+
+@include vars.hybrid($name, $css-selector, $use-host) {
+  // dark surface: slotted DS components switch to their inverted look; outline makes it colored
+  @include surface.dark;
+  @include vars.local(notification-radius, var(--ds-notification-radius));
+  // Base look: dark surface like ds-toast, the state on the icon and a left accent bar
+  @include vars.local(notification-color-background, var(--ds-notification-default-color-background));
+  @include vars.local(notification-border, var(--ds-notification-default-border));
+  @include vars.local(notification-color-text, var(--ds-notification-default-color-text));
+  @include vars.local(notification-color-heading, var(--ds-notification-default-color-heading));
+  @include vars.local(notification-color-icon, var(--ds-notification-default-color-accent));
+  @include vars.local(notification-accent-width, var(--ds-notification-accent-width));
+
+  @include typo.local(notification-heading, 'notification-default-heading');
+  @include typo.local(notification-content, 'notification-default-body');
+
+  @include vars.local(notification-icon, var(--ds-notification-default-icon));
+  @include vars.local(notification-icon-display, block);
+
+  @include vars.local(notification-p, var(--ds-notification-padding-base));
+  @include vars.local(notification-icon-size, var(--ds-notification-icon-size));
+  @include vars.local(notification-icon-inset, var(--ds-notification-icon-inset-base));
+  // Space left of the text column, before the icon size is added (inset on both sides of the icon)
+  @include vars.local(notification-text-offset, calc(2 * var(--_notification-icon-inset)));
+  @include vars.local(notification-brand-icon-top, var(--ds-notification-brand-icon-top));
+
+  @include vars.local(notification-gap, var(--ds-notification-gap));
+
+  // Close
+  @include vars.local(notification-close-position, absolute);
+  @include vars.local(notification-close-right, var(--_notification-p));
+  @include vars.local(notification-close-top, var(--_notification-p));
+}
+
+/**
+  * Basic Component Styles
+  * --------------------------------
+  * Define here the component styles using the mixin to support host and non-host mode for hybrid components.
+  */
+
+@include hybrid.component($host-selector, $css-selector, $use-host) {
+  @include font-smoothing();
+
+  flex: 1;
+  position: relative;
+  hyphens: auto;
+
+  border: var(--_notification-border);
+  border-radius: var(--_notification-radius);
+  background: var(--_notification-color-background);
+  color: var(--_notification-color-text);
+
+  padding-top: var(--_notification-p);
+  padding-right: var(--_notification-p);
+  padding-bottom: var(--_notification-p);
+  padding-left: calc(var(--_notification-text-offset) + var(--_notification-icon-size));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--_notification-gap);
+
+  //
+  // Close
+  // --------------------------------
+  ds-close,
+  .ds-close {
+    position: var(--_notification-close-position);
+    top: var(--_notification-close-top);
+    right: var(--_notification-close-right);
+  }
+
+  // Live-region wrapper: keeps close/actions outside the announced region
+  & > .ds-notification-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_notification-gap);
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    .sr-only {
+      @include sr-only;
+    }
+  }
+
+  //
+  // Heading
+  // --------------------------------
+  :is(&, & > .ds-notification-body) > :is(h1, h2, h3, h4, h5, h6, [part='heading']) {
+    @include typo.apply(notification-heading);
+    color: var(--_notification-color-heading);
+    margin: 0 !important;
+  }
+
+  // Spacer: keeps the first heading line clear of the absolutely positioned close button
+  :is(&:has(.ds-close, ds-close), &:has(.ds-close, ds-close) > .ds-notification-body)
+    > :is(h1, h2, h3, h4, h5, h6, [part='heading'])::before {
+    content: '';
+    float: right;
+    width: var(--ds-notification-close-size);
+    height: calc(
+      var(--_notification-heading-line-height) * var(--_notification-heading-font-size)
+    ); /* height of one line */
+  }
+
+  //
+  // Content
+  // --------------------------------
+  :is(&, & > .ds-notification-body) > :is(span, p) {
+    @include typo.apply(notification-content);
+    margin: 0 !important;
+  }
+
+  //
+  // Icon
+  // --------------------------------
+  ds-icon {
+    position: absolute;
+    // centered between the accent bar and the text column
+    left: calc(var(--_notification-icon-inset) + var(--_notification-accent-width) / 2);
+    top: var(--_notification-p);
+    // Fixed icon size read from the token directly, like the ::before mask (--_notification-icon-size only sizes the column)
+    --icon-size: var(--ds-notification-icon-size);
+    --icon-inner-size: var(--ds-notification-icon-size);
+    --icon-color: var(--_notification-color-icon);
+
+    // SVG fill is not forced to a system color, so follow the (forced) text color
+    @media (forced-colors: active) {
+      --icon-color: CanvasText;
+    }
+  }
+
+  // Left accent bar in the state color: its outer corners follow the notification radius, the inner ones stay square
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--_notification-accent-width);
+    background: var(--_notification-color-icon);
+    border-radius: var(--_notification-radius) 0 0 var(--_notification-radius);
+    pointer-events: none;
+  }
+
+  &::before {
+    display: var(--_notification-icon-display);
+    // ds-token-check: intentional — mask icon fill follows tokenized color
+    background-color: currentColor;
+    color: var(--_notification-color-icon);
+    forced-color-adjust: preserve-parent-color;
+    position: absolute;
+    // Fixed icon size; --_notification-icon-size only sizes the icon column (brand icon sets it to 80px)
+    height: var(--ds-notification-icon-size);
+    width: var(--ds-notification-icon-size);
+    left: calc(var(--_notification-icon-inset) + var(--_notification-accent-width) / 2);
+    top: var(--_notification-p);
+    content: '';
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+
+    mask-image: var(--_notification-icon);
+    -webkit-mask-image: var(--_notification-icon);
+  }
+}
+
+/**
+  * Variants
+  * --------------------------------
+  * Define here the variants and states like size or colors for the component.
+  */
+
+//
+// No Icon
+// --------------------------------
+@mixin noIcon() {
+  --mod-notification-icon-display: none;
+  // ds-token-check: intentional — no-icon collapses the icon column to zero
+  --mod-notification-icon-size: 0rem;
+  // no-icon: text starts at the plain padding
+  --mod-notification-text-offset: var(--_notification-p);
+}
+
+@include hybrid.host($use-host) {
+  :host(.has-no-icon) {
+    @include noIcon();
+  }
+}
+
+@include hybrid.styles($css-selector, $use-host) {
+  &.has-no-icon {
+    @include noIcon();
+  }
+}
+
+//
+// Brand Icon (slotted)
+// --------------------------------
+// When a `ds-brand-icon` is placed in the default slot (together with `no-icon`),
+// reserve the icon column again and position it there instead of letting it flow
+// inline with the content text. The column deliberately reuses ds-brand-icon's base size.
+@mixin notification-brand-icon-position() {
+  position: absolute;
+  top: var(--_notification-brand-icon-top);
+  left: var(--_notification-icon-inset);
+}
+
+@include hybrid.host($use-host) {
+  :host(.has-no-icon.has-brand-icon) {
+    --mod-notification-icon-size: var(--ds-brand-icon-size-base);
+  }
+
+  // Only absolute where the column is reserved; otherwise it flows inline
+  :host(.has-no-icon) ::slotted(ds-brand-icon) {
+    @include notification-brand-icon-position();
+  }
+}
+
+@include hybrid.styles($css-selector, $use-host) {
+  &.has-no-icon:has(ds-brand-icon) {
+    --mod-notification-icon-size: var(--ds-brand-icon-size-base);
+  }
+
+  &.has-no-icon ds-brand-icon {
+    @include notification-brand-icon-position();
+  }
+}
+
+//
+// Colors
+// --------------------------------
+$colors: ('default', 'info', 'success', 'warning', 'danger');
+// Brand look for websites: tinted surface and composite border in the state color, no accent bar.
+$outline-colors: ('outline-default', 'outline-purple', 'outline-green', 'outline-yellow', 'outline-red');
+
+// Every color token below is a composite border token (width + style + color).
+@mixin notification-colors($color) {
+  --mod-notification-color-text: var(--ds-notification-#{$color}-color-text);
+  --mod-notification-color-background: var(--ds-notification-#{$color}-color-background);
+  --mod-notification-color-heading: var(--ds-notification-#{$color}-color-heading);
+  --mod-notification-icon: var(--ds-notification-#{$color}-icon);
+
+  @include typo.mod(notification-heading, 'notification-#{$color}-heading');
+  @include typo.mod(notification-content, 'notification-#{$color}-body');
+
+  --mod-notification-border: var(--ds-notification-#{$color}-border);
+}
+
+@include hybrid.styles($css-selector, $use-host) {
+  @each $color in $colors {
+    &.is-#{$color} {
+      @include notification-colors($color);
+      --mod-notification-color-icon: var(--ds-notification-#{$color}-color-accent);
+    }
+  }
+
+  @each $color in $outline-colors {
+    &.is-#{$color} {
+      @include notification-colors($color);
+      --mod-notification-color-icon: var(--ds-notification-#{$color}-color-heading);
+      // ds-token-check: intentional — the outline look has no accent bar
+      --mod-notification-accent-width: 0rem;
+      // tinted (and white) outline fills: separators turn primary
+      @include surface.colored;
+    }
+  }
+}
+
+@include hybrid.host($use-host) {
+  @each $color in $colors {
+    :host(.is-#{$color}) {
+      @include notification-colors($color);
+      --mod-notification-color-icon: var(--ds-notification-#{$color}-color-accent);
+    }
+  }
+
+  @each $color in $outline-colors {
+    :host(.is-#{$color}) {
+      @include notification-colors($color);
+      --mod-notification-color-icon: var(--ds-notification-#{$color}-color-heading);
+      // ds-token-check: intentional — the outline look has no accent bar
+      --mod-notification-accent-width: 0rem;
+      // tinted (and white) outline fills: separators turn primary
+      @include surface.colored;
+    }
+  }
+
+  // The status icon is a ds-icon (shared alert icons); the mask icon stays for default, outline and CSS-only mode
+  :host(:is(.is-info, .is-success, .is-warning, .is-danger)) {
+    --mod-notification-icon-display: none;
+  }
+}
+
+//
+// Sizes
+// --------------------------------
+
+$sizes: ('sm');
+
+@mixin notification-sizes($size) {
+  --mod-notification-p: var(--ds-notification-padding-#{$size});
+  --mod-notification-icon-inset: var(--ds-notification-icon-inset-#{$size});
+}
+
+@include hybrid.styles($css-selector, $use-host) {
+  @each $size in $sizes {
+    &.is-#{$size} {
+      @include notification-sizes($size);
+    }
+  }
+}
+
+@include hybrid.host($use-host) {
+  @each $size in $sizes {
+    :host(.is-#{$size}) {
+      @include notification-sizes($size);
+    }
+  }
+}

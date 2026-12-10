@@ -2257,6 +2257,16 @@
             ]
           }
         },
+        "InvertedDanger": {
+          "$type": "color",
+          "$value": "{🌐 Global.🌈 Color.Danger.3}",
+          "$description": "Danger text on a dark surface, e.g. invalid text inside a toast.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "Placeholder": {
           "$type": "color",
           "$value": "{🌐 Global.🌈 Color.Primary.3}",
@@ -12503,6 +12513,16 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "ColoredDefault": {
+          "$type": "color",
+          "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "$description": "Default divider color on a colored surface.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
         }
       },
       "Size": {
@@ -12705,6 +12725,16 @@
           "$value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:1597",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "InvertedDanger": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🔤 Text.Color.InvertedDanger}",
+          "$description": "Invalid icon on a dark surface.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
@@ -16674,6 +16704,22 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        },
+        "Colored": {
+          "Color": {
+            "Border": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+                "$description": "Separator color of a list item on a colored surface.",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -24109,6 +24155,18 @@
                 ],
                 "com.figma.variableId": "VariableID:471:1022"
               }
+            },
+            "Colored": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+                "$description": "Bottom line color of a list row on a colored surface.",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
             }
           },
           "Background": {
@@ -27213,6 +27271,16 @@
           "$value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3351",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "InvertedDanger": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🔤 Text.Color.InvertedDanger}",
+          "$description": "Invalid text on a dark surface.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]

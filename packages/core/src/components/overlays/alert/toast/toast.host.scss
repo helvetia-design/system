@@ -1,6 +1,7 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../../vars' as vars;
 @use '../../../../typography' as typo;
+@use '../../../../surface';
 
 /**
  * Variables
@@ -41,6 +42,8 @@
 
 :host {
   @include vars.base(toast);
+  // dark surface: slotted DS components switch to their inverted look
+  @include surface.dark;
   @include vars.local(toast-shadow, var(--ds-toast-shadow));
   @include vars.local(toast-radius, var(--ds-toast-radius));
   @include vars.local(toast-glow, var(--ds-toast-glow));
