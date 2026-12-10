@@ -74,6 +74,13 @@ export const config: Config = {
     // DS_PORT lets parallel worktrees run their own dev server; Playwright reads the same var.
     port: Number(process.env.DS_PORT ?? 4000),
     openBrowser: IS_DS_DEVELOPMENT && !IS_DS_SILENT,
+    /**
+     * HMR turns `constructableCSS` off, so the dev client appends each component's `<style>` into the shadow root
+     * before hydrating. Stencil only adopts scoped server markup into an empty shadow root
+     * (`!shadowRoot.childNodes.length` in `initializeClientHydrate`), so scoped SSR stays in the light DOM.
+     * The SSR test server reloads the page instead of using HMR.
+     */
+    ...(IS_DS_SSR_TESTING && { reloadStrategy: 'pageReload' as const }),
   },
   plugins: [
     sass({
@@ -103,12 +110,11 @@ export const config: Config = {
      */
     experimentalSlotFixes: true,
     /**
-     * Without this the hydrate build omits `globalStyle` from declarative shadow roots, so SSR markup keeps UA
-     * margins on native elements. Adds about 2.5 KB of CSS per shadow root to the SSR output. Stencil sets no CSP
-     * nonce on this `<style>`, see packages/core/CONTEXT.md.
+     * Off: Stencil would prepend the whole `globalStyle` (about 2.5 KB) to every declarative shadow root, without a
+     * CSP nonce. The shadow-root reset ships in each component's styles instead (`src/reset.scss`, ADR 0044).
      * {@link https://stenciljs.com/docs/config-extras}
      */
-    addGlobalStyleToComponents: true,
+    addGlobalStyleToComponents: false,
   },
   outputTargets: [
     /**

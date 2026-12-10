@@ -420,14 +420,14 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
   // again from `componentDidRender()` whenever that swap is detected, and from `connectedCallback()`
   // when reconnecting after a DOM move destroyed `datePicker` without changing the host node.
   private mountDatePicker() {
-    if (!this.popupHostEl || !this.el.shadowRoot) return
+    if (!this.popupHostEl) return
     if (this.popupHostEl === this.pickerHostEl && this.datePicker) return
 
     this.datePicker?.destroy()
     this.pickerHostEl = this.popupHostEl
     this.datePicker = new DatepickerController({
       popupHostEl: this.popupHostEl,
-      shadowRoot: this.el.shadowRoot,
+      shadowRoot: this.el.shadowRoot ?? this.el,
       language: this.language,
       region: this.region,
       min: this.min,

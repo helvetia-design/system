@@ -10,6 +10,8 @@ Date: 2026-11-19
 
 Accepted
 
+Amended by [ADR 0042](0042-scoped-ssr-for-non-react-consumers.md): non-React consumers use scoped SSR.
+
 ## Context
 
 `packages/core` has `*.visual.play.ts` and `*.ssr.play.ts` files. A visual test loads `*.visual.html`, lets the client render it, and takes one screenshot per `data-testid` section. An SSR test rendered a short inline snippet with `mountSsr()` and checked the hydration. No test looked at the server markup, and no test detected a layout shift between first paint and the hydrated state.

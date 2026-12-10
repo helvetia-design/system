@@ -3,6 +3,7 @@ import { dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { defineConfig, devices, expect } from '@playwright/test'
 import { playwrightRunProfile } from './config/playwright-run-profile.mjs'
+import { ssrRenderOptions } from './ssr.mjs'
 
 // Get workspace root from file location
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -42,6 +43,15 @@ const projects = [
   {
     name: '🧬 SSR',
     testMatch: '**/*.ssr.play.ts',
+    use: { ...devices['Desktop Chrome'] },
+    // Resolves visualBaseline() names to the desktop baselines of the visual tests.
+    snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
+  },
+  {
+    name: '🧬 SSR / Scoped',
+    testMatch: '**/*.ssr.play.ts',
+    // what AEM ships: scoped, with the complex families as declarative shadow DOM (ADR 0042)
+    metadata: { serializeShadowRoot: ssrRenderOptions.serializeShadowRoot },
     use: { ...devices['Desktop Chrome'] },
     // Resolves visualBaseline() names to the desktop baselines of the visual tests.
     snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
