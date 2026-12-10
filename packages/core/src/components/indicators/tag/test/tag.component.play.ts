@@ -357,4 +357,28 @@ test.describe('repair', () => {
 
     await expect.poll(() => close.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
   })
+
+  // A-1
+  test('the close button focus ring is an inset outline, also on dark tags', async ({ page }) => {
+    await page.mount(`<ds-tag id="d" closable color="purple-dark">Dark</ds-tag><ds-tag id="l" closable>Light</ds-tag>`)
+    for (const id of ['d', 'l']) {
+      const close = page.locator(`#${id} ds-close #close`)
+      await close.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+
+      expect(await close.evaluate(el => getComputedStyle(el).boxShadow)).not.toMatch(/rgb\(/)
+      await expect(close).toHaveCSS('outline-style', 'solid')
+      expect(await close.evaluate(el => parseFloat(getComputedStyle(el).outlineOffset))).toBeLessThan(0)
+    }
+  })
+
+  // A-3
+  test('a tag group wraps instead of overflowing', async ({ page }) => {
+    await page.mount(
+      `<div style="width: 200px"><ds-tag-group><ds-tag>Alpha</ds-tag><ds-tag>Bravo</ds-tag><ds-tag>Charlie</ds-tag><ds-tag>Delta</ds-tag><ds-tag>Echo</ds-tag></ds-tag-group></div>`,
+    )
+
+    await expect(page.locator('ds-tag-group')).toHaveCSS('flex-wrap', 'wrap')
+  })
 })

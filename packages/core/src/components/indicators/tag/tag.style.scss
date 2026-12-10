@@ -178,6 +178,16 @@ $host-selector: ('#tag');
     border-radius: var(--_tag-radius);
   }
 
+  // Inset ring like the selectable tag: the outside ring would sit on the page, not on the tag fill
+  ds-close {
+    --close-focus-ring: none;
+  }
+
+  ds-close::part(button):focus-visible {
+    outline: calc(var(--ds-alias-interaction-focus-size-inner-inset) * 1px) solid var(--_tag-focus-color);
+    outline-offset: calc(var(--ds-alias-interaction-focus-size-inner-inset) * -1px);
+  }
+
   // Flush segment at the right end: full height, the tag's outer corners
   [part='count'] {
     display: inline-flex;
@@ -261,7 +271,6 @@ $close-inverted: ('primary', 'purple-dark', 'red-dark', 'yellow-dark', 'green-da
 @each $color in $close-inverted {
   @include hybrid.host($use-host) {
     :host(.is-#{$color}) {
-      --close-color-focus: var(--ds-alias-interaction-focus-color-inverted);
       --mod-tag-focus-color: var(--ds-alias-interaction-focus-color-inverted);
     }
   }

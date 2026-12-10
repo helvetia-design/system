@@ -23,6 +23,8 @@
  * @prop --badge-font-size: Font size of the badge text.
  * @prop --badge-icon-size: Size of the icon inside the badge.
  * @prop --badge-icon-color: Color of the icon inside the badge.
+ * @prop --badge-dot-ring-width: Width of the ring around a dot.
+ * @prop --badge-dot-ring-color: Color of the ring around a dot.
  * @prop --badge-gap: Gap between icon and text in the badge.
  * @prop --badge-px: Horizontal padding inside the badge.
  * @prop --badge-py: Vertical padding inside the badge.
@@ -41,6 +43,10 @@
 
   @include vars.local(badge-icon-size, var(--ds-badge-size-base-icon));
   @include vars.local(badge-icon-color, var(--ds-badge-default-color-text));
+
+  // Every dot is separated from the surface beneath it by a ring
+  @include vars.local(badge-dot-ring-width, var(--ds-badge-dot-size-ring));
+  @include vars.local(badge-dot-ring-color, var(--ds-badge-dot-color-ring));
 
   @include vars.local(badge-gap, var(--ds-badge-size-base-gap));
   @include vars.local(badge-px, var(--ds-badge-size-base-padding));
@@ -152,6 +158,7 @@ $colors: (
   --mod-badge-min-width: var(--ds-badge-dot-lg-size);
   --mod-badge-px: 0;
   --mod-badge-py: 0;
+  box-shadow: 0 0 0 var(--_badge-dot-ring-width) var(--_badge-dot-ring-color);
 }
 
 :host(.is-dot.is-xs),

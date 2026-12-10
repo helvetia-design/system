@@ -3,7 +3,7 @@ import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface, defaultConfig, DsConfigState, DsLanguage, ListenToConfig } from '@global'
 import { Logger, type LogInstance, normalizeDeprecatedTShirtSize, hasValue, OneOf, Type } from '@utils'
 import { BADGE_SIZES, BADGE_COLORS, type BadgeSize, type BadgeColor } from './badge.interfaces'
-import { formatBadgeValue, isBadgeDot, needsLabelWarning } from './badge.util'
+import { DOT_COLORS, formatBadgeValue, isBadgeDot, needsLabelWarning } from './badge.util'
 
 /**
  * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
@@ -108,6 +108,11 @@ export class Badge implements DsComponentInterface {
 
   private checkLabel() {
     const isListStep = !!this.el.closest('ds-item') && !!this.el.closest<HTMLDsListElement>('ds-list')?.ordered
+    if (isBadgeDot(this.value, this.icon, this.color) && !DOT_COLORS.includes(this.color ?? 'danger')) {
+      console.warn(
+        '[ds-badge] A dot is only allowed in `danger` (default), `primary`, `info` or `success`: other colors give no meaning to a bare dot.',
+      )
+    }
     if (needsLabelWarning(this.value, this.label, isListStep)) {
       console.warn(
         '[ds-badge] A badge needs a `label` (e.g. "3 unread messages") for screen readers: a number, dot, icon, `done` or `invalid` badge says nothing on its own.',

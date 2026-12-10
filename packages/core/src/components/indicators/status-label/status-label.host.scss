@@ -176,7 +176,7 @@ $colors: (
 }
 
 // Dark fills take the inverted focus ring
-@each $color in ('primary-dark', 'purple-dark', 'red-dark', 'yellow-dark', 'green-dark') {
+@each $color in ('primary-dark', 'purple-dark', 'red-dark', 'green-dark') {
   :host(.is-#{$color}) {
     --mod-status-label-focus-color: var(--ds-alias-interaction-focus-color-inverted);
   }

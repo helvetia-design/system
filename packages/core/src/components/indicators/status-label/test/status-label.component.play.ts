@@ -229,4 +229,20 @@ test.describe('repair', () => {
 
     expect(await ring('dark')).not.toBe(await ring('light'))
   })
+
+  // A-1
+  test('a yellow-dark status label focuses with the default ring color', async ({ page }) => {
+    await page.mount(
+      `<div style="width: 80px"><ds-status-label id="light" color="grey">Kfz-Haftpflichtversicherungsbeitragsrueckerstattung</ds-status-label><ds-status-label id="y" color="yellow-dark">Kfz-Haftpflichtversicherungsbeitragsrueckerstattung</ds-status-label></div>`,
+    )
+    const ring = async (id: string) => {
+      const label = page.locator(`#${id} #label`)
+      await label.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      return label.evaluate(el => getComputedStyle(el).outlineColor)
+    }
+
+    expect(await ring('y')).toBe(await ring('light'))
+  })
 })

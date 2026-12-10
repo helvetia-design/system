@@ -8275,6 +8275,29 @@
               ]
             }
           }
+        },
+        "Size": {
+          "Ring": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.▭ Border.Width.Base}",
+            "$description": "Width of the ring that separates a dot badge from the surface beneath it.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Color": {
+          "Ring": {
+            "$type": "color",
+            "$value": "{🔗 Alias.▭ Border.Color.White}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
         }
       }
     },
@@ -10655,6 +10678,28 @@
               "$type": "string",
               "$value": "20%",
               "$description": "Share of the button text color mixed into its inline badge fill.",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "Dot": {
+          "Ring": {
+            "Size": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.▭ Border.Width.Base}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Color": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.White}",
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
@@ -25100,6 +25145,28 @@
                 "$type": "string",
                 "$value": "20%",
                 "$description": "Share of the tab text color mixed into its inline badge fill.",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            }
+          },
+          "Dot": {
+            "Ring": {
+              "Size": {
+                "$type": "dimension",
+                "$value": "{🔗 Alias.▭ Border.Width.Base}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              },
+              "Color": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.White}",
                 "$extensions": {
                   "com.figma.scopes": [
                     "ALL_SCOPES"

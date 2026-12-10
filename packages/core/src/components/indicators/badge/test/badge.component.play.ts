@@ -212,4 +212,50 @@ test.describe('repair', () => {
     await expect(host).toHaveCSS('z-index', 'auto')
     await expect(host).toHaveCSS('hyphens', 'manual')
   })
+
+  // A-2
+  test('a dot in a color outside danger/primary/info/success warns but still renders', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => msg.type() === 'warning' && warnings.push(msg.text()))
+    await page.mount(
+      `<ds-badge label="a"></ds-badge><ds-badge color="primary" label="a"></ds-badge><ds-badge color="info" label="a"></ds-badge><ds-badge color="success" label="a"></ds-badge><ds-badge id="bad" color="warning" label="a"></ds-badge>`,
+    )
+
+    await expect.poll(() => warnings.filter(w => w.includes('[ds-badge] A dot')).length).toBe(1)
+    await expect(page.locator('#bad')).toBeVisible()
+  })
+
+  // A-2
+  test('a dot in a button or tab is solid danger, not the tint, and keeps the white ring', async ({ page }) => {
+    await page.mount(
+      `<style>:root{--ds-badge-dot-size-ring:2px;--ds-badge-dot-color-ring:rgb(255, 255, 255)}</style>
+       <ds-button id="b">x<ds-badge id="bd" label="a"></ds-badge></ds-button>
+       <ds-button id="bi" inverted>x<ds-badge id="bdi" label="a"></ds-badge></ds-button>
+       <ds-badge id="ref" label="a"></ds-badge>
+       <ds-tabs><ds-tab name="t">x<ds-badge id="td" label="a"></ds-badge></ds-tab></ds-tabs>
+       <ds-tabs inverted><ds-tab name="t">x<ds-badge id="tdi" label="a"></ds-badge></ds-tab></ds-tabs>`,
+    )
+    const bg = (id: string) => page.locator(id).evaluate(el => getComputedStyle(el).backgroundColor)
+    const shadow = (id: string) => page.locator(id).evaluate(el => getComputedStyle(el).boxShadow)
+    const solid = await bg('#ref')
+
+    expect(await bg('#bd')).toBe(solid)
+    expect(await bg('#td')).toBe(solid)
+    expect(await shadow('#bd')).toContain('rgb(255')
+    expect(await shadow('#td')).toContain('rgb(255')
+    expect(await shadow('#bdi')).toContain('rgb(255, 255, 255)')
+    expect(await shadow('#tdi')).toContain('rgb(255, 255, 255)')
+  })
+
+  // A-6
+  test('every dot draws the white ring, also in a default button; a number badge has none', async ({ page }) => {
+    await page.mount(
+      `<ds-badge id="plain" label="a"></ds-badge><ds-badge id="num" value="3" label="3"></ds-badge><ds-button id="b">x<ds-badge id="inbtn" label="a"></ds-badge></ds-button>`,
+    )
+    const shadow = (id: string) => page.locator(id).evaluate(el => getComputedStyle(el).boxShadow)
+
+    expect(await shadow('#plain')).toMatch(/rgb\(255, 255, 255\) 0px 0px 0px [1-9]/)
+    expect(await shadow('#inbtn')).toMatch(/rgb\(255, 255, 255\) 0px 0px 0px [1-9]/)
+    expect(await shadow('#num')).not.toMatch(/rgb\(255/)
+  })
 })

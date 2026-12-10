@@ -21,6 +21,9 @@ export function isBadgeDot(value: number | string | undefined, icon: string, col
   return !hasValue(value) && !hasValue(icon) && color !== 'done'
 }
 
+/** The only colors a bare dot may use; others warn (they still render). */
+export const DOT_COLORS: readonly string[] = ['danger', 'primary', 'info', 'success']
+
 /**
  * A badge needs a `label` unless its visible text says it all: a text value is the content, and a number in an
  * ordered-list step is announced by the `<ol>`. Dot, icon-only, `done` and `invalid` (no value) always need one.
