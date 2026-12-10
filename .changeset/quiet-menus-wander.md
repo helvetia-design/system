@@ -1,0 +1,8 @@
+---
+'@helvetia-design/core': minor
+---
+
+**menu**: New `ds-menu` and `ds-menu-item` components open a dropdown menu from any button, link or element (`trigger` prop or `data-menu="<menu id>"`), with nested submenus.
+**menu**: Menus support full keyboard navigation, link items, disabled items and dividers, and long menus scroll instead of running off the screen.
+**popup**: New `--popup-border` custom property, with no border by default. Slotted content can read `--popup-available-height` to fit the space left on screen.
+**menu**: `ds-menu` now emits typed `dsWillPresent`/`dsDidPresent`/`dsWillDismiss`/`dsDidDismiss` events. React gets a new `Menu` component that keeps a controlled `open` prop in sync when the menu opens or closes itself; the generated `DsMenu` is deprecated in its favor.

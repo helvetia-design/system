@@ -1,4 +1,4 @@
-import { arrow, autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom'
+import { arrow, autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom'
 import {
   Component,
   Element,
@@ -495,6 +495,9 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
         dsBrowser.hasWindow && !window.frameElement ? shift() : undefined,
         flip(),
         offset(this.offset),
+        size({
+          apply: ({ availableHeight, elements }) => this.exposeAvailableHeight(elements.floating, availableHeight),
+        }),
         this.arrow && this.arrowEl ? arrow({ element: this.arrowEl }) : undefined,
       ].filter(Boolean) as NonNullable<Parameters<typeof computePosition>[2]>['middleware'],
     })
@@ -508,6 +511,18 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
         top: ay != null ? `${ay}px` : '',
       })
     }
+  }
+
+  /**
+   * Publishes the height left for the slotted content, without the panel's own padding and
+   * border, as --popup-available-height. It inherits into the slotted content, so a composing
+   * component can cap and scroll its own list. The panel itself stays unconstrained.
+   */
+  private exposeAvailableHeight(panel: HTMLElement, availableHeight: number): void {
+    const style = getComputedStyle(panel)
+    const chrome = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'] as const
+    const content = chrome.reduce((height, prop) => height - (parseFloat(style[prop]) || 0), availableHeight)
+    panel.style.setProperty('--popup-available-height', `${Math.max(0, content)}px`)
   }
 
   private focusPanel(): void {

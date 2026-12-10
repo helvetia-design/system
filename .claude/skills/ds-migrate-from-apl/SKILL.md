@@ -24,6 +24,11 @@ do not restate their work here.
   whose dependencies do not exist in the design system yet is **out** of scope, not a blocker.
 - Optional: screenshots of the component as the consuming applications see it today.
 
+Check [REFERENCE.md](REFERENCE.md) first. If the Angular Material component underneath has **no
+APL wrapper at all** (APL never built one), there is no source to migrate — this is not a
+migration. Say so, name the Material component, and hand off to `ds-plan-component` (parity
+target: Angular Material's own API, not APL) and `ds-material-gap`. Do not start step 1.
+
 ## 1. Read the source
 
 ```bash
@@ -31,7 +36,13 @@ node -e "console.log(require('./.claude/skills/_shared/ds-context').loadDsContex
 ```
 
 That prints `sourceRoot`, `theme`, `targets`, `defaultTarget`, `integrationApp` and the `migrated`
-map. Then read, under `<sourceRoot>/<component>/`:
+map — declared in the **extensions repo's** `ds-context.json`. Running this from this repo (or any
+repo without that block) prints `undefined`; that is expected, not a broken checkout. If step 2
+below lands the component here anyway, ask for the APL checkout path directly rather than trusting
+`sourceRoot` — it is a relative path that only resolves from the extensions repo's own working
+directory.
+
+Then read, under `<sourceRoot>/<component>/`:
 
 - every `*.component.ts` — the family of tags, their `@Input`s, `@Output`s and `ng-content` slots
 - every `*.component.html` — which child tags are projected where, and what the component styles
@@ -47,12 +58,12 @@ demo app has three shapes its design system successor must accept.
 
 A migrated component lands where its audience is:
 
-| The component is                                     | Target                                |
-| ---------------------------------------------------- | ------------------------------------- |
-| Visual, no business logic, used across market units  | this repository (public core)         |
-| An application pattern, or carries app/business logic | the extensions repo, `app` package    |
-| A website or content pattern                          | the extensions repo, `cms` package    |
-| Tied to one CMS's templating                          | the extensions repo, `aem` package    |
+| The component is                                      | Target                             |
+| ----------------------------------------------------- | ---------------------------------- |
+| Visual, no business logic, used across market units   | this repository (public core)      |
+| An application pattern, or carries app/business logic | the extensions repo, `app` package |
+| A website or content pattern                          | the extensions repo, `cms` package |
+| Tied to one CMS's templating                          | the extensions repo, `aem` package |
 
 When it is borderline, prefer the extensions: moving a component out of the extensions into core
 later is a release and an import change, while taking one back out of a public core is not.
@@ -65,16 +76,16 @@ work continues there.
 The migrated component is design-system-native. **No compatibility shim** — not the legacy tag
 names, not its `@Input` names, not a wrapper that accepts both.
 
-| APL                                               | Becomes                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------- |
-| A family of tags (`<x>`, `<x-title>`, `<x-data>`) | One tag with named slots                                      |
-| `ng-content` / a projected child                  | A `<slot>`                                                    |
+| APL                                               | Becomes                                                        |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| A family of tags (`<x>`, `<x-title>`, `<x-data>`) | One tag with named slots                                       |
+| `ng-content` / a projected child                  | A `<slot>`                                                     |
 | An `@Input` holding text or markup                | A slot — in the extensions always; in core, judge per property |
-| An `@Input` that is a mode, flag or measure       | A `@Prop()`                                                   |
+| An `@Input` that is a mode, flag or measure       | A `@Prop()`                                                    |
 | An `@Input` that is pure styling (`maxWidth`)     | A `part` or a `--mod-*` custom property. Never a prop          |
 | An `@Output`                                      | A `@Event()`, named by the design system's convention          |
-| A hard-coded pixel value                          | The token whose value matches. No token → state the deviation |
-| Styling the component applies to its own children | Gone. A slotted element keeps its own shadow root             |
+| A hard-coded pixel value                          | The token whose value matches. No token → state the deviation  |
+| Styling the component applies to its own children | Gone. A slotted element keeps its own shadow root              |
 
 That last row is the one that surprises people. `::slotted()` reaches the slotted element, never
 inside it, so behaviour APL implemented on its children (hiding a button's label below a

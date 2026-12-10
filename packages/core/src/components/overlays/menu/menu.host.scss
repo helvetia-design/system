@@ -1,0 +1,38 @@
+@use '../../../vars' as vars;
+
+/**
+ * @prop --menu-background: Background color of the menu panel.
+ * @prop --menu-border: Border of the menu panel.
+ * @prop --menu-radius: Border radius of the menu panel.
+ * @prop --menu-shadow: Box shadow of the menu panel.
+ * @prop --menu-p: Padding inside the menu panel.
+ * @prop --menu-min-width: Minimum width of the menu panel.
+ */
+
+:host {
+  @include vars.local(menu-background, var(--ds-menu-panel-color-background));
+  @include vars.local(menu-border, var(--ds-menu-panel-border));
+  @include vars.local(menu-radius, var(--ds-menu-panel-radius));
+  @include vars.local(menu-shadow, var(--ds-menu-panel-shadow));
+  @include vars.local(menu-p, var(--ds-menu-panel-padding));
+  @include vars.local(menu-min-width, var(--ds-menu-panel-min-width));
+
+  display: contents;
+
+  // The panel itself is ds-popup's; these cross into its shadow root through the inherited
+  // --mod- layer, so the menu keeps its own tokens without ds-popup knowing about menus.
+  --mod-popup-background: var(--_menu-background);
+  --mod-popup-border: var(--_menu-border);
+  --mod-popup-radius: var(--_menu-radius);
+  --mod-popup-shadow: var(--_menu-shadow);
+  --mod-popup-p: var(--_menu-p);
+  --mod-popup-min-width: var(--_menu-min-width);
+}
+
+// ds-popup sets --popup-available-height on its panel; it inherits into this slotted list, so a
+// menu taller than the space next to its trigger scrolls instead of running off-screen.
+.list {
+  max-height: var(--popup-available-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
