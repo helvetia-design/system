@@ -216,6 +216,20 @@ test.describe('component', () => {
     })
   })
 
+  test('should honor --spinner-animation-duration and --spinner-animation-easing', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML =
+        '<ds-spinner variation="circle" style="--spinner-animation-duration: 3s; --spinner-animation-easing: ease-in"></ds-spinner>'
+    })
+
+    const inner = page.locator('ds-spinner #inner')
+    await expect(inner).toHaveCSS('animation-duration', '3s')
+    await expect(inner).toHaveCSS('animation-timing-function', 'ease-in')
+  })
+
   const mountWithFlag = async (page: any, style: string, attr: string) => {
     await page.mount(`<div id="host"></div>`)
     await page.waitForFunction(() => (window as any).dsAppReady)
@@ -313,6 +327,28 @@ test.describe('component', () => {
     )
     await expect(page.locator('ds-spinner #inner .track')).toHaveCSS('stroke', sys[0])
     await expect(page.locator('ds-spinner #inner .progress')).toHaveCSS('stroke', sys[1])
+  })
+
+  ;[
+    { name: 'default', attr: '' },
+    { name: 'inverted', attr: 'inverted' },
+  ].forEach(({ name, attr }) => {
+    test(`should draw the logo in a system color in forced colors (${name})`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' })
+      await mountWithFlag(page, '', `variation="logo" ${attr}`)
+
+      const canvasText = await page.evaluate(() => {
+        const el = document.createElement('i')
+        el.style.color = 'CanvasText'
+        document.body.append(el)
+        const v = getComputedStyle(el).color
+        el.remove()
+        return v
+      })
+      const path = page.locator('ds-spinner #inner svg path[fill]:not([fill="none"])').first()
+      await expect(path).toBeAttached()
+      await expect(path).toHaveCSS('fill', canvasText)
+    })
   })
 
   const LABEL_ALIGN_CASES = [

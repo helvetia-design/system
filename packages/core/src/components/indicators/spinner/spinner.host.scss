@@ -10,10 +10,9 @@
  *
  * @prop --spinner-logo-size: Size of the spinner logo variant.
  * @prop --spinner-circle-size: Size of the spinner circle.
- * @prop --spinner-circle-thickness: Border width of the spinner circle.
- * @prop --spinner-circle-background-color: Background color of the circle border.
- * @prop --spinner-circle-progress-color: Progress/animation color of the circle border.
- * @prop --spinner-circle-border-style: Border style of the circle border. Has no effect since the circle is an svg ring.
+ * @prop --spinner-circle-thickness: Stroke width of the spinner circle.
+ * @prop --spinner-circle-background-color: Color of the circle track.
+ * @prop --spinner-circle-progress-color: Color of the circle progress arc.
  * @prop --spinner-label-gap: Gap between the spinner animation and its label (right position).
  * @prop --spinner-label-gap-bottom: Gap between the spinner animation and its label (bottom position).
  * @prop --spinner-label-font-family: Font family of the visible label.
@@ -37,7 +36,9 @@
   @include vars.local(spinner-circle-thickness, var(--ds-spinner-circle-thickness-md));
   @include vars.local(spinner-circle-background-color, var(--ds-spinner-circle-primary-background));
   @include vars.local(spinner-circle-progress-color, var(--ds-spinner-circle-primary-progress));
-  @include vars.local(spinner-circle-border-style, var(--ds-spinner-circle-border-style));
+  // ds-token-check: intentional — loop period, outside the motion scale (motion-brief)
+  @include vars.local(spinner-animation-duration, 1.6s);
+  @include vars.local(spinner-animation-easing, var(--ds-alias-motion-easing-linear));
   @include vars.local(spinner-label-gap, var(--ds-spinner-label-gap));
   @include vars.local(spinner-label-gap-bottom, var(--ds-spinner-label-gap-bottom));
   @include typo.local(spinner-label, 'spinner-label-typo');
@@ -122,11 +123,20 @@
     // ds-token-check: intentional — system color, no token layer
     stroke: CanvasText;
   }
+
+  // the lottie logo keeps its brand fill otherwise, which can vanish on a dark high-contrast theme
+  :host(:not(.is-circle)) #inner svg {
+    forced-color-adjust: none;
+  }
+
+  :host(:not(.is-circle)) #inner svg path {
+    // ds-token-check: intentional — system color, no token layer
+    fill: CanvasText;
+  }
 }
 
 :host(.is-animated) #inner {
-  // ds-token-check: intentional — loop period, outside the motion scale (motion-brief)
-  animation: spinner 1.6s var(--ds-alias-motion-easing-linear) infinite;
+  animation: spinner var(--_spinner-animation-duration) var(--_spinner-animation-easing) infinite;
 
   // slowed, not stopped, so it still reads as loading (WCAG 2.3.3); logo variant is slowed in spinner.tsx
   @include reduced-motion {
