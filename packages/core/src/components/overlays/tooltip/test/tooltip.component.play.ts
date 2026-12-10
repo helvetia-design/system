@@ -1,4 +1,4 @@
-import { DsModal, DsTooltip, test, expect } from '@helvetia-design/playwright'
+import { DsDrawer, DsModal, DsTooltip, test, expect } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -257,6 +257,35 @@ test.describe('component', () => {
 
     expect(removedListenerTypes.sort()).toEqual(['blur', 'focus', 'mouseenter', 'mouseleave'])
   })
+})
+
+test.describe('inside a dialog', () => {
+  for (const dialog of ['ds-modal', 'ds-drawer']) {
+    test(`should hide on Escape without closing a surrounding ${dialog}`, async ({ page }) => {
+      await page.mount(`
+        <${dialog} label="Dialog" open>
+          ${dialog === 'ds-modal' ? '<ds-modal-body>' : ''}
+          <button id="dialog-trigger">Trigger</button>
+          <ds-tooltip reference="dialog-trigger">Dialog tooltip</ds-tooltip>
+          ${dialog === 'ds-modal' ? '</ds-modal-body>' : ''}
+        </${dialog}>
+      `)
+      const dialogEl = page.locator(dialog)
+      const dsDialog = dialog === 'ds-modal' ? new DsModal(dialogEl) : new DsDrawer(dialogEl)
+      const tooltip = new DsTooltip(page.locator('ds-tooltip[reference="dialog-trigger"]'))
+      await dsDialog.assertToBeOpen()
+
+      await page.locator('#dialog-trigger').focus()
+      await expect(tooltip.el).toHaveAttribute('aria-hidden', 'false')
+
+      await page.keyboard.press('Escape')
+      await expect(tooltip.el).toHaveAttribute('aria-hidden', 'true')
+      await dsDialog.assertToBeOpen()
+
+      await page.keyboard.press('Escape')
+      await dsDialog.assertToBeClosed()
+    })
+  }
 })
 
 test.describe('aria-describedby', () => {

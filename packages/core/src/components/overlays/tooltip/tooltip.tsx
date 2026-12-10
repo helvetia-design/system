@@ -189,7 +189,7 @@ export class Tooltip implements DsComponentInterface {
     if (!this.presented) return
 
     if (isEscapeKey(ev)) {
-      // an open tooltip owns this Escape, so a surrounding modal/drawer stays open
+      // preventDefault also stops a surrounding native <dialog> (ds-modal, ds-drawer) from closing on the same Escape.
       ev.preventDefault()
       ev.stopPropagation()
       this.dismiss()

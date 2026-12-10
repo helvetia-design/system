@@ -8,6 +8,7 @@
     {
       "fileName": "accordion.tsx",
       "tag": "ds-accordion",
+      "readme": "# ds-accordion\n\n\n",
       "overview": "Accordion displays collapsible content sections with open/close toggle buttons and optional animations.\nPerfect for organizing large amounts of content into logical, expandable groups.",
       "usage": {},
       "docs": "Accordion displays collapsible content sections with open/close toggle buttons and optional animations.\nPerfect for organizing large amounts of content into logical, expandable groups.",
@@ -21,24 +22,24 @@
           "text": "summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control."
         },
         {
-          "name": "part",
-          "text": "accordion - The accordion container element."
+          "name": "slot",
+          "text": "- Same as content"
         },
         {
           "name": "part",
-          "text": "header - The header element that contains the summary and marker."
+          "text": "header - The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "part",
-          "text": "summary - The summary element that serves as the toggle button."
+          "text": "summary - The toggle button with the summary label and the marker."
         },
         {
           "name": "part",
-          "text": "marker - The marker element that indicates the open/close state of the accordion."
+          "text": "marker - The icon that shows whether the accordion is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "part",
-          "text": "content - The content element that contains the collapsible content of the accordion."
+          "text": "content - The collapsible panel below the summary, holding the `content` slot. Hidden while the accordion is closed."
         },
         {
           "name": "variant",
@@ -67,7 +68,7 @@
           "mutable": false,
           "attr": "button",
           "reflectToAttr": false,
-          "docs": "Displays the summary as a button and hides the default marker.",
+          "docs": "Displays the summary as a button.",
           "docsTags": [
             {
               "name": "default",
@@ -156,7 +157,7 @@
           "mutable": false,
           "attr": "button-icon-close",
           "reflectToAttr": false,
-          "docs": "BalIcon of the close trigger button",
+          "docs": "`ds-icon` name of the close trigger button",
           "docsTags": [
             {
               "name": "default",
@@ -185,7 +186,7 @@
           "mutable": false,
           "attr": "button-icon-open",
           "reflectToAttr": false,
-          "docs": "BalIcon of the open trigger button",
+          "docs": "`ds-icon` name of the open trigger button",
           "docsTags": [
             {
               "name": "default",
@@ -279,7 +280,7 @@
           "mutable": false,
           "attr": "button-size",
           "reflectToAttr": false,
-          "docs": "The size of the button. Only applies if `button` is `true`.",
+          "docs": "The size of the button. Only applies if `button` is `true`.\nThe value `xl` is deprecated and renders as `lg`. Removed in 1.0.0.",
           "docsTags": [],
           "values": [
             {
@@ -442,7 +443,7 @@
           "mutable": false,
           "attr": "marker",
           "reflectToAttr": false,
-          "docs": "The marker variant. Only applies if `button` is `false`.\nIf `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`\na plus icon for closed and a minus icon for open state is used.",
+          "docs": "The marker variant. If unset the caret is used, `plus` shows a plus icon, `plus-minus` shows a plus icon\nwhen closed and a minus icon when open, and `none` hides the marker.\nIn `button` mode the marker is shown next to the label unless `none`, and is replaced by the button icons if set.",
           "docsTags": [],
           "values": [
             {
@@ -751,7 +752,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the input value has changed.",
+          "docs": "Emitted when the accordion is opened or closed.",
           "docsTags": []
         }
       ],
@@ -824,7 +825,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The default slot"
+          "docs": "Same as content"
         },
         {
           "name": "content",
@@ -837,24 +838,20 @@
       ],
       "parts": [
         {
-          "name": "accordion",
-          "docs": "The accordion container element."
-        },
-        {
           "name": "content",
-          "docs": "The content element that contains the collapsible content of the accordion."
+          "docs": "The collapsible panel below the summary, holding the `content` slot. Hidden while the accordion is closed."
         },
         {
           "name": "header",
-          "docs": "The header element that contains the summary and marker."
+          "docs": "The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "marker",
-          "docs": "The marker element that indicates the open/close state of the accordion."
+          "docs": "The icon that shows whether the accordion is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "summary",
-          "docs": "The summary element that serves as the toggle button."
+          "docs": "The toggle button with the summary label and the marker."
         }
       ],
       "customStates": [],
@@ -1031,6 +1028,64 @@
             "Summary",
             "Color",
             "InvertedActive"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Summary / Color / Disabled",
+          "cssVarName": "--ds-accordion-summary-color-disabled",
+          "value": "{🔗 Alias.🔤 Text.Color.Grey}",
+          "nativeValue": "#747474",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-5",
+              "figmaName": "Global / Color / Grey / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-grey",
+              "figmaName": "Alias / Text / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-disabled",
+              "figmaName": "Component / Accordion / Summary / Color / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Summary / Color / InvertedDisabled",
+          "cssVarName": "--ds-accordion-summary-color-inverteddisabled",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
+          "nativeValue": "#656EA8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-hint",
+              "figmaName": "Alias / Text / Color / Hint"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddisabled",
+              "figmaName": "Alias / Text / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-inverteddisabled",
+              "figmaName": "Component / Accordion / Summary / Color / InvertedDisabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "InvertedDisabled"
           ]
         },
         {
@@ -1356,6 +1411,68 @@
             "Marker",
             "Color",
             "InvertedBase"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Marker / Color / Disabled",
+          "cssVarName": "--ds-accordion-marker-color-disabled",
+          "value": "{🔗 Alias.🔤 Text.Color.Grey}",
+          "nativeValue": "#747474",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-5",
+              "figmaName": "Global / Color / Grey / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-grey",
+              "figmaName": "Alias / Text / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-accordion-marker-color-disabled",
+              "figmaName": "Component / Accordion / Marker / Color / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Marker",
+            "Color",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Marker / Color / InvertedDisabled",
+          "cssVarName": "--ds-accordion-marker-color-inverteddisabled",
+          "value": "{🧩 Component.Icon.Color.InvertedDisabled}",
+          "nativeValue": "#656EA8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-hint",
+              "figmaName": "Alias / Text / Color / Hint"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddisabled",
+              "figmaName": "Alias / Text / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-icon-color-inverteddisabled",
+              "figmaName": "Component / Icon / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-accordion-marker-color-inverteddisabled",
+              "figmaName": "Component / Accordion / Marker / Color / InvertedDisabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Marker",
+            "Color",
+            "InvertedDisabled"
           ]
         },
         {
@@ -1799,6 +1916,35 @@
           ]
         },
         {
+          "name": "🧩 Component / Accordion / List / Color / Border / Colored / Base",
+          "cssVarName": "--ds-accordion-list-color-border-colored-base",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-border-colored-base",
+              "figmaName": "Component / Accordion / List / Color / Border / Colored / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Border",
+            "Colored",
+            "Base"
+          ]
+        },
+        {
           "name": "🧩 Component / Accordion / List / Color / Background / Base",
           "cssVarName": "--ds-accordion-list-color-background-base",
           "value": "{🔗 Alias.🎨 Surface.Transparent}",
@@ -2065,6 +2211,7 @@
     {
       "fileName": "accordion-list.tsx",
       "tag": "ds-accordion-list",
+      "readme": "# ds-accordion-list\n\n\n",
       "overview": "Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.\nStack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.\nWrap rows in `ds-list > li` only for list semantics or to size (`size=\"lg\"`) and invert them together.\nFor a standalone collapsible section use `ds-accordion`.",
       "usage": {},
       "docs": "Accordion list is an expandable list row: bottom border, row padding, hover and active backgrounds.\nStack rows as siblings; nest a row by putting it in the parent's `content` slot, where it is indented.\nWrap rows in `ds-list > li` only for list semantics or to size (`size=\"lg\"`) and invert them together.\nFor a standalone collapsible section use `ds-accordion`.",
@@ -2075,27 +2222,27 @@
         },
         {
           "name": "slot",
+          "text": "- Same as content"
+        },
+        {
+          "name": "slot",
           "text": "summary - The always visible summary of the row, which serves as the toggle button."
         },
         {
           "name": "part",
-          "text": "accordion - The accordion container element."
+          "text": "header - The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "part",
-          "text": "header - The header element that contains the summary and marker."
+          "text": "summary - The toggle button with the summary label and the marker. It draws the row's bottom line and its hover and pressed background."
         },
         {
           "name": "part",
-          "text": "summary - The summary element that serves as the toggle button."
+          "text": "marker - The icon that shows whether the row is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "part",
-          "text": "marker - The marker element that indicates the open/close state of the row."
-        },
-        {
-          "name": "part",
-          "text": "content - The content element that contains the collapsible content of the row."
+          "text": "content - The collapsible panel below the summary, holding the `content` slot. Hidden while the row is closed."
         },
         {
           "name": "variant",
@@ -2222,7 +2369,7 @@
           "mutable": false,
           "attr": "marker",
           "reflectToAttr": false,
-          "docs": "The marker variant.\nIf `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`\na plus icon for closed and a minus icon for open state is used.",
+          "docs": "The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross.\n`plus-minus`: a plus when closed and a minus when open. `none`: no marker.",
           "docsTags": [],
           "values": [
             {
@@ -2472,10 +2619,6 @@
       ],
       "styles": [
         {
-          "name": "--accordion-header-min-height",
-          "docs": "Minimum height of the header row."
-        },
-        {
           "name": "--accordion-marker-size",
           "docs": "Height and minimum width of the expand/collapse marker icon."
         },
@@ -2587,7 +2730,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The default slot"
+          "docs": "Same as content"
         },
         {
           "name": "content",
@@ -2600,24 +2743,20 @@
       ],
       "parts": [
         {
-          "name": "accordion",
-          "docs": "The accordion container element."
-        },
-        {
           "name": "content",
-          "docs": "The content element that contains the collapsible content of the row."
+          "docs": "The collapsible panel below the summary, holding the `content` slot. Hidden while the row is closed."
         },
         {
           "name": "header",
-          "docs": "The header element that contains the summary and marker."
+          "docs": "The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "marker",
-          "docs": "The marker element that indicates the open/close state of the row."
+          "docs": "The icon that shows whether the row is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "summary",
-          "docs": "The summary element that serves as the toggle button."
+          "docs": "The toggle button with the summary label and the marker. It draws the row's bottom line and its hover and pressed background."
         }
       ],
       "customStates": [],
@@ -2634,6 +2773,7 @@
     {
       "fileName": "alert-container.tsx",
       "tag": "ds-alert-container",
+      "readme": "# ds-alert-container\n\n\n",
       "overview": "Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.",
       "usage": {},
       "docs": "Alert Container manages and displays a queue of toast or snackbar notifications with automatic dismissal and deduplication.",
@@ -2674,10 +2814,10 @@
         },
         {
           "name": "container",
-          "type": "\"blog-page\" | \"compact\" | \"detail-page\" | \"fluid\" | \"wide\" | undefined",
+          "type": "\"compact\" | \"default\" | \"fluid\"",
           "complexType": {
             "original": "AlertContainerSize",
-            "resolved": "\"blog-page\" | \"compact\" | \"detail-page\" | \"fluid\" | \"wide\" | undefined",
+            "resolved": "\"compact\" | \"default\" | \"fluid\"",
             "references": {
               "AlertContainerSize": {
                 "location": "import",
@@ -2689,44 +2829,37 @@
           },
           "mutable": false,
           "attr": "container",
-          "reflectToAttr": false,
-          "docs": "Defines the container size constraint for the alert layout.",
-          "docsTags": [],
-          "values": [
+          "reflectToAttr": true,
+          "docs": "Defines the layout container size a toast's max-width follows: `default`, `fluid` or `compact`.",
+          "docsTags": [
             {
-              "value": "blog-page",
-              "type": "string"
-            },
+              "name": "default",
+              "text": "'default'"
+            }
+          ],
+          "default": "'default'",
+          "values": [
             {
               "value": "compact",
               "type": "string"
             },
             {
-              "value": "detail-page",
+              "value": "default",
               "type": "string"
             },
             {
               "value": "fluid",
               "type": "string"
-            },
-            {
-              "value": "wide",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
             }
           ],
-          "optional": true,
+          "optional": false,
           "required": false,
           "getter": false,
           "setter": false,
           "oneOfValues": [
+            "default",
             "fluid",
-            "detail-page",
-            "compact",
-            "blog-page",
-            "wide"
+            "compact"
           ]
         },
         {
@@ -2787,7 +2920,7 @@
             "parameters": [
               {
                 "name": "alert",
-                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+                "type": "{ container?: \"default\" | \"fluid\" | \"compact\" | undefined; color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
                 "docs": ""
               }
             ],
@@ -2815,7 +2948,7 @@
           "parameters": [
             {
               "name": "alert",
-              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+              "type": "{ container?: \"default\" | \"fluid\" | \"compact\" | undefined; color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
               "docs": ""
             }
           ],
@@ -2976,6 +3109,7 @@
     {
       "fileName": "app-footer.tsx",
       "tag": "ds-app-footer",
+      "readme": "# ds-app-footer\n\n\n",
       "overview": "AppFooter renders application level legal links, language selection, and social links.\nLink content is slot first to keep links crawlable and SEO friendly.\nLinks and social media are shown by default unless disabled.",
       "usage": {},
       "docs": "AppFooter renders application level legal links, language selection, and social links.\nLink content is slot first to keep links crawlable and SEO friendly.\nLinks and social media are shown by default unless disabled.",
@@ -3871,6 +4005,7 @@
     {
       "fileName": "app-navbar.tsx",
       "tag": "ds-app-navbar",
+      "readme": "# ds-app-navbar\n\n\n",
       "overview": "AppNavbar provides semantic navigation with responsive sidebar menu and keyboard support.",
       "usage": {},
       "docs": "AppNavbar provides semantic navigation with responsive sidebar menu and keyboard support.",
@@ -4003,10 +4138,10 @@
             "resolved": "boolean",
             "references": {}
           },
-          "mutable": false,
+          "mutable": true,
           "attr": "open",
           "reflectToAttr": true,
-          "docs": "If `true` the navbar will open the sidebar menu.",
+          "docs": "If `true` the navbar will open the sidebar menu.\nReflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.",
           "docsTags": [
             {
               "name": "default",
@@ -7410,6 +7545,7 @@
     {
       "fileName": "badge.tsx",
       "tag": "ds-badge",
+      "readme": "# ds-badge\n\n\n",
       "overview": "Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.",
       "usage": {},
       "docs": "Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.",
@@ -8523,6 +8659,7 @@
     {
       "fileName": "brand-button.tsx",
       "tag": "ds-brand-button",
+      "readme": "# ds-brand-button\n\n\n",
       "overview": "Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.",
       "usage": {},
       "docs": "Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.",
@@ -9333,6 +9470,7 @@
     {
       "fileName": "brand-icon.tsx",
       "tag": "ds-brand-icon",
+      "readme": "# ds-brand-icon\n\n\n",
       "overview": "BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.",
       "usage": {},
       "docs": "BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.",
@@ -10459,6 +10597,7 @@
     {
       "fileName": "button.tsx",
       "tag": "ds-button",
+      "readme": "# ds-button\n\n\n",
       "overview": "Button provides a clickable element for triggering actions, submitting forms, or navigating — supporting text, icons, or both.",
       "usage": {},
       "docs": "Button provides a clickable element for triggering actions, submitting forms, or navigating — supporting text, icons, or both.",
@@ -10490,6 +10629,10 @@
         {
           "name": "part",
           "text": "icon-right - The trailing icon wrapper."
+        },
+        {
+          "name": "part",
+          "text": "icon-hint - The state icon of the `ds-hint` describing the `disabledInteractive` button, in the hint's state color."
         },
         {
           "name": "attachment",
@@ -11158,7 +11301,7 @@
           "mutable": false,
           "attr": "name",
           "reflectToAttr": true,
-          "docs": "The name of the button, which is submitted with the form data.",
+          "docs": "The name of the button, which is submitted with the form data together with `value` when this button submits the form.\n`SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.",
           "docsTags": [
             {
               "name": "default",
@@ -11316,7 +11459,7 @@
           "mutable": false,
           "attr": "square",
           "reflectToAttr": false,
-          "docs": "If `true` the width of the buttons is limited",
+          "docs": "If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.",
           "docsTags": [
             {
               "name": "default",
@@ -11449,7 +11592,7 @@
           "mutable": false,
           "attr": "value",
           "reflectToAttr": false,
-          "docs": "The value of the button, which is submitted with the form data.",
+          "docs": "The value of the button, which is submitted with the form data when this button submits the form and `name` is set.\n`SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.",
           "docsTags": [
             {
               "name": "default",
@@ -11536,6 +11679,32 @@
             }
           ],
           "docs": "",
+          "docsTags": []
+        },
+        {
+          "name": "setFocus",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "HTMLElement": {
+                "location": "global",
+                "id": "global::HTMLElement"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "setFocus() => Promise<void>",
+          "parameters": [],
+          "docs": "Sets focus on the native button or link. Use this method instead of the global `button.focus()`.",
           "docsTags": []
         }
       ],
@@ -11762,6 +11931,10 @@
         {
           "name": "icon",
           "docs": "The leading icon wrapper."
+        },
+        {
+          "name": "icon-hint",
+          "docs": "The state icon of the `ds-hint` describing the `disabledInteractive` button, in the hint's state color."
         },
         {
           "name": "icon-right",
@@ -16952,6 +17125,32 @@
           ]
         },
         {
+          "name": "🧩 Component / Button / Square / PaddingX",
+          "cssVarName": "--ds-button-square-paddingx",
+          "value": "{🔗 Alias.↔️ Space.Padding.None}",
+          "nativeValue": "{\"value\":0,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-0",
+              "figmaName": "Global / Dimension / Space / 0"
+            },
+            {
+              "cssVar": "--ds-space-padding-none",
+              "figmaName": "Alias / Space / Padding / None"
+            },
+            {
+              "cssVar": "--ds-button-square-paddingx",
+              "figmaName": "Component / Button / Square / PaddingX"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Button",
+            "Square",
+            "PaddingX"
+          ]
+        },
+        {
           "name": "🧩 Component / Button / Group / Gap",
           "cssVarName": "--ds-button-group-gap",
           "value": "{🔗 Alias.↔️ Space.Gap.2XS}",
@@ -17017,6 +17216,7 @@
     {
       "fileName": "button-group.tsx",
       "tag": "ds-button-group",
+      "readme": "# ds-button-group\n\n\n",
       "overview": "Button group groups multiple buttons together with layout control for alignment and direction.",
       "usage": {},
       "docs": "Button group groups multiple buttons together with layout control for alignment and direction.",
@@ -17213,6 +17413,7 @@
     {
       "fileName": "card.tsx",
       "tag": "ds-card",
+      "readme": "# ds-card\n\n\n",
       "overview": "Card groups related content together in a contained, visually distinct container with optional header and footer.",
       "usage": {},
       "docs": "Card groups related content together in a contained, visually distinct container with optional header and footer.",
@@ -17622,7 +17823,7 @@
           "mutable": false,
           "attr": "inverted",
           "reflectToAttr": false,
-          "docs": "If `true` the card background color becomes blue.",
+          "docs": "If `true` the card background color becomes blue, like `color=\"primary\"`.\nDS components inside switch to their inverted look by themselves.",
           "docsTags": [
             {
               "name": "default",
@@ -19251,6 +19452,7 @@
     {
       "fileName": "card-actions.tsx",
       "tag": "ds-card-actions",
+      "readme": "# ds-card-actions\n\n\n",
       "overview": "Card actions renders a container for action buttons or controls at the end of a card.",
       "usage": {},
       "docs": "Card actions renders a container for action buttons or controls at the end of a card.",
@@ -19331,6 +19533,7 @@
     {
       "fileName": "card-content.tsx",
       "tag": "ds-card-content",
+      "readme": "# ds-card-content\n\n\n",
       "overview": "Card content renders the main content area of a card for grouping body text and media.",
       "usage": {},
       "docs": "Card content renders the main content area of a card for grouping body text and media.",
@@ -19362,6 +19565,7 @@
     {
       "fileName": "card-header.tsx",
       "tag": "ds-card-header",
+      "readme": "# ds-card-header\n\n\n",
       "overview": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
       "usage": {},
       "docs": "Card header renders the header section of a card: title, subtitle, an optional icon and trailing controls.",
@@ -19435,6 +19639,7 @@
     {
       "fileName": "card-subtitle.tsx",
       "tag": "ds-card-subtitle",
+      "readme": "# ds-card-subtitle\n\n\n",
       "overview": "Card subtitle renders secondary text below the card title.",
       "usage": {},
       "docs": "Card subtitle renders secondary text below the card title.",
@@ -19493,7 +19698,7 @@
           "mutable": false,
           "attr": "inverted",
           "reflectToAttr": false,
-          "docs": "If `true` the card text color becomes white.",
+          "docs": "If `true` the card text color becomes white.\nNot needed inside a primary card, the text follows the card color.",
           "docsTags": [
             {
               "name": "default",
@@ -19534,6 +19739,7 @@
     {
       "fileName": "card-title.tsx",
       "tag": "ds-card-title",
+      "readme": "# ds-card-title\n\n\n",
       "overview": "Card title renders a semantic heading for card titles with flexible visual styling independent of heading level.",
       "usage": {},
       "docs": "Card title renders a semantic heading for card titles with flexible visual styling independent of heading level.",
@@ -19569,7 +19775,7 @@
           "mutable": false,
           "attr": "inverted",
           "reflectToAttr": false,
-          "docs": "If `true` the card text color becomes white.",
+          "docs": "If `true` the card text color becomes white.\nNot needed inside a primary card, the text follows the card color.",
           "docsTags": [
             {
               "name": "default",
@@ -19769,6 +19975,7 @@
     {
       "fileName": "carousel.tsx",
       "tag": "ds-carousel",
+      "readme": "# ds-carousel\n\n\n",
       "overview": "Carousel coordinates ds-carousel-item children into a scrollable, accessible slide interface. Supports an image slider and a product tile strip.",
       "usage": {},
       "docs": "Carousel coordinates ds-carousel-item children into a scrollable, accessible slide interface. Supports an image slider and a product tile strip.",
@@ -20743,6 +20950,7 @@
     {
       "fileName": "carousel-item.tsx",
       "tag": "ds-carousel-item",
+      "readme": "# ds-carousel-item\n\n\n",
       "overview": "Carousel Item is a single slide or product tile inside a ds-carousel.",
       "usage": {},
       "docs": "Carousel Item is a single slide or product tile inside a ds-carousel.",
@@ -20926,6 +21134,7 @@
     {
       "fileName": "checkbox.tsx",
       "tag": "ds-checkbox",
+      "readme": "# ds-checkbox\n\n\n",
       "overview": "Checkbox renders a checkbox form control for selecting multiple options from a group with optional label and help text.",
       "usage": {},
       "docs": "Checkbox renders a checkbox form control for selecting multiple options from a group with optional label and help text.",
@@ -21405,7 +21614,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle loses focus.",
+          "docs": "Emitted when the checkbox loses focus.",
           "docsTags": []
         },
         {
@@ -21447,7 +21656,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle has focus.",
+          "docs": "Emitted when the checkbox has focus.",
           "docsTags": []
         }
       ],
@@ -23458,6 +23667,7 @@
     {
       "fileName": "checkbox-group.tsx",
       "tag": "ds-checkbox-group",
+      "readme": "# ds-checkbox-group\n\n\n",
       "overview": "Checkbox Group groups multiple checkboxes so multiple options can be selected within a form field.",
       "usage": {},
       "docs": "Checkbox Group groups multiple checkboxes so multiple options can be selected within a form field.",
@@ -23968,7 +24178,7 @@
           "mutable": false,
           "attr": "loading",
           "reflectToAttr": true,
-          "docs": "Shows a loading indicator at the end of the input and replaces the end slot content.",
+          "docs": "Shows a loading spinner after the checkboxes.",
           "docsTags": [
             {
               "name": "default",
@@ -24226,7 +24436,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted when focus leaves the group.",
           "docsTags": []
         },
         {
@@ -24268,7 +24478,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the input has focus.",
+          "docs": "Emitted when focus enters the group.",
           "docsTags": []
         }
       ],
@@ -24381,6 +24591,7 @@
     {
       "fileName": "close.tsx",
       "tag": "ds-close",
+      "readme": "# ds-close\n\n\n",
       "overview": "Close renders a button element for closing or dismissing UI components with customizable size and color.",
       "usage": {},
       "docs": "Close renders a button element for closing or dismissing UI components with customizable size and color.",
@@ -24593,6 +24804,38 @@
             "sm",
             "lg"
           ]
+        },
+        {
+          "name": "closeLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string | undefined",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "close-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name and tooltip text of the close button.\nWhen omitted the label is localised from the language config.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "undefined"
+            }
+          ],
+          "default": "undefined",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
         },
         {
           "name": "disabled",
@@ -25232,6 +25475,7 @@
     {
       "fileName": "content.tsx",
       "tag": "ds-content",
+      "readme": "# ds-content\n\n\n",
       "overview": "Content arranges content with flexible layout, alignment, and spacing options for structural layouts.",
       "usage": {},
       "docs": "Content arranges content with flexible layout, alignment, and spacing options for structural layouts.",
@@ -25373,8 +25617,14 @@
           "mutable": false,
           "attr": "layout",
           "reflectToAttr": false,
-          "docs": "**Deprecated:** Use direction instead.",
-          "docsTags": [],
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "deprecated",
+              "text": "Use direction instead. Removed in 1.0.0."
+            }
+          ],
+          "deprecation": "Use direction instead. Removed in 1.0.0.",
           "values": [
             {
               "value": "horizontal",
@@ -25610,6 +25860,7 @@
     {
       "fileName": "counter.tsx",
       "tag": "ds-counter",
+      "readme": "# ds-counter\n\n\n",
       "overview": "Counter renders a numeric value flanked by decrease and increase buttons.",
       "usage": {},
       "docs": "Counter renders a numeric value flanked by decrease and increase buttons.",
@@ -25918,7 +26169,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "The maximum value the counter can take.",
+          "docs": "The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.",
           "docsTags": [
             {
               "name": "default",
@@ -25947,7 +26198,7 @@
           "mutable": false,
           "attr": "min",
           "reflectToAttr": false,
-          "docs": "The minimum value the counter can take.",
+          "docs": "The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.",
           "docsTags": [
             {
               "name": "default",
@@ -26609,6 +26860,7 @@
     {
       "fileName": "data.tsx",
       "tag": "ds-data",
+      "readme": "# ds-data-value\n\n\n",
       "overview": "Data displays a list of label-value pairs in a organized, accessible format.\nSupports vertical and horizontal layouts with dividers always shown in vertical layout.",
       "usage": {},
       "docs": "Data displays a list of label-value pairs in a organized, accessible format.\nSupports vertical and horizontal layouts with dividers always shown in vertical layout.",
@@ -26845,6 +27097,7 @@
     {
       "fileName": "data-item.tsx",
       "tag": "ds-data-item",
+      "readme": "# ds-data-value\n\n\n",
       "overview": "DataItem is a container for label-value pairs within ds-data.\nProvides separate slots for label and value for semantic linking.",
       "usage": {},
       "docs": "DataItem is a container for label-value pairs within ds-data.\nProvides separate slots for label and value for semantic linking.",
@@ -26994,48 +27247,7 @@
           "setter": false
         }
       ],
-      "methods": [
-        {
-          "name": "configChanged",
-          "returns": {
-            "type": "Promise<void>",
-            "docs": ""
-          },
-          "complexType": {
-            "signature": "(state: DsConfigState) => Promise<void>",
-            "parameters": [
-              {
-                "name": "state",
-                "type": "DsConfigState",
-                "docs": ""
-              }
-            ],
-            "references": {
-              "Promise": {
-                "location": "global",
-                "id": "global::Promise"
-              },
-              "DsConfigState": {
-                "location": "import",
-                "path": "@global",
-                "id": "src/global/index.ts::DsConfigState",
-                "referenceLocation": "DsConfigState"
-              }
-            },
-            "return": "Promise<void>"
-          },
-          "signature": "configChanged(state: DsConfigState) => Promise<void>",
-          "parameters": [
-            {
-              "name": "state",
-              "type": "DsConfigState",
-              "docs": ""
-            }
-          ],
-          "docs": "",
-          "docsTags": []
-        }
-      ],
+      "methods": [],
       "events": [],
       "styles": [
         {
@@ -27626,6 +27838,7 @@
     {
       "fileName": "data-label.tsx",
       "tag": "ds-data-label",
+      "readme": "# ds-data-value\n\n\n",
       "overview": "DataLabel is a label element for use within ds-data-item.\nIt displays a label with optional required indicator.",
       "usage": {},
       "docs": "DataLabel is a label element for use within ds-data-item.\nIt displays a label with optional required indicator.",
@@ -27796,6 +28009,7 @@
     {
       "fileName": "data-value.tsx",
       "tag": "ds-data-value",
+      "readme": "# ds-data-value\n\n\n",
       "overview": "DataValue is a value element for use within ds-data-item.\nPass-through slot container for value content.",
       "usage": {},
       "docs": "DataValue is a value element for use within ds-data-item.\nPass-through slot container for value content.",
@@ -27936,6 +28150,7 @@
     {
       "fileName": "datepicker.tsx",
       "tag": "ds-datepicker",
+      "readme": "# ds-datepicker\n\n\n",
       "overview": "Datepicker renders a masked date input field with an interactive calendar popup for date selection.",
       "usage": {},
       "docs": "Datepicker renders a masked date input field with an interactive calendar popup for date selection.",
@@ -28355,13 +28570,7 @@
           "optional": false,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "primary",
-            "danger",
-            "success",
-            "warning"
-          ]
+          "setter": false
         },
         {
           "name": "debounce",
@@ -30368,6 +30577,7 @@
     {
       "fileName": "divider.tsx",
       "tag": "ds-divider",
+      "readme": "# ds-divider\n\n\n",
       "overview": "Divider renders a visual separator line for grouping or distinguishing content sections.",
       "usage": {},
       "docs": "Divider renders a visual separator line for grouping or distinguishing content sections.",
@@ -30839,6 +31049,32 @@
           ]
         },
         {
+          "name": "🧩 Component / Divider / Color / ColoredDefault",
+          "cssVarName": "--ds-divider-color-coloreddefault",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-divider-color-coloreddefault",
+              "figmaName": "Component / Divider / Color / ColoredDefault"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Divider",
+            "Color",
+            "ColoredDefault"
+          ]
+        },
+        {
           "name": "🧩 Component / Divider / Size",
           "cssVarName": "--ds-divider-size",
           "value": "{🔗 Alias.▭ Border.Width.Base}",
@@ -31136,6 +31372,7 @@
     {
       "fileName": "drawer.tsx",
       "tag": "ds-drawer",
+      "readme": "# ds-drawer\n\n\n",
       "overview": "Drawer displays a panel that slides up from the bottom of the screen.\nUses the native dialog element for accessible top-layer rendering, built-in focus management,\nand Escape-key handling.",
       "usage": {},
       "docs": "Drawer displays a panel that slides up from the bottom of the screen.\nUses the native dialog element for accessible top-layer rendering, built-in focus management,\nand Escape-key handling.",
@@ -31877,6 +32114,7 @@
     {
       "fileName": "file-upload.tsx",
       "tag": "ds-file-upload",
+      "readme": "# ds-file-upload\n\n\n",
       "overview": "FileUpload renders a drag-drop file upload area with optional file list, validation, and form field integration.",
       "usage": {},
       "docs": "FileUpload renders a drag-drop file upload area with optional file list, validation, and form field integration.",
@@ -32064,7 +32302,7 @@
           },
           "mutable": false,
           "attr": "disabled",
-          "reflectToAttr": false,
+          "reflectToAttr": true,
           "docs": "If `true`, the element is not mutable, focusable, or even submitted with the form.",
           "docsTags": [
             {
@@ -32094,7 +32332,7 @@
           "mutable": false,
           "attr": "drop-zone-label",
           "reflectToAttr": false,
-          "docs": "The text displayed inside the drop zone. Defaults to localized \"Drag and drop or choose file(s) to upload\".",
+          "docs": "The text displayed inside the drop zone. Defaults to localized \"Drop files or browse\".",
           "docsTags": [
             {
               "name": "default",
@@ -34048,6 +34286,7 @@
     {
       "fileName": "heading.tsx",
       "tag": "ds-heading",
+      "readme": "# ds-heading\n\n\n",
       "overview": "Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.",
       "usage": {},
       "docs": "Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.",
@@ -35036,6 +35275,7 @@
     {
       "fileName": "hint.tsx",
       "tag": "ds-hint",
+      "readme": "# ds-hint\n\n\n",
       "overview": "Hint displays contextual help via an info-circle trigger button.\nOn touch viewports (< 1024 px) it opens a ds-drawer (bottom sheet);\non desktop it opens a ds-popup (floating panel).",
       "usage": {},
       "docs": "Hint displays contextual help via an info-circle trigger button.\nOn touch viewports (< 1024 px) it opens a ds-drawer (bottom sheet);\non desktop it opens a ds-popup (floating panel).",
@@ -35058,17 +35298,20 @@
       "dependencies": [
         "ds-tooltip",
         "ds-icon",
-        "ds-close",
         "ds-drawer",
+        "ds-close",
         "ds-popup"
       ],
       "dependencyGraph": {
         "ds-hint": [
           "ds-tooltip",
           "ds-icon",
-          "ds-close",
           "ds-drawer",
+          "ds-close",
           "ds-popup"
+        ],
+        "ds-drawer": [
+          "ds-close"
         ],
         "ds-close": [
           "ds-button",
@@ -35078,9 +35321,6 @@
           "ds-spinner",
           "ds-icon",
           "ds-tooltip"
-        ],
-        "ds-drawer": [
-          "ds-close"
         ],
         "ds-popup": [
           "ds-close"
@@ -35303,7 +35543,7 @@
           "mutable": false,
           "attr": "reference",
           "reflectToAttr": false,
-          "docs": "Id of an external element the hint describes (e.g. a `disabledInteractive` ds-button). The hint then opens on\nfocus, hover and tap like a tooltip and has no trigger of its own. **Text only** — for hints with links, buttons or\nform controls omit `reference` and use the default icon trigger.",
+          "docs": "Id of an external element the hint describes (e.g. a `disabledInteractive` ds-button). The hint then opens on\nfocus and hover like a tooltip, on a touch tap as a drawer, and has no trigger of its own. **Text only** — for hints with links, buttons or\nform controls omit `reference` and use the default icon trigger.",
           "docsTags": [
             {
               "name": "default",
@@ -35486,7 +35726,7 @@
         },
         {
           "name": "--hint-color-icon",
-          "docs": "Color of the state icon beside the panel title (reference mode)."
+          "docs": "Color of the state icon beside the panel title (reference mode, touch drawer)."
         },
         {
           "name": "--hint-header-gap",
@@ -36639,6 +36879,7 @@
     {
       "fileName": "hint-text.tsx",
       "tag": "ds-hint-text",
+      "readme": "# ds-hint-text\n\n\n",
       "overview": "Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.\nSlotted links get the hint's dark-surface link style.\nProjects into the default slot of ds-hint.",
       "usage": {},
       "docs": "Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.\nSlotted links get the hint's dark-surface link style.\nProjects into the default slot of ds-hint.",
@@ -36670,6 +36911,7 @@
     {
       "fileName": "hint-title.tsx",
       "tag": "ds-hint-title",
+      "readme": "# ds-hint-title\n\n\n",
       "overview": "Hint Title renders the heading inside a ds-hint panel. Place it as a direct child of ds-hint.\nUses light DOM (no shadow) so ds-hint's named slot projects the content correctly.",
       "usage": {},
       "docs": "Hint Title renders the heading inside a ds-hint panel. Place it as a direct child of ds-hint.\nUses light DOM (no shadow) so ds-hint's named slot projects the content correctly.",
@@ -36701,9 +36943,10 @@
     {
       "fileName": "icon.tsx",
       "tag": "ds-icon",
-      "overview": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "readme": "# ds-icon\n\n\n",
+      "overview": "Icon displays SVG icons with customizable color, size and rotation.",
       "usage": {},
-      "docs": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "docs": "Icon displays SVG icons with customizable color, size and rotation.",
       "docsTags": [
         {
           "name": "part",
@@ -36726,6 +36969,7 @@
         "ds-hint",
         "ds-input",
         "ds-item",
+        "ds-notification",
         "ds-number-input",
         "ds-pagination",
         "ds-phone-input",
@@ -36782,6 +37026,9 @@
           "ds-icon"
         ],
         "ds-item": [
+          "ds-icon"
+        ],
+        "ds-notification": [
           "ds-icon"
         ],
         "ds-number-input": [
@@ -36956,7 +37203,7 @@
           "mutable": false,
           "attr": "invalid",
           "reflectToAttr": false,
-          "docs": "If `true` the component gets a invalid red style.",
+          "docs": "If `true` the component gets a invalid red style. On dark backgrounds, combine it with `inverted` for a danger color readable there.",
           "docsTags": [
             {
               "name": "default",
@@ -37474,6 +37721,32 @@
           ]
         },
         {
+          "name": "🧩 Component / Icon / Color / InvertedDanger",
+          "cssVarName": "--ds-icon-color-inverteddanger",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedDanger}",
+          "nativeValue": "#F05D4D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddanger",
+              "figmaName": "Alias / Text / Color / InvertedDanger"
+            },
+            {
+              "cssVar": "--ds-icon-color-inverteddanger",
+              "figmaName": "Component / Icon / Color / InvertedDanger"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Icon",
+            "Color",
+            "InvertedDanger"
+          ]
+        },
+        {
           "name": "🧩 Component / Icon / Size / SM",
           "cssVarName": "--ds-icon-size-sm",
           "value": "{🌐 Global.📏 Dimension.Size.14}",
@@ -37712,6 +37985,7 @@
     {
       "fileName": "input.tsx",
       "tag": "ds-input",
+      "readme": "# ds-input\n\n\n",
       "overview": "Input renders a text input field with validation, masking, autocomplete, and optional help/error messaging.",
       "usage": {},
       "docs": "Input renders a text input field with validation, masking, autocomplete, and optional help/error messaging.",
@@ -39224,7 +39498,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted when the input loses focus.",
           "docsTags": []
         },
         {
@@ -39308,7 +39582,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted on every edit of the input text, before the value is committed.",
           "docsTags": []
         },
         {
@@ -39589,9 +39863,10 @@
     {
       "fileName": "item.tsx",
       "tag": "ds-item",
-      "overview": "Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.",
+      "readme": "# ds-item\n\n\n",
+      "overview": "Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.",
       "usage": {},
-      "docs": "Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.",
+      "docs": "Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.",
       "docsTags": [
         {
           "name": "slot",
@@ -39600,6 +39875,10 @@
         {
           "name": "slot",
           "text": "content - The main content of the item, displayed next to the label and description."
+        },
+        {
+          "name": "slot",
+          "text": "- Additional content, rendered after the content slot inside the content area."
         },
         {
           "name": "part",
@@ -39870,7 +40149,7 @@
           "mutable": false,
           "attr": "label-level",
           "reflectToAttr": false,
-          "docs": "The semantic heading level of the label element.",
+          "docs": "The semantic heading level of the label element. Defaults to `h5`.",
           "docsTags": [],
           "values": [
             {
@@ -40201,7 +40480,7 @@
         },
         {
           "name": "--list-item-content-min-height",
-          "docs": "Minimum height of slotted content."
+          "docs": "Minimum height of slotted content. Not set by default."
         },
         {
           "name": "--list-item-content-gap",
@@ -40224,8 +40503,16 @@
           "docs": "Text color of a disabled list item."
         },
         {
-          "name": "--list-item-border-color",
+          "name": "--list-item-border-color-base",
           "docs": "Color of the bottom border line drawn after each list item."
+        },
+        {
+          "name": "--list-item-border-color-hover",
+          "docs": "Color of the bottom border line of a clickable (link or button) list item on hover."
+        },
+        {
+          "name": "--list-item-border-color-active",
+          "docs": "Color of the bottom border line of a clickable (link or button) list item when active."
         },
         {
           "name": "--list-item-border-width",
@@ -40311,7 +40598,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The default slot"
+          "docs": "Additional content, rendered after the content slot inside the content area."
         },
         {
           "name": "content",
@@ -40347,6 +40634,7 @@
     {
       "fileName": "label.tsx",
       "tag": "ds-label",
+      "readme": "# ds-label\n\n\n",
       "overview": "Label renders a semantic HTML label element for form inputs with optional required indicator and customizable styling.",
       "usage": {},
       "docs": "Label renders a semantic HTML label element for form inputs with optional required indicator and customizable styling.",
@@ -40521,7 +40809,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true` the form control needs to be filled. If it is set to\n`false` an optional label is added to the label..",
+          "docs": "If `true` the form control needs to be filled. If it is set to\n`false`, the label shows a localized \"(optional)\" suffix.",
           "docsTags": [
             {
               "name": "default",
@@ -40963,6 +41251,7 @@
     {
       "fileName": "list.tsx",
       "tag": "ds-list",
+      "readme": "# ds-list\n\n\n",
       "overview": "List renders semantic HTML list elements (ordered or unordered) for grouping related items.",
       "usage": {},
       "docs": "List renders semantic HTML list elements (ordered or unordered) for grouping related items.",
@@ -42612,6 +42901,35 @@
             "Item",
             "ContentGap"
           ]
+        },
+        {
+          "name": "🧩 Component / List / Item / Colored / Color / Border / Base",
+          "cssVarName": "--ds-list-item-colored-color-border-base",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-list-item-colored-color-border-base",
+              "figmaName": "Component / List / Item / Colored / Color / Border / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "List",
+            "Item",
+            "Colored",
+            "Color",
+            "Border",
+            "Base"
+          ]
         }
       ],
       "pageObject": {
@@ -42654,6 +42972,7 @@
     {
       "fileName": "logo.tsx",
       "tag": "ds-logo",
+      "readme": "# ds-logo\n\n\n",
       "overview": "Logo displays animated Baloise or Helvetia brand logos with customizable size, responsive sizing, and an inverted variant for dark backgrounds.",
       "usage": {},
       "docs": "Logo displays animated Baloise or Helvetia brand logos with customizable size, responsive sizing, and an inverted variant for dark backgrounds.",
@@ -43023,6 +43342,7 @@
     {
       "fileName": "modal.tsx",
       "tag": "ds-modal",
+      "readme": "# ds-modal\n\n\n",
       "overview": "Modal displays content in a dialog overlay using the native dialog element.",
       "usage": {},
       "docs": "Modal displays content in a dialog overlay using the native dialog element.",
@@ -43907,6 +44227,7 @@
     {
       "fileName": "modal-body.tsx",
       "tag": "ds-modal-body",
+      "readme": "# ds-modal-body\n\n\n",
       "overview": "Modal Body renders the content area of a ds-modal. Place it as a direct child of ds-modal.",
       "usage": {},
       "docs": "Modal Body renders the content area of a ds-modal. Place it as a direct child of ds-modal.",
@@ -43938,6 +44259,7 @@
     {
       "fileName": "modal-header.tsx",
       "tag": "ds-modal-header",
+      "readme": "# ds-modal-header\n\n\n",
       "overview": "Modal Header renders the title area of a ds-modal. Place it as a direct child of ds-modal.\nIntentionally uses light DOM (no shadow) so that ds-modal's aria-labelledby can resolve\nthe heading text through the slot chain without crossing shadow boundaries.",
       "usage": {},
       "docs": "Modal Header renders the title area of a ds-modal. Place it as a direct child of ds-modal.\nIntentionally uses light DOM (no shadow) so that ds-modal's aria-labelledby can resolve\nthe heading text through the slot chain without crossing shadow boundaries.",
@@ -43969,6 +44291,7 @@
     {
       "fileName": "notification.tsx",
       "tag": "ds-notification",
+      "readme": "# ds-notification\n\n\n",
       "overview": "Notification presents inline feedback messages for success, warning, error, or informational states with optional close action.",
       "usage": {},
       "docs": "Notification presents inline feedback messages for success, warning, error, or informational states with optional close action.",
@@ -43997,10 +44320,12 @@
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
+        "ds-icon",
         "ds-close"
       ],
       "dependencyGraph": {
         "ds-notification": [
+          "ds-icon",
           "ds-close"
         ],
         "ds-close": [
@@ -44082,7 +44407,7 @@
               "NotificationColor": {
                 "location": "import",
                 "path": "./notification.interfaces",
-                "id": "src/components/overlays/notification/notification.interfaces.ts::NotificationColor",
+                "id": "src/components/indicators/notification/notification.interfaces.ts::NotificationColor",
                 "referenceLocation": "NotificationColor"
               }
             }
@@ -44283,7 +44608,7 @@
               "NotificationSize": {
                 "location": "import",
                 "path": "./notification.interfaces",
-                "id": "src/components/overlays/notification/notification.interfaces.ts::NotificationSize",
+                "id": "src/components/indicators/notification/notification.interfaces.ts::NotificationSize",
                 "referenceLocation": "NotificationSize"
               }
             }
@@ -44347,7 +44672,7 @@
               "NotificationCloseClickDetail": {
                 "location": "import",
                 "path": "./notification.interfaces",
-                "id": "src/components/overlays/notification/notification.interfaces.ts::NotificationCloseClickDetail",
+                "id": "src/components/indicators/notification/notification.interfaces.ts::NotificationCloseClickDetail",
                 "referenceLocation": "NotificationCloseClickDetail"
               }
             }
@@ -44391,7 +44716,15 @@
         },
         {
           "name": "--notification-color-heading",
-          "docs": "Text color of the notification heading and icon."
+          "docs": "Text color of the notification heading."
+        },
+        {
+          "name": "--notification-color-icon",
+          "docs": "Color of the status icon and the left accent bar."
+        },
+        {
+          "name": "--notification-accent-width",
+          "docs": "Width of the left accent bar (0 for the outline colors)."
         },
         {
           "name": "--notification-heading-font-family",
@@ -44504,16 +44837,16 @@
         {
           "name": "🧩 Component / Notification / Default / Color / Background",
           "cssVarName": "--ds-notification-default-color-background",
-          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
-          "nativeValue": "#F6F6F6",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-grey-1",
-              "figmaName": "Global / Color / Grey / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-greylight",
-              "figmaName": "Alias / Surface / GreyLight"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-default-color-background",
@@ -44531,20 +44864,16 @@
         {
           "name": "🧩 Component / Notification / Default / Color / Text",
           "cssVarName": "--ds-notification-default-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnGreyLight}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-ongreylight",
-              "figmaName": "Alias / Surface / OnGreyLight"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-default-color-text",
@@ -44562,20 +44891,16 @@
         {
           "name": "🧩 Component / Notification / Default / Color / Heading",
           "cssVarName": "--ds-notification-default-color-heading",
-          "value": "{🔗 Alias.🎨 Surface.OnGreyLight}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-ongreylight",
-              "figmaName": "Alias / Surface / OnGreyLight"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-default-color-heading",
@@ -44588,6 +44913,33 @@
             "Default",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Default / Color / Accent",
+          "cssVarName": "--ds-notification-default-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+          "nativeValue": "#B3B6D4",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-2",
+              "figmaName": "Global / Color / Primary / 2"
+            },
+            {
+              "cssVar": "--ds-surface-primarymuted",
+              "figmaName": "Alias / Surface / PrimaryMuted"
+            },
+            {
+              "cssVar": "--ds-notification-default-color-accent",
+              "figmaName": "Component / Notification / Default / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Default",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -44761,16 +45113,16 @@
         {
           "name": "🧩 Component / Notification / Info / Color / Background",
           "cssVarName": "--ds-notification-info-color-background",
-          "value": "{🔗 Alias.🎨 Surface.InfoLighter}",
-          "nativeValue": "#E8F1FB",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-1",
-              "figmaName": "Global / Color / Info / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-infolighter",
-              "figmaName": "Alias / Surface / InfoLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-info-color-background",
@@ -44788,16 +45140,16 @@
         {
           "name": "🧩 Component / Notification / Info / Color / Heading",
           "cssVarName": "--ds-notification-info-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Info}",
-          "nativeValue": "#155BA3",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-5",
-              "figmaName": "Global / Color / Info / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-info",
-              "figmaName": "Alias / Text / Color / Info"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-info-color-heading",
@@ -44815,20 +45167,16 @@
         {
           "name": "🧩 Component / Notification / Info / Color / Text",
           "cssVarName": "--ds-notification-info-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnInfoLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-oninfolighter",
-              "figmaName": "Alias / Surface / OnInfoLighter"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-info-color-text",
@@ -44844,18 +45192,45 @@
           ]
         },
         {
-          "name": "🧩 Component / Notification / Success / Color / Background",
-          "cssVarName": "--ds-notification-success-color-background",
-          "value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
-          "nativeValue": "#E8F3EC",
+          "name": "🧩 Component / Notification / Info / Color / Accent",
+          "cssVarName": "--ds-notification-info-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+          "nativeValue": "#B3B6D4",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-1",
-              "figmaName": "Global / Color / Success / 1"
+              "cssVar": "--ds-color-primary-2",
+              "figmaName": "Global / Color / Primary / 2"
             },
             {
-              "cssVar": "--ds-surface-successlighter",
-              "figmaName": "Alias / Surface / SuccessLighter"
+              "cssVar": "--ds-surface-primarymuted",
+              "figmaName": "Alias / Surface / PrimaryMuted"
+            },
+            {
+              "cssVar": "--ds-notification-info-color-accent",
+              "figmaName": "Component / Notification / Info / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Info",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Success / Color / Background",
+          "cssVarName": "--ds-notification-success-color-background",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
+            },
+            {
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-success-color-background",
@@ -44873,20 +45248,16 @@
         {
           "name": "🧩 Component / Notification / Success / Color / Text",
           "cssVarName": "--ds-notification-success-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnSuccessLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-onsuccesslighter",
-              "figmaName": "Alias / Surface / OnSuccessLighter"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-success-color-text",
@@ -44904,16 +45275,16 @@
         {
           "name": "🧩 Component / Notification / Success / Color / Heading",
           "cssVarName": "--ds-notification-success-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Success}",
-          "nativeValue": "#116B34",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-5",
-              "figmaName": "Global / Color / Success / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-success",
-              "figmaName": "Alias / Text / Color / Success"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-success-color-heading",
@@ -44926,6 +45297,33 @@
             "Success",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Success / Color / Accent",
+          "cssVarName": "--ds-notification-success-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.Success}",
+          "nativeValue": "#5BAB7A",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-3",
+              "figmaName": "Global / Color / Success / 3"
+            },
+            {
+              "cssVar": "--ds-surface-success",
+              "figmaName": "Alias / Surface / Success"
+            },
+            {
+              "cssVar": "--ds-notification-success-color-accent",
+              "figmaName": "Component / Notification / Success / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Success",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -45015,16 +45413,16 @@
         {
           "name": "🧩 Component / Notification / Warning / Color / Background",
           "cssVarName": "--ds-notification-warning-color-background",
-          "value": "{🔗 Alias.🎨 Surface.WarningLighter}",
-          "nativeValue": "#FFF9E8",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-1",
-              "figmaName": "Global / Color / Warning / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-warninglighter",
-              "figmaName": "Alias / Surface / WarningLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-warning-color-background",
@@ -45042,20 +45440,16 @@
         {
           "name": "🧩 Component / Notification / Warning / Color / Text",
           "cssVarName": "--ds-notification-warning-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnWarningLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-onwarninglighter",
-              "figmaName": "Alias / Surface / OnWarningLighter"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-warning-color-text",
@@ -45073,16 +45467,16 @@
         {
           "name": "🧩 Component / Notification / Warning / Color / Heading",
           "cssVarName": "--ds-notification-warning-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
-          "nativeValue": "#7D4A0D",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-6b",
-              "figmaName": "Global / Color / Warning / 6B"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-warning",
-              "figmaName": "Alias / Text / Color / Warning"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-warning-color-heading",
@@ -45095,6 +45489,33 @@
             "Warning",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Warning / Color / Accent",
+          "cssVarName": "--ds-notification-warning-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.WarningDark}",
+          "nativeValue": "#FFBE19",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-4",
+              "figmaName": "Global / Color / Warning / 4"
+            },
+            {
+              "cssVar": "--ds-surface-warningdark",
+              "figmaName": "Alias / Surface / WarningDark"
+            },
+            {
+              "cssVar": "--ds-notification-warning-color-accent",
+              "figmaName": "Component / Notification / Warning / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Warning",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -45184,16 +45605,16 @@
         {
           "name": "🧩 Component / Notification / Danger / Color / Background",
           "cssVarName": "--ds-notification-danger-color-background",
-          "value": "{🔗 Alias.🎨 Surface.DangerLighter}",
-          "nativeValue": "#FCE8E6",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-1",
-              "figmaName": "Global / Color / Danger / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-dangerlighter",
-              "figmaName": "Alias / Surface / DangerLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-danger-color-background",
@@ -45211,20 +45632,16 @@
         {
           "name": "🧩 Component / Notification / Danger / Color / Text",
           "cssVarName": "--ds-notification-danger-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnDangerLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-ondangerlighter",
-              "figmaName": "Alias / Surface / OnDangerLighter"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-danger-color-text",
@@ -45242,16 +45659,16 @@
         {
           "name": "🧩 Component / Notification / Danger / Color / Heading",
           "cssVarName": "--ds-notification-danger-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
-          "nativeValue": "#CB1501",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-5",
-              "figmaName": "Global / Color / Danger / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-danger",
-              "figmaName": "Alias / Text / Color / Danger"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-danger-color-heading",
@@ -45264,6 +45681,33 @@
             "Danger",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Danger / Color / Accent",
+          "cssVarName": "--ds-notification-danger-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.Danger}",
+          "nativeValue": "#F05D4D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
+            },
+            {
+              "cssVar": "--ds-surface-danger",
+              "figmaName": "Alias / Surface / Danger"
+            },
+            {
+              "cssVar": "--ds-notification-danger-color-accent",
+              "figmaName": "Component / Notification / Danger / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Danger",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -46448,6 +46892,31 @@
             "Close",
             "Size"
           ]
+        },
+        {
+          "name": "🧩 Component / Notification / AccentWidth",
+          "cssVarName": "--ds-notification-accentwidth",
+          "value": "{🔗 Alias.📏 Size.Track.XS}",
+          "nativeValue": "{\"value\":0.25,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-4",
+              "figmaName": "Global / Dimension / Space / 4"
+            },
+            {
+              "cssVar": "--ds-size-track-xs",
+              "figmaName": "Alias / Size / Track / XS"
+            },
+            {
+              "cssVar": "--ds-notification-accentwidth",
+              "figmaName": "Component / Notification / AccentWidth"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "AccentWidth"
+          ]
         }
       ],
       "pageObject": {
@@ -46495,6 +46964,7 @@
     {
       "fileName": "number-input.tsx",
       "tag": "ds-number-input",
+      "readme": "# ds-number-input\n\n\n",
       "overview": "Number input renders a specialized text input for numeric values with increment/decrement buttons, formatting, and validation.",
       "usage": {},
       "docs": "Number input renders a specialized text input for numeric values with increment/decrement buttons, formatting, and validation.",
@@ -46862,7 +47332,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "The maximum value.",
+          "docs": "The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.",
           "docsTags": [
             {
               "name": "default",
@@ -46891,7 +47361,7 @@
           "mutable": false,
           "attr": "min",
           "reflectToAttr": false,
-          "docs": "The minimum value.",
+          "docs": "The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.",
           "docsTags": [
             {
               "name": "default",
@@ -46949,7 +47419,7 @@
           "mutable": false,
           "attr": "only-positive",
           "reflectToAttr": false,
-          "docs": "When `true`, only positive numbers are accepted (blocks the minus sign).",
+          "docs": "When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.",
           "docsTags": [
             {
               "name": "default",
@@ -47526,7 +47996,7 @@
             "params": [
               {
                 "name": "value",
-                "type": "string"
+                "type": "string | RegExp"
               }
             ],
             "docs": ""
@@ -47543,6 +48013,7 @@
     {
       "fileName": "pagination.tsx",
       "tag": "ds-pagination",
+      "readme": "# ds-pagination\n\n\n",
       "overview": "Pagination provides navigation controls for moving between pages of content with customizable size, alignment, and layout.",
       "usage": {},
       "docs": "Pagination provides navigation controls for moving between pages of content with customizable size, alignment, and layout.",
@@ -47769,7 +48240,7 @@
           "mutable": false,
           "attr": "sticky",
           "reflectToAttr": false,
-          "docs": "If 'true, the pagination will be sticky to the top",
+          "docs": "If `true`, the pagination will be sticky to the top.",
           "docsTags": [
             {
               "name": "default",
@@ -48784,6 +49255,26 @@
             "name": "nextButton",
             "type": "Locator",
             "docs": ""
+          },
+          {
+            "name": "nav",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "list",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "pageButtons",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "counter",
+            "type": "Locator",
+            "docs": ""
           }
         ],
         "actions": [
@@ -48841,6 +49332,7 @@
     {
       "fileName": "phone-input.tsx",
       "tag": "ds-phone-input",
+      "readme": "# ds-phone-input\n\n\n",
       "overview": "Phone input renders an international phone number field with a country picker\n(flag + calling code) and a national-number input that live-formats as the user types.",
       "usage": {},
       "docs": "Phone input renders an international phone number field with a country picker\n(flag + calling code) and a national-number input that live-formats as the user types.",
@@ -49808,7 +50300,7 @@
         {
           "event": "reset",
           "target": "document",
-          "capture": false,
+          "capture": true,
           "passive": false
         }
       ],
@@ -50551,6 +51043,7 @@
     {
       "fileName": "popup.tsx",
       "tag": "ds-popup",
+      "readme": "# ds-popup\n\n\n",
       "overview": "Popup displays anchored overlay content positioned relative to a trigger element.\nServes as a primitive for dropdowns, hints, menus, datepickers, and autocompletes.\n\nTrigger wiring:\n  Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.\n  Declarative  — add `data-popup=\"<id>\"` to any trigger element and set matching `id` on popup.",
       "usage": {},
       "docs": "Popup displays anchored overlay content positioned relative to a trigger element.\nServes as a primitive for dropdowns, hints, menus, datepickers, and autocompletes.\n\nTrigger wiring:\n  Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.\n  Declarative  — add `data-popup=\"<id>\"` to any trigger element and set matching `id` on popup.",
@@ -51616,6 +52109,7 @@
     {
       "fileName": "progress-bar.tsx",
       "tag": "ds-progress-bar",
+      "readme": "# ds-progress-bar\n\n\n",
       "overview": "Progress bar displays a track with a filled line that shows the completion of a task as a percentage value.",
       "usage": {},
       "docs": "Progress bar displays a track with a filled line that shows the completion of a task as a percentage value.",
@@ -52346,6 +52840,7 @@
     {
       "fileName": "radio.tsx",
       "tag": "ds-radio",
+      "readme": "# ds-radio\n\n\n",
       "overview": "Radio renders a radio button form control for selecting one option from a group with optional label and help text.",
       "usage": {},
       "docs": "Radio renders a radio button form control for selecting one option from a group with optional label and help text.",
@@ -54948,6 +55443,7 @@
     {
       "fileName": "radio-group.tsx",
       "tag": "ds-radio-group",
+      "readme": "# ds-radio-group\n\n\n",
       "overview": "Radio Group groups multiple radio inputs so only one option can be selected at a time within a form field.",
       "usage": {},
       "docs": "Radio Group groups multiple radio inputs so only one option can be selected at a time within a form field.",
@@ -55963,6 +56459,7 @@
     {
       "fileName": "root.tsx",
       "tag": "ds-root",
+      "readme": "# ds-root\n\n\n",
       "overview": "Root is a root wrapper component that provides global configuration, focus management, and responsive behavior context for all design system components.",
       "usage": {},
       "docs": "Root is a root wrapper component that provides global configuration, focus management, and responsive behavior context for all design system components.",
@@ -57342,6 +57839,7 @@
     {
       "fileName": "segment.tsx",
       "tag": "ds-segment",
+      "readme": "# ds-segment\n\n\n",
       "overview": "Segment renders a group of button-like controls for selecting a single option from multiple choices with toggle behavior.",
       "usage": {},
       "docs": "Segment renders a group of button-like controls for selecting a single option from multiple choices with toggle behavior.",
@@ -58706,6 +59204,7 @@
     {
       "fileName": "segment-item.tsx",
       "tag": "ds-segment-item",
+      "readme": "# ds-segment-item\n\n\n",
       "overview": "Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.",
       "usage": {},
       "docs": "Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.",
@@ -58915,6 +59414,7 @@
     {
       "fileName": "select.tsx",
       "tag": "ds-select",
+      "readme": "# ds-select-option\n\n\n",
       "overview": "Select renders an accessible single- or multi-select dropdown backed by Slim Select,\nwith full form association and the standard DS field wrapper (label, description, validation).",
       "usage": {},
       "docs": "Select renders an accessible single- or multi-select dropdown backed by Slim Select,\nwith full form association and the standard DS field wrapper (label, description, validation).",
@@ -61973,6 +62473,7 @@
     {
       "fileName": "select-optgroup.tsx",
       "tag": "ds-select-optgroup",
+      "readme": "# ds-select-option\n\n\n",
       "overview": "Select optgroup groups `ds-select-option` elements under a label, as HTML markup — the\ngrouped counterpart to `ds-select-option`. The element itself renders nothing visible;\n`ds-select` reads its `label` and its `ds-select-option` children.",
       "usage": {},
       "docs": "Select optgroup groups `ds-select-option` elements under a label, as HTML markup — the\ngrouped counterpart to `ds-select-option`. The element itself renders nothing visible;\n`ds-select` reads its `label` and its `ds-select-option` children.",
@@ -62267,6 +62768,7 @@
     {
       "fileName": "select-option.tsx",
       "tag": "ds-select-option",
+      "readme": "# ds-select-option\n\n\n",
       "overview": "Select option declares a single selectable option as HTML markup, as an alternative to the\n`options` / `optionGroups` props on `ds-select` — useful for backend-only apps and easier\nmigration, where the consumer would rather render option markup than write JavaScript.\nThe element itself renders nothing visible; `ds-select` reads its `value`, `disabled`, and\ntext content and renders the actual dropdown option itself.",
       "usage": {},
       "docs": "Select option declares a single selectable option as HTML markup, as an alternative to the\n`options` / `optionGroups` props on `ds-select` — useful for backend-only apps and easier\nmigration, where the consumer would rather render option markup than write JavaScript.\nThe element itself renders nothing visible; `ds-select` reads its `value`, `disabled`, and\ntext content and renders the actual dropdown option itself.",
@@ -62590,6 +63092,7 @@
     {
       "fileName": "shape.tsx",
       "tag": "ds-shape",
+      "readme": "# ds-shape\n\n\n",
       "overview": "Shape renders decorative geometric shapes with customizable color, size, rotation, and variation.",
       "usage": {},
       "docs": "Shape renders decorative geometric shapes with customizable color, size, rotation, and variation.",
@@ -63053,6 +63556,7 @@
     {
       "fileName": "sheet.tsx",
       "tag": "ds-sheet",
+      "readme": "# ds-sheet\n\n\n",
       "overview": "Sheet displays a fixed panel anchored to the bottom of the viewport.\nUse it to surface persistent actions or contextual information without\nblocking the main content.",
       "usage": {},
       "docs": "Sheet displays a fixed panel anchored to the bottom of the viewport.\nUse it to surface persistent actions or contextual information without\nblocking the main content.",
@@ -63457,6 +63961,7 @@
     {
       "fileName": "slider.tsx",
       "tag": "ds-slider",
+      "readme": "# ds-slider\n\n\n",
       "overview": "Slider renders a noUiSlider-backed slider with validation and label/description messaging.",
       "usage": {},
       "docs": "Slider renders a noUiSlider-backed slider with validation and label/description messaging.",
@@ -65361,6 +65866,7 @@
     {
       "fileName": "snackbar.tsx",
       "tag": "ds-snackbar",
+      "readme": "# ds-snackbar\n\n\n",
       "overview": "Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.",
       "usage": {},
       "docs": "Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.",
@@ -65937,7 +66443,11 @@
         },
         {
           "name": "--snackbar-icon-color",
-          "docs": "Color of the snackbar icon."
+          "docs": "State color of the snackbar icon and left accent bar."
+        },
+        {
+          "name": "--snackbar-accent-width",
+          "docs": "Width of the left accent bar."
         },
         {
           "name": "--snackbar-heading-font-family",
@@ -66162,6 +66672,33 @@
           ]
         },
         {
+          "name": "🧩 Component / Snackbar / Primary / Color / Accent",
+          "cssVarName": "--ds-snackbar-primary-color-accent",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-snackbar-primary-color-accent",
+              "figmaName": "Component / Snackbar / Primary / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Primary",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
           "name": "🧩 Component / Snackbar / Primary / Border",
           "cssVarName": "--ds-snackbar-primary-border",
           "value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
@@ -66240,16 +66777,16 @@
         {
           "name": "🧩 Component / Snackbar / Success / Color / Heading",
           "cssVarName": "--ds-snackbar-success-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Success}",
-          "nativeValue": "#116B34",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-5",
-              "figmaName": "Global / Color / Success / 5"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
             },
             {
-              "cssVar": "--ds-text-color-success",
-              "figmaName": "Alias / Text / Color / Success"
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
             },
             {
               "cssVar": "--ds-snackbar-success-color-heading",
@@ -66262,6 +66799,33 @@
             "Success",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Success / Color / Accent",
+          "cssVarName": "--ds-snackbar-success-color-accent",
+          "value": "{🔗 Alias.🔤 Text.Color.Success}",
+          "nativeValue": "#116B34",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-5",
+              "figmaName": "Global / Color / Success / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-success",
+              "figmaName": "Alias / Text / Color / Success"
+            },
+            {
+              "cssVar": "--ds-snackbar-success-color-accent",
+              "figmaName": "Component / Snackbar / Success / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Success",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -66368,6 +66932,33 @@
           ]
         },
         {
+          "name": "🧩 Component / Snackbar / Info / Color / Accent",
+          "cssVarName": "--ds-snackbar-info-color-accent",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-snackbar-info-color-accent",
+              "figmaName": "Component / Snackbar / Info / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Info",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
           "name": "🧩 Component / Snackbar / Info / Border",
           "cssVarName": "--ds-snackbar-info-border",
           "value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
@@ -66446,16 +67037,16 @@
         {
           "name": "🧩 Component / Snackbar / Warning / Color / Heading",
           "cssVarName": "--ds-snackbar-warning-color-heading",
-          "value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
-          "nativeValue": "#C97612",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-6",
-              "figmaName": "Global / Color / Warning / 6"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
             },
             {
-              "cssVar": "--ds-surface-warningdarkest",
-              "figmaName": "Alias / Surface / WarningDarkest"
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
             },
             {
               "cssVar": "--ds-snackbar-warning-color-heading",
@@ -66468,6 +67059,33 @@
             "Warning",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Warning / Color / Accent",
+          "cssVarName": "--ds-snackbar-warning-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
+          "nativeValue": "#C97612",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-6",
+              "figmaName": "Global / Color / Warning / 6"
+            },
+            {
+              "cssVar": "--ds-surface-warningdarkest",
+              "figmaName": "Alias / Surface / WarningDarkest"
+            },
+            {
+              "cssVar": "--ds-snackbar-warning-color-accent",
+              "figmaName": "Component / Snackbar / Warning / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Warning",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -66549,16 +67167,16 @@
         {
           "name": "🧩 Component / Snackbar / Danger / Color / Heading",
           "cssVarName": "--ds-snackbar-danger-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
-          "nativeValue": "#CB1501",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-5",
-              "figmaName": "Global / Color / Danger / 5"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
             },
             {
-              "cssVar": "--ds-text-color-danger",
-              "figmaName": "Alias / Text / Color / Danger"
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
             },
             {
               "cssVar": "--ds-snackbar-danger-color-heading",
@@ -66571,6 +67189,33 @@
             "Danger",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Danger / Color / Accent",
+          "cssVarName": "--ds-snackbar-danger-color-accent",
+          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
+          "nativeValue": "#CB1501",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-5",
+              "figmaName": "Global / Color / Danger / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-danger",
+              "figmaName": "Alias / Text / Color / Danger"
+            },
+            {
+              "cssVar": "--ds-snackbar-danger-color-accent",
+              "figmaName": "Component / Snackbar / Danger / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Danger",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -66942,6 +67587,32 @@
             "BrandIcon",
             "Size"
           ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Accent / Width",
+          "cssVarName": "--ds-snackbar-accent-width",
+          "value": "{🔗 Alias.📏 Size.Track.XS}",
+          "nativeValue": "{\"value\":0.25,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-4",
+              "figmaName": "Global / Dimension / Space / 4"
+            },
+            {
+              "cssVar": "--ds-size-track-xs",
+              "figmaName": "Alias / Size / Track / XS"
+            },
+            {
+              "cssVar": "--ds-snackbar-accent-width",
+              "figmaName": "Component / Snackbar / Accent / Width"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Accent",
+            "Width"
+          ]
         }
       ],
       "pageObject": {
@@ -67019,9 +67690,10 @@
     {
       "fileName": "spinner.tsx",
       "tag": "ds-spinner",
-      "overview": "Spinner displays an animated loading indicator with customizable color, size, and variation.",
+      "readme": "# ds-spinner\n\n\n",
+      "overview": "Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.",
       "usage": {},
-      "docs": "Spinner displays an animated loading indicator with customizable color, size, and variation.",
+      "docs": "Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.",
       "docsTags": [
         {
           "name": "part",
@@ -67184,10 +67856,7 @@
           "optional": false,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "sm"
-          ]
+          "setter": false
         },
         {
           "name": "labelPosition",
@@ -67249,7 +67918,7 @@
               }
             }
           },
-          "mutable": true,
+          "mutable": false,
           "attr": "size",
           "reflectToAttr": false,
           "docs": "Defines the size of the spinner. If `sm` the spinner is smaller.",
@@ -67266,7 +67935,10 @@
           "optional": true,
           "required": false,
           "getter": false,
-          "setter": false
+          "setter": false,
+          "oneOfValues": [
+            "sm"
+          ]
         },
         {
           "name": "variation",
@@ -67327,19 +67999,15 @@
         },
         {
           "name": "--spinner-circle-thickness",
-          "docs": "Border width of the spinner circle."
+          "docs": "Stroke width of the spinner circle."
         },
         {
           "name": "--spinner-circle-background-color",
-          "docs": "Background color of the circle border."
+          "docs": "Color of the circle track."
         },
         {
           "name": "--spinner-circle-progress-color",
-          "docs": "Progress/animation color of the circle border."
-        },
-        {
-          "name": "--spinner-circle-border-style",
-          "docs": "Border style of the circle border. Has no effect since the circle is an svg ring."
+          "docs": "Color of the circle progress arc."
         },
         {
           "name": "--spinner-label-gap",
@@ -67383,7 +68051,7 @@
         },
         {
           "name": "--spinner-logo-color",
-          "docs": "Overrides the animated logo's fill color (read via JS, not CSS cascade — see spinner.tsx getColor())."
+          "docs": "Overrides the animated logo's fill color (read via JS from the cascade — see spinner.tsx getColor())."
         },
         {
           "name": "--spinner-animation-duration",
@@ -67900,6 +68568,7 @@
     {
       "fileName": "stack.tsx",
       "tag": "ds-stack",
+      "readme": "# ds-stack\n\n\n",
       "overview": "Stack arranges child elements in a vertical or horizontal layout with customizable spacing and alignment options.",
       "usage": {},
       "docs": "Stack arranges child elements in a vertical or horizontal layout with customizable spacing and alignment options.",
@@ -69123,13 +69792,26 @@
     {
       "fileName": "step.tsx",
       "tag": "ds-step",
-      "overview": "Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.",
+      "readme": "# ds-step\n\n\n",
+      "overview": "Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.\n\nIn navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current=\"step\"\non the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on\nits link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's\naccessible name, so it is hidden visually (not removed) on mobile.",
       "usage": {},
-      "docs": "Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.",
+      "docs": "Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.\n\nIn navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current=\"step\"\non the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on\nits link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's\naccessible name, so it is hidden visually (not removed) on mobile.",
       "docsTags": [
         {
           "name": "slot",
           "text": "- An `<a>` element in navigation mode."
+        },
+        {
+          "name": "part",
+          "text": "circle - The round marker that shows the step number, a check mark when `done`, or an exclamation mark when `invalid`."
+        },
+        {
+          "name": "part",
+          "text": "label - The step's text below the circle, or beside it when vertical. It comes from the `label` prop."
+        },
+        {
+          "name": "part",
+          "text": "connector - The line from this step to the next one. It fills once this step is before the active step. In vertical layout ds-steps draws one continuous line instead."
         }
       ],
       "encapsulation": "shadow",
@@ -69270,7 +69952,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Visible text label displayed below the circle.",
+          "docs": "Visible text label displayed below the circle. It is the accessible name of the tab in panels mode, so set it there; without it a\nvisually hidden \"Step n\" is used and a warning is logged. Unused in navigation mode (the slotted `<a>` is the label).",
           "docsTags": [
             {
               "name": "default",
@@ -69336,7 +70018,20 @@
           "docs": "An `<a>` element in navigation mode."
         }
       ],
-      "parts": [],
+      "parts": [
+        {
+          "name": "circle",
+          "docs": "The round marker that shows the step number, a check mark when `done`, or an exclamation mark when `invalid`."
+        },
+        {
+          "name": "connector",
+          "docs": "The line from this step to the next one. It fills once this step is before the active step. In vertical layout ds-steps draws one continuous line instead."
+        },
+        {
+          "name": "label",
+          "docs": "The step's text below the circle, or beside it when vertical. It comes from the `label` prop."
+        }
+      ],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -69344,6 +70039,7 @@
     {
       "fileName": "step-panel.tsx",
       "tag": "ds-step-panel",
+      "readme": "# ds-step-panel\n\n\n",
       "overview": "Step Panel displays the content area associated with a ds-step, visible when its controlling step is selected.",
       "usage": {},
       "docs": "Step Panel displays the content area associated with a ds-step, visible when its controlling step is selected.",
@@ -69506,9 +70202,10 @@
     {
       "fileName": "steps.tsx",
       "tag": "ds-steps",
-      "overview": "Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.",
+      "readme": "# ds-steps\n\n\n",
+      "overview": "Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.\n\nIn navigation mode, set `aria-current=\"step\"` on the link of the current page. ds-steps reads it to mark the active step and warns\nwhen no step has it.",
       "usage": {},
-      "docs": "Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.",
+      "docs": "Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.\n\nIn navigation mode, set `aria-current=\"step\"` on the link of the current page. ds-steps reads it to mark the active step and warns\nwhen no step has it.",
       "docsTags": [
         {
           "name": "slot",
@@ -69520,7 +70217,7 @@
         },
         {
           "name": "part",
-          "text": "steplist - The steplist container."
+          "text": "steplist - The row of ds-step children (a column when `vertical`). It is the `tablist` in panels mode, and the list inside the `nav` landmark in navigation mode."
         }
       ],
       "encapsulation": "shadow",
@@ -69585,7 +70282,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible label for the navigation landmark (navigation variant only).",
+          "docs": "Accessible label of the tablist (panels variant) or the navigation landmark (navigation variant). The navigation landmark falls\nback to a translated \"Steps\".",
           "docsTags": [
             {
               "name": "default",
@@ -69808,6 +70505,10 @@
           "docs": "Text color for step labels (invalid state)."
         },
         {
+          "name": "--steps-step-color-disabled",
+          "docs": "Text color for step labels (disabled state)."
+        },
+        {
           "name": "--steps-step-color-focus",
           "docs": "Focus ring color for step buttons."
         },
@@ -69861,7 +70562,7 @@
       "parts": [
         {
           "name": "steplist",
-          "docs": "The steplist container."
+          "docs": "The row of ds-step children (a column when `vertical`). It is the `tablist` in panels mode, and the list inside the `nav` landmark in navigation mode."
         }
       ],
       "customStates": [],
@@ -70887,7 +71588,13 @@
       "pageObject": {
         "class": "DsSteps",
         "import": "@helvetia-design/playwright",
-        "locators": [],
+        "locators": [
+          {
+            "name": "steplist",
+            "type": "Locator",
+            "docs": ""
+          }
+        ],
         "actions": [
           {
             "name": "selectStep",
@@ -70940,6 +71647,40 @@
               }
             ],
             "docs": ""
+          },
+          {
+            "name": "assertStepNumber",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "n",
+                "type": "number"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertStepFilled",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertStepNotFilled",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
           }
         ]
       },
@@ -70948,6 +71689,7 @@
     {
       "fileName": "tab.tsx",
       "tag": "ds-tab",
+      "readme": "# ds-tab\n\n\n",
       "overview": "Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.",
       "usage": {},
       "docs": "Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.",
@@ -71051,6 +71793,7 @@
     {
       "fileName": "tab-panel.tsx",
       "tag": "ds-tab-panel",
+      "readme": "# ds-tab-panel\n\n\n",
       "overview": "Tab Panel displays the content area associated with a ds-tab, visible when its controlling tab is selected.",
       "usage": {},
       "docs": "Tab Panel displays the content area associated with a ds-tab, visible when its controlling tab is selected.",
@@ -71192,6 +71935,7 @@
     {
       "fileName": "tabs.tsx",
       "tag": "ds-tabs",
+      "readme": "# ds-tabs\n\n\n",
       "overview": "Tabs coordinates ds-tab and ds-tab-panel children into an accessible tabbed interface, supporting panels and navigation variants.",
       "usage": {},
       "docs": "Tabs coordinates ds-tab and ds-tab-panel children into an accessible tabbed interface, supporting panels and navigation variants.",
@@ -71335,7 +72079,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible label for the navigation landmark (navigation variant only).",
+          "docs": "Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).",
           "docsTags": [
             {
               "name": "default",
@@ -73725,7 +74469,18 @@
       "pageObject": {
         "class": "DsTabs",
         "import": "@helvetia-design/playwright",
-        "locators": [],
+        "locators": [
+          {
+            "name": "tablist",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "scrollNextButton",
+            "type": "Locator",
+            "docs": ""
+          }
+        ],
         "actions": [
           {
             "name": "selectTab",
@@ -73786,6 +74541,7 @@
     {
       "fileName": "tag.tsx",
       "tag": "ds-tag",
+      "readme": "# ds-tag\n\n\n",
       "overview": "Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.",
       "usage": {},
       "docs": "Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.",
@@ -73830,7 +74586,7 @@
           "mutable": false,
           "attr": "closable",
           "reflectToAttr": false,
-          "docs": "The theme type of the tag.",
+          "docs": "If `true` the tag shows a close button.",
           "docsTags": [
             {
               "name": "default",
@@ -74114,7 +74870,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the input got clicked.",
+          "docs": "Emitted when the close button of the tag is clicked.",
           "docsTags": []
         }
       ],
@@ -75774,6 +76530,7 @@
     {
       "fileName": "tag-group.tsx",
       "tag": "ds-tag-group",
+      "readme": "# ds-tag-group\n\n\n",
       "overview": "Tag Group arranges multiple tag elements in a horizontal or wrapping layout.",
       "usage": {},
       "docs": "Tag Group arranges multiple tag elements in a horizontal or wrapping layout.",
@@ -75805,6 +76562,7 @@
     {
       "fileName": "text.tsx",
       "tag": "ds-text",
+      "readme": "# ds-text\n\n\n",
       "overview": "Text renders paragraph and article content with flexible sizing, styling, and semantic emphasis options.",
       "usage": {},
       "docs": "Text renders paragraph and article content with flexible sizing, styling, and semantic emphasis options.",
@@ -75841,7 +76599,7 @@
           "mutable": false,
           "attr": "align",
           "reflectToAttr": false,
-          "docs": "If `true` the component gets a invalid style.",
+          "docs": "Text alignment.",
           "docsTags": [],
           "values": [
             {
@@ -75982,7 +76740,7 @@
           "mutable": false,
           "attr": "disabled",
           "reflectToAttr": true,
-          "docs": "If `true` the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.",
+          "docs": "If `true` the text uses the disabled color. It wins over `invalid`, `inverted` and `color`. On dark backgrounds, combine it with `inverted` for the inverted disabled color.",
           "docsTags": [
             {
               "name": "default",
@@ -76069,7 +76827,7 @@
           "mutable": false,
           "attr": "invalid",
           "reflectToAttr": true,
-          "docs": "If `true` the component gets a invalid style.",
+          "docs": "If `true` the component gets a invalid style. On dark backgrounds, combine it with `inverted` for a danger color readable there.",
           "docsTags": [
             {
               "name": "default",
@@ -76621,6 +77379,32 @@
           ]
         },
         {
+          "name": "🧩 Component / Text / Color / InvertedDanger",
+          "cssVarName": "--ds-text-color-inverteddanger",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedDanger}",
+          "nativeValue": "#F05D4D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddanger",
+              "figmaName": "Alias / Text / Color / InvertedDanger"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddanger",
+              "figmaName": "Component / Text / Color / InvertedDanger"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Text",
+            "Color",
+            "InvertedDanger"
+          ]
+        },
+        {
           "name": "🧩 Component / Text / Color / Danger",
           "cssVarName": "--ds-text-color-danger",
           "value": "{🔗 Alias.🔤 Text.Color.Danger}",
@@ -77090,6 +77874,7 @@
     {
       "fileName": "textarea.tsx",
       "tag": "ds-textarea",
+      "readme": "# ds-textarea\n\n\n",
       "overview": "Textarea renders a multi-line text input field with validation, resizing, and optional help/error messaging.",
       "usage": {},
       "docs": "Textarea renders a multi-line text input field with validation, resizing, and optional help/error messaging.",
@@ -78434,6 +79219,7 @@
     {
       "fileName": "toast.tsx",
       "tag": "ds-toast",
+      "readme": "# ds-toast\n\n\n",
       "overview": "Toast displays temporary notification messages that appear at the top of the page and auto-dismiss with optional action buttons and close control.",
       "usage": {},
       "docs": "Toast displays temporary notification messages that appear at the top of the page and auto-dismiss with optional action buttons and close control.",
@@ -79236,20 +80022,20 @@
         {
           "name": "🧩 Component / Toast / Primary / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-primary-progress-track-color-background",
-          "value": "{🧩 Component.Toast.Progress.Track.Color.Background}",
-          "nativeValue": "#000D6E",
+          "value": "{🧩 Component.Toast.Info.Progress.Track.Color.Background}",
+          "nativeValue": "#656EA8",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
             },
             {
-              "cssVar": "--ds-surface-primary",
-              "figmaName": "Alias / Surface / Primary"
+              "cssVar": "--ds-surface-primarylight",
+              "figmaName": "Alias / Surface / PrimaryLight"
             },
             {
-              "cssVar": "--ds-toast-progress-track-color-background",
-              "figmaName": "Component / Toast / Progress / Track / Color / Background"
+              "cssVar": "--ds-toast-info-progress-track-color-background",
+              "figmaName": "Component / Toast / Info / Progress / Track / Color / Background"
             },
             {
               "cssVar": "--ds-toast-primary-progress-track-color-background",
@@ -79448,20 +80234,16 @@
         {
           "name": "🧩 Component / Toast / Success / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-success-progress-track-color-background",
-          "value": "{🧩 Component.Toast.Progress.Track.Color.Background}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🎨 Surface.SuccessDarker}",
+          "nativeValue": "#116B34",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-success-5",
+              "figmaName": "Global / Color / Success / 5"
             },
             {
-              "cssVar": "--ds-surface-primary",
-              "figmaName": "Alias / Surface / Primary"
-            },
-            {
-              "cssVar": "--ds-toast-progress-track-color-background",
-              "figmaName": "Component / Toast / Progress / Track / Color / Background"
+              "cssVar": "--ds-surface-successdarker",
+              "figmaName": "Alias / Surface / SuccessDarker"
             },
             {
               "cssVar": "--ds-toast-success-progress-track-color-background",
@@ -79656,20 +80438,16 @@
         {
           "name": "🧩 Component / Toast / Info / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-info-progress-track-color-background",
-          "value": "{🧩 Component.Toast.Progress.Track.Color.Background}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryLight}",
+          "nativeValue": "#656EA8",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
             },
             {
-              "cssVar": "--ds-surface-primary",
-              "figmaName": "Alias / Surface / Primary"
-            },
-            {
-              "cssVar": "--ds-toast-progress-track-color-background",
-              "figmaName": "Component / Toast / Progress / Track / Color / Background"
+              "cssVar": "--ds-surface-primarylight",
+              "figmaName": "Alias / Surface / PrimaryLight"
             },
             {
               "cssVar": "--ds-toast-info-progress-track-color-background",
@@ -79864,20 +80642,16 @@
         {
           "name": "🧩 Component / Toast / Warning / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-warning-progress-track-color-background",
-          "value": "{🧩 Component.Toast.Progress.Track.Color.Background}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
+          "nativeValue": "#C97612",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-warning-6",
+              "figmaName": "Global / Color / Warning / 6"
             },
             {
-              "cssVar": "--ds-surface-primary",
-              "figmaName": "Alias / Surface / Primary"
-            },
-            {
-              "cssVar": "--ds-toast-progress-track-color-background",
-              "figmaName": "Component / Toast / Progress / Track / Color / Background"
+              "cssVar": "--ds-surface-warningdarkest",
+              "figmaName": "Alias / Surface / WarningDarkest"
             },
             {
               "cssVar": "--ds-toast-warning-progress-track-color-background",
@@ -80072,20 +80846,16 @@
         {
           "name": "🧩 Component / Toast / Danger / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-danger-progress-track-color-background",
-          "value": "{🧩 Component.Toast.Progress.Track.Color.Background}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🎨 Surface.DangerDarkest}",
+          "nativeValue": "#A01100",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-danger-6",
+              "figmaName": "Global / Color / Danger / 6"
             },
             {
-              "cssVar": "--ds-surface-primary",
-              "figmaName": "Alias / Surface / Primary"
-            },
-            {
-              "cssVar": "--ds-toast-progress-track-color-background",
-              "figmaName": "Component / Toast / Progress / Track / Color / Background"
+              "cssVar": "--ds-surface-dangerdarkest",
+              "figmaName": "Alias / Surface / DangerDarkest"
             },
             {
               "cssVar": "--ds-toast-danger-progress-track-color-background",
@@ -80272,34 +81042,6 @@
             "Toast",
             "Progress",
             "Height"
-          ]
-        },
-        {
-          "name": "🧩 Component / Toast / Progress / Track / Color / Background",
-          "cssVarName": "--ds-toast-progress-track-color-background",
-          "value": "{🔗 Alias.🎨 Surface.Primary}",
-          "nativeValue": "#000D6E",
-          "inheritance": [
-            {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
-            },
-            {
-              "cssVar": "--ds-surface-primary",
-              "figmaName": "Alias / Surface / Primary"
-            },
-            {
-              "cssVar": "--ds-toast-progress-track-color-background",
-              "figmaName": "Component / Toast / Progress / Track / Color / Background"
-            }
-          ],
-          "path": [
-            "🧩 Component",
-            "Toast",
-            "Progress",
-            "Track",
-            "Color",
-            "Background"
           ]
         },
         {
@@ -80512,9 +81254,10 @@
     {
       "fileName": "toggle.tsx",
       "tag": "ds-toggle",
-      "overview": "Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.",
+      "readme": "# ds-toggle\n\n\n",
+      "overview": "Toggle renders a switch-like form control for toggling between on/off states.",
       "usage": {},
-      "docs": "Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.",
+      "docs": "Toggle renders a switch-like form control for toggling between on/off states.",
       "docsTags": [
         {
           "name": "slot",
@@ -80522,11 +81265,15 @@
         },
         {
           "name": "slot",
-          "text": "helper - The helper or hint text below the toggle."
+          "text": "invalid-text - Overrides the `invalidText` prop with custom markup."
         },
         {
-          "name": "slot",
-          "text": "invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+          "name": "part",
+          "text": "inner - The outer wrapper element rendered by the field."
+        },
+        {
+          "name": "part",
+          "text": "control - The container around the label and the input."
         },
         {
           "name": "part",
@@ -80539,6 +81286,10 @@
         {
           "name": "part",
           "text": "slot - The content slot wrapper."
+        },
+        {
+          "name": "part",
+          "text": "description - The invalid text element, rendered when the toggle is invalid (`invalid` or `invalid-text` slot content) or `invalidText` is set."
         }
       ],
       "encapsulation": "shadow",
@@ -81059,14 +81810,6 @@
           "docs": "Gap between toggle and label."
         },
         {
-          "name": "--toggle-helper-color",
-          "docs": "Text color of helper text."
-        },
-        {
-          "name": "--toggle-helper-font-size",
-          "docs": "Font size of helper text."
-        },
-        {
           "name": "--form-description-color",
           "docs": "Text color of the invalid text below the toggle."
         },
@@ -81105,15 +81848,23 @@
           "docs": "The toggle label content."
         },
         {
-          "name": "helper",
-          "docs": "The helper or hint text below the toggle."
-        },
-        {
           "name": "invalid-text",
-          "docs": "Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+          "docs": "Overrides the `invalidText` prop with custom markup."
         }
       ],
       "parts": [
+        {
+          "name": "control",
+          "docs": "The container around the label and the input."
+        },
+        {
+          "name": "description",
+          "docs": "The invalid text element, rendered when the toggle is invalid (`invalid` or `invalid-text` slot content) or `invalidText` is set."
+        },
+        {
+          "name": "inner",
+          "docs": "The outer wrapper element rendered by the field."
+        },
         {
           "name": "input",
           "docs": "The native HTML checkbox input element."
@@ -82546,6 +83297,7 @@
     {
       "fileName": "tooltip.tsx",
       "tag": "ds-tooltip",
+      "readme": "# ds-tooltip\n\n\n",
       "overview": "Tooltip displays contextual information when users hover over, focus on, or tap a trigger element.",
       "usage": {},
       "docs": "Tooltip displays contextual information when users hover over, focus on, or tap a trigger element.",
@@ -83631,7 +84383,7 @@
       "path": "src/global/index.ts"
     },
     "src/components/forms/input/input.interfaces.ts::InputInputType": {
-      "declaration": "\"number\" | \"search\" | \"time\" | \"image\" | \"text\" | \"month\" | \"week\" | \"tel\" | \"url\" | \"email\" | \"color\" | \"date\" | \"datetime-local\" | \"file\" | \"password\" | \"range\"",
+      "declaration": "\"number\" | \"search\" | \"time\" | \"image\" | \"text\" | \"month\" | \"week\" | \"file\" | \"tel\" | \"url\" | \"email\" | \"color\" | \"date\" | \"datetime-local\" | \"password\" | \"range\"",
       "docstring": "",
       "path": "src/components/forms/input/input.interfaces.ts"
     },
@@ -83935,6 +84687,26 @@
       "docstring": "",
       "path": "src/components/indicators/hint/hint.interfaces.ts"
     },
+    "src/components/indicators/notification/notification.interfaces.ts::NotificationColor": {
+      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | \"outline-default\"",
+      "docstring": "",
+      "path": "src/components/indicators/notification/notification.interfaces.ts"
+    },
+    "src/components/structure/heading/heading.interfaces.ts::HeadingTag": {
+      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+      "docstring": "",
+      "path": "src/components/structure/heading/heading.interfaces.ts"
+    },
+    "src/components/indicators/notification/notification.interfaces.ts::NotificationSize": {
+      "declaration": "\"sm\"",
+      "docstring": "",
+      "path": "src/components/indicators/notification/notification.interfaces.ts"
+    },
+    "src/components/indicators/notification/notification.interfaces.ts::NotificationCloseClickDetail": {
+      "declaration": "export type NotificationCloseClickDetail = MouseEvent",
+      "docstring": "",
+      "path": "src/components/indicators/notification/notification.interfaces.ts"
+    },
     "src/components/indicators/progress-bar/progress-bar.interfaces.ts::ProgressBarBackground": {
       "declaration": "\"light\" | \"dark\"",
       "docstring": "",
@@ -84076,7 +84848,7 @@
       "path": "src/components/navigation/tabs/tabs.interfaces.ts"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::AlertContainerSize": {
-      "declaration": "\"fluid\" | \"compact\" | \"detail-page\" | \"blog-page\" | \"wide\"",
+      "declaration": "\"default\" | \"fluid\" | \"compact\"",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -84086,7 +84858,7 @@
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::Alert": {
-      "declaration": "{\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
+      "declaration": "{\n  /**\n   * Layout container size the toast's max-width follows (`default`, `fluid`, `compact`). Set on the shared toast\n   * container, so the last `create()` call wins. Toast only; snackbars ignore it.\n   * @default 'default'\n   */\n  container?: AlertContainerSize\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -84099,11 +84871,6 @@
       "declaration": "\"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
       "docstring": "",
       "path": "src/components/overlays/alert/snackbar/snackbar.interfaces.ts"
-    },
-    "src/components/structure/heading/heading.interfaces.ts::HeadingTag": {
-      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
-      "docstring": "",
-      "path": "src/components/structure/heading/heading.interfaces.ts"
     },
     "src/components/overlays/alert/snackbar/snackbar.interfaces.ts::SnackbarCloseClickDetail": {
       "declaration": "export type SnackbarCloseClickDetail = MouseEvent",
@@ -84159,21 +84926,6 @@
       "declaration": "export interface ModalDismissDetail {\n  data?: unknown\n  role?: string\n}",
       "docstring": "",
       "path": "src/components/overlays/modal/modal.interfaces.ts"
-    },
-    "src/components/overlays/notification/notification.interfaces.ts::NotificationColor": {
-      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | \"outline-default\"",
-      "docstring": "",
-      "path": "src/components/overlays/notification/notification.interfaces.ts"
-    },
-    "src/components/overlays/notification/notification.interfaces.ts::NotificationSize": {
-      "declaration": "\"sm\"",
-      "docstring": "",
-      "path": "src/components/overlays/notification/notification.interfaces.ts"
-    },
-    "src/components/overlays/notification/notification.interfaces.ts::NotificationCloseClickDetail": {
-      "declaration": "export type NotificationCloseClickDetail = MouseEvent",
-      "docstring": "",
-      "path": "src/components/overlays/notification/notification.interfaces.ts"
     },
     "src/components/overlays/popup/popup.interfaces.ts::PopupRole": {
       "declaration": "\"dialog\" | \"menu\" | \"listbox\" | \"tree\" | \"grid\"",

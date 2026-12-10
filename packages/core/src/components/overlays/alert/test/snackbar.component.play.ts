@@ -1,4 +1,4 @@
-import { DsSnackbar, expect, test } from '@helvetia-design/playwright'
+import { DsSnackbar, expect, test, type DsPage } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -39,6 +39,76 @@ test.describe('component', () => {
     const close = (await page.locator('ds-snackbar #action ds-close').boundingBox())!
 
     expect(close.width).toBeLessThan(group.width / 2)
+  })
+})
+
+test.describe('timed snackbar', () => {
+  const DURATION = 1000
+  // past duration plus the exit animation, so a running timer would have removed the snackbar
+  const PAST_EXPIRY = 5000
+
+  const mountTimed = async (page: DsPage) => {
+    await page.clock.install()
+    await page.mount(`<ds-alert-container type="snackbar"></ds-alert-container><button id="after">After</button>`)
+    const container = page.locator('ds-alert-container')
+    await container.evaluate(
+      (el: HTMLDsAlertContainerElement, duration: number) =>
+        el.addAlert({ heading: 'Saved', message: 'Done.', action: 'Undo', duration } as any),
+      DURATION,
+    )
+    const snackbar = container.locator('ds-snackbar')
+    await expect(snackbar).toHaveClass(/is-visible/)
+    return { snackbar, innerButton: snackbar.locator('ds-button[part="button"]').getByRole('button') }
+  }
+
+  const leavePointer = (page: DsPage) => page.mouse.move(0, 0)
+
+  test('focus inside pauses auto-dismiss; leaving resumes it (2.2.1)', async ({ page }) => {
+    const { snackbar, innerButton } = await mountTimed(page)
+
+    await innerButton.focus()
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(1)
+
+    await page.locator('#after').focus()
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(0)
+  })
+
+  test('hover pauses auto-dismiss; the pointer leaving resumes it', async ({ page }) => {
+    const { snackbar } = await mountTimed(page)
+
+    await snackbar.hover()
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(1)
+
+    await leavePointer(page)
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(0)
+  })
+
+  test('the pointer leaving keeps the snackbar while focus is inside', async ({ page }) => {
+    const { snackbar, innerButton } = await mountTimed(page)
+
+    await snackbar.hover()
+    await innerButton.focus()
+    await leavePointer(page)
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(1)
+  })
+
+  test('focus leaving keeps the snackbar while the pointer is over it', async ({ page }) => {
+    const { snackbar, innerButton } = await mountTimed(page)
+
+    await innerButton.focus()
+    await snackbar.hover()
+    await page.locator('#after').focus()
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(1)
+
+    await leavePointer(page)
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(0)
   })
 })
 
