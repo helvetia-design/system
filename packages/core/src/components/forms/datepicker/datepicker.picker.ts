@@ -55,6 +55,10 @@ export function checkIsWithinRange(
   return true
 }
 
+function createDayLabelFormat(language: DsLanguage): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+}
+
 function setMonthOffsetClamped(target: Date, from: Date, delta: number) {
   target.setDate(1)
   target.setMonth(from.getMonth() + delta)
@@ -74,9 +78,11 @@ export class DatepickerController {
   private gridObserver: MutationObserver | undefined
   private navObserver: MutationObserver | undefined
   private config: DatepickerConfig
+  private dayLabelFormat: Intl.DateTimeFormat
 
   constructor(config: DatepickerConfig) {
     this.config = config
+    this.dayLabelFormat = createDayLabelFormat(config.language)
     this.init()
   }
 
@@ -115,6 +121,7 @@ export class DatepickerController {
 
   updateLocale(language: DsLanguage, region: DsRegion) {
     this.config = { ...this.config, language, region }
+    this.dayLabelFormat = createDayLabelFormat(language)
     this.airDatepicker?.update({
       locale: this.getLocale(),
       dateFormat: getDisplayFormat(region),
@@ -225,12 +232,7 @@ export class DatepickerController {
       },
       onRenderCell: ({ date, cellType }) => {
         if (cellType !== 'day') return {}
-        const label = new Intl.DateTimeFormat(this.config.language, {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        }).format(date)
+        const label = this.dayLabelFormat.format(date)
         const disabled = this.config.allowedDates ? !this.config.allowedDates(nativeDateToISO(date)) : false
         return {
           attrs: disabled ? { 'aria-label': label, 'aria-disabled': 'true' } : { 'aria-label': label },
