@@ -72,7 +72,6 @@ export class Slider implements DsComponentInterface, FieldInterface {
   @Element() el!: HTMLStencilElement
   @AttachInternals() internals!: ElementInternals
 
-  focused = false
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
   @State() hasInvalidTextSlotContent = false
@@ -342,7 +341,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
 
   @Listen('click', { capture: true, target: 'document' })
   listenToClick(ev: UIEvent) {
-    if ((this.isDisabled || this.readonly) && ev.target === this.el) {
+    if (this.isInteractionBlocked && ev.target === this.el) {
       ev.preventDefault()
       ev.stopPropagation()
     }
@@ -404,21 +403,19 @@ export class Slider implements DsComponentInterface, FieldInterface {
    */
 
   private handleFocus = (ev: FocusEvent) => {
-    this.focused = true
-    if (!this.isDisabled && !this.readonly) {
+    if (!this.isInteractionBlocked) {
       this.dsFocus.emit(ev)
     }
   }
 
   private handleBlur = (ev: FocusEvent) => {
-    this.focused = false
-    if (!this.isDisabled && !this.readonly) {
+    if (!this.isInteractionBlocked) {
       this.dsBlur.emit(ev)
     }
   }
 
   private handleClick = (ev: MouseEvent) => {
-    if (!this.isDisabled && !this.readonly) {
+    if (!this.isInteractionBlocked) {
       this.dsClick.emit(ev)
     }
   }
@@ -432,6 +429,10 @@ export class Slider implements DsComponentInterface, FieldInterface {
     return this.disabled || this.fieldsetDisabled
   }
 
+  private get isInteractionBlocked(): boolean {
+    return this.isDisabled || this.readonly
+  }
+
   // Called from `componentDidLoad` on first load, and again from `connectedCallback` when reconnecting after a DOM move.
   private mountPicker() {
     if (!this.sliderEl) return
@@ -443,7 +444,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
       max: this.max,
       step: this.step,
       value: this.value,
-      disabled: this.isDisabled || this.readonly,
+      disabled: this.isInteractionBlocked,
       invalid: this.invalid || this.hasInvalidTextSlotContent,
       onInput: value => {
         this.dsInput.emit(value)
@@ -468,7 +469,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
   }
 
   private syncDisabledState() {
-    this.picker?.setDisabled(this.isDisabled || this.readonly)
+    this.picker?.setDisabled(this.isInteractionBlocked)
   }
 
   /**
@@ -479,7 +480,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
   render() {
     return (
       <Field
-        disabled={this.isDisabled || this.readonly}
+        disabled={this.isInteractionBlocked}
         color={this.color}
         invalid={this.invalid || this.hasInvalidTextSlotContent}
         label={this.label}

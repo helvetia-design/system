@@ -94,6 +94,11 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   @Type('string')
   readonly triggerLabel: string | undefined = undefined
 
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
   componentDidLoad(): void {
     this.wirePopupTrigger()
   }
@@ -113,6 +118,15 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
     if (isEscapeKey(ev)) {
       ev.stopPropagation()
       this.dismiss()
+    }
+  }
+
+  @ListenToBreakpoints()
+  listenToBreakpoint(breakpoints: DsBreakpoints): void {
+    const wasTouch = this.isTouch
+    this.isTouch = breakpoints.touch
+    if (wasTouch !== this.isTouch) {
+      this.isOpen = false
     }
   }
 
@@ -144,7 +158,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   /** Toggles the hint panel open or closed. */
   @Method()
   async toggle(): Promise<void> {
-    this.isOpen ? this.dismiss() : this.present()
+    return this.isOpen ? this.dismiss() : this.present()
   }
 
   /**
@@ -203,15 +217,6 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
    * ─────────────────────────────────────────────────────
    */
 
-  @ListenToBreakpoints()
-  listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    const wasTouch = this.isTouch
-    this.isTouch = breakpoints.touch
-    if (wasTouch !== this.isTouch) {
-      this.isOpen = false
-    }
-  }
-
   private wirePopupTrigger(): void {
     if (!this.isTouch && this.popupEl && this.triggerButtonEl) {
       this.popupEl.trigger = this.triggerButtonEl
@@ -238,6 +243,24 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
    * RENDER
    * ─────────────────────────────────────────────────────
    */
+
+  private renderContent(showClose: boolean) {
+    const hasHeader = !!this.label || this.hasTitle()
+
+    return (
+      <div class="hint-content">
+        {hasHeader && (
+          <div class="hint-header">
+            <div class="hint-title">{this.label || <slot name="title" />}</div>
+            {showClose && <ds-close onClick={this.handleCloseClick} />}
+          </div>
+        )}
+        <div class="hint-body">
+          <slot />
+        </div>
+      </div>
+    )
+  }
 
   render() {
     const closeLabel = this.closeLabel || this.innerCloseLabel
@@ -273,16 +296,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
             onDsWillPresent={this.handleWillPresent}
             onDsWillDismiss={this.handleWillDismiss}
           >
-            <div class="hint-content">
-              {(this.label || this.hasTitle()) && (
-                <div class="hint-header">
-                  <div class="hint-title">{this.label || <slot name="title" />}</div>
-                </div>
-              )}
-              <div class="hint-body">
-                <slot />
-              </div>
-            </div>
+            {this.renderContent(false)}
             <ds-button color="primary" class="hint-close-btn" onClick={this.handleCloseClick}>
               {closeLabel}
             </ds-button>
@@ -298,17 +312,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
             onDsWillPresent={this.handleWillPresent}
             onDsWillDismiss={this.handleWillDismiss}
           >
-            <div class="hint-content">
-              {(this.label || this.hasTitle()) && (
-                <div class="hint-header">
-                  <div class="hint-title">{this.label || <slot name="title" />}</div>
-                  <ds-close onClick={this.handleCloseClick} />
-                </div>
-              )}
-              <div class="hint-body">
-                <slot />
-              </div>
-            </div>
+            {this.renderContent(true)}
           </ds-popup>
         )}
       </Host>

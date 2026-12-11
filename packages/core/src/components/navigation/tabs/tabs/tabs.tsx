@@ -6,6 +6,8 @@ import {
   stopEventBubbling,
   byTagName,
   directChildren,
+  linkItemsToPanels,
+  nextRovingIndex,
   OneOf,
   Type,
   raf,
@@ -17,7 +19,6 @@ import {
   DsConfigObserver,
   DsConfigState,
   DsLanguage,
-  DsRegion,
   ListenToConfig,
   defaultConfig,
 } from '@global'
@@ -53,7 +54,13 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
   @Element() el!: HTMLStencilElement
 
   @State() language: DsLanguage = defaultConfig.language
-  @State() region: DsRegion = defaultConfig.region
+  @State() private canScrollLeft = false
+  @State() private canScrollRight = false
+
+  private tablistEl?: HTMLElement
+  private indicatorEl?: HTMLElement
+  private resizeObserver?: ResizeObserver
+  private stopWatching?: () => void
 
   /**
    * PUBLIC PROPERTY API
@@ -82,7 +89,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
   readonly inverted: boolean = false
 
   /**
-   * Accessible label for the navigation landmark (navigation variant only).
+   * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
    */
   @Prop()
   @Type('string')
@@ -115,22 +122,9 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
   @Event() dsChange!: EventEmitter<TabsChangeDetail>
 
   /**
-   * @internal define config for the component
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
    */
-  @Method()
-  @ListenToConfig()
-  async configChanged(state: DsConfigState): Promise<void> {
-    this.language = state.language
-    this.region = state.region
-  }
-
-  @State() private canScrollLeft = false
-  @State() private canScrollRight = false
-
-  private tablistEl?: HTMLElement
-  private indicatorEl?: HTMLElement
-  private resizeObserver?: ResizeObserver
-  private stopWatching?: () => void
 
   connectedCallback() {
     // Reconnecting after a DOM move: componentDidLoad only runs once, but disconnectedCallback tore down the listeners.
@@ -139,6 +133,11 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
       this.observeCurrent()
       this.updateChildren()
     }
+  }
+
+  componentWillLoad() {
+    // Before the first render, so scoped SSR can place the tabs into the named slot.
+    this.getTabs().forEach(tab => tab.setAttribute('slot', 'tab'))
   }
 
   componentDidLoad() {
@@ -161,11 +160,6 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
-   * PROPERTY VALIDATION
-   * ------------------------------------------------------
-   */
-
-  /**
    * PUBLIC LISTENERS
    * ─────────────────────────────────────────────────────
    */
@@ -174,6 +168,20 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
   listenToDsTabSelect(ev: CustomEvent<{ name: string }>) {
     stopEventBubbling(ev)
     this.activateTab(ev.detail.name)
+  }
+
+  /**
+   * PUBLIC METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  /**
+   * @internal define config for the component
+   */
+  @Method()
+  @ListenToConfig()
+  async configChanged(state: DsConfigState): Promise<void> {
+    this.language = state.language
   }
 
   /**
@@ -202,17 +210,9 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
       // Place ds-tab into the named tablist slot
       tab.setAttribute('slot', 'tab')
       tab.navigation = isNav
-
-      if (!isNav && tab.name) {
-        if (!tab.id) tab.id = `ds-tab-${tabIds++}`
-        const panel = panels.find(p => p.for === tab.name)
-        if (panel) {
-          if (!panel.id) panel.id = `ds-tab-panel-${tabIds++}`
-          tab.setAttribute('aria-controls', panel.id)
-          panel.setAttribute('aria-labelledby', tab.id)
-        }
-      }
     })
+
+    if (!isNav) linkItemsToPanels(tabs, panels, 'ds-tab', () => tabIds++)
 
     if (!isNav && !this.value) {
       const first = tabs[0]
@@ -330,23 +330,10 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
     if (this.isNavigation()) return
     const focusable = this.getTabs()
     const currentIndex = focusable.findIndex(t => t.name === this.value)
-
-    const isForward = this.vertical ? ev.key === 'ArrowDown' : ev.key === 'ArrowRight'
-    const isBackward = this.vertical ? ev.key === 'ArrowUp' : ev.key === 'ArrowLeft'
-
-    if (ev.key === 'Home') {
-      ev.preventDefault()
-      this.activateTab(focusable[0]?.name)
-    } else if (ev.key === 'End') {
-      ev.preventDefault()
-      this.activateTab(focusable[focusable.length - 1]?.name)
-    } else if (isForward) {
-      ev.preventDefault()
-      this.activateTab(focusable[(currentIndex + 1) % focusable.length]?.name)
-    } else if (isBackward) {
-      ev.preventDefault()
-      this.activateTab(focusable[(currentIndex - 1 + focusable.length) % focusable.length]?.name)
-    }
+    const nextIndex = nextRovingIndex(ev, focusable.length, currentIndex, this.vertical)
+    if (nextIndex === undefined) return
+    ev.preventDefault()
+    this.activateTab(focusable[nextIndex].name)
   }
 
   private handleSlotChange = () => {
@@ -366,6 +353,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
         id="tablist"
         part="tablist"
         role={isNav ? undefined : 'tablist'}
+        aria-label={isNav ? undefined : this.label || undefined}
         aria-orientation={!isNav && this.vertical ? 'vertical' : undefined}
         onKeyDown={this.handleKeyDown}
         ref={el => {

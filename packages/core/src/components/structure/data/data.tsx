@@ -25,6 +25,11 @@ export class Data implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
 
   /**
+   * PUBLIC PROPERTY API
+   * ─────────────────────────────────────────────────────
+   */
+
+  /**
    * If `true` the data list is horizontal instead of vertical.
    */
   @Prop({ reflect: true })
@@ -36,9 +41,26 @@ export class Data implements DsComponentInterface {
     this.syncItems()
   }
 
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
   componentDidLoad() {
     this.syncItems()
   }
+
+  /**
+   * EVENT HANDLERS
+   * ─────────────────────────────────────────────────────
+   */
+
+  private handleSlotChange = () => this.syncItems()
+
+  /**
+   * PRIVATE METHODS
+   * ─────────────────────────────────────────────────────
+   */
 
   /**
    * Marks the direct ds-data-item children as stacked while horizontal.
@@ -52,7 +74,10 @@ export class Data implements DsComponentInterface {
     })
   }
 
-  private handleSlotChange = () => this.syncItems()
+  /**
+   * RENDER
+   * ─────────────────────────────────────────────────────
+   */
 
   render() {
     return (
