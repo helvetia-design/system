@@ -126,6 +126,85 @@ test.describe('min/max/step', () => {
   })
 })
 
+test.describe('min/max/step changed at runtime', () => {
+  test('should clamp the value when max is lowered', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label" min="0" max="100" value="80"></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await slider.el.evaluate((el: HTMLDsSliderElement) => (el.max = 50))
+    await page.waitForChanges()
+
+    await slider.assertValue('50')
+    await expect(slider.handle).toHaveAttribute('aria-valuenow', '50.0')
+    await expect(slider.handle).toHaveAttribute('aria-valuemax', '50.0')
+  })
+
+  test('should move by a fractional step on ArrowRight', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label" min="0" max="100" value="10" step="0.5"></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+    const changeSpy = await slider.el.spyOnEvent('dsChange')
+
+    await slider.handle.focus()
+    await page.keyboard.press('ArrowRight')
+    await page.waitForChanges()
+
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail(10.5)
+  })
+
+  test('should jump to min on Home and to max on End', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label" min="10" max="90" value="50"></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+    const changeSpy = await slider.el.spyOnEvent('dsChange')
+
+    await slider.handle.focus()
+    await page.keyboard.press('Home')
+    await page.waitForChanges()
+    expect(changeSpy).toHaveReceivedEventDetail(10)
+    await slider.assertValue('10')
+
+    await page.keyboard.press('End')
+    await page.waitForChanges()
+    expect(changeSpy).toHaveReceivedEventDetail(90)
+    await slider.assertValue('90')
+    expect(changeSpy).toHaveReceivedEventTimes(2)
+  })
+})
+
+test.describe('debounce', () => {
+  test('should delay dsChange by the debounce time and emit the last value once', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label" value="10" debounce="1000"></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+    const changeSpy = await slider.el.spyOnEvent('dsChange')
+
+    await slider.handle.focus()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect.poll(() => changeSpy.length).toBe(1)
+    expect(changeSpy).toHaveReceivedEventDetail(13)
+  })
+
+  test('should apply a debounce that is set at runtime', async ({ page }) => {
+    await page.mount(`<ds-slider label="Label" value="10"></ds-slider>`)
+    const slider = new DsSlider(page.locator('ds-slider'))
+    const changeSpy = await slider.el.spyOnEvent('dsChange')
+
+    await slider.el.evaluate((el: HTMLDsSliderElement) => (el.debounce = 1000))
+    await page.waitForChanges()
+    await slider.handle.focus()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect.poll(() => changeSpy.length).toBe(1)
+    expect(changeSpy).toHaveReceivedEventDetail(13)
+  })
+})
+
 test.describe('out-of-range or off-step value assigned at runtime', () => {
   test('clamps a value above max in the property, attribute and form value', async ({ page }) => {
     await page.mount(`<form><ds-slider name="s" label="Label" min="0" max="100" value="50"></ds-slider></form>`)
@@ -229,9 +308,16 @@ test.describe('disabled', () => {
     await page.mount(`<ds-slider label="Label" value="42" disabled></ds-slider>`)
     const slider = new DsSlider(page.locator('ds-slider'))
     const inputSpy = await slider.el.spyOnEvent('dsInput')
+    const changeSpy = await slider.el.spyOnEvent('dsChange')
+
+    await slider.handle.click({ force: true })
+    await page.keyboard.press('ArrowRight')
+    await page.waitForChanges()
 
     await slider.assertToBeDisabled()
+    await slider.assertValue('42')
     expect(inputSpy).toHaveReceivedEventTimes(0)
+    expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {
@@ -266,9 +352,16 @@ test.describe('readonly', () => {
     await page.mount(`<ds-slider label="Label" value="42" readonly></ds-slider>`)
     const slider = new DsSlider(page.locator('ds-slider'))
     const inputSpy = await slider.el.spyOnEvent('dsInput')
+    const changeSpy = await slider.el.spyOnEvent('dsChange')
+
+    await slider.handle.click({ force: true })
+    await page.keyboard.press('ArrowRight')
+    await page.waitForChanges()
 
     await slider.assertToBeDisabled()
+    await slider.assertValue('42')
     expect(inputSpy).toHaveReceivedEventTimes(0)
+    expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 

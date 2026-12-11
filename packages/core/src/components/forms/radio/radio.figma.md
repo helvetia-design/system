@@ -5,7 +5,7 @@ Plan: `docs/plans/components/ds-radio-figma-plan.md` (gate decisions Q1–Q9 app
 (`radio-group/radio-group.figma.md`). Sets in build order: `Radio` → `RadioTile` → `RadioGroup`.
 
 ```yaml
-sets: # filled in by ds-figma-component-set
+sets: # filled in by ds-figma-build
   - name: Radio # default set, 42 variants (7 cols × 6 rows), stack 7220:1517
     axes: [checked, label position] # + state / disabled / invalid (states:, componentStates:)
     figmaComponentKey: 5a67312a6bbf11ae9d2f0a75bfe9d7b2221b7e8d
@@ -206,7 +206,7 @@ variations:
             snapshot: missing,
             nodeId: 'I7201:1524;2192:7515;2192:5066;7230:1980;2192:7499;7230:2042',
           } # absolute top-right
-  # radio.visual.html has no slot="hint" case — F10 (test-engineer) must add one before ds-figma-review
+  # radio.visual.html has no slot="hint" case — F10 must add one before ds-figma-review
 
 figmaStructure: # Radio default variant as built
   component: 'the COMPONENT is the label row: horizontal auto-layout, counter-axis center, itemSpacing Radio/Gap, padding top/bottom Radio/Padding/Block, minHeight Radio/MinHeight, no fill, no stroke, HUG × HUG'
@@ -1031,9 +1031,9 @@ measurements: # measured 03.12.2026 on the dev server (localhost:4000, radio.vis
   - `drawnState: default` although the row box is invisible in every state (shape-visibility rule
     has no state to switch to — hover only recolors the circle and the label).
   - RadioTile padding / border / radius as table-only `Tile ·` rows, not an extra drawn instance.
-- **Finding M1 (component-engineer, non-blocking):** `--ds-radio-min-height` (48) also applies to
+- **Finding M1 (code, non-blocking):** `--ds-radio-min-height` (48) also applies to
   tile labels, where it never binds (60 > 48).
-- **Finding M2 (component-engineer, non-blocking):** in a tile the hint is `position: absolute`
+- **Finding M2 (code, non-blocking):** in a tile the hint is `position: absolute`
   top-right (`radio.host.scss:121-127`) while `#slot` keeps `flex: 1` across the full width
   (measured: slot 50 → 582, hint 558 → 582 in a 600px tile) — a long label runs under the hint.
   No padding-right is reserved for it.
@@ -1046,7 +1046,7 @@ measurements: # measured 03.12.2026 on the dev server (localhost:4000, radio.vis
   7116:1033); RadioGroup columns `default · disabled · invalid · loading` (plan sketch had loading
   first). `label position=left|top` order = DOM reversed (hint, slot, input). Checked tiles take the
   tile hover/active border (CSS `label:hover` overrides the checked base border).
-- **Finding F11 (component-engineer / test-engineer):** RadioGroup disabled — the SCSS and Figma use
+- **Finding F11 (code / tests):** RadioGroup disabled — the SCSS and Figma use
   Form/Disabled/Color/* (Grey.6 #313131), but baseline `radio-field-disabled` shows #747474 and
   `radio-tile-disabled` shows the enabled colours. See `radio.figma-validation.md`.
 - **Tile-state repair 03.12.2026 (human gate decision, plan §3):** disabled and invalid tiles ignore

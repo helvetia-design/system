@@ -20,6 +20,8 @@
     @include vars.local(accordion-summary-color-active, var(--ds-accordion-summary-color-active));
     @include vars.local(accordion-radius, var(--ds-accordion-radius));
     @include vars.local(accordion-marker-color, var(--ds-accordion-marker-color-base));
+    @include vars.local(accordion-summary-color-disabled, var(--ds-accordion-summary-color-disabled));
+    @include vars.local(accordion-marker-color-disabled, var(--ds-accordion-marker-color-disabled));
   }
 }
 
@@ -35,6 +37,7 @@
   //
   // Header
   :host #header {
+    margin: 0; // global heading margins reach it in light DOM (scoped SSR)
     min-height: var(--_accordion-header-min-height);
     display: flex;
     justify-content: center;
@@ -68,8 +71,8 @@
     }
 
     @include hover {
-      &:hover,
-      &.is-hovered {
+      &:hover:not(:disabled),
+      &.is-hovered:not(:disabled) {
         color: var(--_accordion-summary-color-hover);
         ds-icon {
           --icon-color: var(--_accordion-summary-color-hover);
@@ -77,8 +80,8 @@
       }
     }
 
-    &:active,
-    &.is-pressed {
+    &:active:not(:disabled),
+    &.is-pressed:not(:disabled) {
       color: var(--_accordion-summary-color-active);
       ds-icon {
         --icon-color: var(--_accordion-summary-color-active);
@@ -107,6 +110,7 @@
   :host(.is-disabled) #summary:not(.ds-button) {
     cursor: default;
     pointer-events: none;
+    color: var(--_accordion-summary-color-disabled);
   }
 
   //
@@ -136,7 +140,14 @@
     --icon-color: var(--_accordion-marker-color);
   }
 
-  :host(:not(.is-button)[open]:not([open=' false '])) {
+  // After the base marker color: both rules have equal specificity, the later one wins.
+  :host(.is-disabled) #summary:not(.ds-button) #marker {
+    --icon-color: var(--_accordion-marker-color-disabled);
+  }
+
+  // Direct-child chains keep these state rules from reaching the internals of a nested accordion
+  // (scoped SSR renders the nested accordion's markup inside this host's light DOM).
+  :host(:not(.is-button)[open]) > #header > #summary {
     #marker {
       // ds-token-check: intentional — fixed marker geometry, not brand-themeable
       transform: rotate(180deg);
@@ -146,6 +157,12 @@
       // ds-token-check: intentional — fixed marker geometry, not brand-themeable
       transform: rotate(45deg);
     }
+  }
+
+  // Button mode: only the default caret rotates; custom button icons and plus markers stay as they are.
+  :host(.is-button[open]) > #header > #summary #marker.has-marker-caret {
+    // ds-token-check: intentional — fixed marker geometry, not brand-themeable
+    transform: rotate(180deg);
   }
 }
 
@@ -157,7 +174,7 @@
  * - Animates the `#content` element inside the shadow DOM
  */
 
-  :root {
+  :host {
     interpolate-size: allow-keywords;
   }
 
@@ -182,19 +199,19 @@
       visibility: hidden;
     }
 
-    :host(.is-animated[open]:not([open=' false '])) #content {
+    :host(.is-animated[open]) > #content {
       grid-template-rows: 1fr;
     }
 
-    :host(.is-animated[open]:not([open=' false '])) #content > #inner {
+    :host(.is-animated[open]) > #content > #inner {
       visibility: visible;
     }
 
-    :host(.is-animated[open]:not([open=' false ']):not(.is-animating)) #content {
+    :host(.is-animated[open]:not(.is-animating)) > #content {
       overflow: visible;
     }
 
-    :host(.is-animated.is-animating) #content {
+    :host(.is-animated.is-animating) > #content {
       overflow: hidden;
     }
   }

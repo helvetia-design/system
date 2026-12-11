@@ -2,6 +2,8 @@
 
 Package: `packages/core`
 
+Kind: architecture
+
 Date: 2026-08-06
 
 ## Status

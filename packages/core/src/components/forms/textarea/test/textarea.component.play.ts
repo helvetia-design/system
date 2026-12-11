@@ -74,7 +74,11 @@ test.describe('disabled', () => {
     const textarea = new DsTextarea(page.locator('ds-textarea'))
     const inputSpy = await textarea.el.spyOnEvent('dsInput')
 
+    await textarea.nativeTextarea.click({ force: true })
+    await page.keyboard.type('x')
+
     await textarea.assertToBeDisabled()
+    await textarea.assertValue('Fixed')
     expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
@@ -102,6 +106,54 @@ test.describe('disabled', () => {
     await page.waitForChanges()
 
     expect(await getFormEntries(page)).toEqual([['field', 'initial']])
+  })
+})
+
+test.describe('readonly', () => {
+  test('should not change value or fire dsChange when readonly', async ({ page }) => {
+    await page.mount(`<ds-textarea label="Label" value="Fixed" readonly></ds-textarea>`)
+    const textarea = new DsTextarea(page.locator('ds-textarea'))
+    const changeSpy = await textarea.el.spyOnEvent('dsChange')
+
+    await textarea.nativeTextarea.click()
+    await expect(textarea.nativeTextarea).toBeFocused()
+    await page.keyboard.type('typed')
+    await textarea.blur()
+
+    await expect(textarea.nativeTextarea).toHaveJSProperty('readOnly', true)
+    await textarea.assertValue('Fixed')
+    await expect(textarea.el).toHaveJSProperty('value', 'Fixed')
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('debounce', () => {
+  test('should delay dsChange by the debounce time', async ({ page }) => {
+    await page.mount(`<ds-textarea label="Label" debounce="1000"></ds-textarea>`)
+    const textarea = new DsTextarea(page.locator('ds-textarea'))
+    const changeSpy = await textarea.el.spyOnEvent('dsChange')
+
+    await textarea.nativeTextarea.pressSequentially('abc')
+    await textarea.blur()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect.poll(() => changeSpy.length).toBe(1)
+    expect(changeSpy).toHaveReceivedEventDetail('abc')
+  })
+
+  test('should apply a debounce that is set at runtime', async ({ page }) => {
+    await page.mount(`<ds-textarea label="Label"></ds-textarea>`)
+    const textarea = new DsTextarea(page.locator('ds-textarea'))
+    const changeSpy = await textarea.el.spyOnEvent('dsChange')
+
+    await textarea.el.evaluate((el: HTMLDsTextareaElement) => (el.debounce = 1000))
+    await page.waitForChanges()
+    await textarea.nativeTextarea.pressSequentially('abc')
+    await textarea.blur()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect.poll(() => changeSpy.length).toBe(1)
+    expect(changeSpy).toHaveReceivedEventDetail('abc')
   })
 })
 

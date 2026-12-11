@@ -3,8 +3,11 @@ import { PageObject } from './page-object'
 import { E2ELocator } from '../page/utils'
 
 export class DsSteps extends PageObject {
+  readonly steplist: Locator
+
   constructor(el: E2ELocator) {
     super(el)
+    this.steplist = el.locator('[part="steplist"]')
   }
 
   step(name: string): Locator {

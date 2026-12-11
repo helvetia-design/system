@@ -35,7 +35,7 @@ export const assertHydrated = async (page: Page) => {
   const leftoverCIds = await page.evaluate(() => {
     const countIn = (root: Document | ShadowRoot): number => {
       let count = root.querySelectorAll('[c-id]').length
-      for (const el of root.querySelectorAll('*')) {
+      for (const el of Array.from(root.querySelectorAll('*'))) {
         if (el.shadowRoot) count += countIn(el.shadowRoot)
       }
       return count
@@ -45,7 +45,9 @@ export const assertHydrated = async (page: Page) => {
   if (leftoverCIds > 0) {
     throw new Error(
       `assertHydrated: ${leftoverCIds} leftover c-id attribute(s) after hydration — the client re-rendered ` +
-        'instead of adopting the server-rendered markup, duplicating content',
+        'instead of adopting the server-rendered markup, duplicating content. If every SSR test fails this way, ' +
+        'the server was built without the hydrate target — restart it with DS_SSR_TESTING=true ' +
+        '(a plain `pnpm start` server that Playwright reused lacks it).',
     )
   }
 }

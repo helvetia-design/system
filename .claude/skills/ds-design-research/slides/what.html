@@ -1,0 +1,23 @@
+<section id="what" style="display: flex; flex-direction: row; align-items: center; gap: 96px">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 28px">
+    <p class="eyebrow">What it is</p>
+    <h2>The answer to what the user just did</h2>
+    <p class="lead">It appears by itself at the top of the page, across the full width, and speaks for the system.</p>
+  </div>
+  <div class="card cov-card">
+    <p class="def">Short feedback after an action. It never asks a question and never blocks the page.</p>
+    <p class="lab">Triggered by</p>
+    <p>The system, after the user sends a form, saves, uploads or loses the connection.</p>
+    <p class="lab">Example</p>
+    <p>“Your claim was sent.” · “Your changes could not be saved.”</p>
+    <p class="lab">Stays</p>
+    <p>A few seconds, or until the user closes it.</p>
+    <p class="lab">Not for</p>
+    <p>News and promotions (snackbar) or help before an action (hint).</p>
+  </div>
+  <aside>
+    ds-toast: system feedback placed by the alert container, fixed at the top of the viewport with a 16px offset and the
+    full container width. Props in scope: color (primary, info, success, warning, danger), heading, message, action,
+    closable, duration, icon. The timer pauses on hover and on keyboard focus.
+  </aside>
+</section>

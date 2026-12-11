@@ -441,7 +441,7 @@ readonly elementType: ButtonElementType = 'button'
 
 Available validators from `@utils`:
 
-- `@Type('string' | 'number' | 'boolean')` — primitive type
+- `@Type('string' | 'number' | 'boolean')` — primitive type; `@Type(['string', 'number'])` for a union such as `string | number`
 - `@OneOf(CONST_ARRAY)` — enum / allowed values
 - `@Required()` — value must not be empty; combine with `@Type`/`@OneOf` for required props
 - `@Pattern(regex)`, `@Url()`, `@DateValue()`, `@IsoDate()`, `@ArrayOf('type')`, `@GreaterThan(n)`, `@LessThan(n)` — additional checks

@@ -257,7 +257,7 @@ export class Textarea implements DsComponentInterface, FieldInterface, FormContr
   readonly wrap?: TextareaWrap
 
   /**
-   * Emitted when a keyboard input occurred.
+   * Emitted when the control loses focus.
    */
   @Event() dsBlur!: EventEmitter<TextareaBlurDetail>
 

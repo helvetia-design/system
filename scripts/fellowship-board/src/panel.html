@@ -56,20 +56,6 @@
       .letter {
         position: relative;
       }
-      .letter .badge {
-        position: absolute;
-        right: -5px;
-        bottom: -5px;
-        min-width: 15px;
-        height: 15px;
-        padding: 0 3px;
-        border-radius: 999px;
-        font: 700 9px/15px var(--orca-font-sans, system-ui, sans-serif);
-        text-align: center;
-        color: var(--fg);
-        background: var(--orca-background);
-        border: 1px solid var(--line);
-      }
       .title h1 {
         margin: 0;
         font-size: 19px;
@@ -477,19 +463,9 @@
   <body>
     <main id="app" aria-live="polite"></main>
     <script>
-      const AGENTS = {
-        'orchestrator': ['👑', 'Guild Master'],
-        'architect': ['⚔️', 'Sir Plans-a-Lot'],
-        'component-engineer': ['🧙', 'Brick Wizard'],
-        'test-engineer': ['🧪', 'Potion Taster'],
-        'a11y-expert': ['🛡️', 'Tab Knight'],
-        'token-engineer': ['🧝', 'J.R.R. Token'],
-        'documentation-engineer': ['📜', 'Scroll Keeper'],
-        'ux-designer': ['🧚', 'Pixel Fairy'],
-        'issue-manager': ['🗺️', 'Quest Master'],
-        'magpie': ['🐦‍⬛', 'Loot Raven'],
-        'human': ['⛔', 'Human'],
-      }
+      // ▶ runs in the main session, 🔍 an isolated reviewer, 📦 an isolated build, ⛔ the human.
+      const KINDS = { main: '▶', review: '🔍', isolate: '📦', gate: '⛔' }
+      const KTOK = n => `${(n / 1000).toFixed(1)}k`
       const LABEL = {
         todo: 'Up next',
         working: 'Working',
@@ -578,29 +554,25 @@
       }
 
       function card(item, ref) {
-        const [emoji, name] = AGENTS[item.agent] || ['•', item.agent]
-        const tokens = item.tokens ? `${(item.tokens / 1000).toFixed(1)}k tokens` : ''
+        const label = item.label
+        const tokens = item.tokens ? `${KTOK(item.tokens)} context` : ''
         const when = [item.status !== 'todo' ? ago(item.at) : '', took(item), tokens].filter(Boolean).join(' · ')
+        const what = [item.skill, item.cond ? `if: ${item.cond}` : ''].filter(Boolean).join(' · ')
         return h(
           'div',
           { 'class': 'card', 'data-status': item.status },
-          h('div', { 'class': 'avatar', 'aria-hidden': 'true' }, emoji),
-          h('div', { class: 'action' }, item.action),
+          h('div', { 'class': 'avatar', 'aria-hidden': 'true' }, KINDS[item.kind]),
+          h('div', { class: 'action' }, label),
           h('span', { class: 'chip' }, LABEL[item.status] || item.status),
-          h('div', { class: 'who' }, name + (when ? ` · ${when}` : '')),
-          item.status === 'done' ? retro(ref, item.action) : null,
+          h('div', { class: 'who' }, [what, when].filter(Boolean).join(' · ')),
+          item.status === 'done' ? retro(ref, label) : null,
           item.info && item.status !== 'todo' ? h('div', { class: 'info' }, item.info) : null,
         )
       }
 
-      /** The workflow's emoji with its letter as a corner badge; the letter alone on older boards. */
+      /** The playbook's emoji. */
       function tile(board, small) {
-        return h(
-          'span',
-          { class: 'letter' + (small ? ' small' : ''), title: `Workflow ${board.workflow}` },
-          board.icon || board.workflow,
-          board.icon ? h('span', { class: 'badge' }, board.workflow) : null,
-        )
+        return h('span', { class: 'letter' + (small ? ' small' : ''), title: board.playbook }, board.icon || '📘')
       }
 
       /** One row per session when more than one runs; the most urgent status shows as its chip. */
@@ -673,6 +645,7 @@
             'div',
             { class: 'meta' },
             h('span', {}, `${done} of ${board.steps.length} steps`),
+            board.tokens ? h('span', { title: 'Main session context' }, `${KTOK(board.tokens)} context`) : null,
             h('span', {}, `${pct}%`),
           ),
           h(
@@ -715,7 +688,7 @@
               { class: 'empty' },
               h('div', { class: 'big' }, '🧱'),
               h('div', {}, 'No quest in this workspace.'),
-              h('code', {}, 'node scripts/fellowship-board/board.mjs start <workflow> <component>'),
+              h('code', {}, 'node scripts/fellowship-board/board.mjs start <playbook> <component>'),
             ),
           )
           return

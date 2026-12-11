@@ -113,7 +113,7 @@ export namespace Components {
      */
     interface DsAccordion {
         /**
-          * Displays the summary as a button and hides the default marker.
+          * Displays the summary as a button.
           * @default false
          */
         "button": boolean;
@@ -123,12 +123,12 @@ export namespace Components {
          */
         "buttonColor": AccordionButtonColor;
         /**
-          * BalIcon of the close trigger button
+          * `ds-icon` name of the close trigger button
           * @default ''
          */
         "buttonIconClose": string;
         /**
-          * BalIcon of the open trigger button
+          * `ds-icon` name of the open trigger button
           * @default ''
          */
         "buttonIconOpen": string;
@@ -143,7 +143,7 @@ export namespace Components {
          */
         "buttonLabelOpen": string;
         /**
-          * The size of the button. Only applies if `button` is `true`.
+          * The size of the button. Only applies if `button` is `true`. The value `xl` is deprecated and renders as `lg`. Removed in 1.0.0.
          */
         "buttonSize"?: AccordionButtonSize;
         /**
@@ -168,7 +168,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * The marker variant. Only applies if `button` is `false`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If unset the caret is used, `plus` shows a plus icon, `plus-minus` shows a plus icon when closed and a minus icon when open, and `none` hides the marker. In `button` mode the marker is shown next to the label unless `none`, and is replaced by the button icons if set.
          */
         "marker"?: AccordionMarker;
         /**
@@ -221,7 +221,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross. `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
          */
         "marker"?: AccordionMarker;
         /**
@@ -591,7 +591,7 @@ export namespace Components {
          */
         "size"?: ButtonSize;
         /**
-          * If `true` the width of the buttons is limited
+          * If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.
           * @default false
          */
         "square": boolean;
@@ -827,6 +827,16 @@ export namespace Components {
          */
         "carouselVariant": CarouselVariant;
         /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count": number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide": { slide: string; slideOf: string };
+        /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
          */
@@ -1011,7 +1021,7 @@ export namespace Components {
          */
         "labelPosition": CheckboxLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading spinner after the checkboxes.
           * @default false
          */
         "loading": boolean;
@@ -1067,6 +1077,11 @@ export namespace Components {
           * Define the size of the button variant. Only applicable if `button` is `true`.
          */
         "buttonSize"?: CloseButtonSize;
+        /**
+          * Accessible name and tooltip text of the close button. When omitted the label is localised from the language config.
+          * @default undefined
+         */
+        "closeLabel": string | undefined;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true` the close component will be disabled and not interactive.
@@ -1091,13 +1106,16 @@ export namespace Components {
           * Defines the positioning like center, end or default to start.
          */
         "align"?: ContentAlignment;
+        /**
+          * @deprecated Use align instead. Removed in 1.0.0.
+         */
         "alignment"?: StackAlignment;
         /**
           * Defines the direction of the child elements. Default is column.
          */
         "direction"?: StackDirection;
         /**
-          * **Deprecated:** Use direction instead.
+          * @deprecated Use direction instead. Removed in 1.0.0.
          */
         "layout"?: StackLayout;
         /**
@@ -1502,7 +1520,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+          * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
           * @default ''
          */
         "dropZoneLabel": string;
@@ -1574,11 +1592,11 @@ export namespace Components {
         "value": File[];
     }
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface DsHeading {
         /**
-          * The actual heading level used in the HTML markup.
+          * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
          */
         "autoLevel"?: HeadingVisualLevel;
         /**
@@ -1606,7 +1624,7 @@ export namespace Components {
          */
         "space"?: HeadingSpace;
         /**
-          * If `true` the heading gets displayed slimmer.
+          * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
           * @default false
          */
         "subtitle": boolean;
@@ -1668,7 +1686,7 @@ export namespace Components {
     interface DsHintTitle {
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * Icon displays SVG icons with customizable color, size and rotation.
      */
     interface DsIcon {
         /**
@@ -1896,7 +1914,7 @@ export namespace Components {
         "value": string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface DsItem {
         /**
@@ -1933,7 +1951,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * The semantic heading level of the label element.
+          * The semantic heading level of the label element. Defaults to `h5`.
          */
         "labelLevel"?: ItemLabelLevel;
         /**
@@ -1990,7 +2008,7 @@ export namespace Components {
          */
         "noWrap": boolean;
         /**
-          * If `true` the form control needs to be filled. If it is set to `false` an optional label is added to the label..
+          * If `true` the form control needs to be filled. If it is set to `false`, the label shows a localized "(optional)" suffix.
           * @default true
          */
         "required": boolean;
@@ -2305,7 +2323,7 @@ export namespace Components {
          */
         "size"?: PaginationSize;
         /**
-          * If 'true, the pagination will be sticky to the top
+          * If `true`, the pagination will be sticky to the top.
           * @default false
          */
         "sticky": boolean;
@@ -3270,7 +3288,7 @@ export namespace Components {
         "visible": boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -3312,6 +3330,9 @@ export namespace Components {
           * Defines the text positioning like center, right or default to start. `stretch` makes children fill the cross axis.
          */
         "align"?: StackAlignment;
+        /**
+          * @deprecated Use align instead. Removed in 1.0.0.
+         */
         "alignment"?: StackAlignment;
         /**
           * Defines the direction of the child elements. Default is column.
@@ -3354,7 +3375,11 @@ export namespace Components {
         "useWrap": boolean;
     }
     /**
-     * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
+     * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
+     * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
+     * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
+     * its link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's
+     * accessible name, so it is hidden visually (not removed) on mobile.
      */
     interface DsStep {
         /**
@@ -3362,6 +3387,7 @@ export namespace Components {
           * @default 0
          */
         "activeIndex": number;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true`, the step cannot be selected.
           * @default false
@@ -3388,10 +3414,15 @@ export namespace Components {
          */
         "invalid": boolean;
         /**
-          * Visible text label displayed below the circle.
+          * Visible text label displayed below the circle. It is the accessible name of the tab in panels mode, so set it there; without it a visually hidden "Step n" is used and a warning is logged. Unused in navigation mode (the slotted `<a>` is the label).
           * @default ''
          */
         "label": string;
+        /**
+          * Set by ds-steps on the last visible step, which has no connector to a next step.
+          * @default false
+         */
+        "last": boolean;
         /**
           * Unique name that links this step to a ds-step-panel[for] of the same value.
          */
@@ -3428,14 +3459,17 @@ export namespace Components {
     }
     /**
      * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
+     * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+     * when no step has it.
      */
     interface DsSteps {
         /**
           * Accent color applied to inactive circles and connector lines.
          */
         "color"?: StepsColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label of the tablist (panels variant) or the navigation landmark (navigation variant). The navigation landmark falls back to a translated "Steps".
           * @default ''
          */
         "label": string;
@@ -3518,7 +3552,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
           * @default ''
          */
         "label": string;
@@ -3542,7 +3576,7 @@ export namespace Components {
      */
     interface DsTag {
         /**
-          * The theme type of the tag.
+          * If `true` the tag shows a close button.
           * @default false
          */
         "closable": boolean;
@@ -3550,6 +3584,7 @@ export namespace Components {
           * The theme type of the tag.
          */
         "color"?: TagColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
           * @default false
@@ -3574,7 +3609,7 @@ export namespace Components {
      */
     interface DsText {
         /**
-          * If `true` the component gets a invalid style.
+          * Text alignment.
          */
         "align"?: TextAlign;
         /**
@@ -3587,7 +3622,7 @@ export namespace Components {
          */
         "color"?: TextColor;
         /**
-          * If `true` the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the text uses the disabled color. It wins over `invalid`, `inverted` and `color`. On dark backgrounds, combine it with `inverted` for the inverted disabled color.
           * @default false
          */
         "disabled": boolean;
@@ -3840,7 +3875,7 @@ export namespace Components {
         "visible": boolean;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface DsToggle {
         /**
@@ -4601,7 +4636,7 @@ declare global {
         new (): HTMLDsFileUploadElement;
     };
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface HTMLDsHeadingElement extends Components.DsHeading, HTMLStencilElement {
     }
@@ -4641,7 +4676,7 @@ declare global {
         new (): HTMLDsHintTitleElement;
     };
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * Icon displays SVG icons with customizable color, size and rotation.
      */
     interface HTMLDsIconElement extends Components.DsIcon, HTMLStencilElement {
     }
@@ -4678,7 +4713,7 @@ declare global {
         "dsClick": ButtonClickDetail;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface HTMLDsItemElement extends Components.DsItem, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsItemElementEventMap>(type: K, listener: (this: HTMLDsItemElement, ev: DsItemCustomEvent<HTMLDsItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5106,6 +5141,8 @@ declare global {
         "dsCloseClick": SnackbarCloseClickDetail;
         "dsActionClick": SnackbarActionClickDetail;
         "dsDidLoad": void;
+        "dsDidPause": void;
+        "dsDidResume": void;
     }
     /**
      * Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.
@@ -5125,7 +5162,7 @@ declare global {
         new (): HTMLDsSnackbarElement;
     };
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface HTMLDsSpinnerElement extends Components.DsSpinner, HTMLStencilElement {
     }
@@ -5146,7 +5183,11 @@ declare global {
         "dsStepSelect": { name: string };
     }
     /**
-     * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
+     * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
+     * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
+     * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
+     * its link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's
+     * accessible name, so it is hidden visually (not removed) on mobile.
      */
     interface HTMLDsStepElement extends Components.DsStep, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsStepElementEventMap>(type: K, listener: (this: HTMLDsStepElement, ev: DsStepCustomEvent<HTMLDsStepElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5176,6 +5217,8 @@ declare global {
     }
     /**
      * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
+     * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+     * when no step has it.
      */
     interface HTMLDsStepsElement extends Components.DsSteps, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsStepsElementEventMap>(type: K, listener: (this: HTMLDsStepsElement, ev: DsStepsCustomEvent<HTMLDsStepsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5334,7 +5377,7 @@ declare global {
         "dsFocus": ToggleFocusDetail;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface HTMLDsToggleElement extends Components.DsToggle, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsToggleElementEventMap>(type: K, listener: (this: HTMLDsToggleElement, ev: DsToggleCustomEvent<HTMLDsToggleElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5461,7 +5504,7 @@ declare namespace LocalJSX {
      */
     interface DsAccordion {
         /**
-          * Displays the summary as a button and hides the default marker.
+          * Displays the summary as a button.
           * @default false
          */
         "button"?: boolean;
@@ -5471,12 +5514,12 @@ declare namespace LocalJSX {
          */
         "buttonColor"?: AccordionButtonColor;
         /**
-          * BalIcon of the close trigger button
+          * `ds-icon` name of the close trigger button
           * @default ''
          */
         "buttonIconClose"?: string;
         /**
-          * BalIcon of the open trigger button
+          * `ds-icon` name of the open trigger button
           * @default ''
          */
         "buttonIconOpen"?: string;
@@ -5491,7 +5534,7 @@ declare namespace LocalJSX {
          */
         "buttonLabelOpen"?: string;
         /**
-          * The size of the button. Only applies if `button` is `true`.
+          * The size of the button. Only applies if `button` is `true`. The value `xl` is deprecated and renders as `lg`. Removed in 1.0.0.
          */
         "buttonSize"?: AccordionButtonSize;
         /**
@@ -5515,7 +5558,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * The marker variant. Only applies if `button` is `false`. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If unset the caret is used, `plus` shows a plus icon, `plus-minus` shows a plus icon when closed and a minus icon when open, and `none` hides the marker. In `button` mode the marker is shown next to the label unless `none`, and is replaced by the button icons if set.
          */
         "marker"?: AccordionMarker;
         /**
@@ -5531,7 +5574,7 @@ declare namespace LocalJSX {
          */
         "onDsOpened"?: (event: DsAccordionCustomEvent<AccordionToggleDetail>) => void;
         /**
-          * Emitted when the input value has changed.
+          * Emitted when the accordion is opened or closed.
          */
         "onDsToggle"?: (event: DsAccordionCustomEvent<AccordionToggleDetail>) => void;
         /**
@@ -5579,7 +5622,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * The marker variant. If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus` a plus icon for closed and a minus icon for open state is used.
+          * The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross. `plus-minus`: a plus when closed and a minus when open. `none`: no marker.
          */
         "marker"?: AccordionMarker;
         /**
@@ -5997,7 +6040,7 @@ declare namespace LocalJSX {
          */
         "size"?: ButtonSize;
         /**
-          * If `true` the width of the buttons is limited
+          * If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.
           * @default false
          */
         "square"?: boolean;
@@ -6236,6 +6279,16 @@ declare namespace LocalJSX {
          */
         "carouselVariant"?: CarouselVariant;
         /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count"?: number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide"?: { slide: string; slideOf: string };
+        /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
          */
@@ -6333,7 +6386,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the checkbox loses focus.
          */
         "onDsBlur"?: (event: DsCheckboxCustomEvent<CheckboxBlurDetail>) => void;
         /**
@@ -6341,7 +6394,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsCheckboxCustomEvent<CheckboxChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the checkbox has focus.
          */
         "onDsFocus"?: (event: DsCheckboxCustomEvent<CheckboxFocusDetail>) => void;
         /**
@@ -6443,7 +6496,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: CheckboxLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading spinner after the checkboxes.
           * @default false
          */
         "loading"?: boolean;
@@ -6453,7 +6506,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when focus leaves the group.
          */
         "onDsBlur"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupBlurDetail>) => void;
         /**
@@ -6461,7 +6514,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupChangeDetail>) => void;
         /**
-          * Emitted when the input has focus.
+          * Emitted when focus enters the group.
          */
         "onDsFocus"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupFocusDetail>) => void;
         /**
@@ -6512,6 +6565,11 @@ declare namespace LocalJSX {
          */
         "buttonSize"?: CloseButtonSize;
         /**
+          * Accessible name and tooltip text of the close button. When omitted the label is localised from the language config.
+          * @default undefined
+         */
+        "closeLabel"?: string | undefined;
+        /**
           * If `true` the close component will be disabled and not interactive.
           * @default false
          */
@@ -6534,13 +6592,16 @@ declare namespace LocalJSX {
           * Defines the positioning like center, end or default to start.
          */
         "align"?: ContentAlignment;
+        /**
+          * @deprecated Use align instead. Removed in 1.0.0.
+         */
         "alignment"?: StackAlignment;
         /**
           * Defines the direction of the child elements. Default is column.
          */
         "direction"?: StackDirection;
         /**
-          * **Deprecated:** Use direction instead.
+          * @deprecated Use direction instead. Removed in 1.0.0.
          */
         "layout"?: StackLayout;
         /**
@@ -6977,7 +7038,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+          * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
           * @default ''
          */
         "dropZoneLabel"?: string;
@@ -7077,11 +7138,11 @@ declare namespace LocalJSX {
         "value"?: File[];
     }
     /**
-     * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+     * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
      */
     interface DsHeading {
         /**
-          * The actual heading level used in the HTML markup.
+          * Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.
          */
         "autoLevel"?: HeadingVisualLevel;
         /**
@@ -7109,7 +7170,7 @@ declare namespace LocalJSX {
          */
         "space"?: HeadingSpace;
         /**
-          * If `true` the heading gets displayed slimmer.
+          * If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.
           * @default false
          */
         "subtitle"?: boolean;
@@ -7158,7 +7219,7 @@ declare namespace LocalJSX {
     interface DsHintTitle {
     }
     /**
-     * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+     * Icon displays SVG icons with customizable color, size and rotation.
      */
     interface DsIcon {
         /**
@@ -7335,7 +7396,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the input loses focus.
          */
         "onDsBlur"?: (event: DsInputCustomEvent<InputBlurDetail>) => void;
         /**
@@ -7351,7 +7412,7 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsInputCustomEvent<InputFocusDetail>) => void;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted on every edit of the input text, before the value is committed.
          */
         "onDsInput"?: (event: DsInputCustomEvent<InputInputDetail>) => void;
         /**
@@ -7400,7 +7461,7 @@ declare namespace LocalJSX {
         "value"?: string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface DsItem {
         /**
@@ -7437,7 +7498,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * The semantic heading level of the label element.
+          * The semantic heading level of the label element. Defaults to `h5`.
          */
         "labelLevel"?: ItemLabelLevel;
         /**
@@ -7497,7 +7558,7 @@ declare namespace LocalJSX {
          */
         "noWrap"?: boolean;
         /**
-          * If `true` the form control needs to be filled. If it is set to `false` an optional label is added to the label..
+          * If `true` the form control needs to be filled. If it is set to `false`, the label shows a localized "(optional)" suffix.
           * @default true
          */
         "required"?: boolean;
@@ -7832,7 +7893,7 @@ declare namespace LocalJSX {
          */
         "size"?: PaginationSize;
         /**
-          * If 'true, the pagination will be sticky to the top
+          * If `true`, the pagination will be sticky to the top.
           * @default false
          */
         "sticky"?: boolean;
@@ -8464,7 +8525,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the control loses focus.
          */
         "onDsBlur"?: (event: DsSegmentCustomEvent<SegmentBlurDetail>) => void;
         /**
@@ -8905,6 +8966,8 @@ declare namespace LocalJSX {
          */
         "onDsCloseClick"?: (event: DsSnackbarCustomEvent<SnackbarCloseClickDetail>) => void;
         "onDsDidLoad"?: (event: DsSnackbarCustomEvent<void>) => void;
+        "onDsDidPause"?: (event: DsSnackbarCustomEvent<void>) => void;
+        "onDsDidResume"?: (event: DsSnackbarCustomEvent<void>) => void;
         /**
           * Defines the svg content of the icon
           * @default ''
@@ -8916,7 +8979,7 @@ declare namespace LocalJSX {
         "visible"?: boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         /**
@@ -8957,6 +9020,9 @@ declare namespace LocalJSX {
           * Defines the text positioning like center, right or default to start. `stretch` makes children fill the cross axis.
          */
         "align"?: StackAlignment;
+        /**
+          * @deprecated Use align instead. Removed in 1.0.0.
+         */
         "alignment"?: StackAlignment;
         /**
           * Defines the direction of the child elements. Default is column.
@@ -8999,7 +9065,11 @@ declare namespace LocalJSX {
         "useWrap"?: boolean;
     }
     /**
-     * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
+     * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
+     * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
+     * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
+     * its link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's
+     * accessible name, so it is hidden visually (not removed) on mobile.
      */
     interface DsStep {
         /**
@@ -9033,10 +9103,15 @@ declare namespace LocalJSX {
          */
         "invalid"?: boolean;
         /**
-          * Visible text label displayed below the circle.
+          * Visible text label displayed below the circle. It is the accessible name of the tab in panels mode, so set it there; without it a visually hidden "Step n" is used and a warning is logged. Unused in navigation mode (the slotted `<a>` is the label).
           * @default ''
          */
         "label"?: string;
+        /**
+          * Set by ds-steps on the last visible step, which has no connector to a next step.
+          * @default false
+         */
+        "last"?: boolean;
         /**
           * Unique name that links this step to a ds-step-panel[for] of the same value.
          */
@@ -9077,6 +9152,8 @@ declare namespace LocalJSX {
     }
     /**
      * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
+     * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+     * when no step has it.
      */
     interface DsSteps {
         /**
@@ -9084,7 +9161,7 @@ declare namespace LocalJSX {
          */
         "color"?: StepsColor;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label of the tablist (panels variant) or the navigation landmark (navigation variant). The navigation landmark falls back to a translated "Steps".
           * @default ''
          */
         "label"?: string;
@@ -9174,7 +9251,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * Accessible label for the navigation landmark (navigation variant only).
+          * Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).
           * @default ''
          */
         "label"?: string;
@@ -9202,7 +9279,7 @@ declare namespace LocalJSX {
      */
     interface DsTag {
         /**
-          * The theme type of the tag.
+          * If `true` the tag shows a close button.
           * @default false
          */
         "closable"?: boolean;
@@ -9216,7 +9293,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * Emitted when the input got clicked.
+          * Emitted when the close button of the tag is clicked.
          */
         "onDsCloseClick"?: (event: DsTagCustomEvent<TagCloseClickDetail>) => void;
         /**
@@ -9238,7 +9315,7 @@ declare namespace LocalJSX {
      */
     interface DsText {
         /**
-          * If `true` the component gets a invalid style.
+          * Text alignment.
          */
         "align"?: TextAlign;
         /**
@@ -9251,7 +9328,7 @@ declare namespace LocalJSX {
          */
         "color"?: TextColor;
         /**
-          * If `true` the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the text uses the disabled color. It wins over `invalid`, `inverted` and `color`. On dark backgrounds, combine it with `inverted` for the inverted disabled color.
           * @default false
          */
         "disabled"?: boolean;
@@ -9384,7 +9461,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the control loses focus.
          */
         "onDsBlur"?: (event: DsTextareaCustomEvent<TextareaBlurDetail>) => void;
         /**
@@ -9525,7 +9602,7 @@ declare namespace LocalJSX {
         "visible"?: boolean;
     }
     /**
-     * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+     * Toggle renders a switch-like form control for toggling between on/off states.
      */
     interface DsToggle {
         /**
@@ -9805,6 +9882,7 @@ declare namespace LocalJSX {
         "carouselVariant": CarouselVariant;
         "navigation": boolean;
         "index": number;
+        "count": number;
         "name": string;
         "selected": boolean;
         "src": string;
@@ -9859,6 +9937,7 @@ declare namespace LocalJSX {
         "button": boolean;
         "buttonColor": ButtonColor;
         "buttonSize": CloseButtonSize;
+        "closeLabel": string | undefined;
     }
     interface DsContentAttributes {
         "layout": StackLayout;
@@ -10316,6 +10395,7 @@ declare namespace LocalJSX {
         "invalid": boolean;
         "label": string;
         "name": string;
+        "last": boolean;
         "navigation": boolean;
         "selected": boolean;
         "vertical": boolean;
@@ -10666,7 +10746,7 @@ declare module "@stencil/core" {
              */
             "ds-file-upload": LocalJSX.IntrinsicElements["ds-file-upload"] & JSXBase.HTMLAttributes<HTMLDsFileUploadElement>;
             /**
-             * Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.
+             * Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.
              */
             "ds-heading": LocalJSX.IntrinsicElements["ds-heading"] & JSXBase.HTMLAttributes<HTMLDsHeadingElement>;
             /**
@@ -10686,7 +10766,7 @@ declare module "@stencil/core" {
              */
             "ds-hint-title": LocalJSX.IntrinsicElements["ds-hint-title"] & JSXBase.HTMLAttributes<HTMLDsHintTitleElement>;
             /**
-             * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+             * Icon displays SVG icons with customizable color, size and rotation.
              */
             "ds-icon": LocalJSX.IntrinsicElements["ds-icon"] & JSXBase.HTMLAttributes<HTMLDsIconElement>;
             /**
@@ -10694,7 +10774,7 @@ declare module "@stencil/core" {
              */
             "ds-input": LocalJSX.IntrinsicElements["ds-input"] & JSXBase.HTMLAttributes<HTMLDsInputElement>;
             /**
-             * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+             * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
              */
             "ds-item": LocalJSX.IntrinsicElements["ds-item"] & JSXBase.HTMLAttributes<HTMLDsItemElement>;
             /**
@@ -10813,7 +10893,7 @@ declare module "@stencil/core" {
              */
             "ds-snackbar": LocalJSX.IntrinsicElements["ds-snackbar"] & JSXBase.HTMLAttributes<HTMLDsSnackbarElement>;
             /**
-             * Spinner displays an animated loading indicator with customizable color, size, and variation.
+             * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
              */
             "ds-spinner": LocalJSX.IntrinsicElements["ds-spinner"] & JSXBase.HTMLAttributes<HTMLDsSpinnerElement>;
             /**
@@ -10821,7 +10901,11 @@ declare module "@stencil/core" {
              */
             "ds-stack": LocalJSX.IntrinsicElements["ds-stack"] & JSXBase.HTMLAttributes<HTMLDsStackElement>;
             /**
-             * Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.
+             * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
+             * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
+             * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
+             * its link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's
+             * accessible name, so it is hidden visually (not removed) on mobile.
              */
             "ds-step": LocalJSX.IntrinsicElements["ds-step"] & JSXBase.HTMLAttributes<HTMLDsStepElement>;
             /**
@@ -10830,6 +10914,8 @@ declare module "@stencil/core" {
             "ds-step-panel": LocalJSX.IntrinsicElements["ds-step-panel"] & JSXBase.HTMLAttributes<HTMLDsStepPanelElement>;
             /**
              * Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.
+             * In navigation mode, set `aria-current="step"` on the link of the current page. ds-steps reads it to mark the active step and warns
+             * when no step has it.
              */
             "ds-steps": LocalJSX.IntrinsicElements["ds-steps"] & JSXBase.HTMLAttributes<HTMLDsStepsElement>;
             /**
@@ -10866,7 +10952,7 @@ declare module "@stencil/core" {
              */
             "ds-toast": LocalJSX.IntrinsicElements["ds-toast"] & JSXBase.HTMLAttributes<HTMLDsToastElement>;
             /**
-             * Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.
+             * Toggle renders a switch-like form control for toggling between on/off states.
              */
             "ds-toggle": LocalJSX.IntrinsicElements["ds-toggle"] & JSXBase.HTMLAttributes<HTMLDsToggleElement>;
             /**

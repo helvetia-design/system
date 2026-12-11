@@ -1,0 +1,286 @@
+<ds-root>
+  <!-- no CSS twin: navbar, logo, shape, tabs, carousel, footer stay web components -->
+  <ds-app-navbar>
+    <a slot="brand" href="/demo"><ds-logo inverted></ds-logo></a>
+    <a href="#" slot="menu-start" aria-current="page">Private</a>
+    <a href="#" slot="menu-start">Self-employed</a>
+    <a href="#" slot="menu-start">Brokers</a>
+    <a href="#" slot="menu-start">About us</a>
+    <a href="#" slot="menu-end" class="ds-button is-secondary">Report a claim</a>
+  </ds-app-navbar>
+
+  <main class="ds-container">
+    <!--repeat-start-->
+    <div class="ds-stack">
+      <!-- Hero -->
+      <section class="ds-grid is-vcentered">
+        <div class="ds-col is-half">
+          <h1 class="ds-heading">Insure your car with us</h1>
+          <p class="ds-text">
+            Comprehensive cover, 24/7 roadside assistance and a broker close to you. Get a quote in under five minutes.
+          </p>
+          <a href="#" class="ds-button">Discover car insurance</a>
+        </div>
+        <div class="ds-col is-half">
+          <ds-shape color="purple" variation="1"></ds-shape>
+        </div>
+      </section>
+
+      <!-- TV spots -->
+      <section>
+        <h2 class="ds-heading">Our TV spots</h2>
+        <div class="ds-grid">
+          <div class="ds-col is-one-third">
+            <article class="ds-card">
+              <header class="ds-card-header"><h3 class="ds-title">Car insurance</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Watch how we get you back on the road fast.</p></div>
+              <footer class="ds-card-actions"><a href="#" class="ds-button is-secondary">Watch spot</a></footer>
+            </article>
+          </div>
+          <div class="ds-col is-one-third">
+            <article class="ds-card">
+              <header class="ds-card-header"><h3 class="ds-title">Family insurance</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Protection for every stage of family life.</p></div>
+              <footer class="ds-card-actions"><a href="#" class="ds-button is-secondary">Watch spot</a></footer>
+            </article>
+          </div>
+          <div class="ds-col is-one-third">
+            <article class="ds-card">
+              <header class="ds-card-header"><h3 class="ds-title">Fire insurance</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Your home and belongings, covered.</p></div>
+              <footer class="ds-card-actions"><a href="#" class="ds-button is-secondary">Watch spot</a></footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick help -->
+      <section>
+        <h2 class="ds-heading">Need urgent help?</h2>
+        <div class="ds-buttons">
+          <a href="#" class="ds-button is-secondary">General terms</a>
+          <a href="#" class="ds-button is-secondary">Report a claim</a>
+          <a href="#" class="ds-button is-secondary">Find your broker</a>
+          <a href="#" class="ds-button is-secondary">Digital invoicing</a>
+          <a href="#" class="ds-button is-secondary">Contact us</a>
+          <a href="#" class="ds-button is-secondary">Insurance for SMEs</a>
+        </div>
+      </section>
+
+      <!-- Products -->
+      <section>
+        <h2 class="ds-heading">Our products</h2>
+        <ds-tabs>
+          <ds-tab name="vehicle">Vehicle</ds-tab>
+          <ds-tab name="home">Home</ds-tab>
+          <ds-tab name="family">Family</ds-tab>
+          <ds-tab name="savings">Savings</ds-tab>
+          <ds-tab-panel for="vehicle">
+            <ul class="ds-list">
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Car insurance</span
+                  ><span class="ds-item-text">Third-party liability, partial and full cover.</span>
+                </div>
+              </li>
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Motorbike insurance</span
+                  ><span class="ds-item-text">For every ride, from scooter to touring bike.</span>
+                </div>
+              </li>
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Roadside assistance</span
+                  ><span class="ds-item-text">Help in Belgium and across Europe, 24/7.</span>
+                </div>
+              </li>
+            </ul>
+          </ds-tab-panel>
+          <ds-tab-panel for="home">
+            <ul class="ds-list">
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Fire insurance</span
+                  ><span class="ds-item-text">Building and contents protection.</span>
+                </div>
+              </li>
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Theft insurance</span
+                  ><span class="ds-item-text">Cover against burglary and vandalism.</span>
+                </div>
+              </li>
+            </ul>
+          </ds-tab-panel>
+          <ds-tab-panel for="family">
+            <ul class="ds-list">
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Family liability</span
+                  ><span class="ds-item-text">When something goes wrong with others.</span>
+                </div>
+              </li>
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Legal assistance</span
+                  ><span class="ds-item-text">Expert support in disputes.</span>
+                </div>
+              </li>
+            </ul>
+          </ds-tab-panel>
+          <ds-tab-panel for="savings">
+            <ul class="ds-list">
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Pension savings</span
+                  ><span class="ds-item-text">Tax-friendly saving for later.</span>
+                </div>
+              </li>
+              <li class="ds-item">
+                <div class="ds-item-content">
+                  <span class="ds-item-title">Investment insurance</span
+                  ><span class="ds-item-text">Grow your capital with branch 21 and 23.</span>
+                </div>
+              </li>
+            </ul>
+          </ds-tab-panel>
+        </ds-tabs>
+      </section>
+
+      <!-- Broker -->
+      <section class="ds-grid">
+        <div class="ds-col is-half">
+          <h2 class="ds-heading">Find an insurance broker near you</h2>
+          <ul class="ds-list">
+            <li class="ds-item">
+              <div class="ds-item-content">
+                <span class="ds-item-title">Personal advice</span
+                ><span class="ds-item-text">A broker who knows your situation.</span>
+              </div>
+            </li>
+            <li class="ds-item">
+              <div class="ds-item-content">
+                <span class="ds-item-title">Close by</span
+                ><span class="ds-item-text">More than 1,000 brokers across the country.</span>
+              </div>
+            </li>
+            <li class="ds-item">
+              <div class="ds-item-content">
+                <span class="ds-item-title">Independent</span
+                ><span class="ds-item-text">Compares the best offer for you.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <form class="ds-col is-half ds-form" onsubmit="return false">
+          <div class="ds-field">
+            <label class="ds-label" for="postcode">Postcode</label>
+            <div class="ds-control"><input id="postcode" name="postcode" class="ds-input" /></div>
+          </div>
+          <label class="ds-checkbox"><input type="checkbox" /> Only brokers open on Saturday</label>
+          <button class="ds-button">Find a broker</button>
+        </form>
+      </section>
+
+      <!-- More than insurance -->
+      <section>
+        <h2 class="ds-heading">More than just insurance</h2>
+        <div class="ds-grid">
+          <div class="ds-col is-half">
+            <article class="ds-card is-purple">
+              <header class="ds-card-header"><h3 class="ds-title">Sponsoring</h3></header>
+              <div class="ds-card-content"><p class="ds-text">We support local sport and culture.</p></div>
+              <footer class="ds-card-actions"><a href="#" class="ds-button">Read more</a></footer>
+            </article>
+          </div>
+          <div class="ds-col is-half">
+            <article class="ds-card is-green">
+              <header class="ds-card-header"><h3 class="ds-title">Sustainability</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Our commitment to a liveable future.</p></div>
+              <footer class="ds-card-actions"><a href="#" class="ds-button">Read more</a></footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Blog -->
+      <section>
+        <h2 class="ds-heading">Insurance advice and news</h2>
+        <ds-carousel label="Blog posts" items-per-view="3" value="b5">
+          <ds-carousel-item name="b1"
+            ><article class="ds-card">
+              <header class="ds-card-header"><h3 class="ds-title">5 tips for winter driving</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Be ready before the first frost.</p></div>
+            </article></ds-carousel-item
+          >
+          <ds-carousel-item name="b2"
+            ><article class="ds-card">
+              <header class="ds-card-header"><h3 class="ds-title">Burglary-proof your home</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Small changes, big effect.</p></div>
+            </article></ds-carousel-item
+          >
+          <ds-carousel-item name="b3"
+            ><article class="ds-card">
+              <header class="ds-card-header"><h3 class="ds-title">Saving for your kids</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Start early, worry less.</p></div>
+            </article></ds-carousel-item
+          >
+          <ds-carousel-item name="b4"
+            ><article class="ds-card">
+              <header class="ds-card-header"><h3 class="ds-title">E-bike: what is covered?</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Theft, damage and liability explained.</p></div>
+            </article></ds-carousel-item
+          >
+          <ds-carousel-item name="b5"
+            ><article class="ds-card">
+              <header class="ds-card-header"><h3 class="ds-title">Moving house checklist</h3></header>
+              <div class="ds-card-content"><p class="ds-text">Don't forget your fire policy.</p></div>
+            </article></ds-carousel-item
+          >
+        </ds-carousel>
+        <button class="ds-button is-secondary">Load more posts</button>
+      </section>
+
+      <!-- FAQ -->
+      <section>
+        <h2 class="ds-heading">Frequently asked questions</h2>
+        <details class="ds-accordion">
+          <summary>How do I report a claim?</summary>
+          <div>Online, via your broker or by phone, 24/7.</div>
+        </details>
+        <details class="ds-accordion">
+          <summary>When does my cover start?</summary>
+          <div>On the date stated in your policy.</div>
+        </details>
+        <details class="ds-accordion">
+          <summary>Can I change my broker?</summary>
+          <div>Yes, at any time and free of charge.</div>
+        </details>
+        <details class="ds-accordion">
+          <summary>How do I cancel a policy?</summary>
+          <div>In writing, at least three months before renewal.</div>
+        </details>
+        <details class="ds-accordion">
+          <summary>Am I covered abroad?</summary>
+          <div>Car and assistance cover apply across Europe.</div>
+        </details>
+        <details class="ds-accordion">
+          <summary>How are premiums calculated?</summary>
+          <div>Based on risk, cover level and claims history.</div>
+        </details>
+        <details class="ds-accordion">
+          <summary>Can I pay monthly?</summary>
+          <div>Yes, by direct debit.</div>
+        </details>
+        <details class="ds-accordion">
+          <summary>Where do I find my documents?</summary>
+          <div>In your customer portal.</div>
+        </details>
+      </section>
+    </div>
+    <!--repeat-end-->
+  </main>
+
+  <ds-app-footer></ds-app-footer>
+</ds-root>
