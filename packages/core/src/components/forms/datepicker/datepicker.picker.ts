@@ -12,11 +12,12 @@ import localeSv from 'air-datepicker/locale/sv'
 import type { DsLanguage, DsRegion } from '@global'
 import { i18nDsDatepicker } from './datepicker.i18n'
 import { getDisplayFormat, isoToNativeDate, nativeDateToISO } from './datepicker.mask'
-import { raf } from '@utils'
+import { copyScopeClasses, raf } from '@utils'
 
 export interface DatepickerConfig {
   popupHostEl: HTMLDivElement
-  shadowRoot: ShadowRoot
+  /** The host element itself with scoped SSR, which has no shadow root. */
+  shadowRoot: ShadowRoot | HTMLElement
   language: DsLanguage
   region: DsRegion
   min: string | undefined
@@ -55,6 +56,10 @@ export function checkIsWithinRange(
   return true
 }
 
+function createDayLabelFormat(language: DsLanguage): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+}
+
 function setMonthOffsetClamped(target: Date, from: Date, delta: number) {
   target.setDate(1)
   target.setMonth(from.getMonth() + delta)
@@ -74,9 +79,11 @@ export class DatepickerController {
   private gridObserver: MutationObserver | undefined
   private navObserver: MutationObserver | undefined
   private config: DatepickerConfig
+  private dayLabelFormat: Intl.DateTimeFormat
 
   constructor(config: DatepickerConfig) {
     this.config = config
+    this.dayLabelFormat = createDayLabelFormat(config.language)
     this.init()
   }
 
@@ -115,6 +122,7 @@ export class DatepickerController {
 
   updateLocale(language: DsLanguage, region: DsRegion) {
     this.config = { ...this.config, language, region }
+    this.dayLabelFormat = createDayLabelFormat(language)
     this.airDatepicker?.update({
       locale: this.getLocale(),
       dateFormat: getDisplayFormat(region),
@@ -225,14 +233,12 @@ export class DatepickerController {
       },
       onRenderCell: ({ date, cellType }) => {
         if (cellType !== 'day') return {}
-        const label = new Intl.DateTimeFormat(this.config.language, {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        }).format(date)
+        const label = this.dayLabelFormat.format(date)
         const disabled = this.config.allowedDates ? !this.config.allowedDates(nativeDateToISO(date)) : false
-        return { attrs: { 'aria-label': label }, disabled }
+        return {
+          attrs: disabled ? { 'aria-label': label, 'aria-disabled': 'true' } : { 'aria-label': label },
+          disabled,
+        }
       },
     })
 
@@ -242,6 +248,7 @@ export class DatepickerController {
     this.syncFromValue(this.config.initialValue)
     this.setupGridObserver()
     this.setupNavObserver()
+    copyScopeClasses(popupHostEl) // scoped SSR: air-datepicker's own markup would miss every rule
   }
 
   private enhanceAccessibility(focusOnDate = true) {
@@ -263,6 +270,11 @@ export class DatepickerController {
       c.setAttribute('aria-selected', c.classList.contains('-selected-') ? 'true' : 'false')
       if (c.classList.contains('-current-')) {
         c.setAttribute('aria-current', 'date')
+      }
+      if (c.classList.contains('-disabled-')) {
+        c.setAttribute('aria-disabled', 'true')
+      } else {
+        c.removeAttribute('aria-disabled')
       }
     })
 
@@ -523,7 +535,7 @@ export class DatepickerController {
 
   private renderWithoutStealingFocus(render: () => void) {
     const grid = this.config.popupHostEl.querySelector('.air-datepicker-body--cells')
-    if (grid?.contains(this.config.shadowRoot.activeElement)) {
+    if (grid?.contains((this.config.shadowRoot.getRootNode() as Document | ShadowRoot).activeElement)) {
       this.pendingKeyboardTarget = this.startDate
     } else {
       this.skipFocusOnNextRender = true

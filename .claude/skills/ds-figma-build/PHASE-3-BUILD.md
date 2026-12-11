@@ -401,6 +401,9 @@ transition: null }` (instant). Both triggers revert by themselves on mouse-leave
   hover goes to `invalid=true` active, never to the `invalid=false` one.
 - A CSS `transition` in code is not copied into Figma — note it in the mapping file.
 - Set reactions after the grid is final (variants recreated later lose them).
+- If `setReactionsAsync` / `node.reactions` throws `no such property` (the MCP runtime did
+  08–09.12.2026), retry once. Still failing → skip the wiring, mark 4e `blocked`, note it in
+  `<name>.figma.md`, and wire the reactions in a later run.
 
 ### Variations
 
