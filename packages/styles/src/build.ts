@@ -5,6 +5,7 @@
  */
 import autoprefixer from 'autoprefixer'
 import cssnano from 'cssnano'
+import cssnanoPresetDefault from 'cssnano/presets/default'
 import { glob } from 'glob'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -44,7 +45,7 @@ const sassLoadPaths = [
 ]
 
 const processor = postcss([autoprefixer])
-const minifier = postcss([cssnano({ preset: 'default' })])
+const minifier = postcss([cssnano({ preset: cssnanoPresetDefault })])
 
 async function autoprefix(css: string): Promise<string> {
   const result = await processor.process(css, { from: undefined })

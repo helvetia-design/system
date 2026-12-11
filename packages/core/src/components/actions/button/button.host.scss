@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../hybrid' as hybrid;
 @use './button.style' with (
@@ -47,6 +48,7 @@
   width: 100%;
 }
 
-.live-region {
+.live-region,
+#description {
   @include visually-hidden();
 }

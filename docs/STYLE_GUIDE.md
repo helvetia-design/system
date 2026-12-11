@@ -88,6 +88,32 @@ Use CSS classes, never attribute selectors:
 :host(.is-primary) { ... }
 ```
 
+#### Inverted look
+
+An `inverted` look must also switch on by itself inside a dark surface (toast, hint panel, dark
+notification), so it is never a bare `.is-inverted` selector. Write it once through
+`src/surface.scss` ([ADR 0045](adr/0045-inverted-follows-the-surface.md)):
+
+```scss
+@use '../../../surface';
+
+// ❌ Don't — only reacts to the prop
+:host(.is-inverted) { --mod-x-color: var(--ds-x-color-inverted); }
+
+// ✅ Do — prop and dark surface; $state carries what explicit inverted excludes
+@include surface.host-inverted(':not(.is-disabled)') { --mod-x-color: var(--ds-x-color-inverted); }
+.ds-x { @include surface.inverted(':not(.is-disabled)') { … } } // hybrid / CSS-only class
+```
+
+- Place the call where the explicit rule was, **after** the color and disabled rules it must beat.
+- A component that **paints a dark background** for its content sets `@include surface.dark;`.
+- A component that **paints an opaque light fill** inside a dark surface (a white button, a tag)
+  sets `@include surface.light;` for its own content.
+- A rule that only _mentions_ inverted but is no inverted look opts out with
+  `// ds-surface: explicit-only — <reason>`. `ds-component-lint` flags every other bare selector.
+- Test it: a parity test (`expectSameComputedStyle` from `@helvetia-design/playwright`) shows the
+  component inside `<div style="--ds-surface-inverted: true">` equals `<ds-x inverted>`.
+
 ### Typography
 
 Every text part reads all seven parts of one typography token (family, size, weight, line
@@ -441,7 +467,7 @@ readonly elementType: ButtonElementType = 'button'
 
 Available validators from `@utils`:
 
-- `@Type('string' | 'number' | 'boolean')` — primitive type
+- `@Type('string' | 'number' | 'boolean')` — primitive type; `@Type(['string', 'number'])` for a union such as `string | number`
 - `@OneOf(CONST_ARRAY)` — enum / allowed values
 - `@Required()` — value must not be empty; combine with `@Type`/`@OneOf` for required props
 - `@Pattern(regex)`, `@Url()`, `@DateValue()`, `@IsoDate()`, `@ArrayOf('type')`, `@GreaterThan(n)`, `@LessThan(n)` — additional checks

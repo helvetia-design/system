@@ -67,3 +67,30 @@ export function isHomeKey(event: KeyboardEvent): boolean {
 export function isEndKey(event: KeyboardEvent): boolean {
   return event.key === 'End'
 }
+
+/**
+ * Index the roving focus of a tablist moves to for `key`, or `undefined` if the key does not move it.
+ */
+export function nextRovingIndex(
+  event: KeyboardEvent,
+  count: number,
+  currentIndex: number,
+  vertical: boolean,
+): number | undefined {
+  if (count <= 0) return undefined
+  if (isHomeKey(event)) return 0
+  if (isEndKey(event)) return count - 1
+  if (vertical ? isArrowDownKey(event) : isArrowRightKey(event)) return (currentIndex + 1) % count
+  if (vertical ? isArrowUpKey(event) : isArrowLeftKey(event)) return (currentIndex - 1 + count) % count
+  return undefined
+}
+
+/**
+ * Calls `callback` and prevents the default action when `event` is Enter or Space.
+ */
+export function onActivationKey(event: KeyboardEvent, callback: () => void): void {
+  if (isEnterKey(event) || isSpaceKey(event)) {
+    event.preventDefault()
+    callback()
+  }
+}

@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
@@ -279,7 +280,7 @@
  * ─────────────────────────────────────────────────────
  */
 
-#nav {
+:host #nav {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -297,7 +298,7 @@
  * Constrains content width with sizing variants (page, narrow, full)
  */
 
-#container {
+:host #container {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -314,7 +315,7 @@
   );
 }
 
-#content {
+:host #content {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -394,7 +395,7 @@
  * @part hamburger - The hamburger button element
  */
 
-#hamburger {
+:host #hamburger {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -454,7 +455,7 @@
  * @part sidebar - The sidebar aside element
  */
 
-#sidebar {
+:host #sidebar {
   visibility: hidden;
   display: flex;
 
@@ -475,7 +476,7 @@
     transition-timing-function: var(--ds-alias-motion-easing-enter);
   }
 
-  :host:not(.is-sidebar-mode) & {
+  @at-root :host:not(.is-sidebar-mode) #sidebar {
     pointer-events: none !important;
     display: none !important;
     visibility: hidden !important;
@@ -488,7 +489,7 @@
  * Fades in when sidebar opens, respects prefers-reduced-motion.
  */
 
-#sidebar-backdrop {
+:host #sidebar-backdrop {
   background-color: color-mix(
     in srgb,
     var(--_app-navbar-sidebar-backdrop-color) calc(var(--_app-navbar-sidebar-backdrop-opacity) * 100%),
@@ -508,7 +509,7 @@
   transition: opacity var(--_app-navbar-sidebar-slide-duration) var(--ds-alias-motion-easing-exit);
 }
 
-#sidebar.is-open #sidebar-backdrop {
+:host #sidebar.is-open #sidebar-backdrop {
   opacity: 1;
   transition-timing-function: var(--ds-alias-motion-easing-enter);
 }
@@ -520,7 +521,7 @@
  * Max width 400px (customizable via --app-navbar-sidebar-max-width).
  */
 
-#sidebar-panel {
+:host #sidebar-panel {
   position: relative;
   display: flex;
   flex-direction: column-reverse;
@@ -543,7 +544,7 @@
   }
 }
 
-#sidebar.is-open #sidebar-panel {
+:host #sidebar.is-open #sidebar-panel {
   transform: translateX(0);
   transition-timing-function: var(--ds-alias-motion-easing-enter);
 }
@@ -554,7 +555,7 @@
  * Scrollable container for menu slots
  */
 
-#sidebar-content {
+:host #sidebar-content {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -693,7 +694,7 @@
  * Navigation links and action buttons. Hidden on mobile, inline on desktop.
  */
 
-#menu {
+:host #menu {
   flex: 1;
   display: flex;
   gap: var(--_app-navbar-menu-gap);
@@ -823,7 +824,7 @@
  * ─────────────────────────────────────────────────────
  * Navigation links and action buttons. Hidden on mobile, inline on desktop.
  */
-#actions {
+:host #actions {
   display: flex;
   gap: var(--_app-navbar-menu-end-gap);
   justify-content: flex-end;

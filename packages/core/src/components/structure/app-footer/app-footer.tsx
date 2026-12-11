@@ -57,6 +57,11 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
   @State() legalLinksConfig: { [key in DsLanguage]?: AppFooterLink[] } | undefined
   @State() legalTextConfig: { [key in DsLanguage]?: string } | undefined
   @State() socialLinksConfig: AppFooterSocialLink[] | undefined
+  @State() hasLogoSlot = false
+  @State() hasLinksSlot = false
+  @State() hasSocialSlot = false
+
+  private slotObserver?: MutationObserver
 
   /**
    * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.
@@ -117,6 +122,18 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
     warnDeprecatedContainer(this.el, 'ds-app-footer', this.container)
   }
 
+  connectedCallback() {
+    this.syncSlots()
+    if (typeof MutationObserver === 'undefined') return
+    this.slotObserver = new MutationObserver(() => this.syncSlots())
+    this.slotObserver.observe(this.el, { childList: true, subtree: true, attributes: true, attributeFilter: ['slot'] })
+  }
+
+  disconnectedCallback() {
+    this.slotObserver?.disconnect()
+    this.slotObserver = undefined
+  }
+
   /**
    * PUBLIC METHODS
    * ─────────────────────────────────────────────────────
@@ -142,12 +159,22 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  private get i18n() {
+    return i18nDsAppFooter[this.language] ?? i18nDsAppFooter.en
+  }
+
   private hasNamedSlot(name: string): boolean {
-    return this.el.querySelector(`[slot="${name}"]`) !== null
+    return Array.from(this.el.children).some(child => child.getAttribute('slot') === name)
+  }
+
+  private syncSlots() {
+    this.hasLogoSlot = this.hasNamedSlot('logo')
+    this.hasLinksSlot = this.hasNamedSlot('links')
+    this.hasSocialSlot = this.hasNamedSlot('social-links')
   }
 
   private getLanguageLabel(languageCode: DsLanguage): string {
-    const labels = i18nDsAppFooter[this.language].languageLabels
+    const labels = this.i18n.languageLabels
     return labels[languageCode] || languageCode.toUpperCase()
   }
 
@@ -159,7 +186,7 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
   }
 
   private renderLogo() {
-    if (this.hasNamedSlot('logo')) {
+    if (this.hasLogoSlot) {
       return <slot name="logo" />
     }
     return <ds-logo brand={this.brand} inverted />
@@ -205,8 +232,7 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
    */
 
   render() {
-    const hasLinksSlot = this.hasNamedSlot('links')
-    const hasSocialSlot = this.hasNamedSlot('social-links')
+    const { hasLinksSlot, hasSocialSlot } = this
     const configLinks = !this.disableDefaultLinks && this.legalLinksConfig?.[this.language]
     const configSocial = !this.disableDefaultSocialLinks && this.socialLinksConfig
     const textToDisplay = this.legalText || this.legalTextConfig?.[this.language]
@@ -225,7 +251,7 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
             <div class="logo-area">{this.renderLogo()}</div>
 
             {!this.hideLanguageSelection && (
-              <label class="language-picker" aria-label={i18nDsAppFooter[this.language].languageSelector}>
+              <label class="language-picker" aria-label={this.i18n.languageSelector}>
                 <ds-icon name="web" aria-hidden="true" />
                 <select data-testid="app-footer-language-select" onChange={this.handleLanguageChange}>
                   {this.allowedLanguages.map(languageCode => (

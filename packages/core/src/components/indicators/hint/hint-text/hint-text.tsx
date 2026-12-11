@@ -5,12 +5,15 @@ import { DsComponentInterface } from '@global'
 
 /**
  * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+ * Slotted links get the hint's dark-surface link style.
  * Projects into the default slot of ds-hint.
  *
  * @slot - The hint body text.
  */
 @Component({
   tag: 'ds-hint-text',
+  styleUrl: 'hint-text.host.scss',
+  shadow: true,
 })
 export class HintText implements DsComponentInterface {
   log!: LogInstance
@@ -29,7 +32,7 @@ export class HintText implements DsComponentInterface {
 
   render() {
     return (
-      <Host style={{ display: 'contents' }}>
+      <Host>
         <slot />
       </Host>
     )

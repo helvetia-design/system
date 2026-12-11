@@ -30,7 +30,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md). We are committ
 
 - **Node.js**: >=24 <25
 - **pnpm**: 11.x
-- **Claude Code plugin** (when working with the AI agents): `mattpocock-skills` — the DS workflows use its `grilling`, `/to-spec`, `code-review` and `/retro` skills. Claude Code offers it when you trust the repo; otherwise run `/plugin install mattpocock-skills@claude-plugins-official`. A session without it prints a warning.
+- **Claude Code** (for the DS playbooks): see [Claude Code Setup](#claude-code-setup).
 
 ### Setup
 
@@ -43,6 +43,53 @@ pnpm install --frozen-lockfile
 ```
 
 For full setup instructions, troubleshooting, and dev server details, see [DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+### Claude Code Setup
+
+The DS playbooks (`.claude/skills/ds-*`) lean on a few plugins and tools. Do this once per machine; a session without a required plugin prints a warning.
+
+**Plugins.** `.claude/settings.json` declares the marketplaces and enables the plugins below. Claude Code offers to install them when you trust the repo; accept. If it doesn't, run in a Claude Code session:
+
+```
+/plugin marketplace add forrestchang/andrej-karpathy-skills
+/plugin marketplace add DietrichGebert/ponytail
+/plugin marketplace add akramsystems/caveman
+/plugin marketplace add blader/humanizer
+/plugin marketplace add thedotmack/claude-mem
+/plugin install mattpocock-skills@claude-plugins-official
+/plugin install andrej-karpathy-skills@karpathy-skills
+/plugin install ponytail@ponytail
+/plugin install caveman@akramsystems-plugins
+/plugin install humanizer@humanizer
+/plugin install claude-mem@thedotmack
+```
+
+| Plugin / tool            | Why                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `mattpocock-skills`      | Playbooks use `grilling`, `/to-spec`, `code-review`, `/retro`.                                                |
+| `caveman`                | `CLAUDE.md` requires terse replies for routine developer communication.                                       |
+| `humanizer`              | `CLAUDE.md` requires it for public docs, Storybook docs, READMEs, release notes.                              |
+| `ponytail`               | Smallest-change coding mode.                                                                                  |
+| `andrej-karpathy-skills` | Karpathy-inspired coding principles: think first, keep changes simple and surgical.                           |
+| `claude-mem`             | Session memory across Claude Code runs.                                                                       |
+| `graphify` CLI           | Knowledge graph for code research; hooks in `.claude/settings.json` call it. The skill itself is in the repo. |
+
+Install the graphify CLI, then build the graph once (it is gitignored; git hooks refresh it after commits):
+
+```bash
+uv tool install graphifyy   # or: pipx install graphifyy
+graphify --version
+```
+
+Then run `/graphify` in Claude Code once.
+
+**Optional MCP servers** (via plugins, install as needed):
+
+- `figma@claude-plugins-official` — needed for `/ds-figma` and the `ds-figma-*` skills.
+- `github@claude-plugins-official` — issue and PR work (`ds-github-*`); the [GitHub CLI](https://cli.github.com) works too.
+- `playwright@claude-plugins-official` — browser checks.
+
+The playbook status board needs [Orca](#orca-plugin-playbook-board).
 
 ## Git Workflow
 
@@ -90,11 +137,11 @@ docs: update contribution guidelines
 
 Post these as a PR comment to trigger automation:
 
-| Command               | Effect                                                                                                                                                                                                   |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/update-screenshots` | Regenerates visual regression snapshots and commits them to your branch. Use after intentional visual changes.                                                                                           |
-| `/snapshot`           | Publishes a snapshot npm version from your branch so you can test it in a real project before merging. See [Snapshot Versions](docs/ARCHITECTURE.md#snapshot-versions-testing-before-merge) for details. |
-| `/cib`                | Post on an **issue** to auto-create a correctly named branch. The issue must have a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …); other labels such as `ready-for-agent` are skipped.              |
+| Command               | Effect                                                                                                                                                                                                                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/update-screenshots` | Regenerates visual regression snapshots and commits them to your branch. Use after intentional visual changes. Only failing screenshots are saved; add `--all` with a component (`/update-screenshots button --all`) to rewrite all of its screenshots, e.g. for changes under the 5% diff threshold. |
+| `/snapshot`           | Publishes a snapshot npm version from your branch so you can test it in a real project before merging. See [Snapshot Versions](docs/ARCHITECTURE.md#snapshot-versions-testing-before-merge) for details.                                                                                              |
+| `/cib`                | Post on an **issue** to auto-create a correctly named branch. The issue must have a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …); other labels such as `ready-for-agent` are skipped.                                                                                                           |
 
 `/cib` is an issue comment, not a PR comment. The type label chooses the branch prefix: `✨ feature` → `feat/…`, `🐛 bug` → `fix/…`, `🔧 chore` → `chore/…` (also `♻️ refactor`, `🧪 test`, `💥 breaking change`, `⚡️ perf`, `🚀 release`, `🛡️ lts`). Without one of those labels the workflow runs but creates nothing.
 
@@ -102,37 +149,37 @@ Post these as a PR comment to trigger automation:
 
 Type these in a Claude Code session in this repo (defined in `.claude/commands/`):
 
-| Command             | Effect                                                                                                      |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `/dev`              | Starts the core components dev server (`pnpm start`) in the background.                                     |
-| `/docs`             | Starts Storybook (`pnpm docs`) in the background.                                                           |
-| `/stop`             | Stops the background servers Claude started.                                                                |
-| `/check`            | Runs lint, format check and spell check; reports failures only.                                             |
-| `/test <filter>`    | Runs a single Vitest file in core.                                                                          |
-| `/play <test name>` | Runs a single Playwright test in core (opens the Playwright UI).                                            |
-| `/tokens`           | Rebuilds tokens and styles.                                                                                 |
-| `/new <name>`       | Starts the DS team workflow for a new component (Workflow A).                                               |
-| `/fix <issue>`      | Starts the DS team workflow for a bug fix (Workflow B).                                                     |
-| `/figma <name>`     | Starts the DS team workflow for mirroring a component into Figma (D).                                       |
-| `/ci-report`        | Downloads the Playwright report of the PR's latest failing CI run and opens it in Orca.                     |
-| `/visual-review`    | Walks the CI visual-test failures one component at a time: approve the new screenshot or fix the component. |
+| Command                | Effect                                                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/dev`                 | Starts the dev server for test runs (`pnpm start:test`, port 4000) in the background.                                                                              |
+| `/docs`                | Starts Storybook (`pnpm run docs`) in the background.                                                                                                              |
+| `/stop`                | Stops the background servers Claude started.                                                                                                                       |
+| `/check`               | Runs lint, format check and spell check; reports failures only.                                                                                                    |
+| `/test <filter>`       | Runs a single Vitest file in core.                                                                                                                                 |
+| `/play <component>`    | Runs one component's Playwright tests in core (`pnpm play:component`).                                                                                             |
+| `/tokens`              | Rebuilds tokens and styles.                                                                                                                                        |
+| `/ds-new <name>`       | Runs the playbook for a new component.                                                                                                                             |
+| `/ds-fix <issue>`      | Runs the playbook for a bug fix.                                                                                                                                   |
+| `/ds-feature <issue>`  | Runs the playbook for an additive change to a shipped component.                                                                                                   |
+| `/ds-figma <name>`     | Runs the playbook for mirroring a component into Figma.                                                                                                            |
+| `/ds-ci-visual-review` | Opens the PR's latest failing CI Playwright report in Orca and walks the visual failures one component at a time: approve the new screenshot or fix the component. |
 
-The workflow commands hand the work to the DS agent team — see [docs/agents/ds-team.md](docs/agents/ds-team.md).
+Every DS playbook is a skill — the full list is in the Playbooks section of [CLAUDE.md](CLAUDE.md); shared rules in [docs/agents/ds-rules.md](docs/agents/ds-rules.md).
 
-`/ci-report` and `/visual-review` need the [GitHub CLI](https://cli.github.com) (`gh auth login`) and Orca — the report opens in Orca's browser.
+`/ds-ci-visual-review` needs the [GitHub CLI](https://cli.github.com) (`gh auth login`) and Orca — the report opens in Orca's browser.
 
-### Orca Plugin: Fellowship Board
+### Orca Plugin: Playbook Board
 
-The DS agent team shows its progress live in the 🧱 Fellowship panel in Orca's right sidebar, with one card per workflow step. To install it, run this from the repo root:
+A playbook run shows its progress live in the 🧱 Playbook panel in Orca's right sidebar, with one card per playbook step. To install it, run this from the repo root:
 
 ```bash
-orca plugin install ./scripts/fellowship-board
+orca plugin install ./scripts/playbook-board
 # exits with approval_required and prints a fingerprint, then:
-orca plugin install ./scripts/fellowship-board --approve <fingerprint>
-orca plugin open fellowship-board
+orca plugin install ./scripts/playbook-board --approve <fingerprint>
+orca plugin open playbook-board
 ```
 
-When the plugin changes, run the install again; a new version needs a new fingerprint. For local plugin work, use `orca plugin dev load` (see [scripts/fellowship-board/README.md](scripts/fellowship-board/README.md)).
+When the plugin changes, run the install again; a new version needs a new fingerprint. For local plugin work, use `orca plugin dev load` (see [scripts/playbook-board/README.md](scripts/playbook-board/README.md)).
 
 ## Reporting Issues
 
@@ -264,7 +311,7 @@ See [ARCHITECTURE.md — Testing Strategy](docs/ARCHITECTURE.md#testing-strategy
 ```bash
 pnpm test                         # Unit tests
 pnpm play                     # Playwright UI explorer
-pnpm play -- --grep="<name>"  # Single test
+pnpm play:component <name> ["<test>"] [--suite component|a11y|ssr]   # One component, needs `pnpm start:test`
 ```
 
 ## Security

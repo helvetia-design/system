@@ -130,6 +130,15 @@ Applications can override token values by setting CSS variables:
 
 All utilities and components automatically use the new values.
 
+### Inverted surface
+
+The hybrid component classes (`.ds-button`, `.ds-close`, `a.ds-link`, `.ds-text`, `.ds-heading`,
+`hr.ds-divider`, `ul.ds-list`, `ul.unordered-list`, `ol.ordered-list`) take their `.is-inverted`
+look by themselves inside a dark surface, through the internal `--ds-surface` property
+(`default | inverted | colored`) and a container style query. Inside a colored surface,
+`hr.ds-divider` and `ul.ds-list` separators turn primary (ADR 0045, `packages/core/CONTEXT.md` →
+Surface).
+
 ### Utility Generation
 
 Utilities are generated from `packages/tokens/dist/json/tokens.json` via a build process. The generator:

@@ -21,7 +21,7 @@ debug.js
 *.token-check.md
 docs/plans/components/
 docs/plans/github/
-docs/plans/magpie/
+docs/plans/scout/
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 
@@ -151,16 +151,20 @@ playwright.visual.config.ts
 .worktrees
 .superpowers
 .claude/settings.local.json
+.claude/launch.json
 
 docs/superpowers
 
 .husky/_
 
-# DS-team status board (scripts/fellowship-board)
-.ds-team
+# Playbook status board (scripts/playbook-board)
+.playbook
 
-# Downloaded CI Playwright reports (ds-ci-report skill)
+# Downloaded CI Playwright reports (ds-ci-visual-review skill)
 .ci-reports
 
 # Local clone, not part of the repo
 icon-agent
+
+# graphify knowledge graph (local, rebuilt by husky hooks)
+graphify-out/

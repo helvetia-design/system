@@ -1,4 +1,4 @@
-import { expect, test } from '@helvetia-design/playwright'
+import { expect, expectDifferentComputedStyle, expectSameComputedStyle, test } from '@helvetia-design/playwright'
 
 test.describe('content links', () => {
   test('should receive the link variables like a ds-link', async ({ page }) => {
@@ -30,5 +30,20 @@ test.describe('content links focus', () => {
     await page.keyboard.press('Tab')
     await expect(page.locator('#content')).toBeFocused()
     await expect(page.locator('#content')).toHaveCSS('box-shadow', plainRing)
+  })
+})
+
+test.describe('inverted surface', () => {
+  const PROPS = ['--_link-color', '--_link-color-hover', '--_link-color-active', '--_link-focus']
+
+  test('should look as inverted inside a dark surface', async ({ page }) => {
+    await page.mount(`
+      <div style="--ds-surface: inverted"><a id="auto" class="ds-link" href="#">A</a></div>
+      <a id="ref" class="ds-link is-inverted" href="#">A</a>
+      <a id="plain" class="ds-link" href="#">A</a>
+    `)
+
+    await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+    await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
   })
 })

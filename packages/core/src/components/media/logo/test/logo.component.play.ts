@@ -55,3 +55,41 @@ test.describe('breakpoint', () => {
     expect(touch).not.toBeCloseTo(desktop, 0)
   })
 })
+
+test.describe('animation', () => {
+  test('should render the full static logo when the global config disables animation', async ({ page }) => {
+    await page.mount(`<ds-logo animated brand="helvetia"></ds-logo>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+
+    await expect(page.locator('ds-logo svg[viewBox$="1084 204"]')).toHaveAttribute('viewBox', '0 0 1084 204')
+    await expect(page.locator('ds-logo #animated')).toBeHidden()
+  })
+
+  test('should render the text-only logo next to the animation when the global config allows it', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-logo animated brand="helvetia"></ds-logo>'
+    })
+
+    await expect(page.locator('ds-logo svg[viewBox$="1084 204"]')).toHaveAttribute('viewBox', '230 0 1084 204')
+    await expect(page.locator('ds-logo #animated')).toBeVisible()
+  })
+
+  test('should remove the animation when the global config disables it at runtime', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-logo animated brand="helvetia"></ds-logo>'
+    })
+    const animation = page.locator('ds-logo #animated svg')
+    await expect(animation).toBeAttached()
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = false))
+
+    await expect(page.locator('ds-logo svg[viewBox$="1084 204"]')).toHaveAttribute('viewBox', '0 0 1084 204')
+    await expect(animation).not.toBeAttached()
+  })
+})

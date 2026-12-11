@@ -1,5 +1,5 @@
 import { Component, Element, Host, Method, Prop, State, h } from '@stencil/core'
-import { Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
+import { Logger, type LogInstance, OneOf, Type } from '@utils'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import {
   ListenToConfig,
@@ -37,13 +37,12 @@ export class ProgressBar implements DsComponentInterface, DsConfigObserver {
 
   @Element() el!: HTMLStencilElement
 
+  @State() animated = defaultConfig.animated
   @State() language: DsLanguage = defaultConfig.language
   // A consumer-set aria-label wins over the generated one. Undefined means "none set".
   @State() consumerLabel?: string
 
   private labelObserver?: MutationObserver
-
-  private animated = true
 
   /**
    * PUBLIC PROPERTY API
@@ -151,13 +150,8 @@ export class ProgressBar implements DsComponentInterface, DsConfigObserver {
         aria-valuemax="100"
         class={{
           'is-full-width': this.fullWidth,
-          'is-light': hasValue(this.background) && this.background === 'light',
-          'is-dark': !hasValue(this.background) || this.background === 'dark',
-          'is-primary': !hasValue(this.color) || this.color === 'primary',
-          'is-purple': hasValue(this.color) && this.color === 'purple',
-          'is-yellow': hasValue(this.color) && this.color === 'yellow',
-          'is-red': hasValue(this.color) && this.color === 'red',
-          'is-green': hasValue(this.color) && this.color === 'green',
+          [`is-${this.background || 'dark'}`]: true,
+          [`is-${this.color || 'primary'}`]: true,
         }}
       >
         <div

@@ -24,7 +24,7 @@ import { CLOSE_DOC_CONFIG, getCloseTabs } from './close.doc-config'
       title: 'Provide Accessible Label',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          Always use <code>aria-label</code> to provide a text description of what will be dismissed or closed. Examples: "Close dialog", "Remove tag", "Dismiss notification".
+          Set <code>closeLabel</code> to give the control a text description of what will be dismissed or closed. It becomes the accessible name and the tooltip text. Examples: "Close dialog", "Remove Apple", "Dismiss notification". Without it the control is named with the localised word "Close".
         </p>
       ),
     },

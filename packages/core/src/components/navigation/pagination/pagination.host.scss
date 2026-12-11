@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
@@ -185,6 +186,10 @@
 
   strong {
     @include typo.apply(pagination-dots-value);
+  }
+
+  .sr-only {
+    @include sr-only;
   }
 
   button.dot {

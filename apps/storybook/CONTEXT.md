@@ -64,6 +64,24 @@ Tags can display in different states:
 - **Custom icon** — tag with custom icon
 ```
 
+**Tables:** Storybook's MDX doesn't render raw GFM pipe tables. Wrap every Markdown table in the
+`Markdown` block from `@storybook/addon-docs/blocks`, as a template literal (example:
+`src/foundation/grid.mdx`):
+
+```mdx
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
+
+<Markdown>
+  {`
+| Breakpoint | min-width |
+| ---------- | --------- |
+| **Mobile** | 0px       |
+`}
+</Markdown>
+```
+
+Inside the template literal, escape backticks (`` \` ``) and `${`.
+
 ### Design Token Showcase
 
 Components include a `<TokenOverview>` block that reads from the token JSON and renders:
@@ -123,7 +141,7 @@ Instead, the literal string is kept in sync with the folder by convention: when 
 component to a different category, update its `title`/`<Meta title>` strings (and any
 `storyId`/`pageTitle` cross-references in `.doc-config.ts` files, `.storybook/story-paths.json`,
 and `LinkCard`/`GridCard` navigation targets in other MDX files) to match.
-`ds-implement-component` scaffolds new components with the correct category folder from the
+`ds-component-implement` scaffolds new components with the correct category folder from the
 start.
 
 ## Notable Patterns

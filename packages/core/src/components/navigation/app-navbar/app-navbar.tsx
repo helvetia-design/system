@@ -21,7 +21,6 @@ import {
   DsConfigObserver,
   DsConfigState,
   DsLanguage,
-  DsRegion,
   ListenToConfig,
   defaultConfig,
 } from '@global'
@@ -54,11 +53,11 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   private scrollHandler = new ScrollHandler()
   private isSidebarLocked = false
+  private isInitialOpenPending = false
   private focusHandler = new FocusHandler()
   private burgerModeThresholdWidth: number | null = null
 
   @State() language: DsLanguage = defaultConfig.language
-  @State() region: DsRegion = defaultConfig.region
 
   @State() isTouch = !dsBreakpoints.isLg
   @State() isSidebarOpen = false
@@ -80,10 +79,11 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   /**
    * If `true` the navbar will open the sidebar menu.
+   * Reflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.
    */
-  @Prop({ reflect: true })
+  @Prop({ reflect: true, mutable: true })
   @Type('boolean')
-  readonly open: boolean = false
+  open: boolean = false
 
   @Watch('open')
   openChanged(newValue: boolean) {
@@ -141,7 +141,6 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
    */
 
   connectedCallback(): void {
-    this.openChanged(this.open)
     this.scrollHandler.connect()
     this.focusHandler.connect()
   }
@@ -152,6 +151,19 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   componentDidLoad(): void {
     this.checkAppNavbarOverflow()
+    if (!this.open) return
+    if (this.isTouch || !this.isOverflowing) {
+      this.openSidebar()
+    } else {
+      this.isInitialOpenPending = true
+    }
+  }
+
+  componentDidRender(): void {
+    if (this.isInitialOpenPending) {
+      this.isInitialOpenPending = false
+      this.openSidebar()
+    }
   }
 
   disconnectedCallback(): void {
@@ -176,13 +188,12 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
   }
 
   /**
-   * @internal Listens to config changes and updates language/region state
+   * @internal Listens to config changes and updates the language state
    */
   @Method()
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
     this.language = state.language
-    this.region = state.region
   }
 
   /**
@@ -236,13 +247,9 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
     this.closeSidebar()
   }
 
-  private handleDrawerClickBound = (event: MouseEvent): void => {
-    this.handleDrawerClick(event)
-  }
-
   private handleDrawerClick = (event: MouseEvent): void => {
     const target = event.target as HTMLElement
-    if (target.tagName === 'A' || target.closest('a')) {
+    if (target.closest('a')) {
       this.closeSidebar()
     }
   }
@@ -269,13 +276,13 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   private attachSidebarClickListener(): void {
     if (this.sidebarEl) {
-      this.sidebarEl.addEventListener('click', this.handleDrawerClickBound)
+      this.sidebarEl.addEventListener('click', this.handleDrawerClick)
     }
   }
 
   private detachSidebarClickListener(): void {
     if (this.sidebarEl) {
-      this.sidebarEl.removeEventListener('click', this.handleDrawerClickBound)
+      this.sidebarEl.removeEventListener('click', this.handleDrawerClick)
     }
   }
 
@@ -312,6 +319,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
     if (value) {
       this.dsMenuOpenStart.emit()
       this.isSidebarOpen = true
+      this.open = true
       if (this.isTouch || this.isOverflowing) {
         this.attachKeyboardListener()
         this.attachSidebarClickListener()
@@ -332,6 +340,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
         this.isSidebarLocked = false
       }
       this.isSidebarOpen = false
+      this.open = false
       this.dsMenuCloseEnd.emit()
     }
   }
@@ -404,7 +413,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
                     aria-label={isMenuOpen ? i18n.closeMenu : i18n.openMenu}
                     aria-expanded={ariaBooleanToString(isMenuOpen)}
                     aria-controls="sidebar"
-                    onClick={() => this.handleHamburgerClick()}
+                    onClick={this.handleHamburgerClick}
                   >
                     <ds-icon name={isMenuOpen ? 'close' : 'menu-bars'} inverted></ds-icon>
                   </button>

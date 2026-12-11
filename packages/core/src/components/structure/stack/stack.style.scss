@@ -1,5 +1,3 @@
-@use '@helvetia-design/styles/dist/scss/mixins' as *;
-
 $stack-space: ('3xs', '2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl');
 
 /**
@@ -325,42 +323,18 @@ $stack-space: ('3xs', '2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl');
   &.gap-none,
   &.has-space-none {
     gap: 0;
-
-    @include from-md {
-      gap: 0;
-    }
-
-    @include from-lg {
-      gap: 0;
-    }
   }
 
   &.gap-x-none,
   &.gap-col-none,
   &.has-space-col-none {
     column-gap: 0;
-
-    @include from-md {
-      column-gap: 0;
-    }
-
-    @include from-lg {
-      column-gap: 0;
-    }
   }
 
   &.gap-y-none,
   &.gap-row-none,
   &.has-space-row-none {
     row-gap: 0;
-
-    @include from-md {
-      row-gap: 0;
-    }
-
-    @include from-lg {
-      row-gap: 0;
-    }
   }
 
   @each $space in $stack-space {
@@ -403,14 +377,10 @@ ds-content > .ds-text,
 .ds-stack > ds-text,
 .ds-stack > ds-label,
 .ds-stack > ds-heading,
-.ds-stack > ds-heading:not(:last-child),
 .ds-stack > .ds-label,
 .ds-stack > .ds-heading,
-.ds-stack > .ds-heading:not(:last-child),
 .ds-stack > .ds-title,
-.ds-stack > .ds-title:not(:last-child),
 .ds-stack > .ds-subtitle,
-.ds-stack > .ds-subtitle:not(:last-child),
 .ds-stack > .ds-link,
 .ds-stack > .is-link,
 .ds-stack > p {

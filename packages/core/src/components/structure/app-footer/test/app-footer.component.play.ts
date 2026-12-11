@@ -1,4 +1,26 @@
-import { DsAppFooter, expect, test } from '@helvetia-design/playwright'
+import { DsAppFooter, type DsPage, expect, test } from '@helvetia-design/playwright'
+import type { DsConfigState } from '../../../../global/config/config.types'
+
+const applyConfig = (page: DsPage, overrides: Partial<DsConfigState>) =>
+  page.evaluate(async overrides => {
+    const defaults = (window as unknown as { DesignSystem: { config: DsConfigState } }).DesignSystem.config
+    const state: DsConfigState = {
+      brand: defaults.brand,
+      region: defaults.region,
+      language: defaults.language,
+      allowedLanguages: defaults.allowedLanguages,
+      icons: {},
+      fallbackLanguage: defaults.fallbackLanguage,
+      logger: defaults.logger,
+      animated: defaults.animated,
+      legalLinks: defaults.legalLinks,
+      legalText: defaults.legalText,
+      socialLinks: defaults.socialLinks,
+      _generateHydrateForCustomElementsOutput: false,
+      ...overrides,
+    }
+    await document.querySelector<HTMLDsAppFooterElement>('ds-app-footer')!.configChanged(state)
+  }, overrides)
 
 test.describe('component', () => {
   test('renders content and legal text', async ({ page }) => {
@@ -33,21 +55,17 @@ test.describe('language selection', () => {
   test('switches legal text and links together when another language is selected', async ({ page }) => {
     await page.mount(`<ds-app-footer></ds-app-footer>`)
 
-    await page.evaluate(async () => {
-      const footer = document.querySelector('ds-app-footer') as any
-
-      await footer.configChanged({
-        language: 'de',
-        region: 'ch',
-        allowedLanguages: ['de', 'fr'],
-        legalText: { ch: { de: 'Rechtstext DE', fr: 'Texte legal FR' } },
-        legalLinks: {
-          ch: {
-            de: [{ label: 'Impressum DE', href: '/de' }],
-            fr: [{ label: 'Mentions FR', href: '/fr' }],
-          },
+    await applyConfig(page, {
+      language: 'de',
+      region: 'CH',
+      allowedLanguages: ['de', 'fr'],
+      legalText: { CH: { de: 'Rechtstext DE', fr: 'Texte legal FR' } },
+      legalLinks: {
+        CH: {
+          de: [{ label: 'Impressum DE', href: '/de' }],
+          fr: [{ label: 'Mentions FR', href: '/fr' }],
         },
-      })
+      },
     })
 
     const footer = new DsAppFooter(page.locator('ds-app-footer'))
@@ -109,15 +127,7 @@ test.describe('methods', () => {
   test('configChanged updates allowed language options', async ({ page }) => {
     await page.mount(`<ds-app-footer></ds-app-footer>`)
 
-    await page.evaluate(async () => {
-      const footer = document.querySelector('ds-app-footer') as any
-
-      await footer.configChanged({
-        language: 'de',
-        region: 'ch',
-        allowedLanguages: ['de', 'fr'],
-      })
-    })
+    await applyConfig(page, { language: 'de', region: 'CH', allowedLanguages: ['de', 'fr'] })
 
     const footer = new DsAppFooter(page.locator('ds-app-footer'))
 
@@ -205,5 +215,101 @@ test.describe('container values', () => {
   test('should apply the container gutter when --app-footer-px is unset', async ({ page }) => {
     await page.mount(`<ds-app-footer><p>Content</p></ds-app-footer>`)
     await expect(page.locator('ds-app-footer footer')).toHaveCSS('padding-left', '64px')
+  })
+})
+
+test.describe('late slotted content', () => {
+  const mountBare = (page: DsPage) =>
+    page.mount(`<ds-app-footer disable-default-links disable-default-social-links></ds-app-footer>`)
+
+  test('shows links slotted after the first render', async ({ page }) => {
+    await mountBare(page)
+    const footer = new DsAppFooter(page.locator('ds-app-footer'))
+    await expect(footer.el.locator('nav.links')).toHaveCount(0)
+
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.slot = 'links'
+      link.href = '/late'
+      link.textContent = 'Late link'
+      document.querySelector('ds-app-footer')!.appendChild(link)
+    })
+
+    await expect(footer.el.locator('nav.links')).toBeVisible()
+    await expect(footer.el.locator('a[slot="links"]')).toBeVisible()
+  })
+
+  test('shows social links slotted after the first render', async ({ page }) => {
+    await mountBare(page)
+    const footer = new DsAppFooter(page.locator('ds-app-footer'))
+
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.slot = 'social-links'
+      link.href = '/late'
+      link.textContent = 'Late social'
+      document.querySelector('ds-app-footer')!.appendChild(link)
+    })
+
+    await expect(footer.el.locator('nav.social')).toBeVisible()
+    await expect(footer.el.locator('a[slot="social-links"]')).toBeVisible()
+  })
+
+  test('replaces the default logo with a logo slotted after the first render', async ({ page }) => {
+    await mountBare(page)
+    const footer = new DsAppFooter(page.locator('ds-app-footer'))
+    await expect(footer.el.locator('ds-logo')).toHaveCount(1)
+
+    await page.evaluate(() => {
+      const logo = document.createElement('span')
+      logo.slot = 'logo'
+      logo.textContent = 'Custom logo'
+      document.querySelector('ds-app-footer')!.appendChild(logo)
+    })
+
+    await expect(footer.el.locator('ds-logo')).toHaveCount(0)
+    await expect(footer.el.locator('[slot="logo"]')).toBeVisible()
+  })
+
+  test('shows links when the slot attribute is set on an existing child', async ({ page }) => {
+    await mountBare(page)
+    const footer = new DsAppFooter(page.locator('ds-app-footer'))
+
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.href = '/late'
+      link.textContent = 'Late link'
+      document.querySelector('ds-app-footer')!.appendChild(link)
+    })
+    await expect(footer.el.locator('nav.links')).toHaveCount(0)
+
+    await page.evaluate(() => document.querySelector('ds-app-footer > a')!.setAttribute('slot', 'links'))
+
+    await expect(footer.el.locator('nav.links')).toBeVisible()
+  })
+
+  test('brings back the default logo when the slotted logo is removed', async ({ page }) => {
+    await page.mount(`
+      <ds-app-footer disable-default-links disable-default-social-links>
+        <span slot="logo">Custom logo</span>
+      </ds-app-footer>
+    `)
+    const footer = new DsAppFooter(page.locator('ds-app-footer'))
+    await expect(footer.el.locator('ds-logo')).toHaveCount(0)
+
+    await page.evaluate(() => document.querySelector('ds-app-footer > [slot="logo"]')!.remove())
+
+    await expect(footer.el.locator('ds-logo')).toHaveCount(1)
+  })
+
+  test('ignores nested descendants with a slot attribute', async ({ page }) => {
+    await page.mount(`
+      <ds-app-footer disable-default-links disable-default-social-links>
+        <div><span slot="links">nested</span></div>
+      </ds-app-footer>
+    `)
+    const footer = new DsAppFooter(page.locator('ds-app-footer'))
+
+    await expect(footer.el.locator('nav.links')).toHaveCount(0)
   })
 })

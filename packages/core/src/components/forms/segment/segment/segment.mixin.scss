@@ -166,7 +166,7 @@ $_max-items: 8;
         outline: none;
         transition-property: box-shadow;
         transition-duration: var(--ds-alias-motion-duration-base);
-        transition-timing-function: var(--ds-alias-motion-easing-enter);
+        transition-timing-function: var(--ds-alias-motion-easing-move);
 
         &:focus-visible {
           border-radius: inherit;

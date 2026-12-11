@@ -11,7 +11,7 @@ export const i18nDsAppNavbar: I18n<I18nDsAppNavbar> = {
   de: {
     mainNavigation: 'Hauptnavigation',
     openMenu: 'Navigationsmenu öffnen',
-    closeMenu: 'Navigationsmenu schließen',
+    closeMenu: 'Navigationsmenu schliessen',
     navigationMenu: 'Navigationsmenü',
   },
   en: {

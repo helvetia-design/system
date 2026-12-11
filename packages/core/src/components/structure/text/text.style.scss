@@ -3,6 +3,7 @@
 @use '../../../hybrid' as hybrid;
 @use '../../../vars' as vars;
 @use '../../../host' as host;
+@use '../../../surface';
 
 $use-host: false !default;
 $name: text;
@@ -183,7 +184,8 @@ $colors: (
   'success',
   'warning',
   'inverted',
-  'inverted-disabled'
+  'inverted-disabled',
+  'inverted-danger'
 );
 
 @mixin color($color) {
@@ -200,6 +202,39 @@ $colors: (
   @include hybrid.host($use-host) {
     :host(.is-#{$color}) {
       @include color($color);
+    }
+  }
+}
+
+// Inside a dark surface the text looks as with `inverted` (ADR 0045). ds-text paints one resolved
+// color class, so the twin is written by hand: disabled and invalid keep their own rules.
+@include surface.when-inverted {
+  @include hybrid.host($use-host) {
+    :host(:not(.is-inverted, .is-inverted-disabled, [invalid], [disabled])) {
+      @include color(inverted);
+    }
+
+    :host([disabled]:not(.is-inverted-disabled)) {
+      @include color(inverted-disabled);
+    }
+
+    :host([invalid]:not([disabled], .is-inverted-danger)) {
+      @include color(inverted-danger);
+    }
+  }
+
+  // CSS mode has no invalid state: `.is-danger` takes the danger color readable on dark
+  @include hybrid.styles($css-selector, $use-host) {
+    &:not(.is-inverted, .is-inverted-disabled, .is-inverted-danger, .is-disabled, .is-danger) {
+      @include color(inverted);
+    }
+
+    &.is-disabled {
+      @include color(inverted-disabled);
+    }
+
+    &.is-danger {
+      @include color(inverted-danger);
     }
   }
 }

@@ -11,7 +11,7 @@ import { ACCORDION_LIST_DOC_CONFIG, getAccordionListTabs } from './accordion-lis
 
 ## Structure
 
-Each row is self-contained and works like `ds-accordion`: a heading that wraps a native `button` with `aria-expanded` and `aria-controls`, plus a content region labelled by that button. Enter and Space toggle it through the native button. Tab moves from one summary to the next. See the [Accordion accessibility](?path=/docs/components-structure-accordion-accessibility--accessibility) page for the shared guidelines.
+Each row is self-contained: a heading that wraps a native `button` with `aria-expanded` and `aria-controls` pointing at the content. Unlike `ds-accordion`, the content does not render as a `region` landmark, because many rows in a list would flood the landmark navigation. Enter and Space toggle it through the native button. Tab moves from one summary to the next. See the [Accordion accessibility](?path=/docs/components-structure-accordion-accessibility--accessibility) page for the shared guidelines.
 
 ### Heading level
 
@@ -42,7 +42,7 @@ Stacked rows do not announce that they belong together. Wrap them in `ds-list > 
 
 | Key | Action |
 | --- | --- |
-| `Tab` / `Shift+Tab` | Moves between row summaries in DOM order. Content of a closed row is hidden and skipped. Content of an open row, such as links, is reached after its summary. A `disabled` row is skipped. |
+| `Tab` / `Shift+Tab` | Moves between row summaries in DOM order. Content of a closed row is hidden and skipped. Content of an open row, such as links, is reached after its summary. A `disabled` row is skipped and its summary and marker are greyed out. |
 | `Enter` / `Space` | Opens or closes the row and keeps focus on the summary. On a nested row it leaves the parent row open. |
 
 There is no arrow-key navigation between rows. Activating an interactive element slotted into a summary (a link, button, input, `ds-toggle` or `ds-checkbox`) does not toggle the row.

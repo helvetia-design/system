@@ -11,6 +11,10 @@ export class DsSegment extends PageObject {
     return this.el.locator(`#group input[value="${value}"]`)
   }
 
+  itemLabel(value: string): Locator {
+    return this.el.locator(`#group label:has(input[value="${value}"])`)
+  }
+
   async select(value: string) {
     await this.itemInput(value).click()
   }

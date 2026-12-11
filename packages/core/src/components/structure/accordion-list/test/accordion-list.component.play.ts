@@ -1,4 +1,13 @@
-import { DsAccordion, DsAccordionList, DsList, E2ELocator, expect, test } from '@helvetia-design/playwright'
+import {
+  DsAccordion,
+  DsAccordionList,
+  DsList,
+  E2ELocator,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  test,
+} from '@helvetia-design/playwright'
 
 const row = (group = '', open = false) => `
   <ds-accordion-list ${group ? `group="${group}"` : ''} ${open ? 'open' : ''}>
@@ -311,4 +320,102 @@ test.describe('component', () => {
       expect(childSummary!.x).toBeGreaterThan(parentSummary!.x + 1)
     })
   })
+  test.describe('disabled and marker', () => {
+    const pair = `
+      <ds-accordion-list><span slot="summary">Row</span><span slot="content">Content</span></ds-accordion-list>
+      <ds-accordion-list disabled><span slot="summary">Row</span><span slot="content">Content</span></ds-accordion-list>`
+    const textColor = (r: DsAccordionList) => r.summary.evaluate(el => getComputedStyle(el).color)
+    const markerColor = (r: DsAccordionList) =>
+      r.marker.evaluate(el => getComputedStyle(el).getPropertyValue('--icon-color').trim())
+
+    test('should colour the disabled summary and marker differently from the enabled row', async ({ page }) => {
+      await page.mount(pair)
+      const enabled = rowAt(page, 0)
+      const disabled = rowAt(page, 1)
+
+      expect(await textColor(disabled)).not.toBe(await textColor(enabled))
+      expect(await markerColor(disabled)).not.toBe(await markerColor(enabled))
+    })
+
+    test('should paint the disabled summary and marker in the grey disabled color', async ({ page }) => {
+      await page.mount(pair)
+      const disabled = rowAt(page, 1)
+      const resolve = (el: Element) => {
+        const probe = document.createElement('span')
+        probe.style.color = getComputedStyle(el).getPropertyValue('--icon-color').trim()
+        document.body.append(probe)
+        const color = getComputedStyle(probe).color
+        probe.remove()
+        return color
+      }
+
+      expect(await textColor(disabled)).toBe('rgb(116, 116, 116)')
+      expect(await disabled.marker.evaluate(resolve)).toBe('rgb(116, 116, 116)')
+    })
+
+    test('should keep the inverted disabled summary color', async ({ page }) => {
+      await page.mount(
+        `<ds-accordion-list inverted disabled><span slot="summary">Row</span><span slot="content">Content</span></ds-accordion-list>`,
+      )
+
+      expect(await textColor(rowAt(page, 0))).toBe('rgb(101, 110, 168)')
+    })
+
+    test('should not react to hover or press when disabled', async ({ page }) => {
+      await page.mount(pair)
+      const enabled = rowAt(page, 0)
+      const disabled = rowAt(page, 1)
+      const resting = await textColor(disabled)
+
+      await enabled.summary.hover()
+      expect(await textColor(enabled)).not.toBe(await textColor(disabled))
+      await disabled.summary.hover({ force: true })
+      expect(await textColor(disabled)).toBe(resting)
+      await page.mouse.down()
+      expect(await textColor(disabled)).toBe(resting)
+      await page.mouse.up()
+    })
+
+    test('should not give the content panel a role or aria-labelledby', async ({ page }) => {
+      await page.mount(row('', true))
+      const content = rowAt(page, 0).content
+
+      await expect(content).not.toHaveAttribute('role', /.*/)
+      await expect(content).not.toHaveAttribute('aria-labelledby', /.*/)
+    })
+
+    test('should render no marker with marker="none"', async ({ page }) => {
+      await page.mount(`<ds-accordion-list marker="none"><span slot="summary">Row</span></ds-accordion-list>`)
+
+      await expect(rowAt(page, 0).marker).toHaveCount(0)
+    })
+
+    test('should render the plus marker with marker="plus"', async ({ page }) => {
+      await page.mount(`<ds-accordion-list marker="plus"><span slot="summary">Row</span></ds-accordion-list>`)
+
+      await expect(rowAt(page, 0).marker).toHaveClass(/has-marker-plus/)
+    })
+  })
+})
+
+test.describe('inverted surface', () => {
+  const PROPS = ['color', '--_accordion-list-color-border-base', '--mod-accordion-focus']
+  const CASES: [string, string, string][] = [
+    [
+      'base',
+      `<ds-accordion-list id="auto"><ds-accordion label="A">B</ds-accordion></ds-accordion-list>`,
+      `<ds-accordion-list id="ref" inverted><ds-accordion label="A">B</ds-accordion></ds-accordion-list>`,
+    ],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+  }
 })

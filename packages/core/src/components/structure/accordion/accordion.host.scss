@@ -1,7 +1,9 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../typography' as typo;
 @use 'inverted' as accordion-inverted;
 @use 'accordion.mixin' as accordion-shared;
+@use '../../../surface';
 
 @forward '../../actions/button/button.style';
 
@@ -69,7 +71,7 @@
 
 //
 // Inverted
-:host(.is-inverted) {
+@include surface.host-inverted {
   @include accordion-inverted.inverted;
 }
 
