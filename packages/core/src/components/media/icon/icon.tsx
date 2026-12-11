@@ -1,10 +1,9 @@
-import { Component, Element, h, Host, Method, Prop, State } from '@stencil/core'
+import { Build, Component, Element, h, Host, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import camelCase from 'lodash/camelCase'
 import upperFirst from 'lodash/upperFirst'
 import {
-  sanitizeSvg,
-  fetchSvg,
+  SvgSource,
   copyScopeClasses,
   normalizeDeprecatedTShirtSize,
   Logger,
@@ -37,16 +36,15 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
 
   @Element() el!: HTMLStencilElement
 
-  private _fetchedSrc = ''
-  private _srcSvg = ''
+  private svgSource = new SvgSource()
   private innerEl?: HTMLElement
 
   @State() icons: DsIcons = defaultConfig.icons
   @State() svgContent = ''
 
   /**
-   * PUBLIC API
-   * ------------------------------------------------------
+   * PUBLIC PROPERTY API
+   * ─────────────────────────────────────────────────────
    */
 
   /**
@@ -114,7 +112,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   readonly shadow: boolean = false
 
   /**
-   * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+   * If `true` the icon uses the disabled color. It has no effect on interaction.
    */
   @Prop()
   @Type('boolean')
@@ -128,18 +126,25 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   readonly invalid: boolean = false
 
   /**
-   * LIFE CYCLE
-   * ------------------------------------------------------
+   * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+   */
+  @Prop()
+  @Type('string')
+  readonly a11yLabel?: string
+
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
    */
 
-  connectedCallback() {
-    // generateSvgContent is async; for src-based icons the first render shows nothing
-    // while the fetch is in flight. The @State update triggers a follow-up render.
-    this.generateSvgContent(this.name)
+  componentWillLoad(): Promise<void> | void {
+    const loaded = this.generateSvgContent(this.name)
+    // SSR waits so the markup carries the svg; the browser renders at once (host reserves the size) and swaps it in.
+    if (Build.isServer) return loaded
   }
 
-  async componentWillRender(): Promise<void> {
-    await this.generateSvgContent(this.name)
+  componentWillRender() {
+    void this.generateSvgContent(this.name)
   }
 
   componentDidRender() {
@@ -147,8 +152,8 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
-   * LISTENERS
-   * ------------------------------------------------------
+   * PUBLIC METHODS
+   * ─────────────────────────────────────────────────────
    */
 
   /**
@@ -163,10 +168,10 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
 
   /**
    * PRIVATE METHODS
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = async (iconName: string | undefined) => {
+  private generateSvgContent = (iconName: string | undefined): Promise<void> => {
     const hasIcons = Object.keys(this.icons).length > 0
 
     if (hasIcons && iconName && iconName.length > 0) {
@@ -175,7 +180,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
         if (icon !== this.svgContent) {
           this.svgContent = icon
         }
-        return
+        return Promise.resolve()
       } else {
         console.error(
           `Icon "${iconName}" not found in design system configuration.`,
@@ -185,47 +190,25 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
       }
     }
 
-    if (this.src) {
-      if (this.src === this._fetchedSrc) {
-        this.svgContent = this._srcSvg
-        return
-      }
-      const requested = this.src
-      this._fetchedSrc = requested
-      const content = await fetchSvg(requested)
-      if (this.src !== requested) {
-        return
-      }
-      this._srcSvg = content
-      this.svgContent = content
-      return
-    }
-
-    this._fetchedSrc = ''
-    this._srcSvg = ''
-
-    if (this.svg) {
-      const sanitized = sanitizeSvg(this.svg)
-      if (sanitized !== this.svgContent) {
-        this.svgContent = sanitized
-      }
-      return
-    }
-
-    this.svgContent = ''
+    return this.svgSource.update(this.src, this.svg, markup => (this.svgContent = markup))
   }
 
   /**
    * RENDER
-   * ------------------------------------------------------
+   * ─────────────────────────────────────────────────────
    */
 
   render() {
     const size = normalizeDeprecatedTShirtSize(this.size) || ''
 
+    const a11yLabel = this.a11yLabel?.trim()
+    const hasA11yLabel = hasValue(a11yLabel)
+
     return (
       <Host
-        aria-hidden="true"
+        role={hasA11yLabel ? 'img' : undefined}
+        aria-label={hasA11yLabel ? a11yLabel : undefined}
+        aria-hidden={hasA11yLabel ? undefined : 'true'}
         class={{
           'is-filled': !this.svg && !this.src,
           [`is-${this.color}`]: hasValue(this.color),

@@ -39,7 +39,6 @@ import { HTMLStencilElement } from '@stencil/core/internal'
 /**
  * Pagination provides navigation controls for moving between pages of content with customizable size, alignment, and layout.
  *
- * @slot - Optional custom content or labels.
  * @part navigation - The nav landmark wrapping all pagination controls.
  * @part previous - The button that navigates to the previous page.
  * @part next - The button that navigates to the next page.

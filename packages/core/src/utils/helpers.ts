@@ -48,24 +48,24 @@ export const rLCP = (callback: () => void, timeout = 3000) => {
 }
 
 export const rOnLoad = (callback: () => void, timeout = 32) => {
-  let called = false
-
-  const callOnce = () => {
-    if (!called) {
-      called = true
-      callback()
-    }
+  if (!dsBrowser.hasWindow) {
+    setTimeout(callback, 32)
+    return
   }
-
-  if (dsBrowser.hasWindow) {
-    const timer = setTimeout(callOnce, timeout)
-    window.addEventListener('load', () => {
-      clearTimeout(timer)
-      callOnce()
-    })
-  } else {
-    setTimeout(callOnce, 32)
+  if (document.readyState === 'complete') {
+    setTimeout(callback, timeout)
+    return
   }
+  let timer: ReturnType<typeof setTimeout> | undefined = undefined
+  const onLoad = () => {
+    clearTimeout(timer)
+    callback()
+  }
+  timer = setTimeout(() => {
+    window.removeEventListener('load', onLoad)
+    callback()
+  }, timeout)
+  window.addEventListener('load', onLoad, { once: true })
 }
 
 export const rIC = (callback: () => void, timeout = 5000) => {

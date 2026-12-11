@@ -19,7 +19,10 @@ export const props = (args: any, tag?: string): string => {
         args[key] !== null &&
         args[key] !== '',
     )
-    .map(key => (args[key] === true ? `${kebabCase(key)}="true"` : `${kebabCase(key)}="${args[key]}"`))
+    .map(key => {
+      const attr = (tag && findProp(tag, key)?.attr) || kebabCase(key)
+      return args[key] === true ? `${attr}="true"` : `${attr}="${args[key]}"`
+    })
     .join(' ')
 }
 

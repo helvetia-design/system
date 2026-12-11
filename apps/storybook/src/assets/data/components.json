@@ -9466,17 +9466,43 @@
       },
       "props": [
         {
+          "name": "a11yLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "color",
           "type": "\"green\" | \"purple\" | \"red\" | \"yellow\" | undefined",
           "complexType": {
-            "original": "IconColor",
+            "original": "BrandIconColor",
             "resolved": "\"green\" | \"purple\" | \"red\" | \"yellow\" | undefined",
             "references": {
-              "IconColor": {
+              "BrandIconColor": {
                 "location": "import",
                 "path": "./brand-icon.interfaces",
-                "id": "src/components/media/brand-icon/brand-icon.interfaces.ts::IconColor",
-                "referenceLocation": "IconColor"
+                "id": "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconColor",
+                "referenceLocation": "BrandIconColor"
               }
             }
           },
@@ -9528,7 +9554,7 @@
           "mutable": false,
           "attr": "disabled",
           "reflectToAttr": false,
-          "docs": "If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.",
+          "docs": "If `true` the icon uses the disabled color. It has no effect on interaction.",
           "docsTags": [
             {
               "name": "default",
@@ -9579,14 +9605,14 @@
           "name": "size",
           "type": "\"lg\" | \"sm\" | undefined",
           "complexType": {
-            "original": "IconSize",
+            "original": "BrandIconSize",
             "resolved": "\"lg\" | \"sm\" | undefined",
             "references": {
-              "IconSize": {
+              "BrandIconSize": {
                 "location": "import",
                 "path": "./brand-icon.interfaces",
-                "id": "src/components/media/brand-icon/brand-icon.interfaces.ts::IconSize",
-                "referenceLocation": "IconSize"
+                "id": "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconSize",
+                "referenceLocation": "BrandIconSize"
               }
             }
           },
@@ -36151,6 +36177,32 @@
       },
       "props": [
         {
+          "name": "a11yLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "color",
           "type": "\"danger\" | \"grey\" | \"info\" | \"primary\" | \"success\" | \"warning\" | undefined",
           "complexType": {
@@ -36223,7 +36275,7 @@
           "mutable": false,
           "attr": "disabled",
           "reflectToAttr": false,
-          "docs": "If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.",
+          "docs": "If `true` the icon uses the disabled color. It has no effect on interaction.",
           "docsTags": [
             {
               "name": "default",
@@ -41996,10 +42048,6 @@
       "docs": "Logo displays animated Baloise or Helvetia brand logos with customizable size, responsive sizing, and an inverted variant for dark backgrounds.",
       "docsTags": [
         {
-          "name": "slot",
-          "text": "- Optional label or caption text."
-        },
-        {
           "name": "part",
           "text": "animated - The animated logo container element."
         }
@@ -42208,12 +42256,7 @@
           "docs": "Easing function of the logo animation."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "Optional label or caption text."
-        }
-      ],
+      "slots": [],
       "parts": [
         {
           "name": "animated",
@@ -46885,10 +46928,6 @@
       "docs": "Pagination provides navigation controls for moving between pages of content with customizable size, alignment, and layout.",
       "docsTags": [
         {
-          "name": "slot",
-          "text": "- Optional custom content or labels."
-        },
-        {
           "name": "part",
           "text": "navigation - The nav landmark wrapping all pagination controls."
         },
@@ -47494,12 +47533,7 @@
           "docs": "Text transform of the current-page value."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "Optional custom content or labels."
-        }
-      ],
+      "slots": [],
       "parts": [
         {
           "name": "ellipsis",
@@ -82887,16 +82921,6 @@
       "docstring": "",
       "path": "src/components/indicators/tag/tag.interfaces.ts"
     },
-    "src/components/media/brand-icon/brand-icon.interfaces.ts::IconSize": {
-      "declaration": "export type IconSize = (typeof BRAND_ICON_SIZES)[number] | undefined",
-      "docstring": "",
-      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
-    },
-    "src/components/media/brand-icon/brand-icon.interfaces.ts::IconColor": {
-      "declaration": "export type IconColor = (typeof BRAND_ICON_COLORS)[number] | undefined",
-      "docstring": "",
-      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
-    },
     "src/components/media/icon/icon.interfaces.ts::IconSize": {
       "declaration": "export type IconSize = (typeof ICON_SIZES)[number] | undefined",
       "docstring": "",
@@ -83341,6 +83365,16 @@
       "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
+    },
+    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconSize": {
+      "declaration": "export type BrandIconSize = (typeof BRAND_ICON_SIZES)[number] | undefined",
+      "docstring": "",
+      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
+    },
+    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconColor": {
+      "declaration": "export type BrandIconColor = (typeof BRAND_ICON_COLORS)[number] | undefined",
+      "docstring": "",
+      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
     }
   }
 }

@@ -14,7 +14,7 @@ import { AppNavbarContainer } from "./components/navigation/app-navbar/app-navba
 import { BadgeColor, BadgePosition, BadgeSize } from "./components/indicators/badge/badge.interfaces";
 import { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 import { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
-import { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.interfaces";
+import { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
 import { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 import { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
 import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
@@ -30,7 +30,7 @@ import { DividerColor, DividerLayout, DividerSpace } from "./components/structur
 import { DrawerContainer, DrawerDismissDetail, DrawerPresentDetail } from "./components/overlays/drawer/drawer.interfaces";
 import { FileUploadBlurDetail, FileUploadChangeDetail, FileUploadFilesAddedDetail, FileUploadFilesRemovedDetail, FileUploadFocusDetail, FileUploadInputClickDetail, FileUploadRejectedFileDetail } from "./components/forms/file-upload/file-upload.interfaces";
 import { PopupDismissDetail, PopupPlacement, PopupPresentDetail, PopupRole } from "./components/overlays/popup/popup.interfaces";
-import { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
+import { IconColor, IconSize } from "./components/media/icon/icon.interfaces";
 import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 import { LabelSize } from "./components/forms/label/label.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
@@ -64,7 +64,7 @@ export { AppNavbarContainer } from "./components/navigation/app-navbar/app-navba
 export { BadgeColor, BadgePosition, BadgeSize } from "./components/indicators/badge/badge.interfaces";
 export { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 export { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
-export { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.interfaces";
+export { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
 export { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 export { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
 export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
@@ -80,7 +80,7 @@ export { DividerColor, DividerLayout, DividerSpace } from "./components/structur
 export { DrawerContainer, DrawerDismissDetail, DrawerPresentDetail } from "./components/overlays/drawer/drawer.interfaces";
 export { FileUploadBlurDetail, FileUploadChangeDetail, FileUploadFilesAddedDetail, FileUploadFilesRemovedDetail, FileUploadFocusDetail, FileUploadInputClickDetail, FileUploadRejectedFileDetail } from "./components/forms/file-upload/file-upload.interfaces";
 export { PopupDismissDetail, PopupPlacement, PopupPresentDetail, PopupRole } from "./components/overlays/popup/popup.interfaces";
-export { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
+export { IconColor, IconSize } from "./components/media/icon/icon.interfaces";
 export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 export { LabelSize } from "./components/forms/label/label.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
@@ -448,11 +448,15 @@ export namespace Components {
      */
     interface DsBrandIcon {
         /**
+          * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+         */
+        "a11yLabel"?: string;
+        /**
           * The color variant of the icon.
          */
-        "color"?: IconColor;
+        "color"?: BrandIconColor;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the icon uses the disabled color. It has no effect on interaction.
           * @default false
          */
         "disabled": boolean;
@@ -464,7 +468,7 @@ export namespace Components {
         /**
           * Defines the size of the icon.
          */
-        "size"?: IconSize;
+        "size"?: BrandIconSize;
         /**
           * URL of an SVG file to fetch and display.
           * @default ''
@@ -1690,12 +1694,16 @@ export namespace Components {
      */
     interface DsIcon {
         /**
+          * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+         */
+        "a11yLabel"?: string;
+        /**
           * The theme type of the button.
          */
-        "color"?: IconColor1;
+        "color"?: IconColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the icon uses the disabled color. It has no effect on interaction.
           * @default false
          */
         "disabled": boolean;
@@ -1727,7 +1735,7 @@ export namespace Components {
         /**
           * Defines the size of the icon.
          */
-        "size"?: IconSize1;
+        "size"?: IconSize;
         /**
           * URL of an SVG file to fetch and display.
           * @default ''
@@ -5874,11 +5882,15 @@ declare namespace LocalJSX {
      */
     interface DsBrandIcon {
         /**
+          * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+         */
+        "a11yLabel"?: string;
+        /**
           * The color variant of the icon.
          */
-        "color"?: IconColor;
+        "color"?: BrandIconColor;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the icon uses the disabled color. It has no effect on interaction.
           * @default false
          */
         "disabled"?: boolean;
@@ -5890,7 +5902,7 @@ declare namespace LocalJSX {
         /**
           * Defines the size of the icon.
          */
-        "size"?: IconSize;
+        "size"?: BrandIconSize;
         /**
           * URL of an SVG file to fetch and display.
           * @default ''
@@ -7223,11 +7235,15 @@ declare namespace LocalJSX {
      */
     interface DsIcon {
         /**
+          * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+         */
+        "a11yLabel"?: string;
+        /**
           * The theme type of the button.
          */
-        "color"?: IconColor1;
+        "color"?: IconColor;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the icon uses the disabled color. It has no effect on interaction.
           * @default false
          */
         "disabled"?: boolean;
@@ -7259,7 +7275,7 @@ declare namespace LocalJSX {
         /**
           * Defines the size of the icon.
          */
-        "size"?: IconSize1;
+        "size"?: IconSize;
         /**
           * URL of an SVG file to fetch and display.
           * @default ''
@@ -9798,11 +9814,12 @@ declare namespace LocalJSX {
     interface DsBrandIconAttributes {
         "svg": string;
         "src": string;
-        "size": IconSize;
-        "color": IconColor;
+        "size": BrandIconSize;
+        "color": BrandIconColor;
         "tile": boolean;
         "disabled": boolean;
         "invalid": boolean;
+        "a11yLabel": string;
     }
     interface DsButtonAttributes {
         "color": ButtonColor;
@@ -10063,6 +10080,7 @@ declare namespace LocalJSX {
         "shadow": boolean;
         "disabled": boolean;
         "invalid": boolean;
+        "a11yLabel": string;
     }
     interface DsInputAttributes {
         "value": string | null;
