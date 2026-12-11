@@ -17,7 +17,9 @@ export class DsSegment extends PageObject {
 
   /** The badge sits inline in the label, after the text (never overlapping it). */
   async assertBadgeAfterLabel(value: string) {
-    const label = (await this.el.locator(`#group label:has(input[value="${value}"]) #content > .label`).boundingBox())!
+    const label = (await this.el
+      .locator(`#group label:has(input[value="${value}"]) #content > .item-label`)
+      .boundingBox())!
     const badge = (await this.itemBadge(value).boundingBox())!
     expect(badge.x).toBeGreaterThan(label.x)
     expect(badge.x + badge.width).toBeLessThanOrEqual(label.x + label.width + 1)

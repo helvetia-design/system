@@ -96,7 +96,7 @@ $_max-items: 8;
       }
 
       // Badge sits inline after the label text and follows the segment text color at 20%, nothing else.
-      .label {
+      .item-label {
         display: inline-flex;
         align-items: center;
         justify-content: center;

@@ -528,7 +528,7 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
                 {item.svg && <ds-icon svg={item.svg}></ds-icon>}
                 {!this.iconOnly && (
                   <span id="content">
-                    <span class="label">
+                    <span class="item-label">
                       {item.label}
                       {badge}
                     </span>
