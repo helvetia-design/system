@@ -44,11 +44,12 @@ Each step loads its skill; the skill holds the how. The `## Steps` list is also 
   (`file:line`, defect, recommendation; proposed `@part` text verbatim) and ask the human:
   **local** → `docs/plans/components/<name>-findings.md`, or **GitHub** → `ds-github-issue`,
   posted on OK. Append `## Paused` to the brief (`blocked by:`, plan path, resume at step 5) and
-  end the run with two fenced blocks to paste into new sessions, fix first:
+  mark the gate `board.mjs set 2 blocked "paused: fix findings first"` — never `next`, so no later
+  step shows as working — and end the run with two fenced blocks to paste into new sessions, fix first:
   `/ds-fix docs/plans/components/<name>-findings.md` (or `/ds-fix #N`), then `/ds-figma ds-<name>`.
 - **Resume**: confirm the fix landed (findings resolved in the diff, or the issue closed),
   delete `## Paused`, then `board.mjs resume ds-<name>` — or `start` and `set 1` / `set 2`
-  `done` if the board expired — and continue at step 3. The fix session updated the plan rows it
+  `done` if the board expired — `board.mjs set 2 done`, and continue at step 3 (`next`). The fix session updated the plan rows it
   changed; re-run step 1 only if a variant axis changed or the fix reports a row it could not
   update.
 - **Step 3 is a hard stop**: Figma never gets a hardcoded value. After step 4 the human

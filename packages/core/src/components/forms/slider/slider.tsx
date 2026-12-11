@@ -47,7 +47,11 @@ import type { target as NoUiSliderTarget } from 'nouislider'
  * Slider renders a noUiSlider-backed slider with validation and label/description messaging.
  *
  * @slot invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`.
- * @part slider - The noUiSlider target element.
+ * @part inner - The field's outer wrapper element.
+ * @part label - The field's label element.
+ * @part control - The wrapper around the slider.
+ * @part slider - The noUiSlider target element: track, filled connect, handle and value tooltip.
+ * @part description - The description or invalid-text message element below the control.
  */
 @Component({
   tag: 'ds-slider',

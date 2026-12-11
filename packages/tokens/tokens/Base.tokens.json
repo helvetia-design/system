@@ -22672,6 +22672,19 @@
         }
       },
       "Tooltip": {
+        "Padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.4,
+            "unit": "rem"
+          },
+          "$description": "Inner padding of the value tooltip above the handle.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "Typo": {
           "$type": "typography",
           "$value": {
