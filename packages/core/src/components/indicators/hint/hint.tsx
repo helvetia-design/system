@@ -54,7 +54,6 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   @State() isOpen = false
   @State() isTouch = false
   @State() animated = true
-  @State() innerCloseLabel = 'Close'
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
 
@@ -170,24 +169,6 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
     this.animated = state.animated
     this.language = state.language
     this.region = state.region
-    if (!this.closeLabel) {
-      switch (state.language) {
-        case 'de':
-          this.innerCloseLabel = 'Schliessen'
-          break
-        case 'fr':
-          this.innerCloseLabel = 'Fermer'
-          break
-        case 'it':
-          this.innerCloseLabel = 'Chiudere'
-          break
-        case 'nl':
-          this.innerCloseLabel = 'Sluiten'
-          break
-        default:
-          this.innerCloseLabel = 'Close'
-      }
-    }
   }
 
   /**
@@ -263,7 +244,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   }
 
   render() {
-    const closeLabel = this.closeLabel || this.innerCloseLabel
+    const closeLabel = this.closeLabel || i18nDsHint[this.language].closeLabel
     const triggerLabel = this.resolvedTriggerLabel
 
     return (

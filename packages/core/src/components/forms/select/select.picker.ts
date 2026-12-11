@@ -115,11 +115,23 @@ export class SelectPickerController {
   }
 
   updateSearchTexts(language: DsLanguage) {
-    const { searchPlaceholder, noResults } = i18nDsSelect[language]
+    const { searchPlaceholder, noResults, deselectText, removeText, resultsText, maxValuesMessage } =
+      i18nDsSelect[language]
     if (this.slimSelect) {
-      this.slimSelect.settings.searchPlaceholder = searchPlaceholder
-      this.slimSelect.settings.searchText = noResults
+      Object.assign(this.slimSelect.settings, {
+        searchPlaceholder,
+        searchText: noResults,
+        deselectText,
+        removeText,
+        resultsText,
+        maxValuesMessage,
+      })
     }
+    this.config.shadowRoot.querySelector('.ss-deselect')?.setAttribute('aria-label', deselectText)
+    this.config.shadowRoot.querySelectorAll('.ss-value').forEach(chip => {
+      const text = chip.querySelector('.ss-value-text')?.textContent
+      chip.querySelector('.ss-value-delete')?.setAttribute('aria-label', `${removeText} ${text}`)
+    })
     const searchInput = this.config.shadowRoot.querySelector<HTMLInputElement>('.ss-search input')
     if (searchInput) {
       searchInput.placeholder = searchPlaceholder
@@ -166,6 +178,10 @@ export class SelectPickerController {
         focusSearch: searchable,
         searchPlaceholder: i18nDsSelect[language].searchPlaceholder,
         searchText: i18nDsSelect[language].noResults,
+        deselectText: i18nDsSelect[language].deselectText,
+        removeText: i18nDsSelect[language].removeText,
+        resultsText: i18nDsSelect[language].resultsText,
+        maxValuesMessage: i18nDsSelect[language].maxValuesMessage,
         placeholderText: placeholder || ' ',
         disabled: disabled || readonly,
         closeOnSelect: !multiple,
@@ -445,6 +461,17 @@ export class SelectPickerController {
         ssMain.removeAttribute('aria-label')
       }
       ssMain.setAttribute('aria-describedby', 'description')
+    }
+
+    const list = this.config.shadowRoot.querySelector<HTMLElement>('.ss-list')
+    if (list) {
+      if (this.config.ariaLabel) {
+        list.setAttribute('aria-label', this.config.ariaLabel)
+        list.removeAttribute('aria-labelledby')
+      } else {
+        list.setAttribute('aria-labelledby', 'label')
+        list.removeAttribute('aria-label')
+      }
     }
 
     // <label for="..."> only focuses native labelable elements; .ss-main is a div,

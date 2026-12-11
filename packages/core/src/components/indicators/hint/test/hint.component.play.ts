@@ -208,4 +208,36 @@ test.describe('dialog accessible name', () => {
     await expect(page.locator('ds-hint ds-drawer')).toBeAttached()
     await expect(page.getByRole('dialog', { name: 'Label text' })).toBeVisible()
   })
+
+  for (const [language, text] of [
+    ['es', 'Cerrar'],
+    ['it', 'Chiudi'],
+  ] as const) {
+    test(`should localise the drawer close button for ${language}`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 667 })
+      await page.mount(`<ds-hint>Body.</ds-hint>`)
+      await page
+        .locator('ds-hint')
+        .evaluate((el: HTMLDsHintElement, language) => el.configChanged({ language } as never), language)
+      await new DsHint(page.locator('ds-hint')).clickTrigger()
+
+      await expect(page.locator('ds-hint .hint-close-btn')).toHaveText(text)
+    })
+  }
+
+  test('should prefer closeLabel and fall back to the translation once it is cleared', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.mount(`<ds-hint close-label="Done">Body.</ds-hint>`)
+    const hint = page.locator('ds-hint')
+    await hint.evaluate((el: HTMLDsHintElement) => el.configChanged({ language: 'es' } as never))
+    await new DsHint(hint).clickTrigger()
+
+    await expect(page.locator('ds-hint .hint-close-btn')).toHaveText('Done')
+
+    await hint.evaluate((el: HTMLDsHintElement) => {
+      el.closeLabel = undefined
+    })
+
+    await expect(page.locator('ds-hint .hint-close-btn')).toHaveText('Cerrar')
+  })
 })
