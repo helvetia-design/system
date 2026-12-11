@@ -96,7 +96,7 @@ The visual test imports `TAG` and `VARIANTS` from it instead of declaring them.
 Rules:
 
 - Desktop only. No new baseline files unless the component renders in the browser only (below).
-- Components that finish rendering in the browser need their own first screenshot: `visualBaseline(TAG, `${TAG}.ssr.play.ts`)(`${variant}-ssr-static`)`. Update these baselines locally in the Playwright Linux image on amd64, filtered with `-g` to these tests. The `/update-screenshots` bot does not run the SSR project.
+- Components that finish rendering in the browser need their own first screenshot: `visualBaseline(TAG, `${TAG}.ssr.play.ts`)(`${variant}-ssr-static`)`. The `/update-screenshots` bot updates these baselines (it runs the SSR project after the visual one and discards anything SSR writes into the visual baselines). Locally, update them in the Playwright Linux image on amd64, filtered with `-g` to these tests.
 - A component that shifts on hydration is a bug. Fix it or mark the test with `test.fixme` and the issue number.
 - Client-only components (`ds-modal`, `ds-toast`, `ds-snackbar`, see ADR 0031) keep the `mountSsr()` form with an inline snippet — see [examples.md](examples.md#client-only-ssr-test).
 

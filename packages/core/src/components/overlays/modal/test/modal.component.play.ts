@@ -472,6 +472,111 @@ test.describe('component', () => {
     await expect(page.locator('test-modal-removal')).toHaveCount(0)
   })
 
+  test.describe('dismiss() without id', () => {
+    const modalByName = (page: DsPage, name: string) =>
+      new DsModal(page.locator('ds-modal', { has: page.locator(`dialog[aria-label="${name}"]`) }))
+    const dismiss = (page: DsPage) => page.evaluate(() => (window as any).DesignSystem.modalController.dismiss())
+    const createTwo = async (page: DsPage) => {
+      await page.mount(`<div></div>`)
+      await page.evaluate(async () => {
+        const controller = (window as any).DesignSystem.modalController
+        await controller.create({ label: 'First' })
+        await controller.create({ label: 'Second' })
+      })
+      const first = modalByName(page, 'First')
+      const second = modalByName(page, 'Second')
+      await first.assertToBeOpen()
+      await second.assertToBeOpen()
+      return { first, second }
+    }
+
+    test('closes the topmost modal', async ({ page }) => {
+      const { first, second } = await createTwo(page)
+
+      await dismiss(page)
+
+      await second.assertToBeClosed()
+      await first.assertToBeOpen()
+    })
+
+    test('closes Second, then First, when called twice', async ({ page }) => {
+      const { first, second } = await createTwo(page)
+
+      await dismiss(page)
+      await second.assertToBeClosed()
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+    })
+
+    test('closes the remaining modal after the topmost was closed by id', async ({ page }) => {
+      await page.mount(`<div></div>`)
+      await page.evaluate(async () => {
+        const controller = (window as any).DesignSystem.modalController
+        await controller.create({ label: 'First' })
+        const second = await controller.create({ label: 'Second' })
+        second.id = 'second-modal'
+      })
+      const first = modalByName(page, 'First')
+      const second = modalByName(page, 'Second')
+      await page.evaluate(() => (window as any).DesignSystem.modalController.dismiss('second-modal'))
+      await second.assertToBeClosed()
+
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+    })
+
+    test('closes the remaining modal after the topmost was closed with open=false', async ({ page }) => {
+      const { first, second } = await createTwo(page)
+      await second.el.evaluate((el: HTMLDsModalElement) => (el.open = false))
+      await second.assertToBeClosed()
+
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+    })
+
+    test('follows document order for declarative open modals', async ({ page }) => {
+      await page.mount(
+        `<ds-modal open label="First"><ds-modal-body>1</ds-modal-body></ds-modal><ds-modal open label="Second"><ds-modal-body>2</ds-modal-body></ds-modal>`,
+      )
+      const first = modalByName(page, 'First')
+      const second = modalByName(page, 'Second')
+      // `open` is a plain attribute, so assertToBeOpen passes before hydration; the stack only knows hydrated modals.
+      await expect(first.el).toHaveClass(/is-open/)
+      await expect(second.el).toHaveClass(/is-open/)
+
+      await dismiss(page)
+
+      await second.assertToBeClosed()
+      await first.assertToBeOpen()
+    })
+
+    test('closes the modal below when the topmost is removed from the DOM', async ({ page }) => {
+      const { first } = await createTwo(page)
+      await page.evaluate(() => document.querySelector('ds-modal:last-of-type')!.remove())
+
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+    })
+
+    test('keeps a re-attached open modal in the stack', async ({ page }) => {
+      const { first, second } = await createTwo(page)
+      await page.evaluate(() => {
+        const el = document.querySelector('ds-modal:first-of-type')!
+        el.remove()
+        document.body.appendChild(el)
+      })
+
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+      await second.assertToBeOpen()
+    })
+  })
+
   test('ModalController.create() ignores bubbled dsDidDismiss events of overlays nested in the content', async ({
     page,
   }) => {

@@ -209,6 +209,7 @@ export const BUTTON_SIZES: ButtonSize[] = ['sm', 'md', 'lg']
 The generated SCSS file includes token structure, variables, and variants:
 
 ```scss
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../vars' as vars;
 

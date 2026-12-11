@@ -10,7 +10,7 @@ import {
   ListenToConfig,
   DsComponentInterface,
 } from '@global'
-import { I18nDsLabel } from './label.i18n'
+import { i18nDsLabel } from './label.i18n'
 import { LABEL_SIZES, type LabelSize } from './label.interfaces'
 
 /**
@@ -82,7 +82,7 @@ export class Label implements DsComponentInterface, DsConfigObserver {
 
   /**
    * If `true` the form control needs to be filled. If it is set to
-   * `false` an optional label is added to the label..
+   * `false`, the label shows a localized "(optional)" suffix.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -129,7 +129,7 @@ export class Label implements DsComponentInterface, DsConfigObserver {
    */
 
   render() {
-    const suffix = this.required === false ? I18nDsLabel[this.language].optional || '' : ''
+    const suffix = this.required === false ? i18nDsLabel[this.language].optional || '' : ''
     const id = this.htmlId
     const htmlFor = this.htmlFor
 

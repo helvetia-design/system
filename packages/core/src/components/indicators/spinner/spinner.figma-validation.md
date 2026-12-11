@@ -1,5 +1,52 @@
 # spinner → Figma validation (Phase 4)
 
+## Re-sync review 10.12.2026 (Workflow D stretch 2, plan `docs/plans/components/ds-spinner-figma-plan.md`)
+
+Fan-out changes checked: 6 bottom labels → CENTER; `progress` rebuilt in all 8 circle variants
+(same node ids, bindings kept). Step 0 scripts re-run; `figma-check-set` passed with the inactive
+branches (no `state`, no conditional layers) left out.
+
+| check                                                                                                  | verdict | found                                                                                                                                             | code says                                                          |
+| ------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `check-mapping-coverage.mjs spinner`                                                                   | pass    | 7/7 rows (1 owner, props 6/6, parts 2/2, default `Label`)                                                                                         | —                                                                  |
+| `figma-check-set` (4 sets × axes, options, combinations, text props/default/binding, paints, numerics) | pass    | 36/36 rows, 0 review                                                                                                                              | —                                                                  |
+| enums code → Figma / Figma → code                                                                      | pass    | `size` base·sm, `label position` right·bottom; variation/inverted = set split                                                                     | `spinner.interfaces.ts` unchanged                                  |
+| label align per variant (16)                                                                           | pass    | right → LEFT, bottom → CENTER, 0 fails                                                                                                            | `spinner.host.scss:175-183`                                        |
+| `progress` geometry (8)                                                                                | pass    | VECTOR, cubic arc on r = (S − t)/2 from 3 o'clock, clockwise 72°, cap ROUND, align CENTER; base 15.09,12 6.91×9.51, sm 10.01,8 4.49×6.18; 0 fails | `spinner.host.scss:94-108` (`20 80`, `pathLength 100`, round caps) |
+| `ring` (8)                                                                                             | pass    | ELLIPSE S×S, stroke INSIDE                                                                                                                        | r = (S − t)/2, centred stroke                                      |
+| stored paint = resolved value                                                                          | pass    | 40 bound paints, 0 mismatches (inverted arc white)                                                                                                | `Circle/Inverted/Progress` → white                                 |
+| `Circle/Thickness/SM`                                                                                  | pass    | sm strokeWeight 3, bound                                                                                                                          | 3                                                                  |
+| snapshot `spinner-circle-sizes` (Desktop)                                                              | pass    | arc from 3 o'clock running down to ~6 o'clock, navy on grey ring = SpinnerCircle screenshot `6199:240`                                            | —                                                                  |
+| SpinnerCircleInverted screenshot `6199:287`                                                            | pass    | white arc on 40 % white ring, navy cell                                                                                                           | —                                                                  |
+| Variations SpinnerCircle (`…6199:436`, `…6199:452`)                                                    | pass    | instances of the right/bottom masters, 73×24 / 41×52 (unchanged sizes)                                                                            | `spinner-circle-label`                                             |
+| header                                                                                                 | pass    | lead = JSDoc lead; VERSION v0.2.0 = `packages/core/package.json`; LAST UPDATED 09.12 → **10.12.2026** (frame write)                               | —                                                                  |
+| anatomy parts                                                                                          | pass    | `inner`, `label` = `@part` tags (`spinner.tsx:30-31`)                                                                                             | —                                                                  |
+
+Repair log: no `fail` → 0 repair iterations. **Verdict: `pass`.**
+
+---
+
+## Drift check 09.12.2026 (Workflow B, after code change)
+
+Scope: `spinner.tsx` JSDoc lead, `spinner.host.scss` (`--spinner-circle-border-style` removed,
+`--spinner-animation-duration` / `-easing` added), `--ds-spinner-circle-border-style` deprecated.
+
+| check                                                               | verdict     | found (before → after)                                        | code says                                  |
+| ------------------------------------------------------------------- | ----------- | ------------------------------------------------------------- | ------------------------------------------ |
+| header lead (`I6193:549;2389:15016`)                                | fail → pass | old lead "…customizable color, size, and variation." → new    | new JSDoc lead                             |
+| set descriptions Spinner / SpinnerInverted (`6198:242`, `6199:315`) | fail → pass | old lead prefix → new lead prefix                             | new JSDoc lead                             |
+| border-style variable bindings                                      | pass        | 0 bindings to `13:2400` on all four sets                      | token deprecated, not read                 |
+| animation duration / easing                                         | pass        | not represented (static frame)                                | motion only, no static value               |
+| enums / props / parts                                               | pass        | unchanged (variation, size, label position; `inner`, `label`) | unchanged                                  |
+| Foundation variable description `13:2400`                           | open        | old description                                               | deprecated `$description`, next token sync |
+
+Repair log: iteration 1 rewrote the lead text and two set descriptions in place. The header
+screenshot shows the lead wrapping onto two lines with no overflow. LAST UPDATED already read 09.12.2026.
+
+**Verdict: `pass`**, with one open item outside the Figma component: the variable description sync.
+
+---
+
 > Run: 23.11.2026 (re-run 3, after Repair iteration 2; step 0 scripts re-run, rows unchanged; 6f
 > Anatomy re-measured and re-screenshotted, every other check carried from re-run 2 — no frame write
 > since except marker-A). Previous: re-run 2, current `PHASE-4-VALIDATE.md` incl. 6f. File `NzMFv5HwO14Mmro8bWyvlO`,

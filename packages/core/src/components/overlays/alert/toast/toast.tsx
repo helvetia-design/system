@@ -14,6 +14,7 @@ import {
 import { ButtonTarget } from '../../../actions/button/button.interfaces'
 import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
+import { pauseHandlers } from '../alert-pause-handlers'
 
 /**
  * Toast displays temporary notification messages that appear at the top of the page and auto-dismiss with optional action buttons and close control.
@@ -299,15 +300,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
           [`is-${this.color}`]: this.color !== undefined,
         }}
         style={durationVariable}
-        onMouseEnter={this.pause}
-        onMouseLeave={() => {
-          if (!this.el.matches(':focus-within')) this.resume()
-        }}
-        onFocusin={this.pause}
-        onFocusout={(ev: FocusEvent) => {
-          const focusStaysInside = ev.relatedTarget instanceof Node && this.el.contains(ev.relatedTarget)
-          if (!focusStaysInside && !this.el.matches(':hover')) this.resume()
-        }}
+        {...pauseHandlers(this.el, this.pause, this.resume)}
       >
         {/* --------------------------------------*/}
         {/* Icon                                  */}
