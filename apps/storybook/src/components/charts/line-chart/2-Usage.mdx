@@ -1,0 +1,106 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  Footer,
+  UsageExamples,
+} from '../../../../.storybook/blocks'
+import * as LineChartStories from './line-chart.stories'
+import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config'
+
+<Meta title="Components/Charts/Line-chart/Usage" name="Usage" />
+<Banner label={'Usage'} section={LINE_CHART_DOC_CONFIG.section} color={LINE_CHART_DOC_CONFIG.color} />
+<BannerTabs of={LineChartStories} tabs={getLineChartTabs('usage')} />
+
+## When to Use
+
+- Show how one or more values change over an ordered x axis, such as years, months or days
+- Compare the trend of a few series against each other
+- Show a range (minimum to maximum) around a value, or a target as a reference line
+
+## When NOT to Use
+
+- To compare exact values between categories. Use a table, or the data table of the chart itself
+- For more than eight series. Colors and dash patterns repeat after eight, so lines become hard to tell apart. Split the data into several charts
+- For more than 5000 points in total, for example 5 series of 1000 points. Above that, hover and timeline drag get slow and the development build logs a warning. Aggregate the data first
+- For a single number or a status. Use `ds-badge` or `ds-progress-bar`
+- Without an accessible name. Every chart needs `aria-label`, `aria-labelledby` or `heading`
+
+## Structure
+
+Give the chart a `heading` that says what it shows, and a `subheading` for the unit or the period. Both axes show by default. Hide one with `x-axis="false"` or `y-axis="false"`. Axis labels (`xAxisLabel`, `yAxisLabel`) show when the axis is on and belong on charts whose unit is not clear from the heading. Turn on `legend` as soon as there is more than one series. The legend sits below the chart by default, with no title.
+
+Open the data table by default (`showDataTable`) when the exact values matter to the reader.
+
+## Do's and Don'ts
+
+### Series and color
+
+Color alone must not carry the meaning. The chart adds a marker shape to every series and changes the dash pattern after eight series. Keep the default palette unless a brand rule asks for another.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Few series with a legend',
+      content: (
+        <ds-line-chart
+          aria-label="Premium income per line of business in CHF million"
+          legend
+          data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]},{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]}]'
+        ></ds-line-chart>
+      ),
+      description: 'Two series, each with its own color and marker, named in the legend.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Several series without a legend',
+      content: (
+        <ds-line-chart
+          aria-label="Premium income per line of business in CHF million"
+          data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]},{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]}]'
+        ></ds-line-chart>
+      ),
+      description: 'Readers cannot tell which line is which. Without a legend only the tooltip names a series.',
+    },
+  ]}
+/>
+
+### Name
+
+A chart without a name is announced as "Line chart" and logs a warning in development builds.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Heading that names the chart',
+      content: (
+        <ds-line-chart
+          heading="Motor premium income"
+          subheading="In CHF million"
+          data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]}]'
+        ></ds-line-chart>
+      ),
+      description: 'The heading is visible and also names the chart for assistive technology.',
+    },
+  ]}
+/>
+
+## Coming from ngx-charts
+
+Props keep the names of the ngx-charts `ngx-charts-line-chart` inputs, except the inputs listed below. The data shape `[{ name, series: [{ name, value }] }]` is the same. These things differ on purpose.
+
+- **Events.** `select`, `activate` and `deactivate` become `dsSelect`, `dsActivate` and `dsDeactivate`. The legend also emits `dsSelect`, with `source: 'legend'`.
+- **`curve`** is a string such as `curve="basis"`, not a d3 curve function. Parameterized d3 curves have no equivalent. The list of names is in the Controls table.
+- **Tooltips.** There is no `ng-template`. Set `tooltipFormatting` and `seriesTooltipFormatting`. They return plain text, and a line break (`\n`) starts a new line.
+- **Color schemes.** The 15 named ngx-charts schemes (`vivid`, `cool`, and so on) do not exist. The default is an accessible palette. `scheme` takes `{ domain: [...] }`. See Styling.
+- **Legend.** It sits below the chart by default, left-aligned, one entry per line, and has no title unless you set `legendTitle`. ngx-charts defaults `legendTitle` to "Legend". Use `legendPosition="right"` for a legend beside the plot.
+- **`roundDomains`** defaults to `'y'`. Only the y axis rounds, so a year axis from 2010 to 2021 ends at 2021 at every width. Use `true` for the ngx-charts behaviour (both axes) or `false` for the raw data extent.
+- **Removed inputs.** `gradient` had no effect in the chart and is gone. `showXAxisLabel`, `showYAxisLabel` and `showRefLines` are gone too. A set `xAxisLabel` or `yAxisLabel` shows when its axis is on, and a set `referenceLines` always draws. In an Angular template, binding a removed input fails to compile with "Can't bind to". In plain HTML a leftover attribute does nothing.
+- **Axes.** `xAxis` and `yAxis` default to `true`. Set `x-axis="false"` to hide an axis. `legend` stays `false`.
+- **Heading.** `heading`, `headingLevel` and `subheading` are new. ngx-charts has no equivalent.
+- **`xScaleType`** is new. ngx-charts infers the scale only. Use `time` when x values are ISO strings.
+- **Accessibility** is new: keyboard navigation, a data table and an accessible name. See Accessibility.
+
+<Footer />

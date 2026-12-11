@@ -62,6 +62,15 @@
             ]
           }
         },
+        "GreyDarker": {
+          "$type": "color",
+          "$value": "{🌐 Global.🌈 Color.Grey.5}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "Primary": {
           "$type": "color",
           "$value": "{🌐 Global.🌈 Color.Primary.5}",
@@ -2024,6 +2033,62 @@
             ]
           }
         }
+      },
+      "Chart": {
+        "Base": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Size.400}",
+          "$description": "Default height of a data chart plot area when no fixed size is set (400px at 16px root).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Timeline": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Size.48}",
+          "$description": "Fixed height of the overview timeline below a data chart (48px).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "Marker": {
+        "Base": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Size.8}",
+          "$description": "Fixed size of a data point marker in a chart (8px).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "Swatch": {
+        "Width": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.24}",
+          "$description": "Width of a series key swatch such as a chart legend entry (24px at 16px root).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Height": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Space.16}",
+          "$description": "Height of a series key swatch such as a chart legend entry (16px at 16px root).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
       }
     },
     "🔵 Radius": {
@@ -3862,6 +3927,16 @@
         "$description": "Subtle primary tint for a track behind a primary indicator, e.g. the toast progress track.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:439",
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "PrimarySelection": {
+        "$type": "color",
+        "$value": "{🌐 Global.🌈 Color.PrimaryAlpha.20}",
+        "$description": "Translucent primary tint over content that marks a selected range, e.g. the chart timeline brush.",
+        "$extensions": {
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
@@ -6262,6 +6337,45 @@
                 "ALL_SCOPES"
               ]
             }
+          }
+        }
+      }
+    },
+    "📊 Data": {
+      "Color": {
+        "Categorical": {
+          "1": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Primary.5}",
+            "$description": "Categorical diagram colours for data series, in assignment order. Main diagram colours first in family order Red, Green, Purple, Tangerine, then tints; filtered to at least 3:1 on white."
+          },
+          "2": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Red.5}"
+          },
+          "3": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Green.6}"
+          },
+          "4": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Purple.6}"
+          },
+          "5": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Yellow.6}"
+          },
+          "6": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Red.6}"
+          },
+          "7": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Purple.5}"
+          },
+          "8": {
+            "$type": "color",
+            "$value": "{🌐 Global.🌈 Color.Red.4}"
           }
         }
       }
@@ -25743,6 +25857,360 @@
         }
       }
     },
+    "Chart": {
+      "Height": {
+        "$type": "dimension",
+        "$value": "{🔗 Alias.📏 Size.Chart.Base}",
+        "$description": "Default chart height when no fixed view size is set."
+      },
+      "Gap": {
+        "$type": "dimension",
+        "$value": "{🔗 Alias.↔️ Space.Gap.Base}",
+        "$description": "Gap between the plot and the legend."
+      },
+      "Heading": {
+        "Typo": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{🔗 Alias.🔤 Text.Family.Heading}",
+            "fontSize": "{📱 Device.🔤 Text.Size.Base}",
+            "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Heading}",
+            "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Heading}",
+            "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+            "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+          }
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+          }
+        }
+      },
+      "Subheading": {
+        "Typo": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+            "fontSize": "{📱 Device.🔤 Text.Size.Base}",
+            "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+            "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+            "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+            "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+          }
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+          }
+        }
+      },
+      "Color": {
+        "1": {
+          "$type": "color",
+          "$value": "{🔗 Alias.📊 Data.Color.Categorical.1}"
+        },
+        "2": {
+          "$type": "color",
+          "$value": "{🔗 Alias.📊 Data.Color.Categorical.2}"
+        },
+        "3": {
+          "$type": "color",
+          "$value": "{🔗 Alias.📊 Data.Color.Categorical.3}"
+        },
+        "4": {
+          "$type": "color",
+          "$value": "{🔗 Alias.📊 Data.Color.Categorical.4}"
+        },
+        "5": {
+          "$type": "color",
+          "$value": "{🔗 Alias.📊 Data.Color.Categorical.5}"
+        },
+        "6": {
+          "$type": "color",
+          "$value": "{🔗 Alias.📊 Data.Color.Categorical.6}"
+        },
+        "7": {
+          "$type": "color",
+          "$value": "{🔗 Alias.📊 Data.Color.Categorical.7}"
+        },
+        "8": {
+          "$type": "color",
+          "$value": "{🔗 Alias.📊 Data.Color.Categorical.8}"
+        }
+      },
+      "Line": {
+        "Width": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.▭ Border.Width.Base}",
+          "$description": "Stroke width of series lines and markers: 2px (0.125rem), as in the brand chart guide."
+        }
+      },
+      "Inactive": {
+        "Opacity": {
+          "$type": "number",
+          "$value": "{🔗 Alias.🌫️ Opacity.Full}",
+          "$description": "Opacity of series that are not highlighted while another one is. Kept at 1: categorical colour 8 falls below 3:1 on white at any lower value (WCAG 1.4.11); the highlight is carried by stroke width."
+        }
+      },
+      "Range": {
+        "Opacity": {
+          "$type": "number",
+          "$value": "{🔗 Alias.🌫️ Opacity.Subtle}",
+          "$description": "Fill opacity of the min/max range band."
+        }
+      },
+      "Marker": {
+        "Size": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Marker.Base}"
+        },
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.White}",
+            "$description": "Fill of hollow series markers."
+          }
+        }
+      },
+      "AxisLine": {
+        "Color": {
+          "$type": "color",
+          "$value": "{🔗 Alias.▭ Border.Color.GreyDarker}"
+        },
+        "Width": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.▭ Border.Width.Hairline}"
+        }
+      },
+      "GridLine": {
+        "Color": {
+          "$type": "color",
+          "$value": "{🔗 Alias.▭ Border.Color.Grey}",
+          "$description": "Neutral grey, so the grid stays behind the series in every brand. Decorative, so WCAG 1.4.11 does not apply."
+        },
+        "Width": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.▭ Border.Width.Hairline}"
+        }
+      },
+      "Tick": {
+        "Typo": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+            "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+            "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+            "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+            "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+            "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+          }
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+          }
+        }
+      },
+      "AxisLabel": {
+        "Typo": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+            "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+            "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+            "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+            "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+            "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+          }
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+          }
+        }
+      },
+      "Legend": {
+        "Typo": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+            "fontSize": "{📱 Device.🔤 Text.Size.Base}",
+            "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+            "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+            "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+            "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+          },
+          "$description": "Legend entry text, the size of the chart subheading."
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+          }
+        },
+        "Gap": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.2XS}"
+        }
+      },
+      "Crosshair": {
+        "Color": {
+          "$type": "color",
+          "$value": "{🔗 Alias.▭ Border.Color.GreyDarker}"
+        }
+      },
+      "ReferenceLine": {
+        "Color": {
+          "$type": "color",
+          "$value": "{🔗 Alias.▭ Border.Color.GreyDarker}"
+        }
+      },
+      "Focus": {
+        "Color": {
+          "$type": "color",
+          "$value": "{🔗 Alias.✨ Interaction.Focus.Color.Base}"
+        }
+      },
+      "Tooltip": {
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryActive}"
+          },
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}"
+          }
+        },
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.Base}"
+        },
+        "Shadow": {
+          "$type": "shadow",
+          "$value": "{🔗 Alias.🌓 Shadow.Box.Base}"
+        },
+        "Typo": {
+          "$type": "typography",
+          "$value": "{🧩 Component.Text.Typo.Small}"
+        },
+        "PaddingX": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.SM}"
+        },
+        "PaddingY": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.XS}"
+        },
+        "Offset": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
+          "$description": "Distance between the hovered point and the tooltip."
+        },
+        "Title": {
+          "Typo": {
+            "$type": "typography",
+            "$value": {
+              "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+              "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+              "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+              "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+              "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+              "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+              "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+            },
+            "$description": "Tooltip title (x value), the tooltip text in bold."
+          }
+        }
+      },
+      "Timeline": {
+        "Height": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Chart.Timeline}"
+        },
+        "Selection": {
+          "Color": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.PrimarySelection}"
+            },
+            "Border": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.PrimaryActive}"
+            }
+          }
+        }
+      },
+      "Target": {
+        "Size": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Control.Indicator}",
+          "$description": "Minimum width and height of interactive chart controls such as legend entries and buttons (WCAG 2.5.8)."
+        }
+      },
+      "Swatch": {
+        "Width": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Swatch.Width}"
+        },
+        "Height": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Swatch.Height}"
+        }
+      },
+      "Button": {
+        "Color": {
+          "Border": {
+            "$type": "color",
+            "$value": "{🔗 Alias.▭ Border.Color.PrimaryActive}"
+          }
+        },
+        "BorderWidth": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.▭ Border.Width.Hairline}"
+        },
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.Base}"
+        },
+        "PaddingX": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.SM}"
+        },
+        "PaddingY": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.XS}"
+        }
+      },
+      "Table": {
+        "Cell": {
+          "PaddingX": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.SM}"
+          },
+          "PaddingY": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.XS}"
+          }
+        },
+        "References": {
+          "Indent": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Margin.MD}",
+            "$description": "Inline-start indent of the reference line list below the data table (20px at 16px root)."
+          }
+        }
+      }
+    },
     "Tooltip": {
       "Radius": {
         "$type": "dimension",
@@ -28540,6 +29008,13 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        },
+        "400": {
+          "$type": "dimension",
+          "$value": {
+            "value": 25,
+            "unit": "rem"
           }
         },
         "440": {

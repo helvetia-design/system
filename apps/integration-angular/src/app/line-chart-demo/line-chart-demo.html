@@ -1,0 +1,10 @@
+<h2>Line chart demo</h2>
+
+<p data-testid="chart-selection">Chart selection: {{ selection() }}</p>
+<ds-line-chart
+  data-testid="line-chart"
+  aria-label="Revenue and costs"
+  [data]="data"
+  legend
+  (dsSelect)="selection.set($event.detail.series)"
+/>

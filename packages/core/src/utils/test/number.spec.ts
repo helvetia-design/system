@@ -1,9 +1,23 @@
-import { getDecimalSeparator, getThousandSeparator, formatLocaleNumber, parseLocaleNumber } from '../number'
+import {
+  getDecimalSeparator,
+  getThousandSeparator,
+  formatLocaleNumber,
+  parseLocaleNumber,
+  toNumberLocale,
+} from '../number'
 
 // ICU versions differ in the de-CH group separator: U+2019 or an ASCII apostrophe.
 const DE_CH_GROUP = /^[’']$/
 
 describe('number', () => {
+  describe('toNumberLocale', () => {
+    test('maps fr-CH to de-CH and leaves other locales alone', () => {
+      expect(toNumberLocale('fr-CH')).toBe('de-CH')
+      expect(toNumberLocale('de-CH')).toBe('de-CH')
+      expect(toNumberLocale('en-US')).toBe('en-US')
+    })
+  })
+
   describe('getDecimalSeparator', () => {
     test('should return the correct decimal separator in the given locale', () => {
       expect(getDecimalSeparator()).toBe('.')

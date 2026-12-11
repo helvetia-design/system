@@ -1,0 +1,639 @@
+@use 'sass:list';
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../vars' as vars;
+@use '../../../typography' as typo;
+
+// Built-in categorical colors (keep in sync with CHART_DEFAULT_COLORS in chart.colors.ts). They apply
+// only when the --ds-chart-color-N tokens are missing, so the chart still renders with eight colors.
+$default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d', '#9f52cc', '#ff596f';
+
+@mixin chart-vars($name) {
+  @include vars.base($name);
+  @include vars.local(#{$name}-height, var(--ds-chart-height));
+
+  @for $i from 1 through 8 {
+    // ds-token-check: intentional — built-in default palette when the categorical tokens are missing
+    @include vars.local(#{$name}-color-#{$i}, var(--ds-chart-color-#{$i}, #{list.nth($default-colors, $i)}));
+  }
+
+  @include vars.local(#{$name}-line-width, var(--ds-chart-line-width));
+  @include vars.local(#{$name}-inactive-opacity, var(--ds-chart-inactive-opacity));
+  @include vars.local(#{$name}-range-opacity, var(--ds-chart-range-opacity));
+  @include vars.local(#{$name}-marker-size, var(--ds-chart-marker-size));
+  @include vars.local(#{$name}-axis-line-color, var(--ds-chart-axis-line-color));
+  @include vars.local(#{$name}-axis-line-width, var(--ds-chart-axis-line-width));
+  @include vars.local(#{$name}-grid-line-color, var(--ds-chart-grid-line-color));
+  @include vars.local(#{$name}-grid-line-width, var(--ds-chart-grid-line-width));
+  @include typo.local(#{$name}-tick, 'chart-tick-typo');
+  @include vars.local(#{$name}-tick-color, var(--ds-chart-tick-color-text));
+  @include typo.local(#{$name}-axis-label, 'chart-axis-label-typo');
+  @include vars.local(#{$name}-axis-label-color, var(--ds-chart-axis-label-color-text));
+  @include typo.local(#{$name}-legend, 'chart-legend-typo');
+  @include vars.local(#{$name}-legend-color, var(--ds-chart-legend-color-text));
+  @include vars.local(#{$name}-legend-gap, var(--ds-chart-legend-gap));
+  @include vars.local(#{$name}-gap, var(--ds-chart-gap));
+  @include typo.local(#{$name}-heading, 'chart-heading-typo');
+  @include vars.local(#{$name}-heading-color, var(--ds-chart-heading-color-text));
+  @include typo.local(#{$name}-subheading, 'chart-subheading-typo');
+  @include vars.local(#{$name}-subheading-color, var(--ds-chart-subheading-color-text));
+  @include vars.local(#{$name}-crosshair-color, var(--ds-chart-crosshair-color));
+  @include vars.local(#{$name}-ref-line-color, var(--ds-chart-reference-line-color));
+  @include vars.local(#{$name}-tooltip-bg, var(--ds-chart-tooltip-color-background));
+  @include vars.local(#{$name}-tooltip-color, var(--ds-chart-tooltip-color-text));
+  @include vars.local(#{$name}-tooltip-radius, var(--ds-chart-tooltip-radius));
+  @include vars.local(#{$name}-tooltip-shadow, var(--ds-chart-tooltip-shadow));
+  @include typo.local(#{$name}-tooltip, 'chart-tooltip-typo');
+  @include vars.local(#{$name}-tooltip-padding-x, var(--ds-chart-tooltip-padding-x));
+  @include vars.local(#{$name}-tooltip-padding-y, var(--ds-chart-tooltip-padding-y));
+  @include vars.local(#{$name}-tooltip-offset, var(--ds-chart-tooltip-offset));
+  @include vars.local(#{$name}-timeline-height, var(--ds-chart-timeline-height));
+  @include vars.local(#{$name}-timeline-selection-bg, var(--ds-chart-timeline-selection-color-background));
+  @include vars.local(#{$name}-timeline-selection-border, var(--ds-chart-timeline-selection-color-border));
+  @include vars.local(#{$name}-focus, var(--ds-chart-focus-color));
+  @include typo.local(#{$name}-tooltip-title, 'chart-tooltip-title-typo');
+  @include vars.local(#{$name}-target-size, var(--ds-chart-target-size));
+  @include vars.local(#{$name}-swatch-width, var(--ds-chart-swatch-width));
+  @include vars.local(#{$name}-swatch-height, var(--ds-chart-swatch-height));
+  @include vars.local(#{$name}-button-padding-x, var(--ds-chart-button-padding-x));
+  @include vars.local(#{$name}-button-padding-y, var(--ds-chart-button-padding-y));
+  @include vars.local(#{$name}-button-radius, var(--ds-chart-button-radius));
+  @include vars.local(#{$name}-button-border-width, var(--ds-chart-button-border-width));
+  @include vars.local(#{$name}-button-border-color, var(--ds-chart-button-color-border));
+  @include vars.local(#{$name}-table-cell-padding-x, var(--ds-chart-table-cell-padding-x));
+  @include vars.local(#{$name}-table-cell-padding-y, var(--ds-chart-table-cell-padding-y));
+  @include vars.local(#{$name}-table-references-indent, var(--ds-chart-table-references-indent));
+  @include vars.local(#{$name}-marker-bg, var(--ds-chart-marker-color-background));
+}
+
+@mixin chart-styles($name) {
+  $root: '.ds-#{$name}';
+
+  :host {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  #{$root} {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_#{$name}-gap);
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  #{$root}.is-legend-right {
+    flex-direction: row;
+  }
+
+  // ds-token-check: intentional — a container query cannot read a custom property
+  @container (max-width: 30rem) {
+    #{$root}.is-legend-right {
+      flex-direction: column;
+    }
+  }
+
+  #{$root}__main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--_#{$name}-gap);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  #{$root}__plot {
+    position: relative;
+    flex: none;
+    min-width: 0;
+    height: var(--_#{$name}-height);
+  }
+
+  #{$root}__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /**
+   * Header
+   * --------------------------------
+   */
+
+  #{$root}__header {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-block-end: var(--_#{$name}-gap);
+  }
+
+  #{$root}__heading {
+    @include typo.apply(#{$name}-heading);
+    margin: 0;
+    color: var(--_#{$name}-heading-color);
+    overflow-wrap: anywhere;
+  }
+
+  #{$root}__subheading {
+    @include typo.apply(#{$name}-subheading);
+    margin: 0;
+    color: var(--_#{$name}-subheading-color);
+    overflow-wrap: anywhere;
+  }
+
+  /**
+   * Axes and grid
+   * --------------------------------
+   */
+
+  #{$root}__grid-line {
+    stroke: var(--_#{$name}-grid-line-color);
+    stroke-width: var(--_#{$name}-grid-line-width);
+  }
+
+  #{$root}__axis-line {
+    stroke: var(--_#{$name}-axis-line-color);
+    stroke-width: var(--_#{$name}-axis-line-width);
+  }
+
+  #{$root}__tick-text {
+    @include typo.apply(#{$name}-tick);
+    font-variant-numeric: tabular-nums;
+    fill: var(--_#{$name}-tick-color);
+  }
+
+  #{$root}__axis-label {
+    @include typo.apply(#{$name}-axis-label);
+    fill: var(--_#{$name}-axis-label-color);
+  }
+
+  /**
+   * Series
+   * --------------------------------
+   */
+
+  #{$root}__series {
+    transition: opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+  }
+
+  #{$root}__series.is-inactive {
+    opacity: var(--_#{$name}-inactive-opacity);
+  }
+
+  #{$root}__line {
+    fill: none;
+    stroke: var(--_c);
+    stroke-width: var(--_#{$name}-line-width);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: stroke-width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+  }
+
+  #{$root}__series.is-active #{$root}__line {
+    stroke-width: calc(var(--_#{$name}-line-width) * 2);
+  }
+
+  #{$root}__range {
+    fill: var(--_c);
+    stroke: none;
+    fill-opacity: var(--_#{$name}-range-opacity);
+  }
+
+  #{$root}__marker,
+  #{$root}__hover-marker,
+  #{$root}__swatch-marker {
+    stroke: var(--_c);
+    fill: var(--_#{$name}-marker-bg);
+  }
+
+  #{$root}__marker.is-filled,
+  #{$root}__hover-marker.is-filled,
+  #{$root}__swatch-marker.is-filled {
+    fill: var(--_c);
+  }
+
+  #{$root}__marker,
+  #{$root}__swatch-marker {
+    stroke-width: var(--_#{$name}-line-width);
+  }
+
+  #{$root}__swatch-line {
+    stroke: var(--_c);
+    stroke-width: var(--_#{$name}-line-width);
+  }
+
+  #{$root}__ref-line {
+    stroke: var(--_#{$name}-ref-line-color);
+    stroke-width: var(--_#{$name}-axis-line-width);
+    // ds-token-check: intentional — reference lines use a dash no series uses
+    stroke-dasharray: 2 6;
+  }
+
+  #{$root}__ref-label {
+    @include typo.apply(#{$name}-tick);
+    font-variant-numeric: tabular-nums;
+    fill: var(--_#{$name}-tick-color);
+  }
+
+  #{$root}__crosshair {
+    stroke: var(--_#{$name}-crosshair-color);
+    stroke-width: var(--_#{$name}-axis-line-width);
+    pointer-events: none;
+  }
+
+  #{$root}__hit-area {
+    fill: transparent;
+  }
+
+  /**
+   * Animation
+   * --------------------------------
+   */
+
+  :host(.is-animated) #{$root}__series-group {
+    animation: ds-chart-reveal var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter) both;
+  }
+
+  @keyframes ds-chart-reveal {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @include reduced-motion {
+    :host(.is-animated) #{$root}__series-group {
+      animation: none;
+    }
+
+    #{$root}__series,
+    #{$root}__line {
+      transition: none;
+    }
+  }
+
+  /**
+   * Legend
+   * --------------------------------
+   */
+
+  #{$root}__legend {
+    @include typo.apply(#{$name}-legend);
+    display: flex;
+    flex-direction: column;
+    gap: var(--_#{$name}-legend-gap);
+    color: var(--_#{$name}-legend-color);
+  }
+
+  #{$root}__legend-title {
+    font-weight: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  #{$root}__legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #{$root}__legend-item {
+    @include typo.apply(#{$name}-legend);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--_#{$name}-legend-gap);
+    box-sizing: border-box;
+    min-width: var(--_#{$name}-target-size);
+    min-height: var(--_#{$name}-target-size);
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: start;
+    touch-action: manipulation;
+  }
+
+  #{$root}__legend-item:focus-visible {
+    outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid var(--_#{$name}-focus);
+    outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
+  }
+
+  #{$root}__legend-item span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #{$root}__legend,
+  #{$root}__legend-list li {
+    display: flex;
+    min-width: 0;
+  }
+
+  #{$root}__swatch {
+    flex: none;
+    width: var(--_#{$name}-swatch-width);
+    height: var(--_#{$name}-swatch-height);
+    overflow: visible;
+  }
+
+  /**
+   * Tooltip
+   * --------------------------------
+   */
+
+  #{$root}__tooltip {
+    @include typo.apply(#{$name}-tooltip);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    padding-block: var(--_#{$name}-tooltip-padding-y);
+    padding-inline: var(--_#{$name}-tooltip-padding-x);
+    color: var(--_#{$name}-tooltip-color);
+    background-color: var(--_#{$name}-tooltip-bg);
+    border-radius: var(--_#{$name}-tooltip-radius);
+    box-shadow: var(--_#{$name}-tooltip-shadow);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    pointer-events: auto;
+  }
+
+  #{$root}__tooltip[hidden] {
+    display: none;
+  }
+
+  #{$root}__tooltip-title {
+    @include typo.apply(#{$name}-tooltip-title);
+    margin: 0;
+  }
+
+  #{$root}__tooltip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--_#{$name}-legend-gap);
+  }
+
+  /**
+   * Timeline
+   * --------------------------------
+   */
+
+  #{$root}__timeline-track {
+    fill: transparent;
+    stroke: var(--_#{$name}-grid-line-color);
+    stroke-width: var(--_#{$name}-grid-line-width);
+  }
+
+  #{$root}__timeline-line {
+    fill: none;
+    stroke: var(--_c);
+    stroke-width: var(--_#{$name}-axis-line-width);
+    pointer-events: none;
+  }
+
+  #{$root}__timeline-selection {
+    fill: var(--_#{$name}-timeline-selection-bg);
+    stroke: var(--_#{$name}-timeline-selection-border);
+    stroke-width: var(--_#{$name}-axis-line-width);
+  }
+
+  #{$root}__timeline-thumb {
+    fill: var(--_#{$name}-timeline-selection-border);
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  #{$root}__timeline-thumb:focus-visible {
+    outline: none;
+  }
+
+  #{$root}__timeline-focus {
+    display: none;
+  }
+
+  #{$root}__timeline-thumb:focus-visible #{$root}__timeline-focus {
+    display: inline;
+  }
+
+  #{$root}__reset {
+    @include typo.apply(#{$name}-legend);
+    align-self: flex-start;
+    box-sizing: border-box;
+    min-width: var(--_#{$name}-target-size);
+    min-height: var(--_#{$name}-target-size);
+    padding-block: var(--_#{$name}-button-padding-y);
+    padding-inline: var(--_#{$name}-button-padding-x);
+    color: var(--_#{$name}-legend-color);
+    background: none;
+    border: var(--_#{$name}-button-border-width) solid var(--_#{$name}-button-border-color);
+    border-radius: var(--_#{$name}-button-radius);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  #{$root}__reset:focus-visible,
+  #{$root}__table-toggle:focus-visible {
+    outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid var(--_#{$name}-focus);
+    outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
+  }
+
+  /**
+   * Focus ring on SVG data points
+   * --------------------------------
+   */
+
+  #{$root}__focus-ring,
+  #{$root}__focus-ring-halo {
+    fill: none;
+    stroke: var(--_#{$name}-focus);
+    stroke-width: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
+    pointer-events: none;
+  }
+
+  #{$root}__focus-ring-halo {
+    stroke: var(--_#{$name}-marker-bg);
+    stroke-width: calc(var(--ds-alias-interaction-focus-size-inner) * 3px);
+  }
+
+  #{$root}__cell {
+    fill: transparent;
+    outline: none;
+    pointer-events: none;
+  }
+
+  #{$root}__rowheader {
+    fill: transparent;
+    font-size: 0;
+    pointer-events: none;
+  }
+
+  /**
+   * Data table
+   * --------------------------------
+   */
+
+  #{$root}__table-toggle {
+    @include typo.apply(#{$name}-legend);
+    align-self: flex-start;
+    box-sizing: border-box;
+    min-width: var(--_#{$name}-target-size);
+    min-height: var(--_#{$name}-target-size);
+    padding-block: var(--_#{$name}-button-padding-y);
+    padding-inline: var(--_#{$name}-button-padding-x);
+    color: var(--_#{$name}-legend-color);
+    background: none;
+    border: var(--_#{$name}-button-border-width) solid var(--_#{$name}-button-border-color);
+    border-radius: var(--_#{$name}-button-radius);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  #{$root}__table-wrap {
+    overflow-x: auto;
+  }
+
+  #{$root}__table {
+    @include typo.apply(#{$name}-legend);
+    font-variant-numeric: tabular-nums;
+    border-collapse: collapse;
+    color: var(--_#{$name}-legend-color);
+  }
+
+  #{$root}__table th,
+  #{$root}__table td {
+    padding-block: var(--_#{$name}-table-cell-padding-y);
+    padding-inline: var(--_#{$name}-table-cell-padding-x);
+    overflow-wrap: anywhere;
+    text-align: start;
+    border-bottom: var(--_#{$name}-grid-line-width) solid var(--_#{$name}-grid-line-color);
+  }
+
+  #{$root}__table-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_#{$name}-legend-gap);
+  }
+
+  #{$root}__table-refs {
+    @include typo.apply(#{$name}-legend);
+    margin: 0;
+    padding-inline-start: var(--_#{$name}-table-references-indent);
+    color: var(--_#{$name}-legend-color);
+  }
+
+  #{$root}__sr-only {
+    @include visually-hidden();
+  }
+
+  /**
+   * Forced colors
+   * --------------------------------
+   */
+
+  @media (forced-colors: active) {
+    #{$root}__svg {
+      forced-color-adjust: none;
+    }
+
+    #{$root}__line,
+    #{$root}__marker,
+    #{$root}__hover-marker,
+    #{$root}__swatch-marker,
+    #{$root}__swatch-line,
+    #{$root}__axis-line,
+    #{$root}__timeline-line,
+    #{$root}__tick-text,
+    #{$root}__axis-label {
+      stroke: CanvasText;
+    }
+
+    #{$root}__marker,
+    #{$root}__hover-marker,
+    #{$root}__swatch-marker {
+      fill: Canvas;
+    }
+
+    #{$root}__marker.is-filled,
+    #{$root}__hover-marker.is-filled,
+    #{$root}__swatch-marker.is-filled {
+      fill: CanvasText;
+    }
+
+    #{$root}__timeline-track {
+      stroke: GrayText;
+    }
+
+    #{$root}__tick-text,
+    #{$root}__axis-label {
+      fill: CanvasText;
+      stroke: none;
+    }
+
+    #{$root}__grid-line,
+    #{$root}__ref-line {
+      stroke: GrayText;
+    }
+
+    #{$root}__ref-label {
+      fill: GrayText;
+    }
+
+    #{$root}__range {
+      fill: none;
+    }
+
+    #{$root}__series.is-active #{$root}__line {
+      stroke: Highlight;
+    }
+
+    #{$root}__focus-ring {
+      stroke: Highlight;
+    }
+
+    #{$root}__focus-ring-halo {
+      stroke: Canvas;
+    }
+
+    #{$root}__tooltip {
+      color: CanvasText;
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+    }
+
+    #{$root}__legend-item:focus-visible,
+    #{$root}__reset:focus-visible,
+    #{$root}__table-toggle:focus-visible {
+      outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid Highlight;
+    }
+
+    #{$root}__timeline-selection {
+      fill: Highlight;
+      fill-opacity: 0.3;
+      stroke: CanvasText;
+    }
+
+    #{$root}__timeline-thumb {
+      fill: ButtonText;
+    }
+
+    #{$root}__legend-item,
+    #{$root}__reset,
+    #{$root}__table-toggle {
+      color: ButtonText;
+      background-color: ButtonFace;
+    }
+  }
+}

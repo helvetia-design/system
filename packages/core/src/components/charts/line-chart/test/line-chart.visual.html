@@ -1,0 +1,382 @@
+<!doctype html>
+<html dir="ltr" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+    <style>
+      .chart-cell {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      .chart-cell--half {
+        flex: 1 1 20rem;
+      }
+
+      .chart-cell ds-line-chart {
+        --line-chart-height: 15rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="ds-container">
+      <section data-testid="basic">
+        <span>Basic, axes and grid</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            id="basic"
+            aria-label="Revenue and costs per quarter"
+            data='[
+              {"name":"Revenue","series":[{"name":1,"value":120},{"name":2,"value":180},{"name":3,"value":150},{"name":4,"value":220}]},
+              {"name":"Costs","series":[{"name":1,"value":90},{"name":2,"value":110},{"name":3,"value":130},{"name":4,"value":140}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="heading">
+        <span>Heading and subheading, legend below by default</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            heading="Chart title"
+            subheading="Subtitle"
+            legend
+            data='[
+              {"name":"Revenue","series":[{"name":2010,"value":30},{"name":2012,"value":34},{"name":2014,"value":27},{"name":2016,"value":25},{"name":2018,"value":40},{"name":2021,"value":33}]},
+              {"name":"Reserves","series":[{"name":2010,"value":57},{"name":2012,"value":41},{"name":2014,"value":48},{"name":2016,"value":72},{"name":2018,"value":22},{"name":2021,"value":40}]},
+              {"name":"Costs","series":[{"name":2010,"value":17},{"name":2012,"value":10},{"name":2014,"value":11},{"name":2016,"value":13},{"name":2018,"value":14},{"name":2021,"value":27}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="data-table-open">
+        <span>Data table open</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            heading="Revenue and costs"
+            show-data-table
+            data='[
+              {"name":"Revenue","series":[{"name":1,"value":120},{"name":2,"value":180},{"name":3,"value":150},{"name":4,"value":220}]},
+              {"name":"Costs","series":[{"name":1,"value":90},{"name":2,"value":110},{"name":3,"value":130},{"name":4,"value":140}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="legend-right">
+        <span>Legend right</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Revenue and costs, legend right"
+            legend
+            legend-position="right"
+            data='[
+              {"name":"Revenue","series":[{"name":1,"value":120},{"name":2,"value":180},{"name":3,"value":150},{"name":4,"value":220}]},
+              {"name":"Costs","series":[{"name":1,"value":90},{"name":2,"value":110},{"name":3,"value":130},{"name":4,"value":140}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="legend-below">
+        <span>Legend below with title</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Revenue and costs, legend below"
+            legend
+            legend-position="below"
+            legend-title="Series"
+            data='[
+              {"name":"Revenue","series":[{"name":1,"value":120},{"name":2,"value":180},{"name":3,"value":150},{"name":4,"value":220}]},
+              {"name":"Costs","series":[{"name":1,"value":90},{"name":2,"value":110},{"name":3,"value":130},{"name":4,"value":140}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="axis-labels">
+        <span>Axis labels</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Visitors per month"
+            x-axis-label="Month"
+            y-axis-label="Visitors in thousands"
+            data='[
+              {"name":"Visitors","series":[{"name":"Jan","value":12},{"name":"Feb","value":18},{"name":"Mar","value":15},{"name":"Apr","value":22},{"name":"May","value":19}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="no-grid">
+        <span>Without grid lines</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Without grid lines"
+            show-grid-lines="false"
+            data='[{"name":"Visitors","series":[{"name":1,"value":12},{"name":2,"value":18},{"name":3,"value":15}]}]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="scale">
+        <span>Auto scale and rounded domains</span>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Zero included"
+            data='[{"name":"Temperature","series":[{"name":1,"value":181},{"name":2,"value":187},{"name":3,"value":184}]}]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Auto scale"
+            auto-scale
+            data='[{"name":"Temperature","series":[{"name":1,"value":181},{"name":2,"value":187},{"name":3,"value":184}]}]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Auto scale and rounded"
+            auto-scale
+            round-domains="true"
+            data='[{"name":"Temperature","series":[{"name":1,"value":181},{"name":2,"value":187},{"name":3,"value":184}]}]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Fixed y bounds"
+            y-scale-min="0"
+            y-scale-max="400"
+            data='[{"name":"Temperature","series":[{"name":1,"value":181},{"name":2,"value":187},{"name":3,"value":184}]}]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="curves">
+        <span>Curves</span>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Linear"
+            curve="linear"
+            x-axis="false"
+            y-axis="false"
+            data='[{"name":"A","series":[{"name":1,"value":4},{"name":2,"value":12},{"name":3,"value":5},{"name":4,"value":14},{"name":5,"value":8}]}]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Basis"
+            curve="basis"
+            x-axis="false"
+            y-axis="false"
+            data='[{"name":"A","series":[{"name":1,"value":4},{"name":2,"value":12},{"name":3,"value":5},{"name":4,"value":14},{"name":5,"value":8}]}]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Monotone x"
+            curve="monotone-x"
+            x-axis="false"
+            y-axis="false"
+            data='[{"name":"A","series":[{"name":1,"value":4},{"name":2,"value":12},{"name":3,"value":5},{"name":4,"value":14},{"name":5,"value":8}]}]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Step after"
+            curve="step-after"
+            x-axis="false"
+            y-axis="false"
+            data='[{"name":"A","series":[{"name":1,"value":4},{"name":2,"value":12},{"name":3,"value":5},{"name":4,"value":14},{"name":5,"value":8}]}]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="range-band">
+        <span>Range band</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Temperature with minimum and maximum"
+            data='[
+              {"name":"Temperature","series":[{"name":1,"value":14,"min":9,"max":19},{"name":2,"value":18,"min":12,"max":24},{"name":3,"value":16,"min":10,"max":21},{"name":4,"value":21,"min":15,"max":27}]},
+              {"name":"Reference","series":[{"name":1,"value":10},{"name":2,"value":11},{"name":3,"value":12},{"name":4,"value":13}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="reference-lines">
+        <span>Reference lines</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Revenue against target"
+            reference-lines='[{"name":"Target","value":160},{"name":"Limit","value":250}]'
+            data='[{"name":"Revenue","series":[{"name":1,"value":120},{"name":2,"value":180},{"name":3,"value":150},{"name":4,"value":220}]}]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="timeline">
+        <span>Timeline with time scale</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Sessions per day"
+            timeline
+            x-scale-type="time"
+            data='[
+              {"name":"Sessions","series":[
+                {"name":"2025-01-01","value":30},{"name":"2025-01-02","value":42},{"name":"2025-01-03","value":38},
+                {"name":"2025-01-04","value":55},{"name":"2025-01-05","value":47},{"name":"2025-01-06","value":61},
+                {"name":"2025-01-07","value":58},{"name":"2025-01-08","value":66}
+              ]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="ordinal">
+        <span>Ordinal x scale, no timeline</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Revenue per region"
+            timeline
+            data='[{"name":"Revenue","series":[{"name":"North","value":40},{"name":"South","value":65},{"name":"East","value":52},{"name":"West","value":71}]}]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="many-series">
+        <span>Ten series, markers and dashes repeat</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Ten series"
+            legend
+            legend-position="below"
+            data='[
+              {"name":"Series 1","series":[{"name":1,"value":20},{"name":2,"value":23},{"name":3,"value":26},{"name":4,"value":29},{"name":5,"value":21},{"name":6,"value":24}]},
+              {"name":"Series 2","series":[{"name":1,"value":28},{"name":2,"value":32},{"name":3,"value":36},{"name":4,"value":29},{"name":5,"value":33},{"name":6,"value":37}]},
+              {"name":"Series 3","series":[{"name":1,"value":36},{"name":2,"value":41},{"name":3,"value":46},{"name":4,"value":40},{"name":5,"value":45},{"name":6,"value":39}]},
+              {"name":"Series 4","series":[{"name":1,"value":44},{"name":2,"value":50},{"name":3,"value":45},{"name":4,"value":51},{"name":5,"value":46},{"name":6,"value":52}]},
+              {"name":"Series 5","series":[{"name":1,"value":52},{"name":2,"value":59},{"name":3,"value":55},{"name":4,"value":62},{"name":5,"value":58},{"name":6,"value":54}]},
+              {"name":"Series 6","series":[{"name":1,"value":60},{"name":2,"value":68},{"name":3,"value":65},{"name":4,"value":62},{"name":5,"value":70},{"name":6,"value":67}]},
+              {"name":"Series 7","series":[{"name":1,"value":68},{"name":2,"value":77},{"name":3,"value":75},{"name":4,"value":73},{"name":5,"value":71},{"name":6,"value":69}]},
+              {"name":"Series 8","series":[{"name":1,"value":76},{"name":2,"value":86},{"name":3,"value":85},{"name":4,"value":84},{"name":5,"value":83},{"name":6,"value":82}]},
+              {"name":"Series 9","series":[{"name":1,"value":84},{"name":2,"value":84},{"name":3,"value":84},{"name":4,"value":84},{"name":5,"value":84},{"name":6,"value":84}]},
+              {"name":"Series 10","series":[{"name":1,"value":92},{"name":2,"value":93},{"name":3,"value":94},{"name":4,"value":95},{"name":5,"value":96},{"name":6,"value":97}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="colours">
+        <span>Scheme, custom colours, linear scheme type</span>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Custom scheme"
+            legend
+            legend-position="below"
+            scheme='{"domain":["#6d1e8e","#0a7a3b","#c2410c"]}'
+            x-axis="false"
+            y-axis="false"
+            data='[
+              {"name":"A","series":[{"name":1,"value":4},{"name":2,"value":8}]},
+              {"name":"B","series":[{"name":1,"value":6},{"name":2,"value":3}]},
+              {"name":"C","series":[{"name":1,"value":2},{"name":2,"value":5}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Custom colour for one series"
+            legend
+            legend-position="below"
+            custom-colors='[{"name":"B","value":"#b91c1c"}]'
+            x-axis="false"
+            y-axis="false"
+            data='[
+              {"name":"A","series":[{"name":1,"value":4},{"name":2,"value":8}]},
+              {"name":"B","series":[{"name":1,"value":6},{"name":2,"value":3}]},
+              {"name":"C","series":[{"name":1,"value":2},{"name":2,"value":5}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="Linear scheme type"
+            legend
+            legend-position="below"
+            scheme-type="linear"
+            scheme='{"domain":["#1e3a8a","#b91c1c"]}'
+            x-axis="false"
+            y-axis="false"
+            data='[
+              {"name":"A","series":[{"name":1,"value":4},{"name":2,"value":8}]},
+              {"name":"B","series":[{"name":1,"value":6},{"name":2,"value":3}]},
+              {"name":"C","series":[{"name":1,"value":2},{"name":2,"value":5}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="active-entries">
+        <span>Highlighted series from outside</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Highlighted series"
+            legend
+            active-entries='[{"name":"Costs"}]'
+            data='[
+              {"name":"Revenue","series":[{"name":1,"value":120},{"name":2,"value":180},{"name":3,"value":150}]},
+              {"name":"Costs","series":[{"name":1,"value":90},{"name":2,"value":110},{"name":3,"value":130}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+      </section>
+
+      <section data-testid="fixed-size">
+        <span>Fixed size with view</span>
+        <ds-line-chart
+          aria-label="Fixed size"
+          view="[260,200]"
+          data='[{"name":"Visitors","series":[{"name":1,"value":12},{"name":2,"value":18},{"name":3,"value":15}]}]'
+        ></ds-line-chart>
+      </section>
+
+      <section data-testid="stress">
+        <span>Stress</span>
+        <div class="chart-cell">
+          <ds-line-chart
+            aria-label="Long labels"
+            x-axis-label="Kfz-Haftpflichtversicherungsbeitragsrückerstattung nach Vertragsjahr und Region"
+            y-axis-label="Kfz-Haftpflichtversicherungsbeitragsrückerstattung"
+            legend
+            legend-position="below"
+            data='[
+              {"name":"Kfz-Haftpflichtversicherungsbeitragsrückerstattung","series":[{"name":"Kfz-Haftpflichtversicherungsbeitragsrückerstattung","value":1200000},{"name":"A very long category name that must be trimmed or wrapped","value":1800000},{"name":"Q3","value":1500000},{"name":"Q4","value":2200000}]},
+              {"name":"A long series name with many words that has to wrap inside the legend entry on narrow screens","series":[{"name":"Kfz-Haftpflichtversicherungsbeitragsrückerstattung","value":900000},{"name":"A very long category name that must be trimmed or wrapped","value":null},{"name":"Q3","value":1300000},{"name":"Q4","value":1400000}]},
+              {"name":"X","series":[{"name":"Kfz-Haftpflichtversicherungsbeitragsrückerstattung","value":300000},{"name":"Q3","value":400000}]}
+            ]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart
+            aria-label="One point"
+            data='[{"name":"Single","series":[{"name":1,"value":5}]}]'
+          ></ds-line-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-line-chart x-axis="false" y-axis="false" aria-label="No data" x-axis y-axis legend></ds-line-chart>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
