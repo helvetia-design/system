@@ -241,7 +241,7 @@ test.describe('form value', () => {
     await setOptions(select, page, OPTIONS)
     await select.selectMultiple(['Germany', 'Italy'])
     await select.assertDrawerOpen()
-    const entries = (await getFormEntries(page)).filter(([k]: string[]) => k === 'c')
+    const entries = (await getFormEntries(page)).filter(([k]) => k === 'c')
     expect(entries).toEqual([
       ['c', 'de'],
       ['c', 'it'],
