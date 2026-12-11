@@ -1,0 +1,2 @@
+# Refresh the graphify code graph in the background (AST only, no LLM); skipped if graphify is not installed.
+command -v graphify >/dev/null 2>&1 && (graphify update . >/dev/null 2>&1 &) || true

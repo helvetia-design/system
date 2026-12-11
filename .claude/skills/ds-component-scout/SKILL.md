@@ -5,7 +5,7 @@ description: Analyze a component marked on another website (URL + CSS selector) 
 
 # ds-component-scout
 
-Turn one marked element of a foreign page into a brief the DS team can build from. You analyze;
+Turn one marked element of a foreign page into a brief a playbook can build from. You analyze;
 you write no production code. Everything you write goes to `docs/plans/scout/<name>/` and
 `docs/plans/components/<name>-brief.md` (both gitignored).
 

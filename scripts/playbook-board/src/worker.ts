@@ -1,10 +1,10 @@
-// Reads every <focused workspace>/.ds-team/boards/*.json and pushes them to the panel on change.
+// Reads every <focused workspace>/.playbook/boards/*.json and pushes them to the panel on change.
 import { mkdirSync, readdirSync, readFileSync, rmSync, watch, type FSWatcher } from 'node:fs'
 import { join } from 'node:path'
 import type { OrcaWorkerApi } from 'orca/worker'
 import type { Board } from './protocol'
 
-const boardsDir = (root: string) => join(root, '.ds-team', 'boards')
+const boardsDir = (root: string) => join(root, '.playbook', 'boards')
 
 export function readBoards(root: string | null): Board[] {
   if (!root) return []

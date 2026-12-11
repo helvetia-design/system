@@ -12,7 +12,7 @@ list is also the status board.
 
 ## Run it
 
-1. `node scripts/fellowship-board/board.mjs start ds-audit-sweep audit-<scope>` — prints the steps.
+1. `node scripts/playbook-board/board.mjs start ds-audit-sweep audit-<scope>` — prints the steps.
 2. Work the steps in order. A step whose skill you load moves on the board by itself; a
    `review:` dispatch too, when its `description` starts with the step label. A step with no
    skill or a gate: `board.mjs next`. A step whose `if:` does not hold:

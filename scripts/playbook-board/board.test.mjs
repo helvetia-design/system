@@ -32,7 +32,7 @@ const playbook = [
 
 /** A session transcript whose last reply used `n` tokens of context. */
 function transcript(n) {
-  const file = join(mkdtempSync(join(tmpdir(), 'fellowship-')), 'session.jsonl')
+  const file = join(mkdtempSync(join(tmpdir(), 'playbook-')), 'session.jsonl')
   const usage = { input_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: n - 1, output_tokens: 0 }
   writeFileSync(file, [{ message: { usage } }, { attachment: {} }].map(l => JSON.stringify(l)).join('\n'))
   return file
@@ -114,7 +114,7 @@ test('a dispatch starts the review item its description names; its stop finishes
   assert.deepEqual([tokens.status, coverage.status], ['working', 'working'])
 
   // SubagentStop carries no description: it is read from the transcript's .meta.json.
-  const dir = mkdtempSync(join(tmpdir(), 'fellowship-'))
+  const dir = mkdtempSync(join(tmpdir(), 'playbook-'))
   const agent = join(dir, 'agent-x.jsonl')
   writeFileSync(agent, JSON.stringify({ message: { usage: { input_tokens: 7 } } }))
   writeFileSync(join(dir, 'agent-x.meta.json'), JSON.stringify({ description: 'Coverage review ds-tag' }))
@@ -157,7 +157,7 @@ test('set marks a whole step or one item and refuses unknown refs and statuses',
 })
 
 test('each Claude session gets its own board, hooks route by session_id, resume moves a board', () => {
-  const project = mkdtempSync(join(tmpdir(), 'fellowship-cli-'))
+  const project = mkdtempSync(join(tmpdir(), 'playbook-cli-'))
   mkdirSync(join(project, '.claude', 'skills', 'fix'), { recursive: true })
   writeFileSync(join(project, '.claude', 'skills', 'fix', 'SKILL.md'), playbook)
   const run = (session, args, input) =>
@@ -166,7 +166,7 @@ test('each Claude session gets its own board, hooks route by session_id, resume 
       encoding: 'utf8',
       env: { ...process.env, CLAUDE_PROJECT_DIR: project, CLAUDE_CODE_SESSION_ID: session, ORCA_APP_VERSION: '' },
     })
-  const path = session => join(project, '.ds-team', 'boards', `${session}.json`)
+  const path = session => join(project, '.playbook', 'boards', `${session}.json`)
   const read = session => JSON.parse(readFileSync(path(session), 'utf8'))
 
   assert.match(run('s1', ['start', 'fix', 'ds-progress-bar']), /6\. ⛔ approve drafts/)
@@ -190,14 +190,14 @@ test('each Claude session gets its own board, hooks route by session_id, resume 
 })
 
 test('hooks that fire together leave valid JSON with every update', async () => {
-  const project = mkdtempSync(join(tmpdir(), 'fellowship-lock-'))
+  const project = mkdtempSync(join(tmpdir(), 'playbook-lock-'))
   mkdirSync(join(project, '.claude', 'skills', 'fix'), { recursive: true })
   writeFileSync(join(project, '.claude', 'skills', 'fix', 'SKILL.md'), playbook)
   const env = { ...process.env, CLAUDE_PROJECT_DIR: project, CLAUDE_CODE_SESSION_ID: 's1', ORCA_APP_VERSION: '' }
   execFileSync('node', [cli, 'start', 'fix', 'ds-tag'], { env })
   execFileSync('node', [cli, 'set', '3', 'working'], { env })
   // Six reviewer stops at once: two for the real items, four foreign ones that change nothing.
-  const dir = mkdtempSync(join(tmpdir(), 'fellowship-'))
+  const dir = mkdtempSync(join(tmpdir(), 'playbook-'))
   const stops = ['tokens audit', 'coverage review', 'x', 'y', 'z', 'w'].map((d, i) => {
     const agent = join(dir, `agent-${i}.jsonl`)
     writeFileSync(agent, JSON.stringify({ message: { usage: { input_tokens: 5 } } }))
@@ -230,7 +230,7 @@ test('hooks that fire together leave valid JSON with every update', async () => 
         }),
     ),
   )
-  const board = JSON.parse(readFileSync(join(project, '.ds-team', 'boards', 's1.json'), 'utf8'))
+  const board = JSON.parse(readFileSync(join(project, '.playbook', 'boards', 's1.json'), 'utf8'))
   assert.deepEqual(
     board.steps[3].items.map(i => [i.status, i.tokens]),
     [
@@ -238,5 +238,5 @@ test('hooks that fire together leave valid JSON with every update', async () => 
       ['done', 5],
     ],
   )
-  assert.deepEqual(readdirSync(join(project, '.ds-team', 'boards')), ['s1.json'], 'no lock or tmp left behind')
+  assert.deepEqual(readdirSync(join(project, '.playbook', 'boards')), ['s1.json'], 'no lock or tmp left behind')
 })

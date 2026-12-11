@@ -1,16 +1,16 @@
 ---
-description: Retro of one DS-team playbook step — speed and token usage
-argument-hint: <step>[.<item>] from the Fellowship board, e.g. 4 or 11.2
+description: Retro of one playbook step — speed and token usage
+argument-hint: <step>[.<item>] from the Playbook board, e.g. 4 or 11.2
 ---
 
-Run a retrospective on step $ARGUMENTS of this session's DS-team run. Report only: change no file.
+Run a retrospective on step $ARGUMENTS of this session's playbook run. Report only: change no file.
 
 1. Read Matt Pocock's retro skill and follow its steps, categories and reference:
    `ls -d ~/.claude/plugins/cache/*/mattpocock-skills/*/skills/engineering/retro/SKILL.md | sort -V | tail -1`.
    If none is installed, use its categories as you know them: navigation, automated checks, coding
-   standards, AGENTS.md, tool economy, no-ops, information access.
+   standards, CLAUDE.md, tool economy, no-ops, information access.
 2. Scope it to that one step, not the whole session. Find it on the board
-   `.ds-team/boards/$CLAUDE_CODE_SESSION_ID.json` (step and item numbers as in `board.mjs set`): its
+   `.playbook/boards/$CLAUDE_CODE_SESSION_ID.json` (step and item numbers as in `board.mjs set`): its
    `kind`, `label`, `skill` (legacy boards: `agent`, `action`), `startedAt` → `at` (time) and `tokens`
    (context size when it finished).
 3. Primary sources, by kind:

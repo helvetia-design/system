@@ -1,10 +1,23 @@
 {
+  "model": "opusplan",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+  },
   "permissions": {
     "allow": ["Edit(/.claude/skills/ds-figma-build/**)"],
     "deny": ["Bash(git commit:*)", "Bash(git push:*)", "Bash(pnpm play:update:*)"]
   },
+  "extraKnownMarketplaces": {
+    "karpathy-skills": { "source": { "source": "github", "repo": "forrestchang/andrej-karpathy-skills" } },
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } },
+    "akramsystems-plugins": { "source": { "source": "github", "repo": "akramsystems/caveman" } },
+    "humanizer": { "source": { "source": "github", "repo": "blader/humanizer" } },
+    "thedotmack": { "source": { "source": "github", "repo": "thedotmack/claude-mem" } }
+  },
   "enabledPlugins": {
     "andrej-karpathy-skills@karpathy-skills": true,
+    "caveman@akramsystems-plugins": true,
+    "humanizer@humanizer": true,
     "ponytail@ponytail": true,
     "mattpocock-skills@claude-plugins-official": true,
     "claude-mem@thedotmack": true,
@@ -19,6 +32,16 @@
             "command": "grep -q 'mattpocock-skills@' \"$HOME/.claude/plugins/installed_plugins.json\" 2>/dev/null || echo 'WARNING: plugin mattpocock-skills is not installed. DS workflows (grilling, /to-spec, code-review) need it. Tell the user to run: /plugin install mattpocock-skills@claude-plugins-official'"
           }
         ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard compact",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -27,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/fellowship-board/board.mjs\" hook"
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/playbook-board/board.mjs\" hook"
           }
         ]
       },
@@ -36,7 +59,27 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/fellowship-board/board.mjs\" hook"
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/playbook-board/board.mjs\" hook"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard search",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard read",
+            "timeout": 10
           }
         ]
       }
@@ -46,7 +89,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/fellowship-board/board.mjs\" hook"
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/playbook-board/board.mjs\" hook"
           }
         ]
       }
