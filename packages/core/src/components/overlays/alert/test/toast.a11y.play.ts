@@ -26,8 +26,10 @@ test.describe('live region', () => {
     await a11y('ds-toast')
   })
 
-  test('region is alert/assertive and excludes close and action', async ({ page }) => {
-    await page.mount(`<ds-toast closable action="Undo" heading="Information">Your changes have been saved.</ds-toast>`)
+  test('region is alert/assertive for danger and excludes close and action', async ({ page }) => {
+    await page.mount(
+      `<ds-toast color="danger" closable action="Undo" heading="Information">Your changes have been saved.</ds-toast>`,
+    )
     const component = new DsToast(page.locator('ds-toast'))
     const region = component.liveRegion
     const closeName = await accessibleName(component.el.locator('ds-close').getByRole('button'))
@@ -45,6 +47,14 @@ test.describe('live region', () => {
     expect(snapshot).not.toMatch(/Undo/)
     await expect(component.el.getByRole('button', { name: closeName })).toHaveCount(1)
     await expect(component.el.getByRole('button', { name: 'Undo' })).toHaveCount(1)
+  })
+
+  test('region is status/polite for info', async ({ page }) => {
+    await page.mount(`<ds-toast color="info" heading="Information">Your changes have been saved.</ds-toast>`)
+    const region = new DsToast(page.locator('ds-toast')).liveRegion
+
+    await expect(region).toHaveAttribute('role', 'status')
+    await expect(region).toHaveAttribute('aria-live', 'polite')
   })
 
   test('close tooltip stays hidden (F8)', async ({ page }) => {

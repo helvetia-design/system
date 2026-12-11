@@ -8,6 +8,7 @@ import {
   timeEvent,
   type DsPage,
 } from '@helvetia-design/playwright'
+import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
   test('should render ds-popup closed by default', async ({ page }) => {
@@ -589,6 +590,125 @@ test.describe('accessible name', () => {
     await page.waitForChanges()
     expect(warnings).toHaveLength(0)
   })
+})
+
+describeTransitionFailure({
+  tag: 'popup',
+  markup: `
+    <ds-button id="trigger">Open</ds-button>
+    <ds-popup id="popup" label="Popup"><p>Content</p></ds-popup>
+  `,
+  cause: 'positioning throws',
+  breakOpen: page =>
+    page.evaluate(() => {
+      const trigger = document.getElementById('trigger') as HTMLElement
+      trigger.getBoundingClientRect = () => {
+        throw new Error('positioning failed')
+      }
+      ;(document.getElementById('popup') as any).trigger = trigger
+    }),
+  afterFailure: page => expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'false'),
+})
+
+const removeWhilePositioning = async (page: DsPage) => {
+  await page.mount(`
+    <button id="trigger">Open</button>
+    <ds-popup id="other" label="Other" closable><p>Other</p></ds-popup>
+    <ds-popup id="popup" label="Popup"><p>Content</p></ds-popup>
+  `)
+  await page.waitForFunction(() => (window as any).dsAppReady)
+  await page.evaluate(() => (document.getElementById('other') as HTMLDsPopupElement).present())
+  await new DsPopup(page.locator('#other')).assertToBeOpen()
+  await page.evaluate(() => {
+    const popup = document.getElementById('popup') as HTMLDsPopupElement
+    const trigger = document.getElementById('trigger') as HTMLElement
+    const original = trigger.getBoundingClientRect.bind(trigger)
+    let removed = false
+    trigger.getBoundingClientRect = () => {
+      if (!removed) {
+        removed = true
+        ;(window as any).__removedPopup = popup
+        popup.remove()
+      }
+      return original()
+    }
+    popup.trigger = trigger
+    void popup.present()
+  })
+  await expect(page.locator('#popup')).toHaveCount(0)
+  await page.waitForChanges()
+}
+
+test.describe('disconnect during open', () => {
+  test('should not leave a detached popup in the Escape stack', async ({ page }) => {
+    await page.mount(`
+      <ds-button id="trigger">Open</ds-button>
+      <ds-popup id="first" closable><p>First</p></ds-popup>
+      <ds-popup id="second" closable><p>Second</p></ds-popup>
+    `)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    const second = new DsPopup(page.locator('#second'))
+    await page.evaluate(() => (document.getElementById('second') as any).present())
+    await second.assertToBeOpen()
+
+    await page.evaluate(() => {
+      const first = document.getElementById('first') as any
+      first.trigger = document.getElementById('trigger')
+      first.open = true
+      first.remove()
+    })
+    await page.waitForChanges()
+    await page.keyboard.press('Escape')
+
+    await second.assertToBeClosed()
+  })
+
+  test('should not open or touch the trigger when removed while positioning', async ({ page }) => {
+    await removeWhilePositioning(page)
+
+    await expect(page.locator('#trigger')).not.toHaveAttribute('aria-expanded')
+    await page.keyboard.press('Escape')
+
+    await new DsPopup(page.locator('#other')).assertToBeClosed()
+  })
+
+  test('should not emit dsDidPresent when removed during the open animation', async ({ page }) => {
+    await mountAnimated(
+      page,
+      `<ds-popup id="popup" label="Popup" style="--ds-alias-motion-duration-base: 600ms"><p>Content</p></ds-popup>`,
+    )
+
+    const presented = await page.locator('#popup').evaluate(async (el: HTMLDsPopupElement) => {
+      let count = 0
+      el.addEventListener('dsDidPresent', () => count++)
+      void el.present()
+      await new Promise(resolve => setTimeout(resolve, 300))
+      el.remove()
+      await new Promise(resolve => setTimeout(resolve, 600))
+      return count
+    })
+
+    expect(presented).toBe(0)
+  })
+
+  test('should open when removed during open and appended again later', async ({ page }) => {
+    await removeWhilePositioning(page)
+    const popup = new DsPopup(page.locator('#popup'))
+
+    await page.evaluate(() => document.body.append((window as any).__removedPopup as HTMLElement))
+
+    await popup.assertToBeOpen()
+    await expect(popup.panel).toBeVisible()
+    await expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
+describeAnimatedDismiss({
+  tag: 'popup',
+  markup: `<ds-popup id="popup" label="Popup" open><p>Content</p></ds-popup>`,
+  PageObject: DsPopup,
+  nativeDialog: false,
+  step: 'base',
 })
 
 // Focus waits for the effective base token, including the reduced-motion switch in the token CSS.

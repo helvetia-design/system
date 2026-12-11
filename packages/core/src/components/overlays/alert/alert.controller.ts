@@ -15,7 +15,7 @@ class AlertControllerImpl implements AlertController {
   constructor(private type: AlertType) {}
 
   async create(options: Alert): Promise<string | undefined> {
-    this.setupContainer(options)
+    this.setupContainer()
     return this.container?.addAlert(options)
   }
 
@@ -27,22 +27,18 @@ class AlertControllerImpl implements AlertController {
     await this.container?.removeAll()
   }
 
-  private setupContainer(_options: Alert) {
-    // Check if there is already a container for the given type, if so reuse it
+  private setupContainer() {
     const containerId = `ds-${this.type}-container`
     this.container = document.getElementById(containerId) as HTMLDsAlertContainerElement
 
     if (this.container) return
 
-    // If not, create a new one and append it to the app root
-    if (!this.container) {
-      this.container = document.createElement('ds-alert-container') as HTMLDsAlertContainerElement
-      this.container.id = containerId
-      this.container.setAttribute('type', this.type)
+    this.container = document.createElement('ds-alert-container') as HTMLDsAlertContainerElement
+    this.container.id = containerId
+    this.container.setAttribute('type', this.type)
 
-      const root = getRootElement(document)
-      root.appendChild(this.container)
-    }
+    const root = getRootElement(document)
+    root.appendChild(this.container)
   }
 }
 

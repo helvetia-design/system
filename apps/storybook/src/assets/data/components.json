@@ -2895,7 +2895,7 @@
             "parameters": [
               {
                 "name": "alert",
-                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
                 "docs": ""
               }
             ],
@@ -2923,7 +2923,7 @@
           "parameters": [
             {
               "name": "alert",
-              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
               "docs": ""
             }
           ],
@@ -49927,6 +49927,10 @@
         {
           "name": "part",
           "text": "close    - The optional close button (visible when closable)."
+        },
+        {
+          "name": "part",
+          "text": "arrow    - The arrow indicator (when arrow is true)."
         }
       ],
       "encapsulation": "shadow",
@@ -50626,7 +50630,7 @@
       "parts": [
         {
           "name": "arrow",
-          "docs": ""
+          "docs": "The arrow indicator (when arrow is true)."
         },
         {
           "name": "backdrop",
@@ -64798,7 +64802,7 @@
           "mutable": false,
           "attr": "action",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property",
+          "docs": "Label of the action button.",
           "docsTags": [
             {
               "name": "default",
@@ -65110,7 +65114,7 @@
           "mutable": false,
           "attr": "icon",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification.",
+          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property.",
           "docsTags": [
             {
               "name": "default",
@@ -65139,7 +65143,7 @@
           "mutable": false,
           "attr": "message",
           "reflectToAttr": false,
-          "docs": "Defines the message of the notification as html content",
+          "docs": "Defines the message of the notification as plain text.",
           "docsTags": [
             {
               "name": "default",
@@ -77825,7 +77829,7 @@
           "mutable": false,
           "attr": "action",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property",
+          "docs": "Label of the action button.",
           "docsTags": [
             {
               "name": "default",
@@ -77948,13 +77952,7 @@
           "optional": false,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "_blank",
-            "_parent",
-            "_self",
-            "_top"
-          ]
+          "setter": false
         },
         {
           "name": "closable",
@@ -78137,7 +78135,7 @@
           "mutable": false,
           "attr": "icon",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification.",
+          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property.",
           "docsTags": [
             {
               "name": "default",
@@ -78166,7 +78164,7 @@
           "mutable": false,
           "attr": "message",
           "reflectToAttr": false,
-          "docs": "Defines the message of the notification as html content",
+          "docs": "Defines the message of the notification as plain text.",
           "docsTags": [],
           "values": [
             {
@@ -82328,7 +82326,7 @@
       "path": "src/components/actions/button/button.interfaces.ts"
     },
     "src/components/overlays/tooltip/tooltip.interfaces.ts::TooltipPlacement": {
-      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\"",
+      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\"",
       "docstring": "",
       "path": "src/components/overlays/tooltip/tooltip.interfaces.ts"
     },
@@ -82463,7 +82461,7 @@
       "path": "src/components/forms/datepicker/datepicker.interfaces.ts"
     },
     "src/components/forms/input/input.interfaces.ts::InputAutocomplete": {
-      "declaration": "\"language\" | \"on\" | \"off\" | \"tel\" | \"url\" | \"email\" | \"name\" | \"honorific-prefix\" | \"given-name\" | \"additional-name\" | \"family-name\" | \"honorific-suffix\" | \"nickname\" | \"username\" | \"new-password\" | \"current-password\" | \"one-time-code\" | \"organization-title\" | \"organization\" | \"street-address\" | \"address-line1\" | \"address-line2\" | \"address-line3\" | \"address-level4\" | \"address-level3\" | \"address-level2\" | \"address-level1\" | \"country\" | \"country-name\" | \"postal-code\" | \"cc-name\" | \"cc-given-name\" | \"cc-additional-name\" | \"cc-family-name\" | \"cc-number\" | \"cc-exp\" | \"cc-exp-month\" | \"cc-exp-year\" | \"cc-csc\" | \"cc-type\" | \"transaction-currency\" | \"transaction-amount\" | \"bday\" | \"bday-day\" | \"bday-month\" | \"bday-year\" | \"sex\" | \"tel-country-code\" | \"tel-national\" | \"tel-area-code\" | \"tel-local\" | \"tel-extension\" | \"impp\" | \"photo\"",
+      "declaration": "\"name\" | \"language\" | \"on\" | \"off\" | \"tel\" | \"url\" | \"email\" | \"honorific-prefix\" | \"given-name\" | \"additional-name\" | \"family-name\" | \"honorific-suffix\" | \"nickname\" | \"username\" | \"new-password\" | \"current-password\" | \"one-time-code\" | \"organization-title\" | \"organization\" | \"street-address\" | \"address-line1\" | \"address-line2\" | \"address-line3\" | \"address-level4\" | \"address-level3\" | \"address-level2\" | \"address-level1\" | \"country\" | \"country-name\" | \"postal-code\" | \"cc-name\" | \"cc-given-name\" | \"cc-additional-name\" | \"cc-family-name\" | \"cc-number\" | \"cc-exp\" | \"cc-exp-month\" | \"cc-exp-year\" | \"cc-csc\" | \"cc-type\" | \"transaction-currency\" | \"transaction-amount\" | \"bday\" | \"bday-day\" | \"bday-month\" | \"bday-year\" | \"sex\" | \"tel-country-code\" | \"tel-national\" | \"tel-area-code\" | \"tel-local\" | \"tel-extension\" | \"impp\" | \"photo\"",
       "docstring": "",
       "path": "src/components/forms/input/input.interfaces.ts"
     },
@@ -82838,7 +82836,7 @@
       "path": "src/components/indicators/badge/badge.interfaces.ts"
     },
     "src/components/overlays/popup/popup.interfaces.ts::PopupPlacement": {
-      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\" | \"top-start\" | \"top-end\" | \"right-start\" | \"right-end\" | \"bottom-start\" | \"bottom-end\" | \"left-start\" | \"left-end\"",
+      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
       "docstring": "",
       "path": "src/components/overlays/popup/popup.interfaces.ts"
     },
@@ -82993,7 +82991,7 @@
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::Alert": {
-      "declaration": "{\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
+      "declaration": "{\n  color?: ToastColor | SnackbarColor\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -83068,7 +83066,7 @@
       "path": "src/components/overlays/modal/modal.interfaces.ts"
     },
     "src/components/overlays/notification/notification.interfaces.ts::NotificationColor": {
-      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | \"outline-default\"",
+      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-default\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\"",
       "docstring": "",
       "path": "src/components/overlays/notification/notification.interfaces.ts"
     },
@@ -83238,7 +83236,7 @@
       "path": "src/components/structure/content/content.interfaces.ts"
     },
     "src/components/structure/stack/stack.interfaces.ts::StackAlignment": {
-      "declaration": "\"center\" | \"top start\" | \"top center\" | \"top end\" | \"start\" | \"end\" | \"bottom start\" | \"bottom center\" | \"bottom end\" | \"stretch\"",
+      "declaration": "\"center\" | \"start\" | \"end\" | \"top start\" | \"top center\" | \"top end\" | \"bottom start\" | \"bottom center\" | \"bottom end\" | \"stretch\"",
       "docstring": "",
       "path": "src/components/structure/stack/stack.interfaces.ts"
     },
@@ -83258,7 +83256,7 @@
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
     "src/components/structure/heading/heading.interfaces.ts::HeadingSpace": {
-      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
+      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
@@ -83338,7 +83336,7 @@
       "path": "src/components/structure/text/text.interfaces.ts"
     },
     "src/components/structure/text/text.interfaces.ts::TextSpace": {
-      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
+      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
     }

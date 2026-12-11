@@ -7,6 +7,7 @@ import {
   timeEvent,
   type DsPage,
 } from '@helvetia-design/playwright'
+import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
   test('should render ds-modal with sub-components', async ({ page }) => {
@@ -719,6 +720,27 @@ test.describe('moved in the DOM', () => {
 
     await ds.assertToBeClosed()
   })
+})
+
+describeTransitionFailure({
+  tag: 'modal',
+  markup: `<ds-modal label="Dialog"><ds-modal-header>Title</ds-modal-header><ds-modal-body>Body</ds-modal-body></ds-modal>`,
+  cause: 'showModal throws',
+  breakOpen: page =>
+    page.evaluate(() => {
+      const modal = document.querySelector('ds-modal') as any
+      modal.shadowRoot.querySelector('dialog').showModal = () => {
+        throw new Error('showModal failed')
+      }
+    }),
+})
+
+describeAnimatedDismiss({
+  tag: 'modal',
+  markup: `<ds-modal label="Dialog" open><ds-modal-header>Title</ds-modal-header><ds-modal-body>Body</ds-modal-body></ds-modal>`,
+  PageObject: DsModal,
+  nativeDialog: true,
+  step: 'moderate',
 })
 
 // Did* events wait for the effective motion token, including the reduced-motion switch in the token CSS.

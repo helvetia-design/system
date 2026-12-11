@@ -1,7 +1,8 @@
 import { Element, Component, Method, h, Host, Prop, Event, EventEmitter, State } from '@stencil/core'
-import { stopEventBubbling, raf, sanitizeSvg, Logger, type LogInstance, hasValue, OneOf, Required, Type } from '@utils'
+import { stopEventBubbling, raf, Logger, type LogInstance, hasValue, OneOf, Required, Type } from '@utils'
 import { AlertComponent } from '../alert-container.interfaces'
 import { createAlertId } from '../alert-id'
+import { getAlertIconName, getAlertSvg } from '../alert-icon'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
 import {
   ToastActionClickDetail,
@@ -9,9 +10,8 @@ import {
   ToastColor,
   ToastDuration,
   TOAST_COLORS,
-  TOAST_TARGETS,
 } from './toast.interfaces'
-import { ButtonTarget } from '../../../actions/button/button.interfaces'
+import { BUTTON_TARGETS, ButtonTarget } from '../../../actions/button/button.interfaces'
 import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { pauseHandlers } from '../alert-pause-handlers'
@@ -83,7 +83,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly heading!: string
 
   /**
-   * Defines the message of the notification as html content
+   * Defines the message of the notification as plain text.
    */
   @Prop()
   @Required()
@@ -91,7 +91,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly message!: string
 
   /**
-   * Defines the icon of the notification.
+   * Defines the icon of the notification, if not provided it will be derived from the color property.
    */
   @Prop()
   @Type('string')
@@ -105,7 +105,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly svg: string = ''
 
   /**
-   * Defines the icon of the notification, if not provided it will be derived from the color property
+   * Label of the action button.
    */
   @Prop()
   @Type('string')
@@ -122,7 +122,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
    * Specifies where to open the linked document.
    */
   @Prop()
-  @OneOf(TOAST_TARGETS)
+  @OneOf(BUTTON_TARGETS)
   readonly actionTarget: ButtonTarget = '_blank'
 
   /**
@@ -233,32 +233,6 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
    * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = () => {
-    if (hasValue(this.svg)) {
-      return sanitizeSvg(this.svg)
-    }
-    return undefined
-  }
-
-  private generateIconName = () => {
-    if (hasValue(this.icon)) {
-      return this.icon
-    } else {
-      switch (this.color) {
-        case 'info':
-          return 'information'
-        case 'success':
-          return 'check'
-        case 'warning':
-          return 'alert'
-        case 'danger':
-          return 'alert'
-        default:
-          return 'bell'
-      }
-    }
-  }
-
   private pause = () => {
     this.didPause = true
     this.dsDidPause.emit()
@@ -276,8 +250,9 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
 
   render() {
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
-    const iconName = this.generateIconName()
-    const svgContent = this.generateSvgContent()
+    const iconName = getAlertIconName(this.icon, this.color)
+    const svgContent = getAlertSvg(this.svg)
+    const isUrgent = this.color === 'danger' || this.color === 'warning'
 
     const hasDuration = this.duration !== undefined && this.duration !== 'infinite' && this.duration > 0
     const hasProgressBar = this.visible && this.didLoad && hasDuration
@@ -312,7 +287,13 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
-        <div part="content" id="content" role="alert" aria-live="assertive" aria-atomic="true">
+        <div
+          part="content"
+          id="content"
+          role={isUrgent ? 'alert' : 'status'}
+          aria-live={isUrgent ? 'assertive' : 'polite'}
+          aria-atomic="true"
+        >
           {this.heading && <Heading part="heading">{this.heading}</Heading>}
           <span part="message">
             {this.message}
