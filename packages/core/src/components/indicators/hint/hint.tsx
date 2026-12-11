@@ -114,9 +114,11 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
 
   @Listen('keydown', { target: 'document' })
   listenToKeyDown(ev: KeyboardEvent): void {
-    if (!this.isOpen || this.isTouch) return
+    if (!this.isOpen) return
     if (isEscapeKey(ev)) {
       ev.stopPropagation()
+      // Stops a surrounding native <dialog> (ds-modal, ds-drawer) from closing on the same Escape.
+      ev.preventDefault()
       this.dismiss()
     }
   }

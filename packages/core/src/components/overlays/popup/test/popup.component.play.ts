@@ -637,3 +637,76 @@ test.describe('motion', () => {
     expect(r.focusReturned).toBe(true)
   })
 })
+
+test.describe('group', () => {
+  const present = (page: DsPage, id: string) =>
+    page.evaluate(popupId => (document.getElementById(popupId) as HTMLDsPopupElement).present(), id)
+
+  const mountGroup = (page: DsPage, groupFirst = 'g', groupSecond = 'g') =>
+    page.mount(`
+      <div id="target"></div>
+      <ds-popup id="first" label="First" group="${groupFirst}"><p>First</p></ds-popup>
+      <ds-popup id="second" label="Second" group="${groupSecond}"><p>Second</p></ds-popup>
+    `)
+
+  test('should close the open popup of the same group when another one opens', async ({ page }) => {
+    await mountGroup(page)
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeClosed()
+  })
+
+  test('should keep popups of different groups open', async ({ page }) => {
+    await mountGroup(page, 'a', 'b')
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeOpen()
+  })
+
+  test('should no longer dismiss a popup that was removed from the DOM', async ({ page }) => {
+    const errors: Error[] = []
+    page.on('pageerror', error => errors.push(error))
+    await mountGroup(page)
+    const second = new DsPopup(page.locator('#second'))
+    await present(page, 'first')
+    await expect(page.locator('#first')).toHaveClass(/\bis-open\b/)
+
+    await page.evaluate(() => {
+      const first = document.getElementById('first')!
+      ;(window as any).firstDismissCount = 0
+      first.addEventListener('dsWillDismiss', () => (window as any).firstDismissCount++)
+      first.remove()
+    })
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    expect(await page.evaluate(() => (window as any).firstDismissCount)).toBe(0)
+    expect(errors).toEqual([])
+  })
+
+  test('should re-register a popup that was moved in the DOM', async ({ page }) => {
+    await mountGroup(page)
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+    await page.evaluate(() => document.getElementById('target')!.append(document.getElementById('first')!))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeClosed()
+  })
+})

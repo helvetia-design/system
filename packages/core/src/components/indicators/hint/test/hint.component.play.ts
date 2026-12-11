@@ -209,3 +209,93 @@ test.describe('dialog accessible name', () => {
     await expect(page.getByRole('dialog', { name: 'Label text' })).toBeVisible()
   })
 })
+
+test.describe('dismiss', () => {
+  const hintMarkup = `
+    <ds-hint>
+      <ds-hint-title>Title</ds-hint-title>
+      <ds-hint-text>Body.</ds-hint-text>
+    </ds-hint>
+  `
+
+  test.describe('desktop', () => {
+    let dsHint: DsHint
+
+    test.beforeEach(async ({ page }) => {
+      await page.mount(hintMarkup)
+      dsHint = new DsHint(page.locator('ds-hint'))
+      await dsHint.clickTrigger()
+      await dsHint.assertToBeOpen()
+    })
+
+    test('should close on Escape', async ({ page }) => {
+      await page.keyboard.press('Escape')
+
+      await dsHint.assertToBeClosed()
+      await expect(page.getByRole('dialog', { name: 'Title' })).toBeHidden()
+      await expect(dsHint.trigger).toBeFocused()
+    })
+
+    test('should close via the ds-close button', async ({ page }) => {
+      await page.locator('ds-hint ds-close').click()
+
+      await dsHint.assertToBeClosed()
+      await expect(page.getByRole('dialog', { name: 'Title' })).toBeHidden()
+      await expect(dsHint.trigger).toBeFocused()
+    })
+  })
+
+  test.describe('touch', () => {
+    let dsHint: DsHint
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 667 })
+      await page.mount(hintMarkup)
+      dsHint = new DsHint(page.locator('ds-hint'))
+      await dsHint.clickTrigger()
+      await dsHint.assertToBeOpen()
+    })
+
+    test('should close the drawer on Escape', async ({ page }) => {
+      const drawer = page.locator('ds-hint ds-drawer')
+      await expect(drawer).toHaveClass(/is-open/)
+
+      await page.keyboard.press('Escape')
+
+      await dsHint.assertToBeClosed()
+      await expect(drawer).not.toHaveClass(/is-open/)
+      await expect(dsHint.trigger).toBeFocused()
+    })
+
+    test('should close the drawer via its close button', async ({ page }) => {
+      const drawer = page.locator('ds-hint ds-drawer')
+      await expect(drawer).toHaveClass(/is-open/)
+
+      await page.locator('ds-hint .hint-close-btn').click()
+
+      await dsHint.assertToBeClosed()
+      await expect(drawer).not.toHaveClass(/is-open/)
+      await expect(dsHint.trigger).toBeFocused()
+    })
+  })
+
+  test('should keep a surrounding modal open when Escape closes the touch drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.mount(`
+      <ds-modal open label="M">
+        <ds-modal-body>${hintMarkup}</ds-modal-body>
+      </ds-modal>
+    `)
+    const modalDialog = page.getByRole('dialog', { name: 'M' })
+    const dsHint = new DsHint(page.locator('ds-hint'))
+    await expect(modalDialog).toBeVisible()
+    await dsHint.clickTrigger()
+    await expect(page.locator('ds-hint ds-drawer')).toHaveClass(/is-open/)
+
+    await page.keyboard.press('Escape')
+
+    await dsHint.assertToBeClosed()
+    await expect(page.locator('ds-modal')).toHaveAttribute('open')
+    await expect(modalDialog).toBeVisible()
+  })
+})

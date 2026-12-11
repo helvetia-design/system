@@ -114,7 +114,7 @@ export class Tooltip implements DsComponentInterface {
 
   @Watch('contentWidth')
   contentWidthChanged(newValue: number | undefined) {
-    if (newValue === undefined) {
+    if (newValue == null) {
       this.el.style.removeProperty('--tooltip-max-width')
     } else {
       this.el.style.setProperty('--tooltip-max-width', `${newValue}px`)
