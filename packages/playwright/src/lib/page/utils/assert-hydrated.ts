@@ -35,7 +35,7 @@ export const assertHydrated = async (page: Page) => {
   const leftoverCIds = await page.evaluate(() => {
     const countIn = (root: Document | ShadowRoot): number => {
       let count = root.querySelectorAll('[c-id]').length
-      for (const el of root.querySelectorAll('*')) {
+      for (const el of Array.from(root.querySelectorAll('*'))) {
         if (el.shadowRoot) count += countIn(el.shadowRoot)
       }
       return count

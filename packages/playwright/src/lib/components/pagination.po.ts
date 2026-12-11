@@ -5,11 +5,19 @@ import { PageObject } from './page-object'
 export class DsPagination extends PageObject {
   readonly previousButton: Locator
   readonly nextButton: Locator
+  readonly nav: Locator
+  readonly list: Locator
+  readonly pageButtons: Locator
+  readonly counter: Locator
 
   constructor(el: E2ELocator) {
     super(el)
     this.previousButton = el.locator('#previous')
     this.nextButton = el.locator('#next')
+    this.nav = el.locator('#nav')
+    this.list = el.locator('[part="list"]')
+    this.pageButtons = el.locator('button[part="page"]')
+    this.counter = el.locator('.is-counter')
   }
 
   async clickNext() {

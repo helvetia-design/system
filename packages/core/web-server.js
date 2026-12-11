@@ -6,7 +6,7 @@ const serveIndex = require('serve-index')
 
 const app = express()
 
-app.set('port', 4000)
+app.set('port', Number(process.env.DS_PORT ?? 4000))
 
 app.use(compression())
 app.use(express.static(path.join(__dirname, 'www')))

@@ -30,9 +30,8 @@ import {
 } from '@utils'
 import { AttachInternals, HTMLStencilElement } from '@stencil/core/internal'
 import { Field, FieldInterface } from '../input/field.util'
-import { INPUT_AUTOCOMPLETES, InputAutocomplete } from '../input/input.interfaces'
+import { INPUT_AUTOCOMPLETES, INPUT_COLORS, InputAutocomplete } from '../input/input.interfaces'
 import {
-  DATEPICKER_COLORS,
   DatepickerBlurDetail,
   DatepickerChangeDetail,
   DatepickerClickDetail,
@@ -143,7 +142,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     if (!this.updatingFromMask && (this.value || null) !== currentISO) {
       this.dateMask?.syncFromISO(this.value)
       this.datePicker?.syncFromValue(this.value)
-      this.displayValue = isoToDisplay(this.value, getDisplayFormat(this.region))
+      this.displayValue = this.toDisplay(this.value)
       this.control.inputValue = this.value || null
       // Only while not focused: a focused change is exactly what onBlur's dsChange must still catch.
       if (!this.focused) {
@@ -177,7 +176,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
    * Defines the color of the date input. The default value is `primary`.
    */
   @Prop()
-  @OneOf(DATEPICKER_COLORS)
+  @OneOf(INPUT_COLORS)
   readonly color: DatepickerColor = 'primary'
 
   /**
@@ -328,6 +327,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
    * Typed input that resolves to a disallowed date is also rejected.
    */
   @Prop()
+  @Type('function')
   readonly allowedDates: ((dateString: string) => boolean) | undefined = undefined
 
   @Watch('min')
@@ -340,6 +340,16 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
   @Watch('maxYearProp')
   protected maxChanged() {
     this.datePicker?.updateMax(this.max, this.maxYearProp)
+  }
+
+  @Watch('allowedDates')
+  protected allowedDatesChanged() {
+    this.datePicker?.updateAllowedDates(this.allowedDates)
+  }
+
+  @Watch('defaultDate')
+  protected defaultDateChanged() {
+    this.datePicker?.updateDefaultDate(this.defaultDate)
   }
 
   /**
@@ -393,7 +403,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
 
   componentWillLoad() {
     this.inheritedAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title', 'data-hj-allow'])
-    this.displayValue = isoToDisplay(this.value, getDisplayFormat(this.region))
+    this.displayValue = this.toDisplay(this.value)
   }
 
   componentDidLoad() {
@@ -428,15 +438,16 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
       allowedDates: this.allowedDates,
       initialValue: this.value,
       onSelect: iso => {
-        this.updatingFromMask = true
-        this.value = iso
-        this.control.inputValue = iso
-        this.control.committedValue = iso
-        this.dateMask?.syncFromISO(iso)
-        this.displayValue = isoToDisplay(iso, getDisplayFormat(this.region))
-        this.dsChange.emit(iso)
-        if (this.inline) this.dsBlur.emit(new FocusEvent('blur'))
-        this.updatingFromMask = false
+        this.commitValue(
+          iso,
+          () => {
+            this.dateMask?.syncFromISO(iso)
+            this.displayValue = this.toDisplay(iso)
+          },
+          () => {
+            if (this.inline) this.dsBlur.emit(new FocusEvent('blur'))
+          },
+        )
         this.isOpen = false
         this.triggerEl?.focus()
       },
@@ -495,6 +506,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
 
   @Listen('reset', { capture: true, target: 'document' })
   listenToReset(ev: UIEvent) {
+    if (!(ev.target as HTMLElement)?.contains(this.el)) return
     this.control.listenOnReset(ev)
     this.datePicker?.clear({ silent: true })
     // FormControl schedules a setTimeout that writes the raw ISO value into nativeEl,
@@ -502,7 +514,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     // We queue a fix that directly restores the display format to the DOM input.
     setTimeout(() => {
       const nativeEl = this.control.nativeEl as HTMLInputElement | undefined
-      this.displayValue = isoToDisplay(this.value, getDisplayFormat(this.region))
+      this.displayValue = this.toDisplay(this.value)
       if (nativeEl) {
         nativeEl.value = this.displayValue
       }
@@ -524,7 +536,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     this.language = state.language
     this.region = state.region
     this.dateMask?.updateFormat(getDisplayFormat(state.region))
-    this.displayValue = this.dateMask?.getDisplayText() ?? isoToDisplay(this.value, getDisplayFormat(state.region))
+    this.displayValue = this.dateMask?.getDisplayText() ?? this.toDisplay(this.value)
     this.datePicker?.updateLocale(state.language, state.region)
   }
 
@@ -598,17 +610,34 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
    * placeholder flicker.
    */
   private clearValue({ resetMask }: { resetMask: boolean }) {
+    this.commitValue(null, () => {
+      if (resetMask) {
+        this.dateMask?.syncFromISO(null)
+        this.displayValue = ''
+      }
+      this.datePicker?.clear({ silent: true })
+    })
+  }
+
+  /**
+   * Commits a user-chosen date with `updatingFromMask` set, so `valueChanged()` does not resync the mask.
+   */
+  private commitValue(iso: string | null, sync?: () => void, afterEmit?: () => void) {
     this.updatingFromMask = true
-    this.value = null
-    this.control.inputValue = null
-    this.control.committedValue = null
-    if (resetMask) {
-      this.dateMask?.syncFromISO(null)
-      this.displayValue = ''
+    try {
+      this.value = iso
+      this.control.inputValue = iso
+      this.control.committedValue = iso
+      sync?.()
+      this.dsChange.emit(iso)
+      afterEmit?.()
+    } finally {
+      this.updatingFromMask = false
     }
-    this.datePicker?.clear({ silent: true })
-    this.dsChange.emit(null)
-    this.updatingFromMask = false
+  }
+
+  private toDisplay(iso: string | null): string {
+    return isoToDisplay(iso, getDisplayFormat(this.region))
   }
 
   private initMask() {
@@ -652,13 +681,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
           raf(() => this.dateMask?.syncFromISO(null))
           return
         }
-        this.updatingFromMask = true
-        this.value = isoValue
-        this.control.inputValue = isoValue
-        this.control.committedValue = isoValue
-        this.datePicker?.syncFromValue(isoValue)
-        this.dsChange.emit(isoValue)
-        this.updatingFromMask = false
+        this.commitValue(isoValue, () => this.datePicker?.syncFromValue(isoValue))
       },
     })
   }

@@ -83,7 +83,7 @@
   }
 }
 
-#badge {
+:host #badge {
   display: inline-flex;
   align-items: center;
   gap: var(--_badge-gap);

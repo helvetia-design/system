@@ -41,7 +41,7 @@ export class Text implements DsComponentInterface {
    */
 
   /**
-   * If `true` the component gets a invalid style.
+   * Text alignment.
    */
   @Prop()
   @OneOf(TEXT_ALIGNS)
@@ -62,7 +62,7 @@ export class Text implements DsComponentInterface {
   readonly color?: TextColor
 
   /**
-   * If `true` the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+   * If `true` the text uses the disabled color. It wins over `invalid`, `inverted` and `color`. On dark backgrounds, combine it with `inverted` for the inverted disabled color.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -83,7 +83,7 @@ export class Text implements DsComponentInterface {
   readonly inline: boolean = false
 
   /**
-   * If `true` the component gets a invalid style.
+   * If `true` the component gets a invalid style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
    */
   @Prop({ reflect: true })
   @Type('boolean')

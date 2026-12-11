@@ -5,6 +5,7 @@
 
 @use '../../../vars' as vars;
 @use '../../../hybrid' as hybrid;
+@use '../../../surface';
 @use '../../../typography' as typography;
 
 /**
@@ -236,18 +237,25 @@ ul.ds-list li button.ds-item:not(.is-disabled) {
   * or directly on an individual .ds-item element.
   */
 
-ul.ds-list.is-inverted,
-ol.ds-list.is-inverted,
-ul.ds-list .ds-item.is-inverted,
-ol.ds-list .ds-item.is-inverted {
-  --mod-list-item-color: var(--ds-list-item-inverted-color-text-base);
-  --mod-list-item-color-hover: var(--ds-list-item-inverted-color-text-hover);
-  --mod-list-item-color-active: var(--ds-list-item-inverted-color-text-active);
-  --mod-list-item-color-disabled: var(--ds-list-item-inverted-color-text-disabled);
-  --mod-list-item-border-color: var(--ds-list-item-inverted-color-border-base);
-  --mod-list-item-border-color-hover: var(--ds-list-item-inverted-color-border-hover);
-  --mod-list-item-border-color-active: var(--ds-list-item-inverted-color-border-active);
-  --mod-list-item-focus: var(--ds-alias-interaction-focus-color-inverted);
+ul.ds-list,
+ol.ds-list,
+ul.ds-list .ds-item,
+ol.ds-list .ds-item {
+  @include surface.inverted {
+    --mod-list-item-color: var(--ds-list-item-inverted-color-text-base);
+    --mod-list-item-color-hover: var(--ds-list-item-inverted-color-text-hover);
+    --mod-list-item-color-active: var(--ds-list-item-inverted-color-text-active);
+    --mod-list-item-color-disabled: var(--ds-list-item-inverted-color-text-disabled);
+    --mod-list-item-border-color: var(--ds-list-item-inverted-color-border-base);
+    --mod-list-item-border-color-hover: var(--ds-list-item-inverted-color-border-hover);
+    --mod-list-item-border-color-active: var(--ds-list-item-inverted-color-border-active);
+    --mod-list-item-focus: var(--ds-alias-interaction-focus-color-inverted);
+  }
+
+  // Colored surface: the resting separator turns primary
+  @include surface.colored-look {
+    --mod-list-item-border-color: var(--ds-list-item-colored-color-border-base);
+  }
 }
 
 /**

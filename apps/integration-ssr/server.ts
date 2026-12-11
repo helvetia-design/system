@@ -566,7 +566,7 @@ const demoIndex = `<!doctype html>
           <tr><td>CSS classes (.ds-button)</td><td><a class="ds-link" href="/demo/css/ssr">/demo/css/ssr</a></td><td><a class="ds-link" href="/demo/css/scoped">/demo/css/scoped</a></td><td><a class="ds-link" href="/demo/css/csr">/demo/css/csr</a></td></tr>
         </tbody>
       </table>
-      <p class="ds-text">Known: ds-card and ds-tabs SSR markup differs slightly from the browser render (#326), so they can shift on hydration.</p>
+      <p class="ds-text">Known: ds-tabs SSR markup differs slightly from the browser render (#326), so it can shift on hydration.</p>
     </main>
   </body>
 </html>

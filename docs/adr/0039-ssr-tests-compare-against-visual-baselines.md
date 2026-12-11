@@ -2,6 +2,8 @@
 
 Package: `packages/core`, `packages/playwright`
 
+Kind: architecture
+
 Date: 2026-11-19
 
 ## Status
@@ -44,3 +46,12 @@ Amended by [ADR 0042](0042-scoped-ssr-for-non-react-consumers.md): non-React con
 - The `/update-screenshots` bot runs only the visual projects, so it never writes SSR baselines. Components that finish rendering in the browser get `-ssr-static` baselines, which are updated locally in the Playwright Linux image on amd64.
 - Playwright has no per-project `updateSnapshots`. A run with `--update-snapshots` that includes the `🧬 SSR` project can overwrite visual baselines with the server render, so it must be filtered to the `-ssr-static` tests.
 - A component that shifts on hydration fails its test. The fix goes into the component, or the test is marked `test.fixme` with an issue number.
+
+## Update 2026-12-10
+
+The `/update-screenshots` bot runs the SSR tests too (since 2026-11-24, `7983222f7`), so it now
+writes `-ssr-static` baselines. It respects the filter rule above in its own way: it runs the visual
+projects first and stages their results, then runs the `🧬 SSR` project, then discards everything
+the SSR run wrote into a `*.visual.play.ts-snapshots/` folder. Visual baselines only ever come from
+the browser render; the bot only keeps SSR output in `<tag>.ssr.play.ts-snapshots/`. Local updates
+still follow the rule above: filter the `🧬 SSR` project to the `-ssr-static` tests with `-g`.

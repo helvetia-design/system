@@ -15,17 +15,3 @@ export type ToggleFocus = ToggleCustomEvent<ToggleFocusDetail>
 
 export type ToggleBlurDetail = FocusEvent
 export type ToggleBlur = ToggleCustomEvent<ToggleBlurDetail>
-
-// export interface ToggleGroupCustomEvent<T> extends CustomEvent<T> {
-//   detail: T
-//   target: HTMLDsToggleGroupElement
-// }
-
-// export type ToggleGroupChangeDetail = boolean
-// export type ToggleGroupChange = ToggleGroupCustomEvent<ToggleGroupChangeDetail>
-
-// export type ToggleGroupFocusDetail = FocusEvent
-// export type ToggleGroupFocus = ToggleGroupCustomEvent<ToggleGroupFocusDetail>
-
-// export type ToggleGroupBlurDetail = FocusEvent
-// export type ToggleGroupBlur = ToggleGroupCustomEvent<ToggleGroupBlurDetail>

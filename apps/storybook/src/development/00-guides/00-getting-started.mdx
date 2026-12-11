@@ -427,7 +427,7 @@ basenames.
 
 ### Choose a render mode
 
-`renderToString` has two server render modes, set with `serializeShadowRoot`:
+`renderToString` renders in one of three ways, set with `serializeShadowRoot`:
 
 - **Mixed (recommended for CMS and plain-HTML pages)** — most components render as light DOM with their
   CSS hoisted once into `<head>` (`'scoped'`); the components with complex internals (navbar, carousel,
@@ -540,7 +540,7 @@ the same trick React and Next.js use for hydration, without requiring either.
 
 - A Node.js-capable server or build step to call `renderToString` (or `hydrateDocument` /
   `streamToString` for a `Document` or streaming variant).
-- For `'declarative-shadow-dom'` only: a browser that supports [declarative shadow
+- For `'declarative-shadow-dom'` and mixed: a browser that supports [declarative shadow
   DOM](https://developer.chrome.com/docs/css-ui/declarative-shadow-dom) (Chrome/Edge, Safari 16.4+,
   Firefox 123+) — the design system's default target already assumes evergreen browsers.
 - The client loader script still included, so interactive components pick up their event listeners
@@ -556,6 +556,9 @@ include the reset), so no `'unsafe-inline'` is needed.
 ### Known limits
 
 - **Modal, toast and snackbar render client-only** (see [ADR 0031](https://github.com/helvetia-design/system/blob/next/docs/adr/0031-ssr-hydrate-build.md)).
+- **Scoped components have no style encapsulation before hydration.** Until the client moves the inner elements into the shadow root, your page CSS reaches them: element selectors such as `p`, `button`, `h3` or `svg`, and universal rules. This matters most for CMS templates with broad global CSS. Scope global element selectors to the template's own containers, and check the page with JavaScript disabled.
+- **`::part()` rules apply only after hydration.** Scoped markup has no shadow root yet, so a consumer `::part()` rule matches nothing until the client has hydrated the component.
+- **Scoped components inside a declarative shadow DOM component repeat their styles.** For example `ds-button` inside `ds-counter` or `ds-file-upload`, and `ds-icon` inside `ds-pagination` or `ds-datepicker`. Stencil copies the styles into each parent's shadow root, so these nested instances save no bytes compared with declarative shadow DOM.
 
 ### Try it
 

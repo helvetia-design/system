@@ -12,6 +12,7 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
+@use '../../../surface';
 
 /**
  * Variables
@@ -109,7 +110,7 @@ a.is-link:not(.ds-button),
     }
   }
 
-  &.is-inverted {
+  @include surface.inverted {
     --mod-link-color: var(--ds-link-inverted-base);
     --mod-link-color-hover: var(--ds-link-inverted-hover);
     --mod-link-color-active: var(--ds-link-inverted-active);

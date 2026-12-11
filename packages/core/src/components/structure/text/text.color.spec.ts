@@ -12,8 +12,12 @@ describe('ds-text', () => {
       )
     })
 
-    test('paints invalid as danger and ignores color and inverted', () => {
-      expect(resolveTextColor({ invalid: true, inverted: true, color: 'primary' })).toBe('danger')
+    test('paints invalid as danger and ignores color', () => {
+      expect(resolveTextColor({ invalid: true, color: 'primary' })).toBe('danger')
+    })
+
+    test('paints inverted-danger when invalid and inverted are combined, readable on dark', () => {
+      expect(resolveTextColor({ invalid: true, inverted: true, color: 'primary' })).toBe('inverted-danger')
     })
 
     test('paints inverted and ignores color', () => {

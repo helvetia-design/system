@@ -61,6 +61,40 @@ test.describe('boundaries', () => {
     await counter.assertValue('0')
   })
 
+  test('does not emit when pressing ArrowUp at max', async ({ page }) => {
+    await page.mount(`<ds-counter label="Label" value="10" min="0" max="10"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+    const inputSpy = await counter.el.spyOnEvent('dsInput')
+    const changeSpy = await counter.el.spyOnEvent('dsChange')
+    const increaseSpy = await counter.el.spyOnEvent('dsIncrease')
+
+    await counter.decreaseButton.evaluate(el => (el.shadowRoot?.querySelector('button') as HTMLElement)?.focus())
+    await page.keyboard.press('ArrowUp')
+    await counter.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0)))
+
+    expect(inputSpy).toHaveReceivedEventTimes(0)
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    expect(increaseSpy).toHaveReceivedEventTimes(0)
+    await counter.assertValue('10')
+  })
+
+  test('does not emit when pressing ArrowDown at min', async ({ page }) => {
+    await page.mount(`<ds-counter label="Label" value="0" min="0" max="10"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+    const inputSpy = await counter.el.spyOnEvent('dsInput')
+    const changeSpy = await counter.el.spyOnEvent('dsChange')
+    const decreaseSpy = await counter.el.spyOnEvent('dsDecrease')
+
+    await counter.increaseButton.evaluate(el => (el.shadowRoot?.querySelector('button') as HTMLElement)?.focus())
+    await page.keyboard.press('ArrowDown')
+    await counter.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0)))
+
+    expect(inputSpy).toHaveReceivedEventTimes(0)
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    expect(decreaseSpy).toHaveReceivedEventTimes(0)
+    await counter.assertValue('0')
+  })
+
   test('clamps out-of-range value to max on connect', async ({ page }) => {
     await page.mount(`<ds-counter label="Label" value="42" min="0" max="10"></ds-counter>`)
     const counter = new DsCounter(page.locator('ds-counter'))
@@ -78,6 +112,30 @@ test.describe('boundaries', () => {
     await page.waitForChanges()
 
     await counter.assertValue('10')
+  })
+})
+
+test.describe('step overshoot', () => {
+  test('clamps to max when the next step would exceed it', async ({ page }) => {
+    await page.mount(`<ds-counter label="Label" value="9" step="2" min="0" max="10"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+    const changeSpy = await counter.el.spyOnEvent('dsChange')
+
+    await counter.increase()
+
+    await counter.assertValue('10')
+    expect(changeSpy).toHaveReceivedEventDetail(10)
+  })
+
+  test('clamps to min when the next step would go below it', async ({ page }) => {
+    await page.mount(`<ds-counter label="Label" value="1" step="2" min="0" max="10"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+    const changeSpy = await counter.el.spyOnEvent('dsChange')
+
+    await counter.decrease()
+
+    await counter.assertValue('0')
+    expect(changeSpy).toHaveReceivedEventDetail(0)
   })
 })
 
@@ -144,7 +202,7 @@ test.describe('disabled', () => {
     await counter.assertToBeDisabled()
     expect(await getFormEntries(page)).not.toContainEqual(['quantity', expect.anything()])
 
-    await page.locator('fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
+    await page.locator('form > fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
     await page.waitForChanges()
 
     expect(await getFormEntries(page)).toContainEqual(['quantity', expect.anything()])
@@ -243,6 +301,54 @@ test.describe('required attribute', () => {
     const counter = new DsCounter(page.locator('ds-counter'))
 
     await expect(counter.el).toHaveJSProperty('required', false)
+  })
+})
+
+test.describe('semantics', () => {
+  test('should render a labelled group with a polite live value', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    const group = counter.el.getByRole('group', { name: 'Quantity' })
+    await expect(group).toHaveAttribute('aria-labelledby', 'label')
+    await expect(counter.el.getByTestId('ds-counter-value')).toHaveAttribute('aria-live', 'polite')
+  })
+
+  test('should keep the group role and description link without a label', async ({ page }) => {
+    await page.mount(`<ds-counter description="Anzahl Artikel" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await expect(counter.el.getByRole('group')).toHaveCount(1)
+    await expect(counter.el.getByRole('group')).toHaveAttribute('aria-describedby', 'description')
+  })
+})
+
+test.describe('label styling', () => {
+  test('should style the legend like the label of a ds-radio-group', async ({ page }) => {
+    await page.mount(`
+      <ds-counter label="Quantity" value="3"></ds-counter>
+      <ds-radio-group label="Quantity"><ds-radio value="a" label="A"></ds-radio></ds-radio-group>
+    `)
+    const read = (host: string) =>
+      page
+        .locator(host)
+        .locator('legend')
+        .evaluate(el => {
+          const s = getComputedStyle(el)
+          return { fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight }
+        })
+
+    expect(await read('ds-counter')).toEqual(await read('ds-radio-group'))
+  })
+})
+
+test.describe('button names', () => {
+  test('should not expose empty status nodes in the group', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await expect(counter.el.getByRole('status')).toHaveCount(0)
+    expect(await counter.el.ariaSnapshot()).not.toContain('status')
   })
 })
 

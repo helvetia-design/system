@@ -71,6 +71,8 @@ export const config: Config = {
   globalStyle: 'src/global/global.scss',
   tsconfig: IS_DS_RELEASE ? 'tsconfig.release.json' : 'tsconfig.lib.json',
   devServer: {
+    // DS_PORT lets parallel worktrees run their own dev server; Playwright reads the same var.
+    port: Number(process.env.DS_PORT ?? 4000),
     openBrowser: IS_DS_DEVELOPMENT && !IS_DS_SILENT,
     /**
      * HMR turns `constructableCSS` off, so the dev client appends each component's `<style>` into the shadow root

@@ -4,6 +4,7 @@
 @use '../../../hybrid' as hybrid;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
+@use '../../../surface';
 
 $use-host: false !default;
 $name: heading;
@@ -142,23 +143,19 @@ $vars-selector: ('.ds-heading', '.ds-title');
 //
 // Colors
 // --------------------------------
-$colors: ('inverted');
-
 @mixin color($color) {
   --mod-heading-color: var(--ds-heading-color-#{$color});
 }
 
-@each $color in $colors {
-  @include hybrid.styles($css-selector-all, $use-host) {
-    &.is-#{$color} {
-      @include color($color);
-    }
+@include hybrid.styles($css-selector-all, $use-host) {
+  @include surface.inverted {
+    @include color(inverted);
   }
+}
 
-  @include hybrid.host($use-host) {
-    :host(.is-#{$color}) {
-      @include color($color);
-    }
+@include hybrid.host($use-host) {
+  @include surface.host-inverted {
+    @include color(inverted);
   }
 }
 
@@ -300,22 +297,22 @@ $size-host-aliases: (
 
 @include hybrid.host($use-host) {
   :host(.has-space-all) {
-    --heading-mt: var(--_heading-margin);
-    --heading-mb: var(--_heading-margin);
+    --mod-heading-mt: var(--_heading-margin);
+    --mod-heading-mb: var(--_heading-margin);
   }
 
   :host(.has-space-top) {
-    --heading-mt: var(--_heading-margin);
-    --heading-mb: 0;
+    --mod-heading-mt: var(--_heading-margin);
+    --mod-heading-mb: 0;
   }
 
   :host(.has-space-bottom) {
-    --heading-mt: 0;
-    --heading-mb: var(--_heading-margin);
+    --mod-heading-mt: 0;
+    --mod-heading-mb: var(--_heading-margin);
   }
 
   :host(.has-space-none) {
-    --heading-mt: 0;
-    --heading-mb: 0;
+    --mod-heading-mt: 0;
+    --mod-heading-mb: 0;
   }
 }

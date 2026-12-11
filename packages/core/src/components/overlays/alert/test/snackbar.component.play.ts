@@ -1,4 +1,4 @@
-import { DsSnackbar, expect, test } from '@helvetia-design/playwright'
+import { DsSnackbar, expect, test, type DsPage } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -32,6 +32,84 @@ test.describe('component', () => {
 
     expect(spy).toHaveReceivedEventTimes(1)
   })
+
+  test('should size the action and close buttons to their content from tablet up', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 600 })
+    const group = (await page.locator('ds-snackbar #action').boundingBox())!
+    const close = (await page.locator('ds-snackbar #action ds-close').boundingBox())!
+
+    expect(close.width).toBeLessThan(group.width / 2)
+  })
+})
+
+test.describe('timed snackbar', () => {
+  const DURATION = 1000
+  // past duration plus the exit animation, so a running timer would have removed the snackbar
+  const PAST_EXPIRY = 5000
+
+  const mountTimed = async (page: DsPage) => {
+    await page.clock.install()
+    await page.mount(`<ds-alert-container type="snackbar"></ds-alert-container><button id="after">After</button>`)
+    const container = page.locator('ds-alert-container')
+    await container.evaluate(
+      (el: HTMLDsAlertContainerElement, duration: number) =>
+        el.addAlert({ heading: 'Saved', message: 'Done.', action: 'Undo', duration } as any),
+      DURATION,
+    )
+    const snackbar = container.locator('ds-snackbar')
+    await expect(snackbar).toHaveClass(/is-visible/)
+    return { snackbar, innerButton: snackbar.locator('ds-button[part="button"]').getByRole('button') }
+  }
+
+  const leavePointer = (page: DsPage) => page.mouse.move(0, 0)
+
+  test('focus inside pauses auto-dismiss; leaving resumes it (2.2.1)', async ({ page }) => {
+    const { snackbar, innerButton } = await mountTimed(page)
+
+    await innerButton.focus()
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(1)
+
+    await page.locator('#after').focus()
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(0)
+  })
+
+  test('hover pauses auto-dismiss; the pointer leaving resumes it', async ({ page }) => {
+    const { snackbar } = await mountTimed(page)
+
+    await snackbar.hover()
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(1)
+
+    await leavePointer(page)
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(0)
+  })
+
+  test('the pointer leaving keeps the snackbar while focus is inside', async ({ page }) => {
+    const { snackbar, innerButton } = await mountTimed(page)
+
+    await snackbar.hover()
+    await innerButton.focus()
+    await leavePointer(page)
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(1)
+  })
+
+  test('focus leaving keeps the snackbar while the pointer is over it', async ({ page }) => {
+    const { snackbar, innerButton } = await mountTimed(page)
+
+    await innerButton.focus()
+    await snackbar.hover()
+    await page.locator('#after').focus()
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(1)
+
+    await leavePointer(page)
+    await page.clock.runFor(PAST_EXPIRY)
+    await expect(snackbar).toHaveCount(0)
+  })
 })
 
 test.describe('mobile', () => {
@@ -55,6 +133,48 @@ test.describe('mobile', () => {
     await page.mount(`<ds-root language="en"><ds-snackbar>Content</ds-snackbar></ds-root>`)
 
     await expect(page.getByRole('button', { name: 'Show notification' })).toBeVisible()
+  })
+
+  test('should render the collapsed button as a square tile with the mobile button tokens', async ({ page }) => {
+    await page.mount(`<ds-snackbar heading="My Snackbar" color="warning">Content</ds-snackbar>`)
+    const px = (name: string) =>
+      page.evaluate(n => {
+        const probe = document.createElement('span')
+        probe.style.width = `var(--ds-snackbar-${n})`
+        document.body.append(probe)
+        const w = parseFloat(getComputedStyle(probe).width)
+        probe.remove()
+        return w
+      }, name)
+    const box = (await page.locator('ds-snackbar').boundingBox())!
+    const icon = (await page.locator('ds-snackbar #mobile-button ds-icon').boundingBox())!
+
+    expect(box.width).toBe(await px('mobile-button-size'))
+    expect(box.height).toBe(box.width)
+    expect(icon.width).toBe(await px('mobile-button-icon-size'))
+    expect(icon.y + icon.height / 2).toBe(box.y + box.height / 2)
+  })
+
+  test('should shrink the brand icon to fit the square collapsed button', async ({ page }) => {
+    await page.mount(
+      `<ds-snackbar heading="H" svg='<svg viewBox="0 0 8 8"><path d="M0 0h8v8z"/></svg>'>M</ds-snackbar>`,
+    )
+    const tile = (await page.locator('ds-snackbar').boundingBox())!
+    const icon = (await page.locator('ds-snackbar #mobile-button ds-brand-icon').boundingBox())!
+
+    expect(tile.height).toBe(tile.width)
+    expect(icon.height).toBeLessThan(tile.height)
+    expect(icon.width).toBe(icon.height)
+    expect(icon.width).toBe(
+      await page.evaluate(() => {
+        const probe = document.createElement('span')
+        probe.style.width = 'var(--ds-snackbar-mobile-button-brand-icon-size)'
+        document.body.append(probe)
+        const w = parseFloat(getComputedStyle(probe).width)
+        probe.remove()
+        return w
+      }),
+    )
   })
 
   test('should expose the message to assistive technology while collapsed', async ({ page }) => {
@@ -140,5 +260,41 @@ test.describe('live region', () => {
     const component = new DsSnackbar(page.locator('ds-snackbar'))
 
     expect(await component.heading.evaluate(el => el.tagName)).toBe('H2')
+  })
+})
+
+test.describe('state icon', () => {
+  const ICONS = { info: 'info-circle', success: 'check-circle', warning: 'alert-triangle', danger: 'alert-octagon' }
+  for (const [color, icon] of Object.entries(ICONS)) {
+    test(`should render ${icon} for color ${color}`, async ({ page }) => {
+      await page.mount(`<ds-snackbar heading="H" color="${color}">Message</ds-snackbar>`)
+
+      await expect(page.locator('ds-snackbar #icon')).toHaveAttribute('name', icon)
+    })
+  }
+
+  test('should render a brand icon for the svg prop', async ({ page }) => {
+    await page.mount(
+      `<ds-snackbar heading="H" color="info" svg='<svg viewBox="0 0 8 8"><path d="M0 0h8v8z"/></svg>'>M</ds-snackbar>`,
+    )
+
+    await expect(page.locator('ds-snackbar ds-brand-icon#icon')).toHaveCount(1)
+    await expect(page.locator('ds-snackbar ds-icon#icon')).toHaveCount(0)
+  })
+})
+
+test.describe('state word', () => {
+  test('should name the collapsed mobile button with the state word first', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.mount(`<ds-snackbar heading="Gespeichert" color="success">Content</ds-snackbar>`)
+
+    await expect(page.getByRole('button', { name: 'Erfolg: Gespeichert' })).toBeVisible()
+  })
+
+  test('should fall back to the word plus the localised text without heading', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.mount(`<ds-root language="en"><ds-snackbar color="warning">Content</ds-snackbar></ds-root>`)
+
+    await expect(page.getByRole('button', { name: 'Warning: Show notification' })).toBeVisible()
   })
 })

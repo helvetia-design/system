@@ -15,6 +15,8 @@ import {
 } from '@utils'
 import { AlertComponent } from '../alert-container.interfaces'
 import { createAlertId } from '../alert-id'
+import { alertState, alertStateIcon } from '../alert-state'
+import { i18nDsAlertState } from '../alert-state.i18n'
 import {
   SNACKBAR_COLORS,
   SnackbarActionClickDetail,
@@ -33,6 +35,7 @@ import {
 import { i18nDsSnackbar } from './snackbar.i18n'
 import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
+import { pauseHandlers } from '../alert-pause-handlers'
 
 /**
  * Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.
@@ -193,6 +196,18 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   @Event() dsDidLoad!: EventEmitter<void>
 
   /**
+   * @internal
+   * Emitted when the snackbar got paused, either by mouse enter or by focus.
+   */
+  @Event() dsDidPause!: EventEmitter<void>
+
+  /**
+   * @internal
+   * Emitted when the snackbar got resumed, either by mouse leave or by focus leaving the snackbar.
+   */
+  @Event() dsDidResume!: EventEmitter<void>
+
+  /**
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
@@ -249,23 +264,15 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
     return undefined
   }
 
-  private generateIconName = () => {
-    if (hasValue(this.icon) && this.icon.length > 0) {
-      return this.icon
-    } else {
-      switch (this.color) {
-        case 'info':
-          return 'information'
-        case 'success':
-          return 'check'
-        case 'warning':
-          return 'alert'
-        case 'danger':
-          return 'alert'
-        default:
-          return 'bell'
-      }
-    }
+  private generateIconName = () =>
+    hasValue(this.icon) && this.icon.length > 0 ? this.icon : alertStateIcon(this.color)
+
+  private pause = () => {
+    this.dsDidPause.emit()
+  }
+
+  private resume = () => {
+    this.dsDidResume.emit()
   }
 
   /**
@@ -277,6 +284,9 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
     const iconName = this.generateIconName()
     const svgContent = this.generateSvgContent()
+    const state = alertState(this.color)
+    const stateWord = this.color === undefined ? '' : state && i18nDsAlertState[this.language][state]
+    const mobileLabel = this.heading || i18nDsSnackbar[this.language].showNotification
 
     return (
       <Host
@@ -288,36 +298,43 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
           [`is-mobile-closed`]: this.isMobile && !this.mobileOpenState,
           [`is-${this.color}`]: hasValue(this.color),
         }}
+        {...pauseHandlers(this.el, this.pause, this.resume)}
       >
         {/* --------------------------------------*/}
         {/* Mobile                                */}
         {/* --------------------------------------*/}
         {this.isMobile && !this.mobileOpenState && (
-          <ds-button
+          <button
             id="mobile-button"
-            color={this.color}
-            square={true}
-            icon={iconName}
-            a11yLabel={this.heading || i18nDsSnackbar[this.language].showNotification}
+            type="button"
+            aria-label={stateWord ? `${stateWord}: ${mobileLabel}` : mobileLabel}
             onClick={() => (this.mobileOpenState = true)}
-          ></ds-button>
+          >
+            {svgContent ? (
+              <ds-brand-icon svg={svgContent} size="sm" aria-hidden="true"></ds-brand-icon>
+            ) : (
+              <ds-icon name={iconName} aria-hidden="true"></ds-icon>
+            )}
+          </button>
         )}
         {/* --------------------------------------*/}
         {/* Icon                                  */}
         {/* --------------------------------------*/}
-        {iconName && !svgContent && (
-          <ds-icon part="icon" id="icon" name={iconName} color={this.color} size={'md'}></ds-icon>
-        )}
+        {iconName && !svgContent && <ds-icon part="icon" id="icon" name={iconName} size={'md'}></ds-icon>}
         {svgContent && <ds-brand-icon id="icon" part="icon" svg={svgContent} size={'sm'}></ds-brand-icon>}
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
         <div part="content" id="content" role="status" aria-live="polite" aria-atomic="true">
-          {this.heading && <Heading part="heading">{this.heading}</Heading>}
-          <span part="message">
-            {this.message}
-            <slot></slot>
-          </span>
+          {/* children appear only after load so the live region is announced when they are inserted */}
+          {this.didLoad && stateWord && <span class="sr-only">{stateWord}: </span>}
+          {this.didLoad && this.heading && <Heading part="heading">{this.heading}</Heading>}
+          {this.didLoad && (
+            <span part="message">
+              {this.message}
+              <slot></slot>
+            </span>
+          )}
         </div>
         {/* --------------------------------------*/}
         {/* Action Button                         */}

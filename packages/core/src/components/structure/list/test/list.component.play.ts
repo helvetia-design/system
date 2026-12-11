@@ -1,6 +1,24 @@
-import { DsItem, DsList, expect, test } from '@helvetia-design/playwright'
+import {
+  DsItem,
+  DsList,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
+  test('should render a content-only item at the row min-height', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item><div slot="content">Content</div></ds-item>
+      </ds-list>
+    `)
+
+    const box = await page.locator('ds-item').boundingBox()
+    expect(box?.height).toBe(56)
+  })
+
   test('should not render a download attribute on a link item without download', async ({ page }) => {
     await page.mount(`
       <ds-list>
@@ -108,4 +126,58 @@ test.describe('component', () => {
 
     await expect(page.locator('#after')).toBeFocused()
   })
+
+  test('should render a div for an empty variant', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item variant="" label="Plain"></ds-item></ds-list>`)
+
+    await expect(page.locator('ds-item [part=item]')).toHaveJSProperty('tagName', 'DIV')
+  })
+
+  test('should render the caret icon for an empty action-icon on a link item', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item variant="link" label="Open" href="/x" action-icon=""></ds-item></ds-list>`)
+
+    await expect(page.locator('ds-item [part=action-icon]')).toHaveAttribute('name', 'caret-right')
+  })
+})
+
+test.describe('inverted surface', () => {
+  const PROPS = ['--_list-item-color', '--_list-item-focus', 'color']
+  const CASES: [string, string, string][] = [
+    [
+      'ds-item',
+      `<ds-list><ds-item id="auto">A</ds-item></ds-list>`,
+      `<ds-list><ds-item id="ref" inverted>A</ds-item></ds-list>`,
+    ],
+    [
+      'ul.ds-list item',
+      `<ul class="ds-list"><li id="auto" class="ds-item">A</li></ul>`,
+      `<ul class="ds-list"><li id="ref" class="ds-item is-inverted">A</li></ul>`,
+    ],
+    [
+      'ul.ds-list',
+      `<ul class="ds-list"><li id="auto" class="ds-item">A</li></ul>`,
+      `<ul class="ds-list is-inverted"><li id="ref" class="ds-item">A</li></ul>`,
+    ],
+    [
+      'ul.unordered-list',
+      `<ul id="auto" class="unordered-list"><li>A</li></ul>`,
+      `<ul id="ref" class="unordered-list is-inverted"><li>A</li></ul>`,
+    ],
+    [
+      'ol.ordered-list',
+      `<ol id="auto" class="ordered-list"><li>A</li></ol>`,
+      `<ol id="ref" class="ordered-list is-inverted"><li>A</li></ol>`,
+    ],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+  }
 })

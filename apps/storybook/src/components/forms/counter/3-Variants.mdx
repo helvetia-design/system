@@ -53,7 +53,7 @@ A readonly counter displays the current value but prevents changes. Unlike `disa
 
 <StoryHeading of={CounterStories.MinMax}></StoryHeading>
 
-`min` and `max` clamp the value on connect and disable the corresponding button at the boundary. Ranges do not need to start at zero.
+`min` and `max` clamp the value on connect and disable the corresponding button at the boundary. Ranges do not need to start at zero. When the next step would pass a boundary, the value stops at `max` or `min` instead of staying unchanged (value 9, step 2, `max` 10 becomes 10).
 
 <CanvasWithCodePen of={CounterStories.MinMax} sourceState="shown" overflowVisible={true} />
 

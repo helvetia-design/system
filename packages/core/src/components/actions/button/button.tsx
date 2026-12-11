@@ -37,6 +37,7 @@ import {
 } from './button.interfaces'
 import { i18nDsSpinner } from '../../indicators/spinner/spinner.i18n'
 import { TOOLTIP_PLACEMENTS, type TooltipPlacement } from '../../overlays/tooltip/tooltip.interfaces'
+import { alertState, alertStateIcon } from '../../overlays/alert/alert-state'
 
 /**
  * Button provides a clickable element for triggering actions, submitting forms, or navigating — supporting text, icons, or both.
@@ -46,7 +47,9 @@ import { TOOLTIP_PLACEMENTS, type TooltipPlacement } from '../../overlays/toolti
  * @part spinner - The loading spinner shown when `loading` is true.
  * @part icon - The leading icon wrapper.
  * @part label - The text label wrapper (`<span>`).
+ * @part description - The visually hidden accessible description (rendered when `a11yDescription` is set).
  * @part icon-right - The trailing icon wrapper.
+ * @part icon-hint - The state icon of the `ds-hint` describing the `disabledInteractive` button, in the hint's state color.
  * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
  */
 @Component({
@@ -100,6 +103,13 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly disabled: boolean = false
 
   /**
+   * Use instead of `disabled`: the button looks disabled and announces as disabled (`aria-disabled`) but stays focusable and hoverable, so a hint or tooltip can explain why. It does not activate: no `dsClick`, no form submit/reset, no link navigation. The native `click` event still bubbles — listen to `dsClick` for activation. Setting `disabled` as well keeps keyboard and assistive-technology behaviour, but the browser then suppresses mouse, hover and tap events on the host.
+   */
+  @Prop({ reflect: true })
+  @Type('boolean')
+  readonly disabledInteractive: boolean = false
+
+  /**
    * Size of the button.
    */
   @Prop()
@@ -148,7 +158,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly shadow: boolean = false
 
   /**
-   * If `true` the width of the buttons is limited
+   * If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.
    */
   @Prop()
   @Type('boolean')
@@ -220,14 +230,16 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly noWrap: boolean = false
 
   /**
-   * The name of the button, which is submitted with the form data.
+   * The name of the button, which is submitted with the form data together with `value` when this button submits the form.
+   * `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
    */
   @Prop({ reflect: true })
   @Type('string')
   readonly name: string = ''
 
   /**
-   * The value of the button, which is submitted with the form data.
+   * The value of the button, which is submitted with the form data when this button submits the form and `name` is set.
+   * `SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.
    */
   @Prop()
   @Type('string')
@@ -267,6 +279,19 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   @Prop()
   @Type('string')
   readonly a11yLabel: string = ''
+
+  /**
+   * Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.
+   */
+  @Prop()
+  @Type('string')
+  readonly a11yDescription: string = ''
+
+  /**
+   * @internal Set by `ds-hint` in reference mode to its color: a `disabledInteractive` button then shows that state's icon after its label. Empty means no hint.
+   */
+  @Prop()
+  readonly hintColor: string = ''
 
   /**
    * A11y attributes for the native button element.
@@ -322,6 +347,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     delete this.inheritAttributes['aria-current']
 
     this.announcement = this.getAnnouncement()
+    this.warnSquareWithoutName()
 
     if (this.el.hasAttribute('ds-popup') && !this.a11yHaspopup) {
       this.a11yHaspopup = 'true'
@@ -334,12 +360,22 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     this.language = state.language
   }
 
+  /**
+   * Sets focus on the native button or link. Use this method instead of the global `button.focus()`.
+   */
+  @Method()
+  async setFocus(): Promise<void> {
+    this.el.shadowRoot?.querySelector<HTMLElement>('#button')?.focus()
+  }
+
   componentDidRender() {
     this.dsDidRender.emit()
   }
 
-  formDisabledCallback(disabled: boolean) {
-    this.fieldsetDisabled = disabled
+  formDisabledCallback() {
+    // the browser also reports the host's own `disabled` attribute here, so ask the fieldset itself
+    // shortcut: a fieldset toggled while the host is already disabled is not seen, until the host's state next changes
+    this.fieldsetDisabled = !!this.el.closest('fieldset:disabled')
   }
 
   /**
@@ -351,7 +387,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   listenToClick(ev: UIEvent) {
     if (this.isInert && ev.target && ev.target === this.el) {
       ev.preventDefault()
-      ev.stopPropagation()
+      if (this.blocksPropagation) ev.stopPropagation()
     }
   }
 
@@ -361,7 +397,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    */
 
   private get isDisabled() {
-    return this.disabled || this.fieldsetDisabled
+    return this.disabled || this.disabledInteractive || this.fieldsetDisabled
   }
 
   /**
@@ -385,6 +421,13 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       this.inheritAttributes['aria-label'] ||
       (text ? undefined : this.a11yTitle || this.inheritAttributes['title'])
     )
+  }
+
+  // a square button has no text, so without a name it is announced as just "button"
+  private warnSquareWithoutName() {
+    if (this.square && !this.getAriaLabel(getSlottedText(this.el).trim())) {
+      console.warn('[ds-button] The square button has no accessible name. Set `a11yLabel` or `a11yTitle`.')
+    }
   }
 
   private get isIconInverted() {
@@ -423,10 +466,19 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     return this.isDisabled || this.loading
   }
 
+  // a focusable-disabled button (not inside a disabled fieldset) lets the native click bubble
+  private get isDisabledInteractive() {
+    return this.disabledInteractive && !this.fieldsetDisabled
+  }
+
+  private get blocksPropagation() {
+    return this.loading || (this.isDisabled && !this.isDisabledInteractive)
+  }
+
   private handleHostClick = (ev: MouseEvent) => {
     if (this.isInert) {
       ev.preventDefault()
-      ev.stopPropagation()
+      if (this.blocksPropagation) ev.stopPropagation()
     }
   }
 
@@ -438,10 +490,25 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     this.dsBlur.emit()
   }
 
+  private submitForm() {
+    const form = this.internals.form
+    if (!form) return
+
+    const appendSubmitter = (ev: FormDataEvent) => {
+      if (this.name) ev.formData.append(this.name, this.value)
+    }
+    form.addEventListener('formdata', appendSubmitter)
+    try {
+      form.requestSubmit()
+    } finally {
+      form.removeEventListener('formdata', appendSubmitter)
+    }
+  }
+
   private handleClick = (ev: MouseEvent) => {
     if (!this.isInert) {
       if (this.elementType === 'submit') {
-        this.internals.form?.requestSubmit()
+        this.submitForm()
       }
       if (this.elementType === 'reset') {
         this.internals.form?.reset()
@@ -462,6 +529,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
 
   render() {
     const { elementType, download, href, rel, target, name, value } = this
+    const hintState = alertState(this.hintColor)
     const size = this.size || undefined
     const TagType = !hasValue(this.href) ? 'button' : 'a'
     const attrs =
@@ -481,6 +549,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       'aria-controls': this.a11yControls || this.inheritAttributes['aria-controls'],
       'aria-current': this.a11yCurrent || undefined,
       'aria-haspopup': this.a11yHaspopup || this.inheritAttributes['aria-haspopup'],
+      'aria-describedby': this.a11yDescription ? 'description' : undefined,
     }
 
     return (
@@ -492,6 +561,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           [`is-${size}`]: hasValue(size),
           [`is-inverted`]: this.inverted,
           [`is-disabled`]: this.isDisabled,
+          [`is-disabled-interactive`]: this.isDisabledInteractive,
           [`is-loading`]: this.loading,
           [`is-flat`]: this.flat,
           [`is-square`]: this.square,
@@ -505,7 +575,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           type={this.elementType}
           id="button"
           part="native"
-          disabled={this.isDisabled}
+          disabled={(this.disabled && !this.disabledInteractive) || this.fieldsetDisabled}
           onFocus={this.handleFocus}
           onBlur={this.handleBlur}
           onClick={this.handleClick}
@@ -529,7 +599,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
             <ds-icon
               {...this.leftIconAttrs}
               part="icon"
-              class={this.square ? '' : 'icon-left'}
               name={this.icon}
               size={size}
               turn={this.iconTurn}
@@ -541,11 +610,10 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           <span part="label">
             <slot />
           </span>
-          {hasValue(this.iconRight) ? (
+          {hasValue(this.iconRight) && !this.square ? (
             <ds-icon
               {...this.leftRightAttrs}
               part="icon-right"
-              class="icon-right"
               name={this.iconRight}
               size={size}
               turn={this.iconTurn}
@@ -554,9 +622,28 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           ) : (
             ''
           )}
+          {/* cue that the disabled button explains itself; decorative, the whole button is the hint trigger */}
+          {hintState && this.isDisabledInteractive && !this.square && !hasValue(this.iconRight) ? (
+            <ds-icon
+              part="icon-hint"
+              class="icon-right"
+              name={alertStateIcon(hintState)}
+              size={size}
+              style={{ '--icon-color': `var(--ds-hint-${hintState}-trigger-color-icon-base)` }}
+              aria-hidden="true"
+            />
+          ) : (
+            ''
+          )}
         </TagType>
+        {/* same-root ID reference, so the description reaches the inner native control in every browser */}
+        {this.a11yDescription && (
+          <span id="description" part="description">
+            {this.a11yDescription}
+          </span>
+        )}
         {/* always in the DOM so the text change is announced; outside the native control to stay out of its name */}
-        <span class="live-region" role="status">
+        <span class="live-region" aria-live="polite" aria-atomic="true">
           {this.announcement}
         </span>
         {hasValue(this.a11yTitle) ? (

@@ -77,7 +77,7 @@
 
 // The pill is a positioned child of #group so offsetLeft/offsetTop of labels
 // are measured relative to the same origin.
-#group {
+:host #group {
   position: relative;
   isolation: isolate;
 
@@ -92,7 +92,7 @@
   }
 }
 
-#pill {
+:host #pill {
   position: absolute;
   top: 0;
   left: 0;
@@ -115,11 +115,11 @@
 }
 
 // SSR / pre-hydration: no layout to measure, so the selected label paints the pill itself.
-#group:not(.has-pill) label.is-selected {
+:host #group:not(.has-pill) label.is-selected {
   background-color: var(--_segment-item-selected-background);
 }
 
 // Press effect on the JS pill — only fire when the already-selected label is pressed.
-#group:has(label:has(input:checked):active) #pill {
+:host #group:has(label:has(input:checked):active) #pill {
   clip-path: inset(2px round var(--_segment-radius));
 }

@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 2,
+  "id": "playbook-board",
+  "name": "Playbook board",
+  "version": "0.2.0",
+  "description": "Live playbook status board: one card per playbook step, from .playbook/boards/*.json.",
+  "engines": {
+    "orca": ">=1.4.247"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "playbook-board",
+        "title": "🧱 Playbook",
+        "icon": "blocks",
+        "entry": "src/panel.html"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    }
+  ]
+}

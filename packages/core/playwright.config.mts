@@ -2,13 +2,15 @@ import { matchers } from '@helvetia-design/playwright'
 import { dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { defineConfig, devices, expect } from '@playwright/test'
+import { playwrightRunProfile } from './config/playwright-run-profile.mjs'
 import { ssrRenderOptions } from './ssr.mjs'
 
 // Get workspace root from file location
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
 // For CI, you may want to set BASE_URL to the deployed application.
-const baseURL = process.env['BASE_URL'] || 'http://localhost:4000'
+const port = process.env['DS_PORT'] ?? '4000'
+const baseURL = process.env['BASE_URL'] || `http://localhost:${port}`
 
 /**
  * Read environment variables from file.
@@ -18,6 +20,66 @@ const baseURL = process.env['BASE_URL'] || 'http://localhost:4000'
 
 // Add custom Stencil matchers to Playwright assertions
 expect.extend(matchers)
+
+const projects = [
+  {
+    name: '♿️ A11Y',
+    testMatch: '**/*.a11y.play.ts',
+    use: { ...devices['Desktop Chrome'] },
+  },
+  {
+    name: '⚙️ Component',
+    testMatch: '**/*.component.play.ts',
+    grepInvert: /@touch/,
+    use: { ...devices['Desktop Chrome'] },
+  },
+  {
+    // Touch interaction (tap, no hover-only behavior) — only tests tagged `@touch`.
+    name: '⚙️ Component / 👆 Touch',
+    testMatch: '**/*.component.play.ts',
+    grep: /@touch/,
+    use: { ...devices['Pixel 5'] },
+  },
+  {
+    name: '🧬 SSR',
+    testMatch: '**/*.ssr.play.ts',
+    use: { ...devices['Desktop Chrome'] },
+    // Resolves visualBaseline() names to the desktop baselines of the visual tests.
+    snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
+  },
+  {
+    name: '🧬 SSR / Scoped',
+    testMatch: '**/*.ssr.play.ts',
+    // what AEM ships: scoped, with the complex families as declarative shadow DOM (ADR 0042)
+    metadata: { serializeShadowRoot: ssrRenderOptions.serializeShadowRoot },
+    use: { ...devices['Desktop Chrome'] },
+    // Resolves visualBaseline() names to the desktop baselines of the visual tests.
+    snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
+  },
+  {
+    name: '🖼️ Visual / 💻 Desktop Chrome',
+    testMatch: '**/*.visual.play.ts',
+    use: { ...devices['Desktop Chrome'] },
+  },
+  {
+    name: '🖼️ Visual / 📱 Mobile Chrome',
+    testMatch: '**/*.visual.play.ts',
+    use: { ...devices['Pixel 5'] },
+  },
+  // {
+  //   name: '🖼️ Visual / 💻 Desktop Safari',
+  //   testMatch: '**/*.visual.play.ts',
+  //   use: { ...devices['Desktop Safari'] },
+  // },
+  // {
+  //   name: '🖼️ Visual / 📱 Mobile Safari',
+  //   testMatch: '**/*.visual.play.ts',
+  //   use: { ...devices['iPhone 12'] },
+  // },
+]
+
+// Worker limit, reporters and visual projects key off the real CI runner (GITHUB_ACTIONS), not CI.
+const profile = playwrightRunProfile(process.env, projects)
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -35,17 +97,16 @@ export default defineConfig({
       threshold: 0.1,
     },
   },
-  forbidOnly: !!process.env.CI,
+  forbidOnly: profile.forbidOnly,
   maxFailures: 0,
   /* Test retries help catch flaky tests on CI */
   // retries: process.env.CI ? 2 : 0,
   retries: 0,
   reportSlowTests: null,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 2 : undefined,
+  workers: profile.workers,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   /* Sharded CI runs emit a 'blob' report so they can be merged into a single HTML report afterwards. */
-  reporter: process.env.CI ? [['blob'], ['github']] : [['list'], ['html']],
+  reporter: profile.reporter,
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     baseURL,
@@ -54,65 +115,10 @@ export default defineConfig({
   },
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: process.env.CI ? 'node ./web-server.js' : 'cross-env DS_SILENT=true DS_SSR_TESTING=true pnpm start',
-    url: 'http://localhost:4000',
+    command: profile.webServerCommand,
+    url: `http://localhost:${port}`,
     reuseExistingServer: true,
     cwd: __dirname,
   },
-  projects: [
-    {
-      name: '♿️ A11Y',
-      testMatch: '**/*.a11y.play.ts',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: '⚙️ Component',
-      testMatch: '**/*.component.play.ts',
-      grepInvert: /@touch/,
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      // Touch interaction (tap, no hover-only behavior) — only tests tagged `@touch`.
-      name: '⚙️ Component / 👆 Touch',
-      testMatch: '**/*.component.play.ts',
-      grep: /@touch/,
-      use: { ...devices['Pixel 5'] },
-    },
-    {
-      name: '🧬 SSR',
-      testMatch: '**/*.ssr.play.ts',
-      use: { ...devices['Desktop Chrome'] },
-      // Resolves visualBaseline() names to the desktop baselines of the visual tests.
-      snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
-    },
-    {
-      name: '🧬 SSR / Scoped',
-      testMatch: '**/*.ssr.play.ts',
-      // what AEM ships: scoped, with the complex families as declarative shadow DOM (ADR 0042)
-      metadata: { serializeShadowRoot: ssrRenderOptions.serializeShadowRoot },
-      use: { ...devices['Desktop Chrome'] },
-      // Resolves visualBaseline() names to the desktop baselines of the visual tests.
-      snapshotPathTemplate: '{testDir}/{testFileDir}/{arg}-🖼️-Visual-💻-Desktop-Chrome{-snapshotSuffix}{ext}',
-    },
-    {
-      name: '🖼️ Visual / 💻 Desktop Chrome',
-      testMatch: '**/*.visual.play.ts',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: '🖼️ Visual / 📱 Mobile Chrome',
-      testMatch: '**/*.visual.play.ts',
-      use: { ...devices['Pixel 5'] },
-    },
-    // {
-    //   name: '🖼️ Visual / 💻 Desktop Safari',
-    //   testMatch: '**/*.visual.play.ts',
-    //   use: { ...devices['Desktop Safari'] },
-    // },
-    // {
-    //   name: '🖼️ Visual / 📱 Mobile Safari',
-    //   testMatch: '**/*.visual.play.ts',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-  ],
+  projects: profile.projects,
 })
