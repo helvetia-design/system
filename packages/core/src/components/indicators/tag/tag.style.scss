@@ -49,6 +49,7 @@ $host-selector: ('#tag');
   align-items: center;
   vertical-align: bottom;
   box-sizing: border-box;
+  width: fit-content;
   max-width: 100%;
   min-width: var(--_tag-height);
   height: var(--_tag-height);
