@@ -7,15 +7,15 @@ description: Check a built Figma component against its code — variants, token 
 
 Verify the Figma component still tells the truth about the code.
 
-**Mechanics live in [`PHASE-4-VALIDATE.md`](../ds-code-to-figma/PHASE-4-VALIDATE.md) (the check
-list and report format) and [`PHASE-5-REPAIR.md`](../ds-code-to-figma/PHASE-5-REPAIR.md) (the
+**Mechanics live in [`PHASE-4-VALIDATE.md`](../ds-figma-build/PHASE-4-VALIDATE.md) (the check
+list and report format) and [`PHASE-5-REPAIR.md`](../ds-figma-build/PHASE-5-REPAIR.md) (the
 repair loop).** Read those; this skill is the contract.
 
 Load `figma-use` once, before the first `use_figma` call (skip if already loaded this run).
 
 ## Two reasons to run
 
-1. **After a build** — did `ds-figma-component-set` produce what the plan specified?
+1. **After a build** — did `ds-figma-build` produce what the plan specified?
 2. **After the code changed** — a new prop, a new enum value, a renamed token or a removed part
    silently makes the Figma component a lie. Nothing else catches this: Figma has no test suite.
 
@@ -45,7 +45,7 @@ Per `PHASE-4-VALIDATE.md`. The checks that matter most, and what each catches:
 | Header fields and set layout match the template             | drift from the library's own conventions                |
 | Set layout holds in every Device mode (Mobile → Desktop)²   | a grid laid out at Mobile size that overlaps at Desktop |
 
-¹ A value or prop marked `@deprecated` in code is **expected absent** from Figma — Workflow E
+¹ A value or prop marked `@deprecated` in code is **expected absent** from Figma — the `ds-deprecate` playbook
 removes it there at deprecation so new designs stop using it. Its presence is the finding.
 
 ² Only for a component bound to a Device variable. Switch the doc frame's Device mode to Desktop
@@ -72,7 +72,7 @@ Figma file.
 
 **Repair Figma, not code.** If the review shows the _code_ is wrong — a token-layer violation, a
 missing `@part`, an enum value that shouldn't exist — that is a finding for the
-component-engineer or token-engineer. Report it; do not "fix" Figma to match a bug.
+build step or `ds-tokens-manage`. Report it; do not "fix" Figma to match a bug.
 
 ## Deliver
 

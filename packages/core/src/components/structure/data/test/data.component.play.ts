@@ -174,5 +174,50 @@ test.describe('ds-data', () => {
       const item = new DsDataItem(data.getItem(0))
       await item.assertLabelLinksToValue()
     })
+
+    test('should name the value group after its label', async ({ page }) => {
+      await page.mount(`
+        <ds-data>
+          <ds-data-item>
+            <ds-data-label slot="label">Name</ds-data-label>
+            <ds-data-value>John</ds-data-value>
+          </ds-data-item>
+          <ds-data-item>
+            <ds-data-label slot="label">Email</ds-data-label>
+            <ds-data-value>john@example.com</ds-data-value>
+          </ds-data-item>
+        </ds-data>
+      `)
+
+      await expect(page.getByRole('group', { name: 'Name', exact: true })).toBeVisible()
+      await expect(page.getByRole('group', { name: 'Email', exact: true })).toBeVisible()
+    })
+
+    test('should render the label without a form label element', async ({ page }) => {
+      await page.mount(`
+        <ds-data>
+          <ds-data-item>
+            <ds-data-label slot="label">Name</ds-data-label>
+            <ds-data-value>John</ds-data-value>
+          </ds-data-item>
+        </ds-data>
+      `)
+
+      await expect(page.locator('ds-data-item .label-container')).toHaveJSProperty('tagName', 'SPAN')
+    })
+
+    test('should not add a group role when a custom label element is slotted', async ({ page }) => {
+      await page.mount(`
+        <ds-data>
+          <ds-data-item>
+            <label slot="label">Custom</label>
+            <ds-data-value>John</ds-data-value>
+          </ds-data-item>
+        </ds-data>
+      `)
+
+      await expect(page.locator('ds-data-item .value-container')).not.toHaveAttribute('role', 'group')
+      await expect(page.locator('ds-data-item label')).toHaveText('Custom')
+    })
   })
 })

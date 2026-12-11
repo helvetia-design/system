@@ -18,27 +18,27 @@
         },
         {
           "name": "slot",
-          "text": "summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion."
+          "text": "summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control."
+        },
+        {
+          "name": "slot",
+          "text": "- Same as content"
         },
         {
           "name": "part",
-          "text": "accordion - The accordion container element."
+          "text": "header - The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "part",
-          "text": "header - The header element that contains the summary and marker."
+          "text": "summary - The toggle button with the summary label and the marker."
         },
         {
           "name": "part",
-          "text": "summary - The summary element that serves as the toggle button."
+          "text": "marker - The icon that shows whether the accordion is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "part",
-          "text": "marker - The marker element that indicates the open/close state of the accordion."
-        },
-        {
-          "name": "part",
-          "text": "content - The content element that contains the collapsible content of the accordion."
+          "text": "content - The collapsible panel below the summary, holding the `content` slot. Hidden while the accordion is closed."
         },
         {
           "name": "variant",
@@ -67,7 +67,7 @@
           "mutable": false,
           "attr": "button",
           "reflectToAttr": false,
-          "docs": "Displays the summary as a button and hides the default marker.",
+          "docs": "Displays the summary as a button.",
           "docsTags": [
             {
               "name": "default",
@@ -156,7 +156,7 @@
           "mutable": false,
           "attr": "button-icon-close",
           "reflectToAttr": false,
-          "docs": "BalIcon of the close trigger button",
+          "docs": "`ds-icon` name of the close trigger button",
           "docsTags": [
             {
               "name": "default",
@@ -185,7 +185,7 @@
           "mutable": false,
           "attr": "button-icon-open",
           "reflectToAttr": false,
-          "docs": "BalIcon of the open trigger button",
+          "docs": "`ds-icon` name of the open trigger button",
           "docsTags": [
             {
               "name": "default",
@@ -279,7 +279,7 @@
           "mutable": false,
           "attr": "button-size",
           "reflectToAttr": false,
-          "docs": "The size of the button. Only applies if `button` is `true`.",
+          "docs": "The size of the button. Only applies if `button` is `true`.\nThe value `xl` is deprecated and renders as `lg`. Removed in 1.0.0.",
           "docsTags": [],
           "values": [
             {
@@ -442,7 +442,7 @@
           "mutable": false,
           "attr": "marker",
           "reflectToAttr": false,
-          "docs": "The marker variant. Only applies if `button` is `false`.\nIf `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`\na plus icon for closed and a minus icon for open state is used.",
+          "docs": "The marker variant. If unset the caret is used, `plus` shows a plus icon, `plus-minus` shows a plus icon\nwhen closed and a minus icon when open, and `none` hides the marker.\nIn `button` mode the marker is shown next to the label unless `none`, and is replaced by the button icons if set.",
           "docsTags": [],
           "values": [
             {
@@ -751,7 +751,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the input value has changed.",
+          "docs": "Emitted when the accordion is opened or closed.",
           "docsTags": []
         }
       ],
@@ -824,7 +824,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The default slot"
+          "docs": "Same as content"
         },
         {
           "name": "content",
@@ -832,29 +832,25 @@
         },
         {
           "name": "summary",
-          "docs": "The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion."
+          "docs": "The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control."
         }
       ],
       "parts": [
         {
-          "name": "accordion",
-          "docs": "The accordion container element."
-        },
-        {
           "name": "content",
-          "docs": "The content element that contains the collapsible content of the accordion."
+          "docs": "The collapsible panel below the summary, holding the `content` slot. Hidden while the accordion is closed."
         },
         {
           "name": "header",
-          "docs": "The header element that contains the summary and marker."
+          "docs": "The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "marker",
-          "docs": "The marker element that indicates the open/close state of the accordion."
+          "docs": "The icon that shows whether the accordion is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "summary",
-          "docs": "The summary element that serves as the toggle button."
+          "docs": "The toggle button with the summary label and the marker."
         }
       ],
       "customStates": [],
@@ -1031,6 +1027,64 @@
             "Summary",
             "Color",
             "InvertedActive"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Summary / Color / Disabled",
+          "cssVarName": "--ds-accordion-summary-color-disabled",
+          "value": "{🔗 Alias.🔤 Text.Color.Grey}",
+          "nativeValue": "#747474",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-5",
+              "figmaName": "Global / Color / Grey / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-grey",
+              "figmaName": "Alias / Text / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-disabled",
+              "figmaName": "Component / Accordion / Summary / Color / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Summary / Color / InvertedDisabled",
+          "cssVarName": "--ds-accordion-summary-color-inverteddisabled",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
+          "nativeValue": "#656EA8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-hint",
+              "figmaName": "Alias / Text / Color / Hint"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddisabled",
+              "figmaName": "Alias / Text / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-accordion-summary-color-inverteddisabled",
+              "figmaName": "Component / Accordion / Summary / Color / InvertedDisabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Summary",
+            "Color",
+            "InvertedDisabled"
           ]
         },
         {
@@ -1356,6 +1410,68 @@
             "Marker",
             "Color",
             "InvertedBase"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Marker / Color / Disabled",
+          "cssVarName": "--ds-accordion-marker-color-disabled",
+          "value": "{🔗 Alias.🔤 Text.Color.Grey}",
+          "nativeValue": "#747474",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-5",
+              "figmaName": "Global / Color / Grey / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-grey",
+              "figmaName": "Alias / Text / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-accordion-marker-color-disabled",
+              "figmaName": "Component / Accordion / Marker / Color / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Marker",
+            "Color",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Accordion / Marker / Color / InvertedDisabled",
+          "cssVarName": "--ds-accordion-marker-color-inverteddisabled",
+          "value": "{🧩 Component.Icon.Color.InvertedDisabled}",
+          "nativeValue": "#656EA8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-hint",
+              "figmaName": "Alias / Text / Color / Hint"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddisabled",
+              "figmaName": "Alias / Text / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-icon-color-inverteddisabled",
+              "figmaName": "Component / Icon / Color / InvertedDisabled"
+            },
+            {
+              "cssVar": "--ds-accordion-marker-color-inverteddisabled",
+              "figmaName": "Component / Accordion / Marker / Color / InvertedDisabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "Marker",
+            "Color",
+            "InvertedDisabled"
           ]
         },
         {
@@ -2075,27 +2191,27 @@
         },
         {
           "name": "slot",
+          "text": "- Same as content"
+        },
+        {
+          "name": "slot",
           "text": "summary - The always visible summary of the row, which serves as the toggle button."
         },
         {
           "name": "part",
-          "text": "accordion - The accordion container element."
+          "text": "header - The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "part",
-          "text": "header - The header element that contains the summary and marker."
+          "text": "summary - The toggle button with the summary label and the marker. It draws the row's bottom line and its hover and pressed background."
         },
         {
           "name": "part",
-          "text": "summary - The summary element that serves as the toggle button."
+          "text": "marker - The icon that shows whether the row is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "part",
-          "text": "marker - The marker element that indicates the open/close state of the row."
-        },
-        {
-          "name": "part",
-          "text": "content - The content element that contains the collapsible content of the row."
+          "text": "content - The collapsible panel below the summary, holding the `content` slot. Hidden while the row is closed."
         },
         {
           "name": "variant",
@@ -2222,7 +2338,7 @@
           "mutable": false,
           "attr": "marker",
           "reflectToAttr": false,
-          "docs": "The marker variant.\nIf `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`\na plus icon for closed and a minus icon for open state is used.",
+          "docs": "The marker variant. If not set, a caret that turns when the row opens. `plus`: a plus that turns into a cross.\n`plus-minus`: a plus when closed and a minus when open. `none`: no marker.",
           "docsTags": [],
           "values": [
             {
@@ -2472,10 +2588,6 @@
       ],
       "styles": [
         {
-          "name": "--accordion-header-min-height",
-          "docs": "Minimum height of the header row."
-        },
-        {
           "name": "--accordion-marker-size",
           "docs": "Height and minimum width of the expand/collapse marker icon."
         },
@@ -2587,7 +2699,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The default slot"
+          "docs": "Same as content"
         },
         {
           "name": "content",
@@ -2600,24 +2712,20 @@
       ],
       "parts": [
         {
-          "name": "accordion",
-          "docs": "The accordion container element."
-        },
-        {
           "name": "content",
-          "docs": "The content element that contains the collapsible content of the row."
+          "docs": "The collapsible panel below the summary, holding the `content` slot. Hidden while the row is closed."
         },
         {
           "name": "header",
-          "docs": "The header element that contains the summary and marker."
+          "docs": "The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button."
         },
         {
           "name": "marker",
-          "docs": "The marker element that indicates the open/close state of the row."
+          "docs": "The icon that shows whether the row is open or closed. Not rendered when `marker=\"none\"`."
         },
         {
           "name": "summary",
-          "docs": "The summary element that serves as the toggle button."
+          "docs": "The toggle button with the summary label and the marker. It draws the row's bottom line and its hover and pressed background."
         }
       ],
       "customStates": [],
@@ -4003,10 +4111,10 @@
             "resolved": "boolean",
             "references": {}
           },
-          "mutable": false,
+          "mutable": true,
           "attr": "open",
           "reflectToAttr": true,
-          "docs": "If `true` the navbar will open the sidebar menu.",
+          "docs": "If `true` the navbar will open the sidebar menu.\nReflects the current state: it follows the menu when it is closed by Escape, backdrop or link click.",
           "docsTags": [
             {
               "name": "default",
@@ -11126,7 +11234,7 @@
           "mutable": false,
           "attr": "name",
           "reflectToAttr": true,
-          "docs": "The name of the button, which is submitted with the form data.",
+          "docs": "The name of the button, which is submitted with the form data together with `value` when this button submits the form.\n`SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.",
           "docsTags": [
             {
               "name": "default",
@@ -11284,7 +11392,7 @@
           "mutable": false,
           "attr": "square",
           "reflectToAttr": false,
-          "docs": "If `true` the width of the buttons is limited",
+          "docs": "If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.",
           "docsTags": [
             {
               "name": "default",
@@ -11417,7 +11525,7 @@
           "mutable": false,
           "attr": "value",
           "reflectToAttr": false,
-          "docs": "The value of the button, which is submitted with the form data.",
+          "docs": "The value of the button, which is submitted with the form data when this button submits the form and `name` is set.\n`SubmitEvent.submitter` stays `null` because the native button lives in the shadow root.",
           "docsTags": [
             {
               "name": "default",
@@ -16916,6 +17024,32 @@
           ]
         },
         {
+          "name": "🧩 Component / Button / Square / PaddingX",
+          "cssVarName": "--ds-button-square-paddingx",
+          "value": "{🔗 Alias.↔️ Space.Padding.None}",
+          "nativeValue": "{\"value\":0,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-0",
+              "figmaName": "Global / Dimension / Space / 0"
+            },
+            {
+              "cssVar": "--ds-space-padding-none",
+              "figmaName": "Alias / Space / Padding / None"
+            },
+            {
+              "cssVar": "--ds-button-square-paddingx",
+              "figmaName": "Component / Button / Square / PaddingX"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Button",
+            "Square",
+            "PaddingX"
+          ]
+        },
+        {
           "name": "🧩 Component / Button / Group / Gap",
           "cssVarName": "--ds-button-group-gap",
           "value": "{🔗 Alias.↔️ Space.Gap.2XS}",
@@ -20019,7 +20153,7 @@
         },
         {
           "name": "--carousel-pagination-gap",
-          "docs": "Gap between the slide track and the dot pagination."
+          "docs": "Gap between the track and the dot pagination."
         },
         {
           "name": "--carousel-scroll-btn-size",
@@ -24559,6 +24693,38 @@
           ]
         },
         {
+          "name": "closeLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string | undefined",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "close-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name and tooltip text of the close button.\nWhen omitted the label is localised from the language config.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "undefined"
+            }
+          ],
+          "default": "undefined",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "complexType": {
@@ -25337,8 +25503,14 @@
           "mutable": false,
           "attr": "layout",
           "reflectToAttr": false,
-          "docs": "**Deprecated:** Use direction instead.",
-          "docsTags": [],
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "deprecated",
+              "text": "Use direction instead. Removed in 1.0.0."
+            }
+          ],
+          "deprecation": "Use direction instead. Removed in 1.0.0.",
           "values": [
             {
               "value": "horizontal",
@@ -25882,7 +26054,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "The maximum value the counter can take.",
+          "docs": "The maximum value the counter can take. Increase clamps to `max` when the next step would go above it.",
           "docsTags": [
             {
               "name": "default",
@@ -25911,7 +26083,7 @@
           "mutable": false,
           "attr": "min",
           "reflectToAttr": false,
-          "docs": "The minimum value the counter can take.",
+          "docs": "The minimum value the counter can take. Decrease clamps to `min` when the next step would go below it.",
           "docsTags": [
             {
               "name": "default",
@@ -26543,6 +26715,11 @@
             "name": "decrease",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "valueNodesNextFrame",
+            "params": [],
+            "docs": "Waits out a macrotask tick so `dsChange`'s debounced (setTimeout(0)) emit has actually run before the returned promise resolves. / async increase() { await this.increaseButton.click() await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0))) } async decrease() { await this.decreaseButton.click() await this.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0))) } /** Value nodes rendered one frame later — 2 while a slide is in flight, 1 once settled or under reduced motion."
           }
         ],
         "assertions": [
@@ -26953,48 +27130,7 @@
           "setter": false
         }
       ],
-      "methods": [
-        {
-          "name": "configChanged",
-          "returns": {
-            "type": "Promise<void>",
-            "docs": ""
-          },
-          "complexType": {
-            "signature": "(state: DsConfigState) => Promise<void>",
-            "parameters": [
-              {
-                "name": "state",
-                "type": "DsConfigState",
-                "docs": ""
-              }
-            ],
-            "references": {
-              "Promise": {
-                "location": "global",
-                "id": "global::Promise"
-              },
-              "DsConfigState": {
-                "location": "import",
-                "path": "@global",
-                "id": "src/global/index.ts::DsConfigState",
-                "referenceLocation": "DsConfigState"
-              }
-            },
-            "return": "Promise<void>"
-          },
-          "signature": "configChanged(state: DsConfigState) => Promise<void>",
-          "parameters": [
-            {
-              "name": "state",
-              "type": "DsConfigState",
-              "docs": ""
-            }
-          ],
-          "docs": "",
-          "docsTags": []
-        }
-      ],
+      "methods": [],
       "events": [],
       "styles": [
         {
@@ -31796,7 +31932,28 @@
             "docs": ""
           }
         ],
-        "actions": [],
+        "actions": [
+          {
+            "name": "present",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dismiss",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dialogOpen",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page."
+          },
+          {
+            "name": "dialogIsModal",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page. */ async dialogOpen() { return this.dialog.evaluate((d: HTMLDialogElement) => d.open) } /** Whether the dialog is in the top layer as modal (makes the rest of the page inert)."
+          }
+        ],
         "assertions": [
           {
             "name": "assertToBeOpen",
@@ -33986,9 +34143,9 @@
     {
       "fileName": "heading.tsx",
       "tag": "ds-heading",
-      "overview": "Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.",
+      "overview": "Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.",
       "usage": {},
-      "docs": "Heading renders semantic HTML heading elements (h1–h6) with flexible styling options for visual hierarchy independent of markup level.",
+      "docs": "Heading renders semantic HTML heading elements (h1–h5, or span/p) with flexible styling options for visual hierarchy independent of markup level.",
       "docsTags": [
         {
           "name": "slot",
@@ -33996,7 +34153,7 @@
         },
         {
           "name": "part",
-          "text": "heading - The native HTML heading element (h1–h6)."
+          "text": "heading - The heading element that holds the text — h1 to h5, or span/p when level is span or p."
         }
       ],
       "encapsulation": "shadow",
@@ -34028,7 +34185,7 @@
           "mutable": false,
           "attr": "auto-level",
           "reflectToAttr": true,
-          "docs": "The actual heading level used in the HTML markup.",
+          "docs": "Smallest visual level the heading may shrink to so its text stays on one line; it starts at visual-level (or level) and steps down while the text wraps.",
           "docsTags": [],
           "values": [
             {
@@ -34347,7 +34504,7 @@
           "mutable": false,
           "attr": "subtitle",
           "reflectToAttr": true,
-          "docs": "If `true` the heading gets displayed slimmer.",
+          "docs": "If `true` the heading gets displayed slimmer. Only has an effect on the display, h1, h2 and h3 sizes (5xl to xl); lg, md and base look the same.",
           "docsTags": [
             {
               "name": "default",
@@ -34530,7 +34687,7 @@
       "parts": [
         {
           "name": "heading",
-          "docs": "The native HTML heading element (h1–h6)."
+          "docs": "The heading element that holds the text — h1 to h5, or span/p when level is span or p."
         }
       ],
       "customStates": [],
@@ -34994,24 +35151,21 @@
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
+        "ds-close",
         "ds-icon",
         "ds-tooltip",
         "ds-drawer",
         "ds-button",
-        "ds-popup",
-        "ds-close"
+        "ds-popup"
       ],
       "dependencyGraph": {
         "ds-hint": [
+          "ds-close",
           "ds-icon",
           "ds-tooltip",
           "ds-drawer",
           "ds-button",
-          "ds-popup",
-          "ds-close"
-        ],
-        "ds-drawer": [
-          "ds-close"
+          "ds-popup"
         ],
         "ds-close": [
           "ds-button",
@@ -35021,6 +35175,9 @@
           "ds-spinner",
           "ds-icon",
           "ds-tooltip"
+        ],
+        "ds-drawer": [
+          "ds-close"
         ],
         "ds-popup": [
           "ds-close"
@@ -35895,13 +36052,13 @@
     {
       "fileName": "icon.tsx",
       "tag": "ds-icon",
-      "overview": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "overview": "Icon displays SVG icons with customizable color, size and rotation.",
       "usage": {},
-      "docs": "Icon displays SVG icons with customizable color, size, rotation, and optional tile background.",
+      "docs": "Icon displays SVG icons with customizable color, size and rotation.",
       "docsTags": [
         {
           "name": "part",
-          "text": "icon - The SVG icon element wrapper."
+          "text": "inner - The SVG icon element wrapper."
         }
       ],
       "encapsulation": "shadow",
@@ -36448,12 +36605,8 @@
       "slots": [],
       "parts": [
         {
-          "name": "icon",
-          "docs": "The SVG icon element wrapper."
-        },
-        {
           "name": "inner",
-          "docs": ""
+          "docs": "The SVG icon element wrapper."
         }
       ],
       "customStates": [],
@@ -38813,9 +38966,9 @@
     {
       "fileName": "item.tsx",
       "tag": "ds-item",
-      "overview": "Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.",
+      "overview": "Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.",
       "usage": {},
-      "docs": "Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.",
+      "docs": "Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.",
       "docsTags": [
         {
           "name": "slot",
@@ -38824,6 +38977,10 @@
         {
           "name": "slot",
           "text": "content - The main content of the item, displayed next to the label and description."
+        },
+        {
+          "name": "slot",
+          "text": "- Additional content, rendered after the content slot inside the content area."
         },
         {
           "name": "part",
@@ -39094,7 +39251,7 @@
           "mutable": false,
           "attr": "label-level",
           "reflectToAttr": false,
-          "docs": "The semantic heading level of the label element.",
+          "docs": "The semantic heading level of the label element. Defaults to `h5`.",
           "docsTags": [],
           "values": [
             {
@@ -39425,7 +39582,7 @@
         },
         {
           "name": "--list-item-content-min-height",
-          "docs": "Minimum height of slotted content."
+          "docs": "Minimum height of slotted content. Not set by default."
         },
         {
           "name": "--list-item-content-gap",
@@ -39448,8 +39605,16 @@
           "docs": "Text color of a disabled list item."
         },
         {
-          "name": "--list-item-border-color",
+          "name": "--list-item-border-color-base",
           "docs": "Color of the bottom border line drawn after each list item."
+        },
+        {
+          "name": "--list-item-border-color-hover",
+          "docs": "Color of the bottom border line of a clickable (link or button) list item on hover."
+        },
+        {
+          "name": "--list-item-border-color-active",
+          "docs": "Color of the bottom border line of a clickable (link or button) list item when active."
         },
         {
           "name": "--list-item-border-width",
@@ -39535,7 +39700,7 @@
       "slots": [
         {
           "name": "",
-          "docs": "The default slot"
+          "docs": "Additional content, rendered after the content slot inside the content area."
         },
         {
           "name": "content",
@@ -43072,6 +43237,26 @@
             "name": "clickClose",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "present",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dismiss",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "dialogOpen",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page."
+          },
+          {
+            "name": "dialogIsModal",
+            "params": [],
+            "docs": "The native `<dialog>`'s `open` state — what actually blocks or releases the page. */ async dialogOpen() { return this.dialog.evaluate((d: HTMLDialogElement) => d.open) } /** Whether the dialog is in the top layer as modal (makes the rest of the page inert)."
           }
         ],
         "assertions": [
@@ -46057,7 +46242,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "The maximum value.",
+          "docs": "The maximum value. Values above it are clamped to `max` on blur. Use a `.` as decimal mark and no grouping, like the native `max` attribute. An invalid value is ignored. With `decimal`, `max` rounds down to the decimal places.",
           "docsTags": [
             {
               "name": "default",
@@ -46086,7 +46271,7 @@
           "mutable": false,
           "attr": "min",
           "reflectToAttr": false,
-          "docs": "The minimum value.",
+          "docs": "The minimum value. Values below it are clamped to `min` on blur. Use a `.` as decimal mark and no grouping, like the native `min` attribute. An invalid value is ignored. With `decimal`, `min` rounds up to the decimal places.",
           "docsTags": [
             {
               "name": "default",
@@ -46144,7 +46329,7 @@
           "mutable": false,
           "attr": "only-positive",
           "reflectToAttr": false,
-          "docs": "When `true`, only positive numbers are accepted (blocks the minus sign).",
+          "docs": "When `true`, only positive numbers are accepted. Blocks the minus sign on keydown and rejects pasted negative values.",
           "docsTags": [
             {
               "name": "default",
@@ -46721,7 +46906,7 @@
             "params": [
               {
                 "name": "value",
-                "type": "string"
+                "type": "string | RegExp"
               }
             ],
             "docs": ""
@@ -46960,7 +47145,7 @@
           "mutable": false,
           "attr": "sticky",
           "reflectToAttr": false,
-          "docs": "If 'true, the pagination will be sticky to the top",
+          "docs": "If `true`, the pagination will be sticky to the top.",
           "docsTags": [
             {
               "name": "default",
@@ -47968,6 +48153,26 @@
           },
           {
             "name": "nextButton",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "nav",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "list",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "pageButtons",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "counter",
             "type": "Locator",
             "docs": ""
           }
@@ -48994,7 +49199,7 @@
         {
           "event": "reset",
           "target": "document",
-          "capture": false,
+          "capture": true,
           "passive": false
         }
       ],
@@ -51542,27 +51747,23 @@
         },
         {
           "name": "slot",
-          "text": "helper - The helper or hint text below the radio."
-        },
-        {
-          "name": "slot",
           "text": "hint - A `ds-hint` shown alongside the label. In tile layout it is positioned in the top right corner."
         },
         {
           "name": "part",
-          "text": "label - The label wrapper element."
+          "text": "label - The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "part",
-          "text": "input - The native HTML input element."
+          "text": "input - The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "part",
-          "text": "slot - The content slot wrapper."
+          "text": "slot - The label text: the default slot content, or the `label` prop when the slot is empty."
         },
         {
           "name": "part",
-          "text": "hint - The hint slot wrapper."
+          "text": "hint - The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         }
       ],
       "encapsulation": "shadow",
@@ -51610,7 +51811,7 @@
           "mutable": true,
           "attr": "checked",
           "reflectToAttr": true,
-          "docs": "If `true`, the checkbox is selected.",
+          "docs": "If `true`, the radio is selected.",
           "docsTags": [
             {
               "name": "default",
@@ -51834,7 +52035,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. A readonly radio stays focusable and is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -51863,7 +52064,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `false` on a single `ds-radio`, unlike `ds-radio-group`, where it defaults to `true`.",
           "docsTags": [
             {
               "name": "default",
@@ -52006,7 +52207,7 @@
           },
           "signature": "setFocus() => Promise<void>",
           "parameters": [],
-          "docs": "Sets the focus on the checkbox input element.",
+          "docs": "Sets the focus on the radio input element.",
           "docsTags": []
         }
       ],
@@ -52029,7 +52230,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle loses focus.",
+          "docs": "Emitted when the radio loses focus.",
           "docsTags": []
         },
         {
@@ -52071,7 +52272,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the toggle has focus.",
+          "docs": "Emitted when the radio has focus.",
           "docsTags": []
         }
       ],
@@ -52171,16 +52372,16 @@
         {
           "name": "--radio-tile-gutter",
           "docs": "Gutter between tile columns."
+        },
+        {
+          "name": "--radio-tile-hint-reserve",
+          "docs": "Inline-end space reserved for the hint in a tile, so the label does not run under it."
         }
       ],
       "slots": [
         {
           "name": "",
           "docs": "The radio label content."
-        },
-        {
-          "name": "helper",
-          "docs": "The helper or hint text below the radio."
         },
         {
           "name": "hint",
@@ -52190,19 +52391,19 @@
       "parts": [
         {
           "name": "hint",
-          "docs": "The hint slot wrapper."
+          "docs": "The wrapper around the slotted `ds-hint`. It is pinned to the top-right corner in tile layout."
         },
         {
           "name": "input",
-          "docs": "The native HTML input element."
+          "docs": "The radio circle, a native `input[type=radio]` that shows a dot when checked."
         },
         {
           "name": "label",
-          "docs": "The label wrapper element."
+          "docs": "The clickable row (a bordered box in tile layout) that holds the control, its label and the hint."
         },
         {
           "name": "slot",
-          "docs": "The content slot wrapper."
+          "docs": "The label text: the default slot content, or the `label` prop when the slot is empty."
         }
       ],
       "customStates": [],
@@ -52667,6 +52868,33 @@
             "Radio",
             "Tile",
             "Padding"
+          ]
+        },
+        {
+          "name": "🧩 Component / Radio / Tile / Hint / Reserve",
+          "cssVarName": "--ds-radio-tile-hint-reserve",
+          "value": "{🔗 Alias.↔️ Space.Gap.XL}",
+          "nativeValue": "{\"value\":2,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-32",
+              "figmaName": "Global / Dimension / Space / 32"
+            },
+            {
+              "cssVar": "--ds-space-gap-xl",
+              "figmaName": "Alias / Space / Gap / XL"
+            },
+            {
+              "cssVar": "--ds-radio-tile-hint-reserve",
+              "figmaName": "Component / Radio / Tile / Hint / Reserve"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Radio",
+            "Tile",
+            "Hint",
+            "Reserve"
           ]
         },
         {
@@ -54122,6 +54350,46 @@
         {
           "name": "slot",
           "text": "invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "slot",
+          "text": "label - Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "slot",
+          "text": "description - Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "slot",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "slot",
+          "text": "end - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "inner - The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "part",
+          "text": "label - The group legend."
+        },
+        {
+          "name": "part",
+          "text": "control - The container that lays out the radios."
+        },
+        {
+          "name": "part",
+          "text": "description - The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "part",
+          "text": "start - Not supported in a radio group."
+        },
+        {
+          "name": "part",
+          "text": "end - Not supported in a radio group."
         }
       ],
       "encapsulation": "shadow",
@@ -54213,7 +54481,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the input. The default value is `primary`.",
+          "docs": "Defines the color of the input. The default value is `primary`. `success` and `warning` have no visual effect on the radio group; `danger` looks the same as `invalid`.",
           "docsTags": [
             {
               "name": "default",
@@ -54621,7 +54889,7 @@
           "mutable": false,
           "attr": "loading",
           "reflectToAttr": true,
-          "docs": "Shows a loading indicator at the end of the input and replaces the end slot content.",
+          "docs": "Shows a loading indicator at the end of the group.",
           "docsTags": [
             {
               "name": "default",
@@ -54679,7 +54947,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. The radios stay focusable with the arrow keys, the group is announced as read-only and its value is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -54708,7 +54976,7 @@
           "mutable": false,
           "attr": "required",
           "reflectToAttr": true,
-          "docs": "If `true`, the user must fill in a value before submitting a form.",
+          "docs": "If `true`, the user must fill in a value before submitting a form. Defaults to `true` on `ds-radio-group`, unlike a single `ds-radio`, where it defaults to `false`.",
           "docsTags": [
             {
               "name": "default",
@@ -54773,7 +55041,7 @@
           "mutable": false,
           "attr": "tile-color",
           "reflectToAttr": false,
-          "docs": "Defines the color of the tile checkbox.",
+          "docs": "Defines the color of the tile radio.",
           "docsTags": [],
           "values": [
             {
@@ -54992,11 +55260,52 @@
           "docs": "The radio items to display inside the group."
         },
         {
+          "name": "description",
+          "docs": "Overrides the `description` prop with custom markup."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
           "name": "invalid-text",
           "docs": "Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+        },
+        {
+          "name": "label",
+          "docs": "Overrides the `label` prop with custom markup for the group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
         }
       ],
-      "parts": [],
+      "parts": [
+        {
+          "name": "control",
+          "docs": "The container that lays out the radios."
+        },
+        {
+          "name": "description",
+          "docs": "The description, or the invalid text with an alert icon when invalid."
+        },
+        {
+          "name": "end",
+          "docs": "Not supported in a radio group."
+        },
+        {
+          "name": "inner",
+          "docs": "The fieldset that groups the legend, the radios and the description."
+        },
+        {
+          "name": "label",
+          "docs": "The group legend."
+        },
+        {
+          "name": "start",
+          "docs": "Not supported in a radio group."
+        }
+      ],
       "customStates": [],
       "listeners": [
         {
@@ -56933,7 +57242,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted when the control loses focus.",
           "docsTags": []
         },
         {
@@ -57791,24 +58100,7 @@
       "overview": "Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.",
       "usage": {},
       "docs": "Segment item represents an individual selectable option within a segment group control with radio-like toggle behavior.",
-      "docsTags": [
-        {
-          "name": "slot",
-          "text": "- The segment item label content."
-        },
-        {
-          "name": "slot",
-          "text": "helper - The helper or hint text below the item."
-        },
-        {
-          "name": "part",
-          "text": "segment-item - The segment item container element."
-        },
-        {
-          "name": "part",
-          "text": "native - The native HTML input element."
-        }
-      ],
+      "docsTags": [],
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [],
@@ -58005,26 +58297,8 @@
           "docs": "Duration of state transition animations."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "The segment item label content."
-        },
-        {
-          "name": "helper",
-          "docs": "The helper or hint text below the item."
-        }
-      ],
-      "parts": [
-        {
-          "name": "native",
-          "docs": "The native HTML input element."
-        },
-        {
-          "name": "segment-item",
-          "docs": "The segment item container element."
-        }
-      ],
+      "slots": [],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -66183,10 +66457,7 @@
           "optional": false,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "sm"
-          ]
+          "setter": false
         },
         {
           "name": "labelPosition",
@@ -66248,7 +66519,7 @@
               }
             }
           },
-          "mutable": true,
+          "mutable": false,
           "attr": "size",
           "reflectToAttr": false,
           "docs": "Defines the size of the spinner. If `sm` the spinner is smaller.",
@@ -66265,7 +66536,10 @@
           "optional": true,
           "required": false,
           "getter": false,
-          "setter": false
+          "setter": false,
+          "oneOfValues": [
+            "sm"
+          ]
         },
         {
           "name": "variation",
@@ -68122,13 +68396,25 @@
     {
       "fileName": "step.tsx",
       "tag": "ds-step",
-      "overview": "Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.",
+      "overview": "Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.\n\nIn navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current=\"step\"\non the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on\nits link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's\naccessible name, so it is hidden visually (not removed) on mobile.",
       "usage": {},
-      "docs": "Step renders a single step button inside a ds-steps group, showing a numbered circle, label, and connector line.",
+      "docs": "Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.\n\nIn navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current=\"step\"\non the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on\nits link; ds-step restores the link's own values when `disabled` goes back to `false`. In panels mode the label is the tab's\naccessible name, so it is hidden visually (not removed) on mobile.",
       "docsTags": [
         {
           "name": "slot",
           "text": "- An `<a>` element in navigation mode."
+        },
+        {
+          "name": "part",
+          "text": "circle - The round marker that shows the step number, a check mark when `done`, or an exclamation mark when `invalid`."
+        },
+        {
+          "name": "part",
+          "text": "label - The step's text below the circle, or beside it when vertical. It comes from the `label` prop."
+        },
+        {
+          "name": "part",
+          "text": "connector - The line from this step to the next one. It fills once this step is before the active step. In vertical layout ds-steps draws one continuous line instead."
         }
       ],
       "encapsulation": "shadow",
@@ -68269,7 +68555,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Visible text label displayed below the circle.",
+          "docs": "Visible text label displayed below the circle. It is the accessible name of the tab in panels mode, so set it there; without it a\nvisually hidden \"Step n\" is used and a warning is logged. Unused in navigation mode (the slotted `<a>` is the label).",
           "docsTags": [
             {
               "name": "default",
@@ -68335,7 +68621,20 @@
           "docs": "An `<a>` element in navigation mode."
         }
       ],
-      "parts": [],
+      "parts": [
+        {
+          "name": "circle",
+          "docs": "The round marker that shows the step number, a check mark when `done`, or an exclamation mark when `invalid`."
+        },
+        {
+          "name": "connector",
+          "docs": "The line from this step to the next one. It fills once this step is before the active step. In vertical layout ds-steps draws one continuous line instead."
+        },
+        {
+          "name": "label",
+          "docs": "The step's text below the circle, or beside it when vertical. It comes from the `label` prop."
+        }
+      ],
       "customStates": [],
       "listeners": [],
       "type": "web-component"
@@ -68505,9 +68804,9 @@
     {
       "fileName": "steps.tsx",
       "tag": "ds-steps",
-      "overview": "Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.",
+      "overview": "Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.\n\nIn navigation mode, set `aria-current=\"step\"` on the link of the current page. ds-steps reads it to mark the active step and warns\nwhen no step has it.",
       "usage": {},
-      "docs": "Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.",
+      "docs": "Steps coordinates ds-step and ds-step-panel children into an accessible stepped interface, supporting panels and navigation variants.\n\nIn navigation mode, set `aria-current=\"step\"` on the link of the current page. ds-steps reads it to mark the active step and warns\nwhen no step has it.",
       "docsTags": [
         {
           "name": "slot",
@@ -68519,7 +68818,7 @@
         },
         {
           "name": "part",
-          "text": "steplist - The steplist container."
+          "text": "steplist - The row of ds-step children (a column when `vertical`). It is the `tablist` in panels mode, and the list inside the `nav` landmark in navigation mode."
         }
       ],
       "encapsulation": "shadow",
@@ -68584,7 +68883,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible label for the navigation landmark (navigation variant only).",
+          "docs": "Accessible label of the tablist (panels variant) or the navigation landmark (navigation variant). The navigation landmark falls\nback to a translated \"Steps\".",
           "docsTags": [
             {
               "name": "default",
@@ -68807,6 +69106,10 @@
           "docs": "Text color for step labels (invalid state)."
         },
         {
+          "name": "--steps-step-color-disabled",
+          "docs": "Text color for step labels (disabled state)."
+        },
+        {
           "name": "--steps-step-color-focus",
           "docs": "Focus ring color for step buttons."
         },
@@ -68860,7 +69163,7 @@
       "parts": [
         {
           "name": "steplist",
-          "docs": "The steplist container."
+          "docs": "The row of ds-step children (a column when `vertical`). It is the `tablist` in panels mode, and the list inside the `nav` landmark in navigation mode."
         }
       ],
       "customStates": [],
@@ -69886,7 +70189,13 @@
       "pageObject": {
         "class": "DsSteps",
         "import": "@helvetia-design/playwright",
-        "locators": [],
+        "locators": [
+          {
+            "name": "steplist",
+            "type": "Locator",
+            "docs": ""
+          }
+        ],
         "actions": [
           {
             "name": "selectStep",
@@ -69932,6 +70241,40 @@
           },
           {
             "name": "assertPanelHidden",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertStepNumber",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "n",
+                "type": "number"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertStepFilled",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "assertStepNotFilled",
             "params": [
               {
                 "name": "name",
@@ -70334,7 +70677,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible label for the navigation landmark (navigation variant only).",
+          "docs": "Accessible label for the navigation landmark (navigation variant) or the tablist (panels variant).",
           "docsTags": [
             {
               "name": "default",
@@ -72724,7 +73067,18 @@
       "pageObject": {
         "class": "DsTabs",
         "import": "@helvetia-design/playwright",
-        "locators": [],
+        "locators": [
+          {
+            "name": "tablist",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "scrollNextButton",
+            "type": "Locator",
+            "docs": ""
+          }
+        ],
         "actions": [
           {
             "name": "selectTab",
@@ -72829,7 +73183,7 @@
           "mutable": false,
           "attr": "closable",
           "reflectToAttr": false,
-          "docs": "The theme type of the tag.",
+          "docs": "If `true` the tag shows a close button.",
           "docsTags": [
             {
               "name": "default",
@@ -73113,7 +73467,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when the input got clicked.",
+          "docs": "Emitted when the close button of the tag is clicked.",
           "docsTags": []
         }
       ],
@@ -74840,7 +75194,7 @@
           "mutable": false,
           "attr": "align",
           "reflectToAttr": false,
-          "docs": "If `true` the component gets a invalid style.",
+          "docs": "Text alignment.",
           "docsTags": [],
           "values": [
             {
@@ -74981,7 +75335,7 @@
           "mutable": false,
           "attr": "disabled",
           "reflectToAttr": true,
-          "docs": "If `true` the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.",
+          "docs": "If `true` the text uses the disabled color. It wins over `invalid`, `inverted` and `color`. On dark backgrounds, combine it with `inverted` for the inverted disabled color.",
           "docsTags": [
             {
               "name": "default",
@@ -77117,7 +77471,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Emitted when a keyboard input occurred.",
+          "docs": "Emitted when the control loses focus.",
           "docsTags": []
         },
         {
@@ -79163,9 +79517,9 @@
     {
       "fileName": "toggle.tsx",
       "tag": "ds-toggle",
-      "overview": "Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.",
+      "overview": "Toggle renders a switch-like form control for toggling between on/off states.",
       "usage": {},
-      "docs": "Toggle renders a switch-like form control for toggling between on/off states with optional label and help text.",
+      "docs": "Toggle renders a switch-like form control for toggling between on/off states.",
       "docsTags": [
         {
           "name": "slot",
@@ -79173,11 +79527,15 @@
         },
         {
           "name": "slot",
-          "text": "helper - The helper or hint text below the toggle."
+          "text": "invalid-text - Overrides the `invalidText` prop with custom markup."
         },
         {
-          "name": "slot",
-          "text": "invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+          "name": "part",
+          "text": "inner - The outer wrapper element rendered by the field."
+        },
+        {
+          "name": "part",
+          "text": "control - The container around the label and the input."
         },
         {
           "name": "part",
@@ -79190,6 +79548,10 @@
         {
           "name": "part",
           "text": "slot - The content slot wrapper."
+        },
+        {
+          "name": "part",
+          "text": "description - The invalid text element, rendered when the toggle is invalid (`invalid` or `invalid-text` slot content) or `invalidText` is set."
         }
       ],
       "encapsulation": "shadow",
@@ -79710,14 +80072,6 @@
           "docs": "Gap between toggle and label."
         },
         {
-          "name": "--toggle-helper-color",
-          "docs": "Text color of helper text."
-        },
-        {
-          "name": "--toggle-helper-font-size",
-          "docs": "Font size of helper text."
-        },
-        {
           "name": "--form-description-color",
           "docs": "Text color of the invalid text below the toggle."
         },
@@ -79756,15 +80110,23 @@
           "docs": "The toggle label content."
         },
         {
-          "name": "helper",
-          "docs": "The helper or hint text below the toggle."
-        },
-        {
           "name": "invalid-text",
-          "docs": "Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`."
+          "docs": "Overrides the `invalidText` prop with custom markup."
         }
       ],
       "parts": [
+        {
+          "name": "control",
+          "docs": "The container around the label and the input."
+        },
+        {
+          "name": "description",
+          "docs": "The invalid text element, rendered when the toggle is invalid (`invalid` or `invalid-text` slot content) or `invalidText` is set."
+        },
+        {
+          "name": "inner",
+          "docs": "The outer wrapper element rendered by the field."
+        },
         {
           "name": "input",
           "docs": "The native HTML checkbox input element."
@@ -82215,7 +82577,7 @@
       "path": "src/global/index.ts"
     },
     "src/components/forms/input/input.interfaces.ts::InputInputType": {
-      "declaration": "\"number\" | \"search\" | \"time\" | \"image\" | \"text\" | \"month\" | \"week\" | \"tel\" | \"url\" | \"email\" | \"color\" | \"date\" | \"datetime-local\" | \"file\" | \"password\" | \"range\"",
+      "declaration": "\"number\" | \"search\" | \"time\" | \"image\" | \"text\" | \"month\" | \"week\" | \"file\" | \"tel\" | \"url\" | \"email\" | \"color\" | \"date\" | \"datetime-local\" | \"password\" | \"range\"",
       "docstring": "",
       "path": "src/components/forms/input/input.interfaces.ts"
     },

@@ -1,3 +1,4 @@
+import { InputMaskUtil } from '../input.mask'
 import { BasicContractNumber } from '../masks/basic-contract-number'
 import { BeEnterpriseNumber } from '../masks/be-enterprise-number'
 import { BeIBAN } from '../masks/be-iban'
@@ -220,12 +221,103 @@ describe.each([
 })
 
 describe.each([
-  { name: 'BasicContractNumber', mask: new BasicContractNumber() },
-  { name: 'ContractNumber', mask: new ContractNumber() },
-])('$name onInput leading zero', ({ mask }) => {
+  { name: 'BasicContractNumber', mask: new BasicContractNumber(), long: '98/7.654.321' },
+  { name: 'ContractNumber', mask: new ContractNumber(), long: '98/7.654.321-9' },
+])('$name onInput leading zero', ({ mask, long }) => {
   test('single zero', () => {
     const { ev, target } = inputEvent('0')
     mask.onInput(ev)
     expect(target.value).toStrictEqual('')
+  })
+  test('strips the zero before the digits that follow', () => {
+    const { ev, target } = inputEvent('0987')
+    mask.onInput(ev)
+    expect(target.value).toStrictEqual('98/7')
+  })
+  test('strips the zero before cutting at the max length', () => {
+    const { ev, target } = inputEvent('098765432198')
+    mask.onInput(ev)
+    expect(target.value).toStrictEqual(long)
+  })
+})
+
+describe('ClaimNumber onInput', () => {
+  test('keeps a trailing x and uppercases it', () => {
+    const { ev, target } = inputEvent('7300121716x')
+    new ClaimNumber().onInput(ev)
+    expect(target.value).toStrictEqual('73/001217/16.X')
+  })
+  test('strips other letters', () => {
+    const { ev, target } = inputEvent('73a0')
+    new ClaimNumber().onInput(ev)
+    expect(target.value).toStrictEqual('73/0')
+  })
+})
+
+const keydown = (mask: { onKeydown(ev: KeyboardEvent): void }, init: KeyboardEventInit, value = '') => {
+  const target = document.createElement('input')
+  target.value = value
+  const ev = new KeyboardEvent('keydown', { cancelable: true, ...init })
+  const stopPropagation = vi.spyOn(ev, 'stopPropagation')
+  target.addEventListener('keydown', mask.onKeydown.bind(mask))
+  target.dispatchEvent(ev)
+  return { ev, stopPropagation }
+}
+
+describe('DigitMask onKeydown', () => {
+  const mask = new OfferNumber()
+
+  test('stops a letter key', () => {
+    const { ev, stopPropagation } = keydown(mask, { key: 'a' })
+    expect(stopPropagation).toHaveBeenCalled()
+    expect(ev.defaultPrevented).toBe(true)
+  })
+  test.each(['1', 'Backspace'])('lets %s through', key => {
+    const { ev, stopPropagation } = keydown(mask, { key })
+    expect(stopPropagation).not.toHaveBeenCalled()
+    expect(ev.defaultPrevented).toBe(false)
+  })
+  test('lets Ctrl+V through', () => {
+    const { ev, stopPropagation } = keydown(mask, { key: 'v', ctrlKey: true })
+    expect(stopPropagation).not.toHaveBeenCalled()
+    expect(ev.defaultPrevented).toBe(false)
+  })
+})
+
+describe('ClaimNumber onKeydown', () => {
+  const mask = new ClaimNumber()
+
+  test('accepts X as the last character', () => {
+    expect(keydown(mask, { key: 'X' }, '7300772816').stopPropagation).not.toHaveBeenCalled()
+    expect(keydown(mask, { key: 'x' }, '7300772816').stopPropagation).not.toHaveBeenCalled()
+  })
+  test('rejects X before the last position', () => {
+    expect(keydown(mask, { key: 'X' }, '73').stopPropagation).toHaveBeenCalled()
+    expect(keydown(mask, { key: 'X' }, '730077281').stopPropagation).toHaveBeenCalled()
+  })
+  test('rejects other letters', () => {
+    expect(keydown(mask, { key: 'a' }, '7300772816').stopPropagation).toHaveBeenCalled()
+  })
+})
+
+describe('DigitMask onInput cursor', () => {
+  test('keeps the cursor when editing in the middle of the value', () => {
+    const { ev, target } = inputEvent('123456789')
+    target.setSelectionRange(2, 2)
+    new OfferNumber().onInput(ev)
+    expect(target.value).toStrictEqual('12/3.456.789')
+    expect(target.selectionStart).toBe(2)
+  })
+})
+
+describe('InputMaskUtil', () => {
+  test('stops formatting after the formatter is removed', () => {
+    const util = new InputMaskUtil({})
+    util.setFormatter(new ContractNumber())
+    util.setFormatter(undefined)
+    const { ev, target } = inputEvent('123')
+    util.onInput(ev)
+    expect(target.value).toStrictEqual('123')
+    expect(util.format('123')).toBeUndefined()
   })
 })

@@ -1,16 +1,25 @@
-import { Component, Element, h, Host, Method, Prop, State } from '@stencil/core'
+import { Build, Component, Element, h, Host, Method, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import camelCase from 'lodash/camelCase'
 import upperFirst from 'lodash/upperFirst'
-import { SvgSource, normalizeDeprecatedTShirtSize, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
+import {
+  SvgSource,
+  copyScopeClasses,
+  normalizeDeprecatedTShirtSize,
+  Logger,
+  type LogInstance,
+  hasValue,
+  OneOf,
+  Type,
+} from '@utils'
 import { DsComponentInterface } from '@global'
 import { DsConfigObserver, DsConfigState, DsIcons, defaultConfig, ListenToConfig } from '@global'
 import { ICON_COLORS, ICON_SIZES, type IconColor, type IconSize } from './icon.interfaces'
 
 /**
- * Icon displays SVG icons with customizable color, size, rotation, and optional tile background.
+ * Icon displays SVG icons with customizable color, size and rotation.
  *
- * @part icon - The SVG icon element wrapper.
+ * @part inner - The SVG icon element wrapper.
  */
 @Component({
   tag: 'ds-icon',
@@ -28,6 +37,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   @Element() el!: HTMLStencilElement
 
   private svgSource = new SvgSource()
+  private innerEl?: HTMLElement
 
   @State() icons: DsIcons = defaultConfig.icons
   @State() svgContent = ''
@@ -127,12 +137,18 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
-  componentWillLoad(): Promise<void> {
-    return this.generateSvgContent(this.name)
+  componentWillLoad(): Promise<void> | void {
+    const loaded = this.generateSvgContent(this.name)
+    // SSR waits so the markup carries the svg; the browser renders at once (host reserves the size) and swaps it in.
+    if (Build.isServer) return loaded
   }
 
   componentWillRender() {
     void this.generateSvgContent(this.name)
+  }
+
+  componentDidRender() {
+    copyScopeClasses(this.innerEl) // scoped SSR: the injected svg would miss every rule
   }
 
   /**
@@ -205,7 +221,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
           'is-invalid': this.invalid,
         }}
       >
-        <div id="inner" part="inner" innerHTML={this.svgContent}></div>
+        <div id="inner" part="inner" innerHTML={this.svgContent} ref={el => (this.innerEl = el)}></div>
       </Host>
     )
   }

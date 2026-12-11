@@ -1,6 +1,6 @@
-import { Component, Element, h, Host, Prop, State } from '@stencil/core'
+import { Build, Component, Element, h, Host, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { SvgSource, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
+import { SvgSource, copyScopeClasses, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
 import { DsComponentInterface } from '@global'
 import { type BrandIconColor, type BrandIconSize, BRAND_ICON_SIZES, BRAND_ICON_COLORS } from './brand-icon.interfaces'
 
@@ -25,6 +25,7 @@ export class BrandIcon implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
 
   private svgSource = new SvgSource()
+  private innerEl?: HTMLElement
 
   @State() svgContent = ''
 
@@ -94,12 +95,18 @@ export class BrandIcon implements DsComponentInterface {
    * ─────────────────────────────────────────────────────
    */
 
-  componentWillLoad(): Promise<void> {
-    return this.generateSvgContent()
+  componentWillLoad(): Promise<void> | void {
+    const loaded = this.generateSvgContent()
+    // SSR waits so the markup carries the svg; the browser renders at once (host reserves the size) and swaps it in.
+    if (Build.isServer) return loaded
   }
 
   componentWillRender() {
     void this.generateSvgContent()
+  }
+
+  componentDidRender() {
+    copyScopeClasses(this.innerEl) // scoped SSR: the injected svg would miss every rule
   }
 
   /**
@@ -133,7 +140,7 @@ export class BrandIcon implements DsComponentInterface {
           'is-invalid': this.invalid,
         }}
       >
-        <div id="inner" part="inner" innerHTML={this.svgContent}></div>
+        <div id="inner" part="inner" innerHTML={this.svgContent} ref={el => (this.innerEl = el)}></div>
       </Host>
     )
   }

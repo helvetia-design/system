@@ -24,6 +24,7 @@ import {
   Type,
   watchInvalidTextSlot,
   setFormValue,
+  isSlottedInteractiveClick,
 } from '@utils'
 import { Field, FieldInterface } from '../../input/field.util'
 import { DsComponentInterface, defaultConfig, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
@@ -365,8 +366,11 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
     const radios = this.getRadios().filter(radio => !isRadioDisabled(radio))
     const targetRadio = ev.target.closest('ds-radio')
 
+    // Slotted content such as a hint trigger keeps its own keyboard behavior
+    const isNativeRadioInput = (ev.composedPath()[0] as HTMLInputElement | undefined)?.type === 'radio'
+
     // Only move the radio if the current focus is in the radio group
-    if (targetRadio && radios.includes(targetRadio)) {
+    if (targetRadio && isNativeRadioInput && radios.includes(targetRadio)) {
       const index = radios.findIndex(radio => radio === targetRadio)
       const current = radios[index]
 
@@ -390,8 +394,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         next.setFocus()
 
         if (!this.readonly && !isRadioReadonly(next)) {
-          this.value = next.value
-          this.dsChange.emit(this.value)
+          this.commitValue(next.value)
         }
       }
 
@@ -401,8 +404,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         ev.preventDefault()
 
         if (!this.readonly && !isRadioReadonly(current)) {
-          this.value = this.allowEmptySelection && this.value === current.value ? undefined : current.value
-          this.dsChange.emit(this.value)
+          this.commitValue(this.nextValueOnSelect(current.value))
         }
       }
     }
@@ -445,23 +447,20 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   }
 
   private handleClick = (ev: Event) => {
-    const element = ev.target as HTMLAnchorElement
-    if (element.href) {
+    const target = ev.target as HTMLElement
+    if (isSlottedInteractiveClick(ev, this.el)) {
       return
     }
 
     ev.preventDefault()
 
+    if (target.closest?.('[slot="hint"]')) {
+      return
+    }
+
     const selectedRadio = ev.target && (ev.target as HTMLElement).closest('ds-radio')
     if (selectedRadio && !isRadioDisabled(selectedRadio) && !isRadioReadonly(selectedRadio)) {
-      const currentValue = this.value
-      const newValue = selectedRadio.value
-      if (newValue !== currentValue) {
-        this.value = newValue
-      } else if (this.allowEmptySelection) {
-        this.value = undefined
-      }
-      this.dsChange.emit(this.value)
+      this.commitValue(this.nextValueOnSelect(selectedRadio.value))
     }
   }
 
@@ -472,6 +471,15 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
 
   private updateFormValue() {
     setFormValue(this.internals, this.value ?? null)
+  }
+
+  private nextValueOnSelect(candidate: unknown): unknown {
+    return this.allowEmptySelection && this.value === candidate ? undefined : candidate
+  }
+
+  private commitValue(next: unknown) {
+    this.value = next
+    this.dsChange.emit(this.value)
   }
 
   private passDownAttributes() {

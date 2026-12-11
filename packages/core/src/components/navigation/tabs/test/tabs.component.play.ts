@@ -131,6 +131,44 @@ test.describe('panels variant — keyboard navigation', () => {
 
     await tabs.assertTabSelected('a')
   })
+
+  test('ArrowLeft wraps from first to last', async ({ page }) => {
+    await page.mount(`<ds-tabs>${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await tabs.selectTab('a')
+    await page.keyboard.press('ArrowLeft')
+
+    await tabs.assertTabSelected('c')
+  })
+
+  test('ArrowDown/ArrowUp move between tabs in vertical mode', async ({ page }) => {
+    await page.mount(`<ds-tabs vertical>${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await tabs.selectTab('a')
+    await page.keyboard.press('ArrowDown')
+    await tabs.assertTabSelected('b')
+
+    await page.keyboard.press('ArrowUp')
+    await tabs.assertTabSelected('a')
+
+    await page.keyboard.press('ArrowRight')
+    await tabs.assertTabSelected('a')
+  })
+
+  test('Enter and Space on a focused tab select it', async ({ page }) => {
+    await page.mount(`<ds-tabs>${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await tabs.tab('b').focus()
+    await page.keyboard.press('Enter')
+    await tabs.assertTabSelected('b')
+
+    await tabs.tab('c').focus()
+    await page.keyboard.press(' ')
+    await tabs.assertTabSelected('c')
+  })
 })
 
 test.describe('navigation variant', () => {
@@ -160,6 +198,94 @@ test.describe('navigation variant', () => {
 
     await tabs.assertTabSelected('first')
     await tabs.assertTabNotSelected('second')
+  })
+
+  test('follows aria-current when a router moves it to another link', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      document.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('follows aria-current when a router replaces the link node', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.remove()
+      const link = document.createElement('a')
+      link.href = '/second'
+      link.setAttribute('aria-current', 'page')
+      link.textContent = 'Second'
+      const tab = document.querySelector('ds-tab[name="second"]')!
+      tab.replaceChildren(link)
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('keeps following aria-current after being moved in the DOM', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await page.evaluate(() => {
+      const newParent = document.createElement('div')
+      document.body.appendChild(newParent)
+      newParent.appendChild(document.querySelector('ds-tabs')!)
+    })
+    await page.waitForChanges()
+    await page.evaluate(() => {
+      document.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      document.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
+  })
+
+  test('follows aria-current changes made while detached', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+    await tabs.assertTabSelected('first')
+
+    await page.evaluate(() => {
+      const el = document.querySelector('ds-tabs')!
+      const parent = el.parentElement!
+      el.remove()
+      el.querySelector('a[href="/first"]')!.removeAttribute('aria-current')
+      el.querySelector('a[href="/second"]')!.setAttribute('aria-current', 'page')
+      parent.appendChild(el)
+    })
+
+    await tabs.assertTabSelected('second')
+    await tabs.assertTabNotSelected('first')
   })
 })
 
@@ -242,5 +368,74 @@ test.describe('motion', () => {
 
     await tabs.assertTabSelected('b')
     expect(await scrollCalls(page)).toEqual(['auto'])
+  })
+})
+
+test.describe('scroll buttons', () => {
+  test('next scroll button scrolls the tablist', async ({ page }) => {
+    const tabs = Array.from({ length: 10 }, (_, i) => `<ds-tab name="t${i}">Tab number ${i}</ds-tab>`).join('')
+    await page.mount(`<ds-tabs style="width:240px">${tabs}</ds-tabs>`)
+    const dsTabs = new DsTabs(page.locator('ds-tabs'))
+    await expect(dsTabs.el).toHaveClass(/can-scroll-right/)
+
+    await dsTabs.scrollNextButton.click()
+
+    await expect.poll(() => dsTabs.tablist.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+  })
+})
+
+test.describe('label', () => {
+  test('names the tablist in panels mode', async ({ page }) => {
+    await page.mount(`<ds-tabs label="Account sections">${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await expect(tabs.tablist).toHaveAttribute('role', 'tablist')
+    await expect(tabs.tablist).toHaveAttribute('aria-label', 'Account sections')
+  })
+})
+
+test.describe('panels variant — ARIA wiring', () => {
+  test('links each tab to its panel', async ({ page }) => {
+    await page.mount(`<ds-tabs>${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    for (const name of ['a', 'b', 'c']) {
+      const tabId = await tabs.tab(name).getAttribute('id')
+      const panelId = await tabs.panel(name).getAttribute('id')
+      await expect(tabs.tab(name)).toHaveAttribute('id', /^ds-tab-\d+$/)
+      await expect(tabs.panel(name)).toHaveAttribute('id', /^ds-tab-panel-\d+$/)
+      await expect(tabs.tab(name)).toHaveAttribute('aria-controls', panelId!)
+      await expect(tabs.panel(name)).toHaveAttribute('aria-labelledby', tabId!)
+    }
+
+    await expect(tabs.panel('a')).toHaveAttribute('tabindex', '0')
+    await expect(tabs.panel('a')).not.toHaveAttribute('aria-hidden')
+    for (const name of ['b', 'c']) {
+      await expect(tabs.panel(name)).toHaveAttribute('aria-hidden', 'true')
+      await expect(tabs.panel(name)).toHaveAttribute('tabindex', '-1')
+    }
+  })
+
+  test('does not set aria-label on the tablist without a label', async ({ page }) => {
+    await page.mount(`<ds-tabs>${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await expect(tabs.tablist).toHaveAttribute('role', 'tablist')
+    await expect(tabs.tablist).not.toHaveAttribute('aria-label')
+  })
+})
+
+test.describe('navigation variant — label', () => {
+  test('leaves the tablist unlabelled in the navigation variant', async ({ page }) => {
+    await page.mount(`
+      <ds-tabs label="Sections">
+        <ds-tab name="first"><a href="/first" aria-current="page">First</a></ds-tab>
+        <ds-tab name="second"><a href="/second">Second</a></ds-tab>
+      </ds-tabs>
+    `)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await expect(tabs.tablist).not.toHaveAttribute('aria-label')
+    await expect(tabs.el.locator('nav')).toHaveAttribute('aria-label', 'Sections')
   })
 })

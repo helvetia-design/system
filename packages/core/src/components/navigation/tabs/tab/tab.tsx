@@ -1,7 +1,7 @@
 import { Component, Element, Event, EventEmitter, h, Host, Prop } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
-import { Logger, type LogInstance, Required, Type } from '@utils'
+import { Logger, type LogInstance, onActivationKey, Required, Type } from '@utils'
 
 /**
  * Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.
@@ -80,10 +80,6 @@ export class Tab implements DsComponentInterface {
    * Emitted when the user clicks this tab (panels mode only).
    */
   @Event() dsTabSelect!: EventEmitter<{ name: string }>
-  /**
-   * PROPERTY VALIDATION
-   * ------------------------------------------------------
-   */
 
   /**
    * EVENT HANDLERS
@@ -96,10 +92,7 @@ export class Tab implements DsComponentInterface {
   }
 
   private handleKeyDown = (ev: KeyboardEvent) => {
-    if (ev.key === 'Enter' || ev.key === ' ') {
-      ev.preventDefault()
-      this.dsTabSelect.emit({ name: this.name })
-    }
+    onActivationKey(ev, () => this.dsTabSelect.emit({ name: this.name }))
   }
 
   /**
@@ -119,7 +112,10 @@ export class Tab implements DsComponentInterface {
     if (this.navigation) {
       return (
         <Host role="none" class={hostClass}>
-          <slot />
+          {/* Scoped SSR matches `::slotted(a)` only below an element carrying the slot scope class, so the slot needs a parent. */}
+          <div class="link">
+            <slot />
+          </div>
         </Host>
       )
     }

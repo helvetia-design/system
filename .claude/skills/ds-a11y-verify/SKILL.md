@@ -13,12 +13,12 @@ strength of a green axe run.**
 ## Phase 1: Run what can be run
 
 ```bash
-pnpm play:a11y                          # ♿️ A11Y project — axe scans, keyboard, focus, ARIA state
-pnpm play:file -- --grep="<name>"       # a single test
+pnpm play:component <name> --suite a11y                 # ♿️ A11Y — axe scans, keyboard, focus, ARIA state
+pnpm play:component <name> "<test name>" --suite a11y   # a single test
 ```
 
 Capture the actual output. "Tests pass" without it is not evidence. Older components still keep
-their keyboard tests in `.component.play.ts` — add `pnpm play:components` when that is the case.
+their keyboard tests in `.component.play.ts` — add `pnpm play:component <name>` when that is the case.
 
 ## Phase 2: Know the automation gap
 
@@ -65,7 +65,7 @@ Then:
 
 - Commands run, with their output
 - Manual checks performed, with observations
-- Failures, each as an actionable finding for `ds-repair-component`
+- Failures, each as an actionable finding for `ds-component-modify`
 - What remains unverified, and what it would take to verify it
 
 Close with a plain statement of scope — which criteria were verified and by what means. A

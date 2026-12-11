@@ -6,21 +6,23 @@ import { createValidatorDecorator, getValidationContext } from './create-validat
  *
  * Validation runs on `componentDidLoad` and whenever the property value changes.
  *
- * @param type - The expected type ('boolean', 'number', 'string', 'array', 'object', 'function').
+ * @param type - The expected type ('boolean', 'number', 'string', 'array', 'object', 'function'), or an array of types when any of them is valid.
  */
-export function Type(type: PropertyType) {
+export function Type(type: PropertyType | readonly PropertyType[]) {
+  const types = Array.isArray(type) ? type : [type]
+
   return createValidatorDecorator({
     priority: 1,
     blocking: false,
     run(component, property) {
       const { value, showError } = getValidationContext(component, property)
 
-      const typeIsArray = type === 'array'
-      const valueIsArray = Array.isArray(value)
-      const isValid = typeIsArray || valueIsArray ? valueIsArray === typeIsArray : typeof value === type
+      const isValid = types.some(expected =>
+        expected === 'array' ? Array.isArray(value) : !Array.isArray(value) && typeof value === expected,
+      )
 
       if (!isValid) {
-        showError(`must be of type "${type}"`)
+        showError(`must be of type ${types.map(expected => `"${expected}"`).join(' or ')}`)
         return false
       }
       return true

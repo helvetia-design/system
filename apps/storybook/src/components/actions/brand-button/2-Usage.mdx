@@ -19,6 +19,10 @@ import { BRAND_BUTTON_DOC_CONFIG, getBrandButtonTabs } from './brand-button.doc-
 - For an icon-only control: use `ds-button` with `square` and an accessible label. A brand button always needs label text.
 - For navigation inside running text: use a link styled with `.ds-link`.
 - When the icon is not a brand icon: use `ds-button` with its `icon` prop.
+- For a persistent choice people review before submitting: use `ds-radio`. A brand button acts on click and keeps no selected state.
+- When the tile needs more than a short label (description, price, links): use `ds-card` with a `ds-brand-icon` inside.
+- For a purely decorative illustration: use `ds-brand-icon` on its own.
+- In dense UI such as tables, toolbars or forms: the icon is too large, so use `ds-button` with `icon`.
 
 ## Do's and Don'ts
 
@@ -74,6 +78,39 @@ The icon is decorative, so the label is what people read and what assistive tech
         <ds-brand-button color="red" icon="/assets/images/brand-icons/motorbike-red.svg" a11y-label="Motorbike insurance"></ds-brand-button>
       ),
       description: 'Sighted users have to guess what the icon stands for; an icon-only brand button is not a supported pattern',
+    },
+  ]}
+/>
+
+### Groups
+
+Brand buttons usually appear as a set of options. Give every button in the set the same `size` so icons and labels line up.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: One size per group',
+      content: (
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/electric-car-ins-purple.svg">Car</ds-brand-button>
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/ecosystem-home-purple.svg">Home</ds-brand-button>
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/camper-purple.svg">Camper</ds-brand-button>
+        </div>
+      ),
+      description: 'Equal icon sizes read as one set of equal options',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Mixed sizes in one group',
+      content: (
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+          <ds-brand-button color="purple" size="lg" icon="/assets/images/brand-icons/electric-car-ins-purple.svg">Car</ds-brand-button>
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/ecosystem-home-purple.svg">Home</ds-brand-button>
+          <ds-brand-button color="purple" icon="/assets/images/brand-icons/camper-purple.svg">Camper</ds-brand-button>
+        </div>
+      ),
+      description: 'One large icon suggests a hierarchy the options do not have',
     },
   ]}
 />

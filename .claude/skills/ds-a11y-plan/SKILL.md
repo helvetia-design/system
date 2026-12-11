@@ -10,8 +10,8 @@ Define what "accessible" concretely means for one component, before it is built.
 Output is a requirements set the engineer implements and the verifier checks — not an audit of
 existing code (that's `ds-a11y-audit`).
 
-**Read `docs/plans/components/<component>-brief.md` first if it exists** — the orchestrator's
-grilling round settled scope, the real data set and what is explicitly out. Plan the keyboard
+**Read `docs/plans/components/<component>-brief.md` first if it exists** — the
+grilling step settled scope, the real data set and what is explicitly out. Plan the keyboard
 map for what is in scope, not for the complete domain.
 
 ## Phase 1: Classify the component
@@ -71,7 +71,7 @@ Specify, concretely enough to test:
 
 State the a11y **requirement**, not the implementation that satisfies it. "The endonym needs a
 `lang` attribute" is yours. "Call `getCountryName(code, language)` to get it" is not — naming a
-specific function, data source or dependency is the architect's call, and when the two plans
+specific function, data source or dependency is the plan's call, and when the two plans
 disagree the engineer only finds out mid-implementation and has to adjudicate between them.
 
 Name a function or util only when it **is** the requirement — a shared focus-trap utility, an
@@ -97,15 +97,13 @@ these become manual checks in `ds-a11y-verify`.
 ## Phase 4: Deliver
 
 **Write** the plan to `docs/plans/components/<component>-a11y-plan.md` yourself (that directory
-is gitignored — a throwaway handoff, not a document), then return a **summary,
+is gitignored — a throwaway handoff, not a document), then report a **summary,
 not the plan body** — the path, the blocking decisions, the criteria that will need manual
 verification, and the **out-of-scope findings** (defects outside the brief's scope, e.g. in a
-model component, one line each with `file:line`). The orchestrator files those as issues — left
-only in the gitignored plan, they are lost on the next run. The orchestrator reads the file when it needs
-detail; passing the body through its context so it can be written back out pays for the same
-content twice.
+model component, one line each with `file:line`). They become issues at the plan gate — left
+only in the gitignored plan, they are lost on the next run.
 
-`ds-plan-component` writes `docs/plans/components/<component>-plan.md` — a different file, so
+`ds-component-plan` writes `docs/plans/components/<component>-plan.md` — a different file, so
 the two planners stay safe to run in parallel. A criterion that must outlive the task belongs in
 the component's `CONTEXT.md` or an ADR, not in a preserved plan.
 

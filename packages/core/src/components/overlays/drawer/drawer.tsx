@@ -21,6 +21,7 @@ import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerCont
 })
 export class Drawer implements DsComponentInterface, DsConfigObserver {
   private dialogEl: HTMLDialogElement | undefined
+  private pointerDownOnBackdrop = false
   private scrollHandler = new ScrollHandler()
   private transitionQueue: Promise<void> = Promise.resolve()
 
@@ -165,6 +166,9 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
     // the state only renders after showModal() has moved focus into the dialog
     if (this.dialogName) this.dialogEl?.setAttribute('aria-label', this.dialogName)
     this.dialogEl?.showModal()
+    // APG: initial focus on the dialog itself — showModal() otherwise focuses ds-close (ring + tooltip on open).
+    // Focus inside our own shadow tree is that default pick; a consumer `autofocus` element is light DOM (activeElement null) and wins.
+    if (this.el.shadowRoot?.activeElement) this.dialogEl?.focus()
     this.scrollHandler.disable()
     this.isOpen = true
     if (this.animated) await wait(motionDurationMs(this.el, 'moderate'))
@@ -200,8 +204,14 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
    * ------------------------------------------------------
    */
 
+  private handlePointerDown = (ev: PointerEvent): void => {
+    this.pointerDownOnBackdrop = ev.target === this.dialogEl
+  }
+
   private handleBackdropClick = (ev: MouseEvent): void => {
-    if (this.backdropDismiss && ev.target === this.dialogEl) {
+    const startedOnBackdrop = this.pointerDownOnBackdrop
+    this.pointerDownOnBackdrop = false
+    if (this.backdropDismiss && startedOnBackdrop && ev.target === this.dialogEl) {
       this.open = false
     }
   }
@@ -220,8 +230,11 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
       <Host class={{ 'is-open': this.isOpen, 'is-animated': this.animated }}>
         <dialog
           part="dialog"
+          // Focusable programmatically only (initial focus, see doOpen); not in the Tab order.
+          tabindex={-1}
           ref={el => (this.dialogEl = el as HTMLDialogElement)}
           aria-label={this.label || this.dialogName || undefined}
+          onPointerDown={this.handlePointerDown}
           onClick={this.handleBackdropClick}
           onCancel={this.handleCancel}
           onClose={this.handleNativeClose}

@@ -196,7 +196,7 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
     this.destroyAnimation()
     const build = { key: this.animationKey, element: this.animatedLogoElement }
     this.lastBuild = build
-    if (!this.animated) {
+    if (!this.isAnimated) {
       return
     }
 
@@ -207,7 +207,7 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
       return
     }
 
-    if (this.lastBuild !== build || !this.el.isConnected || !this.animationFunction) {
+    if (this.lastBuild !== build || !this.isAnimated || !this.el.isConnected || !this.animationFunction) {
       return
     }
     this.destroyAnimation()
@@ -263,9 +263,9 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
   render() {
     const isHelvetia = this.brand === 'helvetia' || (!hasValue(this.brand) && this.configBrand === 'helvetia')
     const LogoElement = isHelvetia ? (
-      <LogoHelvetia onlyText={this.animated} height={this.getHeight()} />
+      <LogoHelvetia onlyText={this.isAnimated} height={this.getHeight()} />
     ) : (
-      <LogoBaloise onlyText={this.animated} height={this.getHeight()} />
+      <LogoBaloise onlyText={this.isAnimated} height={this.getHeight()} />
     )
 
     return (

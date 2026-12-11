@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
@@ -82,7 +83,7 @@
   }
 }
 
-#badge {
+:host #badge {
   display: inline-flex;
   align-items: center;
   gap: var(--_badge-gap);

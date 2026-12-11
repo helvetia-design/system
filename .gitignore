@@ -21,7 +21,7 @@ debug.js
 *.token-check.md
 docs/plans/components/
 docs/plans/github/
-docs/plans/magpie/
+docs/plans/scout/
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 
@@ -151,6 +151,7 @@ playwright.visual.config.ts
 .worktrees
 .superpowers
 .claude/settings.local.json
+.claude/launch.json
 
 docs/superpowers
 
@@ -159,7 +160,7 @@ docs/superpowers
 # DS-team status board (scripts/fellowship-board)
 .ds-team
 
-# Downloaded CI Playwright reports (ds-ci-report skill)
+# Downloaded CI Playwright reports (ds-ci-visual-review skill)
 .ci-reports
 
 # Local clone, not part of the repo

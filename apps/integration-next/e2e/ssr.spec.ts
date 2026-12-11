@@ -20,3 +20,11 @@ test('home page hydrates without console errors', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'ds-react Next.js SSR' })).toBeVisible()
   expect(errors).toEqual([])
 })
+
+// Stencil stops hydrating after `maxHydrateCount` (default 300) components and leaves the rest as bare tags.
+test('SSR renders every component of a page beyond Stencil’s default 300 limit', async ({ request }) => {
+  const html = await (await request.get('/many')).text()
+  const headings = html.match(/<ds-heading\b[^>]*>/g) ?? []
+  expect(headings).toHaveLength(1)
+  expect(headings.filter(tag => !/\bhydrated\b/.test(tag))).toEqual([])
+})
