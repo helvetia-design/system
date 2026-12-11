@@ -1,0 +1,89 @@
+/**
+ * Surface (ADR 0045): the surface decides, not the consumer.
+ * A surface sets `--ds-surface: default | inverted | colored`; the nearest one wins. Every child with
+ * an inverted or colored look switches to it through a container style query.
+ * Internal until the follow-up PR publishes the property.
+ */
+
+// Set on a dark surface: its content gets the inverted look.
+@mixin dark {
+  --ds-surface: inverted;
+
+  // forced colors repaint the surface with Canvas, so its content must not switch
+  @media (forced-colors: active) {
+    --ds-surface: default;
+  }
+}
+
+// Set on a fill in a color other than white or primary: its content gets the colored look.
+@mixin colored {
+  --ds-surface: colored;
+
+  @media (forced-colors: active) {
+    --ds-surface: default;
+  }
+}
+
+// Set on an opaque white fill inside another surface: its content gets the default look again.
+@mixin light {
+  --ds-surface: default;
+}
+
+// Raw queries, for rules that are not "the explicit `.is-inverted` rule, swapped".
+@mixin when-inverted {
+  @container style(--ds-surface: inverted) {
+    @content;
+  }
+}
+
+@mixin when-colored {
+  @container style(--ds-surface: colored) {
+    @content;
+  }
+}
+
+// Host mode. Emits the explicit `:host(.is-inverted…)` rule and its twin, which applies the same
+// look inside a dark surface. `:not(.is-inverted)` keeps the twin as specific as the explicit rule.
+// $state is the rest of the compound, e.g. '.is-primary:not(.is-disabled)'.
+@mixin host-inverted($state: '') {
+  :host(.is-inverted#{$state}) {
+    @content;
+  }
+
+  @include when-inverted {
+    :host(:not(.is-inverted)#{$state}) {
+      @content;
+    }
+  }
+}
+
+// Class mode, used nested in the component selector: `.ds-close { @include surface.inverted {…} }`.
+@mixin inverted($state: '') {
+  &.is-inverted#{$state} {
+    @content;
+  }
+
+  @include when-inverted {
+    &:not(.is-inverted)#{$state} {
+      @content;
+    }
+  }
+}
+
+// The colored look has no prop: host mode, `:host(:not(.is-inverted)…)` inside the query.
+@mixin host-colored($state: '') {
+  @include when-colored {
+    :host(:not(.is-inverted)#{$state}) {
+      @content;
+    }
+  }
+}
+
+// Class mode, used nested in the component selector.
+@mixin colored-look($state: '') {
+  @include when-colored {
+    &:not(.is-inverted)#{$state} {
+      @content;
+    }
+  }
+}

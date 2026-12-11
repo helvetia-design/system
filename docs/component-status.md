@@ -64,7 +64,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 0     | `ds-tooltip`                 | Overlays   | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.4    | –         | 🟢 Scoped     |
 | 1     | `ds-badge`                   | Indicators | `ds-icon`                                              | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 7.6    | –         | 🟢 Scoped     |
 | 3     | `ds-alert` (toast, snackbar) | Overlays   | `ds-brand-icon`, `ds-button`, `ds-close`, `ds-icon`    | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 24.0   | –         | 👻 Shadow DOM |
-| 3     | `ds-notification`            | Overlays   | `ds-close`                                             | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 24.5   | –         | 🟢 CSS-first  |
+| 3     | `ds-notification`            | Indicators | `ds-close`                                             | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 24.5   | –         | 🟢 CSS-first  |
 
 ## Not website-relevant, not in the PoC
 

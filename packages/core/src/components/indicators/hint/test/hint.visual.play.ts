@@ -1,4 +1,4 @@
-import { DsHint, E2ELocator, expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { DsHint, E2ELocator, expect, expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
 
 const TAG = 'hint'
 
@@ -12,6 +12,8 @@ const VARIANTS: { testId: string; description: string }[] = [
   { testId: 'close-label', description: 'Custom close label' },
   { testId: 'no-title', description: 'Without title' },
   { testId: 'inline', description: 'Inline' },
+  { testId: 'form-label', description: 'Form control label' },
+  { testId: 'inverted-surface', description: 'Inverted surface' },
 
   // Raw slots structure for custom styling
   { testId: 'custom-styling', description: 'Custom styling with slots' },
@@ -41,6 +43,19 @@ test.describe('host', () => {
       })
       await dsHint.assertToBeClosed()
     })
+  })
+})
+
+// reference mode: tooltip on desktop, drawer at the touch breakpoint
+;['notch-modes-bottom', 'notch-modes-right'].forEach(testId => {
+  test(`reference ${testId}`, async ({ page }) => {
+    await page.setupVisualTest(`/components/indicators/${TAG}/test/${TAG}.visual.html`)
+    const section = page.getByTestId(testId)
+    await expect(section.locator('ds-button [part="icon-hint"]')).toBeVisible()
+
+    await section.locator('ds-button').click()
+    await expect(section.locator('ds-hint .hint-content').first()).toBeVisible()
+    await expectScreenshot(page.locator('body'), image(`reference-${testId}`))
   })
 })
 

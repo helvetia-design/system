@@ -28,6 +28,7 @@
   * Cascades the inverted color scheme to descendant ds-item and ds-accordion-list elements via inherited
   * CSS custom properties, so items don't each need their own `inverted` prop set.
   */
+// ds-surface: explicit-only — inside a dark surface the items and rows switch through their own twins
 :host(.is-inverted) {
   --mod-list-item-color: var(--ds-list-item-inverted-color-text-base);
   --mod-list-item-color-hover: var(--ds-list-item-inverted-color-text-hover);

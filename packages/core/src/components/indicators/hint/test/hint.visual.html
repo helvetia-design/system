@@ -70,15 +70,15 @@
         <!-- Custom close label with label prop -->
         <section data-testid="close-label">
           <span>Custom close label</span>
-          <ds-hint label="Custom close" close-label="Got it">
-            The close button inside the drawer shows a custom label on touch viewports.
+          <ds-hint label="Custom close">
+            The × top right closes the panel and the drawer on touch viewports; there is no close-label button.
           </ds-hint>
         </section>
 
         <!-- Without title (content only) -->
         <section data-testid="no-title">
-          <span>Without title</span>
-          <ds-hint> Sometimes a title is not needed — just the explanation text is enough. </ds-hint>
+          <span>Without title (fallback: title is required, logs a warning)</span>
+          <ds-hint> A hint without a title falls back to a text-only panel. </ds-hint>
         </section>
 
         <!-- Inline with text -->
@@ -100,6 +100,91 @@
             <ds-hint-text>
               Spider-Man is a superhero in Marvel Comics. He was created by writer Stan Lee and artist Steve Ditko.
             </ds-hint-text>
+          </ds-hint>
+        </section>
+        <!-- Colors: own trigger, state shape + dark state color -->
+        <section data-testid="colors" class="flex gap-small">
+          <span>Colors</span>
+          <ds-hint color="info" label="Information">Info hint text.</ds-hint>
+          <ds-hint color="success" label="Success">Success hint text.</ds-hint>
+          <ds-hint color="warning" label="Warning">Warning hint text.</ds-hint>
+          <ds-hint color="danger" label="Danger">Danger hint text.</ds-hint>
+        </section>
+
+        <!-- Dark panel: slotted link (white, bold, underlined) and inverted close -->
+        <section data-testid="dark-link">
+          <span>Dark panel link</span>
+          <ds-hint label="With link" color="info">Read the <a href="#terms">terms</a> before you continue.</ds-hint>
+        </section>
+
+        <!-- Inverted surface (ADR 0045): slotted DS components invert on the dark panel -->
+        <section data-testid="inverted-surface" style="min-height: 36rem">
+          <ds-hint label="Inverted surface">
+            <ds-heading level="h5">Heading</ds-heading>
+            <ds-text>Text with <a class="ds-link" href="#x">a link</a>.</ds-text>
+            <ul class="unordered-list">
+              <li>Native list item</li>
+            </ul>
+            <ds-divider></ds-divider>
+            <div class="flex gap-small align-items-center">
+              <ds-icon name="edit"></ds-icon>
+              <ds-tag closable>Tag</ds-tag>
+              <ds-close></ds-close>
+            </div>
+            <div class="flex gap-small flex-wrap">
+              <ds-button>Primary</ds-button>
+              <ds-button color="secondary">Secondary</ds-button>
+              <ds-button color="tertiary">Tertiary</ds-button>
+              <ds-button color="link">Link</ds-button>
+              <ds-button><ds-icon name="edit"></ds-icon><ds-text inline>Slotted</ds-text></ds-button>
+              <ds-button color="secondary"><ds-icon name="edit"></ds-icon><ds-text inline>Slotted</ds-text></ds-button>
+              <ds-button disabled>Disabled</ds-button>
+            </div>
+            <ol class="ordered-list">
+              <li>Ordered list item</li>
+            </ol>
+            <ds-list><ds-item>List item</ds-item></ds-list>
+            <ds-spinner variation="circle" size="sm"></ds-spinner>
+            <ds-accordion-list
+              ><div slot="summary">Accordion list</div>
+              <div slot="content">Content</div></ds-accordion-list
+            >
+            <ds-accordion
+              ><div slot="summary">Accordion</div>
+              <div slot="content">Content</div></ds-accordion
+            >
+          </ds-hint>
+        </section>
+
+        <!-- Form control: hint right after the label, outside <label> so the input's name stays the label text -->
+        <section data-testid="form-label" style="min-height: 24rem">
+          <div class="ds-field" style="max-width: 24rem">
+            <div class="flex align-items-center gap-xx-small">
+              <label class="ds-label" for="first-registration">1. Inverkehrssetzung</label>
+              <ds-hint label="1. Inverkehrssetzung" placement="bottom">
+                Für die Fahrzeugsuche benötigen Sie das Datum der ersten Inverkehrsetzung des Fahrzeugs. Sie finden
+                diese Angabe im Fahrzeugausweis unter Ziffer 36. Bei einem Neufahrzeug ohne 1. Inverkehrsetzungsdatum
+                wählen Sie bitte den Monat und das Jahr, in dem die Auslieferung/Einlösung geplant ist.
+              </ds-hint>
+            </div>
+            <div class="ds-control">
+              <input id="first-registration" class="ds-input" placeholder="MM.JJJJ" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Reference mode: hint anchored to a disabled-interactive button, no trigger icon -->
+        <section data-testid="notch-modes-bottom" style="min-height: 16rem; padding: 3rem 12rem">
+          <ds-button id="ref-bottom" disabled-interactive>Submit</ds-button>
+          <ds-hint reference="ref-bottom" color="danger" label="Please check your input" placement="bottom">
+            All fields marked with an asterisk are required.
+          </ds-hint>
+        </section>
+
+        <section data-testid="notch-modes-right" style="min-height: 12rem; padding: 3rem 12rem">
+          <ds-button id="ref-right" disabled-interactive>Continue</ds-button>
+          <ds-hint reference="ref-right" color="warning" label="Heads up" placement="right">
+            Changing the date resets your selection.
           </ds-hint>
         </section>
       </main>

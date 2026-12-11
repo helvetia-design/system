@@ -5,6 +5,8 @@ export const VARIANTS = [
   'tile',
   'centered',
   'colors',
+  'inverted-surface',
+  'colored-surface',
   'spaces',
   'combi-header',
   'fullheight',
