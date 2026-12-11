@@ -17,6 +17,34 @@ describe('dsDate', () => {
       expect(checkIsWithinRange('2000-01-01', '2024-06', '2024-07', undefined, undefined, undefined)).toBe(true)
     })
 
+    test('minYear accepts its first day and rejects the day before', () => {
+      expect(checkIsWithinRange('2020-01-01', undefined, undefined, 2020, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2019-12-31', undefined, undefined, 2020, undefined, undefined)).toBe(false)
+    })
+
+    test('maxYear accepts its last day and rejects the day after', () => {
+      expect(checkIsWithinRange('2030-12-31', undefined, undefined, undefined, 2030, undefined)).toBe(true)
+      expect(checkIsWithinRange('2031-01-01', undefined, undefined, undefined, 2030, undefined)).toBe(false)
+    })
+
+    test('accepts a date equal to min and to max and rejects one outside', () => {
+      expect(checkIsWithinRange('2024-06-15', '2024-06-15', '2024-06-20', undefined, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2024-06-20', '2024-06-15', '2024-06-20', undefined, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2024-06-14', '2024-06-15', '2024-06-20', undefined, undefined, undefined)).toBe(false)
+      expect(checkIsWithinRange('2024-06-21', '2024-06-15', '2024-06-20', undefined, undefined, undefined)).toBe(false)
+    })
+
+    test('defers to allowedDates', () => {
+      expect(checkIsWithinRange('2024-06-15', undefined, undefined, undefined, undefined, () => false)).toBe(false)
+      expect(checkIsWithinRange('2024-06-15', undefined, undefined, undefined, undefined, () => true)).toBe(true)
+    })
+
+    test('passes the checked date to allowedDates', () => {
+      const allowed = (iso: string) => iso !== '2024-06-15'
+      expect(checkIsWithinRange('2024-06-15', undefined, undefined, undefined, undefined, allowed)).toBe(false)
+      expect(checkIsWithinRange('2024-06-16', undefined, undefined, undefined, undefined, allowed)).toBe(true)
+    })
+
     test('maxYear takes precedence over max', () => {
       expect(checkIsWithinRange('2026-01-01', undefined, '2024-06-15', undefined, 2030, undefined)).toBe(true)
       expect(checkIsWithinRange('2031-01-01', undefined, '2024-06-15', undefined, 2030, undefined)).toBe(false)

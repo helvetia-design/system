@@ -3,15 +3,20 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 const file = (name: string, mimeType = 'text/plain') => ({ name, mimeType, buffer: Buffer.from(name) })
 
-const recordRemovedNames = (el: Locator) =>
-  el.evaluate((node: HTMLDsFileUploadElement) => {
-    const names: string[][] = []
-    ;(window as unknown as { removedNames: string[][] }).removedNames = names
-    node.addEventListener('dsFilesRemoved', e => names.push((e as CustomEvent<File[]>).detail.map(f => f.name)))
-  })
+const recordDetails = (el: Locator, eventName: string) =>
+  el.evaluate((node: HTMLDsFileUploadElement, name: string) => {
+    const store = ((window as unknown as { recorded?: Record<string, unknown[]> }).recorded ??= {})
+    const entries: unknown[] = (store[name] = [])
+    node.addEventListener(name, e => {
+      const detail = (e as CustomEvent<File[] | { reasons: string[]; file: File }>).detail
+      entries.push(
+        Array.isArray(detail) ? detail.map(f => f.name) : { reasons: detail.reasons, name: detail.file.name },
+      )
+    })
+  }, eventName)
 
-const readRemovedNames = (page: Page) =>
-  page.evaluate(() => (window as unknown as { removedNames: string[][] }).removedNames)
+const readDetails = (page: Page, eventName: string) =>
+  page.evaluate(name => (window as unknown as { recorded: Record<string, unknown[]> }).recorded[name], eventName)
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -92,6 +97,87 @@ test.describe('component', () => {
 
       await component.assertToBeDisabled()
       expect(spy).toHaveReceivedEventTimes(0)
+    })
+  })
+
+  test.describe('file events', () => {
+    test('should emit dsChange and dsFilesAdded with the accepted files', async ({ page }) => {
+      await page.mount(`<ds-file-upload label="Upload" multiple></ds-file-upload>`)
+      const component = new DsFileUpload(page.locator('ds-file-upload'))
+      await recordDetails(component.el, 'dsChange')
+      await recordDetails(component.el, 'dsFilesAdded')
+
+      await component.input.setInputFiles([file('a.txt'), file('b.txt')])
+      await page.waitForChanges()
+
+      expect(await readDetails(page, 'dsChange')).toEqual([['a.txt', 'b.txt']])
+      expect(await readDetails(page, 'dsFilesAdded')).toEqual([['a.txt', 'b.txt']])
+      await expect(component.fileList.locator('li')).toHaveCount(2)
+    })
+
+    test('should emit dsRejectedFile with BAD_EXTENSION and add nothing for a file outside accept', async ({
+      page,
+    }) => {
+      await page.mount(`<ds-file-upload label="Upload" accept="image/png"></ds-file-upload>`)
+      const component = new DsFileUpload(page.locator('ds-file-upload'))
+      const addedSpy = await component.el.spyOnEvent('dsFilesAdded')
+      await recordDetails(component.el, 'dsRejectedFile')
+
+      await component.input.setInputFiles(file('notes.txt'))
+      await page.waitForChanges()
+
+      expect(await readDetails(page, 'dsRejectedFile')).toEqual([{ reasons: ['BAD_EXTENSION'], name: 'notes.txt' }])
+      expect(addedSpy).toHaveReceivedEventTimes(0)
+      await component.assertHasNoFileList()
+    })
+
+    test('should emit dsRejectedFile with TOO_MANY_FILES for a file above max-files', async ({ page }) => {
+      await page.mount(`<ds-file-upload label="Upload" multiple max-files="1"></ds-file-upload>`)
+      const component = new DsFileUpload(page.locator('ds-file-upload'))
+      await recordDetails(component.el, 'dsRejectedFile')
+      await recordDetails(component.el, 'dsFilesAdded')
+
+      await component.input.setInputFiles([file('first.txt'), file('second.txt')])
+      await page.waitForChanges()
+
+      expect(await readDetails(page, 'dsRejectedFile')).toEqual([{ reasons: ['TOO_MANY_FILES'], name: 'second.txt' }])
+      expect(await readDetails(page, 'dsFilesAdded')).toEqual([['first.txt']])
+      await expect(component.fileList.locator('li')).toHaveCount(1)
+    })
+
+    test('should emit dsFilesRemoved and dsChange when the remove button is clicked', async ({ page }) => {
+      await page.mount(`<ds-file-upload label="Upload" multiple></ds-file-upload>`)
+      const component = new DsFileUpload(page.locator('ds-file-upload'))
+      await component.input.setInputFiles([file('a.txt'), file('b.txt')])
+      await page.waitForChanges()
+      await recordDetails(component.el, 'dsFilesRemoved')
+      await recordDetails(component.el, 'dsChange')
+
+      await component.fileList.locator('li').first().locator('ds-button').click()
+      await page.waitForChanges()
+
+      expect(await readDetails(page, 'dsFilesRemoved')).toEqual([['a.txt']])
+      expect(await readDetails(page, 'dsChange')).toEqual([['b.txt']])
+      await expect(component.fileList.locator('li')).toHaveCount(1)
+      await expect(component.fileList).not.toContainText('a.txt')
+    })
+
+    test('should remove the focused file and emit dsFilesRemoved when Delete is pressed', async ({ page }) => {
+      await page.mount(`<ds-file-upload label="Upload" multiple></ds-file-upload>`)
+      const component = new DsFileUpload(page.locator('ds-file-upload'))
+      await component.input.setInputFiles([file('a.txt'), file('b.txt')])
+      await page.waitForChanges()
+      await recordDetails(component.el, 'dsFilesRemoved')
+
+      const removeButton = component.fileList.locator('li').first().locator('ds-button button')
+      await removeButton.focus()
+      await expect(removeButton).toBeFocused()
+      await page.keyboard.press('Delete')
+      await page.waitForChanges()
+
+      expect(await readDetails(page, 'dsFilesRemoved')).toEqual([['a.txt']])
+      await expect(component.fileList.locator('li')).toHaveCount(1)
+      await expect(component.fileList).not.toContainText('a.txt')
     })
   })
 
@@ -206,7 +292,7 @@ test.describe('component', () => {
     test('should replace the selected file and emit dsFilesRemoved when multiple is false', async ({ page }) => {
       await page.mount(`<ds-file-upload label="Upload" multiple="false"></ds-file-upload>`)
       const component = new DsFileUpload(page.locator('ds-file-upload'))
-      await recordRemovedNames(component.el)
+      await recordDetails(component.el, 'dsFilesRemoved')
 
       await component.input.setInputFiles(file('first.txt'))
       await page.waitForChanges()
@@ -216,7 +302,7 @@ test.describe('component', () => {
       await expect(component.fileList).toContainText('second.txt')
       await expect(component.fileList).not.toContainText('first.txt')
       await expect(component.fileList.locator('li')).toHaveCount(1)
-      expect(await readRemovedNames(page)).toEqual([['first.txt']])
+      expect(await readDetails(page, 'dsFilesRemoved')).toEqual([['first.txt']])
       await expect(component.el).toHaveJSProperty('value.length', 1)
     })
 
@@ -225,7 +311,7 @@ test.describe('component', () => {
     }) => {
       await page.mount(`<ds-file-upload label="Upload" multiple="false" accept="text/plain"></ds-file-upload>`)
       const component = new DsFileUpload(page.locator('ds-file-upload'))
-      await recordRemovedNames(component.el)
+      await recordDetails(component.el, 'dsFilesRemoved')
 
       await component.input.setInputFiles(file('first.txt'))
       await page.waitForChanges()
@@ -234,7 +320,7 @@ test.describe('component', () => {
 
       await expect(component.fileList).toContainText('first.txt')
       await expect(component.fileList.locator('li')).toHaveCount(1)
-      expect(await readRemovedNames(page)).toEqual([])
+      expect(await readDetails(page, 'dsFilesRemoved')).toEqual([])
     })
   })
 

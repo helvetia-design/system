@@ -1,5 +1,5 @@
 import { describe, test, expect, afterEach } from 'vitest'
-import { createDatepickerMask, DatepickerMask, isoToDisplay } from '../datepicker.mask'
+import { createDatepickerMask, DatepickerMask, DateDisplayFormat, isoToDisplay } from '../datepicker.mask'
 
 describe('dsDate', () => {
   describe('isoToDisplay', () => {
@@ -21,12 +21,12 @@ describe('dsDate', () => {
       inputEl?.remove()
     })
 
-    function setup() {
+    function setup(format: DateDisplayFormat = 'dd.MM.yyyy') {
       inputEl = document.createElement('input')
       document.body.appendChild(inputEl)
       mask = createDatepickerMask({
         inputEl,
-        format: 'dd.MM.yyyy',
+        format,
         initialValue: null,
         onAccept: () => {},
         onComplete: () => {},
@@ -71,6 +71,91 @@ describe('dsDate', () => {
       ;(mask as any).mask.value = '30.02.2026'
 
       expect(completed).toEqual([])
+    })
+
+    describe('divider key', () => {
+      function pressDivider(value: string, key = '.') {
+        inputEl.value = value
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }))
+        inputEl.setSelectionRange(value.length, value.length)
+        const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        inputEl.dispatchEvent(ev)
+        return ev
+      }
+
+      describe.each([
+        { format: 'dd.MM.yyyy' as const, d: '.' },
+        { format: 'dd/MM/yyyy' as const, d: '/' },
+      ])('$format', ({ format, d }) => {
+        test('pads a single-digit day and moves the caret behind the divider', () => {
+          setup(format)
+
+          const ev = pressDivider('3', d)
+
+          expect(ev.defaultPrevented).toBe(true)
+          expect(inputEl.value).toBe(`03${d}`)
+          expect(inputEl.selectionStart).toBe(3)
+        })
+
+        test('pads a single-digit month and moves the caret behind the divider', () => {
+          setup(format)
+
+          const ev = pressDivider(`03${d}1`, d)
+
+          expect(ev.defaultPrevented).toBe(true)
+          expect(inputEl.value).toBe(`03${d}01${d}`)
+          expect(inputEl.selectionStart).toBe(6)
+        })
+      })
+
+      test('leaves the value alone for a key that is not the divider', () => {
+        setup()
+
+        const ev = pressDivider('3', ',')
+
+        expect(ev.defaultPrevented).toBe(false)
+        expect(inputEl.value).toBe('3')
+      })
+
+      test('leaves a complete day alone when the divider is typed', () => {
+        setup()
+
+        const ev = pressDivider('13')
+
+        expect(ev.defaultPrevented).toBe(false)
+        expect(inputEl.value).toBe('13')
+      })
+    })
+
+    describe('clearIfIncomplete', () => {
+      test('clears a partial date', () => {
+        setup()
+        inputEl.value = '13.07.'
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }))
+
+        mask.clearIfIncomplete()
+
+        expect(inputEl.value).toBe('')
+      })
+
+      test('keeps a complete date', () => {
+        setup()
+        mask.syncFromISO('2026-07-13')
+
+        mask.clearIfIncomplete()
+
+        expect(inputEl.value).toBe('13.07.2026')
+      })
+
+      test('expands a short year instead of clearing it', () => {
+        setup()
+        inputEl.value = '13.07.26'
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }))
+
+        mask.clearIfIncomplete()
+
+        expect(inputEl.value).toBe('13.07.2026')
+      })
     })
 
     describe('onComplete', () => {

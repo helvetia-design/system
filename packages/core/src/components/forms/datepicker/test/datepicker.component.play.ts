@@ -1,5 +1,15 @@
 import { DsDatepicker, DsPage, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
 
+const mountExcluding20July = async (page: DsPage) => {
+  await page.mount(`<ds-datepicker label="Label"></ds-datepicker>`)
+  const date = new DsDatepicker(page.locator('ds-datepicker'))
+  await date.el.evaluate((el: HTMLDsDatepickerElement) => {
+    el.allowedDates = iso => iso !== '2026-07-20'
+  })
+  await page.waitForChanges()
+  return { date, changeSpy: await date.el.spyOnEvent('dsChange') }
+}
+
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
     await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
@@ -134,6 +144,20 @@ test.describe('type', () => {
     await date.assertValue('13.07.2026')
   })
 
+  test('should pad single-digit day and month typed with dividers', async ({ page }) => {
+    await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    const changeSpy = await date.el.spyOnEvent('dsChange')
+
+    await date.type('3.1.26')
+    await date.blur()
+    await page.waitForChanges()
+
+    await date.assertValue('03.01.2026')
+    expect(changeSpy).toHaveReceivedEventTimes(1)
+    expect(changeSpy).toHaveReceivedEventDetail('2026-01-03')
+  })
+
   test('should clear value when only the year is deleted and the field is blurred', async ({ page }) => {
     await page.mount(`<ds-datepicker label="Date of birth" value="2026-01-15"></ds-datepicker>`)
     const date = new DsDatepicker(page.locator('ds-datepicker'))
@@ -235,6 +259,28 @@ test.describe('runtime prop changes', () => {
     await expect(
       date.el.locator('.air-datepicker-cell.-day-[data-year="2026"][data-month="6"][data-date="20"]'),
     ).toHaveClass(/-disabled-/)
+  })
+
+  test('should reject a typed date that allowedDates excludes', async ({ page }) => {
+    const { date, changeSpy } = await mountExcluding20July(page)
+
+    await date.type('20.07.2026')
+    await date.blur()
+    await page.waitForChanges()
+
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await date.assertValue('')
+  })
+
+  test('should accept a typed date that allowedDates permits', async ({ page }) => {
+    const { date, changeSpy } = await mountExcluding20July(page)
+
+    await date.type('21.07.2026')
+    await date.blur()
+    await page.waitForChanges()
+
+    expect(changeSpy).toHaveReceivedEventDetail('2026-07-21')
+    await date.assertValue('21.07.2026')
   })
 
   test('should open on the new defaultDate when it changes after load', async ({ page }) => {

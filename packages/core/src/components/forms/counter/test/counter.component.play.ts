@@ -172,16 +172,47 @@ test.describe('decimal precision', () => {
   })
 })
 
-test.describe('disabled', () => {
-  test('does not emit when disabled', async ({ page }) => {
-    await page.mount(`<ds-counter label="Label" value="5" disabled></ds-counter>`)
-    const counter = new DsCounter(page.locator('ds-counter'))
-    const changeSpy = await counter.el.spyOnEvent('dsChange')
+const dispatchKeydown = (counter: DsCounter, key: string) =>
+  counter.counter.evaluate((el, key) => {
+    const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    el.dispatchEvent(ev)
+    return ev.defaultPrevented
+  }, key)
 
-    await counter.assertToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+for (const attr of ['disabled', 'readonly']) {
+  test.describe(`${attr} interaction`, () => {
+    test(`does not emit or change the value on ArrowUp and ArrowDown when ${attr}`, async ({ page }) => {
+      await page.mount(`<ds-counter label="Label" value="5" ${attr}></ds-counter>`)
+      const counter = new DsCounter(page.locator('ds-counter'))
+      const changeSpy = await counter.el.spyOnEvent('dsChange')
+      const inputSpy = await counter.el.spyOnEvent('dsInput')
+
+      await counter.assertToBeDisabled()
+      expect(await dispatchKeydown(counter, 'ArrowUp')).toBe(false)
+      expect(await dispatchKeydown(counter, 'ArrowDown')).toBe(false)
+      await page.waitForChanges()
+
+      expect(changeSpy).toHaveReceivedEventTimes(0)
+      expect(inputSpy).toHaveReceivedEventTimes(0)
+      await counter.assertValue('5')
+    })
+
+    test(`does not emit when the step buttons are clicked while ${attr}`, async ({ page }) => {
+      await page.mount(`<ds-counter label="Label" value="5" ${attr}></ds-counter>`)
+      const counter = new DsCounter(page.locator('ds-counter'))
+      const changeSpy = await counter.el.spyOnEvent('dsChange')
+
+      await counter.increaseButton.dispatchEvent('click')
+      await counter.decreaseButton.dispatchEvent('click')
+      await page.waitForChanges()
+
+      expect(changeSpy).toHaveReceivedEventTimes(0)
+      await counter.assertValue('5')
+    })
   })
+}
 
+test.describe('disabled', () => {
   test('should not submit its value when disabled is set as property', async ({ page }) => {
     await page.mount(`<form><ds-counter name="quantity" label="Quantity" value="3"></ds-counter></form>`)
     const counter = new DsCounter(page.locator('ds-counter'))
@@ -209,15 +240,23 @@ test.describe('disabled', () => {
   })
 })
 
-test.describe('readonly', () => {
-  test('does not emit when readonly', async ({ page }) => {
-    await page.mount(`<ds-counter label="Label" value="5" readonly></ds-counter>`)
-    const counter = new DsCounter(page.locator('ds-counter'))
-    const changeSpy = await counter.el.spyOnEvent('dsChange')
+test.describe('invalid step', () => {
+  for (const step of ['0', '-2']) {
+    test(`falls back to a step of 1 and warns once for step="${step}"`, async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-counter]')) warnings.push(msg.text())
+      })
+      await page.mount(`<ds-counter label="Label" value="3" step="${step}"></ds-counter>`)
+      const counter = new DsCounter(page.locator('ds-counter'))
 
-    await counter.assertToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
-  })
+      await counter.increase()
+      await counter.increase()
+
+      await counter.assertValue('5')
+      expect(warnings).toHaveLength(1)
+    })
+  }
 })
 
 test.describe('keyboard', () => {
