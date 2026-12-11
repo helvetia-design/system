@@ -31,14 +31,14 @@ export interface DatepickerConfig {
   onClose: () => void
 }
 
-// All comparisons below rely on `iso`, `min` and `max` being zero-padded
-// YYYY-MM-DD strings (as produced by nativeDateToISO / documented on the
-// `min`/`max` props) — fixed-width ISO dates compare correctly as plain
-// strings, so no Date objects need to be constructed here. `ISO_DATE_PATTERN`
-// guards `min`/`max`, which are consumer-supplied props that may be malformed.
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-
-const isIsoDate = (value: string | undefined): value is string => value !== undefined && ISO_DATE_PATTERN.test(value)
+// `min`/`max` are consumer-supplied and may be any string Luxon parses (datetime, "2024-06").
+// They are normalized to zero-padded YYYY-MM-DD, which compares correctly as a plain string.
+// Unparsable values are ignored.
+const normalizeIsoDate = (value: string | undefined): string | undefined => {
+  if (!value) return undefined
+  const date = isoToNativeDate(value)
+  return date ? nativeDateToISO(date) : undefined
+}
 
 export function checkIsWithinRange(
   iso: string,
@@ -50,8 +50,10 @@ export function checkIsWithinRange(
 ): boolean {
   if (minYear !== undefined && iso < `${String(minYear).padStart(4, '0')}-01-01`) return false
   if (maxYear !== undefined && iso > `${String(maxYear).padStart(4, '0')}-12-31`) return false
-  if (minYear === undefined && isIsoDate(min) && iso < min) return false
-  if (maxYear === undefined && isIsoDate(max) && iso > max) return false
+  const minIso = normalizeIsoDate(min)
+  const maxIso = normalizeIsoDate(max)
+  if (minYear === undefined && minIso && iso < minIso) return false
+  if (maxYear === undefined && maxIso && iso > maxIso) return false
   if (allowedDates && !allowedDates(iso)) return false
   return true
 }
@@ -643,13 +645,13 @@ export class DatepickerController {
 
   private getMinDate(): Date | undefined {
     if (this.config.minYear !== undefined) return new Date(this.config.minYear, 0, 1)
-    if (isIsoDate(this.config.min)) return isoToNativeDate(this.config.min) ?? undefined
+    if (this.config.min) return isoToNativeDate(this.config.min) ?? undefined
     return undefined
   }
 
   private getMaxDate(): Date | undefined {
     if (this.config.maxYear !== undefined) return new Date(this.config.maxYear, 11, 31)
-    if (isIsoDate(this.config.max)) return isoToNativeDate(this.config.max) ?? undefined
+    if (this.config.max) return isoToNativeDate(this.config.max) ?? undefined
     return undefined
   }
 }
