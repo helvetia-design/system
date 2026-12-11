@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import compression from 'compression'
 import express from 'express'
@@ -580,8 +581,14 @@ type DemoMode = (typeof DEMO_MODES)[number]
 const isDemoStyle = (v: string): v is DemoStyle => (DEMO_STYLES as readonly string[]).includes(v)
 const isDemoMode = (v: string): v is DemoMode => (DEMO_MODES as readonly string[]).includes(v)
 
+// literal URLs so Vercel's file tracing bundles both pages into the function
+const DEMO_PAGES: Record<DemoStyle, URL> = {
+  wc: new URL('./pages/wc.html', import.meta.url),
+  css: new URL('./pages/css.html', import.meta.url),
+}
+
 async function renderDemo(style: DemoStyle, mode: DemoMode, repeat: number): Promise<string> {
-  const page = await readFile(new URL(`./pages/${style}.html`, import.meta.url), 'utf8')
+  const page = await readFile(DEMO_PAGES[style], 'utf8')
   const fragment = page.replace(/<!--repeat-start-->([\s\S]*)<!--repeat-end-->/, (_, main: string) =>
     main.repeat(repeat),
   )
@@ -602,7 +609,22 @@ async function renderDemo(style: DemoStyle, mode: DemoMode, repeat: number): Pro
 
 const app = express()
 
-app.use(compression())
+// Vercel compresses responses itself (brotli, ADR 0045); gzip here would block that
+if (!process.env.VERCEL) app.use(compression())
+
+// Optional HTTP Basic Auth for the hosted demo: any user name, password from DEMO_PASSWORD.
+// Static files on Vercel (public/) are served by the CDN and stay open; they are the public npm bundles.
+const demoPassword = process.env.DEMO_PASSWORD
+if (demoPassword) {
+  const digest = (v: string) => createHash('sha256').update(v).digest()
+  const expected = digest(demoPassword)
+  app.use((req, res, next) => {
+    const [scheme, encoded = ''] = (req.headers.authorization ?? '').split(' ')
+    const password = Buffer.from(encoded, 'base64').toString().split(':').slice(1).join(':')
+    if (scheme === 'Basic' && timingSafeEqual(digest(password), expected)) return next()
+    res.set('WWW-Authenticate', 'Basic realm="Helvetia SSR demo"').status(401).send('Password required')
+  })
+}
 
 app.get('/', async (_req, res) => {
   res.type('html').send(await renderPage())
@@ -626,14 +648,20 @@ app.get('/demo/:style/:mode', async (req, res) => {
 })
 
 // `pnpm copy-assets` stages everything the client needs — the design-system JS
-// chunks plus the tokens/styles CSS — into public, served as-is below. These
+// chunks plus the tokens/styles CSS — into public/assets, served as-is below (on Vercel the
+// CDN serves public/ at the same paths). These
 // filenames aren't content-hashed, so a year-long immutable cache means a
 // client who visited before a design-system upgrade won't see new bytes
 // until the cache expires or they hard-refresh. Acceptable for this demo
 // harness; a real deployment would fingerprint these filenames instead.
-app.use('/assets', express.static('public', { maxAge: '1y', immutable: true }))
+app.use(express.static('public', { maxAge: '1y', immutable: true }))
 
-const port = Number(process.env.PORT ?? 3100)
-app.listen(port, () => {
-  console.log(`integration-ssr listening on http://localhost:${port}`)
-})
+// Vercel runs the exported app as a function; locally it listens
+export default app
+
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT ?? 3100)
+  app.listen(port, () => {
+    console.log(`integration-ssr listening on http://localhost:${port}`)
+  })
+}
