@@ -13,6 +13,13 @@
   "main": "dist/js/base.tokens.js",
   "module": "dist/js/base.tokens.js",
   "style": "dist/css/base.tokens.css",
+  "typesVersions": {
+    "*": {
+      "constants": [
+        "dist/out-tsc/constants.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": "./dist/js/base.tokens.js",
     "./css-preview": "./dist/out-tsc/css-preview.js",
@@ -21,6 +28,10 @@
     "./css/base-override": "./dist/css/base.override.css",
     "./css/orange-vacations": "./dist/css/orange-vacations.tokens.css",
     "./css/orange-vacations-override": "./dist/css/orange-vacations.override.css",
+    "./constants": {
+      "types": "./dist/out-tsc/constants.d.ts",
+      "default": "./dist/out-tsc/constants.js"
+    },
     "./build": {
       "types": "./dist/out-tsc/build.d.ts",
       "default": "./dist/out-tsc/build.js"

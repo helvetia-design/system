@@ -9,6 +9,7 @@ import {
   DsAliasBreakpointDesktopXl,
   DsAliasBreakpointDesktop2Xl,
 } from '@helvetia-design/tokens'
+import { ROOT_FONT_SIZE_PX } from '@helvetia-design/tokens/constants'
 
 interface BreakpointDef {
   min?: string
@@ -16,7 +17,7 @@ interface BreakpointDef {
 }
 
 // Token px -> em, so queries follow the user's default font size (same as the SCSS bp() function).
-const em = (px: number) => `${px / 16}em`
+const em = (px: number) => `${px / ROOT_FONT_SIZE_PX}em`
 
 // md/lg/xl are the size-named prefixes. The rest is deprecated, removed in next major.
 export const breakpoints: Record<string, BreakpointDef> = {

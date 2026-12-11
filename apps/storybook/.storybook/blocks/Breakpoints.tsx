@@ -1,4 +1,5 @@
 import React from 'react'
+import { DsAliasBreakpointLg, DsAliasBreakpointMd, DsAliasBreakpointXl } from '@helvetia-design/tokens'
 
 export const Pixel = ({ children }): React.ReactElement => (
   <pre>
@@ -30,19 +31,19 @@ export const Breakpoints = () => (
       <tr>
         <th style={{ width: '25%' }}>
           sm
-          <br /> up to <Pixel>767px</Pixel>
+          <br /> up to <Pixel>{DsAliasBreakpointMd - 1}px</Pixel>
         </th>
         <th style={{ width: '25%' }}>
           md
-          <br /> from <Pixel>768px</Pixel>
+          <br /> from <Pixel>{DsAliasBreakpointMd}px</Pixel>
         </th>
         <th style={{ width: '25%' }}>
           lg
-          <br /> from <Pixel>1024px</Pixel>
+          <br /> from <Pixel>{DsAliasBreakpointLg}px</Pixel>
         </th>
         <th>
           xl
-          <br /> from <Pixel>1440px</Pixel>
+          <br /> from <Pixel>{DsAliasBreakpointXl}px</Pixel>
         </th>
       </tr>
     </thead>

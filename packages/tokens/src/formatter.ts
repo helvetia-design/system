@@ -665,6 +665,8 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
       const header = await fileHeader({ file, options })
       return (
         header +
+        // px → em in the breakpoint mixins (packages/styles) divides by this.
+        `$ds-root-font-size: ${ROOT_FONT_SIZE_PX}px;\n` +
         formattedVariablesByOrigin({
           format: propertyFormatNames.sass,
           dictionary,

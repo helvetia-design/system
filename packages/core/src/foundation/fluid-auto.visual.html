@@ -1063,8 +1063,16 @@
         ;(function () {
           var badge = document.getElementById('vp-badge')
           var toggle = document.getElementById('mode-toggle')
-          function bp(w) {
-            return w >= 1440 ? 'xl' : w >= 1024 ? 'lg' : w >= 768 ? 'md' : 'sm'
+          // Breakpoints come from the token CSS (--ds-alias-breakpoint-*), so the badge never drifts from them.
+          var rootCss = getComputedStyle(document.documentElement)
+          var steps = ['xl', 'lg', 'md'].map(function (name) {
+            return [name, rootCss.getPropertyValue('--ds-alias-breakpoint-' + name).trim()]
+          })
+          function bp() {
+            for (var i = 0; i < steps.length; i++) {
+              if (matchMedia('(width >= ' + steps[i][1] + ')').matches) return steps[i][0]
+            }
+            return 'sm'
           }
           function update() {
             badge.textContent = window.innerWidth + 'px · ' + bp(window.innerWidth)

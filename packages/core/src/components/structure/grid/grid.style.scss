@@ -9,7 +9,7 @@
  * @variant is-gapless - Removes the gap between columns.
  * @variant is-centered - Centers columns horizontally within the grid.
  * @variant is-vcentered - Vertically centers columns within the grid.
- * @variant @md:is-* - Using any `@md:`/`@lg:`/`@xl:` class makes the grid a size container, so it needs a definite inline width (not shrink-to-fit). Column size and offset from 48em of the grid's container width (also `@lg:` 64em, `@xl:` 90em). Accepts every `is-*` size, offset and `narrow` modifier.
+ * @variant @md:is-* - Using any `@md:`/`@lg:`/`@xl:` class makes the grid a size container, so it needs a definite inline width (not shrink-to-fit). Column size and offset once the grid's own width reaches the `md` breakpoint (`@lg:` and `@xl:` likewise). Accepts every `is-*` size, offset and `narrow` modifier.
  * @variant is-mobile - Forces the grid to behave as flex from the smallest breakpoint up, instead of only from tablet.
  * @variant is-desktop - Only switches to flex layout from the desktop breakpoint up, instead of tablet.
  * @variant is-narrow - Column shrinks to fit its content instead of stretching to fill available space.

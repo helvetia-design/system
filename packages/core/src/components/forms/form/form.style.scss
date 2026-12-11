@@ -9,9 +9,9 @@
  * @variant is-one-quarter - Form column width of 25% (3 out of 12 columns).
  * @variant is-three-quarters - Form column width of 75% (9 out of 12 columns).
  * @variant is-full - Form column width of 100% (full width).
- * @variant @md:is-* - Using any `@md:`/`@lg:`/`@xl:` class makes the form a size container, so it needs a definite inline width. Sizing variants for form columns from 48em of the form's container width.
- * @variant @lg:is-* - Sizing variants for form columns from 64em of the form's container width.
- * @variant @xl:is-* - Sizing variants for form columns from 90em of the form's container width.
+ * @variant @md:is-* - Using any `@md:`/`@lg:`/`@xl:` class makes the form a size container, so it needs a definite inline width. Sizing variants for form columns once the form's own width reaches the `md` breakpoint.
+ * @variant @lg:is-* - Sizing variants for form columns once the form's own width reaches the `lg` breakpoint.
+ * @variant @xl:is-* - Sizing variants for form columns once the form's own width reaches the `xl` breakpoint.
  * @variant tablet:is-* - Deprecated, removed in next major. Viewport-based, use `@md:is-*`.
  * @variant desktop:is-* - Deprecated, removed in next major. Viewport-based, use `@lg:is-*`.
  */

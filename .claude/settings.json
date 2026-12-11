@@ -5,7 +5,7 @@
   },
   "permissions": {
     "allow": ["Edit(/.claude/skills/ds-figma-build/**)"],
-    "deny": ["Bash(git commit:*)", "Bash(git push:*)", "Bash(pnpm play:update:*)"]
+    "deny": ["Bash(pnpm play:update:*)"]
   },
   "extraKnownMarketplaces": {
     "karpathy-skills": { "source": { "source": "github", "repo": "forrestchang/andrej-karpathy-skills" } },

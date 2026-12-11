@@ -124,14 +124,14 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   }
 
   /**
-   * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+   * Defines the column size from the `md` breakpoint and bigger like the grid.
    */
   @Prop()
   @OneOf(CHECKBOX_GROUP_COLUMNS)
   readonly colsMd?: CheckboxGroupColumns
 
   /**
-   * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+   * Defines the column size from the `lg` breakpoint and bigger like the grid.
    */
   @Prop()
   @OneOf(CHECKBOX_GROUP_COLUMNS)

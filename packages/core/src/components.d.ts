@@ -996,11 +996,11 @@ export namespace Components {
          */
         "cols": CheckboxGroupColumns;
         /**
-          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+          * Defines the column size from the `lg` breakpoint and bigger like the grid.
          */
         "colsLg"?: CheckboxGroupColumns;
         /**
-          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+          * Defines the column size from the `md` breakpoint and bigger like the grid.
          */
         "colsMd"?: CheckboxGroupColumns;
         /**
@@ -2728,11 +2728,11 @@ export namespace Components {
          */
         "cols": RadioGroupColumns;
         /**
-          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+          * Defines the column size from the `lg` breakpoint and bigger like the grid.
          */
         "colsLg"?: RadioGroupColumns;
         /**
-          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+          * Defines the column size from the `md` breakpoint and bigger like the grid.
          */
         "colsMd"?: RadioGroupColumns;
         /**
@@ -6529,11 +6529,11 @@ declare namespace LocalJSX {
          */
         "cols"?: CheckboxGroupColumns;
         /**
-          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+          * Defines the column size from the `lg` breakpoint and bigger like the grid.
          */
         "colsLg"?: CheckboxGroupColumns;
         /**
-          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+          * Defines the column size from the `md` breakpoint and bigger like the grid.
          */
         "colsMd"?: CheckboxGroupColumns;
         /**
@@ -8377,11 +8377,11 @@ declare namespace LocalJSX {
          */
         "cols"?: RadioGroupColumns;
         /**
-          * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+          * Defines the column size from the `lg` breakpoint and bigger like the grid.
          */
         "colsLg"?: RadioGroupColumns;
         /**
-          * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+          * Defines the column size from the `md` breakpoint and bigger like the grid.
          */
         "colsMd"?: RadioGroupColumns;
         /**

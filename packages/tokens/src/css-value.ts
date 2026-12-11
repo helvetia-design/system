@@ -1,3 +1,4 @@
+import { ROOT_FONT_SIZE_PX } from './constants.js'
 import { tokenNameToCssVar } from './css-naming.js'
 
 /**
@@ -363,8 +364,7 @@ export const responsiveDimensionValueToCss = (value: unknown): ResponsiveDimensi
   return { mobile: cssMobile, tablet: cssTablet, desktop: cssDesktop }
 }
 
-/** Browser default root font size; every px ↔ rem/em conversion in this package uses it. */
-export const ROOT_FONT_SIZE_PX = 16
+export { ROOT_FONT_SIZE_PX }
 
 /** A px or rem literal in px, or null for any other unit. */
 export const toPx = (value: number, unit: unknown): number | null =>

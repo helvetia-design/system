@@ -3,7 +3,7 @@
 
 /// Breakpoint tokens are px; media queries use em so they follow the user's default font size.
 @function bp($px) {
-  @return math.div($px, 16px) * 1em;
+  @return math.div($px, $ds-root-font-size) * 1em;
 }
 
 // --- Size-named breakpoints (sm 0 · md 768 · lg 1024 · xl 1440) ---

@@ -142,14 +142,14 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   }
 
   /**
-   * Defines the column size from the `md` breakpoint (48em) and bigger like the grid.
+   * Defines the column size from the `md` breakpoint and bigger like the grid.
    */
   @Prop()
   @OneOf(RADIO_GROUP_COLUMNS)
   readonly colsMd?: RadioGroupColumns
 
   /**
-   * Defines the column size from the `lg` breakpoint (64em) and bigger like the grid.
+   * Defines the column size from the `lg` breakpoint and bigger like the grid.
    */
   @Prop()
   @OneOf(RADIO_GROUP_COLUMNS)
