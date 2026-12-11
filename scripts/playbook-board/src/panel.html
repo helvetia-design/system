@@ -3158,9 +3158,10 @@
           await orca.plugin.request('action.launch', {
             action: action.id,
             ...(form.variant ? { variant: form.variant } : {}),
-            name: form.name || undefined,
-            issue: form.issue || undefined,
-            notes: form.notes || undefined,
+            // Orca rejects undefined: send only the filled fields.
+            ...(form.name ? { name: form.name } : {}),
+            ...(form.issue ? { issue: form.issue } : {}),
+            ...(form.notes ? { notes: form.notes } : {}),
             images: form.images,
           })
           Object.assign(form, { name: '', issue: '', notes: '', images: [], busy: false })
@@ -3222,24 +3223,14 @@
             ? field(
                 action.nameLabel || 'Name',
                 'name',
-                h(
-                  'span',
-                  { class: 'combo' },
-                  h('input', {
-                    type: 'text',
-                    list: 'component-names',
-                    autocomplete: 'off',
-                    value: form.name,
-                    placeholder: action.namePlaceholder || '',
-                    ...req('name'),
-                    oninput: event => (form.name = event.target.value),
-                  }),
-                  h(
-                    'datalist',
-                    { id: 'component-names' },
-                    state.components.map(c => h('option', { value: c })),
-                  ),
-                ),
+                h('input', {
+                  type: 'text',
+                  autocomplete: 'off',
+                  value: form.name,
+                  placeholder: action.namePlaceholder || '',
+                  ...req('name'),
+                  oninput: event => (form.name = event.target.value),
+                }),
               )
             : null,
           has('issue')
