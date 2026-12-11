@@ -25,6 +25,8 @@ import {
   Type,
   watchInvalidTextSlot,
   setFormValue,
+  setFormValidity,
+  isEmptyValue,
 } from '@utils'
 import { Field, FieldInterface } from '../../input/field.util'
 import { DsComponentInterface, defaultConfig, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
@@ -243,6 +245,13 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
 
   componentDidRender() {
     this.updatePill()
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: isEmptyValue(this.value),
+      anchor: this.el.shadowRoot?.querySelector('input') ?? undefined,
+    })
   }
 
   formDisabledCallback(disabled: boolean) {

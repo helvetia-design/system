@@ -418,6 +418,10 @@ and [ADR-0043](../../docs/adr/0043-framework-apps-use-shadow-dom.md).
 
 `stencil.config.ts`'s existing `buildStart` hook (the one that already generates `docs/tags.json`) also globs every `*.visual.html` under `src/{blocks,templates,foundation,components}` and writes `docs/visual-pages.json`, copied into `www/visual-pages.json` by the `www` output target's `copy` config. This is the manifest Toky's Live Preview page picker fetches to list selectable pages — `blocks`/`templates` don't exist as directories yet, so they currently contribute nothing, but the glob picks them up automatically once they do.
 
+### Native form validity
+
+Form-associated controls report `valueMissing` through `setFormValidity` (`src/utils/form-control.ts`), so an empty `required` control blocks submit and `reportValidity()` focuses its native element. The message comes from `form-control.i18n.ts` in the configured language. `required` defaults to `true` on many controls, so consumers set `required="false"` where empty is valid. Disabled (including via a disabled fieldset) and readonly controls are exempt. Counter and slider are never empty and never report. A group (`ds-radio-group`, `ds-checkbox-group`) reports for its children and is exempt when all children are disabled. Checkbox, radio and toggle read the language at render time and do not refresh on a runtime language change until the next render.
+
 ## Key Constraints
 
 - **Shadow DOM encapsulation** — Styles do not leak in/out

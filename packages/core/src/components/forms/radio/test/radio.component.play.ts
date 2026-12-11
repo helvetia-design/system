@@ -1,4 +1,14 @@
-import { DsInput, DsPage, DsRadio, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsInput,
+  DsPage,
+  DsRadio,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 const GROUP = `
   <ds-radio-group name="heroes" label="Label">
@@ -970,5 +980,155 @@ test.describe('tile hint reserve', () => {
 
     // hint trigger (24px) + radio gap (0.5rem)
     expect((await labelWidth('plain')) - (await labelWidth('hinted'))).toBe(32)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-radio name="field" value="on" ${attrs}>Radio</ds-radio>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required checked')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+})
+
+test.describe('native validation (group)', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(
+      page,
+      `<ds-radio-group name="field" label="Label" ${attrs}><ds-radio value="steve-rogers">Steve Rogers</ds-radio><ds-radio value="tony-stark">Tony Stark</ds-radio></ds-radio-group>`,
+      { disabledFieldset },
+    )
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="tony-stark"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required and every radio is disabled', async ({ page }) => {
+    await page.mount(`<form><ds-radio-group name="field" label="Label" required>
+      <ds-radio value="a" disabled>A</ds-radio>
+      <ds-radio value="b" disabled>B</ds-radio>
+    </ds-radio-group></form>`)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should follow the selection: invalid, valid, invalid again, and invalid after form.reset()', async ({
+    page,
+  }) => {
+    await mount(page, 'required')
+    const radio = new DsRadio(page.locator('ds-radio[value="tony-stark"]'))
+    expect(await isFormValid(page)).toBe(false)
+
+    await radio.select()
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(true)
+
+    await page.locator('ds-radio-group').evaluate((el: HTMLDsRadioGroupElement) => (el.value = undefined))
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
+
+    await radio.select()
+    await page.waitForChanges()
+    await resetForm(page)
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should refresh the anchor when radios are added to an empty group', async ({ page }) => {
+    await page.mount(`<form><ds-radio-group name="field" label="Label" required></ds-radio-group></form>`)
+    await page.locator('ds-radio-group').evaluate(group => {
+      group.innerHTML = '<ds-radio value="a">A</ds-radio>'
+    })
+    await page.waitForChanges()
+
+    const activeValue = await page.evaluate(() => {
+      ;(document.querySelector('form') as HTMLFormElement).reportValidity()
+      return (document.activeElement as HTMLDsRadioElement | null)?.value
+    })
+
+    expect(activeValue).toBe('a')
+  })
+})
+
+test.describe('native validation (group anchor)', () => {
+  test('should focus the first enabled radio when the form is reported invalid', async ({ page }) => {
+    await page.mount(`<form>
+      <ds-radio-group name="heroes" label="Label" required>
+        <ds-radio value="steve-rogers" disabled>Steve Rogers</ds-radio>
+        <ds-radio value="tony-stark">Tony Stark</ds-radio>
+      </ds-radio-group>
+    </form>`)
+
+    const activeValue = await page.evaluate(() => {
+      ;(document.querySelector('form') as HTMLFormElement).reportValidity()
+      return (document.activeElement as HTMLDsRadioElement | null)?.value
+    })
+
+    expect(activeValue).toBe('tony-stark')
   })
 })

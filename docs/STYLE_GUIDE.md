@@ -375,6 +375,7 @@ export class Checkbox implements DsComponentInterface {
 - `formAssociated: true` also enables the native form-reset lifecycle (`formResetCallback`).
 - Reflect `disabled` (`@Prop({ reflect: true })`), implement `formDisabledCallback(disabled)` into a private `fieldsetDisabled` state, and use an `isDisabled` getter everywhere instead of `disabled`. Only the reflected attribute or a disabled `<fieldset>` keeps the browser from submitting the value.
 - Stencil reads any present boolean attribute on a form-associated component as `true`, so `required="false"` would stay required. Give such boolean props an `@AttrDeserialize('<prop>')` method named `deserialize<Prop>` that returns `deserializeBooleanAttribute(value)` from `@utils`.
+- Report `required` through `setFormValidity(internals, { required, disabled, readonly, empty, anchor })` from `@utils`, called in `componentDidRender()`. Disabled and readonly controls are exempt. `anchor` is the native element the browser focuses on `reportValidity()`. A child in a group (`ds-radio` in `ds-radio-group`, `ds-checkbox` in `ds-checkbox-group`) does not report; the group does.
 
 ### Section Dividers
 

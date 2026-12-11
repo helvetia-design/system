@@ -1,4 +1,14 @@
-import { DsCheckbox, DsInput, DsPage, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsCheckbox,
+  DsInput,
+  DsPage,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 const GROUP = `
   <ds-checkbox-group control name="heroes" label="Label">
@@ -704,5 +714,203 @@ test.describe('links in the label', () => {
     await page.getByText('Label text').click()
 
     await checkbox.assertToBeChecked()
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-checkbox name="field" value="on" ${attrs}>Checkbox</ds-checkbox>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required checked')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+})
+
+test.describe('native validation (group)', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(
+      page,
+      `<ds-checkbox-group name="field" label="Label" control ${attrs}><ds-checkbox value="steve-rogers">Steve Rogers</ds-checkbox><ds-checkbox value="tony-stark">Tony Stark</ds-checkbox></ds-checkbox-group>`,
+      { disabledFieldset },
+    )
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="tony-stark"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+})
+
+const reportAndReadFocusedValue = (page: DsPage) =>
+  page.evaluate(() => {
+    ;(document.querySelector('form') as HTMLFormElement).reportValidity()
+    return (document.activeElement as HTMLDsCheckboxElement | null)?.value
+  })
+
+test.describe('native validation (group without control)', () => {
+  const mount = (page: DsPage, attrs = '', firstChild = '') =>
+    page.mount(`<form>
+      <ds-checkbox-group name="heroes" label="Label" required ${attrs}>
+        <ds-checkbox value="steve-rogers" ${firstChild}>Steve Rogers</ds-checkbox>
+        <ds-checkbox value="tony-stark">Tony Stark</ds-checkbox>
+      </ds-checkbox-group>
+    </form>`)
+
+  test('should make the form invalid when no checkbox is checked', async ({ page }) => {
+    await mount(page)
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when a checkbox is checked', async ({ page }) => {
+    await mount(page, '', 'checked')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should follow the checkboxes when they are checked and unchecked', async ({ page }) => {
+    await mount(page)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox[value="steve-rogers"]'))
+
+    await checkbox.check()
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(true)
+
+    await checkbox.uncheck()
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should follow a checkbox that is checked programmatically', async ({ page }) => {
+    await mount(page)
+
+    await page.locator('ds-checkbox[value="steve-rogers"]').evaluate((el: HTMLDsCheckboxElement) => (el.checked = true))
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid again after form.reset()', async ({ page }) => {
+    await mount(page)
+    await new DsCheckbox(page.locator('ds-checkbox[value="steve-rogers"]')).check()
+
+    await resetForm(page)
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should not count a disabled checked checkbox', async ({ page }) => {
+    await mount(page, '', 'checked disabled')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should focus the first checkbox when the form is reported invalid', async ({ page }) => {
+    await mount(page)
+
+    const activeValue = await reportAndReadFocusedValue(page)
+
+    expect(activeValue).toBe('steve-rogers')
+  })
+
+  test('should focus the first enabled checkbox when the form is reported invalid', async ({ page }) => {
+    await mount(page, '', 'disabled')
+
+    const activeValue = await reportAndReadFocusedValue(page)
+
+    expect(activeValue).toBe('tony-stark')
+  })
+
+  test('should keep the form valid when every checkbox is disabled', async ({ page }) => {
+    await page.mount(`<form><ds-checkbox-group name="heroes" label="Label" required>
+      <ds-checkbox value="a" disabled>A</ds-checkbox>
+      <ds-checkbox value="b" disabled>B</ds-checkbox>
+    </ds-checkbox-group></form>`)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid when the only checked checkbox is removed', async ({ page }) => {
+    await mount(page, '', 'checked')
+    expect(await isFormValid(page)).toBe(true)
+
+    await page.locator('ds-checkbox[value="steve-rogers"]').evaluate(el => el.remove())
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should become invalid when the only checked checkbox is disabled afterwards', async ({ page }) => {
+    await mount(page, '', 'checked')
+
+    await page
+      .locator('ds-checkbox[value="steve-rogers"]')
+      .evaluate((el: HTMLDsCheckboxElement) => (el.disabled = true))
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(false)
   })
 })

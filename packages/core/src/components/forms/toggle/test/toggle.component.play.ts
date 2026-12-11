@@ -1,4 +1,13 @@
-import { DsPage, DsToggle, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsPage,
+  DsToggle,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('dsChange', () => {
   test('should fire dsChange with true when checked', async ({ page }) => {
@@ -331,5 +340,66 @@ test.describe('keyboard', () => {
     await toggle.assertToBeUnchecked()
 
     expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-toggle name="field" value="on" ${attrs}>Toggle</ds-toggle>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required checked')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should follow the toggle: invalid, valid, invalid again, and invalid after form.reset()', async ({ page }) => {
+    await mount(page, 'required')
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    expect(await isFormValid(page)).toBe(false)
+
+    await toggle.check()
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(true)
+
+    await toggle.uncheck()
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
+
+    await toggle.check()
+    await page.waitForChanges()
+    await resetForm(page)
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
   })
 })

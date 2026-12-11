@@ -4426,6 +4426,7 @@ declare global {
         "dsFocus": CheckboxFocusDetail;
         "dsBlur": CheckboxBlurDetail;
         "dsChange": CheckboxChangeDetail;
+        "dsValidityChange": void;
     }
     /**
      * Checkbox renders a checkbox form control for selecting multiple options from a group with optional label and help text.
@@ -6397,6 +6398,7 @@ declare namespace LocalJSX {
           * Emitted when the checkbox has focus.
          */
         "onDsFocus"?: (event: DsCheckboxCustomEvent<CheckboxFocusDetail>) => void;
+        "onDsValidityChange"?: (event: DsCheckboxCustomEvent<void>) => void;
         /**
           * If `true` the element can not mutated, meaning the user can not edit the control.
           * @default false

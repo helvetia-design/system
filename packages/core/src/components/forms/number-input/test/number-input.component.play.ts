@@ -1,4 +1,13 @@
-import { DsNumberInput, DsPage, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsNumberInput,
+  DsPage,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should fire dsInput with numeric value on fill', async ({ page }) => {
@@ -520,5 +529,75 @@ test.describe('native form', () => {
 
     expect(await getFormEntries(page)).toEqual([['field', '42']])
     await expect(input.el).toHaveJSProperty('value', 42)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-number-input name="field" label="Label" ${attrs}></ds-number-input>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="42"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become valid while typing, before blur', async ({ page }) => {
+    await mount(page, 'required')
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.fill('5')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid again when the typed number is cleared before blur', async ({ page }) => {
+    await mount(page, 'required value="5"')
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.fill('')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should count the value 0 as filled', async ({ page }) => {
+    await mount(page, 'required')
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.fill('0')
+    expect(await isFormValid(page)).toBe(true)
+
+    await input.blur()
+    expect(await isFormValid(page)).toBe(true)
   })
 })

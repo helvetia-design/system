@@ -9,7 +9,7 @@ declare const requestAnimationFrame: any
 // Reads the live config directly off `window` instead of importing `useDsConfig` from '@global',
 // which would pull in a module cycle that isn't resolved yet when this file's exports are called
 // eagerly at other modules' top level (e.g. breakpoints.subject.ts -> window-resize.listener.ts).
-const getDsConfig = (): DsConfig | undefined => {
+export const getDsConfig = (): DsConfig | undefined => {
   const win = window as any
   return win && win.DesignSystem && win.DesignSystem.config
 }

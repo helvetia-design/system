@@ -1,4 +1,13 @@
-import { DsDatepicker, DsPage, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsDatepicker,
+  DsPage,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -495,6 +504,67 @@ test.describe('native form', () => {
 
     expect(await getFormEntries(page)).toEqual([['field', '2026-07-13']])
     await date.assertValue('13.07.2026')
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-datepicker name="field" label="Label" ${attrs}></ds-datepicker>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="2026-07-13"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become valid while typing a full date, before blur', async ({ page }) => {
+    await mount(page, 'required')
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.type('13.07.2026')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid again when the typed date is cleared before blur', async ({ page }) => {
+    await mount(page, 'required value="2026-07-13"')
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.nativeInput.click()
+    await date.nativeInput.press('ControlOrMeta+A')
+    await date.nativeInput.press('Backspace')
+
+    expect(await isFormValid(page)).toBe(false)
   })
 })
 

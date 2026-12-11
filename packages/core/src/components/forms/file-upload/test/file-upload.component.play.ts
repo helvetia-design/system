@@ -1,4 +1,4 @@
-import { DsFileUpload, test } from '@helvetia-design/playwright'
+import { DsFileUpload, DsPage, isFormValid, mountInForm, test } from '@helvetia-design/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
 
 const file = (name: string, mimeType = 'text/plain') => ({ name, mimeType, buffer: Buffer.from(name) })
@@ -450,5 +450,81 @@ test.describe('form association', () => {
 
     expect(await readFileNames(page)).toEqual([])
     await component.assertHasNoFileList()
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-file-upload name="field" label="Upload" ${attrs}></ds-file-upload>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and a file is selected', async ({ page }) => {
+    await mount(page, 'required')
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.input.setInputFiles(file('first.txt'))
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid again when the last file is removed', async ({ page }) => {
+    await mount(page, 'required')
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.input.setInputFiles(file('first.txt'))
+    await page.waitForChanges()
+    await component.fileList.locator('li').first().locator('ds-button').click()
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should become invalid again when the value is cleared programmatically', async ({ page }) => {
+    await mount(page, 'required')
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.input.setInputFiles(file('first.txt'))
+    await page.waitForChanges()
+    await component.el.evaluate((el: HTMLDsFileUploadElement) => (el.value = []))
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    expect(await isFormValid(page)).toBe(true)
+    await expect(component.el).toHaveAttribute('disabled', '')
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should reflect disabled set as property', async ({ page }) => {
+    await mount(page, 'required')
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await component.el.evaluate((el: HTMLDsFileUploadElement) => (el.disabled = true))
+    await page.waitForChanges()
+
+    await expect(component.el).toHaveAttribute('disabled', '')
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
   })
 })

@@ -1,4 +1,4 @@
-import { DsSlider, expect, getFormEntries, test } from '@helvetia-design/playwright'
+import { DsPage, DsSlider, expect, getFormEntries, isFormValid, mountInForm, test } from '@helvetia-design/playwright'
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -416,5 +416,16 @@ test.describe('moved in the DOM', () => {
 
     expect(changeSpy).toHaveReceivedEventTimes(1)
     await expect(slider.handle).not.toHaveAttribute('aria-valuenow', '20.0')
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-slider name="field" label="Label" ${attrs}></ds-slider>`, { disabledFieldset })
+
+  test('should keep the form valid when required, because a slider is never empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(true)
   })
 })
