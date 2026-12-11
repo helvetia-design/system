@@ -284,6 +284,27 @@ test('should render loading spinner when loading', async ({ page }) => {
 })
 ```
 
+### Inverted Surface Testing
+
+A component with an `inverted` prop gets a parity test per color/state: the component inside a
+dark surface computes the same styles as with explicit `inverted` (ADR 0045), and differs outside.
+
+```ts
+test('should look as inverted inside a dark surface', async ({ page }) => {
+  await page.mount(`
+    <div style="--ds-surface: inverted"><ds-x id="auto"></ds-x></div>
+    <ds-x id="ref" inverted></ds-x>
+    <ds-x id="plain"></ds-x>
+  `)
+
+  await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), ['--_x-color'])
+  await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), ['--_x-color'])
+})
+```
+
+A dark surface component asserts `surfaceFlag(child)` is `'true'` on slotted content; a light
+fill asserts `'false'`.
+
 ### Slot Testing
 
 **Test each slot:**

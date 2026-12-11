@@ -2,6 +2,7 @@
 @use '../../../hybrid' as hybrid;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
+@use '../../../surface';
 @use './tag-group/tag-group.mixin.scss' as tags;
 
 $use-host: false !default;
@@ -40,6 +41,8 @@ $host-selector: ('#tag');
   */
 
 @mixin basic() {
+  // a tag is a light surface: inside a dark one its close keeps the tag's own look
+  @include surface.light;
   @include unselectable;
 
   display: inline-flex;

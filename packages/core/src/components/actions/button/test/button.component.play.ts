@@ -1,4 +1,14 @@
-import { DsBadge, DsButton, DsPage, expect, getFormEntries, test } from '@helvetia-design/playwright'
+import { BUTTON_COLORS } from '../button.interfaces'
+import {
+  DsBadge,
+  DsButton,
+  DsPage,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  getFormEntries,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should not render a download attribute on a link without download', async ({ page }) => {
@@ -488,6 +498,89 @@ test.describe('inline badge', () => {
   })
 })
 
+test.describe('disabledInteractive', () => {
+  test('should stay focusable and announce as disabled but not activate', async ({ page }) => {
+    await page.mount(`
+      <form id="form"><ds-button id="b" disabled-interactive element-type="submit">Send</ds-button></form>
+      <div id="wrap"><ds-button id="l" disabled-interactive href="#went">Link</ds-button></div>
+    `)
+    await page.evaluate(() => {
+      const w = window as any
+      w.clicks = 0
+      w.dsClicks = 0
+      w.submits = 0
+      document.getElementById('wrap')!.addEventListener('click', () => w.clicks++)
+      document.getElementById('form')!.addEventListener('click', () => w.clicks++)
+      document.getElementById('form')!.addEventListener('submit', () => w.submits++)
+      document.querySelectorAll('ds-button').forEach(b => b.addEventListener('dsClick', () => w.dsClicks++))
+    })
+    const native = page.locator('ds-button#b').locator('button')
+
+    await expect(native).not.toHaveAttribute('disabled')
+    await expect(native).toHaveAttribute('aria-disabled', 'true')
+    await page.keyboard.press('Tab')
+    await expect(native).toBeFocused()
+
+    await native.click({ force: true })
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Space')
+    await page.locator('ds-button#l a').click({ force: true })
+
+    expect(await page.evaluate(() => (window as any).dsClicks)).toBe(0)
+    expect(await page.evaluate(() => (window as any).submits)).toBe(0)
+    expect(page.url()).not.toContain('#went')
+    // the native click still bubbles (listen to dsClick for activation)
+    expect(await page.evaluate(() => (window as any).clicks)).toBeGreaterThan(0)
+  })
+})
+
+test.describe('disabled without disabledInteractive', () => {
+  for (const [name, markup] of [
+    ['plain disabled', `<div id="wrap"><ds-button disabled>X</ds-button></div>`],
+    [
+      'disabledInteractive in a disabled fieldset',
+      `<fieldset disabled id="wrap"><ds-button disabled-interactive>X</ds-button></fieldset>`,
+    ],
+  ]) {
+    test(`should be natively disabled, unfocusable and swallow clicks: ${name}`, async ({ page }) => {
+      await page.mount(markup)
+      await page.evaluate(() => {
+        ;(window as any).clicks = 0
+        document.getElementById('wrap')!.addEventListener('click', () => (window as any).clicks++)
+      })
+      const native = page.locator('ds-button button')
+
+      await expect(native).toHaveAttribute('disabled', '')
+      await page.keyboard.press('Tab')
+      await expect(native).not.toBeFocused()
+      await page.locator('ds-button').click({ force: true })
+      expect(await page.evaluate(() => (window as any).clicks)).toBe(0)
+    })
+  }
+})
+
+test.describe('setFocus', () => {
+  test('should focus the native control, also when disabledInteractive', async ({ page }) => {
+    await page.mount(`<ds-button disabled-interactive>Save</ds-button>`)
+
+    await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => el.setFocus())
+    await expect(page.locator('ds-button button')).toBeFocused()
+  })
+})
+
+test.describe('a11yDescription', () => {
+  test('should expose the text as the inner button description and clear it', async ({ page }) => {
+    await page.mount(`<ds-button>Save</ds-button>`)
+    await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.a11yDescription = 'Foo'))
+    const button = new DsButton(page.locator('ds-button'))
+
+    await expect.poll(() => button.accessibleNameAndDescription()).toEqual({ name: 'Save', description: 'Foo' })
+
+    await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.a11yDescription = ''))
+    await expect.poll(async () => (await button.accessibleNameAndDescription()).description).toBe('')
+  })
+})
+
 test.describe('form data', () => {
   type SubmissionWindow = { submissions: [string, string][][] }
 
@@ -535,5 +628,94 @@ test.describe('form data', () => {
     await page.locator('ds-button button').click()
 
     expect(await submissions(page)).toEqual([[]])
+  })
+
+  test.describe('inverted surface', () => {
+    const PROPS = [
+      '--_button-color-text',
+      '--_button-color-background',
+      '--_button-color-border',
+      '--_button-color-background-hover',
+      '--_button-focus-shadow',
+    ]
+
+    for (const color of BUTTON_COLORS) {
+      for (const state of ['', 'disabled', 'loading']) {
+        test(`should look inverted inside a dark surface: ${color} ${state}`, async ({ page }) => {
+          await page.mount(`
+            <ds-button id="ref" color="${color}" inverted ${state}>A</ds-button>
+            <div style="--ds-surface: inverted"><ds-button id="auto" color="${color}" ${state}>A</ds-button></div>
+          `)
+
+          await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+        })
+      }
+
+      test(`should look inverted inside a dark surface as .ds-button: ${color}`, async ({ page }) => {
+        await page.mount(`
+          <button id="ref" class="ds-button is-${color} is-inverted">A</button>
+          <div style="--ds-surface: inverted"><button id="auto" class="ds-button is-${color}">A</button></div>
+        `)
+
+        await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      })
+    }
+
+    test('should keep its default look outside a dark surface', async ({ page }) => {
+      await page.mount(`
+        <ds-button id="ref" inverted>A</ds-button>
+        <ds-button id="plain">A</ds-button>
+      `)
+
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+
+    test('should keep slotted ds-text in its default look on a white inverted button', async ({ page }) => {
+      await page.mount(`
+        <div style="--ds-surface: inverted">
+          <ds-button><ds-text id="primary">A</ds-text></ds-button>
+          <ds-button inverted><ds-text id="explicit">A</ds-text></ds-button>
+          <ds-button color="secondary"><ds-text id="secondary">A</ds-text></ds-button>
+        </div>
+        <ds-text id="plain">A</ds-text>
+        <ds-text id="inverted" inverted>A</ds-text>
+      `)
+
+      const TEXT = ['--_text-color']
+      await expectSameComputedStyle(page.locator('#primary'), page.locator('#plain'), TEXT)
+      await expectSameComputedStyle(page.locator('#explicit'), page.locator('#plain'), TEXT)
+      await expectSameComputedStyle(page.locator('#secondary'), page.locator('#inverted'), TEXT)
+    })
+
+    test('should turn slotted ds-text inverted on the dark primary fill', async ({ page }) => {
+      await page.mount(`
+        <ds-button><ds-text id="primary">A</ds-text></ds-button>
+        <ds-button color="secondary"><ds-text id="secondary">A</ds-text></ds-button>
+        <ds-button disabled><ds-text id="disabled">A</ds-text></ds-button>
+        <ds-text id="plain">A</ds-text>
+        <ds-text id="inverted" inverted>A</ds-text>
+      `)
+
+      const TEXT = ['--_text-color']
+      await expectSameComputedStyle(page.locator('#primary'), page.locator('#inverted'), TEXT)
+      await expectSameComputedStyle(page.locator('#secondary'), page.locator('#plain'), TEXT)
+      await expectSameComputedStyle(page.locator('#disabled'), page.locator('#plain'), TEXT)
+    })
+
+    test('should reset the surface for its content only when its fill is white', async ({ page }) => {
+      await page.mount(`
+        <ds-button id="ref" inverted>A</ds-button>
+        <div style="--ds-surface: inverted">
+          <ds-button id="primary">A</ds-button>
+          <ds-button id="secondary" color="secondary">A</ds-button>
+        </div>
+      `)
+
+      const flag = (id: string) =>
+        page.locator(id).evaluate(n => getComputedStyle(n).getPropertyValue('--ds-surface').trim())
+      await expect.poll(() => flag('#ref')).toBe('default')
+      await expect.poll(() => flag('#primary')).toBe('default')
+      await expect.poll(() => flag('#secondary')).toBe('inverted')
+    })
   })
 })

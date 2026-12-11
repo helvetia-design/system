@@ -1,7 +1,9 @@
+@use '../../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 
 @use '../../../../vars' as vars;
 @use '../../../../hybrid' as hybrid;
+@use '../../../../surface';
 @use '../../../../typography' as typography;
 
 /**
@@ -327,7 +329,7 @@ $size-aliases: (
 /**
   * Inverted
   */
-:host(.is-inverted) {
+@include surface.host-inverted {
   --mod-list-item-color: var(--ds-list-item-inverted-color-text-base);
   --mod-list-item-color-hover: var(--ds-list-item-inverted-color-text-hover);
   --mod-list-item-color-active: var(--ds-list-item-inverted-color-text-active);
@@ -338,6 +340,11 @@ $size-aliases: (
   --mod-list-item-background-hover: var(--ds-list-item-inverted-background-hover);
   --mod-list-item-background-active: var(--ds-list-item-inverted-background-active);
   --mod-list-item-focus: var(--ds-alias-interaction-focus-color-inverted);
+}
+
+// Colored surface: the resting separator turns primary
+@include surface.host-colored {
+  --mod-list-item-border-color-base: var(--ds-list-item-colored-color-border-base);
 }
 
 /**

@@ -2277,6 +2277,16 @@
             ]
           }
         },
+        "InvertedDanger": {
+          "$type": "color",
+          "$value": "{🌐 Global.🌈 Color.Danger.3}",
+          "$description": "Danger text on a dark surface, e.g. invalid text inside a toast.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "Placeholder": {
           "$type": "color",
           "$value": "{🌐 Global.🌈 Color.Primary.3}",
@@ -2580,6 +2590,18 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "Glow": {
+          "$type": "shadow",
+          "$value": "{🌐 Global.🗂️ Elevation.Shadow.Glow}",
+          "$description": "Light glow around a dark floating surface, e.g. the toast."
+        }
+      },
+      "Drop": {
+        "Elevated": {
+          "$type": "shadow",
+          "$value": "{🌐 Global.🗂️ Elevation.DropShadow.4}",
+          "$description": "Elevated shadow for CSS filter: drop-shadow() (no spread), e.g. a panel with a notch."
         }
       }
     },
@@ -3916,6 +3938,16 @@
             "ALL_SCOPES"
           ]
         }
+      },
+      "PrimaryMuted": {
+        "$type": "color",
+        "$value": "{🌐 Global.🌈 Color.Primary.2}",
+        "$description": "Muted primary tint (primary-2) for an indicator on a dark primary surface, e.g. the info toast icon and progress bar."
+      },
+      "PrimaryDarkest": {
+        "$type": "color",
+        "$value": "{🌐 Global.🌈 Color.Primary.6}",
+        "$description": "Darkest primary (primary-6) used as a surface, e.g. the toast. Follows the brand primary scale."
       }
     },
     "🎬 Action": {
@@ -7068,7 +7100,7 @@
         },
         "Body": {
           "$type": "color",
-          "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "$value": "{🔗 Alias.🔤 Text.Color.White}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:878",
             "com.figma.scopes": [
@@ -7078,7 +7110,7 @@
         },
         "Heading": {
           "$type": "color",
-          "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "$value": "{🔗 Alias.🔤 Text.Color.White}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:879",
             "com.figma.scopes": [
@@ -7088,13 +7120,18 @@
         },
         "Background": {
           "$type": "color",
-          "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
+          "$value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:880",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
           }
+        },
+        "Link": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🔤 Text.Color.White}",
+          "$description": "Link color inside the dark hint panel."
         }
       },
       "Trigger": {
@@ -7176,7 +7213,7 @@
       },
       "Heading": {
         "$type": "typography",
-        "$value": "{🧩 Component.Heading.Level.3}",
+        "$value": "{🧩 Component.Heading.Level.4}",
         "$extensions": {
           "com.figma.variableId": {
             "fontFamily": "VariableID:13:861",
@@ -7228,6 +7265,138 @@
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
+        }
+      },
+      "Info": {
+        "Trigger": {
+          "Color": {
+            "Icon": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+              },
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎨 Surface.PrimaryHover}"
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎨 Surface.PrimaryActive}"
+              }
+            }
+          }
+        },
+        "Color": {
+          "Heading": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}"
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryMuted}"
+          }
+        }
+      },
+      "Success": {
+        "Trigger": {
+          "Color": {
+            "Icon": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.Success}"
+              },
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎨 Surface.SuccessDark}"
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎨 Surface.SuccessDarkest}"
+              }
+            }
+          }
+        },
+        "Color": {
+          "Heading": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}"
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Success}"
+          }
+        }
+      },
+      "Warning": {
+        "Trigger": {
+          "Color": {
+            "Icon": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎨 Surface.WarningDarkest}"
+              },
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.Warning}"
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.Warning}"
+              }
+            }
+          }
+        },
+        "Color": {
+          "Heading": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}"
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.WarningDark}"
+          }
+        }
+      },
+      "Danger": {
+        "Trigger": {
+          "Color": {
+            "Icon": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.Danger}"
+              },
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.DangerDark}"
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.DangerDarker}"
+              }
+            }
+          }
+        },
+        "Color": {
+          "Heading": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}"
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Danger}"
+          }
+        }
+      },
+      "Shadow": {
+        "$type": "shadow",
+        "$value": "{🔗 Alias.🌓 Shadow.Drop.Elevated}",
+        "$description": "Panel shadow, consumed via filter: drop-shadow() so the notch carries it."
+      },
+      "Header": {
+        "Gap": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.SM}",
+          "$description": "Gap between the hint header and its body."
         }
       }
     },
@@ -12710,6 +12879,16 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "ColoredDefault": {
+          "$type": "color",
+          "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "$description": "Default divider color on a colored surface.",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
         }
       },
       "Size": {
@@ -12912,6 +13091,16 @@
           "$value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:1597",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "InvertedDanger": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🔤 Text.Color.InvertedDanger}",
+          "$description": "Invalid icon on a dark surface.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
@@ -15009,17 +15198,18 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1859",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Default notification surface: dark like ds-toast, the same for every state."
           },
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnGreyLight}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1860",
               "com.figma.scopes": [
@@ -15029,13 +15219,18 @@
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnGreyLight}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1861",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+            "$description": "Default notification state color of the icon and the left accent bar, a light tone on the dark surface like ds-toast."
           }
         },
         "Icon": {
@@ -15163,17 +15358,18 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.InfoLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1880",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Info notification surface: dark like ds-toast, the same for every state."
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Info}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1881",
               "com.figma.scopes": [
@@ -15183,13 +15379,18 @@
           },
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnInfoLighter}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1882",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+            "$description": "Info notification state color of the icon and the left accent bar, a light tone on the dark surface like ds-toast."
           }
         }
       },
@@ -15197,17 +15398,18 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1901",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Success notification surface: dark like ds-toast, the same for every state."
           },
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnSuccessLighter}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1902",
               "com.figma.scopes": [
@@ -15217,13 +15419,18 @@
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Success}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1903",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Success}",
+            "$description": "Success notification state color of the icon and the left accent bar, a light tone on the dark surface like ds-toast."
           }
         },
         "Icon": {
@@ -15291,17 +15498,18 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.WarningLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1922",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Warning notification surface: dark like ds-toast, the same for every state."
           },
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnWarningLighter}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1923",
               "com.figma.scopes": [
@@ -15311,13 +15519,18 @@
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Warning}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1924",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.WarningDark}",
+            "$description": "Warning notification state color of the icon and the left accent bar, a light tone on the dark surface like ds-toast."
           }
         },
         "Icon": {
@@ -15385,17 +15598,18 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1943",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Danger notification surface: dark like ds-toast, the same for every state."
           },
           "Text": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnDangerLighter}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1944",
               "com.figma.scopes": [
@@ -15405,13 +15619,18 @@
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1945",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Danger}",
+            "$description": "Danger notification state color of the icon and the left accent bar, a light tone on the dark surface like ds-toast."
           }
         },
         "Icon": {
@@ -16044,6 +16263,11 @@
             ]
           }
         }
+      },
+      "AccentWidth": {
+        "$type": "dimension",
+        "$value": "{🔗 Alias.📏 Size.Track.XS}",
+        "$description": "Thickness of the notification left accent bar."
       }
     },
     "Label": {
@@ -16846,6 +17070,22 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        },
+        "Colored": {
+          "Color": {
+            "Border": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+                "$description": "Separator color of a list item on a colored surface.",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -18335,11 +18575,16 @@
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$description": "Primary snackbar state color of the icon and the left accent border."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2366",
@@ -18366,7 +18611,7 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2376",
               "com.figma.scopes": [
@@ -18376,18 +18621,23 @@
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Success}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2377",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Success}",
+            "$description": "Success snackbar state color of the icon and the left accent border."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2372",
@@ -18414,7 +18664,7 @@
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Info}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2382",
               "com.figma.scopes": [
@@ -18424,18 +18674,23 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.InfoLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2383",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$description": "Info snackbar state color of the icon and the left accent border."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2378",
@@ -18462,7 +18717,7 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.WarningLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2388",
               "com.figma.scopes": [
@@ -18472,18 +18727,23 @@
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Warning}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2389",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
+            "$description": "Warning snackbar state color of the icon and the left accent border. warning-6 (3.2:1 on grey-1; non-text only)."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2384",
@@ -18510,7 +18770,7 @@
           },
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+            "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2394",
               "com.figma.scopes": [
@@ -18520,18 +18780,23 @@
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2395",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Accent": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+            "$description": "Danger snackbar state color of the icon and the left accent border."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2390",
@@ -18672,6 +18937,41 @@
               "ALL_SCOPES"
             ]
           }
+        }
+      },
+      "Color": {
+        "Focus": {
+          "$type": "color",
+          "$value": "{🔗 Alias.✨ Interaction.Focus.Color.Base}",
+          "$description": "Focus ring color of the snackbar."
+        }
+      },
+      "MobileButton": {
+        "Size": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "$description": "Width and height of the square collapsed mobile button (48px)."
+        },
+        "Icon": {
+          "Size": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.📏 Size.Icon.Fixed}",
+            "$description": "State icon size inside the collapsed mobile button."
+          }
+        },
+        "BrandIcon": {
+          "Size": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Size.32}",
+            "$description": "Brand icon size inside the collapsed mobile button (32px)."
+          }
+        }
+      },
+      "Accent": {
+        "Width": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Track.XS}",
+          "$description": "Thickness of the snackbar left accent border."
         }
       }
     },
@@ -19422,38 +19722,41 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
+            "$value": "{🧩 Component.Toast.Color.Background}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2449",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Background. Removed in the next major."
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🧩 Component.Toast.Color.Heading}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2450",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Heading. Removed in the next major."
           },
           "Body": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnGreyLight}",
+            "$value": "{🧩 Component.Toast.Color.Body}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2451",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Body. Removed in the next major."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🧩 Component.Toast.Border}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2446",
@@ -19463,20 +19766,22 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated: use Toast.Border. Removed in the next major."
         },
         "Progress": {
           "Track": {
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.PrimarySubtle}",
+                "$value": "{🧩 Component.Toast.Info.Progress.Track.Color.Background}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2452",
                   "com.figma.scopes": [
                     "ALL_SCOPES"
                   ]
-                }
+                },
+                "$description": "Deprecated: use Toast.Info.Progress.Track.Color.Background. Removed in the next major."
               }
             }
           },
@@ -19484,13 +19789,14 @@
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.Primary}",
+                "$value": "{🧩 Component.Toast.Info.Progress.Bar.Color.Background}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2453",
                   "com.figma.scopes": [
                     "ALL_SCOPES"
                   ]
-                }
+                },
+                "$description": "Deprecated: use Toast.Info.Progress.Bar.Color.Background. Removed in the next major."
               }
             }
           }
@@ -19500,38 +19806,46 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
+            "$value": "{🧩 Component.Toast.Color.Background}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2457",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Background. Removed in the next major."
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Success}",
+            "$value": "{🧩 Component.Toast.Color.Heading}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2458",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Heading. Removed in the next major."
           },
           "Body": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnSuccessLighter}",
+            "$value": "{🧩 Component.Toast.Color.Body}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2459",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Body. Removed in the next major."
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Success}",
+            "$description": "Success toast icon color, a light tone on the dark toast surface."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🧩 Component.Toast.Border}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2454",
@@ -19541,14 +19855,15 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated: use Toast.Border. Removed in the next major."
         },
         "Progress": {
           "Track": {
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.SuccessLight}",
+                "$value": "{🔗 Alias.🎨 Surface.SuccessDarker}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2460",
                   "com.figma.scopes": [
@@ -19562,7 +19877,7 @@
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.SuccessDarkest}",
+                "$value": "{🔗 Alias.🎨 Surface.Success}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2461",
                   "com.figma.scopes": [
@@ -19577,7 +19892,7 @@
       "Info": {
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🧩 Component.Toast.Border}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2462",
@@ -19587,38 +19902,47 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated: use Toast.Border. Removed in the next major."
         },
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.InfoLighter}",
+            "$value": "{🧩 Component.Toast.Color.Background}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2465",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Background. Removed in the next major."
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Info}",
+            "$value": "{🧩 Component.Toast.Color.Heading}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2466",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Heading. Removed in the next major."
           },
           "Body": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnInfoLighter}",
+            "$value": "{🧩 Component.Toast.Color.Body}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2467",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Body. Removed in the next major."
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+            "$description": "Info toast icon color, a light tone on the dark toast surface."
           }
         },
         "Progress": {
@@ -19626,7 +19950,7 @@
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.InfoLight}",
+                "$value": "{🔗 Alias.🎨 Surface.PrimaryLight}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2468",
                   "com.figma.scopes": [
@@ -19640,7 +19964,7 @@
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.InfoDarkest}",
+                "$value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2469",
                   "com.figma.scopes": [
@@ -19656,38 +19980,46 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.WarningLighter}",
+            "$value": "{🧩 Component.Toast.Color.Background}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2473",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Background. Removed in the next major."
           },
           "Body": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnWarningLighter}",
+            "$value": "{🧩 Component.Toast.Color.Body}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2474",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Body. Removed in the next major."
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Warning}",
+            "$value": "{🧩 Component.Toast.Color.Heading}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2475",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Heading. Removed in the next major."
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.WarningDark}",
+            "$description": "Warning toast icon color, a light tone on the dark toast surface."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🧩 Component.Toast.Border}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2470",
@@ -19697,14 +20029,15 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated: use Toast.Border. Removed in the next major."
         },
         "Progress": {
           "Track": {
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.WarningLight}",
+                "$value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2476",
                   "com.figma.scopes": [
@@ -19718,7 +20051,7 @@
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
+                "$value": "{🔗 Alias.🎨 Surface.WarningDark}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2477",
                   "com.figma.scopes": [
@@ -19734,38 +20067,46 @@
         "Color": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+            "$value": "{🧩 Component.Toast.Color.Background}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2481",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Background. Removed in the next major."
           },
           "Heading": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+            "$value": "{🧩 Component.Toast.Color.Heading}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2482",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Heading. Removed in the next major."
           },
           "Body": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.OnDangerLighter}",
+            "$value": "{🧩 Component.Toast.Color.Body}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2483",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use Toast.Color.Body. Removed in the next major."
+          },
+          "Icon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Danger}",
+            "$description": "Danger toast icon color, a light tone on the dark toast surface."
           }
         },
         "Border": {
           "$type": "border",
-          "$value": "{🔗 Alias.▭ Border.Composite.None}",
+          "$value": "{🧩 Component.Toast.Border}",
           "$extensions": {
             "com.figma.variableId": {
               "color": "VariableID:13:2478",
@@ -19775,14 +20116,15 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated: use Toast.Border. Removed in the next major."
         },
         "Progress": {
           "Track": {
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.DangerLight}",
+                "$value": "{🔗 Alias.🎨 Surface.DangerDarkest}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2484",
                   "com.figma.scopes": [
@@ -19796,7 +20138,7 @@
             "Color": {
               "Background": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎨 Surface.DangerDarkest}",
+                "$value": "{🔗 Alias.🎨 Surface.Danger}",
                 "$extensions": {
                   "com.figma.variableId": "VariableID:13:2485",
                   "com.figma.scopes": [
@@ -19903,6 +20245,30 @@
             "ALL_SCOPES"
           ]
         }
+      },
+      "Color": {
+        "Background": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "$description": "Toast surface, the same for every state."
+        },
+        "Heading": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🔤 Text.Color.White}"
+        },
+        "Body": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🔤 Text.Color.White}"
+        }
+      },
+      "Border": {
+        "$type": "border",
+        "$value": "{🔗 Alias.▭ Border.Composite.None}"
+      },
+      "Glow": {
+        "$type": "shadow",
+        "$value": "{🔗 Alias.🌓 Shadow.Box.Glow}",
+        "$description": "Glow layered with the toast shadow."
       }
     },
     "Tag": {
@@ -24807,6 +25173,18 @@
                 ],
                 "com.figma.variableId": "VariableID:471:1022"
               }
+            },
+            "Colored": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+                "$description": "Bottom line color of a list row on a colored surface.",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
             }
           },
           "Background": {
@@ -26914,6 +27292,13 @@
           ],
           "com.figma.variableId": "VariableID:410:1009"
         }
+      },
+      "Arrow": {
+        "Size": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Arrow.Base}",
+          "$description": "Width and height of the tooltip arrow; matches the popup arrow."
+        }
       }
     },
     "Table": {
@@ -27929,6 +28314,16 @@
           "$value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3351",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "InvertedDanger": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🔤 Text.Color.InvertedDanger}",
+          "$description": "Invalid text on a dark surface.",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
@@ -32071,6 +32466,38 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "Glow": {
+          "$type": "shadow",
+          "$value": {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.5,
+              "hex": "#FFFFFF"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "rem"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "rem"
+            },
+            "blur": {
+              "value": 1.5,
+              "unit": "rem"
+            },
+            "spread": {
+              "value": 0.25,
+              "unit": "rem"
+            }
+          },
+          "$description": "White glow (0 0 24px 4px, 50% white) that lifts a dark surface off a dark page."
         }
       },
       "ZIndex": {
@@ -32235,6 +32662,40 @@
               "ALL_SCOPES"
             ]
           }
+        }
+      },
+      "DropShadow": {
+        "4": {
+          "$type": "shadow",
+          "$value": {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.027450980392156862,
+                0.2235294117647059
+              ],
+              "alpha": 0.15,
+              "hex": "#000739"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "rem"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "rem"
+            },
+            "blur": {
+              "value": 1.875,
+              "unit": "rem"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "rem"
+            }
+          },
+          "$description": "Elevation 4 without the spread term, so it is valid inside CSS filter: drop-shadow()."
         }
       }
     },

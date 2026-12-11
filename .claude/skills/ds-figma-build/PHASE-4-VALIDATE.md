@@ -37,10 +37,11 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
 .claude/skills/ds-figma-build/scripts/figma-check-set.mjs <name>` prints read-only
      `use_figma` code; pass it as `code` unchanged. It checks every set of the family (the owner's
      and every sub-component's mapping file), per set: axes and options, every variant combination
-     (blocked / interactive), text properties (default, binding on every variant), reactions,
-     paint bindings to library variables, numeric bindings, conditional layers (`figmaCheck:` in
-     the mapping file — a layer that exists only in some variants, e.g. `tooltip-anchor`, needs an
-     entry there, or it isn't checked). `review` rows (unbound numbers) are a `fail` unless the
+     (blocked / interactive), text properties (default, binding on every variant), reactions
+     (`blocked` when `node.reactions` can't be read — 4e), paint bindings to library variables,
+     numeric bindings, conditional layers (`figmaCheck:` in the mapping file — a layer that
+     exists only in some variants, e.g. `tooltip-anchor`, needs an entry there, or it isn't
+     checked). `review` rows (unbound numbers) are a `fail` unless the
      mapping file's `tokens:` lists that value as `bind: false`. Sets of one mapping file with
      different variant props (rule 1 split) declare `axes:` per set — see
      `examples/mapping-file-format.md` → "`axes` on a set entry".
@@ -129,6 +130,8 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
    exactly the listed reactions (trigger type, `CHANGE_TO`, instant), each pointing at the variant
    with the same other axes (component states included) and the target `state`; every other
    variant has none. Report found vs. expected counts per set.
+   A `blocked` reactions row (`node.reactions` unreadable, as 08–09.12.2026) means 4e is
+   `blocked`: report it so and re-run 4e in a later run.
 5. **Check the component set's layout against the template** (`🗂️ Template / Category` →
    `Labeled component set` in `PHASE-3-BUILD.md`):
    a. **Outer stroke and grid dividers**, per set. Find the set's own `Grid` through its parent

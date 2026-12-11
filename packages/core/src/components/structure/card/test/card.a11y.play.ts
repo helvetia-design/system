@@ -118,3 +118,26 @@ test.describe('badge + label slots', () => {
     await a11y('ds-card')
   })
 })
+
+// Primary is a dark surface: slotted DS components without `inverted` must still pass contrast
+test('primary surface with plain children', async ({ page, a11y }) => {
+  await page.mount(`
+    <ds-card color="primary">
+      <ds-card-header>
+        <ds-card-title>Heading</ds-card-title>
+        <ds-card-subtitle>Subtitle</ds-card-subtitle>
+        <ds-close></ds-close>
+      </ds-card-header>
+      <ds-card-content>
+        <ds-text>Text with <a class="ds-link" href="#x">a link</a>.</ds-text>
+        <ds-tag>Tag</ds-tag>
+        <ds-text invalid>Invalid text</ds-text>
+      </ds-card-content>
+      <ds-card-actions>
+        <ds-button color="secondary">Button</ds-button>
+        <ds-button color="tertiary">Button</ds-button>
+        <ds-button>Button</ds-button>
+      </ds-card-actions>
+    </ds-card>`)
+  await a11y('ds-card')
+})

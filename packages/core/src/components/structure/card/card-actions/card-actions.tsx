@@ -11,6 +11,7 @@ import { DsComponentInterface } from '@global'
  */
 @Component({
   tag: 'ds-card-actions',
+  styleUrl: 'card-actions.host.scss',
   shadow: true,
 })
 export class CardActions implements DsComponentInterface {

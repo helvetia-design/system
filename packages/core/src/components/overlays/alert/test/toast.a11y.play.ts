@@ -26,25 +26,35 @@ test.describe('live region', () => {
     await a11y('ds-toast')
   })
 
-  test('region is alert/assertive and excludes close and action', async ({ page }) => {
-    await page.mount(`<ds-toast closable action="Undo" heading="Information">Your changes have been saved.</ds-toast>`)
-    const component = new DsToast(page.locator('ds-toast'))
-    const region = component.liveRegion
-    const closeName = await accessibleName(component.el.locator('ds-close').getByRole('button'))
+  // role="alert" is for danger only; every other toast is a polite status (ADR 0044).
+  const ROLE_CASES = [
+    { color: undefined, role: 'status' },
+    { color: 'danger', role: 'alert' },
+  ] as const
 
-    await expect(component.el).not.toHaveAttribute('role')
-    await expect(region).toHaveCount(1)
-    await expect(region).toHaveAttribute('role', 'alert')
-    await expect(region).toHaveAttribute('aria-live', 'assertive')
-    await expect(region.getByRole('status')).toHaveCount(0)
-    await expect(region.getByRole('alert')).toHaveCount(0)
-    const snapshot = await region.ariaSnapshot()
-    expect(snapshot).toMatch(/Information/)
-    expect(snapshot).toMatch(/Your changes have been saved/)
-    expect(snapshot).not.toContain(closeName)
-    expect(snapshot).not.toMatch(/Undo/)
-    await expect(component.el.getByRole('button', { name: closeName })).toHaveCount(1)
-    await expect(component.el.getByRole('button', { name: 'Undo' })).toHaveCount(1)
+  ROLE_CASES.forEach(({ color, role }) => {
+    test(`${color ?? 'default'}: region is ${role} and excludes close and action`, async ({ page }) => {
+      const colorAttr = color ? ` color="${color}"` : ''
+      await page.mount(
+        `<ds-toast${colorAttr} closable action="Undo" heading="Information">Your changes have been saved.</ds-toast>`,
+      )
+      const component = new DsToast(page.locator('ds-toast'))
+      const region = component.liveRegion
+      const closeName = await accessibleName(component.el.locator('ds-close').getByRole('button'))
+
+      await expect(component.el).not.toHaveAttribute('role')
+      await expect(region).toHaveCount(1)
+      await expect(region).toHaveAttribute('role', role)
+      await expect(region.getByRole('status')).toHaveCount(0)
+      await expect(region.getByRole('alert')).toHaveCount(0)
+      const snapshot = await region.ariaSnapshot()
+      expect(snapshot).toMatch(/Information/)
+      expect(snapshot).toMatch(/Your changes have been saved/)
+      expect(snapshot).not.toContain(closeName)
+      expect(snapshot).not.toMatch(/Undo/)
+      await expect(component.el.getByRole('button', { name: closeName })).toHaveCount(1)
+      await expect(component.el.getByRole('button', { name: 'Undo' })).toHaveCount(1)
+    })
   })
 
   test('close tooltip stays hidden (F8)', async ({ page }) => {
@@ -157,4 +167,22 @@ test.describe('keyboard', () => {
     await page.locator('#after').focus()
     await expect(toast).toHaveCount(0, { timeout: 5000 })
   })
+})
+
+test('inverted surface: slotted DS components', async ({ page, a11y }) => {
+  await page.mount(`<ds-toast heading="Information">
+      <ds-heading level="h5">Heading</ds-heading>
+      <ds-text>Text with <a class="ds-link" href="#x">a link</a>.</ds-text>
+      <ds-text invalid>Invalid</ds-text>
+      <ds-icon name="edit" invalid></ds-icon>
+      <ul class="unordered-list"><li>Native list item</li></ul>
+      <ds-divider></ds-divider>
+      <ds-icon name="edit"></ds-icon>
+      <ds-tag closable>Tag</ds-tag>
+      <ds-button>Primary</ds-button>
+      <ds-button color="secondary"><ds-text inline>Slotted</ds-text></ds-button>
+      <ds-button color="tertiary">Tertiary</ds-button>
+      <ds-button color="link">Link</ds-button>
+    </ds-toast>`)
+  await a11y('ds-toast')
 })

@@ -2,6 +2,7 @@
 @use '../../../hybrid' as hybrid;
 @use '../../../vars' as vars;
 @use '../../../typography' as typography;
+@use '../../../surface';
 @use '../../actions/button/button-group/button-group.mixin.scss' as button-group;
 @use './card-header/card-header.mixin.scss' as card-header;
 
@@ -18,6 +19,12 @@ $host-selector: ('#card');
  */
 
 @include vars.hybrid($name, $css-selector, $use-host) {
+  // light fill: content keeps the default look, also inside a dark surface (ADR 0045)
+  @include surface.light;
+  // a nested card must not inherit its parent's color modifiers (e.g. a white card in a primary card)
+  --mod-card-color-background: initial;
+  --mod-card-color-text: initial;
+  --mod-card-color-border: initial;
   @include vars.local(card-color-background, var(--ds-card-color-default-background));
   @include vars.local(card-color-text, var(--ds-card-color-default-text));
   @include vars.local(card-color-border, var(--ds-card-color-default-border));
@@ -236,6 +243,14 @@ $backgrounds: (
   --mod-card-color-background: var(--ds-card-color-#{$color}-background);
   --mod-card-color-text: var(--ds-card-color-#{$color}-text);
   --mod-card-color-border: var(--ds-card-color-#{$color}-border, none);
+
+  // primary is the one dark fill: slotted DS components switch to their inverted look.
+  // Every other fill except dashed (white) is colored: separators turn primary.
+  @if $color == 'primary' {
+    @include surface.dark;
+  } @else if $color != 'dashed' {
+    @include surface.colored;
+  }
 }
 
 @each $color in $backgrounds {

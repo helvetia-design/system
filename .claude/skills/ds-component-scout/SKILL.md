@@ -5,7 +5,7 @@ description: Analyze a component marked on another website (URL + CSS selector) 
 
 # ds-component-scout
 
-Turn one marked element of a foreign page into a brief the DS team can build from. You analyze;
+Turn one marked element of a foreign page into a brief a playbook can build from. You analyze;
 you write no production code. Everything you write goes to `docs/plans/scout/<name>/` and
 `docs/plans/components/<name>-brief.md` (both gitignored).
 
@@ -127,7 +127,7 @@ sits: `ds-link-list`, not `ds-homepage-links`). Check none exists:
 ## 6. Render the recipe
 
 Before writing the brief, render the recipe on the run's dev server
-(`localhost:4000/playground.html`; run `pnpm styles` first if `packages/core/www/assets/css` is
+(`localhost:${DS_PORT:-4000}/playground.html`; run `pnpm styles` first if `packages/core/www/assets/css` is
 stale). The server is the playbook's (`pnpm start:test`): never start or stop it; none running →
 `BLOCKED`. Use Playwright, with a script in the scratchpad or the MCP, at the same 4 widths. Compare
 against the source screenshots and measure with `getBoundingClientRect` and computed styles:

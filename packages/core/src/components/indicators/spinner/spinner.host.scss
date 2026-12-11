@@ -1,5 +1,7 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
+@use '../../../surface';
 @use '../../../typography' as typo;
 
 /**
@@ -23,7 +25,7 @@
  * @prop --spinner-label-text-decoration: Text decoration of the visible label.
  * @prop --spinner-label-text-transform: Text transform of the visible label.
  * @prop --spinner-label-color-text: Text color of the visible label.
- * @prop --spinner-logo-color: Overrides the animated logo's fill color (read via JS, not CSS cascade — see spinner.tsx getColor()).
+ * @prop --spinner-logo-color: Overrides the animated logo's fill color (read via JS from the cascade — see spinner.tsx getColor()).
  * @prop --spinner-animation-duration: Duration of the spinner animation.
  * @prop --spinner-animation-easing: Easing function of the spinner animation.
  */
@@ -43,6 +45,8 @@
   @include vars.local(spinner-label-gap-bottom, var(--ds-spinner-label-gap-bottom));
   @include typo.local(spinner-label, 'spinner-label-typo');
   @include vars.local(spinner-label-color-text, var(--ds-spinner-label-color-primary));
+  // read by getColor() in JS, so the surface twin reaches the logo too
+  @include vars.local(spinner-logo-color, var(--ds-spinner-logo-color-primary));
 }
 
 /**
@@ -158,7 +162,8 @@
   --mod-spinner-circle-thickness: var(--ds-spinner-circle-thickness-sm);
 }
 
-:host(.is-inverted) {
+@include surface.host-inverted {
+  --mod-spinner-logo-color: var(--ds-spinner-logo-color-inverted);
   --mod-spinner-circle-background-color: var(--ds-spinner-circle-inverted-background);
   --mod-spinner-circle-progress-color: var(--ds-spinner-circle-inverted-progress);
   --mod-spinner-label-color-text: var(--ds-spinner-label-color-inverted);

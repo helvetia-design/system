@@ -6,7 +6,7 @@ export abstract class Subject<TObserver, TData = undefined> {
   attach(observer: TObserver): void {
     const isExist = this.observers.includes(observer)
     if (isExist) {
-      return console.log('Subject: Observer has been attached already.')
+      return
     }
 
     this.observers.push(observer)
@@ -15,7 +15,7 @@ export abstract class Subject<TObserver, TData = undefined> {
   detach(observer: TObserver): void {
     const observerIndex = this.observers.indexOf(observer)
     if (observerIndex === -1) {
-      return console.log('Subject: Nonexistent observer.')
+      return
     }
 
     this.observers.splice(observerIndex, 1)

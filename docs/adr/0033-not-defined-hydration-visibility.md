@@ -8,7 +8,7 @@ Date: 2026-09-24
 
 ## Status
 
-Accepted
+Accepted. [ADR 0044](0044-shadow-root-reset-in-component-styles.md) keeps the gate in the document stylesheet only; it no longer ships inside shadow roots.
 
 ## Context
 

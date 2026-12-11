@@ -11,7 +11,7 @@ holds the how. The `## Steps` list is also the status board.
 
 ## Run it
 
-1. `node scripts/fellowship-board/board.mjs start ds-new ds-<name>` — prints the steps.
+1. `node scripts/playbook-board/board.mjs start ds-new ds-<name>` — prints the steps.
    Then start the dev server once, in the background: `pnpm start:test` (port 4000). It stays
    up for the whole run and is stopped at the end; every step tests and measures against it.
 2. Work the steps in order. A step whose skill you load moves on the board by itself; a

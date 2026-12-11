@@ -45,6 +45,12 @@ misclassified every real component token (`--ds-button-*`) as a global and was r
 - Format: Unicode dashes, correct spacing
 - Sections appear in order: PUBLIC PROPERTY API → LIFECYCLE → PUBLIC LISTENERS → PUBLIC METHODS → EVENT HANDLERS → PRIVATE METHODS → RENDER
 
+**Inverted surface** (SCSS, ADR 0045)
+
+- No bare `.is-inverted` selector: an inverted look goes through `surface.host-inverted` /
+  `surface.inverted`, so it also switches inside a dark surface. `:not(.is-inverted)` is fine;
+  `// ds-surface: explicit-only — <reason>` on or above the line opts out (STYLE_GUIDE "Inverted look").
+
 **Prop Validation**
 
 - Every `@Prop()` has a matching validation decorator (`@Type` / `@OneOf`)

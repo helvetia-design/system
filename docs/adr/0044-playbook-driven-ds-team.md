@@ -1,6 +1,6 @@
 # 44. The DS team runs playbooks, not role agents
 
-Package: repository (`.claude/`, `docs/agents/`, `scripts/fellowship-board`)
+Package: repository (`.claude/`, `docs/agents/`, `scripts/playbook-board`)
 
 Kind: process
 
@@ -30,7 +30,7 @@ context bloat, parallel fresh contexts or conflicting instructions.
 - **A playbook is a skill.** One per request type: `ds-new`, `ds-fix`, `ds-feature`, `ds-figma`,
   `ds-deprecate`, `ds-remove`, `ds-recreate`, `ds-spec`, `ds-triage`, `ds-review-pr`, `ds-rescue-pr`, `ds-ci-triage`,
   `ds-audit-sweep`. The skill folder is the slash command. Its `## Steps` list names `ds-*` skills
-  in order and is the single source for both the model and the status board. `AGENTS.md` keeps
+  in order and is the single source for both the model and the status board. `CLAUDE.md` keeps
   only the routing table.
 - **The main session executes.** Every step runs in the session, loading its skill. Domain
   knowledge stays in the `ds-*` skills; what the agent files held beyond their skill tables moved
@@ -49,7 +49,7 @@ context bloat, parallel fresh contexts or conflicting instructions.
 - **Gates are resume points.** State is on disk (brief, plans, findings, board), so the human may
   `/clear` at any gate; `board.mjs resume <component>` moves the board to the new session and
   prints the files to read.
-- **The board follows steps, not agents.** `scripts/fellowship-board` parses `## Steps`; a
+- **The board follows steps, not agents.** `scripts/playbook-board` parses `## Steps`; a
   `Skill` hook starts a main step, an `Agent` dispatch whose description starts with the step
   label starts a review/isolate item, `SubagentStop` finishes it. Cards show the context size
   each step ended at. Plugin 0.2.0.
