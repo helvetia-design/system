@@ -215,9 +215,9 @@ AlertButtonsHtml.storyName = '🌍 Alert Buttons'
 export const SquareButtons = Story({
   ...withRender(
     () => `<ds-button-group>
-  <ds-button square icon="plus"></ds-button>
-  <ds-button square color="secondary" icon="plus"></ds-button>
-  <ds-button square color="tertiary" icon="plus"></ds-button>
+  <ds-button square icon="plus" a11y-label="Add coverage"></ds-button>
+  <ds-button square color="secondary" icon="plus" a11y-label="Add coverage"></ds-button>
+  <ds-button square color="tertiary" icon="plus" a11y-label="Add coverage"></ds-button>
 </ds-button-group>`,
   ),
 })
@@ -226,13 +226,13 @@ SquareButtons.storyName = '🧩 Square Buttons'
 export const SquareButtonsHtml = Story({
   ...withRender(
     () => `<div class="ds-buttons">
-  <button class="ds-button is-square">
+  <button class="ds-button is-square" aria-label="Add coverage">
     <ds-icon name="plus"></ds-icon>
   </button>
-  <button class="ds-button is-square is-secondary">
+  <button class="ds-button is-square is-secondary" aria-label="Add coverage">
     <ds-icon name="plus"></ds-icon>
   </button>
-  <button class="ds-button is-square is-tertiary">
+  <button class="ds-button is-square is-tertiary" aria-label="Add coverage">
     <ds-icon name="plus"></ds-icon>
   </button>
 </div>`,
@@ -294,14 +294,14 @@ export const ButtonGroupAsRow = Story({
   ...withRender(
     () => `<div class="ds-stack">
   <div class="ds-buttons as-row">
-    <button class="ds-button is-scondary">
+    <button class="ds-button is-secondary">
       <ds-icon name="caret-left"></ds-icon>
       Back
     </button>
     <button class="ds-button">Next</button>
   </div>
   <div class="ds-buttons as-row">
-    <button class="ds-button is-square">
+    <button class="ds-button is-square" aria-label="Previous step">
       <ds-icon name="caret-left"></ds-icon>
     </button>
     <button class="ds-button">Next</button>

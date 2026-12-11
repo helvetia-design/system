@@ -82,6 +82,38 @@ test.describe('component', () => {
     expect(didDismiss).toHaveReceivedEventTimes(1)
   })
 
+  test('should close when press and release both happen on the backdrop', async ({ page }) => {
+    await page.mount(`
+      <ds-drawer id="drawer" label="Drawer" open>
+        <p>Content</p>
+      </ds-drawer>
+    `)
+    const dsDrawer = new DsDrawer(page.locator('ds-drawer'))
+    await dsDrawer.assertToBeOpen()
+
+    await page.mouse.click(5, 5)
+
+    await dsDrawer.assertToBeClosed()
+  })
+
+  test('should not close when a drag starts inside the panel and ends on the backdrop', async ({ page }) => {
+    await page.mount(`
+      <ds-drawer id="drawer" label="Drawer" open>
+        <p id="content">Content</p>
+      </ds-drawer>
+    `)
+    const dsDrawer = new DsDrawer(page.locator('ds-drawer'))
+    await dsDrawer.assertToBeOpen()
+
+    await page.locator('#content').hover()
+    await page.mouse.down()
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
+    await page.waitForChanges()
+
+    await dsDrawer.assertToBeOpen()
+  })
+
   test('should render close button when closable=true', async ({ page }) => {
     await page.mount(`
       <ds-drawer id="drawer" label="Drawer">

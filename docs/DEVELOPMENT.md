@@ -149,9 +149,9 @@ pnpm lint && pnpm format && pnpm spell
 
 ## Claude Code Skills
 
-This repository includes **Claude Code skills** — specialized AI-powered tools for component development — and a team of specialist agents that use them.
+This repository includes **Claude Code skills** — specialized AI-powered tools for component development — and playbooks that run them in order.
 
-For the agents, the skills each one owns, and the workflows for a new component, a bug fix and a feature, see [agents/ds-team.md](agents/ds-team.md). How to test the published consumer installer (`npx @helvetia-design/skills add`) is in [packages/skills/CONTEXT.md](../packages/skills/CONTEXT.md#testing).
+For the playbooks (`/ds-new`, `/ds-fix`, `/ds-feature`, …) see the DS team section of the root `AGENTS.md`; for the rules every run holds to, see [agents/ds-rules.md](agents/ds-rules.md). How to test the published consumer installer (`npx @helvetia-design/skills add`) is in [packages/skills/CONTEXT.md](../packages/skills/CONTEXT.md#testing).
 
 ## Versioning and Publishing
 

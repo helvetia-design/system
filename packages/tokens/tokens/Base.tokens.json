@@ -18315,6 +18315,7 @@
           "Style": {
             "$type": "string",
             "$value": "{🔗 Alias.▭ Border.Style.Solid}",
+            "$description": "Deprecated: no effect since the spinner circle is an SVG stroke; no replacement. Will be removed in the next major release.",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2400",
               "com.figma.scopes": [
@@ -23339,7 +23340,7 @@
           },
           "Disabled": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Disabled}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Grey}",
             "$description": "Summary text color of a disabled accordion.",
             "$extensions": {
               "com.figma.scopes": [
@@ -23575,7 +23576,7 @@
           },
           "Disabled": {
             "$type": "color",
-            "$value": "{🧩 Component.Icon.Color.Disabled}",
+            "$value": "{🔗 Alias.🔤 Text.Color.Grey}",
             "$description": "Color of the expand/collapse marker of a disabled accordion.",
             "$extensions": {
               "com.figma.scopes": [

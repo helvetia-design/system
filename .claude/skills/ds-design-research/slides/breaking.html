@@ -1,0 +1,49 @@
+<section id="breaking">
+  <p class="eyebrow">Proposal · what changes for teams</p>
+  <h2>Nothing to rename, five things to re-check</h2>
+  <div class="kp">
+    <div class="card">
+      <p class="tag">Look</p>
+      <h3>1 · Every toast turns dark</h3>
+      <p class="sm">All teams. No code change. Screenshot tests need new reference images.</p>
+    </div>
+    <div class="card">
+      <p class="tag">Look</p>
+      <h3>2 · New default icons</h3>
+      <p class="sm">Teams that rely on the default icon. A custom icon stays as it is.</p>
+    </div>
+    <div class="card">
+      <p class="tag">Theming</p>
+      <h3>3 · Colour values change</h3>
+      <p class="sm">Teams that override toast colours. Check your own colours against the dark box.</p>
+    </div>
+    <div class="card">
+      <p class="tag">Screen reader</p>
+      <h3>4 · Calm toasts are read politely</h3>
+      <p class="sm">Teams with tests that expect every toast to interrupt. Warning and error still do.</p>
+    </div>
+    <div class="card">
+      <p class="tag">Layout</p>
+      <h3>5 · Button under the text on phones</h3>
+      <p class="sm">All teams, on narrow screens only. Toasts with a button get one line taller.</p>
+    </div>
+    <div class="card" style="background: #000d6e">
+      <h3 style="color: #ffffff">Not changing</h3>
+      <p class="sm" style="color: #e5e7f0">
+        No property, event or slot is removed or renamed. Existing code keeps working.
+      </p>
+    </div>
+  </div>
+  <aside>
+    Breaking-change list for option 2. No API break: no prop, enum value, event, slot, part or CSS variable name is
+    removed or renamed. 1: default look, a visual change for every consumer; release as a minor with a clear changeset
+    and new visual baselines. 2: default icons per colour become info-circle, check-circle, alert-triangle and a new
+    octagon asset, replacing information, check, alert, alert; the icon and svg props are untouched. 3: the values
+    behind --ds-toast-*-color-background, -color-heading, -color-body and the progress tokens change; the five
+    per-colour surfaces resolve to one inverse surface; consumers overriding --toast-bg, --toast-color or
+    --toast-heading-color keep their override and should re-check contrast. The action button needs an inverted style on
+    the dark box. 4: the content wrapper becomes role="status" with a polite live region for primary, info and success,
+    and stays role="alert" for warning and danger; tests asserting role="alert" on every toast need an update. 5: layout
+    change below a small breakpoint, same DOM. Migration effort for a typical consumer: update screenshots.
+  </aside>
+</section>

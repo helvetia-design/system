@@ -179,7 +179,9 @@ $host-selector: ('#notification');
 // reserve the icon column again and position it there instead of letting it flow
 // inline with the content text. The column deliberately reuses ds-brand-icon's base size.
 @mixin notification-brand-icon-position() {
-  position: absolute;
+  // !important: a scoped (page-level) ds-brand-icon sets its own `position`, which beats ::slotted
+  // until hydration; for important declarations the shadow tree wins, so it holds in both cascades.
+  position: absolute !important;
   top: var(--_notification-brand-icon-top);
   left: var(--_notification-icon-inset);
 }

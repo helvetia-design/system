@@ -124,7 +124,7 @@ export class Button implements ComponentInterface, Loggable {
 
 Methods must be organized by section with dividers — see
 [STYLE_GUIDE.md](STYLE_GUIDE.md#section-dividers) for the order and what each section
-contains. `ds-lint-component` enforces it.
+contains. `ds-component-lint` enforces it.
 
 ### Naming Conventions
 
@@ -376,7 +376,7 @@ Use this checklist when creating a component from scratch:
 
 ## Changesets & Release Process
 
-All changes affecting end users must be documented in a changeset. Use the `ds-changeset`
+All changes affecting end users must be documented in a changeset. Use the `ds-github-changeset`
 skill to create one — it drives the repo's `scripts/create-changeset.mjs` CLI non-interactively
 and leaves the result unstaged for review.
 
@@ -530,11 +530,11 @@ All workflows live in `.github/workflows/`. Here is what runs automatically:
 
 These commands can be posted as a PR comment to trigger workflows:
 
-| Command               | Effect                                                                                                                                                                                    |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/update-screenshots` | Runs visual regression tests and commits updated snapshots to the PR branch. Use after intentional visual changes.                                                                        |
-| `/snapshot`           | Publishes a snapshot npm version (e.g. `1.2.3-pr123.0`) so you can install and test the PR in a real project before merging.                                                              |
-| `/cib`                | Posted on an **issue** — auto-creates a correctly named branch if the issue has a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …). Other labels such as `ready-for-agent` are skipped. |
+| Command               | Effect                                                                                                                                                                                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/update-screenshots` | Runs visual regression tests and commits updated snapshots to the PR branch. Use after intentional visual changes. Saves only failing screenshots; `/update-screenshots <component> --all` rewrites every screenshot of that component (Playwright `--update-snapshots=all`). |
+| `/snapshot`           | Publishes a snapshot npm version (e.g. `1.2.3-pr123.0`) so you can install and test the PR in a real project before merging.                                                                                                                                                  |
+| `/cib`                | Posted on an **issue** — auto-creates a correctly named branch if the issue has a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …). Other labels such as `ready-for-agent` are skipped.                                                                                     |
 
 ## Deployment
 
