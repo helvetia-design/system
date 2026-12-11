@@ -4,7 +4,7 @@
  * pushed to Figma already carries its real variable id in
  * `$extensions["com.figma.variableId"]` (see lib/write.mjs's `assignVariableIds` / `figmaVariableName`
  * — that's the push side writing it; this is the read side consuming it). This file exists
- * because `ds-code-to-figma`'s Phase 1 token-resolution step used to answer "does a Figma
+ * because `ds-figma-build`'s Phase 1 token-resolution step used to answer "does a Figma
  * variable exist for this CSS var?" by enumerating Figma's *entire* `Design Tokens` /
  * `Design Responsive Tokens` collections (1,900+ variables) through `use_figma` and loosely
  * name-matching — slow, token-expensive, and redundant: the answer was already sitting in this

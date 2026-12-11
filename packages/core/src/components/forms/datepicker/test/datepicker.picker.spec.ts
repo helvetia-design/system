@@ -1,4 +1,4 @@
-import { describe, test, expect, afterEach } from 'vitest'
+import { describe, test, expect, afterEach, vi } from 'vitest'
 import { checkIsWithinRange, DatepickerController } from '../datepicker.picker'
 
 describe('dsDate', () => {
@@ -68,22 +68,34 @@ describe('dsDate', () => {
         popupHostEl,
         getSelected: () => selected,
         airDatepicker: () => (controller as any).airDatepicker,
+        clickDay: (year: number, monthIndex: number, day: number) => {
+          const cell = popupHostEl.querySelector<HTMLElement>(
+            `.air-datepicker-cell.-day-[data-year="${year}"][data-month="${monthIndex}"][data-date="${day}"]`,
+          )
+          if (!cell) throw new Error(`No day cell for ${year}-${monthIndex + 1}-${day}`)
+          cell.click()
+          return vi.waitFor(() => expect(selected).toBeDefined())
+        },
+        shownMonth: () => {
+          const cell = popupHostEl.querySelector<HTMLElement>('.air-datepicker-cell.-day-:not(.-other-month-)')
+          return { year: Number(cell?.dataset['year']), monthIndex: Number(cell?.dataset['month']) }
+        },
       }
     }
 
     // Bug: https://github.com/helvetia-design/system/issues/2209
     test('selecting a date before June 1894 does not shift it by a day', async () => {
-      const { getSelected, airDatepicker } = setup()
+      const { getSelected, clickDay } = setup(null, undefined, { defaultDate: '1800-02-01' })
 
-      await airDatepicker().selectDate(new Date(1800, 1, 1))
+      await clickDay(1800, 1, 1)
 
       expect(getSelected()).toBe('1800-02-01')
     })
 
     test('selecting a modern date resolves to the correct ISO value', async () => {
-      const { getSelected, airDatepicker } = setup()
+      const { getSelected, clickDay } = setup(null, undefined, { defaultDate: '2024-01-01' })
 
-      await airDatepicker().selectDate(new Date(2024, 0, 15))
+      await clickDay(2024, 0, 15)
 
       expect(getSelected()).toBe('2024-01-15')
     })
@@ -97,6 +109,20 @@ describe('dsDate', () => {
       expect(popupHostEl.childNodes).toHaveLength(1)
       expect(popupHostEl.firstElementChild).not.toBe(stale)
       expect(popupHostEl.firstElementChild?.classList.contains('air-datepicker')).toBe(true)
+    })
+
+    test('labels day cells in the language set by updateLocale', () => {
+      const { popupHostEl } = setup('2024-01-15')
+      const dayLabel = () =>
+        popupHostEl
+          .querySelector('.air-datepicker-cell.-day-[data-year="2024"][data-month="0"][data-date="15"]')
+          ?.getAttribute('aria-label')
+
+      expect(dayLabel()).toBe('Montag, 15. Januar 2024')
+
+      controller.updateLocale('fr', 'CH')
+
+      expect(dayLabel()).toBe('lundi 15 janvier 2024')
     })
 
     const frames = async (n = 4) => {
@@ -267,13 +293,11 @@ describe('dsDate', () => {
 
     // Bug: https://github.com/helvetia-design/system/issues/2209
     test('syncFromValue navigates the calendar view to the new value, even across a year boundary', () => {
-      const { airDatepicker } = setup('2024-01-01')
+      const { shownMonth } = setup('2024-01-01')
 
       controller.syncFromValue('2025-01-01')
 
-      const viewDate = airDatepicker().viewDate as Date
-      expect(viewDate.getFullYear()).toBe(2025)
-      expect(viewDate.getMonth()).toBe(0)
+      expect(shownMonth()).toEqual({ year: 2025, monthIndex: 0 })
     })
   })
 })

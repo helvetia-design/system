@@ -2,6 +2,8 @@
 
 Package: `packages/tokens`, `apps/toky`
 
+Kind: architecture
+
 Date: 2026-08-08
 
 ## Status

@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../hybrid' as hybrid;
 @use '../../../vars' as vars;
@@ -38,6 +39,11 @@
   // Size
   width: var(--_shape-size);
   height: var(--_shape-size);
+}
+
+// Scoped SSR renders the svg in light DOM, where the global `svg:not([fill])` reset would override the inherited fill.
+svg {
+  fill: inherit;
 }
 
 /**

@@ -41,6 +41,14 @@
       "import": "./loader/index.js",
       "require": "./loader/index.cjs.js"
     },
+    "./ssr": {
+      "types": "./ssr.d.mts",
+      "default": "./ssr.mjs"
+    },
+    "./ssr-hydrate": {
+      "types": "./ssr-hydrate.d.mts",
+      "default": "./ssr-hydrate.mjs"
+    },
     "./hydrate": {
       "types": "./hydrate/index.d.ts",
       "import": "./hydrate/index.mjs",
@@ -53,11 +61,16 @@
     "dist/",
     "docs/",
     "hydrate/",
-    "loader/"
+    "loader/",
+    "ssr-hydrate.d.mts",
+    "ssr-hydrate.mjs",
+    "ssr.d.mts",
+    "ssr.mjs"
   ],
   "scripts": {
     "build": "node ../../scripts/build-core.mjs",
     "start": "cross-env DS_DEVELOPMENT=true stencil build --dev --serve --watch",
+    "start:test": "node ../../scripts/dev-server.mjs",
     "test": "vitest --run",
     "test:ui": "vitest --ui",
     "lint": "eslint .",
@@ -65,8 +78,10 @@
     "play:file": "cross-env CI=1 pnpm exec playwright test",
     "play:a11y": "cross-env CI=1 pnpm exec playwright test --project='♿️ A11Y'",
     "play:components": "cross-env CI=1 pnpm exec playwright test --project='⚙️ Component' --project='⚙️ Component / 👆 Touch'",
-    "play:visual": "cross-env CI=1 pnpm exec playwright test --project='🖼️ Visual / 💻 Desktop Chrome' --project='🖼️ Visual / 📱 Mobile Chrome'",
-    "play:update": "cross-env CI=1 pnpm exec playwright test --project='🖼️ Visual / 💻 Desktop Chrome' --project='🖼️ Visual / 📱 Mobile Chrome' --update-snapshots",
+    "play:component": "node ../../scripts/play-component.mjs",
+    "play:rebuild": "node ../../scripts/play-rebuild.mjs",
+    "play:visual": "cross-env CI=1 DS_PLAY_VISUAL=1 pnpm exec playwright test --project='🖼️ Visual / 💻 Desktop Chrome' --project='🖼️ Visual / 📱 Mobile Chrome'",
+    "play:update": "cross-env CI=1 DS_PLAY_VISUAL=1 pnpm exec playwright test --project='🖼️ Visual / 💻 Desktop Chrome' --project='🖼️ Visual / 📱 Mobile Chrome' --update-snapshots",
     "play:ci": "cross-env CI=1 pnpm exec playwright test"
   },
   "dependencies": {

@@ -263,6 +263,31 @@ test.describe('component', () => {
     await expect(page.locator('ds-button a')).toHaveAttribute('aria-current', 'page')
   })
 
+  for (const inverted of ['', 'inverted']) {
+    test(`should underline a link-colored button (${inverted || 'default'})`, async ({ page }) => {
+      await page.mount(`
+        <ds-button color="link" ${inverted}>Link</ds-button>
+      `)
+
+      const style = await page.locator('ds-button button').evaluate(el => {
+        const s = getComputedStyle(el)
+        return [s.textDecorationLine, s.textDecorationThickness, s.textUnderlineOffset]
+      })
+
+      expect(style).toEqual(['underline', '2px', '4px'])
+    })
+  }
+
+  for (const attr of ['disabled', 'loading']) {
+    test(`should not underline a ${attr} link-colored button`, async ({ page }) => {
+      await page.mount(`
+        <ds-button color="link" ${attr}>Link</ds-button>
+      `)
+
+      await expect(page.locator('ds-button button')).toHaveCSS('text-decoration-line', 'none')
+    })
+  }
+
   test('should show a11yTitle as tooltip instead of native title', async ({ page }) => {
     await page.mount(`
       <ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>
@@ -319,6 +344,31 @@ test.describe('component', () => {
     await expect(page.locator('ds-button ds-tooltip')).toHaveJSProperty('placement', 'top')
   })
 
+  test('should warn when square has no accessible name', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'warning' && msg.text().includes('[ds-button]')) warnings.push(msg.text())
+    })
+
+    await page.mount(`<ds-button icon="edit" square></ds-button>`)
+    await expect.poll(() => warnings.length).toBeGreaterThan(0)
+
+    warnings.length = 0
+    await page.mount(`<ds-button icon="edit" square a-1-1y-label="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square title="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square aria-label="Edit"></ds-button>`)
+    await page.waitForChanges()
+    expect(warnings).toEqual([])
+  })
+
+  test('should not render iconRight when square', async ({ page }) => {
+    await page.mount(`<ds-button icon="edit" icon-right="plus" square a-1-1y-label="Edit"></ds-button>`)
+
+    await expect(page.locator('ds-button button [part="icon"]')).toHaveCount(1)
+    await expect(page.locator('ds-button [part="icon-right"]')).toHaveCount(0)
+  })
+
   test('should not render a tooltip without a11yTitle', async ({ page }) => {
     await page.mount(`
       <ds-button>Click me</ds-button>
@@ -338,19 +388,22 @@ test.describe('component', () => {
 
   test('should announce loading in a live region outside the native button', async ({ page }) => {
     await page.mount(`<ds-button>Label</ds-button>`)
-    const region = page.locator('ds-button [role="status"]')
+    const region = page.locator('ds-button .live-region')
     await expect(region).toBeEmpty()
+    await expect(region).toHaveAttribute('aria-live', 'polite')
+    await expect(region).toHaveAttribute('aria-atomic', 'true')
+    await expect(region).not.toHaveAttribute('role')
 
     await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.loading = true))
 
     await expect(region).toHaveText(/^Label, \S+$/)
-    await expect(page.locator('ds-button button [role="status"]')).toHaveCount(0)
+    await expect(page.locator('ds-button button .live-region')).toHaveCount(0)
   })
 
   test('should skip aria-hidden text and collapse whitespace in the loading announcement', async ({ page }) => {
     await page.mount(`<ds-button loading>Save <span aria-hidden="true">★</span>\n  now</ds-button>`)
 
-    await expect(page.locator('ds-button [role="status"]')).toHaveText(/^Save now, \S+$/)
+    await expect(page.locator('ds-button .live-region')).toHaveText(/^Save now, \S+$/)
   })
 
   test('should announce the text instead of a11yTitle when loading', async ({ page }) => {
