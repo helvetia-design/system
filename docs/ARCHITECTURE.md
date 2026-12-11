@@ -235,7 +235,7 @@ anatomy for Component-layer tokens.
 Motion tokens (`--ds-alias-motion-duration-*`, `--ds-alias-motion-easing-*`) are Global + Alias only and
 carry their own reduced-motion switch: alias durations from `base` up have a `com.helvetia.reducedMotion`
 extension, and both CSS formatters append a final `@media (prefers-reduced-motion: reduce)` block that
-re-points them to 100ms (see [ADR 0043](adr/0043-reduced-motion-token-switch.md)). Components therefore
+re-points them to 100ms (see [ADR 0053](adr/0053-reduced-motion-token-switch.md)). Components therefore
 never write a media query for durations; they only remove movement with the `reduced-motion` and
 `fade-fallback` mixins, and JS reads the effective value with `motionDurationMs()`.
 

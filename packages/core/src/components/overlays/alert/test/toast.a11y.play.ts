@@ -26,7 +26,7 @@ test.describe('live region', () => {
     await a11y('ds-toast')
   })
 
-  // role="alert" is for danger only; every other toast is a polite status (ADR 0044).
+  // role="alert" is for danger only; every other toast is a polite status (ADR 0055).
   const ROLE_CASES = [
     { color: undefined, role: 'status' },
     { color: 'danger', role: 'alert' },

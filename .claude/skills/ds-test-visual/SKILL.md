@@ -67,6 +67,11 @@ error, not a diff.
 so there is nothing to assert — `form`, `link`, `table`, `grid`, `picture` and `time-input`
 have no SSR test for this reason.
 
+**Never run the visual projects locally** (`DS_PLAY_VISUAL`, `play:visual`, `play:update`): they
+compare in CI only (`docs/agents/ds-rules.md` → Every run). A local run only writes missing
+darwin snapshots, which is noise, not a result. Stale baselines are a line in the PR for
+`/update-screenshots`; check the look in a browser on the dev server.
+
 ## What Gets Generated
 
 ### 1. Visual Tests

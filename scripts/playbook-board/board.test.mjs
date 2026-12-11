@@ -1,7 +1,7 @@
 // Run by `orca plugin test .` (node:test).
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -14,6 +14,9 @@ import {
   PLAYBOOK_ICONS,
   savedOf,
   setStep,
+  stopReason,
+  CLEAR_AT,
+  CLEAR_AT_PHASE,
   todo,
   usageOf,
 } from './board.mjs'
@@ -85,6 +88,31 @@ test('every playbook skill in the repo parses', () => {
   }
 })
 
+test('every playbook holds to the playbook rules: real skills, labels not numbers, shared run, short', () => {
+  const skills = join(repo, '.claude', 'skills')
+  const playbooks = readdirSync(skills).filter(d => {
+    try {
+      return readFileSync(join(skills, d, 'SKILL.md'), 'utf8').includes('\n## Steps\n')
+    } catch {
+      return false
+    }
+  })
+  for (const p of playbooks) {
+    const md = readFileSync(join(skills, p, 'SKILL.md'), 'utf8')
+    const items = parsePlaybook(md).flatMap(s => s.items)
+    for (const { skill } of items.filter(i => i.skill && !i.skill.includes(':')))
+      assert.ok(existsSync(join(skills, skill, 'SKILL.md')), `${p}: no skill ${skill}`)
+    for (const { cond } of items) assert.doesNotMatch(cond, /\bsteps? \d/i, `${p}: if: names a step number`)
+    const prose = md.split('\n## Steps\n')[0] + (md.split('\n## Notes\n')[1] || '')
+    assert.doesNotMatch(prose, /\b(steps?|gates?) \d/i, `${p}: prose names a step number`)
+    assert.match(md, /^!`cat "\$\{CLAUDE_PROJECT_DIR\}\/docs\/agents\/playbook-run\.md"`$/m, `${p}: shared run`)
+    assert.match(md, /^allowed-tools: Bash\(cat:\*\)$/m, `${p}: allowed-tools for the shared run`)
+    assert.match(md, /^description: Use /m, `${p}: description leads with when to use it`)
+    assert.ok(md.trimEnd().split('\n').length <= 80, `${p}: over 80 lines`)
+  }
+  assert.ok(existsSync(join(repo, 'docs', 'agents', 'playbook-run.md')))
+})
+
 test('a Skill call starts its main step and finishes the working one with the session context', () => {
   const board = { steps: parsePlaybook(playbook) }
   const [, fix, review] = board.steps.map(s => s.items[0])
@@ -154,6 +182,128 @@ test('next finishes the active step and starts the first untouched one; a gate w
   assert.equal(board.steps[5].items[0].status, 'done')
 })
 
+test('a skill reloaded mid-step does not jump to a later step with the same skill', () => {
+  const board = { steps: parsePlaybook('## Steps\n\n1. implement — `m`\n2. tests — `t`\n3. repair — `m`\n') }
+  const load = skill => applyHook(board, { hook_event_name: 'PreToolUse', tool_name: 'Skill', tool_input: { skill } })
+  assert.ok(load('m'))
+  assert.equal(load('m'), false)
+  assert.deepEqual(
+    board.steps.map(s => s.items[0].status),
+    ['working', 'todo', 'todo'],
+  )
+  load('t')
+  assert.ok(load('m'), 'after another step, the same skill starts the repair')
+  assert.deepEqual(
+    board.steps.map(s => s.items[0].status),
+    ['done', 'done', 'working'],
+  )
+})
+
+test('set takes a step label, the kind-prefixed one first', () => {
+  const board = {
+    steps: parsePlaybook('## Steps\n\n1. plan — `p`\n2. review: plan — `r` ∥ review: tokens — `t`\n3. repair — `m`\n'),
+  }
+  setStep(board, 'repair', 'skipped', 'clean')
+  setStep(board, 'review: plan', 'done')
+  setStep(board, 'plan', 'done')
+  setStep(board, 'tokens', 'skipped')
+  assert.deepEqual(
+    board.steps.flatMap(s => s.items.map(i => i.status)),
+    ['done', 'done', 'skipped', 'skipped'],
+  )
+  assert.throws(() => setStep(board, 'nope', 'done'), /names 0 items/)
+})
+
+test('set takes a step range', () => {
+  const board = { steps: parsePlaybook(playbook) }
+  setStep(board, '1-3', 'skipped', 'plan exists')
+  assert.deepEqual(
+    board.steps.slice(0, 4).map(s => s.items[0].status),
+    ['skipped', 'skipped', 'skipped', 'todo'],
+  )
+  assert.throws(() => setStep(board, '5-9', 'done'))
+})
+
+test('next stamps the context size; a Skill load restarts the clock of the step next started', () => {
+  const board = { steps: parsePlaybook(playbook) }
+  setStep(board, 1, 'skipped')
+  const fix = next(board).items[0]
+  fix.startedAt = 1
+  assert.ok(
+    applyHook(board, {
+      hook_event_name: 'PreToolUse',
+      tool_name: 'Skill',
+      tool_input: { skill: 'ds-component-modify' },
+    }),
+  )
+  assert.equal(fix.status, 'working')
+  assert.ok(fix.startedAt > 1, 'clock restarted at the skill load')
+  // A second load of the same skill mid-step changes nothing.
+  assert.equal(
+    applyHook(board, {
+      hook_event_name: 'PreToolUse',
+      tool_name: 'Skill',
+      tool_input: { skill: 'ds-component-modify' },
+    }),
+    false,
+  )
+  next(board, '', 55_000)
+  assert.equal(fix.tokens, 55_000)
+  assert.equal(board.tokens, 55_000)
+})
+
+test('the Stop hook keeps a run going until a gate, once per board state', () => {
+  const board = { playbook: 'ds-fix', steps: parsePlaybook(playbook) }
+  // Not started: step 1 is next.
+  assert.match(stopReason(board), /step 1 \(a11y\) is next/)
+  // Same state again: let the turn end, a stuck run must reach the human.
+  assert.equal(stopReason(board), null)
+  setStep(board, 1, 'skipped')
+  next(board)
+  assert.match(stopReason(board), /finish step 2/)
+  // A main step marked human (a question) lets the turn end.
+  setStep(board, 2, 'human', 'which variant?')
+  assert.equal(stopReason(board), null)
+  setStep(board, 2, 'done')
+  setStep(board, '4.1', 'working')
+  assert.equal(stopReason(board), null, 'reviewers running: their notification wakes the session')
+  setStep(board, 3, 'done')
+  setStep(board, 4, 'done')
+  setStep(board, 5, 'skipped')
+  assert.equal(stopReason(board), null, 'only a gate is left')
+  next(board)
+  assert.equal(stopReason(board), null, 'a gate waits for the human')
+  next(board)
+  assert.equal(stopReason(board), null, 'playbook through')
+})
+
+test('over CLEAR_AT, next leaves the next step unstarted and the turn may end for a /clear', () => {
+  const board = { playbook: 'ds-fix', steps: parsePlaybook(playbook) }
+  setStep(board, 1, 'skipped')
+  next(board)
+  next(board, '', CLEAR_AT + 1)
+  assert.equal(board.clear, true)
+  assert.equal(board.steps[2].items[0].status, 'todo', 'left for the next session')
+  assert.equal(stopReason(board), null)
+})
+
+test('### headings group steps into phases; a phase boundary is a checkpoint from CLEAR_AT_PHASE', () => {
+  const board = {
+    steps: parsePlaybook('## Steps\n\n### Build\n\n1. a — `x`\n2. b — `y`\n\n### Ship\n\n3. c — `z`\n'),
+  }
+  assert.deepEqual(
+    board.steps.map(s => s.phase),
+    ['Build', 'Build', 'Ship'],
+  )
+  next(board)
+  next(board, '', CLEAR_AT_PHASE + 1)
+  assert.equal(board.clear, undefined, 'same phase: under CLEAR_AT')
+  next(board, '', CLEAR_AT_PHASE + 1)
+  assert.equal(board.clear, true, 'Build → Ship')
+  next(board, '', 1000)
+  assert.equal(board.clear, undefined, 'recomputed on every next')
+})
+
 test('set marks a whole step or one item and refuses unknown refs and statuses', () => {
   const board = { steps: parsePlaybook(playbook) }
   setStep(board, '4.2', 'skipped')
@@ -190,6 +340,7 @@ test('each Claude session gets its own board, hooks route by session_id, resume 
 
   const out = run('s3', ['resume', 'ds-tag'])
   assert.match(out, /▶ 2\. fix \(red → green\)/)
+  assert.match(out, /playbook: \.claude\/skills\/fix\/SKILL\.md/)
   assert.throws(() => read('s2'), 'the old session file is gone')
   assert.equal(read('s3').component, 'ds-tag')
   assert.match(run('s3', ['next']), /3\. code review/)

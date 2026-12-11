@@ -16,8 +16,10 @@ focus-order and ARIA-state tests. It is your file alone; you never write
 It is one ordinary Playwright suite: the `a11y` fixture is an extra scan helper on a live
 page, so the same test can press keys, open overlays and assert focus.
 
-Pre-existing keyboard tests in a shipped component's `.component.play.ts` stay there — read
-them so you don't duplicate, and report, don't move them. Everything you add goes in
+Pre-existing keyboard tests in a shipped component's `.component.play.ts` and
+`.touch.component.play.ts` stay there — read both first so you don't duplicate (Escape and focus
+return, dialog name, target size are the usual overlaps), and report, don't move them. Add only
+what they lack: axe scans, focus containment, Tab order. Everything you add goes in
 `.a11y.play.ts`.
 
 ## The axe fixture

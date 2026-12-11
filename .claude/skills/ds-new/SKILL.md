@@ -1,7 +1,8 @@
 ---
 name: ds-new
-description: New component playbook — grill, plan, review and gate, implement test-first, visual gate, tests and docs, isolated review, verify, changeset, PR draft. Use for a new ds-* component, or a breaking change that cannot be deprecated first.
+description: Use for a new ds-* component, or a breaking change that cannot be deprecated first. Grill, plan, gate, build test-first, visual gate, review, docs, ship.
 argument-hint: <component name or issue/spec #>
+allowed-tools: Bash(cat:*)
 ---
 
 # ds-new
@@ -11,71 +12,69 @@ holds the how. The `## Steps` list is also the status board.
 
 ## Run it
 
-1. `node scripts/playbook-board/board.mjs start ds-new ds-<name>` — prints the steps.
-   Then start the dev server once, in the background: `pnpm start:test` (port 4000). It stays
-   up for the whole run and is stopped at the end; every step tests and measures against it.
-2. Work the steps in order. A step whose skill you load moves on the board by itself; a
-   `review:` dispatch too, when its `description` starts with the step label. A step with no
-   skill or a gate: `board.mjs next`. A step whose `if:` does not hold:
-   `board.mjs set <n> skipped "<why>"`.
-3. `review:` → dispatch the `reviewer` agent with the component, the paths and the skill —
-   nothing about what you did or why. Parallel items go out in one message. Verify each finding
-   before acting on it (step 15).
-4. At a `gate:` stop and wait for the human. **Gates are resume points**: the state is on disk,
-   and this playbook outgrows one session (implement alone has ended at 264k). Offer `/clear`
-   at gates 5 and 9; the next session runs `board.mjs resume ds-<name>` and reads the files it
-   prints, brief → plan → a11y plan. The brief wins where they differ.
+`node scripts/playbook-board/board.mjs start ds-new ds-<name>` prints the steps. Then start the
+dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000); it
+stays up for the whole run. This playbook outgrows one session (implement alone has ended at
+264k): offer `/clear` at both gates of Plan and Build. Resumed, read brief → plan → a11y plan;
+the brief wins where they differ.
+
+!`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 
 ## Steps
+
+### Plan
 
 1. grill — `mattpocock-skills:grilling`
 2. plan — `ds-component-plan`
 3. a11y plan — `ds-a11y-plan`
 4. review: plan — `ds-component-plan-review`
 5. gate: approve the plan
+
+### Build
+
 6. implement (tdd) — `ds-component-implement`
-7. wrappers — `ds-component-wrappers`
-8. tokens — `ds-tokens-manage` · if: step 6 referenced a token that does not exist
-9. gate: approve test/<name>.visual.html
-10. visual tests — `ds-test-visual`
-11. a11y tests — `ds-a11y-test`
-12. docs — `ds-docs-component`
-13. code review — `mattpocock-skills:code-review`
-14. review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual`
-15. repair — `ds-component-modify`
-16. a11y verify — `ds-a11y-verify`
-17. validate — `ds-component-validate`
-18. changeset — `ds-github-changeset`
-19. pr — `ds-github-pr`
-20. reply — `ds-github-reply` · if: started from an issue
-21. gate: approve drafts, then post
+7. gate: approve test/<name>.visual.html
+8. wrappers — `ds-component-wrappers`
+9. visual tests — `ds-test-visual`
+10. a11y tests — `ds-a11y-test`
+
+### Review
+
+11. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual`
+12. repair — `ds-component-modify`
+13. a11y verify — `ds-a11y-verify`
+14. docs — `ds-docs-component`
+15. validate — `ds-component-validate`
+
+### Ship
+
+16. changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+17. gate: approve drafts, then post · if: a PR or issue exists to post to
 
 ## Notes
 
-- **Step 1 is never skipped**, except when `ds-recreate` handed over a brief — that brief is the
-  grilling result. Work the design tree to an empty frontier and write
-  `docs/plans/components/<name>-brief.md` in the human's words; the always-ask checklist and
-  the leftovers check are in [REFERENCE.md](REFERENCE.md). Repo facts: look them up, don't ask.
-  From a spec (`spec #N`): read the issue, write the brief from it, grill only what it leaves
-  open; the plan's first line is `Spec: #N`.
-- **Steps 2–3 read the brief**, each writes its own plan file. A mirror of a shipped pattern:
-  `ds-a11y-audit` the model first, plan only the delta.
-- **Gate 5**: put the plan's blocking decisions to the human with the recommendations, beside
-  `<name>-review-plan.md`. Write the answers to the brief's `## Gate decisions`; plan files are
-  not patched. Out-of-scope findings → `ds-github-issue`, filed on the human's OK.
-- **Step 6 references tokens, never creates them**: a missing one by the name it should have,
-  no fallback, nothing hardcoded. Step 8 creates it, then `ds-tokens-manage`; a corrected name
-  flows back into the SCSS.
-- **Gate 9**: on the run's dev server, open `/components/<category>/<name>/test/<name>.visual.html`. A
-  baseline over an unreviewed component bakes the bug in, so no test is written before this.
-- **Step 14 is not optional.** It is the only check by someone other than the author. Step 13's
-  findings join step 15 with the review findings — one repair pass. Step 16 or 17 failing goes
-  back to step 15.
-- **Steps 10–12 run in sequence, in this session**: they need what step 6 knows. Step 12 is
-  the one to watch — as an agent it ended at 197k. If the board shows it near that again, change
-  it to `isolate: docs` here; that step only, not 10 and 11.
-- **Step 18 is the run's only changeset** (minor), covering every package touched.
-- **Gate 21**: show the draft paths under `docs/plans/github/`. After approval, post; no PR yet
-  → give the human the `gh pr create --body-file …` line.
-- Shared rules: `docs/agents/ds-rules.md`. External prior
-  art (Angular Material, shadcn/ui): `ds-component-plan`.
+- **grill** writes `docs/plans/components/<name>-brief.md` — how, and when it is skipped
+  (recreate brief, research handover, spec issue): [REFERENCE.md](REFERENCE.md) → Grill.
+- **plan** and **a11y plan** read the brief; each writes its own plan file. A mirror of a shipped
+  pattern: `ds-a11y-audit` the model first, plan only the delta.
+- **Gate approve the plan**: put the plan's blocking decisions to the human with the
+  recommendations, beside `<name>-review-plan.md`. Answers go to the brief's `## Gate decisions`;
+  plan files are not patched. Out-of-scope findings → `ds-github-issue`, filed on the human's OK.
+- **implement** includes a missing token: `ds-tokens-manage` the moment the SCSS needs it, so the
+  fixture renders right at the visual gate. Never an inline value.
+- **Before the visual gate, look at it yourself**: screenshot every state of the fixture
+  (`ds-component-implement` → Look at it), at 375 and 320 px too, and fix what you see. Touch
+  popups and drawers: every open state; an input in a drawer: the on-screen keyboard on the iOS
+  simulator (`orca emulator`).
+- **Gate approve visual.html**: on the run's dev server, open
+  `/components/<category>/<name>/test/<name>.visual.html`. A baseline over an unreviewed
+  component bakes the bug in, so no test is written before this. **wrappers** come after it, so
+  they follow the approved API.
+- **visual tests** run nothing locally (CI only); baselines come from `/update-screenshots`.
+- **The reviews are one fan-out, one message, and not optional.** All findings go to **repair**
+  — one pass. **a11y verify** or **validate** failing goes back to **repair**.
+- **docs** come after **repair**. As an agent it ended at 197k; near that again → `isolate:`.
+- **The ship step** writes the run's only changeset (minor, every package touched), the PR draft
+  and, from an issue, the reply draft.
+- **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
+  No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.

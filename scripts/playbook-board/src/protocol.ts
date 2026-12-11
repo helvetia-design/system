@@ -42,7 +42,8 @@ export type Board = {
   tokens?: number
   name: string
   component: string
-  steps: { items: Item[] }[]
+  /** `phase`: the `### <Phase>` heading the step sits under in the playbook, if any. */
+  steps: { phase?: string; items: Item[] }[]
   updatedAt: number
 }
 

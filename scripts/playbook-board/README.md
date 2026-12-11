@@ -10,17 +10,26 @@ green when done.
   untouched for 24 h. Steps come from the playbook skill's `## Steps` list
   (`.claude/skills/<playbook>/SKILL.md`; grammar in `docs/agents/ds-rules.md` → Playbooks).
   - `start <playbook> <component>`: new board, prints the steps, e.g. `start fix ds-progress-bar`.
-  - `next [info]`: finishes the working main step or waiting gate, starts the next step.
-  - `set <step>[.<item>] <todo|working|waiting|human|done|blocked|skipped> [info]`: skips and
-    blocks, e.g. `set 3 skipped "no token needed"`.
-  - `resume <component>`: moves the component's board to this session (after `/clear` at a gate)
-    and prints the steps plus the handoff files to read.
+  - `next [info]`: finishes the working main step or waiting gate (stamping the session's context
+    size), starts the next step.
+  - `set <step>[.<item>]|<from>-<to>|<label> <todo|working|waiting|human|done|blocked|skipped> [info]`:
+    skips and blocks, e.g. `set 3 skipped "no token needed"`, `set 1-4 skipped "plan exists"`.
+  - `resume <component>`: moves the component's board to this session (after `/clear` at a gate
+    or a context checkpoint) and prints the steps, the handoff files to read (brief, plans,
+    findings, `<component>-review-*.md`) and the playbook to go on with.
+  - Context checkpoint: when `start` or `next` finds the session above 150k (`CLEAR_AT`), or
+    above 100k at the first step of a new `### Phase` (`CLEAR_AT_PHASE`), it prints
+    `context …k at a checkpoint`, leaves the next step unstarted and lets the `Stop` hook end the
+    turn, so the human can `/clear` and `/<playbook> resume <component>`.
   - `clear`.
   - `hook`, from `.claude/settings.json`: a `Skill` call starts the open main step with that
     skill and finishes the working one, stamping the main session's context size; an `Agent`
     dispatch whose description starts with a `review:` / `isolate:` label starts that item;
     `SubagentStop` finishes it (matched via the transcript's `.meta.json`) with the subagent's
-    context size.
+    context size. A step `next` started gets its clock reset when its skill loads. `Stop` blocks the
+    end of a turn while the next open step is not a gate, so a run goes on without "continue"; it
+    lets the turn end at a gate, a `human`/`blocked` item, running reviewers, the end of the
+    playbook, or a second stop with no progress since the last block.
 - The Orca plugin (`orca-plugin.json`, `src/`) has five tabs.
   - **Worktree** (the first tab) is the focused worktree's notebook, kept in
     `.playbook/worktree.json` (gitignored). **Refresh** writes a short summary of the work so far:

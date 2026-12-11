@@ -206,7 +206,7 @@ $colors: (
   }
 }
 
-// Inside a dark surface the text looks as with `inverted` (ADR 0045). ds-text paints one resolved
+// Inside a dark surface the text looks as with `inverted` (ADR 0056). ds-text paints one resolved
 // color class, so the twin is written by hand: disabled and invalid keep their own rules.
 @include surface.when-inverted {
   @include hybrid.host($use-host) {

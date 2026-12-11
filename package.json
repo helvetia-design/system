@@ -10,7 +10,8 @@
   },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
-    "prepare": "husky",
+    "prepare": "husky && node scripts/playbook-board/install.mjs",
+    "orca:install": "node scripts/playbook-board/install.mjs",
     "_dev": "====================================================== Development ================================================",
     "start": "turbo run build --filter=@helvetia-design/styles && pnpm --filter @helvetia-design/core start",
     "start:force": "npm run styles && pnpm --filter @helvetia-design/core start",

@@ -102,6 +102,11 @@ export class DatepickerController {
     this.config.shadowRoot.removeEventListener('keydown', this.handleTab as EventListener, true)
   }
 
+  /** Touch: the drawer takes focus when it has finished opening, so move it onto the active day afterwards. */
+  focusCalendar() {
+    this.enhanceAccessibility(true)
+  }
+
   syncFromValue(value: string | null) {
     if (!this.airDatepicker) return
     if (!value) {

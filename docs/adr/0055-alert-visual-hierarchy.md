@@ -1,4 +1,4 @@
-# 44. Alert visual hierarchy: dark toast, shared state icons, reference-mode hint
+# 55. Alert visual hierarchy: dark toast, shared state icons, reference-mode hint
 
 Package: `packages/core`, `packages/assets`, `packages/tokens`
 

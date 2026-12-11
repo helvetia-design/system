@@ -7,7 +7,8 @@
 //   node scripts/playbook-board/board.mjs next ["what the finished step left"]
 //   node scripts/playbook-board/board.mjs set 3 skipped "no token needed"   # step 3, all items
 //   node scripts/playbook-board/board.mjs set 11.2 done                      # step 11, item 2
-//   node scripts/playbook-board/board.mjs resume ds-progress-bar             # after /clear
+//   node scripts/playbook-board/board.mjs set 1-4 skipped "plan exists"      # steps 1 to 4
+//   node scripts/playbook-board/board.mjs resume ds-progress-bar             # after /clear (gate, or a context checkpoint)
 //   node scripts/playbook-board/board.mjs clear
 //   node scripts/playbook-board/board.mjs todo add "rename stale ids"        # Worktree tab to-do
 //   node scripts/playbook-board/board.mjs todo done 3
@@ -24,6 +25,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 export const STATUSES = ['todo', 'working', 'waiting', 'human', 'done', 'blocked', 'skipped']
@@ -52,8 +54,15 @@ const root = process.env.CLAUDE_PROJECT_DIR || process.cwd()
 export const BOARDS = join(root, '.playbook', 'boards')
 /** Boards untouched this long are dropped on the next `start`: their session is long gone. */
 const STALE_MS = 24 * 60 * 60 * 1000
+// Context size at which a step boundary becomes a /clear checkpoint: every call re-reads it all.
+export const CLEAR_AT = 150_000
+// Lower at a phase boundary (`### Plan`, `### Build` …): the next phase needs little of the last.
+export const CLEAR_AT_PHASE = 100_000
 /** One board per Claude session, so parallel sessions in one checkout never clash. */
 const fileOf = session => join(BOARDS, `${session || 'default'}.json`)
+/** Where Claude Code keeps a session's transcript: the project path with every non-alphanumeric as `-`. */
+const transcriptOf = session =>
+  join(homedir(), '.claude', 'projects', root.replace(/[^A-Za-z0-9]/g, '-'), `${session}.jsonl`)
 
 /**
  * Reads a playbook's `## Steps` list: `N. [review:|isolate:|gate:]<label>[ — `<skill>`][ · if: <cond>]`,
@@ -63,14 +72,16 @@ export function parsePlaybook(markdown) {
   const section = markdown.split(/^## Steps\s*$/m)[1]
   if (!section) throw new Error('playbook has no "## Steps" section')
   const steps = []
+  let phase = ''
   for (const line of section.split(/^## /m)[0].split('\n')) {
+    phase = line.match(/^###\s+(.+)$/)?.[1].trim() ?? phase
     const step = line.match(/^\d+\.\s+(.+)$/)
     if (!step) continue
     const items = step[1].split(' ∥ ').map(raw => {
       const m = raw.trim().match(/^(?:(review|isolate|gate):\s*)?(.+?)(?:\s+—\s+`([^`]+)`)?(?:\s+·\s+if:\s+(.+))?$/)
       return { label: m[2], kind: m[1] || 'main', skill: m[3] || '', cond: m[4] || '', status: 'todo', info: '', at: 0 }
     })
-    steps.push({ items })
+    steps.push(phase ? { phase, items } : { items })
   }
   if (!steps.length) throw new Error('playbook "## Steps" lists no steps')
   return steps
@@ -210,7 +221,18 @@ export function applyHook(board, e) {
   if (e.hook_event_name === 'PreToolUse' && e.tool_name === 'Skill') {
     // A skill a reviewer loads inside its own context is not a main step.
     if (e.agent_id) return false
-    const item = items.find(i => i.kind === 'main' && i.skill === e.tool_input?.skill && isOpen(i))
+    const skill = e.tool_input?.skill
+    // `next` starts a main step before its work does: its clock runs from the skill load, not from
+    // the turn the human said "go on".
+    const started = items.find(i => i.kind === 'main' && i.skill === skill && i.status === 'working' && i.startedByNext)
+    if (started) {
+      started.startedAt = Date.now()
+      delete started.startedByNext
+      return true
+    }
+    // Reloaded mid-step (implement and repair share `ds-component-modify`): the step goes on.
+    if (items.some(i => i.kind === 'main' && i.skill === skill && i.status === 'working')) return false
+    const item = items.find(i => i.kind === 'main' && i.skill === skill && isOpen(i))
     if (!item) return false
     finishMain(board, e.transcript_path)
     mark(item, 'working')
@@ -238,8 +260,24 @@ export function applyHook(board, e) {
   return false
 }
 
-/** `set 3 human …` marks every item of step 3; `set 3.2 done` only its second item. */
+/** `set 3 human …` marks every item of step 3; `set 3.2 done` only its second item; `set 1-4 skipped` steps 1 to 4. */
 export function setStep(board, ref, status, info) {
+  const range = String(ref).match(/^(\d+)-(\d+)$/)
+  if (range) {
+    for (let s = Number(range[1]); s <= Number(range[2]); s++) setStep(board, s, status, info)
+    return board
+  }
+  // A label, as the playbook notes name steps: `repair`, `review: tokens`, `approve drafts, then post`.
+  if (!/^\d/.test(String(ref))) {
+    const all = board.steps.flatMap(st => st.items)
+    const full = i => (i.kind === 'main' ? i.label : `${i.kind}: ${i.label}`)
+    const hits = all.filter(i => full(i) === ref).length
+      ? all.filter(i => full(i) === ref)
+      : all.filter(i => i.label === ref)
+    if (hits.length !== 1) throw new Error(`"${ref}" names ${hits.length} items; use its number`)
+    mark(hits[0], status, info)
+    return board
+  }
   const [s, i] = String(ref).split('.').map(Number)
   const step = board.steps[s - 1]
   if (!step) throw new Error(`no step ${s} (1–${board.steps.length})`)
@@ -254,20 +292,61 @@ export function setStep(board, ref, status, info) {
  * step after the last one that moved: a main step works, a gate waits for the human, a review or isolate item
  * stays `todo` until its dispatch. Answers that step, or null when the playbook is through.
  */
-export function next(board, info) {
+export function next(board, info, tokens = 0) {
+  if (tokens) board.tokens = tokens
+  delete board.clear
   for (const item of board.steps.flatMap(s => s.items)) {
-    if ((item.kind === 'main' && item.status === 'working') || (item.kind === 'gate' && item.status === 'human'))
+    if ((item.kind === 'main' && item.status === 'working') || (item.kind === 'gate' && item.status === 'human')) {
       mark(item, 'done', info)
+      delete item.startedByNext
+      if (tokens && item.kind === 'main') item.tokens = tokens
+    }
   }
   const untouched = s => s.items.every(i => i.status === 'todo')
   // After the last step that moved, so a conditional step passed over stays behind.
   const last = board.steps.findLastIndex(s => !untouched(s))
   const step = board.steps.slice(last + 1).find(untouched)
+  // Over budget: leave the next step for the session after /clear.
+  const newPhase = step && step.phase !== board.steps[board.steps.indexOf(step) - 1]?.phase
+  if (step && tokens > (newPhase ? CLEAR_AT_PHASE : CLEAR_AT)) board.clear = true
   for (const item of step?.items || []) {
-    if (item.kind === 'main') mark(item, 'working')
+    if (item.kind === 'main' && !board.clear) {
+      mark(item, 'working')
+      item.startedByNext = true
+    }
     if (item.kind === 'gate') mark(item, 'human')
   }
   return step || null
+}
+
+/** Statuses of every item in order: a Stop that sees the same as its last block lets the turn end. */
+const progressOf = board => board.steps.flatMap(s => s.items.map(i => i.status)).join(',')
+
+/**
+ * Stop hook: the reason to keep working, or null to let the turn end. A playbook stops only at a
+ * gate, so the turn may end at a gate or a human/blocked item, while reviewers run (their
+ * notification wakes the session), when the playbook is through, and when nothing moved since the
+ * last block — a stuck run must reach the human, not loop. Records the block on the board.
+ */
+export function stopReason(board) {
+  const items = board.steps.flatMap(s => s.items)
+  if (items.some(i => i.status === 'human' || i.status === 'blocked')) return null
+  if (items.some(i => isFanOut(i) && i.status === 'working')) return null
+  if (board.clear) return null
+  const n = step => board.steps.indexOf(step) + 1
+  const working = board.steps.find(s => s.items.some(i => i.kind === 'main' && i.status === 'working'))
+  const last = board.steps.findLastIndex(s => s.items.some(i => i.status !== 'todo'))
+  const upcoming = board.steps.slice(last + 1).find(s => s.items.every(i => i.status === 'todo'))
+  const open = working || (upcoming && !upcoming.items.every(i => i.kind === 'gate') ? upcoming : null)
+  if (!open) return null
+  const progress = progressOf(board)
+  if (board.stopMark === progress) return null
+  board.stopMark = progress
+  const what = open.items.map(i => i.label).join(' ∥ ')
+  const todo = working
+    ? `finish step ${n(open)} (${what}), then \`board.mjs next\` and go on`
+    : `step ${n(open)} (${what}) is next: run it, or \`board.mjs set ${n(open)} skipped "<why>"\` if its \`if:\` does not hold`
+  return `Playbook ${board.playbook}: ${todo}. Stop only at a gate; to ask the human mid-step, \`board.mjs set ${n(open)} human "<question>"\` first.`
 }
 
 const STEP_MARK = { done: '✓', working: '▶', human: '▶', waiting: '▶', blocked: '✗', skipped: '–' }
@@ -291,10 +370,18 @@ const print = board => console.log(board.steps.map(s => line(board, s)).join('\n
 
 /** Files a resumed session reads, in this order, before the next step. */
 function handoffs(component) {
-  return ['brief', 'plan', 'a11y-plan', 'findings']
-    .map(k => join('docs', 'plans', 'components', `${component}-${k}.md`))
+  const dir = join('docs', 'plans', 'components')
+  const reviews = existsSync(join(root, dir))
+    ? readdirSync(join(root, dir)).filter(n => n.startsWith(`${component}-review-`) && n.endsWith('.md'))
+    : []
+  return [...['brief', 'plan', 'a11y-plan', 'findings'].map(k => `${component}-${k}.md`), ...reviews.sort()]
+    .map(n => join(dir, n))
     .filter(p => existsSync(join(root, p)))
 }
+
+/** The /clear checkpoint line, once the board's context passed CLEAR_AT. */
+const clearHint = board =>
+  `context ${Math.round(board.tokens / 1000)}k at a checkpoint: end the turn here. Tell the human: \`/clear\`, then \`/${board.playbook} resume ${board.component}\`.`
 
 function boardLine() {
   console.log(
@@ -311,6 +398,9 @@ function start(file, playbook, component) {
   // Display name: the description's first sentence ("Bug fix").
   const name = markdown.match(/^description:\s*(.+?)[.\n]/m)?.[1] || playbook
   const board = { playbook, icon: PLAYBOOK_ICONS[playbook] || '📘', name, component, steps: parsePlaybook(markdown) }
+  // Research or planning ran first in this session: start the playbook from a clean one.
+  const tokens = tokensOf(transcriptOf(process.env.CLAUDE_CODE_SESSION_ID))
+  if (tokens > CLEAR_AT) Object.assign(board, { tokens, clear: true })
   mkdirSync(BOARDS, { recursive: true })
   for (const old of readdirSync(BOARDS, { withFileTypes: true }).filter(d => d.isFile())) {
     const path = join(BOARDS, old.name)
@@ -321,6 +411,7 @@ function start(file, playbook, component) {
   save(file, board)
   print(board)
   boardLine()
+  if (board.clear) console.log(clearHint(board))
 }
 
 /** Moves `component`'s board to this session and prints where the run stands. */
@@ -334,10 +425,14 @@ function resume(file, component) {
   if (!from) throw new Error(`no board for ${component}; run "start" first`)
   const board = load(from)
   if (from !== file) rmSync(from, { force: true })
+  delete board.clear
+  delete board.tokens
+  delete board.stopMark
   save(file, board)
   print(board)
   const files = handoffs(component)
   if (files.length) console.log(`read first: ${files.join(', ')}`)
+  console.log(`playbook: .claude/skills/${board.playbook}/SKILL.md — go on from the first open step`)
   boardLine()
 }
 
@@ -515,7 +610,16 @@ function main([cmd, ...args]) {
       const file = fileOf(e.session_id)
       withLock(file, () => {
         const board = load(file)
-        if (board && applyHook(board, e)) save(file, board)
+        if (!board) return
+        if (e.hook_event_name === 'Stop') {
+          const tokens = tokensOf(e.transcript_path)
+          if (tokens) board.tokens = tokens
+          const reason = stopReason(board)
+          save(file, board)
+          if (reason) console.log(JSON.stringify({ decision: 'block', reason }))
+          return
+        }
+        if (applyHook(board, e)) save(file, board)
       })
     } catch {}
     return
@@ -538,9 +642,11 @@ function main([cmd, ...args]) {
     if (!board) throw new Error(`no board at ${file}; run "start" or "resume" first`)
     if (cmd === 'set') return save(file, setStep(board, args[0], args[1], args.slice(2).join(' ')))
     if (cmd === 'next') {
-      const step = next(board, args.join(' '))
+      const step = next(board, args.join(' '), tokensOf(transcriptOf(process.env.CLAUDE_CODE_SESSION_ID)))
       save(file, board)
-      return console.log(step ? line(board, step) : 'playbook complete')
+      console.log(step ? line(board, step) : 'playbook complete')
+      if (step && board.clear) console.log(clearHint(board))
+      return
     }
     throw new Error(`unknown command "${cmd}" (start|next|set|resume|clear|hook|todo)`)
   })

@@ -10,7 +10,7 @@
 > (`@baloise/ds-*` → `@helvetia-design/*`) has since landed. `ds-migrate-from-baloise`'s Init
 > step was rewritten afterward to install the real `@helvetia-design/*` packages directly — the
 > npm-alias coexistence strategy described below (and in the embedded ADR draft) is no longer how
-> Init works. See `docs/adr/0032-ds-migrate-npm-alias-coexistence.md` (now marked Superseded) and
+> Init works. See `docs/adr/0050-ds-migrate-npm-alias-coexistence.md` (now marked Superseded) and
 > `packages/skills/skills/ds-migrate-from-baloise/scripts/detect-baloise.mjs` for current
 > behavior. The rest of this plan is kept as a historical record of the original design.
 

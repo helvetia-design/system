@@ -1,4 +1,4 @@
-# 33. ds-phone-input bundles all flag SVGs inline instead of loading them lazily
+# 51. ds-phone-input bundles all flag SVGs inline instead of loading them lazily
 
 Package: `packages/core`
 

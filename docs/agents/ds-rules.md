@@ -2,25 +2,51 @@
 
 Rules every playbook (`.claude/skills/<playbook>/`) and `ds-*` skill holds to. A playbook says
 what to do in which order; a skill says how; this file says what must stay true throughout.
-Decision record: `docs/adr/0044-playbook-driven-ds-team.md`.
+Decision record: `docs/adr/0054-playbook-driven-ds-team.md`.
 
 ## Playbooks
 
-A playbook is a skill under 80 lines that names skills and never restates them. Its
+A playbook is a skill under 80 lines that names skills and never restates them. How every
+playbook runs lives once in `docs/agents/playbook-run.md`, injected into each by
+`` !`cat …` `` (hence `allowed-tools: Bash(cat:*)`); its description starts with "Use …" (when),
+then the pipeline. `board.test.mjs` checks all of this, and that every named skill exists and no
+note names a step by number. Its
 `## Steps` list is the single source for the model and the status board:
 
 ```text
+### <Phase>
 N. [review: | isolate: | gate: ]<label>[ — `<skill>`][ · if: <condition>]     ∥ joins parallel items
 ```
+
+**Four phases, few steps.** Long playbooks group their steps under `### Plan`, `### Build`,
+`### Review`, `### Ship` (Anthropic's explore → plan → code → commit; Spec Kit and Superpowers
+work the same way). A step earns its place only if it has its own input or a human decision:
+work that the step before needs to render right is part of that step (a missing token belongs
+to implement), independent work is one parallel step (all reviews in one fan-out; figma drift,
+changeset, PR and reply in one ship step), and docs come after the repair so they show the
+repaired behavior. Two gates in a row are one gate.
 
 - A plain step runs in the main session.
 - **`review:`** → the `reviewer` agent, read-only, for independence from the author. The
   dispatch holds the component, paths, one skill and the findings file — never a summary of what
   was built or why. Findings are verified before acting (`ds-component-modify`).
+  `review: spec` runs `ds-spec-review` (the change against the brief, plan, ADR or issue);
+  `review: code` in `ds-review-pr` runs both axes of `mattpocock-skills:code-review` inline (a
+  reviewer has no sub-agents).
 - **`isolate:`** → `general-purpose` with the named skill, for measured context bloat only
   (Figma builds, the browser scout). A main step that keeps ending above ~100k context earns
   `isolate:` — from board data, not upfront.
-- **`gate:`** → stop for the human. Every gate is a resume point.
+- **`gate:`** → stop for the human. Every gate is a resume point, and the only place a run
+  stops: between other steps the turn goes on, no "shall I continue?". The board's `Stop` hook
+  blocks the end of a turn until the next gate. To ask the human mid-step:
+  `board.mjs set <n> human "<question>"`, then stop; after the answer, `set <n> working`.
+- **Context checkpoint.** Every call re-reads the whole context, so a run at 300k costs three
+  times one at 100k for the same work. When `start` or `next` finds the session above 150k
+  (`CLEAR_AT`), or above 100k where a new phase starts (`CLEAR_AT_PHASE`), it prints
+  `context …k at a checkpoint` and leaves the next step unstarted: end the turn
+  and tell the human `/clear`, then `/<playbook> resume <component>`. The handoff files carry
+  the run (`## Handoff files`); write down anything the next step needs before you stop.
+  Research, a spike or planning before a playbook: let `start` decide, never carry it in.
 
 **Kickoff banner.** The first output after the playbook skill loads, before `board.mjs start`
 or any other tool call, is the plan as rendered markdown in its own message, so the UI shows it
@@ -32,8 +58,8 @@ cannot hold, a Figma resume) are struck through. No code block: box borders brea
 
 The board (`scripts/playbook-board/`) follows by hooks: loading a step's skill starts it, a
 dispatch whose `description` starts with the step label starts a review or isolate item. The
-rest by hand: `board.mjs next` (steps without a skill, gates), `set <n>[.<i>] skipped "<why>"`,
-`resume <component>` after `/clear`.
+rest by hand: `board.mjs next` (steps without a skill, gates), `set <n>[.<i>] skipped "<why>"`
+(a range too: `set 1-4 skipped "plan exists"`), `resume <component>` after `/clear`.
 
 ## Naming skills
 
@@ -58,8 +84,12 @@ section of it, not a skill of its own.
   that didn't run is named, with the reason.
 - **Never weaken, skip, `.only` or delete a test to make a suite pass.** A failing test is a
   result. (Removing an API removes its tests — the `ds-remove` playbook names each one.)
+- **Batch tool calls.** Each call re-reads the whole context. Chain related commands in one
+  Bash call (`a && b; c`), read only the lines you need (`sed -n`, `graphify`), and send
+  independent calls in one message.
 - **One dev server per run.** A playbook that tests, measures or renders starts it once, right
-  after `board.mjs start`: `pnpm start:test` in the background (port 4000, Stencil watch build
+  after `board.mjs start`: `pnpm start:test` in the background with the longest timeout
+  (`timeout: 7200000`; the default stops it after 30 minutes) (port 4000, Stencil watch build
   with the SSR test bundle, no browser window). Skills never start or stop it; no server means
   `BLOCKED` (`play:component` exits 3). Stop it when the run ends.
 - **Two Playwright commands, nothing else.** `pnpm play:component <name> ["<test name>"]

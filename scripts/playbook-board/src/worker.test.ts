@@ -59,6 +59,8 @@ test('board.clear deletes one board and ignores ids that leave the boards folder
   await worker.deactivate()
 })
 
+main.agentShell.chat = async () => null
+
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
 
 function launchSetup() {
@@ -255,7 +257,7 @@ test('setup.status reports versions, tools and plugins; synced plugins count as 
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
     const { version, checks } = await worker.request('setup.status')
-    assert.equal(version, '0.2.1')
+    assert.equal(version, '0.3.0')
     const state = Object.fromEntries(checks.map(c => [c.id, c.state]))
     assert.equal(state.node, 'ok')
     assert.equal(state.pnpm, 'missing')

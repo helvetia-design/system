@@ -16,11 +16,14 @@ import { defaultConfig, DsComponentInterface, DsConfigState, DsLanguage, DsRegio
 import {
   deserializeBooleanAttribute,
   debounceEvent,
+  DsBreakpointObserver,
+  DsBreakpoints,
   FocusHandler,
   FormControl,
   FormControlInterface,
   inheritAttributes,
   isEscapeKey,
+  ListenToBreakpoints,
   Logger,
   type LogInstance,
   OneOf,
@@ -59,12 +62,16 @@ import { ClearButton } from '../input/clear-button.util'
   shadow: true,
   formAssociated: true,
 })
-export class DsDatepicker implements DsComponentInterface, FieldInterface, FormControlInterface<string | null> {
+export class DsDatepicker
+  implements DsComponentInterface, FieldInterface, FormControlInterface<string | null>, DsBreakpointObserver
+{
   private inheritedAttributes: { [k: string]: any } = {}
   private control = new FormControl(this, () => this.isDisabled)
   private focusHandler = new FocusHandler()
   private popupHostEl: HTMLDivElement | undefined
   private triggerEl: HTMLButtonElement | undefined
+  private drawerEl: HTMLDsDrawerElement | undefined
+  private refocusTriggerAfterSwap = false
   private dateMask: DatepickerMask | undefined
   private datePicker: DatepickerController | undefined
   // Tracks which element the current `datePicker` is actually mounted to. Inline mode swaps
@@ -89,6 +96,8 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
   @State() isOpen = false
+  // Touch viewports (< 1024 px) open the calendar in a bottom ds-drawer instead of the anchored popup (ADR 0041).
+  @State() isTouch = false
   @State() hasInvalidTextSlotContent = false
 
   // The native input's display text (e.g. `"01.01.200_"` mid-edit). Deliberately its own state rather
@@ -106,12 +115,20 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
   @Watch('isOpen')
   protected isOpenChanged(open: boolean) {
     if (open) {
-      this.focusHandler.enable({ target: this.popupHostEl, restoreElement: this.triggerEl ?? null })
+      if (this.isTouch) {
+        this.drawerEl?.present()
+      } else {
+        this.focusHandler.enable({ target: this.popupHostEl, restoreElement: this.triggerEl ?? null })
+      }
       this.datePicker?.open()
     } else {
       this.datePicker?.close()
-      this.focusHandler.disable()
-      this.focusHandler.restoreFocus(this.triggerEl)
+      if (this.isTouch) {
+        this.drawerEl?.dismiss()
+      } else {
+        this.focusHandler.disable()
+        this.focusHandler.restoreFocus(this.triggerEl)
+      }
     }
   }
 
@@ -459,6 +476,10 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
 
   componentDidRender() {
     this.mountDatePicker()
+    if (this.refocusTriggerAfterSwap) {
+      this.refocusTriggerAfterSwap = false
+      this.triggerEl?.focus()
+    }
   }
 
   disconnectedCallback() {
@@ -484,7 +505,8 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     this.control.listenOnClick(ev)
 
     // Close popup on outside-click using composedPath for shadow-DOM awareness.
-    if (this.isOpen) {
+    // On touch the drawer owns backdrop and close-button dismissal (handleDrawerDidDismiss).
+    if (this.isOpen && !this.isTouch) {
       const path = ev.composedPath() as EventTarget[]
       const insideCalendar = path.includes(this.popupHostEl ?? this.el)
       if (!insideCalendar) {
@@ -492,6 +514,21 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
           this.isOpen = false
         })
       }
+    }
+  }
+
+  @ListenToBreakpoints()
+  listenToBreakpoint(breakpoints: DsBreakpoints): void {
+    const wasTouch = this.isTouch
+    this.isTouch = breakpoints.touch
+    // the popup moves between the page and a drawer: close it, the picker is rebuilt on the new host
+    if (wasTouch !== this.isTouch) {
+      if (this.isOpen) {
+        // the open drawer or popup is about to be removed with focus inside it: put focus back on the trigger
+        this.refocusTriggerAfterSwap = true
+        if (wasTouch) this.drawerEl?.dismiss()
+      }
+      this.isOpen = false
     }
   }
 
@@ -589,6 +626,16 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
   private handleTriggerClick = () => {
     if (this.isDisabled || this.readonly) return
     this.isOpen = !this.isOpen
+  }
+
+  // Esc, backdrop and × all end here; the dialog is already closing, so only the state and focus are left.
+  private handleDrawerDidPresent = () => {
+    this.datePicker?.focusCalendar()
+  }
+
+  private handleDrawerDidDismiss = () => {
+    this.isOpen = false
+    this.triggerEl?.focus()
   }
 
   private handleClearClick = () => {
@@ -774,17 +821,31 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
             {/* ---------------------------------------- */}
             {/* Calendar popup host                      */}
             {/* ---------------------------------------- */}
-            {!this.freeSolo && (
-              <div
-                id="popup"
-                role="dialog"
-                aria-modal="true"
-                aria-label={chooseDateLabel}
-                aria-hidden={this.isOpen ? 'false' : 'true'}
-                inert={this.isOpen ? undefined : true}
-                ref={el => (this.popupHostEl = el as HTMLDivElement)}
-              ></div>
-            )}
+            {!this.freeSolo &&
+              (this.isTouch ? (
+                <ds-drawer
+                  ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
+                  closable
+                  backdropDismiss
+                  label={this.label || chooseDateLabel}
+                  onDsDidPresent={this.handleDrawerDidPresent}
+                  onDsDidDismiss={this.handleDrawerDidDismiss}
+                >
+                  <p class="drawer-title">{this.label || chooseDateLabel}</p>
+                  {/* the drawer's dialog is the dialog: the host carries no role of its own */}
+                  <div id="popup" class="is-touch" ref={el => (this.popupHostEl = el as HTMLDivElement)}></div>
+                </ds-drawer>
+              ) : (
+                <div
+                  id="popup"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={chooseDateLabel}
+                  aria-hidden={this.isOpen ? 'false' : 'true'}
+                  inert={this.isOpen ? undefined : true}
+                  ref={el => (this.popupHostEl = el as HTMLDivElement)}
+                ></div>
+              ))}
           </Fragment>
         )}
       </Field>

@@ -68,6 +68,18 @@ export class DsSelect extends PageObject {
     await expect(this.trigger).toHaveAttribute('aria-expanded', 'false')
   }
 
+  /** Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal. */
+  async assertDrawerOpen() {
+    const dialog = this.el.locator('ds-drawer dialog')
+    await expect(dialog).toHaveAttribute('open', '')
+    await expect(dialog).toBeVisible()
+  }
+
+  /** Touch layout: the bottom `ds-drawer` dialog is closed. */
+  async assertDrawerClosed() {
+    await expect(this.el.locator('ds-drawer dialog')).not.toHaveAttribute('open', '')
+  }
+
   async assertHighlighted(label: string) {
     await expect(this.option(label)).toHaveClass(/ss-highlighted/)
   }

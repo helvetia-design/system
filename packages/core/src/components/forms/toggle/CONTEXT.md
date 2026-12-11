@@ -11,4 +11,4 @@ switch's own `<label>` (nested inside `Field`'s `children`, unchanged by the
 migration). `ds-toggle` is the first `Field` consumer to omit the `label`
 prop deliberately, to avoid a control carrying two distinct label-shaped
 things at once. See
-[docs/adr/0031-ds-toggle-field-migration-no-label.md](../../../../../docs/adr/0031-ds-toggle-field-migration-no-label.md).
+[docs/adr/0049-ds-toggle-field-migration-no-label.md](../../../../../docs/adr/0049-ds-toggle-field-migration-no-label.md).
