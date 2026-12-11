@@ -24,7 +24,7 @@ import { LABEL_DOC_CONFIG, getLabelTabs } from './label.doc-config'
       title: 'Associate Every Label With Its Control',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          Give a `ds-*` form control its label through its `label` prop. Label a native control with `<label class="ds-label" for="…">` set to the control's `id`. Both give the control its accessible name, and a click on the label focuses the control.
+          Give a `ds-*` form control its label through its `label` prop. Label a native control with <code>{'<label class="ds-label" for="…">'}</code> set to the control's `id`. Both give the control its accessible name, and a click on the label focuses the control.
         </p>
       ),
     },
@@ -69,7 +69,7 @@ import { LABEL_DOC_CONFIG, getLabelTabs } from './label.doc-config'
       title: 'ds-label htmlFor for a Control Next to It',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          Do not rely on `<ds-label htmlFor="…">` to label a control in your markup. The native `<label>` of `ds-label` sits in its shadow root, and `for` does not reach an `id` outside it. The control gets no accessible name, and a click on the label does nothing.
+          Do not rely on <code>{'<ds-label htmlFor="…">'}</code> to label a control in your markup. The native <code>{'<label>'}</code> of `ds-label` sits in its shadow root, and `for` does not reach an `id` outside it. The control gets no accessible name, and a click on the label does nothing.
         </p>
       ),
     },
