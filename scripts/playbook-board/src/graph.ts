@@ -1,6 +1,6 @@
 // The Graph tab: what graphify-out/graph.json holds, how fresh it is, and how often sessions used it
 // (the usage log is written by board.mjs `hook`, one JSON line per search/read tool call).
-import { readFileSync, statSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export type GraphStats = {
@@ -40,10 +40,13 @@ let cache: { file: string; mtime: number; stats: GraphStats } | null = null
 /** Parses graph.json (16 MB here), cached by file and mtime; null when it is missing or broken. */
 export function readGraph(root: string): GraphStats | null {
   const file = join(root, 'graphify-out', 'graph.json')
+  let fd: number | undefined
   try {
-    const mtime = statSync(file).mtimeMs
+    // One descriptor for stat and read, so both see the same file (CodeQL js/file-system-race).
+    fd = openSync(file, 'r')
+    const mtime = fstatSync(fd).mtimeMs
     if (cache?.file === file && cache.mtime === mtime) return cache.stats
-    const g = JSON.parse(readFileSync(file, 'utf8')) as { nodes: Node[]; links: Link[]; built_at_commit?: string }
+    const g = JSON.parse(readFileSync(fd, 'utf8')) as { nodes: Node[]; links: Link[]; built_at_commit?: string }
     const fileOf = new Map(g.nodes.map(n => [n.id, n.source_file]))
     const neighbours = new Map<string, Set<string>>()
     const symbols = new Map<string, number>()
@@ -82,6 +85,8 @@ export function readGraph(root: string): GraphStats | null {
     return stats
   } catch {
     return null
+  } finally {
+    if (fd !== undefined) closeSync(fd)
   }
 }
 

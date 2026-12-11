@@ -498,13 +498,16 @@ function main([cmd, ...args]) {
         mkdirSync(join(root, '.playbook'), { recursive: true })
         const log = join(root, '.playbook', 'graphify-usage.jsonl')
         appendFileSync(log, JSON.stringify({ t: Date.now(), s: e.session_id, ...use }) + '\n')
-        if (statSync(log).size > LOG_MAX) {
+        // Read once and size the text read, not a separate stat (CodeQL js/file-system-race).
+        let text = readFileSync(log, 'utf8')
+        if (Buffer.byteLength(text) > LOG_MAX) {
           // shortcut: a line another session appends during the rewrite is lost; fine for usage counts
           const tmp = `${log}.${process.pid}.tmp`
-          writeFileSync(tmp, newerHalf(readFileSync(log, 'utf8')))
+          text = newerHalf(text)
+          writeFileSync(tmp, text)
           renameSync(tmp, log)
         }
-        const hint = use.sym && nudgeOf(readFileSync(log, 'utf8'), e.session_id, use.sym)
+        const hint = use.sym && nudgeOf(text, e.session_id, use.sym)
         if (hint)
           console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: hint } }))
         return

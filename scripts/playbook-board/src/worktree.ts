@@ -1,7 +1,7 @@
 // The Worktree tab: a short summary of what this worktree changed and its to-do list, both in
 // <root>/.playbook/worktree.json. board.mjs `todo` writes the same file, so Claude adds and finishes to-dos too.
 import { execFile } from 'node:child_process'
-import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { extname, join, resolve, sep } from 'node:path'
 
 export type TodoStatus = 'todo' | 'doing' | 'done'
@@ -76,12 +76,16 @@ export function previews(root: string, worktree: Worktree, have: string[] = []):
     const file = resolve(path)
     const ext = extname(file).slice(1).replace('jpg', 'jpeg')
     if (!file.startsWith(inbox) || !/^(png|jpeg|webp|gif)$/.test(ext)) continue
+    let fd: number | undefined
     try {
+      fd = openSync(file, 'r')
       // shortcut: full images, not resized thumbnails; fine for a handful of screenshots, resize if lists grow
-      if (statSync(file).size <= 8 * 1024 * 1024)
-        out[path] = `data:image/${ext};base64,${readFileSync(file).toString('base64')}`
+      if (fstatSync(fd).size <= 8 * 1024 * 1024)
+        out[path] = `data:image/${ext};base64,${readFileSync(fd).toString('base64')}`
     } catch {
       // Deleted from the inbox: the card shows no thumbnail.
+    } finally {
+      if (fd !== undefined) closeSync(fd)
     }
   }
   return out
