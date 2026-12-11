@@ -56,6 +56,15 @@ import { TOGGLE_DOC_CONFIG, getToggleTabs } from './toggle.doc-config'
       ),
     },
     {
+      type: 'do',
+      title: 'Use readonly, not disabled, for a fixed value',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          A readonly <code>ds-toggle</code> keeps the native input enabled, so <code>Tab</code> reaches it and it sets <code>aria-readonly="true"</code>. Click and <code>Space</code> do not change it and <code>dsChange</code> does not fire. <code>dsFocus</code> and <code>dsBlur</code> still fire. A checked readonly toggle is submitted with the form, and an unchecked readonly toggle with <code>required</code> does not block submission. A <code>disabled</code> toggle is not focusable and is announced as unavailable. Readonly exists only on <code>ds-toggle</code>. The CSS-only <code>.ds-toggle</code> has no readonly state.
+        </p>
+      ),
+    },
+    {
       type: 'dont',
       title: 'Missing role or redundant aria-checked',
       content: (

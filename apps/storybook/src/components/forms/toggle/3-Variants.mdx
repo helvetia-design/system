@@ -3,6 +3,7 @@ import {
   Banner,
   BannerTabs,
   CanvasTabs,
+  CanvasWithCodePen,
   Footer,
   StoryHeading,
 } from '../../../../.storybook/blocks'
@@ -30,6 +31,14 @@ import { TOGGLE_DOC_CONFIG, getToggleTabs } from './toggle.doc-config'
 Use `disabled` attribute to render a non-interactive toggle.
 
 <CanvasTabs of={ToggleStories.Disabled} htmlOf={ToggleStories.DisabledHtml} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ToggleStories.Readonly}></StoryHeading>
+
+Use `readonly` to show a value the user cannot change. Unlike `disabled`, a readonly toggle stays focusable with `Tab` and is still submitted with the form. It exists only on `ds-toggle`. The CSS-only `.ds-toggle` has no readonly state, because a native checkbox has no `readonly` attribute.
+
+<CanvasWithCodePen of={ToggleStories.Readonly} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 

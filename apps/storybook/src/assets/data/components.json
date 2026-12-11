@@ -79826,7 +79826,7 @@
           "mutable": false,
           "attr": "readonly",
           "reflectToAttr": true,
-          "docs": "If `true` the element can not mutated, meaning the user can not edit the control.",
+          "docs": "If `true` the element can not mutated, meaning the user can not edit the control. A readonly toggle stays focusable and is still submitted with the form.",
           "docsTags": [
             {
               "name": "default",
@@ -80110,6 +80110,12 @@
       "listeners": [
         {
           "event": "reset",
+          "target": "document",
+          "capture": true,
+          "passive": false
+        },
+        {
+          "event": "click",
           "target": "document",
           "capture": true,
           "passive": false

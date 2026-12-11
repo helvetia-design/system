@@ -29,3 +29,15 @@ test('label position left', async ({ page, a11y }) => {
   await page.mount(`<ds-toggle value="on" label-position="left">Toggle</ds-toggle>`)
   await a11y('ds-toggle')
 })
+
+test.describe('readonly', () => {
+  test('unchecked', async ({ page, a11y }) => {
+    await page.mount(`<ds-toggle value="on" readonly>Toggle</ds-toggle>`)
+    await a11y('ds-toggle')
+  })
+
+  test('checked', async ({ page, a11y }) => {
+    await page.mount(`<ds-toggle value="on" checked readonly>Toggle</ds-toggle>`)
+    await a11y('ds-toggle')
+  })
+})
