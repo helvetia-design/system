@@ -341,6 +341,53 @@ test.describe('clearable', () => {
   })
 })
 
+test.describe('trigger aria state', () => {
+  test('should describe, and expose invalid and required on the trigger, kept in sync', async ({ page }) => {
+    await page.mount(`<ds-select label="Country" description="Pick one" required></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+    await expect(select.trigger).toHaveAttribute('aria-describedby', 'description')
+    await expect(select.trigger).toHaveAttribute('aria-invalid', 'false')
+    await expect(select.trigger).toHaveAttribute('aria-required', 'true')
+
+    await select.el.evaluate((el: HTMLDsSelectElement) => {
+      el.invalid = true
+      el.required = false
+    })
+    await page.waitForChanges()
+
+    await expect(select.trigger).toHaveAttribute('aria-invalid', 'true')
+    await expect(select.trigger).toHaveAttribute('aria-required', 'false')
+  })
+})
+
+test.describe('closed dropdown in the accessibility tree', () => {
+  for (const state of ['', 'disabled']) {
+    test(`should not expose options while closed (${state || 'enabled'})`, async ({ page }) => {
+      await page.mount(`<ds-select ${state} label="Country"></ds-select>`)
+      const select = new DsSelect(page.locator('ds-select'))
+      await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+      await expect(select.el.getByRole('combobox', { name: 'Country' })).toBeVisible()
+      await expect(select.el.getByRole('option')).toHaveCount(0)
+      await expect(select.el.getByRole('listbox')).toHaveCount(0)
+    })
+  }
+
+  test('should expose options again once opened and hide them after closing', async ({ page }) => {
+    await page.mount(`<ds-select label="Country"></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+    await select.trigger.click()
+    await expect(select.el.getByRole('option')).toHaveCount(COUNTRY_OPTIONS.length)
+
+    await page.keyboard.press('Escape')
+    await expect(select.el.getByRole('option')).toHaveCount(0)
+  })
+})
+
 test.describe('disabled', () => {
   test('should not open the dropdown or fire dsChange when disabled', async ({ page }) => {
     await page.mount(`<ds-select label="Country" disabled></ds-select>`)

@@ -1,6 +1,8 @@
 # 36. Figma documentation unit follows the Storybook page
 
-Package: `.claude/skills/ds-code-to-figma`, `packages/core`
+Package: `.claude/skills/ds-figma-build`, `packages/core`
+
+Kind: architecture
 
 Date: 2026-11-09
 
@@ -11,7 +13,7 @@ Accepted
 ## Context
 
 Several component folders hold more than one `@Component` (`ds-tabs` + `ds-tab` + `ds-tab-panel`,
-`ds-card` + five `ds-card-*`, `ds-button` + `ds-button-group`, …). The `ds-code-to-figma` skill
+`ds-card` + five `ds-card-*`, `ds-button` + `ds-button-group`, …). The `ds-figma-build` skill
 built only the named component, so the `ds-card` run shipped a Card with no title, header, content
 or actions components — incomplete for designers.
 

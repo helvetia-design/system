@@ -1,6 +1,15 @@
 import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, wait, motionDurationMs, ScrollHandler, Type } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  wait,
+  motionDurationMs,
+  pushOpenModal,
+  removeOpenModal,
+  ScrollHandler,
+  Type,
+} from '@utils'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
 import { ModalPresentDetail, ModalDismissDetail } from './modal.interfaces'
 
@@ -119,15 +128,18 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
 
   connectedCallback(): void {
     this.scrollHandler.connect()
+    if (this.open) pushOpenModal(this.el as HTMLDsModalElement, true)
   }
 
   componentDidLoad(): void {
     if (this.open) {
+      pushOpenModal(this.el as HTMLDsModalElement, true)
       this.runOpen()
     }
   }
 
   disconnectedCallback(): void {
+    removeOpenModal(this.el as HTMLDsModalElement)
     this.scrollHandler.disconnect()
   }
 
@@ -207,10 +219,12 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
   }
 
   private runOpen(): void {
+    pushOpenModal(this.el as HTMLDsModalElement)
     this.transitionQueue = this.transitionQueue.then(() => this.doOpen()).catch(() => undefined)
   }
 
   private runClose(data: unknown, role: string | undefined): Promise<void> {
+    removeOpenModal(this.el as HTMLDsModalElement)
     this.transitionQueue = this.transitionQueue.then(() => this.doClose(data, role)).catch(() => undefined)
     return this.transitionQueue
   }

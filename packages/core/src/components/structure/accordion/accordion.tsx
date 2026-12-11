@@ -31,7 +31,7 @@ import {
  * Perfect for organizing large amounts of content into logical, expandable groups.
  *
  * @slot content - The content slot defines the collapsible content of the accordion, which is hidden by default and becomes visible when the accordion is opened.
- * @slot summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion.
+ * @slot summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control.
  * @slot - Same as content
  * @part header - The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button.
  * @part summary - The toggle button with the summary label and the marker.

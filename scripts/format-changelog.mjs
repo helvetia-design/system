@@ -5,6 +5,9 @@
  * emoji equivalents, splits `**deps**:`-scoped bullets out of Fixes into their own section,
  * and appends a deduped Thank You list built from `<!-- author:name -->` markers left by
  * `.changeset/my-changelog-config.js` (which are stripped from the final output).
+ * Features/Fixes/Breaking lines are regrouped by their `**scope**:` label across changesets
+ * (one list item per component), and lines a changeset marks with `⭐` are repeated on top
+ * as `### 🌟 Highlights`.
  *
  * The `## <version>` heading itself is left untouched (no date) — changesets/action reads
  * this file right after this script runs to build the Release PR description, and its
@@ -14,7 +17,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const workspaceRoot = resolve(__dirname, '..')
@@ -60,7 +63,53 @@ function parseSections(block) {
   return sections
 }
 
-function formatVersionBlock(block) {
+const SCOPED_RE = /^\*\*(.+?)\*\*:\s*(.*)$/
+// The ` ( [#1](url))` / ` ( null)` suffix my-changelog-config.js puts on a changeset's first line.
+const LINK_RE = /\s*\(\s(\[[^\]]*\]\([^)]*\)|null)\)$/
+
+/**
+ * Regroups changeset bullets (one per changeset, one `**scope**: text` per line) into one
+ * bullet per scope, sorted by scope. Every line keeps its changeset's PR/commit link.
+ * `⭐` lines (before the label or before the text) are also pushed to `highlights`, without
+ * the link. A text repeated within a scope ("Internal improvements.") is listed once.
+ */
+function groupByScope(bullets, highlights) {
+  const groups = new Map()
+  for (const bullet of bullets) {
+    const [first, ...rest] = bullet
+      .replace(/^-\s*/, '')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(Boolean)
+    const link = first.match(LINK_RE)?.[1]
+    const suffix = link && link !== 'null' ? ` (${link})` : ''
+    let entry
+    for (const rawLine of [first.replace(LINK_RE, ''), ...rest]) {
+      const line = rawLine.replace(/^⭐\s*/, '')
+      const [, scope, text] = line.match(SCOPED_RE) ?? []
+      if (scope === undefined && entry) {
+        entry.text += ` ${line}` // wrapped line of the previous entry
+        continue
+      }
+      const body = text ?? line
+      const key = scope ?? 'core'
+      entry = { text: body.replace(/^⭐\s*/, ''), suffix }
+      if (line !== rawLine || body.startsWith('⭐')) highlights.push({ scope: key, entry })
+      if (groups.get(key)?.some(e => e.text === entry.text)) continue
+      groups.set(key, [...(groups.get(key) ?? []), entry])
+    }
+  }
+  return [...groups]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([scope, entries]) => {
+      const lines = entries.map(e => `${e.text}${e.suffix}`)
+      return lines.length === 1
+        ? `- **${scope}**: ${lines[0]}`
+        : `- **${scope}**\n${lines.map(l => `  - ${l}`).join('\n')}`
+    })
+}
+
+export function formatVersionBlock(block) {
   let renamed = block
   for (const [from, to] of HEADER_RENAMES) {
     renamed = renamed.replaceAll(from, to)
@@ -91,11 +140,18 @@ function formatVersionBlock(block) {
 
   const preamble = renamed.slice(0, renamed.search(/^### /m) === -1 ? renamed.length : renamed.search(/^### /m))
   const parts = [preamble.trimEnd()]
+  const highlights = []
 
   for (const heading of SECTION_ORDER) {
-    const bullets = (bySection.get(heading) ?? []).map(stripMarkers)
+    let bullets = (bySection.get(heading) ?? []).map(stripMarkers)
     if (bullets.length === 0) continue
-    parts.push(`${heading}\n\n${bullets.join('\n\n')}`)
+    if (heading !== '### 🧱 Updated Dependencies') bullets = groupByScope(bullets, highlights)
+    parts.push(`${heading}\n\n${bullets.join('\n')}`)
+  }
+
+  if (highlights.length > 0) {
+    const lines = highlights.map(({ scope, entry }) => `- **${scope}**: ${entry.text}`)
+    parts.splice(1, 0, `### 🌟 Highlights\n\n${lines.join('\n')}`)
   }
 
   if (authors.size > 0) {
@@ -129,4 +185,6 @@ async function main() {
   console.log('✔ Formatted packages/core/CHANGELOG.md')
 }
 
-await main()
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main()
+}

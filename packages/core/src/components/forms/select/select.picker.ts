@@ -105,6 +105,15 @@ export class SelectPickerController {
     }
   }
 
+  // Mirrors the host's validity state onto the custom trigger (.ss-main), which slim-select owns.
+  syncTriggerAria(state: { invalid: boolean; required: boolean }) {
+    const ssMain = this.trigger
+    if (!ssMain) return
+    ssMain.setAttribute('aria-describedby', 'description')
+    ssMain.setAttribute('aria-invalid', state.invalid ? 'true' : 'false')
+    ssMain.setAttribute('aria-required', state.required ? 'true' : 'false')
+  }
+
   updateSearchTexts(language: DsLanguage) {
     const { searchPlaceholder, noResults } = i18nDsSelect[language]
     if (this.slimSelect) {
@@ -169,11 +178,14 @@ export class SelectPickerController {
           if (!this.silent) this.config.onChange(newVal)
           this.fixValueDeleteFocus()
         },
+        beforeOpen: () => this.setContentExposed(true),
         afterOpen: () => this.highlightOnOpen(),
+        afterClose: () => this.setContentExposed(false),
         beforeClose: (info: CloseInfo) => this.allowClose(info),
       },
     })
 
+    this.setContentExposed(false)
     this.connectLabelToTrigger()
     this.fixSearchListener()
     this.fixKeyboardOpen()
@@ -182,6 +194,15 @@ export class SelectPickerController {
     this.fixHoverHighlight()
     this.fixValueDeleteFocus()
     this.highlightFirstOption()
+  }
+
+  // slim-select only hides the closed dropdown visually, so its listbox and options stay in the accessibility
+  // tree (a disabled select would read out every option on hover). Keep it aria-hidden until opened.
+  private setContentExposed(exposed: boolean) {
+    const content = this.slimSelect?.render.content.main
+    if (!content) return
+    if (exposed) content.removeAttribute('aria-hidden')
+    else content.setAttribute('aria-hidden', 'true')
   }
 
   // Under reduced motion slim-select attaches its outside-click listener during the opening click, whose target
@@ -423,6 +444,7 @@ export class SelectPickerController {
         ssMain.setAttribute('aria-labelledby', 'label')
         ssMain.removeAttribute('aria-label')
       }
+      ssMain.setAttribute('aria-describedby', 'description')
     }
 
     // <label for="..."> only focuses native labelable elements; .ss-main is a div,

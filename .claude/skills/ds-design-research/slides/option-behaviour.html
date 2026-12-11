@@ -1,0 +1,43 @@
+<section id="opt2" style="background: #ffffff">
+  <div class="ph" style="left: 1300px">
+    <img
+      src="/_blob/ee287c6dbe264ad9c46ae8f7ec526092"
+      alt="baloise.be Motorverzekering page on a 320 pixel wide phone, header with a search icon button and a menu icon button"
+    />
+    <div class="tt" style="left: 262px; top: 148px">
+      <div class="tt-arrow" style="left: 64px; top: -10px"></div>
+      Zoeken
+    </div>
+    <p class="tt-note" style="left: 120px; top: 240px; width: 340px">Press and hold: the label appears.</p>
+  </div>
+  <p class="eyebrow">Option 2 · Label, with press and hold</p>
+  <h2 style="width: 1060px">The tooltip names the button, on touch too</h2>
+  <div class="who">
+    <div class="who-r">
+      <p class="who-k">Mouse</p>
+      <p class="who-v">Sees the tooltip after half a second.</p>
+    </div>
+    <div class="who-r">
+      <p class="who-k">Keyboard</p>
+      <p class="who-v">Sees it on focus.</p>
+    </div>
+    <div class="who-r">
+      <p class="who-k">Finger</p>
+      <p class="who-v">Sees it after pressing and holding, if they know to try.</p>
+    </div>
+    <div class="who-r">
+      <p class="who-k">Screen reader</p>
+      <p class="who-v">Hears it as the name of the button.</p>
+    </div>
+  </div>
+  <p class="lead" style="width: 1060px; margin-top: 32px">
+    Reaches everyone on paper. Press and hold fights with the phone’s own gestures.
+  </p>
+  <aside>
+    Option 2: the shared fixes, plus a label mode in which the tooltip is the accessible name of its trigger, plus
+    press-and-hold on touch as Material describes it. Fixes P2; P1 only partly: Swiss Post’s docs state that long-press
+    “conflicts with native gestures in mobile browsers (such as text selection or the context menu)”, and nothing on the
+    screen tells users to try it. Adds gesture code and timing rules. Breaking: none in the API (one new optional mode),
+    visual, new touch behaviour.
+  </aside>
+</section>

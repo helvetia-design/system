@@ -202,7 +202,7 @@ test.describe('disabled', () => {
     await counter.assertToBeDisabled()
     expect(await getFormEntries(page)).not.toContainEqual(['quantity', expect.anything()])
 
-    await page.locator('fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
+    await page.locator('form > fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
     await page.waitForChanges()
 
     expect(await getFormEntries(page)).toContainEqual(['quantity', expect.anything()])
@@ -301,6 +301,54 @@ test.describe('required attribute', () => {
     const counter = new DsCounter(page.locator('ds-counter'))
 
     await expect(counter.el).toHaveJSProperty('required', false)
+  })
+})
+
+test.describe('semantics', () => {
+  test('should render a labelled group with a polite live value', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    const group = counter.el.getByRole('group', { name: 'Quantity' })
+    await expect(group).toHaveAttribute('aria-labelledby', 'label')
+    await expect(counter.el.getByTestId('ds-counter-value')).toHaveAttribute('aria-live', 'polite')
+  })
+
+  test('should keep the group role and description link without a label', async ({ page }) => {
+    await page.mount(`<ds-counter description="Anzahl Artikel" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await expect(counter.el.getByRole('group')).toHaveCount(1)
+    await expect(counter.el.getByRole('group')).toHaveAttribute('aria-describedby', 'description')
+  })
+})
+
+test.describe('label styling', () => {
+  test('should style the legend like the label of a ds-radio-group', async ({ page }) => {
+    await page.mount(`
+      <ds-counter label="Quantity" value="3"></ds-counter>
+      <ds-radio-group label="Quantity"><ds-radio value="a" label="A"></ds-radio></ds-radio-group>
+    `)
+    const read = (host: string) =>
+      page
+        .locator(host)
+        .locator('legend')
+        .evaluate(el => {
+          const s = getComputedStyle(el)
+          return { fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight }
+        })
+
+    expect(await read('ds-counter')).toEqual(await read('ds-radio-group'))
+  })
+})
+
+test.describe('button names', () => {
+  test('should not expose empty status nodes in the group', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await expect(counter.el.getByRole('status')).toHaveCount(0)
+    expect(await counter.el.ariaSnapshot()).not.toContain('status')
   })
 })
 

@@ -170,7 +170,7 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   readonly labelPosition: CheckboxLabelPosition = 'right'
 
   /**
-   * Shows a loading indicator at the end of the input and replaces the end slot content.
+   * Shows a loading spinner after the checkboxes.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -247,7 +247,7 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   readonly vertical: boolean = false
 
   /**
-   * Emitted when a keyboard input occurred.
+   * Emitted when focus leaves the group.
    */
   @Event() dsBlur!: EventEmitter<CheckboxGroupBlurDetail>
 
@@ -257,7 +257,7 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   @Event() dsChange!: EventEmitter<CheckboxGroupChangeDetail>
 
   /**
-   * Emitted when the input has focus.
+   * Emitted when focus enters the group.
    */
   @Event() dsFocus!: EventEmitter<CheckboxGroupFocusDetail>
 

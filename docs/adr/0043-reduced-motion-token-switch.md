@@ -2,6 +2,8 @@
 
 Package: `packages/tokens`, `packages/styles`, `packages/core`, `scripts/figma-sync`
 
+Kind: design
+
 Date: 2026-12-04
 
 ## Status

@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
@@ -62,7 +63,7 @@
 :host {
   @include form.field();
   @include form.container($active: false);
-  @include form.label();
+  @include form.label('legend');
   @include form.description();
 
   display: block;
