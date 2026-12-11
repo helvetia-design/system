@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import compression from 'compression'
 import express from 'express'
 import { renderToString } from '@helvetia-design/core/hydrate'
@@ -654,7 +655,8 @@ app.get('/demo/:style/:mode', async (req, res) => {
 // client who visited before a design-system upgrade won't see new bytes
 // until the cache expires or they hard-refresh. Acceptable for this demo
 // harness; a real deployment would fingerprint these filenames instead.
-app.use(express.static('public', { maxAge: '1y', immutable: true }))
+// resolved from this file, not the cwd, so it also works inside the Vercel function bundle
+app.use(express.static(fileURLToPath(new URL('./public', import.meta.url)), { maxAge: '1y', immutable: true }))
 
 // Vercel runs the exported app as a function; locally it listens
 export default app

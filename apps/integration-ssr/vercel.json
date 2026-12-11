@@ -2,5 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
   "buildCommand": "cd ../.. && pnpm turbo run build --filter=integration-ssr^... && pnpm --filter integration-ssr copy-assets",
-  "env": { "ENABLE_EXPERIMENTAL_COREPACK": "1" }
+  "env": {
+    "ENABLE_EXPERIMENTAL_COREPACK": "1"
+  },
+  "functions": {
+    "server.ts": {
+      "includeFiles": "{public,pages}/**"
+    }
+  }
 }
