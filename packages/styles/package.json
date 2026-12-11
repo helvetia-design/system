@@ -28,7 +28,8 @@
     "dist/"
   ],
   "scripts": {
-    "build": "node --import tsx/esm src/build.ts"
+    "build": "node --import tsx/esm src/build.ts",
+    "test": "vitest --run"
   },
   "dependencies": {
     "@helvetia-design/assets": "0.2.0",
@@ -41,6 +42,7 @@
     "postcss": "8.5.33",
     "sass": "catalog:",
     "tsx": "catalog:",
-    "unocss": "66.13.0"
+    "unocss": "66.13.0",
+    "vitest": "catalog:"
   }
 }

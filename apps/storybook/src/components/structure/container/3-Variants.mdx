@@ -22,24 +22,28 @@ import { CONTAINER_DOC_CONFIG, getContainerTabs } from './container.doc-config'
 
 <StoryHeading of={ContainerStories.Basic}></StoryHeading>
 
-The default container constrains content to `--ds-alias-container-width-default` on desktop, providing an optimal line length for readability. Responsive padding adjusts for mobile devices.
+The page container is the default. Content is capped at `--ds-alias-container-width-page` (1400px). The gutter is fluid, 16px to 64px, so the content width stays the same while the space around it grows. Use `.ds-container` or `.ds-container.is-page`.
 
 <CanvasWithCodePen of={ContainerStories.Basic} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={ContainerStories.Fluid}></StoryHeading>
+<StoryHeading of={ContainerStories.Narrow}></StoryHeading>
 
-The fluid variant expands to `--ds-alias-container-width-fluid` on desktop, accommodating wider layouts like data tables and dashboards that benefit from additional horizontal space.
+The narrow container caps content at `--ds-alias-container-width-narrow` (800px) with a 16px to 48px gutter. Use it for focused experiences like forms, settings or reading pages. It also caps content between 768px and 1023px, where the old compact container was uncapped.
 
-<CanvasWithCodePen of={ContainerStories.Fluid} sourceState="shown" />
+<CanvasWithCodePen of={ContainerStories.Narrow} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={ContainerStories.Compact}></StoryHeading>
+<StoryHeading of={ContainerStories.Full}></StoryHeading>
 
-The compact variant constrains content to `--ds-alias-container-width-compact`, providing a narrower max-width for focused experiences like forms, settings, or modal dialogs.
+The full container has no maximum width and a 16px to 32px gutter. Use it for dashboards and data tables that need all the horizontal space.
 
-<CanvasWithCodePen of={ContainerStories.Compact} sourceState="shown" />
+<CanvasWithCodePen of={ContainerStories.Full} sourceState="shown" />
+
+## Deprecated names
+
+`.is-compact` is a deprecated alias of `.is-narrow`, and `.is-fluid` of `.is-full`. Both still work and are removed in the next major. The `default`, `compact` and `fluid` values of the `container` prop on `ds-app-navbar`, `ds-app-footer` and `ds-drawer` follow the same mapping and log a console warning.
 
 <Footer />

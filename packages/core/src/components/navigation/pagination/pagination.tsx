@@ -62,7 +62,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
 
   @Element() el!: HTMLStencilElement
 
-  @State() isMobile = dsBreakpoints.isMobile
+  @State() isMobile = !dsBreakpoints.isMd
   @State() language: DsLanguage = defaultConfig.language
 
   /**
@@ -189,7 +189,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    this.isMobile = breakpoints.mobile
+    this.isMobile = !breakpoints.md
   }
 
   /**

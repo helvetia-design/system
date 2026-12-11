@@ -1,4 +1,4 @@
-import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { expectScreenshot, fluidViewportTests, screenshot, test } from '@helvetia-design/playwright'
 
 const TAG = 'spacing'
 const VARIANTS = ['padding', 'margin-auto']
@@ -17,3 +17,5 @@ VARIANTS.forEach(variant => {
     await expectScreenshot(el, image(variant))
   })
 })
+
+fluidViewportTests(VARIANTS, image)

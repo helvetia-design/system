@@ -55,7 +55,9 @@ Where Baloise Create Headline revels in pure geometry, Baloise Create Text has a
 
 ## Type sets
 
-The type sets will adjust into different [breakpoints](?path=/docs/foundation-grid-overview--page#breakpoints).
+Display and heading sizes, and the text size `medium`, scale fluidly with the viewport. A fluid size sits at its minimum at 360px, grows linearly, and reaches its maximum at 1440px. The `Size` rows read minimum → maximum. All other text sizes stay fixed. Line height is a ratio: 1.1 for display, 1.3 for headings, 1.5 for text.
+
+Sizes are in `rem`, so they follow the user's default font size.
 
 ### Display
 
@@ -80,22 +82,10 @@ Display type set is used only on the website, for special use-case in a staging 
         <b>Weight:</b> 700 / Bold & 300 / Light
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 3rem
+        <b>Size:</b> 3rem → 5rem (fluid)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 3.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 5rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 6rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 5rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 6rem
+        <b>Line height:</b> 1.1
       </span>
     </div>
   </div>
@@ -120,22 +110,10 @@ Display type set is used only on the website, for special use-case in a staging 
         <b>Weight:</b> 700 / Bold & 300 / Light
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 2rem
+        <b>Size:</b> 2rem → 3rem (fluid)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 2.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 3rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 3.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 3rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 3.5rem
+        <b>Line height:</b> 1.1
       </span>
     </div>
   </div>
@@ -166,22 +144,10 @@ Heading type set is used for titles and labels.
         <b>Weight:</b> 700 / Bold & 300 / Light
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 1.75rem
+        <b>Size:</b> 1.75rem → 2.5rem (fluid)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 2rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 2.5rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 3rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 2.5rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 3rem
+        <b>Line height:</b> 1.3
       </span>
     </div>
   </div>
@@ -206,22 +172,10 @@ Heading type set is used for titles and labels.
         <b>Weight:</b> 700 / Bold & 300 / Light
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 1.5rem
+        <b>Size:</b> 1.5rem → 2rem (fluid)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 2rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 2rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 2.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 2rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 2.5rem
+        <b>Line height:</b> 1.3
       </span>
     </div>
   </div>
@@ -241,22 +195,10 @@ Heading type set is used for titles and labels.
         <b>Weight:</b> 700 / Bold
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 1.25rem
+        <b>Size:</b> 1.25rem → 1.5rem (fluid)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 2rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 2rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 2rem
+        <b>Line height:</b> 1.3
       </span>
     </div>
   </div>
@@ -276,22 +218,10 @@ Heading type set is used for titles and labels.
         <b>Weight:</b> 700 / Bold
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 1.125rem
+        <b>Size:</b> 1.125rem (fixed)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 1.25rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 2rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 1.25rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 2rem
+        <b>Line height:</b> 1.3
       </span>
     </div>
   </div>
@@ -311,22 +241,10 @@ Heading type set is used for titles and labels.
         <b>Weight:</b> 700 / Bold
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 1rem
+        <b>Size:</b> 1rem (fixed)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 1rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 1rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 1.5rem
+        <b>Line height:</b> 1.3
       </span>
     </div>
   </div>
@@ -346,22 +264,10 @@ Heading type set is used for titles and labels.
         <b>Weight:</b> 700 / Bold
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 0.875rem
+        <b>Size:</b> 0.875rem (fixed)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 1.125rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 0.875rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 1.125rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 0.875rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 1.125rem
+        <b>Line height:</b> 1.125rem
       </span>
     </div>
   </div>
@@ -387,22 +293,10 @@ Text type set is used for lead, block and normal paragraphs.
         <b>Weight:</b> 700 / Bold & 400 / Regular
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 1.125rem
+        <b>Size:</b> 1.125rem (fixed)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 1.25rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 2rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 1.25rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 2rem
+        <b>Line height:</b> 1.5
       </span>
     </div>
   </div>
@@ -422,22 +316,10 @@ Text type set is used for lead, block and normal paragraphs.
         <b>Weight:</b> 700 / Bold & 400 / Regular
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 1rem
+        <b>Size:</b> 1rem → 1.125rem (fluid)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 1.125rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 1.625rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 1.125rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 1.625rem
+        <b>Line height:</b> 1.5
       </span>
     </div>
   </div>
@@ -457,22 +339,10 @@ Text type set is used for lead, block and normal paragraphs.
         <b>Weight:</b> 700 / Bold & 400 / Regular
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 1rem
+        <b>Size:</b> 1rem (fixed)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 1rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 1.5rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 1rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 1.5rem
+        <b>Line height:</b> 1.5
       </span>
     </div>
   </div>
@@ -492,22 +362,10 @@ Text type set is used for lead, block and normal paragraphs.
         <b>Weight:</b> 700 / Bold & 400 / Regular
       </span>
       <span className="text-sm m-none mt-xs block">
-        <b>Size (Mobile):</b> 0.875rem
+        <b>Size:</b> 0.875rem (fixed)
       </span>
       <span className="text-sm m-none block">
-        <b>Line height (Mobile):</b> 1.125rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Tablet):</b> 0.875rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Tablet):</b> 1.125rem
-      </span>
-      <span className="text-sm m-none mt-xs block">
-        <b>Size (Desktop):</b> 0.875rem
-      </span>
-      <span className="text-sm m-none block">
-        <b>Line height (Desktop):</b> 1.125rem
+        <b>Line height:</b> 1.5
       </span>
     </div>
   </div>

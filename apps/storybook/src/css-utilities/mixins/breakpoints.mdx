@@ -11,74 +11,31 @@ import { Banner, Breakpoints, Code, Footer, Lead, LinkCard, LinkCards } from '..
 />
 
 <Banner label="Breakpoints" section="CSS Utilities" color="red">
-  <Lead>To create a responsive layout, structure your app with the Sass mixins.</Lead>
+  <Lead>Write mobile first and add styles from the breakpoint you need. Four breakpoints, named by size: sm, md, lg, xl.</Lead>
 </Banner>
 
-Use the scss mixins in your application the following:
+<Markdown>
+  {`
+| Breakpoint | Starts at | Media query                |
+| ---------- | --------- | -------------------------- |
+| **sm**     | 0         | none, the mobile baseline  |
+| **md**     | 768px     | \`width >= 48em\`            |
+| **lg**     | 1024px    | \`width >= 64em\`            |
+| **xl**     | 1440px    | \`width >= 90em\`            |
+`}
+</Markdown>
+
+Queries use `em`, so they follow the user's default font size. The breakpoint tokens stay in px.
 
 <Code
   language="scss"
   code={`@use '@helvetia-design/styles/scss/mixins' as *;
 
-@include desktop() {
-  // add your custom styles here
-  // from the desktop breakpoint on
-}
-`} />
-
-The file `design-system-styles/sass/mixins` provides all design tokens as CSS-Variable and SASS mixins.
-
-### Basic SASS Mixins
-
-<Markdown>
-  {`
-| Mixin                                       | Description                                 |
-| ------------------------------------------- | ------------------------------------------- |
-| \`from($breakpoint)\`                         | Styles are applied from this breakpoint on. |
-| \`until($breakpoint)\`                        | Styles are applied until this breakpoint.   |
-| \`between($min-breakpoint, $max-breakpoint)\` | Only between the breakpoints.               |
-`}
-</Markdown>
-
-<Code
-  language="scss"
-  code={`.my-element {
-  color: lime;
-}
-
-@include from(var(--ds-breakpoint-tablet)) {
-  // add your custom styles here
-  .my-element {
-    color: blue;
-  }
-}
-`}
-/>
-
-### Named SASS Mixins
-
-The named mixins have the breakpoint already declared on work with the standard.
-
-<Breakpoints />
-
-#### Usage
-
-Always define mobile first and afterwards the style changes for the different breakpoints.
-
-<Code
-  language="scss"
-  code={`
 .my-element {
   color: lime;
 }
 
-@include tablet() {
-  .my-element {
-    color: red;
-  }
-}
-
-@include desktop() {
+@include from-md {
   .my-element {
     color: blue;
   }
@@ -86,11 +43,55 @@ Always define mobile first and afterwards the style changes for the different br
 `}
 />
 
+### Mixins
+
+<Breakpoints />
+
+<Markdown>
+  {`
+| Mixin                                  | Applies                          |
+| -------------------------------------- | -------------------------------- |
+| \`from-md\`, \`from-lg\`, \`from-xl\`        | From the breakpoint up           |
+| \`until-md\`, \`until-lg\`, \`until-xl\`     | Below the breakpoint             |
+| \`md-only\`, \`lg-only\`                   | Between two breakpoints          |
+| \`container-md\`, \`container-lg\`, \`container-xl\` | From the breakpoint up, measured on a named ancestor container, e.g. \`@include container-md(ds-grid)\` |
+`}
+</Markdown>
+
+The class prefixes follow the same split. `md:`, `lg:` and `xl:` on a utility class read the viewport, like `from-md`. `@md:`, `@lg:` and `@xl:` on a grid column, form column or carousel `items-per-view` read the width of that component, like `container-md`.
+
+The file `@helvetia-design/styles/scss/mixins` provides the mixins without any styles.
+
+### Deprecated mixins
+
+The named mixins `mobile`, `tablet`, `touch`, `desktop`, `desktop-lg`, `desktop-xl`, `desktop-2xl`, their `-only` and `until-*` variants, `high-definition`, `widescreen`, `fullhd`, and the generic `from()`, `until()` and `between()` still work and are removed in the next major. Move to the new mixins:
+
+<Markdown>
+  {`
+| Deprecated                                   | Use instead                       |
+| -------------------------------------------- | --------------------------------- |
+| \`mobile\`                                     | \`until-md\`                        |
+| \`tablet\`                                     | \`from-md\`                         |
+| \`tablet-only\`                                | \`md-only\`                         |
+| \`touch\`                                      | \`until-lg\`                        |
+| \`desktop\`                                    | \`from-lg\`                         |
+| \`desktop-only\`                               | \`lg-only\`                         |
+| \`desktop-lg\`, \`widescreen\` | \`from-lg\` (no exact match, 1280px falls inside lg: 1024–1439px) |
+| \`desktop-xl\`, \`desktop-2xl\`, \`fullhd\` | \`from-xl\` |
+`}
+</Markdown>
+
+The 1280px (High-Definition) and 1920px (FullHD) steps are dropped from the new set. `lg-only` ends at 1440px, `desktop-only` ended at 1280px. `tablet` now starts at exactly 768px, it was 769px.
+
 <Footer>
   <LinkCards>
     <LinkCard
+      pageTitle="Development/Migrations/Breakpoints and Fluid"
+      description="Move from the old breakpoint names, prefixes and container variants to the new ones."
+    />
+    <LinkCard
       pageTitle="Foundation/Grid"
-      description="The Helvetia Design System grid system is a fully responsive and 12 column layout system with six default breakpoints and five container layouts"
+      description="The Helvetia Design System grid system is a fully responsive and 12 column layout system with four default breakpoints and five container layouts"
     />
     <LinkCard
       pageTitle="Tokens/All Tokens"

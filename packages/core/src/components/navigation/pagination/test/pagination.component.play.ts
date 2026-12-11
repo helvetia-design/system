@@ -167,6 +167,23 @@ test.describe('value', () => {
   })
 })
 
+// S13 — mobile layout flips at md (768px)
+test.describe('breakpoint', () => {
+  for (const [width, small] of [
+    [767, true],
+    [768, false],
+  ] as const) {
+    test(`should ${small ? '' : 'not '}use small page buttons at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.mount(`<ds-pagination page-range="2" total-pages="20" value="10"></ds-pagination>`)
+
+      await expect(page.locator('ds-pagination button.ds-button').first()).toHaveClass(
+        small ? /is-sm/ : /^((?!is-sm).)*$/,
+      )
+    })
+  }
+})
+
 test.describe('dots variant', () => {
   test('should fire dsChange with its page when a dot is clicked', async ({ page }) => {
     await page.mount(`<ds-pagination total-pages="3" value="1" variant="dots"></ds-pagination>`)

@@ -1,0 +1,81 @@
+<!doctype html>
+<html dir="ltr" lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <title>Fluid – narrow calculator</title>
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+  </head>
+  <body>
+    <ds-root>
+      <header>
+        <ds-app-navbar container="narrow">
+          <a href="/" slot="brand"><ds-logo inverted></ds-logo></a>
+          <a href="#" slot="menu-start" aria-current="page">Rechner</a>
+          <a href="#" slot="menu-start">Produkte</a>
+          <a href="#" slot="menu-start">Kontakt</a>
+          <ds-button class="touch:hidden" slot="actions" icon="call" no-wrap>0800 123 456</ds-button>
+        </ds-app-navbar>
+      </header>
+      <main class="ds-container is-narrow py-3xl md:py-4xl">
+        <h1 class="ds-heading is-display-2">Prämie berechnen</h1>
+        <p class="ds-text mb-2xl">In wenigen Schritten zu Ihrer Hausrat- und Haftpflichtversicherung.</p>
+
+        <form class="ds-form gap-lg" onsubmit="return false">
+          <div class="ds-form-col">
+            <ds-radio-group label="Versicherung" value="household" tile cols-md="2">
+              <ds-radio name="product" value="household">Hausrat</ds-radio>
+              <ds-radio name="product" value="car">Motorfahrzeug</ds-radio>
+            </ds-radio-group>
+          </div>
+          <div class="ds-form-col @md:is-6">
+            <ds-input label="Vorname" autocomplete="given-name"></ds-input>
+          </div>
+          <div class="ds-form-col @md:is-6">
+            <ds-input label="Nachname" autocomplete="family-name"></ds-input>
+          </div>
+          <div class="ds-form-col @md:is-4">
+            <ds-input label="PLZ" inputmode="numeric" maxlength="4"></ds-input>
+          </div>
+          <div class="ds-form-col @md:is-8">
+            <ds-select label="Wohnsituation">
+              <ds-select-option value="rent">Miete</ds-select-option>
+              <ds-select-option value="own">Eigentum</ds-select-option>
+            </ds-select>
+          </div>
+          <div class="ds-form-col @md:is-6 @lg:is-4">
+            <ds-number-input label="Wohnfläche (m²)" value="85"></ds-number-input>
+          </div>
+          <div class="ds-form-col @md:is-6 @lg:is-4">
+            <ds-select label="Selbstbehalt">
+              <ds-select-option value="200">CHF 200</ds-select-option>
+              <ds-select-option value="500">CHF 500</ds-select-option>
+            </ds-select>
+          </div>
+        </form>
+
+        <ds-card class="mt-3xl">
+          <ds-card-header>
+            <ds-card-title>Ihre Prämie</ds-card-title>
+            <ds-card-subtitle>pro Jahr, inkl. Steuern</ds-card-subtitle>
+          </ds-card-header>
+          <ds-card-content>
+            <p class="ds-heading is-1">CHF 189.–</p>
+            <p class="ds-text">Hausrat Basis mit Glasbruch und Elementarschäden.</p>
+          </ds-card-content>
+          <ds-card-actions>
+            <ds-button color="secondary">Offerte speichern</ds-button>
+            <ds-button>Jetzt abschliessen</ds-button>
+          </ds-card-actions>
+        </ds-card>
+      </main>
+      <ds-app-footer container="narrow"></ds-app-footer>
+    </ds-root>
+  </body>
+</html>

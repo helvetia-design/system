@@ -9,7 +9,7 @@ const meta: Meta<Args> = {
   args: {
     slot: `
     <!-- Mobile Variant -->
-    <div class="ds-stack tablet:hidden">
+    <div class="ds-stack md:hidden">
       <div class="ds-stack-content">
         <h3 class="ds-title is-4">CHF 460.60 per year</h3>
         <p class="text-sm">incl. statutory charges</p>

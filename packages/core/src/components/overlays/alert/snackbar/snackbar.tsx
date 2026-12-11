@@ -65,7 +65,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
 
   @Element() el!: HTMLStencilElement
 
-  @State() isMobile = dsBreakpoints.isMobile
+  @State() isMobile = !dsBreakpoints.isMd
   @State() mobileOpenState = false
   @State() didLoad = false
   @State() language: DsLanguage = defaultConfig.language
@@ -226,7 +226,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    this.isMobile = breakpoints.mobile
+    this.isMobile = !breakpoints.md
   }
 
   /**

@@ -1,4 +1,4 @@
-import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { expectScreenshot, fluidViewportTests, screenshot, test } from '@helvetia-design/playwright'
 
 const TAG = 'form'
 const VARIANTS = [
@@ -13,6 +13,7 @@ const VARIANTS = [
   'responsive-multi-breakpoint',
   'semantic-responsive',
   'complex-layout',
+  'container-responsive',
 ] as const
 
 const image = screenshot(TAG)
@@ -27,3 +28,7 @@ VARIANTS.forEach(variant => {
     await expectScreenshot(el, image(variant))
   })
 })
+
+fluidViewportTests(['responsive-half', 'responsive-multi-breakpoint', 'complex-layout', 'container-responsive'], n =>
+  image(`fluid-${n}`),
+)

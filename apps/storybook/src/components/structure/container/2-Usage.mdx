@@ -15,8 +15,8 @@ import { CONTAINER_DOC_CONFIG, getContainerTabs } from './container.doc-config'
 ## When to Use
 
 - **Page layout wrapper** — Constrains main content to a readable max-width on large screens
-- **Responsive padding** — Automatically adjusts horizontal padding based on device breakpoints
-- **Multiple layout patterns** — Choose between default, fluid, and compact variants depending on content needs
+- **Responsive padding** — The horizontal gutter grows fluidly with the viewport
+- **Multiple layout patterns** — Choose between page, narrow, and full variants depending on content needs
 - **Center content** — Uses flex and margin auto to center and vertically fill the viewport
 
 ## When NOT to Use
@@ -36,9 +36,9 @@ import { CONTAINER_DOC_CONFIG, getContainerTabs } from './container.doc-config'
       title: 'Correct: Choose variant for content type',
       content: (
         <div style={{ fontSize: '0.9rem' }}>
-          <p><strong>Default:</strong> Main editorial content (articles, blog)</p>
-          <p><strong>Fluid:</strong> Data-heavy layouts (dashboards, tables)</p>
-          <p><strong>Compact:</strong> Focused experiences (forms, settings)</p>
+          <p><strong>Page:</strong> Main content of most pages (max 1400px)</p>
+          <p><strong>Full:</strong> Data-heavy layouts (dashboards, tables)</p>
+          <p><strong>Narrow:</strong> Focused experiences (forms, settings, max 800px)</p>
         </div>
       ),
       description: 'Match the container width to your content type for optimal readability.',
@@ -65,7 +65,7 @@ import { CONTAINER_DOC_CONFIG, getContainerTabs } from './container.doc-config'
       title: 'Correct: Rely on CSS variable padding',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          Container applies <code>--ds-device-container-space</code> for automatic mobile/desktop spacing.
+          Container applies <code>--ds-device-container-gutter-page</code> (16px to 64px) for automatic, fluid spacing.
         </p>
       ),
       description: 'The container automatically provides appropriate padding at all breakpoints.',

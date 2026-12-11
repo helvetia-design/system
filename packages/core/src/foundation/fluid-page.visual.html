@@ -1,0 +1,95 @@
+<!doctype html>
+<html dir="ltr" lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <title>Fluid – page website</title>
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+  </head>
+  <body>
+    <ds-root>
+      <header>
+        <ds-app-navbar container="page">
+          <a href="/" slot="brand"><ds-logo inverted></ds-logo></a>
+          <a href="#" slot="menu-start" aria-current="page">Privatkunden</a>
+          <a href="#" slot="menu-start">Firmenkunden</a>
+          <a href="#" slot="menu-start">Schaden</a>
+          <ds-button class="touch:hidden" slot="actions" icon="call" no-wrap>0800 123 456</ds-button>
+        </ds-app-navbar>
+      </header>
+      <main class="ds-container">
+        <section class="py-3xl md:py-4xl">
+          <h1 class="ds-heading is-display-1">Sicher. Einfach. Helvetia.</h1>
+          <p class="ds-text mb-xl">Versicherungen für Ihr Zuhause, Ihr Auto und Ihre Zukunft.</p>
+          <ds-button size="lg">Offerte berechnen</ds-button>
+        </section>
+
+        <section class="pb-3xl md:pb-4xl">
+          <h2 class="ds-heading is-1 mb-xl">Unsere Produkte</h2>
+          <div class="ds-grid is-multiline gap-lg md:gap-xl">
+            <div class="ds-col @md:is-6 @lg:is-4">
+              <ds-card fullheight>
+                <ds-card-header><ds-card-title>Hausrat</ds-card-title></ds-card-header>
+                <ds-card-content>Schutz bei Feuer, Wasser und Diebstahl.</ds-card-content>
+                <ds-card-actions><ds-button color="secondary">Mehr erfahren</ds-button></ds-card-actions>
+              </ds-card>
+            </div>
+            <div class="ds-col @md:is-6 @lg:is-4">
+              <ds-card fullheight>
+                <ds-card-header><ds-card-title>Motorfahrzeug</ds-card-title></ds-card-header>
+                <ds-card-content>Haftpflicht, Teil- und Vollkasko für Ihr Auto.</ds-card-content>
+                <ds-card-actions><ds-button color="secondary">Mehr erfahren</ds-button></ds-card-actions>
+              </ds-card>
+            </div>
+            <div class="ds-col @md:is-6 @lg:is-4">
+              <ds-card fullheight>
+                <ds-card-header><ds-card-title>Vorsorge</ds-card-title></ds-card-header>
+                <ds-card-content>Säule 3a und Risikoschutz für die Familie.</ds-card-content>
+                <ds-card-actions><ds-button color="secondary">Mehr erfahren</ds-button></ds-card-actions>
+              </ds-card>
+            </div>
+          </div>
+        </section>
+
+        <section class="pb-3xl md:pb-4xl">
+          <ds-card image-teaser="wide-left">
+            <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1">
+              <picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture>
+            </a>
+            <ds-card-header>
+              <h2><span class="ds-title">Im Schadenfall rund um die Uhr für Sie da</span></h2>
+            </ds-card-header>
+            <ds-card-content
+              >Melden Sie Ihren Schaden online oder telefonisch, wir melden uns innert 24 Stunden.</ds-card-content
+            >
+            <ds-card-actions><ds-button>Schaden melden</ds-button></ds-card-actions>
+          </ds-card>
+        </section>
+
+        <section class="pb-3xl md:pb-4xl">
+          <h2 class="ds-heading is-2 mb-lg">Erlebnisse unserer Kundinnen und Kunden</h2>
+          <ds-carousel variant="tile" items-per-view="1 @md:2 @lg:3" label="Referenzen">
+            <ds-carousel-item name="c1" src="/assets/images/landscape-coast.jpg"></ds-carousel-item>
+            <ds-carousel-item name="c2" src="/assets/images/landscape-rainforest.jpg"></ds-carousel-item>
+            <ds-carousel-item name="c3" src="/assets/images/landscape-mountain.jpg"></ds-carousel-item>
+            <ds-carousel-item name="c4" src="/assets/images/landscape-coast.jpg"></ds-carousel-item>
+          </ds-carousel>
+        </section>
+
+        <section class="pb-3xl md:pb-4xl">
+          <h3 class="ds-heading is-3 mb-md">Fragen zur Versicherung?</h3>
+          <p class="ds-text">
+            Rufen Sie uns an unter 0800 123 456 oder besuchen Sie eine Generalagentur in Ihrer Nähe.
+          </p>
+        </section>
+      </main>
+      <ds-app-footer container="page"></ds-app-footer>
+    </ds-root>
+  </body>
+</html>

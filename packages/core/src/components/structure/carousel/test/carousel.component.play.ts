@@ -430,6 +430,91 @@ test.describe('image variant — alt text', () => {
   })
 })
 
+// S11 — @md:/@lg:/@xl: follow the carousel's container width; legacy tablet:/desktop: stay viewport-based
+test.describe('tile variant — container queries', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  const tileWidth = async (page: any, containerWidth: number, itemsPerView: string) => {
+    await page.mount(`
+      <div style="width:${containerWidth}px">
+        <ds-carousel variant="tile" items-per-view="${itemsPerView}" style="--ds-carousel-gap:0px">
+          <ds-carousel-item name="p1">1</ds-carousel-item><ds-carousel-item name="p2">2</ds-carousel-item>
+          <ds-carousel-item name="p3">3</ds-carousel-item><ds-carousel-item name="p4">4</ds-carousel-item>
+        </ds-carousel>
+      </div>`)
+    await settle(page)
+    const ratio = await page
+      .locator('ds-carousel-item')
+      .first()
+      .evaluate((el: Element) => {
+        const track = el.parentElement!.shadowRoot!.querySelector('.carousel-track')!
+        return track.clientWidth / el.getBoundingClientRect().width
+      })
+    return Math.round(ratio * 100) / 100
+  }
+
+  for (const [w, n] of [
+    [600, 1],
+    [900, 2],
+    [1200, 3],
+  ] as const) {
+    test(`items-per-view="1 @md:2 @lg:3" shows ${n} item(s) at container ${w}px`, async ({ page }) => {
+      const shown = await tileWidth(page, w, '1 @md:2 @lg:3')
+      expect(shown).toBeGreaterThan(n - 0.2)
+      expect(shown).toBeLessThan(n + 0.4)
+    })
+  }
+
+  test('bare "md:" is ignored and warns once pointing to "@md:"', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', m => m.type() === 'warning' && warnings.push(m.text()))
+    expect(await tileWidth(page, 900, '1 md:2')).toBeLessThan(1.2)
+    expect(warnings.filter(w => w.includes('@md:'))).toHaveLength(1)
+  })
+
+  test('legacy "1 tablet:2 desktop:3" at a 1440 viewport with a 900px track shows 3 (no container rule overrides it)', async ({
+    page,
+  }) => {
+    const warnings: string[] = []
+    page.on('console', m => m.type() === 'warning' && warnings.push(m.text()))
+    const shown = await tileWidth(page, 900, '1 tablet:2 desktop:3')
+    expect(shown).toBeGreaterThan(2.8)
+    expect(shown).toBeLessThan(3.4)
+  })
+
+  test('changing items-per-view from "@md:3" to "2" clears stale container vars', async ({ page }) => {
+    await page.mount(`
+      <ds-carousel variant="tile" items-per-view="@md:3">
+        <ds-carousel-item name="p1">1</ds-carousel-item>
+      </ds-carousel>`)
+    const item = page.locator('ds-carousel-item').first()
+    const md = () => item.evaluate(el => el.style.getPropertyValue('--carousel-item-width-md'))
+    expect(await md()).toBe('calc(100% / 3)')
+    await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.itemsPerView = 2))
+    await page.waitForChanges()
+    expect(await md()).toBe('')
+  })
+
+  test('legacy "1 tablet:2" stays viewport-based and warns once', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', m => m.type() === 'warning' && warnings.push(m.text()))
+    expect(await tileWidth(page, 400, '1 tablet:2')).toBeGreaterThan(1.8)
+    expect(warnings.filter(w => w.includes('tablet:'))).toHaveLength(1)
+  })
+})
+
+// S12 — 1.4.10 reflow
+test.describe('carousel reflow at 320px', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  test('carousel page has no horizontal overflow', async ({ page }) => {
+    await page.goto('/components/structure/carousel/test/carousel.visual.html')
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true)
+  })
+})
+
 // The test environment defaults to the German UI language.
 test.describe('accessible names', () => {
   test('uses a dedicated carousel label as region fallback', async ({ page }) => {

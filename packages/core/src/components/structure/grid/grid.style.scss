@@ -3,10 +3,13 @@
  * Columns default to equal width and wrap in a flex row; add sizing, offset, and behaviour modifiers to
  * control column widths, gaps, alignment, and responsiveness per breakpoint.
  *
+ * Deprecated, removed in next major: the viewport-based `mobile:`, `tablet:`, `touch:`, `desktop:`, `widescreen:`, `fullhd:` prefixes and `is-desktop`. Use the container-based `@md:`, `@lg:`, `@xl:`.
+ *
  * @variant is-multiline - Allows columns to wrap onto multiple lines instead of a single row.
  * @variant is-gapless - Removes the gap between columns.
  * @variant is-centered - Centers columns horizontally within the grid.
  * @variant is-vcentered - Vertically centers columns within the grid.
+ * @variant @md:is-* - Using any `@md:`/`@lg:`/`@xl:` class makes the grid a size container, so it needs a definite inline width (not shrink-to-fit). Column size and offset once the grid's own width reaches the `md` breakpoint (`@lg:` and `@xl:` likewise). Accepts every `is-*` size, offset and `narrow` modifier.
  * @variant is-mobile - Forces the grid to behave as flex from the smallest breakpoint up, instead of only from tablet.
  * @variant is-desktop - Only switches to flex layout from the desktop breakpoint up, instead of tablet.
  * @variant is-narrow - Column shrinks to fit its content instead of stretching to fill available space.
@@ -50,6 +53,7 @@
  */
 
 @use 'sass:math';
+@use 'sass:map';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 
 /**
@@ -66,11 +70,57 @@
   --ds-row-gap: initial; // reset so a nested grid does not inherit the parent's row gap
 }
 
+// Only grids that use @md:/@lg:/@xl: become a size container (inline-size containment needs a definite
+// inline size). Legacy-only grids stay untouched, so shrink-to-fit parents keep working.
+.ds-grid:has(> .ds-col:is([class*='@md:'], [class*='@lg:'], [class*='@xl:'])) {
+  container: ds-grid / inline-size;
+}
 .ds-grid {
   flex-basis: 0;
   flex-grow: 1;
   flex-shrink: 1;
 }
+// @md:/@lg:/@xl: follow the width of the surrounding `.ds-grid` (container query), not the viewport.
+$_col-sizes: (
+  'full': 100%,
+  'three-quarters': 75%,
+  'two-thirds': 66.6666%,
+  'half': 50%,
+  'one-third': 33.3333%,
+  'one-quarter': 25%,
+  'one-fifth': 20%,
+  'two-fifths': 40%,
+  'three-fifths': 60%,
+  'four-fifths': 80%,
+);
+
+@mixin col-container-variants($p) {
+  &.\@#{$p}\:is-narrow {
+    flex: none;
+    width: unset;
+  }
+  @each $name, $size in $_col-sizes {
+    &.\@#{$p}\:is-#{$name} {
+      flex: none;
+      width: $size;
+    }
+  }
+  @each $name, $size in map.remove($_col-sizes, 'full') {
+    &.\@#{$p}\:is-offset-#{$name} {
+      @include ltr-property('margin', $size, false);
+    }
+  }
+  @for $i from 0 through 12 {
+    &.\@#{$p}\:is-#{$i} {
+      flex: none;
+      width: math.percentage(math.div($i, 12));
+    }
+    &.\@#{$p}\:is-offset-#{$i} {
+      @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
+    }
+  }
+}
+
 .ds-col {
   display: block;
   flex-basis: 0;
@@ -226,7 +276,8 @@
     &.mobile\:is-offset-three-fifths {
       @include ltr-property('margin', 60%, false);
     }
-    &.mobile\-offset-four-fifths {
+    &.mobile\-offset-four-fifths, // pre-typo-fix selector, kept so nobody loses it
+    &.mobile\:is-offset-four-fifths {
       @include ltr-property('margin', 80%, false);
     }
     @for $i from 0 through 12 {
@@ -670,6 +721,15 @@
         @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
       }
     }
+  }
+  @include container-md(ds-grid) {
+    @include col-container-variants('md');
+  }
+  @include container-lg(ds-grid) {
+    @include col-container-variants('lg');
+  }
+  @include container-xl(ds-grid) {
+    @include col-container-variants('xl');
   }
 }
 .ds-grid {

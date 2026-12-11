@@ -24,6 +24,7 @@ import {
   Type,
   watchInvalidTextSlot,
   setFormValue,
+  warnDeprecatedColsTablet,
   isSlottedInteractiveClick,
 } from '@utils'
 import { Field, FieldInterface } from '../../input/field.util'
@@ -129,10 +130,30 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
 
   /**
    * Defines the column size for tablet and bigger like the grid.
+   * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
    */
   @Prop()
   @OneOf(RADIO_GROUP_COLUMNS)
   readonly colsTablet: RadioGroupColumns = 1
+
+  @Watch('colsTablet')
+  colsTabletChanged(value?: number) {
+    warnDeprecatedColsTablet(this.el, 'ds-radio-group', value)
+  }
+
+  /**
+   * Defines the column size from the `md` breakpoint and bigger like the grid.
+   */
+  @Prop()
+  @OneOf(RADIO_GROUP_COLUMNS)
+  readonly colsMd?: RadioGroupColumns
+
+  /**
+   * Defines the column size from the `lg` breakpoint and bigger like the grid.
+   */
+  @Prop()
+  @OneOf(RADIO_GROUP_COLUMNS)
+  readonly colsLg?: RadioGroupColumns
 
   /**
    * The description of the input, which is displayed below the input field.
@@ -281,6 +302,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   }
 
   componentWillLoad() {
+    warnDeprecatedColsTablet(this.el, 'ds-radio-group', this.colsTablet)
     this.handleValueChange()
   }
 
@@ -494,6 +516,8 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
       radio.tileColor = (radio.getAttribute('tile-color') as RadioTileColor) ?? this.tileColor
       radio.cols = this.cols
       radio.colsTablet = this.colsTablet
+      radio.colsMd = this.colsMd
+      radio.colsLg = this.colsLg
       radio.colsMobile = this.colsMobile
     })
   }

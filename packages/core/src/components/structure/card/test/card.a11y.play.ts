@@ -1,4 +1,4 @@
-import { test } from '@helvetia-design/playwright'
+import { expect, test } from '@helvetia-design/playwright'
 
 test('basic', async ({ page, a11y }) => {
   await page.mount(`
@@ -77,6 +77,57 @@ test.describe('colors', () => {
       await a11y(`ds-card`)
     })
   })
+})
+
+// S4: wide image teasers step 75% / 50% on the card's own width (@container), not the viewport
+const noHorizontalScroll = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth
+
+const TEASER = (variant: string) => `
+  <ds-card image-teaser="${variant}">
+    <img slot="picture" src="/assets/images/placeholder.png" alt="Family on a hike" />
+    <ds-card-header><ds-card-title>Image teaser ${variant}</ds-card-title></ds-card-header>
+    <ds-card-content>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Atque ipsum laudantium earum.</ds-card-content>
+    <ds-card-actions><ds-button>Learn more</ds-button></ds-card-actions>
+  </ds-card>`
+
+test.describe('1.4.10 reflow at 320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  // axe scoped to the teasers: the page's demo <ds-toggle dense> (lines 51, 174) has no label
+  test('card page reflows and the CSS image teasers are axe-clean', async ({ page, a11y }) => {
+    await page.goto('/components/structure/card/test/card.style.html')
+    expect(await page.evaluate(noHorizontalScroll)).toBe(true)
+    await a11y('[data-testid="image-teaser"]')
+  })
+
+  for (const variant of ['wide-left', 'wide-center', 'wide-right']) {
+    test(`image teaser ${variant} reflows and is axe-clean`, async ({ page, a11y }) => {
+      await page.mount(`<main class="ds-container">${TEASER(variant)}</main>`)
+      expect(await page.evaluate(noHorizontalScroll)).toBe(true)
+      await a11y('ds-card')
+    })
+  }
+})
+
+test.describe('image teaser when the container layout switches', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  for (const width of [320, 600, 900, 1100]) {
+    test(`content stays visible, unclipped and in DOM order at container ${width}px`, async ({ page, a11y }) => {
+      await page.mount(`<div style="width:${width}px">${TEASER('wide-left')}</div>`)
+      const [img, title, button] = await Promise.all(
+        ['img', 'ds-card-title', 'ds-button'].map(sel => page.locator(`ds-card ${sel}`).boundingBox()),
+      )
+      for (const [name, box] of Object.entries({ img, title, button })) {
+        expect(box, `${name} rendered`).not.toBeNull()
+        expect(box!.width * box!.height, `${name} not collapsed`).toBeGreaterThan(0)
+        expect(box!.x + box!.width, `${name} inside the ${width}px container`).toBeLessThanOrEqual(width + 1)
+      }
+      expect(title!.y, 'title below the picture').toBeGreaterThanOrEqual(img!.y)
+      expect(button!.y, 'action below the title').toBeGreaterThan(title!.y)
+      await a11y('ds-card')
+    })
+  }
 })
 
 // Primary is a dark surface: slotted DS components without `inverted` must still pass contrast

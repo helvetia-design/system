@@ -17,7 +17,29 @@ export class DsBreakpointsUtil {
   }
 
   /**
+   * Is true when viewport is at least md (768px)
+   */
+  public get isMd(): boolean {
+    return this.includes('md')
+  }
+
+  /**
+   * Is true when viewport is at least lg (1024px)
+   */
+  public get isLg(): boolean {
+    return this.includes('lg')
+  }
+
+  /**
+   * Is true when viewport is at least xl (1440px)
+   */
+  public get isXl(): boolean {
+    return this.includes('xl')
+  }
+
+  /**
    * Is true when mobile breakpoint is active
+   * @deprecated Use `!isMd`. Removed in next major.
    */
   public get isMobile(): boolean {
     return this.includes('mobile')
@@ -25,6 +47,7 @@ export class DsBreakpointsUtil {
 
   /**
    * Is true when tablet breakpoint is active
+   * @deprecated Use `isMd`. Removed in next major.
    */
   public get isTablet(): boolean {
     return this.includes('tablet')
@@ -32,6 +55,7 @@ export class DsBreakpointsUtil {
 
   /**
    * Is true when mobile or tablet breakpoint is active
+   * @deprecated Use `!isLg`. Removed in next major.
    */
   public get isTouch(): boolean {
     return this.includes('touch')
@@ -39,6 +63,7 @@ export class DsBreakpointsUtil {
 
   /**
    * Is true when desktop, desktopLg, desktopXl or desktop2Xl breakpoint is active
+   * @deprecated Use `isLg`. Removed in next major.
    */
   public get isDesktop(): boolean {
     return this.includes('desktop')
@@ -46,6 +71,7 @@ export class DsBreakpointsUtil {
 
   /**
    * Is true when desktopLg breakpoint is active
+   * @deprecated Use `isLg` (no exact 1280 equivalent). Removed in next major.
    */
   public get isDesktopLg(): boolean {
     return this.includes('desktopLg')
@@ -53,6 +79,7 @@ export class DsBreakpointsUtil {
 
   /**
    * Is true when desktopXl breakpoint is active
+   * @deprecated Use `isXl`. Removed in next major.
    */
   public get isDesktopXl(): boolean {
     return this.includes('desktopXl')
@@ -60,6 +87,7 @@ export class DsBreakpointsUtil {
 
   /**
    * Is true when desktop2Xl breakpoint is active
+   * @deprecated Use `isXl`. Removed in next major.
    */
   public get isDesktop2Xl(): boolean {
     return this.includes('desktop2Xl')
@@ -94,6 +122,9 @@ export class DsBreakpointsUtil {
    */
   public toObject(): DsBreakpoints {
     return {
+      md: this.breakpoints.includes('md'),
+      lg: this.breakpoints.includes('lg'),
+      xl: this.breakpoints.includes('xl'),
       mobile: this.breakpoints.includes('mobile'),
       tablet: this.breakpoints.includes('tablet'),
       touch: this.breakpoints.includes('touch'),

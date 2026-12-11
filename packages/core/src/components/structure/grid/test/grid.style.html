@@ -66,6 +66,38 @@
         </div>
       </section>
 
+      <!-- Responsive: @md:/@lg:/@xl: follow the grid's container width; tablet: is the deprecated viewport-based form -->
+      <section data-testid="responsive">
+        <span>Responsive</span>
+        <div class="ds-grid">
+          <div class="ds-col is-12 tablet:is-6">tablet:is-6</div>
+          <div class="ds-col is-12 tablet:is-6">tablet:is-6</div>
+        </div>
+        <div class="ds-grid">
+          <div class="ds-col is-12 @md:is-6 @lg:is-4">@md:is-6 @lg:is-4</div>
+          <div class="ds-col is-12 @md:is-6 @lg:is-4">@md:is-6 @lg:is-4</div>
+          <div class="ds-col is-12 @md:is-12 @lg:is-4">@md:is-12 @lg:is-4</div>
+        </div>
+      </section>
+
+      <!-- Container width: the same classes in an 800px box switch by that box, not the viewport -->
+      <section data-testid="container-width">
+        <span>Container width (800px box)</span>
+        <div style="width: 800px; max-width: 100%">
+          <div class="ds-grid">
+            <div class="ds-col is-12 @md:is-6">@md:is-6</div>
+            <div class="ds-col is-12 @md:is-6">@md:is-6</div>
+          </div>
+        </div>
+        <span>Container width (600px box)</span>
+        <div style="width: 600px; max-width: 100%">
+          <div class="ds-grid">
+            <div class="ds-col is-12 @md:is-6">@md:is-6</div>
+            <div class="ds-col is-12 @md:is-6">@md:is-6</div>
+          </div>
+        </div>
+      </section>
+
       <!-- Multiline -->
       <section data-testid="multiline">
         <span>Multiline</span>

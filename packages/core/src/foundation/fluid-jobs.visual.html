@@ -1,0 +1,1245 @@
+<!doctype html>
+<html dir="ltr" lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <title>Fluid – jobs page</title>
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+    <style>
+      /* Fixture-only custom CSS: no DS equivalent for these parts. Tokens only. */
+      .page-topbar {
+        background: var(--ds-alias-surface-sky);
+        min-block-size: var(--_topbar-h);
+        display: grid;
+        place-items: center;
+        padding-inline: var(--ds-device-container-gutter-page);
+      }
+      .page-top {
+        position: relative;
+        --_topbar-h: var(--ds-alias-size-control-sm);
+        --_meta-h: var(--ds-alias-size-control-base);
+      }
+      .page-meta {
+        display: none;
+      }
+      .page-nav {
+        box-shadow: var(--ds-alias-shadow-box-header);
+      }
+      .page-nav ds-app-navbar {
+        --app-navbar-background: var(--ds-alias-surface-white);
+        --app-navbar-button-color-text: var(--ds-alias-text-color-primary);
+        --app-navbar-button-color-background: var(--ds-alias-surface-grey-light);
+      }
+
+      /* Hero: stacked below lg (h1 on white, photo below), full-bleed photo with overlaid white text from lg. */
+      main {
+        --_shape: var(--ds-shape-size); /* the shape's own size token: 198 at 1440, as in the source */
+        --_shape-overhang: calc(var(--_shape) / 3); /* source shape hangs 66 of its 198 below the photo */
+      }
+      .hero {
+        position: relative;
+        --_hero-unit: var(--ds-device-space-4xl); /* 128 at 1440, the base for the source measures below */
+        --_hero-photo-h: calc(var(--_hero-unit) * 6.5); /* source photo 840 high = 6.5 units of 128 */
+        --_hero-copy-lift: calc(var(--_hero-unit) * 1.75); /* source copy ends 224 above the photo bottom */
+        --_hero-copy-max: 50%; /* source copy is half the content width (672 at 1440) */
+        --_hero-ratio: 4 / 3;
+      }
+      .hero > .ds-container {
+        flex: none; /* the flex column must not stretch the container, the copy sits at the bottom from lg */
+        inline-size: 100%;
+      }
+      .hero-copy {
+        padding-block: var(--ds-device-space-base);
+      }
+      .hero-back,
+      .hero-shape {
+        display: none;
+      }
+      .hero-back {
+        color: var(--ds-alias-text-color-white);
+        text-decoration: none;
+        font-weight: var(--ds-alias-text-weight-bold);
+        text-shadow: var(--ds-alias-shadow-text);
+        align-items: center;
+        gap: var(--ds-device-space-2xs);
+        margin-block-end: var(--ds-device-space-md);
+      }
+      .hero-media picture {
+        --picture-radius: var(--ds-alias-radius-none);
+      }
+      .hero-media img {
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: var(--_hero-ratio);
+        object-fit: cover;
+      }
+      .hero-shape .ds-container {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .shape-flip {
+        transform: scaleX(-1); /* the source shape is the DS 180/2 shape mirrored; no mirrored variation exists */
+      }
+      .hero-shape ds-shape {
+        --shape-size: var(--_shape);
+      }
+
+      /* Sub-navigation: white panel that shrinks to its tabs, the tabs scroll inside it. */
+      .subnav {
+        display: block;
+        inline-size: fit-content;
+        max-inline-size: 100%;
+        background: var(--ds-alias-surface-white);
+        border-radius: var(--ds-alias-radius-lg);
+        box-shadow: var(--ds-alias-shadow-box-base);
+        padding-inline: var(--ds-device-space-base);
+        padding-block: var(--ds-device-space-xs); /* source panel 73 high: 56 tabs + 17 */
+        --tabs-tab-min-height: var(--ds-alias-size-control-lg);
+        --tabs-tab-unselected-color-base: var(--ds-alias-text-color-primary);
+        --tabs-tab-unselected-color-hover: var(--ds-alias-text-color-primary);
+        --tabs-tab-unselected-color-active: var(--ds-alias-text-color-primary);
+        --tabs-tab-unselected-font-weight: var(--ds-alias-text-weight-bold);
+      }
+      .subnav-wrap {
+        padding-block: var(--ds-device-space-base);
+      }
+
+      /* Search band: the purple surface spans the viewport, its content sits in the page grid. */
+      .band {
+        background: var(--ds-alias-surface-purple);
+        padding-block: var(--ds-device-space-2xl);
+      }
+      .centered-col {
+        margin-inline: auto;
+      }
+      .band-title {
+        display: block;
+        margin-block-end: var(--ds-device-space-xl);
+      }
+      .form-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--ds-device-space-base);
+      }
+      /* Container for the @container ds-grid rules below: wide CTAs, job rows, text-image order. */
+      .grid-cq {
+        container: ds-grid / inline-size;
+      }
+
+      /* Job list: one link per job; below md stacked, md tag + button beside the title, lg adds the location column. */
+      .count {
+        margin-block: var(--ds-device-space-xs) var(--ds-device-space-2xl);
+      }
+      .job-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .job-row {
+        display: grid;
+        grid-template-areas: 'tag' 'title' 'loc' 'btn';
+        justify-items: start;
+        gap: var(--ds-device-space-2xs);
+        padding-block: calc(
+          var(--ds-device-space-md) + var(--ds-device-space-2xs)
+        ); /* source row is 108 high for 2 lines */
+        border-block-end: var(--ds-alias-border-width-base) solid var(--ds-alias-border-color-grey-light);
+      }
+      .job-row ds-tag {
+        grid-area: tag;
+      }
+      .job-row .job-title {
+        grid-area: title;
+        font-weight: var(--ds-alias-text-weight-bold);
+        color: inherit;
+        text-decoration: none;
+        hyphens: auto;
+      }
+      .job-loc {
+        grid-area: loc;
+      }
+      .job-row ds-button {
+        grid-area: btn;
+        margin-block-start: var(--ds-device-space-xs);
+        justify-self: stretch;
+      }
+      .more {
+        padding-block-start: var(--ds-device-space-2xl);
+      }
+
+      /* Text + image: image first below md, ratio 2:1 then 3:2. */
+      .ti-img {
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: 2 / 1;
+        object-fit: cover;
+        border-radius: var(--ds-alias-radius-base);
+      }
+      .teaser-img {
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border-radius: var(--ds-alias-radius-lg);
+      }
+      .teaser-link::part(label) {
+        text-decoration: underline;
+        text-underline-offset: var(--ds-device-space-3xs);
+      }
+      .cta-illustration {
+        inline-size: var(--ds-brand-icon-size-lg); /* source 190: the largest DS illustration preset is 176 */
+        block-size: var(--ds-brand-icon-size-lg);
+        object-fit: contain;
+      }
+
+      /* Footer: full-bleed like helvetia.de, content in the page grid, share tab hanging from its top edge. */
+      .footer-card {
+        background: var(--ds-alias-surface-primary);
+        color: var(--ds-alias-text-color-white);
+        padding-block: 0 var(--ds-device-space-md);
+      }
+      .footer-inner {
+        position: relative;
+      }
+      .footer-share {
+        overflow: hidden;
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: var(--ds-device-container-gutter-page);
+        background: var(--ds-alias-surface-white);
+        border-radius: 0 0 var(--ds-alias-radius-base) var(--ds-alias-radius-base);
+      }
+      .footer-share ds-button {
+        --button-color-background: var(
+          --ds-alias-surface-white
+        ); /* white tab like the source, tertiary is light grey */
+        --button-radius: 0 0 var(--ds-alias-radius-base) var(--ds-alias-radius-base);
+      }
+      .footer-logo {
+        display: block;
+        inline-size: fit-content; /* keeps the logo link out from under the share tab */
+        padding-block: var(--ds-device-space-xl) var(--ds-device-space-lg);
+      }
+      .footer-links {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .footer-links li {
+        border-block-end: var(--ds-alias-border-width-base) solid var(--ds-alias-border-color-white-subtle);
+      }
+      .footer-links a,
+      .footer-meta a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .footer-links a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: var(--ds-device-space-md);
+        font-weight: var(--ds-alias-text-weight-bold);
+      }
+      .footer-card .footer-cols {
+        display: none;
+      }
+      .footer-bottom {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--ds-device-space-lg);
+        padding-block: var(--ds-device-space-lg) var(--ds-device-space-md);
+      }
+      .footer-social,
+      .footer-meta {
+        display: flex;
+        align-items: center;
+        gap: var(--ds-device-space-lg);
+      }
+      .footer-social a {
+        color: inherit;
+      }
+      .footer-meta {
+        flex-direction: column;
+        gap: var(--ds-device-space-md);
+      }
+      .footer-meta a {
+        font-weight: var(--ds-alias-text-weight-regular);
+      }
+
+      .to-top {
+        position: fixed;
+        inset-block-end: var(--ds-device-space-md);
+        inset-inline-end: var(--ds-device-space-md);
+        z-index: 999;
+      }
+
+      /* Testing aids: viewport badge + fluid/stepped toggle. */
+      .test-aids {
+        position: fixed;
+        inset-block-end: var(--ds-alias-space-gap-xs);
+        inset-inline-start: var(--ds-alias-space-gap-xs);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: var(--ds-alias-space-gap-xs);
+        padding: var(--ds-alias-space-padding-2xs) var(--ds-alias-space-padding-xs);
+        border-radius: var(--ds-alias-radius-base);
+        background: var(--ds-alias-surface-primary);
+        color: var(--ds-alias-text-color-white);
+        font: var(--ds-alias-text-weight-bold) var(--ds-alias-text-size-sm) / 1.25 monospace;
+      }
+      .test-aids button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: var(--ds-alias-border-width-base) solid currentcolor;
+        border-radius: var(--ds-alias-radius-xs);
+        padding-inline: var(--ds-alias-space-padding-xs);
+        cursor: pointer;
+      }
+      .test-aids button[aria-pressed='true'] {
+        background: var(--ds-alias-surface-white);
+        color: var(--ds-alias-text-color-primary);
+      }
+      .test-aids[hidden] {
+        display: none;
+      }
+
+      .vh {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      /* Card CTAs: align-items: center on the card shrink-wraps ds-card-actions, so the full-width button had no width to fill. */
+      ds-card[align='center'] ds-card-actions {
+        align-self: stretch;
+      }
+
+      /* The wide attribute makes CTAs full width below md only; the grid containers decide here. */
+      @container ds-grid (width >= 48em) {
+        .cta-wide {
+          flex: none;
+          inline-size: auto;
+          max-inline-size: 100%; /* long labels wrap inside the card instead of overflowing */
+        }
+        .job-row {
+          grid-template-areas: 'title tag btn' 'loc tag btn';
+          grid-template-columns: minmax(0, 1fr) auto auto;
+          align-items: center;
+          column-gap: var(--ds-device-space-xl);
+        }
+        .job-row ds-button {
+          margin-block-start: 0;
+          justify-self: end;
+        }
+        .ti-img {
+          aspect-ratio: 3 / 2;
+        }
+        .teaser-img {
+          aspect-ratio: 3 / 2;
+        }
+        .ti-flip > .ds-col:first-child {
+          order: 2;
+        }
+      }
+      @container ds-grid (width >= 64em) {
+        .job-row {
+          grid-template-areas: 'title loc tag btn';
+          grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 2fr) auto;
+        }
+        .job-row ds-tag {
+          justify-self: center;
+        }
+      }
+      @container ds-form (width >= 48em) {
+        .form-actions {
+          flex-direction: row;
+          justify-content: flex-end;
+        }
+        .form-actions .cta-wide {
+          flex: none;
+          inline-size: auto;
+        }
+      }
+      @media (width >= 48em) {
+        .hero-copy {
+          padding-block: var(--ds-device-space-xl);
+        }
+        .hero {
+          --_hero-ratio: 10 / 7; /* source photo 800x560 */
+        }
+        .footer-card {
+          padding-block-end: var(--ds-device-space-xl);
+        }
+      }
+      @media (width >= 64em) {
+        .page-nav {
+          position: absolute;
+          inset-inline: 0;
+          inset-block-start: calc(var(--_topbar-h) + var(--_meta-h));
+          z-index: 10;
+          box-shadow: none;
+        }
+        .page-meta {
+          position: absolute;
+          inset-inline: 0;
+          inset-block-start: var(--_topbar-h);
+          z-index: 10; /* the meta bar overlays the top of the hero like the source */
+          display: flex;
+          align-items: center;
+          background: var(--ds-alias-surface-primary);
+          color: var(--ds-alias-text-color-white);
+          min-block-size: var(--_meta-h);
+          padding-inline: var(--ds-device-container-gutter-page);
+          font-size: var(--ds-device-text-size-sm);
+        }
+        .page-meta a {
+          color: inherit;
+          text-decoration: none;
+        }
+        .page-meta a[aria-current] {
+          border-block-end: var(--ds-alias-border-width-base) solid var(--ds-alias-border-color-white);
+        }
+        .hero {
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          min-block-size: var(--_hero-photo-h);
+        }
+        .hero-media,
+        .hero-media img {
+          position: absolute;
+          inset: 0;
+          block-size: 100%;
+          aspect-ratio: auto;
+        }
+        /* Scrim: the photo is light, so an even navy wash under the whole text area keeps the white text above 4.5:1; it fades out beside it. */
+        .hero-media::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            to right,
+            color-mix(in srgb, var(--ds-alias-surface-primary) 70%, transparent) var(--_hero-copy-max),
+            transparent
+          );
+        }
+        .hero-copy {
+          position: relative;
+          z-index: 1; /* the photo comes after the copy in the DOM and would paint over it */
+          max-inline-size: var(--_hero-copy-max);
+          padding-block: 0 var(--_hero-copy-lift);
+        }
+        .hero-copy ds-heading {
+          --heading-color: var(--ds-alias-text-color-white);
+        }
+        .hero-back {
+          display: inline-flex;
+        }
+        .hero-shape {
+          display: block;
+          position: absolute;
+          inset-inline: 0;
+          inset-block-end: calc(var(--_shape-overhang) * -1);
+        }
+        .subnav-wrap {
+          padding-block-start: calc(var(--_shape-overhang) + var(--ds-device-space-base)); /* clears the shape */
+        }
+        .footer-card .footer-cols {
+          display: flex;
+        }
+        .footer-acc {
+          display: none;
+        }
+        .footer-bottom {
+          flex-direction: row;
+          justify-content: space-between;
+        }
+        .footer-meta {
+          flex-direction: row;
+          gap: var(--ds-device-space-lg);
+        }
+      }
+      /* Floating panel from the xl layout, flat bar below. */
+      @media (width >= 90em) {
+        .page-nav {
+          inset-inline: var(--ds-device-space-base);
+          inset-block-start: calc(var(--_topbar-h) + var(--_meta-h) + var(--ds-device-space-base));
+        }
+        .page-nav ds-app-navbar {
+          border-radius: var(--ds-alias-radius-lg);
+          box-shadow: var(--ds-alias-shadow-box-base);
+          overflow: hidden;
+        }
+      }
+      /* Stepped mode: legacy mobile/tablet/desktop device values via the same breakpoints (testing aid). */
+      :root[data-stepped],
+      :root[data-stepped] [data-theme] {
+        --ds-device-text-size-none: var(--ds-device-text-size-none-mobile);
+        --ds-device-text-size-xs: var(--ds-device-text-size-xs-mobile);
+        --ds-device-text-size-sm: var(--ds-device-text-size-sm-mobile);
+        --ds-device-text-size-base: var(--ds-device-text-size-base-mobile);
+        --ds-device-text-size-md: var(--ds-device-text-size-md-mobile);
+        --ds-device-text-size-lg: var(--ds-device-text-size-lg-mobile);
+        --ds-device-text-size-xl: var(--ds-device-text-size-xl-mobile);
+        --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-mobile);
+        --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-mobile);
+        --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-mobile);
+        --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-mobile);
+        --ds-device-space-none: var(--ds-device-space-none-mobile);
+        --ds-device-space-3xs: var(--ds-device-space-3xs-mobile);
+        --ds-device-space-2xs: var(--ds-device-space-2xs-mobile);
+        --ds-device-space-xs: var(--ds-device-space-xs-mobile);
+        --ds-device-space-sm: var(--ds-device-space-sm-mobile);
+        --ds-device-space-base: var(--ds-device-space-base-mobile);
+        --ds-device-space-md: var(--ds-device-space-md-mobile);
+        --ds-device-space-lg: var(--ds-device-space-lg-mobile);
+        --ds-device-space-xl: var(--ds-device-space-xl-mobile);
+        --ds-device-space-2xl: var(--ds-device-space-2xl-mobile);
+        --ds-device-space-3xl: var(--ds-device-space-3xl-mobile);
+        --ds-device-space-4xl: var(--ds-device-space-4xl-mobile);
+        --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-mobile);
+        --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-mobile);
+        --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-mobile);
+        --ds-device-container-space: var(--ds-device-container-space-mobile);
+      }
+      @media (width >= 48em) {
+        :root[data-stepped],
+        :root[data-stepped] [data-theme] {
+          --ds-device-text-size-none: var(--ds-device-text-size-none-tablet);
+          --ds-device-text-size-xs: var(--ds-device-text-size-xs-tablet);
+          --ds-device-text-size-sm: var(--ds-device-text-size-sm-tablet);
+          --ds-device-text-size-base: var(--ds-device-text-size-base-tablet);
+          --ds-device-text-size-md: var(--ds-device-text-size-md-tablet);
+          --ds-device-text-size-lg: var(--ds-device-text-size-lg-tablet);
+          --ds-device-text-size-xl: var(--ds-device-text-size-xl-tablet);
+          --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-tablet);
+          --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-tablet);
+          --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-tablet);
+          --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-tablet);
+          --ds-device-space-none: var(--ds-device-space-none-tablet);
+          --ds-device-space-3xs: var(--ds-device-space-3xs-tablet);
+          --ds-device-space-2xs: var(--ds-device-space-2xs-tablet);
+          --ds-device-space-xs: var(--ds-device-space-xs-tablet);
+          --ds-device-space-sm: var(--ds-device-space-sm-tablet);
+          --ds-device-space-base: var(--ds-device-space-base-tablet);
+          --ds-device-space-md: var(--ds-device-space-md-tablet);
+          --ds-device-space-lg: var(--ds-device-space-lg-tablet);
+          --ds-device-space-xl: var(--ds-device-space-xl-tablet);
+          --ds-device-space-2xl: var(--ds-device-space-2xl-tablet);
+          --ds-device-space-3xl: var(--ds-device-space-3xl-tablet);
+          --ds-device-space-4xl: var(--ds-device-space-4xl-tablet);
+          --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-tablet);
+          --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-tablet);
+          --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-tablet);
+          --ds-device-container-space: var(--ds-device-container-space-tablet);
+        }
+      }
+      @media (width >= 64em) {
+        :root[data-stepped],
+        :root[data-stepped] [data-theme] {
+          --ds-device-text-size-none: var(--ds-device-text-size-none-desktop);
+          --ds-device-text-size-xs: var(--ds-device-text-size-xs-desktop);
+          --ds-device-text-size-sm: var(--ds-device-text-size-sm-desktop);
+          --ds-device-text-size-base: var(--ds-device-text-size-base-desktop);
+          --ds-device-text-size-md: var(--ds-device-text-size-md-desktop);
+          --ds-device-text-size-lg: var(--ds-device-text-size-lg-desktop);
+          --ds-device-text-size-xl: var(--ds-device-text-size-xl-desktop);
+          --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-desktop);
+          --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-desktop);
+          --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-desktop);
+          --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-desktop);
+          --ds-device-space-none: var(--ds-device-space-none-desktop);
+          --ds-device-space-3xs: var(--ds-device-space-3xs-desktop);
+          --ds-device-space-2xs: var(--ds-device-space-2xs-desktop);
+          --ds-device-space-xs: var(--ds-device-space-xs-desktop);
+          --ds-device-space-sm: var(--ds-device-space-sm-desktop);
+          --ds-device-space-base: var(--ds-device-space-base-desktop);
+          --ds-device-space-md: var(--ds-device-space-md-desktop);
+          --ds-device-space-lg: var(--ds-device-space-lg-desktop);
+          --ds-device-space-xl: var(--ds-device-space-xl-desktop);
+          --ds-device-space-2xl: var(--ds-device-space-2xl-desktop);
+          --ds-device-space-3xl: var(--ds-device-space-3xl-desktop);
+          --ds-device-space-4xl: var(--ds-device-space-4xl-desktop);
+          --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-desktop);
+          --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-desktop);
+          --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-desktop);
+          --ds-device-container-space: var(--ds-device-container-space-desktop);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <ds-root>
+      <header class="page-top">
+        <div class="page-topbar">
+          <ds-text size="sm" bold align="center">Wir sind Teil der Helvetia Baloise Gruppe</ds-text>
+        </div>
+        <div class="page-meta">
+          <nav class="ds-stack as-row gap-lg" aria-label="Bereiche">
+            <a href="#">Privatkunden</a><a href="#">Firmenkunden</a><a href="#">Vertriebspartner</a
+            ><a href="#">Unternehmen</a><a href="#">Kontakt &amp; Service</a
+            ><a href="#" aria-current="page"><strong>Jobs</strong></a>
+          </nav>
+        </div>
+        <div class="page-nav">
+          <ds-app-navbar container="page">
+            <a href="/" slot="brand" aria-label="Helvetia Startseite"><ds-logo brand="helvetia" animated></ds-logo></a>
+          </ds-app-navbar>
+        </div>
+      </header>
+
+      <main>
+        <div class="hero">
+          <div class="ds-container">
+            <div class="hero-copy">
+              <a class="hero-back" href="#"><ds-icon name="caret-left" inverted></ds-icon> Jobs</a>
+              <ds-heading level="h1" visual-level="3xl" shadow>Karriere bei Helvetia in Deutschland</ds-heading>
+            </div>
+          </div>
+          <div class="hero-media">
+            <picture><img src="/assets/images/placeholder.png" alt="" /></picture>
+          </div>
+          <div class="hero-shape" aria-hidden="true">
+            <div class="ds-container">
+              <div class="shape-flip"><ds-shape color="green" rotation="180" variation="2"></ds-shape></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subnav-wrap">
+          <div class="ds-container">
+            <div class="subnav">
+              <ds-tabs label="Karriere">
+                <ds-tab name="arbeitgeber"><a href="#">Arbeitgeber</a></ds-tab>
+                <ds-tab name="benefits"><a href="#">Benefits</a></ds-tab>
+                <ds-tab name="kultur"><a href="#">Unternehmenskultur und unsere Werte bei Helvetia</a></ds-tab>
+                <ds-tab name="kontakt"><a href="#">Fragen &amp; Kontakt</a></ds-tab>
+                <ds-tab name="login"><a href="https://careers.baloise.com">Login Bewerber:innen</a></ds-tab>
+              </ds-tabs>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <!-- main > section would get the demo-page frame from section.css -->
+          <section aria-labelledby="jobs-title">
+            <div class="band">
+              <div class="ds-container">
+                <div class="ds-grid is-multiline">
+                  <div class="ds-col is-full @lg:is-10 centered-col">
+                    <ds-heading id="jobs-title" class="band-title" level="h2" visual-level="2xl"
+                      >Jobs Deutschland</ds-heading
+                    >
+                    <ds-card>
+                      <ds-card-content>
+                        <form class="ds-form" action="#" onsubmit="return false">
+                          <div class="ds-form-col">
+                            <ds-input
+                              label="Suchbegriff"
+                              type="search"
+                              name="q"
+                              placeholder="Beruf / Begriff - z.B. Kundenberatung, Scrum"
+                            ></ds-input>
+                          </div>
+                          <div class="ds-form-col @md:is-3">
+                            <ds-select label="Land" name="land" value="DE"
+                              ><ds-select-option value="Alle">Alle</ds-select-option
+                              ><ds-select-option value="AU">AU</ds-select-option
+                              ><ds-select-option value="BE">BE</ds-select-option
+                              ><ds-select-option value="CH">CH</ds-select-option
+                              ><ds-select-option value="DE">DE</ds-select-option
+                              ><ds-select-option value="FR">FR</ds-select-option
+                              ><ds-select-option value="IT">IT</ds-select-option
+                              ><ds-select-option value="LI">LI</ds-select-option
+                              ><ds-select-option value="LU">LU</ds-select-option></ds-select
+                            >
+                          </div>
+                          <div class="ds-form-col @md:is-6">
+                            <ds-input label="Standort" name="ort" placeholder="Standort / PLZ"></ds-input>
+                          </div>
+                          <div class="ds-form-col @md:is-3">
+                            <ds-select label="Suchradius" name="radius" value="+10 Km"
+                              ><ds-select-option value="+10 Km">+10 Km</ds-select-option
+                              ><ds-select-option value="+30 Km">+30 Km</ds-select-option
+                              ><ds-select-option value="+50 Km">+50 Km</ds-select-option
+                              ><ds-select-option value="+100 Km">+100 Km</ds-select-option></ds-select
+                            >
+                          </div>
+                          <div class="ds-form-col">
+                            <ds-select label="Berufsgruppe" name="gruppe" placeholder="Wählen..."
+                              ><ds-select-option value="0">Account Management</ds-select-option
+                              ><ds-select-option value="1"
+                                >Administration / Assistenz / Sachbearbeitung</ds-select-option
+                              ><ds-select-option value="2">Aktuariat / Risk</ds-select-option
+                              ><ds-select-option value="3">Asset Management</ds-select-option
+                              ><ds-select-option value="4">Bank</ds-select-option
+                              ><ds-select-option value="5">Business Analyse / Requirements Engineering</ds-select-option
+                              ><ds-select-option value="6">Datenanalyse / Data Science</ds-select-option
+                              ><ds-select-option value="7">Einkauf / Logistik / Facility Management</ds-select-option
+                              ><ds-select-option value="8">Finanzen / Controlling / Audit</ds-select-option
+                              ><ds-select-option value="9">Human Resources</ds-select-option
+                              ><ds-select-option value="10"
+                                >Immobilienbewirtschaftung / Hypotheken / Makler</ds-select-option
+                              ><ds-select-option value="11">IT / Informatik</ds-select-option
+                              ><ds-select-option value="12">Kundenberatung - Vertrieb</ds-select-option
+                              ><ds-select-option value="13">Kundendienst / Servicecenter</ds-select-option
+                              ><ds-select-option value="14">Marketing / Kommunikation</ds-select-option
+                              ><ds-select-option value="15"
+                                >Nachwuchsstellen: Lehrstellen, Praktika, Trainee</ds-select-option
+                              ><ds-select-option value="16">Projektmanagement</ds-select-option
+                              ><ds-select-option value="17">Recht / Steuern / Compliance</ds-select-option
+                              ><ds-select-option value="18">Schaden / Leistungen</ds-select-option
+                              ><ds-select-option value="19">Underwriting / Produktmanagement</ds-select-option
+                              ><ds-select-option value="20"
+                                >Unternehmensentwicklung / Strategie</ds-select-option
+                              ></ds-select
+                            >
+                          </div>
+                          <div class="ds-form-col @md:is-6">
+                            <ds-checkbox name="homeoffice" value="1" label="Homeoffice tageweise möglich"></ds-checkbox>
+                          </div>
+                          <div class="ds-form-col @md:is-6">
+                            <div class="form-actions">
+                              <ds-button color="link" element-type="reset">Filter zurücksetzen</ds-button>
+                              <ds-button class="cta-wide" wide color="primary" element-type="submit"
+                                >Suche ausführen</ds-button
+                              >
+                            </div>
+                          </div>
+                        </form>
+                      </ds-card-content>
+                    </ds-card>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ds-container">
+              <div class="ds-grid is-multiline">
+                <div class="ds-col is-full @lg:is-10 centered-col py-2xl">
+                  <ds-text class="count"><strong>22 Job(s)</strong> gefunden.</ds-text>
+                  <div class="grid-cq">
+                    <ul class="job-list" role="list">
+                      <li class="job-row">
+                        <ds-tag color="purple-dark" size="md">NEU</ds-tag>
+                        <a class="job-title" href="#" target="_blank" rel="noopener"
+                          >Sachbearbeiter Vertriebsorganisation / Vermittlerbetreuung (w/d/m) - befristet bis
+                          31.12.28<span class="vh">(öffnet in neuem Fenster)</span></a
+                        >
+                        <ds-text class="job-loc">Deutschland, Bad Homburg</ds-text>
+                        <ds-button
+                          class="cta-wide"
+                          wide
+                          size="sm"
+                          color="secondary"
+                          href="#"
+                          target="_blank"
+                          rel="noopener"
+                          a11y-label="Mehr erfahren: Sachbearbeiter Vertriebsorganisation / Vermittlerbetreuung (w/d/m) - befristet bis 31.12.28 (öffnet in neuem Fenster)"
+                          >Mehr erfahren</ds-button
+                        >
+                      </li>
+                      <li class="job-row">
+                        <ds-tag color="purple-dark" size="md">NEU</ds-tag>
+                        <a class="job-title" href="#" target="_blank" rel="noopener"
+                          >Sachbearbeiter / Account Manager (w/d/m) Sach Industrie<span class="vh"
+                            >(öffnet in neuem Fenster)</span
+                          ></a
+                        >
+                        <ds-text class="job-loc">Deutschland, Bad Homburg</ds-text>
+                        <ds-button
+                          class="cta-wide"
+                          wide
+                          size="sm"
+                          color="secondary"
+                          href="#"
+                          target="_blank"
+                          rel="noopener"
+                          a11y-label="Mehr erfahren: Sachbearbeiter / Account Manager (w/d/m) Sach Industrie (öffnet in neuem Fenster)"
+                          >Mehr erfahren</ds-button
+                        >
+                      </li>
+                      <li class="job-row">
+                        <ds-tag color="purple-dark" size="md">NEU</ds-tag>
+                        <a class="job-title" href="#" target="_blank" rel="noopener"
+                          >Mitarbeiter Risikomanagement (w/d/m) - befristet für 2 Jahre<span class="vh"
+                            >(öffnet in neuem Fenster)</span
+                          ></a
+                        >
+                        <ds-text class="job-loc">Deutschland, Bad Homburg</ds-text>
+                        <ds-button
+                          class="cta-wide"
+                          wide
+                          size="sm"
+                          color="secondary"
+                          href="#"
+                          target="_blank"
+                          rel="noopener"
+                          a11y-label="Mehr erfahren: Mitarbeiter Risikomanagement (w/d/m) - befristet für 2 Jahre (öffnet in neuem Fenster)"
+                          >Mehr erfahren</ds-button
+                        >
+                      </li>
+                      <li class="job-row">
+                        <ds-tag color="purple-dark" size="md">NEU</ds-tag>
+                        <a class="job-title" href="#" target="_blank" rel="noopener"
+                          >Account Manager (w/d/m) Transportversicherung<span class="vh"
+                            >(öffnet in neuem Fenster)</span
+                          ></a
+                        >
+                        <ds-text class="job-loc">Deutschland, Bad Homburg</ds-text>
+                        <ds-button
+                          class="cta-wide"
+                          wide
+                          size="sm"
+                          color="secondary"
+                          href="#"
+                          target="_blank"
+                          rel="noopener"
+                          a11y-label="Mehr erfahren: Account Manager (w/d/m) Transportversicherung (öffnet in neuem Fenster)"
+                          >Mehr erfahren</ds-button
+                        >
+                      </li>
+                      <li class="job-row">
+                        <a class="job-title" href="#" target="_blank" rel="noopener"
+                          >Werkstudent Software Testing im Guidewire-Programm (m/w/d)<span class="vh"
+                            >(öffnet in neuem Fenster)</span
+                          ></a
+                        >
+                        <ds-text class="job-loc">Deutschland, Bad Homburg</ds-text>
+                        <ds-button
+                          class="cta-wide"
+                          wide
+                          size="sm"
+                          color="secondary"
+                          href="#"
+                          target="_blank"
+                          rel="noopener"
+                          a11y-label="Mehr erfahren: Werkstudent Software Testing im Guidewire-Programm (m/w/d) (öffnet in neuem Fenster)"
+                          >Mehr erfahren</ds-button
+                        >
+                      </li>
+                      <li class="job-row">
+                        <a class="job-title" href="#" target="_blank" rel="noopener"
+                          >Steuerreferent (m/w/d) - befristet für 2 Jahre<span class="vh"
+                            >(öffnet in neuem Fenster)</span
+                          ></a
+                        >
+                        <ds-text class="job-loc">Deutschland, Bad Homburg, Hamburg</ds-text>
+                        <ds-button
+                          class="cta-wide"
+                          wide
+                          size="sm"
+                          color="secondary"
+                          href="#"
+                          target="_blank"
+                          rel="noopener"
+                          a11y-label="Mehr erfahren: Steuerreferent (m/w/d) - befristet für 2 Jahre (öffnet in neuem Fenster)"
+                          >Mehr erfahren</ds-button
+                        >
+                      </li>
+                      <li class="job-row">
+                        <a class="job-title" href="#" target="_blank" rel="noopener"
+                          >Sachbearbeiter (w/d/m) Sach-Schaden<span class="vh">(öffnet in neuem Fenster)</span></a
+                        >
+                        <ds-text class="job-loc">Deutschland, Bad Homburg</ds-text>
+                        <ds-button
+                          class="cta-wide"
+                          wide
+                          size="sm"
+                          color="secondary"
+                          href="#"
+                          target="_blank"
+                          rel="noopener"
+                          a11y-label="Mehr erfahren: Sachbearbeiter (w/d/m) Sach-Schaden (öffnet in neuem Fenster)"
+                          >Mehr erfahren</ds-button
+                        >
+                      </li>
+                    </ul>
+                    <div class="ds-stack align-center more">
+                      <ds-button color="secondary" type="button">Mehr Jobs anzeigen</ds-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="ds-container">
+          <section class="py-2xl grid-cq" aria-labelledby="abo-title">
+            <ds-card color="green" align="center">
+              <ds-card-header
+                ><ds-heading id="abo-title" level="h2" visual-level="xl">Job-Abo</ds-heading></ds-card-header
+              >
+              <ds-card-content
+                >Richte dir dein auf dich zugeschnittenes Job-Abo ein und lass dir passende Stellen direkt in dein
+                Postfach schicken!</ds-card-content
+              >
+              <ds-card-actions align="center"
+                ><ds-button
+                  class="cta-wide"
+                  wide
+                  color="primary"
+                  href="#"
+                  target="_blank"
+                  rel="noopener"
+                  a11y-label="Jetzt anmelden (öffnet in neuem Fenster)"
+                  >Jetzt anmelden</ds-button
+                ></ds-card-actions
+              >
+            </ds-card>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="ti1-title">
+            <div class="ds-grid is-multiline ti-flip">
+              <div class="ds-col is-full @md:is-5">
+                <img
+                  class="ti-img"
+                  src="/assets/images/landscape-mountain.jpg"
+                  alt="Eine junge Frau mit dunklen offenen Haaren hängt einen Zettel an eine Kanban-Wand. Im Hintergrund besprechen Kollegen etwas."
+                />
+              </div>
+              <div class="ds-col is-full @md:is-7">
+                <ds-stack space="xl" align="start">
+                  <ds-content space="base">
+                    <ds-heading id="ti1-title" level="h2" visual-level="2xl"
+                      >Direkteinstieg mit Berufserfahrung – Versicherung, IT &amp; Co.</ds-heading
+                    >
+                    <ds-text
+                      >Du weißt genau, was du kannst und erreichen möchtest? Ob Innendienst, Vertrieb oder IT: deine
+                      Kompetenz, deine Wahl. Zusätzlich zum fundierten Fachwissen unserer Versicherungsspezialist:innen
+                      brauchen wir den juristischen Rat von Rechtsexpert:innen, unter anderem bei der Schadenabwicklung.
+                      Das Know-how von Wirtschaftsprofis für unser Controlling. Mathematik-Expertise im Aktuariat und
+                      Data Management. Softwareentwickler (m/w/d), die unseren Service mit digitalen Lösungen auf das
+                      nächste Level heben. Du siehst, bei uns finden die unterschiedlichsten Charaktere und Professionen
+                      zusammen. Starke Teams und Freiraum für Ideen gibt’s in jedem Fall.</ds-text
+                    >
+                    <ds-text>Also, welcher Startpunkt soll es für dich sein?</ds-text>
+                  </ds-content>
+                  <ds-button color="secondary" href="#">Jetzt mehr erfahren</ds-button>
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-2xl" aria-labelledby="ti2-title">
+            <div class="ds-grid is-multiline">
+              <div class="ds-col is-full @md:is-5">
+                <img class="ti-img" src="/assets/images/landscape-coast.jpg" alt="Azubis am Stehtisch" />
+              </div>
+              <div class="ds-col is-full @md:is-7">
+                <ds-stack space="xl" align="start">
+                  <ds-content space="base">
+                    <ds-heading id="ti2-title" level="h2" visual-level="2xl"
+                      >Berufseinstieg: Ausbildung, Studium &amp; Praktikum</ds-heading
+                    >
+                    <ds-text
+                      >Starte mit uns ins Berufsleben. Mit der praxisorientierten Ausbildung, einem Dualen Studium,
+                      einem Praktikum oder einer Werkstudententätigkeit stehen dir viele Türen offen. Es ist uns
+                      wichtig, individuell auf dich einzugehen - sowohl bei deiner persönlichen als auch fachlichen
+                      Entwicklung - und dich auf deinem Weg zu unterstützen.</ds-text
+                    >
+                    <ds-text
+                      >Du möchtest wissen, bei welchem Einstieg deine Stärken am besten zur Geltung kommen?</ds-text
+                    >
+                  </ds-content>
+                  <ds-button color="secondary" href="#">Jetzt mehr erfahren</ds-button>
+                </ds-stack>
+              </div>
+            </div>
+          </section>
+
+          <div class="py-2xl">
+            <div class="ds-grid is-multiline">
+              <div class="ds-col is-full @md:is-half">
+                <article class="ds-stack" aria-labelledby="teaser1-title">
+                  <img
+                    class="teaser-img"
+                    src="/assets/images/landscape-rainforest.jpg"
+                    alt="lächelnde entspannte Frau"
+                  />
+                  <ds-content space="xs">
+                    <ds-heading id="teaser1-title" level="h2" visual-level="xl">Gehalt und Benefits</ds-heading>
+                    <ds-text
+                      >Unsere Kultur und unser Umgang miteinander machen uns zu etwas Besonderem. Doch wir wissen: Auch
+                      attraktive Benefits sind ein entscheidender Faktor. Deshalb bieten wir dir eine Vielzahl an
+                      Vorteilen, die deinen Arbeitsalltag bereichern.</ds-text
+                    >
+                    <ds-button class="teaser-link" color="link" flat icon="plus" href="#"
+                      >Jetzt mehr erfahren</ds-button
+                    >
+                  </ds-content>
+                </article>
+              </div>
+              <div class="ds-col is-full @md:is-half">
+                <article class="ds-stack" aria-labelledby="teaser2-title">
+                  <img
+                    class="teaser-img"
+                    src="/assets/images/landscape-mountain.jpg"
+                    alt="Mitarbeiterinnen arbeiten zusammen"
+                  />
+                  <ds-content space="xs">
+                    <ds-heading id="teaser2-title" level="h2" visual-level="xl">Fragen &amp; Kontakt</ds-heading>
+                    <ds-text
+                      >Hier findest du Antworten auf die häufigsten Fragen zum Bewerbungsprozess, deinen Unterlagen oder
+                      zu unserer Zusammenarbeit mit dir als Personalvermittler:in.</ds-text
+                    >
+                    <ds-button class="teaser-link" color="link" flat icon="plus" href="#"
+                      >Jetzt mehr erfahren</ds-button
+                    >
+                  </ds-content>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <section class="py-4xl grid-cq" aria-labelledby="li-title">
+            <ds-card color="green" align="center">
+              <img class="cta-illustration" src="/assets/images/placeholder-square.png" alt="" />
+              <ds-card-header
+                ><ds-heading id="li-title" level="h2" visual-level="xl"
+                  >Vernetze dich mit uns und entdecke deine Karrierechancen!</ds-heading
+                ></ds-card-header
+              >
+              <ds-card-content
+                >Hier erfährst du alles über unseren einzigartigen Spirit, unsere Teams und die spannenden Projekte, die
+                wir vorantreiben. Ausserdem bekommst du wertvolle Tipps für deine Bewerbung und Karriere. Lass dich
+                inspirieren und folge uns für exklusive Einblicke &amp; Karriere-Tipps!</ds-card-content
+              >
+              <ds-card-actions align="center"
+                ><ds-button
+                  class="cta-wide"
+                  wide
+                  color="primary"
+                  href="#"
+                  target="_blank"
+                  rel="noopener"
+                  a11y-label="Jetzt vernetzen auf LinkedIn! (öffnet in neuem Fenster)"
+                  >Jetzt vernetzen auf LinkedIn!</ds-button
+                ></ds-card-actions
+              >
+            </ds-card>
+          </section>
+        </div>
+        <ds-button class="to-top" square icon="caret-up" href="#" aria-label="Nach oben"></ds-button>
+        <div class="test-aids" role="group" aria-label="Testing aids">
+          <span id="vp-badge">0px · sm</span>
+          <button type="button" id="mode-toggle" aria-pressed="false">Stepped sizes</button>
+          <button type="button" id="aids-hide" aria-label="Hide testing aids">×</button>
+        </div>
+      </main>
+
+      <footer class="footer-card">
+        <div class="ds-container footer-inner">
+          <div class="footer-share"><ds-button color="tertiary" icon="share">Seite teilen</ds-button></div>
+          <a class="footer-logo" href="/" aria-label="Helvetia Startseite"
+            ><ds-logo brand="helvetia" inverted></ds-logo
+          ></a>
+          <div class="footer-cols ds-grid">
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Unternehmen</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Über uns</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Presse</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Nachhaltigkeitsberichte</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Geschäftsberichte</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"
+                    ><span>Solvency II Berichterstattung</span><ds-icon name="caret-right" inverted></ds-icon
+                  ></a>
+                </li>
+                <li>
+                  <a href="#"><span>Jobs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+              </ul>
+            </div>
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Kontakt &amp; Service</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Berater vor Ort</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Kontakt</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Schaden melden</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Adressen und Anfahrtspläne</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Widerruf</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+              </ul>
+            </div>
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Ratgeber</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Aktuelle Themen</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Familie &amp; Gesundheit</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Reisen &amp; Wohnen</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Beruf &amp; Finanzen</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"
+                    ><span>Unternehmen &amp; Mitarbeiter</span><ds-icon name="caret-right" inverted></ds-icon
+                  ></a>
+                </li>
+                <li>
+                  <a href="#"><span>Versicherungstipps</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="footer-acc">
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Unternehmen</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Über uns</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Presse</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Nachhaltigkeitsberichte</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Geschäftsberichte</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"
+                      ><span>Solvency II Berichterstattung</span><ds-icon name="caret-right" inverted></ds-icon
+                    ></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Jobs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Kontakt &amp; Service</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Berater vor Ort</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Kontakt</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Schaden melden</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"
+                      ><span>Adressen und Anfahrtspläne</span><ds-icon name="caret-right" inverted></ds-icon
+                    ></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Widerruf</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Ratgeber</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Aktuelle Themen</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Familie &amp; Gesundheit</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Reisen &amp; Wohnen</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Beruf &amp; Finanzen</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"
+                      ><span>Unternehmen &amp; Mitarbeiter</span><ds-icon name="caret-right" inverted></ds-icon
+                    ></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Versicherungstipps</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+          </div>
+          <div class="footer-bottom">
+            <div class="footer-social">
+              <a href="#" aria-label="Facebook"><ds-icon name="facebook" inverted></ds-icon></a
+              ><a href="#" aria-label="Instagram"><ds-icon name="instagram" inverted></ds-icon></a
+              ><a href="#" aria-label="TikTok"><ds-icon name="tiktok" inverted></ds-icon></a
+              ><a href="#" aria-label="Xing"><ds-icon name="xing" inverted></ds-icon></a
+              ><a href="#" aria-label="LinkedIn"><ds-icon name="linkedin" inverted></ds-icon></a
+              ><a href="#" aria-label="YouTube"><ds-icon name="youtube" inverted></ds-icon></a>
+            </div>
+            <nav class="footer-meta" aria-label="Rechtliches">
+              <a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Barrierefreiheit</a
+              ><a href="#">Rechtliche Hinweise</a><a href="#">Cookie Policy</a>
+            </nav>
+          </div>
+        </div>
+      </footer>
+      <script>
+        ;(function () {
+          var badge = document.getElementById('vp-badge')
+          var toggle = document.getElementById('mode-toggle')
+          // Breakpoints come from the token CSS (--ds-alias-breakpoint-*), so the badge never drifts from them.
+          var rootCss = getComputedStyle(document.documentElement)
+          var steps = ['xl', 'lg', 'md'].map(function (name) {
+            return [name, rootCss.getPropertyValue('--ds-alias-breakpoint-' + name).trim()]
+          })
+          function bp() {
+            for (var i = 0; i < steps.length; i++) {
+              if (matchMedia('(width >= ' + steps[i][1] + ')').matches) return steps[i][0]
+            }
+            return 'sm'
+          }
+          function update() {
+            badge.textContent = window.innerWidth + 'px · ' + bp(window.innerWidth)
+          }
+          update()
+          window.addEventListener('resize', update)
+          toggle.addEventListener('click', function () {
+            var stepped = document.documentElement.toggleAttribute('data-stepped')
+            toggle.setAttribute('aria-pressed', String(stepped))
+          })
+          document.getElementById('aids-hide').addEventListener('click', function () {
+            document.querySelector('.test-aids').hidden = true
+          })
+        })()
+      </script>
+    </ds-root>
+  </body>
+</html>

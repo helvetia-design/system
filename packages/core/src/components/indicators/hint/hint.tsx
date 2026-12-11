@@ -167,7 +167,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
     const wasTouch = this.isTouch
-    this.isTouch = breakpoints.touch
+    this.isTouch = !breakpoints.lg
     if (wasTouch !== this.isTouch) {
       this.isOpen = false
     }

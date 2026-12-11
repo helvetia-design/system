@@ -1,0 +1,275 @@
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
+import { Banner, Code, Footer, InfoQuote, Lead, LinkCard, LinkCards, WarningQuote } from '../../../.storybook/blocks'
+
+<Meta title="Development/Migrations/Breakpoints and Fluid" name="Breakpoints and Fluid" />
+
+<Banner label="Breakpoints and Fluid" section="Development/Migrations">
+  <Lead>
+    New breakpoints (md, lg, xl), fluid type and space, container variants, container-width prefixes (`@md:`) and `colsMd` on checkbox and radio groups. Everything old
+    keeps working. Move over at your own pace before the next major release removes it.
+  </Lead>
+</Banner>
+
+<br />
+
+<InfoQuote>
+**Nothing breaks in this release**
+
+Every old name below is deprecated, not removed. Deprecated props and carousel prefixes log one console warning, classes, mixins, tokens
+and flags do not. The next major release removes them all.
+</InfoQuote>
+
+## What changes on screen
+
+Check these first. They change how existing pages look even if you touch no code.
+
+<Markdown>
+  {`
+| Change | Before | Now |
+| ------ | ------ | --- |
+| Tablet starts | 769px | 768px. An iPad in portrait (768px) gets the tablet layout, including the navbar, snackbar and pagination. |
+| Media queries | \`px\` | \`em\`. Switch points follow the user's default font size, so larger browser text switches layouts earlier. |
+| Large text and spacing | Steps at tablet and desktop | Scale smoothly between a 360px and a 1440px viewport. Same size at 360px and at 1440px as before, nothing grows above that. |
+| Medium text size | 16px | Scales from 16px to 18px. |
+| Display headings | Line height 1.3 | Line height 1.1 |
+| Page container | Content up to 1496px | Content up to 1400px, side gutter grows to 64px from 1440px. |
+| Narrow container (was compact) | Content up to 896px, uncapped below the desktop breakpoint | Content up to 800px, also capped between 768px and 1023px. |
+| \`@md:\`, \`@lg:\`, \`@xl:\` in grid, form and carousel | Not available. \`tablet:\` and \`desktop:\` read the viewport. | Read the width of the grid, form or carousel itself. |
+| Image teaser card (wide) | Steps with the viewport | Steps with the card's own width. |
+`}
+</Markdown>
+
+<WarningQuote>
+**Container versus viewport**
+
+The `@` decides what is measured. `md:`, `lg:` and `xl:` follow the viewport, in utility classes such as `md:p-lg`. `@md:`, `@lg:` and `@xl:` follow the width of the component, in the `ds-grid`, `ds-form-col` and `ds-carousel`. The old `tablet:` and `desktop:` always follow the viewport, everywhere.
+</WarningQuote>
+
+## Breakpoints
+
+Four breakpoints named by size replace the old names. The 1280px and 1920px steps are dropped. See CSS Utilities/Mixins/Breakpoints for the full reference.
+
+<Markdown>
+  {`
+| Old | New | Value |
+| --- | --- | ----- |
+| \`mobile\` | \`until-md\` | below 768px |
+| \`tablet\` | \`md\` | 768px |
+| \`touch\` | \`until-lg\` | below 1024px |
+| \`desktop\` | \`lg\` | 1024px |
+| \`desktop-lg\` (1280px), \`high-definition\` | \`lg\`, no exact match | 1280px falls inside lg |
+| \`desktop-xl\`, \`widescreen\` | \`xl\` | 1440px |
+| \`desktop-2xl\`, \`fullhd\` | \`xl\`, no exact match | 1920px is dropped |
+`}
+</Markdown>
+
+Sizes and names of the tokens:
+
+<Markdown>
+  {`
+| Old | New |
+| --- | --- |
+| \`--ds-alias-breakpoint-tablet\` | \`--ds-alias-breakpoint-md\` |
+| \`--ds-alias-breakpoint-desktop\` | \`--ds-alias-breakpoint-lg\` |
+| \`--ds-alias-breakpoint-desktop-xl\` | \`--ds-alias-breakpoint-xl\` |
+| \`--ds-alias-breakpoint-desktop-lg\`, \`--ds-alias-breakpoint-desktop-2xl\` | \`--ds-alias-breakpoint-xl\`, no exact match |
+| \`DsAliasBreakpointTablet\`, \`Desktop\`, \`DesktopLg\`, \`DesktopXl\`, \`Desktop2Xl\` (JS) | \`DsAliasBreakpointMd\`, \`Lg\`, \`Xl\` |
+`}
+</Markdown>
+
+### Sass mixins
+
+<Markdown>
+  {`
+| Old | New |
+| --- | --- |
+| \`mobile\` | \`until-md\` |
+| \`tablet\` | \`from-md\` |
+| \`tablet-only\` | \`md-only\` |
+| \`touch\` | \`until-lg\` |
+| \`desktop\` | \`from-lg\` |
+| \`desktop-only\` | \`lg-only\` |
+| \`desktop-xl\`, \`widescreen\` | \`from-xl\` |
+| \`from($device)\`, \`until($device)\`, \`between()\` | \`from-md/lg/xl\`, \`until-md/lg/xl\` |
+`}
+</Markdown>
+
+The new `container-md`, `container-lg` and `container-xl` mixins query the width of a named ancestor container instead of the viewport.
+
+<Code
+  language="scss"
+  code={`@use '@helvetia-design/styles/scss/mixins' as *;
+
+// before
+@include tablet {
+  .my-element { padding: 2rem; }
+}
+
+// after
+@include from-md {
+  .my-element { padding: 2rem; }
+}`}
+/>
+
+### JavaScript and Angular
+
+The breakpoint utility and the Angular service gain the flags `md`, `lg` and `xl`. They are true from 768px, 1024px and 1440px.
+
+<Markdown>
+  {`
+| Old flag | New flag |
+| -------- | -------- |
+| \`mobile\` | \`!md\` |
+| \`tablet\` | \`md\` |
+| \`touch\` | \`!lg\` |
+| \`desktop\`, \`desktopLg\` | \`lg\` |
+| \`desktopXl\`, \`desktop2Xl\` | \`xl\` |
+`}
+</Markdown>
+
+The Angular `DsBreakpointsService` has the same names as signals: `md()`, `lg()` and `xl()`.
+
+## Fluid text and space
+
+Text from 20px and the spacing sizes `md` to `4xl` are no longer stepped. They scale linearly between a 360px and a 1440px viewport and stay at their min below and their max above. The endpoints are the old mobile and desktop values.
+
+<Markdown>
+  {`
+| Token | 360px | 1440px |
+| ----- | ----- | ------ |
+| \`--ds-device-text-size-5xl\` (display 1) | 48px | 80px |
+| \`--ds-device-text-size-4xl\` (display 2) | 32px | 48px |
+| \`--ds-device-text-size-3xl\` (h1) | 28px | 40px |
+| \`--ds-device-text-size-2xl\` (h2) | 24px | 32px |
+| \`--ds-device-text-size-xl\` (h3) | 20px | 24px |
+| \`--ds-device-text-size-md\` | 16px | 18px |
+| \`--ds-device-space-md\` | 20px | 24px |
+| \`--ds-device-space-lg\` | 24px | 32px |
+| \`--ds-device-space-xl\` | 32px | 48px |
+| \`--ds-device-space-2xl\` | 48px | 64px |
+| \`--ds-device-space-3xl\` | 56px | 96px |
+| \`--ds-device-space-4xl\` | 64px | 128px |
+`}
+</Markdown>
+
+The bare variable now holds a `clamp()`. Text up to 18px, spacing up to 16px, control sizes and touch targets stay fixed. The tokens for brand mode follow the same values.
+
+The variables with a `-mobile`, `-tablet` or `-desktop` suffix still exist, but are deprecated and removed in the next major. Read the bare variable instead.
+
+<Code
+  language="css"
+  code={`/* before */
+.hero {
+  padding: var(--ds-device-space-xl-mobile);
+}
+@media (width >= 48em) {
+  .hero { padding: var(--ds-device-space-xl-desktop); }
+}
+
+/* after: one declaration, no media query */
+.hero {
+  padding: var(--ds-device-space-xl);
+}`}
+/>
+
+The popup, shape, logo, brand icon tile and modal margin tokens are the exception: they still step at md and lg.
+
+## Container
+
+The container has one variant per use case. See CSS Utilities/Layout/Container for the reference.
+
+<Markdown>
+  {`
+| Old | New | Content max width | Side gutter |
+| --- | --- | ----------------- | ----------- |
+| \`default\` | \`page\` | 1496px, now 1400px | 16px to 64px |
+| \`compact\` | \`narrow\` | 896px, now 800px | 16px to 48px |
+| \`fluid\` | \`full\` | none | 16px to 32px |
+`}
+</Markdown>
+
+- **CSS classes:** `.is-page`, `.is-narrow` and `.is-full`. `.ds-container` alone is the page container. `.is-compact` and `.is-fluid` are deprecated aliases.
+- **Properties:** `container` on `ds-app-navbar`, `ds-app-footer` and `ds-drawer`, and `containerSize` on `ds-sheet`, accept `page`, `narrow` and `full`. The old values still work and warn once.
+- **Tokens:** use `--ds-alias-container-width-page`, `-narrow` and `-full`, and `--ds-device-container-gutter-page`, `-narrow` and `-full`.
+
+<Markdown>
+  {`
+| Deprecated token | Use instead |
+| ---------------- | ----------- |
+| \`--ds-alias-container-width-default\` | \`--ds-alias-container-width-page\` |
+| \`--ds-alias-container-width-compact\` | \`--ds-alias-container-width-narrow\` |
+| \`--ds-alias-container-width-fluid\` | \`--ds-alias-container-width-full\` |
+| \`--ds-device-container-space\` | \`--ds-device-container-gutter-page\` (or \`-narrow\`, \`-full\`) |
+`}
+</Markdown>
+
+The component tokens that carried these values, such as `--ds-app-footer-padding-x`, are deprecated too and point at the same replacements.
+
+<Code
+  language="html"
+  code={`<!-- before -->
+<ds-app-navbar container="compact"></ds-app-navbar>
+
+<!-- after -->
+<ds-app-navbar container="narrow"></ds-app-navbar>`}
+/>
+
+## Grid, form and carousel prefixes
+
+The new prefixes `@md:`, `@lg:` and `@xl:` switch at 48em, 64em and 90em of the component's own width, not of the viewport. The old prefixes keep their viewport behaviour and are deprecated.
+
+<Markdown>
+  {`
+| Component | Old | New |
+| --------- | --- | --- |
+| \`ds-grid\` / \`ds-col\` | \`mobile:\`, \`tablet:\`, \`touch:\`, \`desktop:\`, \`widescreen:\`, \`fullhd:\` and \`is-desktop\` | \`@md:\`, \`@lg:\`, \`@xl:\` |
+| \`ds-form\` / \`ds-form-col\` | \`tablet:\`, \`desktop:\` | \`@md:\`, \`@lg:\`, \`@xl:\` |
+| \`ds-carousel\` \`items-per-view\` | \`tablet:\`, \`desktop:\` (warns once) | \`@md:\`, \`@lg:\`, \`@xl:\` |
+`}
+</Markdown>
+
+<Code
+  language="html"
+  code={`<!-- before: follows the viewport -->
+<div class="ds-form-col tablet:is-6">…</div>
+<ds-carousel variant="tile" items-per-view="1 tablet:2 desktop:3">…</ds-carousel>
+
+<!-- after: follows the width of the form or carousel -->
+<div class="ds-form-col @md:is-6">…</div>
+<ds-carousel variant="tile" items-per-view="1 @md:2 @lg:3">…</ds-carousel>`}
+/>
+
+A grid or form that uses any `@md:`, `@lg:` or `@xl:` class becomes a size container. A size container needs a definite inline width and cannot shrink to fit its content, so a grid in a flex row or an inline-sized parent can collapse to zero width. Set a width on the parent or keep the old prefixes there. Grids and forms that only use the old prefixes are untouched.
+
+Only an `items-per-view` value that uses `@md:`, `@lg:` or `@xl:` makes the carousel track respond to its own width. A value with the legacy `tablet:` or `desktop:` prefixes still follows the viewport.
+
+An `em` in a container query is relative to the container's font size, so a grid inside a smaller text region switches earlier.
+
+Prefixed utility classes such as `md:p-lg` gain `md:`, `lg:` and `xl:` without the `@`. Those read the viewport, so they replace the old viewport names one to one. `mobile:`, `tablet:`, `touch:`, `desktop:`, `desktop-lg:`, `desktop-xl:`, `desktop-2xl:` and the `-only` variants are deprecated.
+
+## Checkbox and radio columns
+
+`ds-checkbox-group` and `ds-radio-group` get `colsMd` and `colsLg` for tile columns from 768px and 1024px of the viewport. `colsTablet` on the groups is deprecated, warns once and is removed in the next major. When both are set, `colsMd` wins.
+
+<Code
+  language="html"
+  code={`<!-- before -->
+<ds-radio-group tile cols="3" cols-tablet="2">…</ds-radio-group>
+
+<!-- after -->
+<ds-radio-group tile cols="3" cols-md="2">…</ds-radio-group>`}
+/>
+
+<Footer>
+  <LinkCards>
+    <LinkCard
+      pageTitle="CSS Utilities/Mixins/Breakpoints"
+      description="Sass mixins for the new breakpoints, and what each deprecated mixin becomes."
+    />
+    <LinkCard pageTitle="CSS Utilities/Layout/Container" description="The page, narrow and full containers." />
+    <LinkCard
+      pageTitle="CSS Utilities/Grid/Grid System"
+      description="Columns that respond to the width of their grid."
+    />
+  </LinkCards>
+</Footer>

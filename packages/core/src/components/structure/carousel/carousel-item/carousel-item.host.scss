@@ -42,6 +42,35 @@
   @include desktop {
     flex-basis: var(--carousel-item-width-desktop, var(--carousel-item-width-tablet, var(--carousel-item-width, auto)));
   }
+
+  // md/lg/xl follow the width of the carousel track. They fall back through the legacy
+  // tablet/desktop vars so a carousel that only sets those keeps its sizes.
+  @include container-md(ds-carousel) {
+    flex-basis: var(--carousel-item-width-md, var(--carousel-item-width-tablet, var(--carousel-item-width, auto)));
+  }
+
+  @include container-lg(ds-carousel) {
+    flex-basis: var(
+      --carousel-item-width-lg,
+      var(
+        --carousel-item-width-md,
+        var(--carousel-item-width-desktop, var(--carousel-item-width-tablet, var(--carousel-item-width, auto)))
+      )
+    );
+  }
+
+  @include container-xl(ds-carousel) {
+    flex-basis: var(
+      --carousel-item-width-xl,
+      var(
+        --carousel-item-width-lg,
+        var(
+          --carousel-item-width-md,
+          var(--carousel-item-width-desktop, var(--carousel-item-width-tablet, var(--carousel-item-width, auto)))
+        )
+      )
+    );
+  }
 }
 
 :host(.is-tile:focus-visible:not(:active)) {

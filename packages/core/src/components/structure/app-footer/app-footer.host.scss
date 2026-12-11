@@ -2,6 +2,7 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
+@use '../../structure/container/container.mixin' as container;
 
 /**
  * Variables
@@ -22,12 +23,11 @@
  *
  * @prop --app-footer-gap: Gap between the app-footer elements.
  * @prop --app-footer-gap-sm: Tight gap between related inline items (language picker, link list rows).
- * @prop --app-footer-px: Horizontal padding of the app-footer.
  * @prop --app-footer-py: Vertical padding of the app-footer.
- *
- * @prop --app-footer-max-width: Max width of the app-footer (default container).
- * @prop --app-footer-max-width-fluid: Max width of the app-footer in fluid container mode.
- * @prop --app-footer-max-width-compact: Max width of the app-footer in compact container mode.
+ * @prop --app-footer-px: @deprecated Use the container gutter tokens. Horizontal padding of the app-footer.
+ * @prop --app-footer-max-width: @deprecated Use the container width tokens. Max width of the `page` container.
+ * @prop --app-footer-max-width-fluid: @deprecated Use the container width tokens. Max width of the `full` (fluid) container.
+ * @prop --app-footer-max-width-compact: @deprecated Use the container width tokens. Max width of the `narrow` (compact) container.
  *
  * @prop --app-footer-language-font-family: Font family of the language picker.
  * @prop --app-footer-language-font-size: Font size of the language picker.
@@ -55,12 +55,7 @@
 
   @include vars.local(app-footer-gap, var(--ds-app-footer-gap));
   @include vars.local(app-footer-gap-sm, var(--ds-app-footer-gap-sm));
-  @include vars.local(app-footer-px, var(--ds-app-footer-padding-x));
   @include vars.local(app-footer-py, var(--ds-app-footer-padding-y));
-
-  @include vars.local(app-footer-max-width, var(--ds-app-footer-width-default));
-  @include vars.local(app-footer-max-width-fluid, var(--ds-app-footer-width-fluid));
-  @include vars.local(app-footer-max-width-compact, var(--ds-app-footer-width-compact));
 
   @include typo.local(app-footer-language, 'app-footer-language-typo');
 
@@ -81,23 +76,20 @@
   color: var(--_app-footer-color-text);
   background: var(--_app-footer-color-background);
 
-  // ds-token-check: intentional — layout centering, not a design value
-  margin: 0 auto;
   padding-block: var(--_app-footer-py);
-  padding-inline: var(--_container-px, var(--_app-footer-px));
   width: 100%;
-  max-width: var(--_container-max-width, var(--_app-footer-max-width));
-
-  &.is-fluid {
-    max-width: var(--_app-footer-max-width-fluid);
-  }
-
-  &.is-compact {
-    max-width: var(--_app-footer-max-width-compact);
-  }
 }
 
 footer {
+  @include container.container-variants(
+    $px: '--app-footer-px',
+    $max: '--app-footer-max-width',
+    $max-narrow: '--app-footer-max-width-compact',
+    $max-full: '--app-footer-max-width-fluid'
+  );
+
+  // ds-token-check: intentional — layout centering, not a design value
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--_app-footer-gap);
@@ -246,7 +238,7 @@ footer {
   }
 }
 
-@include tablet {
+@include from-md {
   #bottom {
     align-items: start;
     grid-template-columns: 1fr;
@@ -258,7 +250,7 @@ footer {
   }
 }
 
-@include desktop {
+@include from-lg {
   #bottom {
     align-items: center;
     grid-template-columns: 1fr auto;

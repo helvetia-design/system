@@ -41,6 +41,21 @@ test.describe('accessible name', () => {
   })
 })
 
+// S13 — mobile logo size flips at lg (1024px)
+test.describe('breakpoint', () => {
+  const widthAt = async (page: any, width: number) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.mount(`<ds-logo></ds-logo>`)
+    return page.locator('ds-logo').evaluate((el: Element) => el.getBoundingClientRect().width)
+  }
+
+  test('should switch between the mobile and desktop size at 1024px', async ({ page }) => {
+    const touch = await widthAt(page, 1023)
+    const desktop = await widthAt(page, 1024)
+    expect(touch).not.toBeCloseTo(desktop, 0)
+  })
+})
+
 test.describe('animation', () => {
   test('should render the full static logo when the global config disables animation', async ({ page }) => {
     await page.mount(`<ds-logo animated brand="helvetia"></ds-logo>`)
