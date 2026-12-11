@@ -20,6 +20,19 @@ test.describe('component', () => {
   test.describe('auto-level', () => {
     const LONG_TEXT = 'A very long heading text that has to wrap onto several lines inside a narrow container'
 
+    test('should keep its size when the heading fits on one line', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.mount(`
+        <div style="width: 1000px">
+          <ds-heading level="h2" auto-level="h4">Title</ds-heading>
+        </div>
+      `)
+      await page.waitForChanges()
+      await settleFrames(page)
+
+      await expect(page.locator('ds-heading')).toHaveClass(/(^|\s)is-2xl(\s|$)/)
+    })
+
     test('should keep a valid size class when auto-level is larger than level', async ({ page }) => {
       await page.mount(`
         <div style="width: 80px">
