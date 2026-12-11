@@ -31,6 +31,7 @@ export class CardSubtitle implements DsComponentInterface {
 
   /**
    * If `true` the card text color becomes white.
+   * Not needed inside a primary card, the text follows the card color.
    */
   @Prop()
   @Type('boolean')

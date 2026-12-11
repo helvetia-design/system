@@ -1,4 +1,11 @@
-import { DsAccordion, expect, mountAnimated, test } from '@helvetia-design/playwright'
+import {
+  DsAccordion,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  mountAnimated,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-accordion', async ({ page }) => {
@@ -311,3 +318,44 @@ const resolvedIconColor = (el: Element) => {
   probe.remove()
   return color
 }
+
+test.describe('inverted surface', () => {
+  const PROPS = ['color', '--mod-accordion-summary-color', '--mod-accordion-marker-color', '--mod-accordion-focus']
+  const CASES: [string, string, string][] = [
+    [
+      'base',
+      `<ds-accordion id="auto" label="A">B</ds-accordion>`,
+      `<ds-accordion id="ref" label="A" inverted>B</ds-accordion>`,
+    ],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+  }
+})
+
+test('should look as inverted inside a dark surface in button mode', async ({ page }) => {
+  const BUTTON = [
+    '--_button-color-text',
+    '--_button-color-background',
+    '--_button-color-border',
+    '--_button-focus-shadow',
+  ]
+  await page.mount(`
+    <div style="--ds-surface: inverted">
+      <ds-accordion id="auto" button><div slot="summary">A</div><div slot="content">B</div></ds-accordion>
+    </div>
+    <ds-accordion id="ref" button inverted><div slot="summary">A</div><div slot="content">B</div></ds-accordion>
+    <ds-accordion id="plain" button><div slot="summary">A</div><div slot="content">B</div></ds-accordion>
+  `)
+
+  await expectSameComputedStyle(page.locator('#auto #summary'), page.locator('#ref #summary'), BUTTON)
+  await expectDifferentComputedStyle(page.locator('#plain #summary'), page.locator('#ref #summary'), BUTTON)
+})

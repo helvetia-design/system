@@ -216,6 +216,11 @@ Define only the sections the component actually needs:
 - Internal state and the Stencil lifecycle hooks it depends on.
 - CSS variable cascade (`--_` → `--` → `--mod-` → `--ds-`) and the Component-layer tokens
   behind it.
+- **Inverted surface** (ADR 0045, STYLE_GUIDE "Inverted look"): an `inverted` prop means its
+  look is written with the `surface` mixins and gets a parity seam (inside a dark surface ==
+  `inverted`). A component with a dark background sets `surface.dark`, one with a colored fill
+  (not white, not primary) sets `surface.colored`, and one with an opaque white fill sets
+  `surface.light`; name which one applies, or "none".
 - Responsive behavior across 320px–2560px: what reflows, and at which boundaries.
 - Keyboard interaction and WCAG 2.2 AA requirements.
 - **Touch** (always — the DS must work on phones and tablets): what a tap does, every

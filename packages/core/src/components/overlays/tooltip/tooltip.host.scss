@@ -22,6 +22,7 @@
  * @prop --tooltip-text-letter-spacing: Letter spacing of the tooltip text.
  * @prop --tooltip-text-text-decoration: Text decoration of the tooltip text.
  * @prop --tooltip-text-text-transform: Text transform of the tooltip text.
+ * @prop --tooltip-arrow-size: Size of the arrow indicator (rendered with the `arrow` prop).
  * @prop --tooltip-z-index: Z-index of the tooltip layer.
  */
 
@@ -39,6 +40,7 @@
   // Read from JS (see tooltip.tsx resolveOffset) — floating-ui needs a number, not a var()
   @include vars.local(tooltip-offset, var(--ds-tooltip-offset));
   @include typo.local(tooltip-text, 'tooltip-text');
+  @include vars.local(tooltip-arrow-size, var(--ds-tooltip-arrow-size));
   @include vars.local(tooltip-z-index, var(--ds-tooltip-z-index));
 }
 
@@ -157,4 +159,32 @@
   letter-spacing: inherit;
   text-decoration: inherit;
   text-transform: inherit;
+}
+
+/**
+ * Arrow
+ * --------------------------------
+ */
+
+[part='arrow'] {
+  position: absolute;
+  width: var(--_tooltip-arrow-size);
+  height: var(--_tooltip-arrow-size);
+  background: var(--_tooltip-color-background);
+  // ds-token-check: intentional — square rotated into diamond arrow
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+[part='container'][data-placement='bottom'] [part='arrow'] {
+  top: calc(var(--_tooltip-arrow-size) / -2);
+}
+[part='container'][data-placement='top'] [part='arrow'] {
+  bottom: calc(var(--_tooltip-arrow-size) / -2);
+}
+[part='container'][data-placement='right'] [part='arrow'] {
+  left: calc(var(--_tooltip-arrow-size) / -2);
+}
+[part='container'][data-placement='left'] [part='arrow'] {
+  right: calc(var(--_tooltip-arrow-size) / -2);
 }

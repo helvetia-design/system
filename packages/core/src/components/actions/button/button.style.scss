@@ -3,6 +3,7 @@
 @use '../../../hybrid' as hybrid;
 @use '../../../vars' as vars;
 @use '../../../host' as host;
+@use '../../../surface';
 @use '../../../typography' as typo;
 @use './button-group/button-group.mixin.scss' as button-group;
 
@@ -255,12 +256,19 @@ $colors: (
   @include hybrid.host($use-host) {
     :host(.is-#{$color}:not(.is-inverted):not(.is-disabled):not(.is-loading)) {
       @include color($color);
+      // the navy primary fill is the one dark fill: slotted ds-text switches to its inverted look
+      @if $color == 'primary' {
+        @include surface.dark;
+      }
     }
   }
 
   @include hybrid.styles('.ds-button', $use-host) {
     &.is-#{$color}:not(.is-inverted):not(.is-disabled):not(.is-loading) {
       @include color($color);
+      @if $color == 'primary' {
+        @include surface.dark;
+      }
     }
   }
 }
@@ -268,14 +276,17 @@ $colors: (
 @each $color in $colors {
   @if ($color != 'secondary' and $color != 'tertiary' and $color != 'ghost' and $color != 'link') {
     @include hybrid.host($use-host) {
-      :host(.is-#{$color}.is-inverted:not(.is-disabled):not(.is-loading)) {
+      @include surface.host-inverted('.is-#{$color}:not(.is-disabled):not(.is-loading)') {
         @include color(inverted);
+        // the white fill is a light surface: its content keeps the default look
+        @include surface.light;
       }
     }
 
     @include hybrid.styles('.ds-button', $use-host) {
-      &.is-#{$color}.is-inverted:not(.is-disabled):not(.is-loading) {
+      @include surface.inverted('.is-#{$color}:not(.is-disabled):not(.is-loading)') {
         @include color(inverted);
+        @include surface.light;
       }
     }
   }
@@ -289,13 +300,13 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
 
 @each $color in $inverted-colors {
   @include hybrid.host($use-host) {
-    :host(.is-#{$color}.is-inverted:not(.is-disabled):not(.is-loading)) {
+    @include surface.host-inverted('.is-#{$color}:not(.is-disabled):not(.is-loading)') {
       @include color('inverted-#{$color}');
     }
   }
 
   @include hybrid.styles('.ds-button', $use-host) {
-    &.is-#{$color}.is-inverted:not(.is-disabled):not(.is-loading) {
+    @include surface.inverted('.is-#{$color}:not(.is-disabled):not(.is-loading)') {
       @include color('inverted-#{$color}');
     }
   }
@@ -305,13 +316,13 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
 // Inverted Focus
 // --------------------------------
 @include hybrid.host($use-host) {
-  :host(.is-inverted:not(.is-disabled):not(.is-loading)) {
+  @include surface.host-inverted(':not(.is-disabled):not(.is-loading)') {
     --mod-button-focus-shadow: var(--ds-alias-interaction-focus-color-inverted);
   }
 }
 
 @include hybrid.styles('.ds-button', $use-host) {
-  &.is-inverted:not(.is-disabled):not(.is-loading) {
+  @include surface.inverted(':not(.is-disabled):not(.is-loading)') {
     --mod-button-focus-shadow: var(--ds-alias-interaction-focus-color-inverted);
   }
 }
@@ -564,6 +575,21 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
       @include button-disabled();
     }
   }
+  // focusable-disabled keeps the native control enabled, so the disabled look keys on the host class;
+  // it stays hoverable/tappable so a hint can attach to it
+  :host(.is-disabled-interactive) #button {
+    @include button-disabled();
+
+    &,
+    &:hover,
+    &.is-hovered,
+    &:active,
+    &.is-pressed,
+    &:focus,
+    &.is-focused {
+      pointer-events: auto;
+    }
+  }
   :host(.is-loading) #button {
     @include button-disabled();
   }
@@ -578,6 +604,7 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
   fieldset[disabled] .ds-button,
   .ds-button.is-loading,
   .ds-button.is-disabled,
+  // ds-surface: explicit-only — the disabled look, not an inverted one
   .ds-button.is-inverted.is-disabled,
   .ds-button[disabled] {
     @include button-disabled();
