@@ -133,6 +133,15 @@ docs: update contribution guidelines
 
 3. **Address review feedback** before merging
 
+### Open PR Limit
+
+Each person may have at most **5 open pull requests**, drafts included. The limit keeps the review queue small, so PRs merge before they drift into conflicts.
+
+- Before you open a sixth PR, get one of yours merged or close it.
+- Use the waiting time to review other people's PRs.
+- The `🚦 PR Limit` check fails on any PR whose author has more than 5 open. Once you are back under the limit, push again or re-run the check.
+- Bot PRs (Dependabot, release bots) don't count.
+
 ### Bot Commands
 
 Post these as a PR comment to trigger automation:
@@ -140,6 +149,7 @@ Post these as a PR comment to trigger automation:
 | Command               | Effect                                                                                                                                                                                                                                                                                                |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/update-screenshots` | Regenerates visual regression snapshots and commits them to your branch. Use after intentional visual changes. Only failing screenshots are saved; add `--all` with a component (`/update-screenshots button --all`) to rewrite all of its screenshots, e.g. for changes under the 5% diff threshold. |
+| `/preview`            | Deploys the PR's current head to Vercel (core and docs only) for manual testing and comments the URLs. OWNER and MEMBER only, no fork PRs. Vercel no longer builds PRs on push; comment again after new commits.                                                                                      |
 | `/snapshot`           | Publishes a snapshot npm version from your branch so you can test it in a real project before merging. See [Snapshot Versions](docs/ARCHITECTURE.md#snapshot-versions-testing-before-merge) for details.                                                                                              |
 | `/cib`                | Post on an **issue** to auto-create a correctly named branch. The issue must have a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …); other labels such as `ready-for-agent` are skipped.                                                                                                           |
 
