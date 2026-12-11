@@ -649,6 +649,21 @@ test.describe('form data', () => {
       await expectSameComputedStyle(page.locator('#secondary'), page.locator('#inverted'), TEXT)
     })
 
+    test('should turn slotted ds-text inverted on the dark primary fill', async ({ page }) => {
+      await page.mount(`
+        <ds-button><ds-text id="primary">A</ds-text></ds-button>
+        <ds-button color="secondary"><ds-text id="secondary">A</ds-text></ds-button>
+        <ds-button disabled><ds-text id="disabled">A</ds-text></ds-button>
+        <ds-text id="plain">A</ds-text>
+        <ds-text id="inverted" inverted>A</ds-text>
+      `)
+
+      const TEXT = ['--_text-color']
+      await expectSameComputedStyle(page.locator('#primary'), page.locator('#inverted'), TEXT)
+      await expectSameComputedStyle(page.locator('#secondary'), page.locator('#plain'), TEXT)
+      await expectSameComputedStyle(page.locator('#disabled'), page.locator('#plain'), TEXT)
+    })
+
     test('should reset the surface for its content only when its fill is white', async ({ page }) => {
       await page.mount(`
         <ds-button id="ref" inverted>A</ds-button>

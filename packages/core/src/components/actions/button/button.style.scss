@@ -256,12 +256,19 @@ $colors: (
   @include hybrid.host($use-host) {
     :host(.is-#{$color}:not(.is-inverted):not(.is-disabled):not(.is-loading)) {
       @include color($color);
+      // the navy primary fill is the one dark fill: slotted ds-text switches to its inverted look
+      @if $color == 'primary' {
+        @include surface.dark;
+      }
     }
   }
 
   @include hybrid.styles('.ds-button', $use-host) {
     &.is-#{$color}:not(.is-inverted):not(.is-disabled):not(.is-loading) {
       @include color($color);
+      @if $color == 'primary' {
+        @include surface.dark;
+      }
     }
   }
 }
