@@ -1,4 +1,6 @@
-import { DsRoot, expect, test } from '@helvetia-design/playwright'
+import { type DsPage, DsRoot, expect, test } from '@helvetia-design/playwright'
+import { i18nDsAppFooter } from '../../app-footer/app-footer.i18n'
+import { i18nDsCarousel } from '../../carousel/carousel/carousel.i18n'
 
 test.describe('props', () => {
   test('applies brand, region, language, allowedLanguages and fallbackLanguage to the global config', async ({
@@ -293,5 +295,262 @@ test.describe('configChanged', () => {
     )
 
     expect(legalLinksSpy).toHaveReceivedEventTimes(1)
+  })
+})
+
+test.describe('unknown and mis-cased languages', () => {
+  const COMPONENTS = `
+    <ds-carousel controls="large"><ds-carousel-item name="a">A</ds-carousel-item><ds-carousel-item name="b">B</ds-carousel-item></ds-carousel>
+    <ds-app-footer></ds-app-footer>
+  `
+
+  const collectErrors = (page: DsPage) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(`${error.name}: ${error.message}`))
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
+    return errors
+  }
+
+  test('renders carousel and app-footer when an unknown language is allowed and selected', async ({ page }) => {
+    const errors = collectErrors(page)
+
+    await page.mount(`<ds-root allowed-languages="de,fr,rm" language="rm"></ds-root>${COMPONENTS}`)
+
+    await expect(page.locator('ds-carousel .carousel-track')).toBeVisible()
+    await expect(page.locator('ds-app-footer footer')).toBeVisible()
+    expect(errors.filter(error => error.includes('TypeError'))).toEqual([])
+  })
+
+  test('drops unknown languages from allowedLanguages and falls back to a known language', async ({ page }) => {
+    await page.mount(`<ds-root allowed-languages="de,fr,rm" language="rm" fallback-language="de"></ds-root>`)
+
+    const state = await page.evaluate(() => {
+      const config = (window as any).DesignSystem.config
+      return { language: config.language, allowedLanguages: config.allowedLanguages }
+    })
+
+    expect(state).toEqual({ language: 'de', allowedLanguages: ['de', 'fr'] })
+  })
+
+  for (const [input, expected] of [
+    ['IT', 'it'],
+    ['FR', 'fr'],
+  ]) {
+    test(`lowercases the mis-cased language ${input}`, async ({ page }) => {
+      const errors = collectErrors(page)
+
+      await page.mount(`<ds-root language="${input}"></ds-root>${COMPONENTS}`)
+
+      const language = await page.evaluate(() => (window as any).DesignSystem.config.language)
+      expect(language).toBe(expected)
+      await expect(page.locator('ds-app-footer footer')).toBeVisible()
+      expect(errors.filter(error => error.includes('TypeError'))).toEqual([])
+    })
+  }
+
+  test('warns about an unknown language', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', message => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+
+    await page.mount(`<ds-root language="xx"></ds-root>`)
+
+    await expect.poll(() => warnings.some(text => text.includes('[ds-root]') && text.includes('"xx"'))).toBe(true)
+  })
+
+  test('falls back to English labels when a component receives an unknown language', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.mount(COMPONENTS)
+
+    await page.evaluate(async () => {
+      const state = { ...(window as any).DesignSystem.config._config, language: 'rm' }
+      await document.querySelector<HTMLDsAppFooterElement>('ds-app-footer')!.configChanged(state)
+      await document.querySelector<HTMLDsCarouselElement>('ds-carousel')!.configChanged(state)
+    })
+
+    await expect(page.locator('ds-app-footer .language-picker')).toHaveAttribute(
+      'aria-label',
+      i18nDsAppFooter.en.languageSelector,
+    )
+    await expect(page.locator('ds-carousel .scroll-btn--next')).toHaveAttribute(
+      'aria-label',
+      i18nDsCarousel.en.scrollRight,
+    )
+    expect(errors.filter(error => error.includes('TypeError'))).toEqual([])
+  })
+
+  test('keeps the default allowed languages when none of them is known', async ({ page }) => {
+    await page.mount(`<ds-root allowed-languages="xx,yy"></ds-root>`)
+
+    const allowed = await page.evaluate(() => (window as any).DesignSystem.config.allowedLanguages)
+
+    expect(allowed).toEqual(['de', 'fr', 'it', 'en'])
+  })
+
+  test('keeps the default fallback language when the given one is unknown', async ({ page }) => {
+    await page.mount(`<ds-root fallback-language="xx"></ds-root>`)
+
+    const fallback = await page.evaluate(() => (window as any).DesignSystem.config.fallbackLanguage)
+
+    expect(fallback).toBe('de')
+  })
+
+  test('trims and lowercases the entries of allowedLanguages', async ({ page }) => {
+    await page.mount(`<ds-root allowed-languages="de, FR"></ds-root>`)
+
+    const allowed = await page.evaluate(() => (window as any).DesignSystem.config.allowedLanguages)
+
+    expect(allowed).toEqual(['de', 'fr'])
+  })
+})
+
+test.describe('focus handling', () => {
+  test('setFocus marks the given elements as focused', async ({ page }) => {
+    await page.mount(`<ds-root data-testid="target-root"><button id="target">Target</button></ds-root>`)
+    await expect(page.locator('[data-testid="target-root"]')).toHaveAttribute('ready')
+
+    await page.evaluate(async () => {
+      const root = document.querySelector('[data-testid="target-root"]') as HTMLDsRootElement
+      await root.setFocus([document.querySelector('#target') as HTMLElement])
+    })
+
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+  })
+
+  test('removes ds-focused from the current element when the root is removed', async ({ page }) => {
+    await page.mount(`<button id="target">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.evaluate(async () => {
+      const root = document.querySelector('body > ds-root') as HTMLDsRootElement
+      const target = document.querySelector('#target') as HTMLElement
+      document.body.prepend(target)
+      await root.setFocus([target])
+      root.remove()
+    })
+
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+  })
+
+  test('stops focus handling when removed and resumes it when re-attached', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    const appRoot = page.locator('body > ds-root')
+    await expect(appRoot).toHaveAttribute('ready')
+
+    await page.evaluate(() => {
+      const root = document.querySelector('body > ds-root')!
+      document.body.prepend(document.querySelector('#target')!)
+      ;(window as any).detachedRoot = root
+      root.remove()
+    })
+    await page.keyboard.press('Tab')
+
+    await expect(page.locator('#target')).toBeFocused()
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+
+    await page.evaluate(() => document.body.append((window as any).detachedRoot))
+    await page.evaluate(async () => {
+      const root = (window as any).detachedRoot as HTMLDsRootElement
+      await root.setFocus([document.querySelector('#target') as HTMLElement])
+    })
+
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+  })
+
+  test('setFocus works before the idle callback has run', async ({ page }) => {
+    await page.mount(`<button id="target">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.evaluate(async () => {
+      document.body.prepend(document.querySelector('#target')!)
+      document.querySelector('body > ds-root')!.remove()
+      ;(window as any).requestIdleCallback = () => 0
+      const root = document.createElement('ds-root') as HTMLDsRootElement
+      document.body.append(root)
+      await root.componentOnReady()
+      await root.setFocus([document.querySelector('#target') as HTMLElement])
+    })
+
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+  })
+
+  test('does not start focus handling when removed before the idle callback runs', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.evaluate(async () => {
+      document.body.prepend(document.querySelector('#target')!)
+      document.querySelector('body > ds-root')!.remove()
+      const pending: (() => void)[] = []
+      ;(window as any).requestIdleCallback = (callback: () => void) => pending.push(callback)
+      const root = document.createElement('ds-root') as HTMLDsRootElement
+      document.body.append(root)
+      await root.componentOnReady()
+      root.remove()
+      pending.forEach(callback => callback())
+    })
+    await page.keyboard.press('Tab')
+
+    await expect(page.locator('#target')).toBeFocused()
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+  })
+})
+
+test.describe('runtime animated and logger changes', () => {
+  test('propagates an animated change made after mount to the global config', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    const setAnimated = (animated: boolean) =>
+      page.evaluate(animated => {
+        ;(document.querySelector('body > ds-root') as HTMLDsRootElement).animated = animated
+      }, animated)
+
+    await setAnimated(true)
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.animated)).toBe(true)
+
+    await setAnimated(false)
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.animated)).toBe(false)
+  })
+
+  test('propagates a logger change made after mount to the global config', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(document.querySelector('body > ds-root') as HTMLDsRootElement).logger = 'button, input'
+    })
+
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.logger.components)).toEqual([
+      'button',
+      'input',
+    ])
+  })
+
+  test('turns logging off when the logger is cleared after mount', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(document.querySelector('body > ds-root') as HTMLDsRootElement).logger = 'button'
+    })
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.logger)).toEqual({
+      components: ['button'],
+      event: true,
+      lifecycle: true,
+      render: true,
+      custom: true,
+    })
+    await page.evaluate(() => {
+      ;(document.querySelector('body > ds-root') as HTMLDsRootElement).logger = ''
+    })
+
+    expect(await page.evaluate(() => (window as any).DesignSystem.config.logger)).toEqual({
+      components: [],
+      event: false,
+      lifecycle: false,
+      render: false,
+      custom: false,
+    })
   })
 })

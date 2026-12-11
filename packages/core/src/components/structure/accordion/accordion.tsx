@@ -1,4 +1,4 @@
-import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, State } from '@stencil/core'
+import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { ariaBooleanToString, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
@@ -31,12 +31,12 @@ import {
  * Perfect for organizing large amounts of content into logical, expandable groups.
  *
  * @slot content - The content slot defines the collapsible content of the accordion, which is hidden by default and becomes visible when the accordion is opened.
- * @slot summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion.
- * @part accordion - The accordion container element.
- * @part header - The header element that contains the summary and marker.
- * @part summary - The summary element that serves as the toggle button.
- * @part marker - The marker element that indicates the open/close state of the accordion.
- * @part content - The content element that contains the collapsible content of the accordion.
+ * @slot summary - The summary slot defines the summary of the accordion, which is always visible and serves as the toggle button to open or close the accordion. Use plain text only: interactive content such as links or inputs is not announced as a control.
+ * @slot - Same as content
+ * @part header - The heading element (`h1`–`h5`, set by `summary-level`) that wraps the summary button.
+ * @part summary - The toggle button with the summary label and the marker.
+ * @part marker - The icon that shows whether the accordion is open or closed. Not rendered when `marker="none"`.
+ * @part content - The collapsible panel below the summary, holding the `content` slot. Hidden while the accordion is closed.
  *
  * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
  */
@@ -47,6 +47,7 @@ import {
 })
 export class Accordion implements DsComponentInterface, DsConfigObserver {
   private accordionId = createAccordionId()
+  private warnedXlButtonSize = false
 
   @State() animated = true
   @State() isAnimating = false
@@ -116,9 +117,9 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   readonly summaryTitle: boolean = false
 
   /**
-   * The marker variant. Only applies if `button` is `false`.
-   * If `''` the default marker is used, if `plus` a plus icon is used and if `plus-minus`
-   * a plus icon for closed and a minus icon for open state is used.
+   * The marker variant. If unset the caret is used, `plus` shows a plus icon, `plus-minus` shows a plus icon
+   * when closed and a minus icon when open, and `none` hides the marker.
+   * In `button` mode the marker is shown next to the label unless `none`, and is replaced by the button icons if set.
    */
   @Prop()
   @OneOf(ACCORDION_MARKERS)
@@ -132,7 +133,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   readonly markerPosition?: AccordionMarkerPosition
 
   /**
-   * Displays the summary as a button and hides the default marker.
+   * Displays the summary as a button.
    */
   @Prop()
   @Type('boolean')
@@ -154,6 +155,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
 
   /**
    * The size of the button. Only applies if `button` is `true`.
+   * The value `xl` is deprecated and renders as `lg`. Removed in 1.0.0.
    */
   @Prop()
   @OneOf(ACCORDION_BUTTON_SIZES)
@@ -167,7 +169,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   readonly buttonLabelOpen: string = ''
 
   /**
-   * BalIcon of the open trigger button
+   * `ds-icon` name of the open trigger button
    */
   @Prop()
   @Type('string')
@@ -181,14 +183,14 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   readonly buttonLabelClose: string = ''
 
   /**
-   * BalIcon of the close trigger button
+   * `ds-icon` name of the close trigger button
    */
   @Prop()
   @Type('string')
   readonly buttonIconClose: string = ''
 
   /**
-   * Emitted when the input value has changed.
+   * Emitted when the accordion is opened or closed.
    */
   @Event() dsToggle!: EventEmitter<AccordionToggleDetail>
 
@@ -254,6 +256,22 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
     }
   }
 
+  @Watch('buttonSize')
+  buttonSizeChanged() {
+    if (this.buttonSize !== 'xl' || this.warnedXlButtonSize) return
+    this.warnedXlButtonSize = true
+    console.warn('[ds-accordion] `button-size="xl"` is deprecated. Use `lg` instead. Removed in 1.0.0.')
+  }
+
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
+  componentWillLoad() {
+    this.buttonSizeChanged()
+  }
+
   /**
    * RENDER
    * ─────────────────────────────────────────────────────
@@ -262,12 +280,14 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
   render() {
     const isButton = this.button
     const hasButtonIcon = !!this.buttonIconOpen || !!this.buttonIconClose
+    const buttonSize = this.buttonSize === 'xl' ? 'lg' : this.buttonSize
+    const showMarker = this.marker !== 'none' && !hasButtonIcon
     const MarkerIcon = renderMarker(this.marker, this.open)
 
     return (
       <Host
         class={{
-          'is-button': hasButtonIcon,
+          'is-button': isButton || hasButtonIcon,
           'is-inverted': this.inverted,
           'is-title': this.summaryTitle === true || hasValue(this.summaryVisualLevel),
           [`is-${this.summaryVisualLevel}`]: !!this.summaryVisualLevel,
@@ -292,8 +312,9 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
               'ds-button': isButton,
               'is-wide': this.buttonWide,
               [`is-${this.buttonColor}`]: !!this.buttonColor,
-              [`is-${this.buttonSize}`]: !!this.buttonSize,
+              [`is-${buttonSize}`]: !!buttonSize,
               'is-inverted': isButton && this.inverted,
+              'is-disabled': isButton && this.disabled,
               'has-marker-left': this.markerPosition === 'left',
             }}
           >
@@ -307,7 +328,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
                 name={this.open ? this.buttonIconOpen : this.buttonIconClose}
               ></ds-icon>
             ) : (
-              isButton && MarkerIcon
+              isButton && this.marker !== 'none' && MarkerIcon
             )}
             {/* ---------------------------------------- */}
             {/* Summary Label                            */}
@@ -318,7 +339,7 @@ export class Accordion implements DsComponentInterface, DsConfigObserver {
             {/* ---------------------------------------- */}
             {/* Summary Marker                           */}
             {/* ---------------------------------------- */}
-            {!isButton && this.marker !== 'none' && !hasButtonIcon && MarkerIcon}
+            {!isButton && showMarker && MarkerIcon}
           </button>
         </this.summaryLevel>
         {/* ---------------------------------------- */}

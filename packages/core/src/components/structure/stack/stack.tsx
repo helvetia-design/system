@@ -1,4 +1,4 @@
-import { Component, Element, h, Host, Prop } from '@stencil/core'
+import { Component, Element, h, Host, Prop, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { Logger, type LogInstance, normalizeDeprecatedTShirtSize, hasValue, OneOf, Type } from '@utils'
 import { DsComponentInterface } from '@global'
@@ -11,6 +11,9 @@ import {
   type StackPadding,
   type StackAlignment,
   type StackDirection,
+  directionClasses,
+  resolveAlignClass,
+  warnDeprecatedProp,
 } from './stack.interfaces'
 
 /**
@@ -46,7 +49,7 @@ export class Stack implements DsComponentInterface {
 
   /**
    * @internal
-   * Please use align instead.
+   * @deprecated Use align instead. Removed in 1.0.0.
    */
   @Prop()
   @OneOf(STACK_ALIGNMENTS)
@@ -115,19 +118,27 @@ export class Stack implements DsComponentInterface {
   @Type('boolean')
   readonly useWrap: boolean = false
 
+  private warnedDeprecations = new Set<string>()
+
+  @Watch('alignment')
+  alignmentChanged() {
+    if (this.alignment) warnDeprecatedProp(this.warnedDeprecations, 'ds-stack', 'alignment', 'align')
+  }
+
   /**
    * LIFECYCLE
    * ------------------------------------------------------
    */
+
+  componentWillLoad() {
+    this.alignmentChanged()
+  }
 
   /**
    * RENDER
    * ------------------------------------------------------
    */
   render() {
-    const align = hasValue(this.align)
-    const alignment = hasValue(this.alignment)
-
     const space = normalizeDeprecatedTShirtSize(this.space) || ''
     const spaceRow = normalizeDeprecatedTShirtSize(this.spaceRow) || ''
     const spaceColumn = normalizeDeprecatedTShirtSize(this.spaceColumn) || ''
@@ -135,22 +146,16 @@ export class Stack implements DsComponentInterface {
     const px = normalizeDeprecatedTShirtSize(this.px) || ''
     const py = normalizeDeprecatedTShirtSize(this.py) || ''
 
-    let alignValue = this.align ? this.align.split(' ').join('-') : undefined
-    if (this.alignment) {
-      alignValue = this.alignment.split(' ').join('-')
-    }
+    const alignClass = resolveAlignClass(this.align, this.alignment)
 
     return (
       <Host
         class={{
           'ds-stack': true,
-          'as-row': this.direction === 'row',
-          'as-col': this.direction === 'column',
-          'as-row-reverse': this.direction === 'row-reverse',
-          'as-col-reverse': this.direction === 'column-reverse',
-          'has-wrap': this.useWrap === true,
-          'fit-content': this.fitContent === true,
-          [`align-${alignValue}`]: align || alignment,
+          ...directionClasses(this.direction),
+          'has-wrap': this.useWrap,
+          'fit-content': this.fitContent,
+          ...(alignClass && { [alignClass]: true }),
           [`has-space-${space}`]: hasValue(this.space),
           [`has-space-row-${spaceRow}`]: hasValue(this.spaceRow),
           [`has-space-col-${spaceColumn}`]: hasValue(this.spaceColumn),

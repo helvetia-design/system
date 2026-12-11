@@ -1,4 +1,4 @@
-import { expect, test } from '@helvetia-design/playwright'
+import { expect, mountAnimated, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   const LOGO_SIZE_MD = 64
@@ -54,6 +54,70 @@ test.describe('component', () => {
     expect(await spinner.boundingBox()).toEqual(before)
   })
 
+  test('should not raise an unhandled rejection when the animation chunk fails to load', async ({ page }) => {
+    const pageErrors: string[] = []
+    const consoleErrors: string[] = []
+    page.on('pageerror', error => pageErrors.push(error.message))
+    page.on('console', message => message.type() === 'error' && consoleErrors.push(message.text()))
+    await page.addInitScript(() => {
+      ;(window as any).unhandled = []
+      window.addEventListener('unhandledrejection', event => (window as any).unhandled.push(String(event.reason)))
+    })
+
+    let blocked = 0
+    await page.route('**/*.js', async route => {
+      const response = await route.fetch()
+      const body = await response.text()
+      const isAnimationModule =
+        route.request().url().includes('spinner.animation') || body.includes('loadAnimation({container')
+      if (isAnimationModule) {
+        blocked++
+        return route.abort()
+      }
+      return route.fulfill({ response })
+    })
+
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-spinner></ds-spinner>'
+    })
+    await expect(page.locator('ds-spinner #inner')).toBeAttached()
+    await expect.poll(() => blocked).toBeGreaterThan(0)
+    await expect.poll(() => consoleErrors.some(text => text.includes('[ds-spinner] Failed to load'))).toBe(true)
+
+    expect(await page.evaluate(() => (window as any).unhandled)).toEqual([])
+    expect(pageErrors).toEqual([])
+  })
+
+  test('should pause the lottie animation while scrolled out of view', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-spinner></ds-spinner><div style="height: 4000px"></div>'
+    })
+    const svg = page.locator('ds-spinner #inner svg')
+    await expect(svg).toBeAttached()
+
+    const frame = () => svg.evaluate(el => el.innerHTML)
+    const changesWithin300ms = async () => {
+      const before = await frame()
+      // eslint-disable-next-line playwright/no-wait-for-timeout -- proving the animation is frozen needs elapsed time
+      await page.waitForTimeout(300)
+      return before !== (await frame())
+    }
+
+    await expect.poll(changesWithin300ms).toBe(true)
+
+    await page.evaluate(() => window.scrollTo(0, 3000))
+    await expect.poll(changesWithin300ms).toBe(false)
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect.poll(changesWithin300ms).toBe(true)
+  })
+
   test('should stop the lottie animation loop when removed', async ({ page }) => {
     await page.mount(`<div id="host"></div>`)
 
@@ -84,6 +148,61 @@ test.describe('component', () => {
     expect(rafCallsAfterRemoval).toBe(0)
   })
 
+  test('should redraw the logo animation in the new color when inverted changes', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-spinner></ds-spinner>'
+    })
+    const fill = page.locator('ds-spinner #inner svg path[fill]').first()
+    await expect(fill).toHaveAttribute('fill', 'rgb(0,13,109)')
+
+    await page.locator('ds-spinner').evaluate((el: HTMLDsSpinnerElement) => (el.inverted = true))
+
+    await expect(fill).toHaveAttribute('fill', 'rgb(255,255,255)')
+  })
+
+  test('should not draw a deactivated spinner when the global config turns animation back on', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      document.querySelector('#host')!.innerHTML = '<ds-spinner deactivated></ds-spinner>'
+    })
+    await expect(page.locator('ds-spinner')).toHaveClass(/\bhydrated\b/)
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = true))
+    await expect(page.locator('ds-spinner')).toHaveClass(/\bis-animated\b/)
+    await page.waitForChanges()
+
+    await expect(page.locator('ds-spinner #inner svg')).not.toBeAttached()
+  })
+
+  test('should restart the logo animation when the global config turns animation back on', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-spinner></ds-spinner>'
+    })
+    const svg = page.locator('ds-spinner #inner svg')
+    await expect(svg).toBeAttached()
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = false))
+    await expect(svg).not.toBeAttached()
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = true))
+    await expect(svg).toBeAttached()
+  })
+
+  test('should animate the logo through lottie only, without a CSS rotation', async ({ page }) => {
+    await mountAnimated(page, '<div style="--ds-spinner-logo-enabled: 1"><ds-spinner></ds-spinner></div>')
+    const inner = page.locator('ds-spinner #inner')
+    await expect(page.locator('ds-spinner #inner svg')).toBeAttached()
+    await expect(inner).toHaveCSS('animation-name', 'none')
+    expect(await inner.evaluate(el => el.getAnimations().length)).toBe(0)
+  })
+
   const CIRCLE_DURATION_CASES = [
     { reducedMotion: 'no-preference', duration: '1.6s' },
     { reducedMotion: 'reduce', duration: '6.4s' },
@@ -103,6 +222,20 @@ test.describe('component', () => {
       await expect(inner).toBeAttached()
       await expect(inner).toHaveCSS('animation-duration', duration)
     })
+  })
+
+  test('should honor --spinner-animation-duration and --spinner-animation-easing', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML =
+        '<ds-spinner variation="circle" style="--spinner-animation-duration: 3s; --spinner-animation-easing: ease-in"></ds-spinner>'
+    })
+
+    const inner = page.locator('ds-spinner #inner')
+    await expect(inner).toHaveCSS('animation-duration', '3s')
+    await expect(inner).toHaveCSS('animation-timing-function', 'ease-in')
   })
 
   const mountWithFlag = async (page: any, style: string, attr: string) => {
@@ -202,6 +335,28 @@ test.describe('component', () => {
     )
     await expect(page.locator('ds-spinner #inner .track')).toHaveCSS('stroke', sys[0])
     await expect(page.locator('ds-spinner #inner .progress')).toHaveCSS('stroke', sys[1])
+  })
+
+  ;[
+    { name: 'default', attr: '' },
+    { name: 'inverted', attr: 'inverted' },
+  ].forEach(({ name, attr }) => {
+    test(`should draw the logo in a system color in forced colors (${name})`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' })
+      await mountWithFlag(page, '', `variation="logo" ${attr}`)
+
+      const canvasText = await page.evaluate(() => {
+        const el = document.createElement('i')
+        el.style.color = 'CanvasText'
+        document.body.append(el)
+        const v = getComputedStyle(el).color
+        el.remove()
+        return v
+      })
+      const path = page.locator('ds-spinner #inner svg path[fill]:not([fill="none"])').first()
+      await expect(path).toBeAttached()
+      await expect(path).toHaveCSS('fill', canvasText)
+    })
   })
 
   const LABEL_ALIGN_CASES = [

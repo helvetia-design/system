@@ -72,6 +72,7 @@ test.describe('component', () => {
     const dsCardActions = new DsCardActions(page.locator('ds-card-actions'))
 
     await dsCardActions.assertToBeVisible()
+    await expect(page.locator('ds-card-actions')).not.toHaveAttribute('role', /.+/)
   })
 
   test('should render ds-card-header', async ({ page }) => {
@@ -85,6 +86,7 @@ test.describe('component', () => {
 
     await dsCardHeader.assertToBeVisible()
     await dsCardHeader.assertToContainText('My Header')
+    await expect(page.locator('ds-card-header')).not.toHaveAttribute('role', /.+/)
   })
 
   test('should apply the wide teaser class for image-teaser wide-left', async ({ page }) => {
@@ -153,10 +155,10 @@ test.describe('component', () => {
     expect(strong.color).not.toBe(plain.color)
   })
 
-  test('should not map legacy colors', async ({ page }) => {
+  test('should drop unknown colors', async ({ page }) => {
     await page.mount(`<ds-card color="purple-3">Card content</ds-card>`)
 
-    await expect(page.locator('ds-card')).not.toHaveClass(/(^|\s)is-purple(\s|$)/)
+    await expect(page.locator('ds-card')).not.toHaveClass(/is-purple/)
   })
 
   test.describe('link', () => {

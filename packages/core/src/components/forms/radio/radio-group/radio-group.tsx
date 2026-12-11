@@ -394,8 +394,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         next.setFocus()
 
         if (!this.readonly && !isRadioReadonly(next)) {
-          this.value = next.value
-          this.dsChange.emit(this.value)
+          this.commitValue(next.value)
         }
       }
 
@@ -405,8 +404,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         ev.preventDefault()
 
         if (!this.readonly && !isRadioReadonly(current)) {
-          this.value = this.allowEmptySelection && this.value === current.value ? undefined : current.value
-          this.dsChange.emit(this.value)
+          this.commitValue(this.nextValueOnSelect(current.value))
         }
       }
     }
@@ -462,14 +460,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
 
     const selectedRadio = ev.target && (ev.target as HTMLElement).closest('ds-radio')
     if (selectedRadio && !isRadioDisabled(selectedRadio) && !isRadioReadonly(selectedRadio)) {
-      const currentValue = this.value
-      const newValue = selectedRadio.value
-      if (newValue !== currentValue) {
-        this.value = newValue
-      } else if (this.allowEmptySelection) {
-        this.value = undefined
-      }
-      this.dsChange.emit(this.value)
+      this.commitValue(this.nextValueOnSelect(selectedRadio.value))
     }
   }
 
@@ -480,6 +471,15 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
 
   private updateFormValue() {
     setFormValue(this.internals, this.value ?? null)
+  }
+
+  private nextValueOnSelect(candidate: unknown): unknown {
+    return this.allowEmptySelection && this.value === candidate ? undefined : candidate
+  }
+
+  private commitValue(next: unknown) {
+    this.value = next
+    this.dsChange.emit(this.value)
   }
 
   private passDownAttributes() {

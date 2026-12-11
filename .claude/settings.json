@@ -1,6 +1,7 @@
 {
   "permissions": {
-    "allow": ["Edit(/.claude/skills/ds-code-to-figma/**)"]
+    "allow": ["Edit(/.claude/skills/ds-figma-build/**)"],
+    "deny": ["Bash(git commit:*)", "Bash(git push:*)", "Bash(pnpm play:update:*)"]
   },
   "enabledPlugins": {
     "andrej-karpathy-skills@karpathy-skills": true,
@@ -23,6 +24,15 @@
     "PreToolUse": [
       {
         "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/fellowship-board/board.mjs\" hook"
+          }
+        ]
+      },
+      {
+        "matcher": "Skill",
         "hooks": [
           {
             "type": "command",

@@ -10,7 +10,7 @@ HTML → CSS → JavaScript, responsive 320px–2560px.
 
 - Leave every change unstaged — the user reviews and commits.
 - When reporting information to me, be extremly concise and sacrifice grammer for the sake of concision.
-- Patches/fixes and minor/features get a changeset — the `ds-changeset` skill writes it, also left unstaged.
+- Patches/fixes and minor/features get a changeset — the `ds-github-changeset` skill writes it, also left unstaged.
 
 ## Commands
 
@@ -18,11 +18,12 @@ Standard scripts (`build`, `test`, `lint`, `format`, `spell`) are in the root `p
 
 ```bash
 pnpm start                 # Core components dev server (IS_DS_DEVELOPMENT=true)
-pnpm docs                  # Storybook
+pnpm start:test            # Dev server for test runs: SSR bundle, no browser (port 4000)
+pnpm run docs              # Storybook (`pnpm docs` is a pnpm v11 built-in)
 pnpm tokens | pnpm styles  # Build tokens / styles only
 pnpm --filter <package> test <file-filter>   # Single Vitest file
 pnpm play                  # Playwright UI explorer (core)
-pnpm play -- --grep="<test name>"            # Single Playwright test
+pnpm play:component <name> ["<test>"] [--suite component|a11y|ssr]   # One component's tests
 ```
 
 ## Where to look
@@ -34,55 +35,24 @@ pnpm play -- --grep="<test name>"            # Single Playwright test
 
 ## DS team
 
-Specialist agents with disjoint file ownership, `ds-*` skills, and workflows for a new
-component, a bug fix, a feature, a Figma mirror and a deprecation. **You are the orchestrator** —
-dispatch them, don't do their work. See `docs/agents/ds-team.md`, then only the workflow file
-the run needs (`docs/agents/workflows/`). A bug fix is one agent (`component-engineer`), not the
-full pipeline.
+Every DS request runs as a **playbook**: load the skill and work its `## Steps` in this
+session, one skill per step, after a kickoff banner that lists those steps (`ds-rules.md` →
+Playbooks). Only `review:` steps (the read-only `reviewer` agent) and
+`isolate:` steps (`general-purpose`) leave the session. Rules every run holds to, which skill
+writes which files, and domain principles: `docs/agents/ds-rules.md`.
 
-**Kickoff banner — your very first output on any DS-team request, before any tool call** (incl.
-reading `ds-team.md`). Text only, its own message, so the UI shows it and doesn't fold it into a
-tool group. The banner never ends the turn: keep going in the same turn, first call
-`board.mjs start` (below). Rendered markdown, not a code block (box borders break on emoji widths). Pick the
-workflow's step line and render it as a numbered list: one item per `→` step; `∥` (parallel)
-steps stay together on one item. Each step is `<emoji> **<Display name>** / <action>` — the emoji and display name map
-to the agent (👑 Guild Master = orchestrator, ⚔️ Sir Plans-a-Lot = architect, 🧙 Brick Wizard = component-engineer,
-🧪 Potion Taster = test-engineer, 🛡️ Tab Knight = a11y-expert, 🧝 J.R.R. Token = token-engineer,
-📜 Scroll Keeper = documentation-engineer, 🧚 Pixel Fairy = ux-designer, 🗺️ Quest Master = issue-manager,
-🐦‍⬛ Loot Raven = magpie, ⛔ human). Display names are labels only; dispatch by the agent's `name`. Consecutive steps by the
-same agent merge into one item `<emoji> **<Display name>**` with a nested numbered list of its actions.
+| Request                                          | Playbook                                         |
+| ------------------------------------------------ | ------------------------------------------------ |
+| New component, or a breaking change              | `ds-new`                                         |
+| Bug in a shipped component, a findings file      | `ds-fix`                                         |
+| Additive change, new variant, `spec #N`          | `ds-feature`                                     |
+| Push a component into Figma, resume a paused one | `ds-figma`                                       |
+| Retire public API (minor) / remove it (major)    | `ds-deprecate` / `ds-remove`                     |
+| Element marked on another site                   | `ds-recreate`                                    |
+| Write a spec issue, build nothing                | `ds-spec`                                        |
+| Triage `needs-triage` issues                     | `ds-triage`                                      |
+| Review a PR / resolve its conflicts / fix its CI | `ds-review-pr` / `ds-rescue-pr` / `ds-ci-triage` |
+| Audit many components                            | `ds-audit-sweep`                                 |
 
-```markdown
-## 🧱 The Fellowship of the Brick taking over
-
-**Workflow <X> — <name>** · `<ds-component>`
-
-1. ⚔️ **Sir Plans-a-Lot** / plan
-2. 🧙 **Brick Wizard**
-   1. reproduce (red)
-   2. fix (green)
-3. 🧪 **Potion Taster** / coverage-review + visual ∥ 🛡️ **Tab Knight** / a11y-test
-4. …
-```
-
-- **A — New component:** `👑 grill → ⚔️ plan ∥ 🛡️ a11y-plan → ⛔ gate → 🧙 implement (tdd) → 🧝 tokens → ⛔ visual gate → 🧪 coverage-review + visual ∥ 🛡️ a11y-test ∥ 📜 docs → 🧝 audit ∥ 🛡️ audit ∥ 🧙 polish-audit ∥ 👑 code-review → 🧙 repair → 🧙 validate → 🧙 changeset → 🗺️ pr-body ∥ reply`
-- **B — Bug fix:** `🧙 reproduce (red) → 🧙 fix (green) → 🧙 validate → 🧙 changeset (patch) → 🧚 drift check → 🗺️ pr-body ∥ reply`
-- **C — Feature:** `👑 grill → ⚔️ plan → ⛔ gate → 🧙 modify (tdd) → 🧝 tokens → 🧪 coverage-review + visual ∥ 🛡️ a11y-test ∥ 📜 docs → 🧝 audit ∥ 🛡️ audit ∥ 🧙 polish-audit ∥ 👑 code-review → 🧙 changeset (minor) → 🧚 drift check → 🗺️ pr-body ∥ reply`
-- **D — Component into Figma:** `⚔️ plan → 🧝 tokens → ⛔ gate → 🧚 map + default → ⛔ default gate → 🧚 fan-out + review + copy me + anatomy + measurements ∥ 📜 guidelines + stories → ⛔ approve Figma`
-- **E — Deprecation:** `👑 grill → ⚔️ plan → ⛔ gate → 🧙 deprecate (tdd) → 🧝 tokens → 🧪 coverage-review + visual ∥ 📜 docs → 🧙 validate ∥ 👑 code-review → 🧙 changeset (minor) → 🧚 drift check → 🗺️ pr-body ∥ reply`
-- **E′ — Removal** (later major): `⛔ gate → 🧙 remove → 🧝 tokens → 🧪 test ∥ 📜 docs → 🧙 validate → 🧙 changeset (major) → 🧚 drift check → 🗺️ pr-body ∥ reply`
-
-- **F — Triage** (standalone): `🗺️ triage → ⛔ gate → 🗺️ post`
-- **G — Recreate from a site:** `🐦‍⬛ scout → ⛔ gate (name, rung) → route` — rung 1 `📜 recipe → 📜 validate`; rung 2/3 → C from `⚔️ plan`; rung 4 → A from `⚔️ plan ∥ 🛡️ a11y-plan`
-- **H — PR review** (read-only): `👑 classify → 🧙 validate + polish-audit ∥ 🛡️ a11y-audit ∥ 🧝 token-audit ∥ 📜 docs-validate → 👑 code-review → 🗺️ review draft → ⛔ gate → 🗺️ post`
-- **I — PR rescue:** `🧙 merge + resolve → 🧙 validate → ⛔ human commits`
-- **J — CI triage:** `🧙 classify → ⛔ gate → 🧙 fix ∥ 🧪 test-fix → 🧙 validate → ⛔ screenshots`
-- **K — Audit sweep:** `👑 scope → 🛡️ a11y-audit ∥ 🧝 token-audit ∥ 🧙 lint + polish-audit ∥ 📜 docs-validate → 👑 merge → ⛔ gate → 🗺️ issues → ⛔ gate → 🗺️ post`
-- **L — Spec only:** `👑 grill → ⚔️ plan ∥ 🛡️ a11y-plan → ⛔ gate → ⛔ human /to-spec`
-
-`🗺️ pr-body ∥ reply` and Triage: see `ds-team.md` → GitHub.
-
-`🧚 drift check` = `ds-figma-review`, only when the component has a `<name>.figma.md` and the change touched its Figma surface (see `ds-team.md` → Figma drift check).
-
-Then, same turn, without waiting for a reply: `node scripts/fellowship-board/board.mjs start <X> <component>` as the
-first tool call, and the status board it names (`ds-team.md` → Status board).
+Each playbook starts the status board (`scripts/fellowship-board/board.mjs start`); a gate is a
+resume point (`board.mjs resume <component>` after `/clear`).

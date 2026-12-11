@@ -2,6 +2,8 @@
 
 Package: `packages/core`, `packages/tokens`, `packages/styles`
 
+Kind: architecture
+
 Date: 2026-11-11
 
 ## Status

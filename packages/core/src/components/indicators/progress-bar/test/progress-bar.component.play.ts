@@ -68,11 +68,44 @@ test.describe('component', () => {
     })
   })
 
+  test('should default to color primary and background dark', async ({ page }) => {
+    await page.mount(`<ds-progress-bar value="50"></ds-progress-bar>`)
+    const bar = new DsProgressBar(page.locator('ds-progress-bar'))
+
+    await expect(bar.el).toHaveClass(/\bis-primary\b/)
+    await expect(bar.el).toHaveClass(/\bis-dark\b/)
+  })
+
+  test('should apply only the given color and background classes', async ({ page }) => {
+    await page.mount(`<ds-progress-bar value="50" color="red" background="light"></ds-progress-bar>`)
+    const bar = new DsProgressBar(page.locator('ds-progress-bar'))
+
+    await expect(bar.el).toHaveClass(/\bis-red\b/)
+    await expect(bar.el).toHaveClass(/\bis-light\b/)
+    await expect(bar.el).not.toHaveClass(/\bis-primary\b/)
+    await expect(bar.el).not.toHaveClass(/\bis-dark\b/)
+  })
+
   test('should emit line width and is-full in server-rendered markup', async () => {
     const { html } = (await renderToString('<ds-progress-bar value="100"></ds-progress-bar>')) as { html: string }
 
     expect(html).toMatch(/id="line"[^>]*style="width:\s*100%/)
     expect(html).toMatch(/class="[^"]*\bis-full\b/)
+  })
+
+  test('should stop animating the line when the global config disables animation', async ({ page }) => {
+    await page.mount(`<div id="host"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML = '<ds-progress-bar value="50"></ds-progress-bar>'
+    })
+    const bar = new DsProgressBar(page.locator('ds-progress-bar'))
+    await expect(bar.line).toHaveClass(/\bis-animated\b/)
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.animated = false))
+
+    await expect(bar.line).not.toHaveClass(/\bis-animated\b/)
   })
 
   test('should stay visible in forced colors', async ({ page }) => {

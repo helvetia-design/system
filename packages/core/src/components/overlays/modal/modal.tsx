@@ -1,6 +1,16 @@
 import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, wait, motionDurationMs, ScrollHandler, Type, queueTransition } from '@utils'
+import {
+  Logger,
+  type LogInstance,
+  wait,
+  motionDurationMs,
+  pushOpenModal,
+  removeOpenModal,
+  ScrollHandler,
+  Type,
+  queueTransition,
+} from '@utils'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
 import { ModalPresentDetail, ModalDismissDetail } from './modal.interfaces'
 
@@ -119,15 +129,18 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
 
   connectedCallback(): void {
     this.scrollHandler.connect()
+    if (this.open) pushOpenModal(this.el as HTMLDsModalElement, true)
   }
 
   componentDidLoad(): void {
     if (this.open) {
+      pushOpenModal(this.el as HTMLDsModalElement, true)
       this.runOpen()
     }
   }
 
   disconnectedCallback(): void {
+    removeOpenModal(this.el as HTMLDsModalElement)
     this.scrollHandler.disconnect()
   }
 
@@ -212,10 +225,12 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
   }
 
   private runOpen(): void {
+    pushOpenModal(this.el as HTMLDsModalElement)
     this.transitionQueue = queueTransition(this.transitionQueue, () => this.doOpen(), this.handleTransitionError)
   }
 
   private runClose(data: unknown, role: string | undefined): Promise<void> {
+    removeOpenModal(this.el as HTMLDsModalElement)
     this.transitionQueue = queueTransition(
       this.transitionQueue,
       () => this.doClose(data, role),
@@ -228,6 +243,9 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
     if (this.dialogEl?.open) return
     this.dsWillPresent.emit()
     this.dialogEl?.showModal()
+    // APG: initial focus on the dialog itself — showModal() otherwise focuses ds-close (ring + tooltip on open).
+    // Focus inside our own shadow tree is that default pick; a consumer `autofocus` element is light DOM (activeElement null) and wins.
+    if (this.el.shadowRoot?.activeElement) this.dialogEl?.focus()
     this.scrollHandler.disable()
     this.isOpen = true
     if (this.animated) {
@@ -269,6 +287,8 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
       >
         <dialog
           part="dialog"
+          // Focusable programmatically only (initial focus, see doOpen); not in the Tab order.
+          tabindex={-1}
           ref={el => (this.dialogEl = el as HTMLDialogElement)}
           // aria-labelledby, once present, wins the accessible-name computation even when its
           // referenced element is empty — it does not fall back to aria-label. So `label` (for

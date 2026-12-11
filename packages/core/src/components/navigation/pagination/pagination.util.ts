@@ -7,84 +7,39 @@ export type PaginationControl = {
 }
 
 export function generatePaginationControl(value: number, totalPages: number, pageRange: number): PaginationControl[] {
-  const paginationArray: PaginationControl[] = []
-
   if (value > totalPages || value < 0) {
     value = 1
   }
 
   if (totalPages <= 0) {
-    return paginationArray
+    return []
   }
 
   if (pageRange < 0) {
     pageRange = 2
   }
 
+  const page = (i: number): PaginationControl => ({ type: 'page', label: i.toString(), active: i === value })
+  const dots = (): PaginationControl => ({ type: 'dots', label: '...', active: false })
+  const pages = (from: number, to: number): PaginationControl[] => {
+    const result: PaginationControl[] = []
+    for (let i = from; i <= to; i++) {
+      result.push(page(i))
+    }
+    return result
+  }
+
   const numberOfPages = 5 + pageRange * 2
 
   if (totalPages <= numberOfPages) {
-    for (let i = 1; i <= totalPages; i++) {
-      paginationArray.push({
-        type: 'page',
-        label: i.toString(),
-        active: i === value,
-      })
-    }
-  } else {
-    if (value <= numberOfPages - 2 - pageRange) {
-      for (let i = 1; i <= numberOfPages - 2; i++) {
-        paginationArray.push({
-          type: 'page',
-          label: i.toString(),
-          active: i === value,
-        })
-      }
-      paginationArray.push({ type: 'dots', label: '...', active: false })
-      paginationArray.push({
-        type: 'page',
-        label: totalPages.toString(),
-        active: false,
-      })
-    } else if (value >= totalPages - 2 - pageRange) {
-      paginationArray.push({
-        type: 'page',
-        label: '1',
-        active: false,
-      })
-      paginationArray.push({ type: 'dots', label: '...', active: false })
-      for (let i = totalPages - numberOfPages + 3; i <= totalPages; i++) {
-        paginationArray.push({
-          type: 'page',
-          label: i.toString(),
-          active: i === value,
-        })
-      }
-    } else {
-      paginationArray.push({
-        type: 'page',
-        label: '1',
-        active: false,
-      })
-      paginationArray.push({ type: 'dots', label: '...', active: false })
-
-      const page = Number(value)
-
-      for (let i = page - pageRange; i <= page + pageRange; i++) {
-        paginationArray.push({
-          type: 'page',
-          label: i.toString(),
-          active: i === value,
-        })
-      }
-      paginationArray.push({ type: 'dots', label: '...', active: false })
-      paginationArray.push({
-        type: 'page',
-        label: totalPages.toString(),
-        active: false,
-      })
-    }
+    return pages(1, totalPages)
   }
-
-  return paginationArray
+  if (value <= numberOfPages - 2 - pageRange) {
+    return [...pages(1, numberOfPages - 2), dots(), page(totalPages)]
+  }
+  if (value >= totalPages - 2 - pageRange) {
+    return [page(1), dots(), ...pages(totalPages - numberOfPages + 3, totalPages)]
+  }
+  const current = Number(value)
+  return [page(1), dots(), ...pages(current - pageRange, current + pageRange), dots(), page(totalPages)]
 }

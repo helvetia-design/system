@@ -252,7 +252,7 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     if (this.el.id) {
       const closest = (ev.target as HTMLElement).closest<HTMLElement>('[data-popup]')
       if (closest && this.isDeclarativeTrigger(closest)) {
-        this.currentTrigger = closest
+        if (!this.open) this.currentTrigger = closest
         await this.toggle()
         return
       }
