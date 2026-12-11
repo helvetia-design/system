@@ -136,7 +136,7 @@ test.describe('component', () => {
 
   test('should not close on Escape when closable=false', async ({ page }) => {
     await page.mount(`
-      <ds-drawer id="drawer" label="Drawer" closable="false" backdrop-dismiss="false">
+      <ds-drawer id="drawer" label="Drawer" closable="false">
         <p>Content</p>
       </ds-drawer>
     `)
@@ -149,17 +149,19 @@ test.describe('component', () => {
     await dsDrawer.assertToBeOpen()
   })
 
-  test('should apply container class when container prop is set', async ({ page }) => {
-    await page.mount(`
-      <ds-drawer id="drawer" label="Drawer" container="fluid">
-        <p>Content</p>
-      </ds-drawer>
-    `)
-    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+  for (const container of ['fluid', 'compact'] as const) {
+    test(`should apply container class when container prop is ${container}`, async ({ page }) => {
+      await page.mount(`
+        <ds-drawer id="drawer" label="Drawer" container="${container}">
+          <p>Content</p>
+        </ds-drawer>
+      `)
+      await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
 
-    const container = page.locator('ds-drawer').locator('.ds-container')
-    await expect(container).toHaveClass(/is-fluid/)
-  })
+      const containerEl = page.locator('ds-drawer').locator('.ds-container')
+      await expect(containerEl).toHaveClass(new RegExp(`is-${container}`))
+    })
+  }
 })
 
 test.describe('moved in the DOM', () => {
@@ -333,5 +335,63 @@ test.describe('motion', () => {
     expect(dismiss).toBeGreaterThanOrEqual(100)
     expect(await drawer.dialogOpen()).toBe(false)
     expect(await drawer.dialogIsModal()).toBe(false)
+  })
+})
+
+test.describe('backdrop', () => {
+  const clickBackdrop = async (page: DsPage, dsDrawer: DsDrawer) => {
+    const panel = await dsDrawer.dialog.boundingBox()
+    expect(panel).not.toBeNull()
+    expect(panel!.y).toBeGreaterThan(20)
+    await page.mouse.click(panel!.x + panel!.width / 2, panel!.y / 2)
+  }
+
+  test('should close on a backdrop click', async ({ page }) => {
+    await page.mount(`
+      <ds-drawer id="drawer" label="Drawer">
+        <p>Content</p>
+      </ds-drawer>
+    `)
+    const dsDrawer = new DsDrawer(page.locator('ds-drawer'))
+    await dsDrawer.present()
+    await dsDrawer.assertToBeOpen()
+
+    await clickBackdrop(page, dsDrawer)
+
+    await dsDrawer.assertToBeClosed()
+  })
+
+  test('should stay open on a backdrop click when backdrop-dismiss is false', async ({ page }) => {
+    await page.mount(`
+      <ds-drawer id="drawer" label="Drawer" backdrop-dismiss="false">
+        <p>Content</p>
+      </ds-drawer>
+    `)
+    const dsDrawer = new DsDrawer(page.locator('ds-drawer'))
+    const willDismiss = await dsDrawer.el.spyOnEvent('dsWillDismiss')
+    await dsDrawer.present()
+    await dsDrawer.assertToBeOpen()
+
+    await clickBackdrop(page, dsDrawer)
+
+    await dsDrawer.assertToBeOpen()
+    expect(willDismiss).toHaveReceivedEventTimes(0)
+  })
+
+  test('should stay open on a click inside the panel', async ({ page }) => {
+    await page.mount(`
+      <ds-drawer id="drawer" label="Drawer">
+        <p>Content</p>
+      </ds-drawer>
+    `)
+    const dsDrawer = new DsDrawer(page.locator('ds-drawer'))
+    const willDismiss = await dsDrawer.el.spyOnEvent('dsWillDismiss')
+    await dsDrawer.present()
+    await dsDrawer.assertToBeOpen()
+
+    await page.getByText('Content').click()
+
+    await dsDrawer.assertToBeOpen()
+    expect(willDismiss).toHaveReceivedEventTimes(0)
   })
 })

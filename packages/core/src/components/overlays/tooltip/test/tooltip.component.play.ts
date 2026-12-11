@@ -317,3 +317,70 @@ test.describe('motion', () => {
     await expect(page.locator('ds-tooltip [part="container"]')).toHaveCSS('transform', 'none')
   })
 })
+
+test.describe('disabled', () => {
+  test('should never present on hover or keyboard focus', async ({ page }) => {
+    await page.clock.install()
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" disabled>Tooltip content</ds-tooltip>
+    `)
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    const willSpy = await dsTooltip.el.spyOnEvent('dsWillAnimate')
+
+    await page.locator('#my-trigger').hover()
+    await page.clock.runFor(1000)
+    await page.locator('#my-trigger').focus()
+    await page.clock.runFor(1000)
+
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
+    expect(willSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('open', () => {
+  test('should present on mount', async ({ page }) => {
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" open>Tooltip content</ds-tooltip>
+    `)
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false')
+  })
+})
+
+test.describe('content-width', () => {
+  const maxWidth = (dsTooltip: DsTooltip) =>
+    dsTooltip.el.evaluate((el: HTMLElement) => el.style.getPropertyValue('--tooltip-max-width'))
+
+  test('should set, update and remove --tooltip-max-width on the host', async ({ page }) => {
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" content-width="200">Tooltip content</ds-tooltip>
+    `)
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('200px')
+
+    await dsTooltip.el.evaluate((el: HTMLElement) => el.setAttribute('content-width', '320'))
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('320px')
+
+    await dsTooltip.el.evaluate((el: HTMLDsTooltipElement) => {
+      el.contentWidth = undefined
+    })
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('')
+  })
+
+  test('should remove --tooltip-max-width when the attribute is removed', async ({ page }) => {
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" content-width="200">Tooltip content</ds-tooltip>
+    `)
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('200px')
+
+    await dsTooltip.el.evaluate((el: HTMLElement) => el.removeAttribute('content-width'))
+
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('')
+  })
+})

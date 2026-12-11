@@ -68,6 +68,20 @@ test.describe('mobile', () => {
         - text: Collapsed message
     `)
   })
+
+  test('should expand and show action and close after clicking the collapsed button', async ({ page }) => {
+    await page.mount(`<ds-snackbar heading="My Snackbar" action="Action" closable>Content</ds-snackbar>`)
+    const component = new DsSnackbar(page.locator('ds-snackbar'))
+    await expect(component.el).toHaveClass(/is-mobile-closed/)
+
+    await component.expand()
+
+    await expect(component.el).toHaveClass(/is-mobile-open/)
+    await expect(component.el).not.toHaveClass(/is-mobile-closed/)
+    await expect(component.expandButton).not.toBeAttached()
+    await expect(component.actions.filter({ hasText: 'Action' })).toBeVisible()
+    await expect(component.close.el).toBeVisible()
+  })
 })
 
 test.describe('component with actionHref', () => {
@@ -140,5 +154,30 @@ test.describe('live region', () => {
     const component = new DsSnackbar(page.locator('ds-snackbar'))
 
     expect(await component.heading.evaluate(el => el.tagName)).toBe('H2')
+  })
+})
+
+test.describe('mobile expand', () => {
+  test('should not render the collapsed button on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.mount(`<ds-snackbar heading="My Snackbar" action="Action" closable>Content</ds-snackbar>`)
+    const component = new DsSnackbar(page.locator('ds-snackbar'))
+    await component.assertToBeVisible()
+
+    await expect(component.expandButton).not.toBeAttached()
+    await expect(component.el).not.toHaveClass(/is-mobile-open/)
+    await expect(component.el).not.toHaveClass(/is-mobile-closed/)
+  })
+
+  test('should collapse when the viewport shrinks to mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.mount(`<ds-snackbar heading="My Snackbar">Content</ds-snackbar>`)
+    const component = new DsSnackbar(page.locator('ds-snackbar'))
+    await expect(component.el).not.toHaveClass(/is-mobile-closed/)
+
+    await page.setViewportSize({ width: 375, height: 667 })
+
+    await expect(component.el).toHaveClass(/is-mobile-closed/)
+    await expect(component.expandButton).toBeAttached()
   })
 })
