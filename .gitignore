@@ -22,6 +22,7 @@ debug.js
 docs/plans/components/
 docs/plans/github/
 docs/plans/scout/
+docs/plans/magpie/
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 
