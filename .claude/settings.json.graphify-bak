@@ -1,0 +1,55 @@
+{
+  "permissions": {
+    "allow": ["Edit(/.claude/skills/ds-figma-build/**)"],
+    "deny": ["Bash(git commit:*)", "Bash(git push:*)", "Bash(pnpm play:update:*)"]
+  },
+  "enabledPlugins": {
+    "andrej-karpathy-skills@karpathy-skills": true,
+    "ponytail@ponytail": true,
+    "mattpocock-skills@claude-plugins-official": true,
+    "claude-mem@thedotmack": true,
+    "vercel@claude-plugins-official": false
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "grep -q 'mattpocock-skills@' \"$HOME/.claude/plugins/installed_plugins.json\" 2>/dev/null || echo 'WARNING: plugin mattpocock-skills is not installed. DS workflows (grilling, /to-spec, code-review) need it. Tell the user to run: /plugin install mattpocock-skills@claude-plugins-official'"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/fellowship-board/board.mjs\" hook"
+          }
+        ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/fellowship-board/board.mjs\" hook"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/fellowship-board/board.mjs\" hook"
+          }
+        ]
+      }
+    ]
+  }
+}

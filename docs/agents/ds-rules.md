@@ -30,7 +30,7 @@ board's notation: 🔍 review, 📦 isolate, ⛔ gate, no mark for a main step; 
 backticks, the `if:` kept, parallel items joined by ∥. Steps already decided (an `if:` that
 cannot hold, a Figma resume) are struck through. No code block: box borders break on emoji widths.
 
-The board (`scripts/fellowship-board/`) follows by hooks: loading a step's skill starts it, a
+The board (`scripts/playbook-board/`) follows by hooks: loading a step's skill starts it, a
 dispatch whose `description` starts with the step label starts a review or isolate item. The
 rest by hand: `board.mjs next` (steps without a skill, gates), `set <n>[.<i>] skipped "<why>"`,
 `resume <component>` after `/clear`.

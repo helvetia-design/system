@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Writes this Claude session's DS-team board to <project>/.ds-team/boards/<session id>.json;
+// Writes this Claude session's playbook board to <project>/.playbook/boards/<session id>.json;
 // the Orca plugin in this folder draws every board of the workspace. Steps come from the
 // playbook skill's `## Steps` list (.claude/skills/<playbook>/SKILL.md).
 //
-//   node scripts/fellowship-board/board.mjs start ds-fix ds-progress-bar
-//   node scripts/fellowship-board/board.mjs next ["what the finished step left"]
-//   node scripts/fellowship-board/board.mjs set 3 skipped "no token needed"   # step 3, all items
-//   node scripts/fellowship-board/board.mjs set 11.2 done                      # step 11, item 2
-//   node scripts/fellowship-board/board.mjs resume ds-progress-bar             # after /clear
-//   node scripts/fellowship-board/board.mjs clear
-//   (stdin hook JSON) | node scripts/fellowship-board/board.mjs hook
+//   node scripts/playbook-board/board.mjs start ds-fix ds-progress-bar
+//   node scripts/playbook-board/board.mjs next ["what the finished step left"]
+//   node scripts/playbook-board/board.mjs set 3 skipped "no token needed"   # step 3, all items
+//   node scripts/playbook-board/board.mjs set 11.2 done                      # step 11, item 2
+//   node scripts/playbook-board/board.mjs resume ds-progress-bar             # after /clear
+//   node scripts/playbook-board/board.mjs clear
+//   (stdin hook JSON) | node scripts/playbook-board/board.mjs hook
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -36,7 +36,7 @@ export const PLAYBOOK_ICONS = {
 }
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.cwd()
-export const BOARDS = join(root, '.ds-team', 'boards')
+export const BOARDS = join(root, '.playbook', 'boards')
 /** Boards untouched this long are dropped on the next `start`: their session is long gone. */
 const STALE_MS = 24 * 60 * 60 * 1000
 /** One board per Claude session, so parallel sessions in one checkout never clash. */
@@ -286,7 +286,7 @@ function handoffs(component) {
 function boardLine() {
   console.log(
     process.env.ORCA_APP_VERSION
-      ? 'board: live — Orca draws it in the 🧱 Fellowship panel; keep it current with `next` / `set`'
+      ? 'board: live — Orca draws it in the 🧱 Playbook panel; keep it current with `next` / `set`'
       : 'board: written, no Orca to draw it — the steps above are the plan',
   )
 }

@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
-  "id": "fellowship-board",
-  "name": "Fellowship board",
+  "id": "playbook-board",
+  "name": "Playbook board",
   "version": "0.2.0",
-  "description": "Live DS-team status board (Fellowship of the Brick): one card per playbook step, from .ds-team/boards/*.json.",
+  "description": "Live playbook status board: one card per playbook step, from .playbook/boards/*.json.",
   "engines": {
     "orca": ">=1.4.247"
   },
@@ -13,8 +13,8 @@
   "contributes": {
     "panels": [
       {
-        "id": "fellowship-board",
-        "title": "🧱 Fellowship",
+        "id": "playbook-board",
+        "title": "🧱 Playbook",
         "icon": "blocks",
         "entry": "src/panel.html"
       }

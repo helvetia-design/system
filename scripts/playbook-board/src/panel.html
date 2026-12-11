@@ -679,7 +679,7 @@
       }
 
       function render() {
-        const eyebrow = h('div', { class: 'eyebrow' }, '🧱 Fellowship of the Brick')
+        const eyebrow = h('div', { class: 'eyebrow' }, '🧱 Playbook board')
         if (boards.length === 0) {
           app.replaceChildren(
             eyebrow,
@@ -688,7 +688,7 @@
               { class: 'empty' },
               h('div', { class: 'big' }, '🧱'),
               h('div', {}, 'No quest in this workspace.'),
-              h('code', {}, 'node scripts/fellowship-board/board.mjs start <playbook> <component>'),
+              h('code', {}, 'node scripts/playbook-board/board.mjs start <playbook> <component>'),
             ),
           )
           return

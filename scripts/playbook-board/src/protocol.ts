@@ -15,7 +15,7 @@ export type Item = {
   /** Context size when the item finished: the main session's, or the subagent's for review/isolate. */
   tokens?: number
 }
-/** What board.mjs writes to <workspace>/.ds-team/boards/<session>.json: one entry per playbook step. */
+/** What board.mjs writes to <workspace>/.playbook/boards/<session>.json: one entry per playbook step. */
 export type Board = {
   /** The file name without .json: the Claude session id. */
   id: string
