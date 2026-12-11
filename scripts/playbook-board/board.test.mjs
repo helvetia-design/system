@@ -5,7 +5,18 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { applyHook, next, parsePlaybook, PLAYBOOK_ICONS, setStep } from './board.mjs'
+import {
+  applyHook,
+  newerHalf,
+  next,
+  nudgeOf,
+  parsePlaybook,
+  PLAYBOOK_ICONS,
+  savedOf,
+  setStep,
+  todo,
+  usageOf,
+} from './board.mjs'
 
 const cli = new URL('./board.mjs', import.meta.url).pathname
 const repo = new URL('../../', import.meta.url).pathname
@@ -239,4 +250,85 @@ test('hooks that fire together leave valid JSON with every update', async () => 
     ],
   )
   assert.deepEqual(readdirSync(join(project, '.playbook', 'boards')), ['s1.json'], 'no lock or tmp left behind')
+})
+
+test('usageOf counts graphify lookups and the code searches the graph could have answered', () => {
+  const bash = command => usageOf({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } })
+  const grep = tool_input => usageOf({ hook_event_name: 'PreToolUse', tool_name: 'Grep', tool_input })
+  assert.deepEqual(bash('graphify query "x"'), { k: 'graph', c: 'query', v: 2 })
+  assert.deepEqual(bash('cd a && graphify callers Foo --depth 3'), { k: 'graph', c: 'callers', v: 2 })
+  assert.equal(bash('graphify update .'), null)
+  // Searches over code; a name is kept for the nudge.
+  assert.deepEqual(bash('rg readGraph src'), { k: 'raw', v: 2, sym: 'readGraph' })
+  assert.deepEqual(bash('cd x && grep -rn -A 3 "graph\\." src'), { k: 'raw', v: 2 })
+  assert.deepEqual(bash("grep -rn '\\bds-button\\b' packages/core/src/*.tsx"), { k: 'raw', v: 2, sym: 'ds-button' })
+  assert.deepEqual(bash('find . -name "button*.tsx"'), { k: 'raw', v: 2 })
+  assert.deepEqual(grep({ pattern: 'DsConfig', path: 'packages' }), { k: 'raw', v: 2, sym: 'DsConfig' })
+  // Not questions for the graph: output filters, one named file, non-code paths, listings, help.
+  assert.equal(bash('ls | grep x'), null)
+  assert.equal(bash('orca --help 2>&1 | grep -i browser'), null)
+  assert.equal(bash('grep -n ".check" src/panel.html'), null)
+  assert.equal(bash('grep -rn hook-guard .claude/settings.json'), null)
+  assert.equal(bash('rg foo graphify-out/'), null)
+  assert.equal(bash('find . -type f'), null)
+  assert.equal(grep({ pattern: 'x', path: 'src/panel.html' }), null)
+  assert.equal(grep({ pattern: 'x', glob: '**/*.md' }), null)
+  assert.equal(usageOf({ hook_event_name: 'PreToolUse', tool_name: 'Glob', tool_input: { pattern: '**/*.ts' } }), null)
+  assert.equal(bash('pnpm test'), null)
+  assert.deepEqual(usageOf({ hook_event_name: 'PreToolUse', tool_name: 'Read' }), { k: 'read', v: 2 })
+  assert.equal(usageOf({ hook_event_name: 'PostToolUse', tool_name: 'Read' }), null)
+})
+
+test('nudgeOf names the graphify command once, on the second name search of a session without a lookup', () => {
+  const line = l => JSON.stringify({ t: 1, v: 2, ...l })
+  const one = line({ s: 'a', k: 'raw', sym: 'Foo' })
+  assert.equal(nudgeOf(one, 'a', 'Foo'), null)
+  const two = [one, line({ s: 'b', k: 'raw', sym: 'X' }), line({ s: 'a', k: 'raw', sym: 'Bar' })].join('\n')
+  assert.match(nudgeOf(two, 'a', 'Bar'), /2 searches .* `graphify def Bar`/)
+  assert.equal(nudgeOf(two + '\n' + line({ s: 'a', k: 'graph', c: 'def' }), 'a', 'Bar'), null)
+  // The third search stays quiet: one nudge per session.
+  assert.equal(nudgeOf(two + '\n' + line({ s: 'a', k: 'raw', sym: 'Baz' }), 'a', 'Baz'), null)
+  // Lines from before the v2 classifier and literal searches do not count.
+  assert.equal(
+    nudgeOf([JSON.stringify({ s: 'a', k: 'raw', sym: 'Foo' }), line({ s: 'a', k: 'raw' }), one].join('\n'), 'a', 'Foo'),
+    null,
+  )
+  assert.equal(nudgeOf(two, 'a', null), null)
+})
+
+test('newerHalf keeps the newer lines of the usage log, whole', () => {
+  assert.equal(newerHalf('aa\nbb\ncc\ndd\n'), 'dd\n')
+  assert.equal(newerHalf('aaaa\nb\n'), 'b\n')
+})
+
+test('todo adds, finishes and lists the Worktree tab to-dos as Claude', () => {
+  const worktree = { summary: null, todos: [{ id: 1, text: 'mine', by: 'you', status: 'todo', at: 1 }] }
+  assert.equal(todo(worktree, ['add', 'rename', 'ids']), 'to-do 2 added')
+  assert.deepEqual([worktree.todos[1].text, worktree.todos[1].by], ['rename ids', 'claude'])
+  assert.equal(todo(worktree, ['done', '1']), 'to-do 1 done')
+  assert.equal(todo(worktree, ['list']), '2. [todo] rename ids')
+  assert.throws(() => todo(worktree, ['done', '9']))
+  assert.throws(() => todo(worktree, ['add']))
+})
+
+test('savedOf sizes a graphify answer and the repo files it names, and ignores other calls', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'saved-'))
+  mkdirSync(join(dir, 'src'))
+  writeFileSync(join(dir, 'src', 'a.ts'), 'x'.repeat(1000))
+  const post = (command, stdout) => ({
+    hook_event_name: 'PostToolUse',
+    tool_name: 'Bash',
+    tool_input: { command },
+    tool_response: { stdout },
+  })
+  const out = 'NODE A [src=src/a.ts loc=L1]\nsee src/a.ts:12 and src/missing.ts and https://x.dev/y.html'
+  assert.deepEqual(savedOf(post('graphify query "a"', out), dir), {
+    k: 'saved',
+    c: 'query',
+    out: out.length,
+    src: 1000,
+    f: ['src/a.ts'],
+  })
+  assert.equal(savedOf(post('pnpm test', out), dir), null)
+  assert.equal(savedOf({ ...post('graphify query a', out), hook_event_name: 'PreToolUse' }, dir), null)
 })

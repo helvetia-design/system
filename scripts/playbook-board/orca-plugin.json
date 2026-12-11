@@ -1,11 +1,11 @@
 {
   "manifestVersion": 2,
   "id": "playbook-board",
-  "name": "Playbook board",
-  "version": "0.2.0",
-  "description": "Live playbook status board: one card per playbook step, from .playbook/boards/*.json.",
+  "name": "Design System Board",
+  "version": "0.2.1",
+  "description": "Design System panel: live playbook boards, playbook launcher and project scripts.",
   "engines": {
-    "orca": ">=1.4.247"
+    "orca": ">=1.4.248"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -14,7 +14,7 @@
     "panels": [
       {
         "id": "playbook-board",
-        "title": "🧱 Playbook",
+        "title": "Design System",
         "icon": "blocks",
         "entry": "src/panel.html"
       }
@@ -22,12 +22,27 @@
     "events": [
       {
         "on": "workspace.changed"
+      },
+      {
+        "on": "agent.status.changed"
       }
     ]
   },
   "capabilities": [
     {
       "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:launch"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "terminal:send"
     }
   ]
 }

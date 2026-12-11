@@ -89,7 +89,7 @@ Then run `/graphify` in Claude Code once.
 - `github@claude-plugins-official` — issue and PR work (`ds-github-*`); the [GitHub CLI](https://cli.github.com) works too.
 - `playwright@claude-plugins-official` — browser checks.
 
-The playbook status board needs [Orca](#orca-plugin-playbook-board).
+The playbook status board needs [Orca](#orca-plugin-playbook-board). Once its Design System panel is installed, the gear at its top right checks everything in this section and installs what is missing.
 
 ## Git Workflow
 
@@ -170,7 +170,7 @@ Every DS playbook is a skill — the full list is in the Playbooks section of [C
 
 ### Orca Plugin: Playbook Board
 
-A playbook run shows its progress live in the 🧱 Playbook panel in Orca's right sidebar, with one card per playbook step. To install it, run this from the repo root:
+A playbook run shows its progress live in the Design System panel in Orca's right sidebar, with one card per playbook step on its Active tab. The Playbooks tab starts a playbook in a new Claude session, and the Scripts tab runs common `package.json` scripts such as the dev server or Storybook. To install it, run this from the repo root:
 
 ```bash
 orca plugin install ./scripts/playbook-board
