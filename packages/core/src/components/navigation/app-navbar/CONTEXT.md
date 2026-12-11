@@ -9,6 +9,9 @@ reserves `ds-web-navbar` for them (not built yet).
 **Props**
 
 - `open: boolean` (default `false`, reflected). `true` opens the sidebar, `false` closes it.
+  The component sets `open` to `false` when Escape, the backdrop or a link click closes the
+  sidebar. Consumers that hold `open` in framework state must update it from `dsMenuCloseEnd`,
+  or the sidebar reopens on the next re-render.
 - `light: boolean` (default `false`). Light color scheme (`is-light` host class).
 - `container: 'default' | 'fluid' | 'compact'`. Max width of the inner `#container`, matching
   the `ds-container` sizes.
