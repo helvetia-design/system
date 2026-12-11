@@ -4,5 +4,11 @@
   "outputDirectory": "dist",
   "env": {
     "ENABLE_EXPERIMENTAL_COREPACK": "1"
+  },
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
   }
 }
