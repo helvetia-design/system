@@ -89,7 +89,7 @@ Then run `/graphify` in Claude Code once.
 - `github@claude-plugins-official` — issue and PR work (`ds-github-*`); the [GitHub CLI](https://cli.github.com) works too.
 - `playwright@claude-plugins-official` — browser checks.
 
-The playbook status board needs [Orca](#orca-plugin-playbook-board).
+The playbook status board needs [Orca](#orca-plugin-playbook-board). Once its Design System panel is installed, the gear at its top right checks everything in this section and installs what is missing.
 
 ## Git Workflow
 
@@ -133,15 +133,6 @@ docs: update contribution guidelines
 
 3. **Address review feedback** before merging
 
-### Open PR Limit
-
-Each person may have at most **5 open pull requests**, drafts included. The limit keeps the review queue small, so PRs merge before they drift into conflicts.
-
-- Before you open a sixth PR, get one of yours merged or close it.
-- Use the waiting time to review other people's PRs.
-- The `🚦 PR Limit` check fails on any PR whose author has more than 5 open. Once you are back under the limit, push again or re-run the check.
-- Bot PRs (Dependabot, release bots) don't count.
-
 ### Bot Commands
 
 Post these as a PR comment to trigger automation:
@@ -180,7 +171,7 @@ Every DS playbook is a skill — the full list is in the Playbooks section of [C
 
 ### Orca Plugin: Playbook Board
 
-A playbook run shows its progress live in the 🧱 Playbook panel in Orca's right sidebar, with one card per playbook step. To install it, run this from the repo root:
+A playbook run shows its progress live in the Design System panel in Orca's right sidebar, with one card per playbook step on its Active tab. The Playbooks tab starts a playbook in a new Claude session, and the Scripts tab runs common `package.json` scripts such as the dev server or Storybook. To install it, run this from the repo root:
 
 ```bash
 orca plugin install ./scripts/playbook-board

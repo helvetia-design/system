@@ -10,6 +10,7 @@ Packages and apps have their own `CLAUDE.md`.
 
 - Leave every change unstaged — the user reviews and commits.
 - Report to the user in Caveman style (see Communication and writing).
+- Follow-up work you notice but leave for later goes on the worktree's to-do list: `node scripts/playbook-board/board.mjs todo add "<text>"` (Worktree tab of the Orca panel).
 - Patches/fixes and minor/features get a changeset — the `ds-github-changeset` skill writes it, also left unstaged.
 
 ## Commands
@@ -54,7 +55,7 @@ writes which files, and domain principles: `docs/agents/ds-rules.md`.
 | Review a PR / resolve its conflicts / fix its CI | `ds-review-pr` / `ds-rescue-pr` / `ds-ci-triage` |
 | Audit many components                            | `ds-audit-sweep`                                 |
 
-Each playbook starts the status board (`scripts/playbook-board/board.mjs start`); a gate is a
+Each playbook starts the status board (`scripts/playbook-board/board.mjs start`; its Orca panel also launches playbooks and runs root scripts); a gate is a
 resume point (`board.mjs resume <component>` after `/clear`).
 
 ## Communication and writing
