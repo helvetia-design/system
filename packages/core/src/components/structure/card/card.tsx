@@ -1,5 +1,5 @@
-import { Component, h, Host, Prop, Element } from '@stencil/core'
-import { Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
+import { Component, h, Host, Prop, Element, State } from '@stencil/core'
+import { Logger, type LogInstance, hasValue, OneOf, Type, watchSubtree } from '@utils'
 import {
   CARD_ALIGNMENTS,
   CARD_IMAGE_TEASERS,
@@ -40,6 +40,10 @@ export class Card implements DsComponentInterface {
   }
 
   @Element() el!: HTMLStencilElement
+
+  @State() titleText = ''
+
+  private stopTitleWatch?: () => void
 
   /**
    * PUBLIC PROPERTY API
@@ -156,6 +160,40 @@ export class Card implements DsComponentInterface {
   @Type('string')
   readonly a11yLabel: string = ''
 
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
+  connectedCallback(): void {
+    this.readTitleText()
+    // Slotted text changes fire no slotchange, so the link name copy needs an observer.
+    this.stopTitleWatch = watchSubtree(this.el, [], () => this.readTitleText(), { characterData: true })
+  }
+
+  componentDidLoad(): void {
+    if (hasValue(this.href) && !this.linkLabel) {
+      console.warn('[ds-card] The card link has no accessible name. Add a `ds-card-title` or set `a11yLabel`.')
+    }
+  }
+
+  disconnectedCallback(): void {
+    this.stopTitleWatch?.()
+  }
+
+  /**
+   * PRIVATE METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  private readTitleText(): void {
+    this.titleText = this.el.querySelector('ds-card-title')?.textContent?.trim() ?? ''
+  }
+
+  private get linkLabel(): string | undefined {
+    return this.a11yLabel || this.titleText || undefined
+  }
+
   private get colorTypeClass(): string {
     if (this.inverted) return 'primary'
     return this.color && CARD_COLORS.includes(this.color) ? this.color : ''
@@ -169,9 +207,6 @@ export class Card implements DsComponentInterface {
   render() {
     const isImageTeaser = this.imageTeaser !== undefined && this.imageTeaser !== null
     const hasLink = hasValue(this.href)
-    const linkLabel = hasLink
-      ? this.a11yLabel || this.el.querySelector('ds-card-title')?.textContent?.trim() || undefined
-      : undefined
 
     return (
       <Host
@@ -207,7 +242,7 @@ export class Card implements DsComponentInterface {
             href={this.href}
             target={this.target}
             rel={this.rel || undefined}
-            aria-label={linkLabel}
+            aria-label={this.linkLabel}
           ></a>
         )}
       </Host>

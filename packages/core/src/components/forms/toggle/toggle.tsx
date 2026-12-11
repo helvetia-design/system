@@ -286,6 +286,7 @@ export class Toggle implements DsComponentInterface {
         label=""
         description=""
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={defaultConfig.language}
         cssClasses={{

@@ -1988,7 +1988,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * The value of the for attribute must be a single id for a labeled form-related element in the same document as the <label> element. So, any given label element can be associated with only one form control.
+          * Sets `for` on the native `<label>` inside the shadow root. It cannot reach a control outside `ds-label`, so label a native control with `<label class="ds-label" for="…">` and a `ds-*` form control with its `label` prop.
           * @default ''
          */
         "htmlFor": string;
@@ -7538,7 +7538,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * The value of the for attribute must be a single id for a labeled form-related element in the same document as the <label> element. So, any given label element can be associated with only one form control.
+          * Sets `for` on the native `<label>` inside the shadow root. It cannot reach a control outside `ds-label`, so label a native control with `<label class="ds-label" for="…">` and a `ds-*` form control with its `label` prop.
           * @default ''
          */
         "htmlFor"?: string;

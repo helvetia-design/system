@@ -559,6 +559,7 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
       >
