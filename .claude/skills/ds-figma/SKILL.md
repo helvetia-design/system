@@ -12,7 +12,7 @@ Each step loads its skill; the skill holds the how. The `## Steps` list is also 
 ## Run it
 
 1. **Resume?** If `docs/plans/components/<name>-brief.md` has a `## Paused` block, see Notes →
-   Resume. Otherwise `node scripts/fellowship-board/board.mjs start ds-figma ds-<name>`.
+   Resume. Otherwise `node scripts/playbook-board/board.mjs start ds-figma ds-<name>`.
    Then start the dev server once, in the background: `pnpm start:test` (port 4000). It stays
    up for the whole run and is stopped at the end; every step tests and measures against it.
 2. Work the steps in order. A step whose skill you load moves on the board by itself; an

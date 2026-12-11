@@ -9,10 +9,10 @@ const board = { playbook: 'fix', name: 'Bug fix', component: 'ds-progress-bar', 
 const newer = { ...board, component: 'ds-tag', updatedAt: 2 }
 
 test('answers every session board of the focused workspace, newest first, and clears them when focus leaves', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'fellowship-'))
-  mkdirSync(join(root, '.ds-team', 'boards'), { recursive: true })
-  writeFileSync(join(root, '.ds-team', 'boards', 's1.json'), JSON.stringify(board))
-  writeFileSync(join(root, '.ds-team', 'boards', 's2.json'), JSON.stringify(newer))
+  const root = mkdtempSync(join(tmpdir(), 'playbook-'))
+  mkdirSync(join(root, '.playbook', 'boards'), { recursive: true })
+  writeFileSync(join(root, '.playbook', 'boards', 's1.json'), JSON.stringify(board))
+  writeFileSync(join(root, '.playbook', 'boards', 's2.json'), JSON.stringify(newer))
   const host = mockHost({
     results: {
       'workspace.readContext': { workspaceId: 'w1', branch: 'main', displayName: 'main', terminals: [] },
@@ -37,10 +37,10 @@ test('answers every session board of the focused workspace, newest first, and cl
 })
 
 test('board.clear deletes one board and ignores ids that leave the boards folder', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'fellowship-'))
-  mkdirSync(join(root, '.ds-team', 'boards'), { recursive: true })
-  writeFileSync(join(root, '.ds-team', 'boards', 's1.json'), JSON.stringify(board))
-  writeFileSync(join(root, '.ds-team', 'secret.json'), '{}')
+  const root = mkdtempSync(join(tmpdir(), 'playbook-'))
+  mkdirSync(join(root, '.playbook', 'boards'), { recursive: true })
+  writeFileSync(join(root, '.playbook', 'boards', 's1.json'), JSON.stringify(board))
+  writeFileSync(join(root, '.playbook', 'secret.json'), '{}')
   const host = mockHost({
     results: {
       'workspace.readContext': { workspaceId: 'w1', branch: 'main', displayName: 'main', terminals: [] },
@@ -53,7 +53,7 @@ test('board.clear deletes one board and ignores ids that leave the boards folder
   const worker = await mountWorker(main, { host, events: ['workspace.changed'] })
   await worker.request('board.get')
   await worker.request('board.clear', { id: '../secret' })
-  assert.ok(existsSync(join(root, '.ds-team', 'secret.json')))
+  assert.ok(existsSync(join(root, '.playbook', 'secret.json')))
   assert.deepEqual(await worker.request('board.clear', { id: 's1' }), { boards: [] })
   await worker.deactivate()
 })

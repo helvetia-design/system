@@ -157,11 +157,14 @@ docs/superpowers
 
 .husky/_
 
-# DS-team status board (scripts/fellowship-board)
-.ds-team
+# Playbook status board (scripts/playbook-board)
+.playbook
 
 # Downloaded CI Playwright reports (ds-ci-visual-review skill)
 .ci-reports
 
 # Local clone, not part of the repo
 icon-agent
+
+# graphify knowledge graph (local, rebuilt by husky hooks)
+graphify-out/

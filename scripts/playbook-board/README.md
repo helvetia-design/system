@@ -1,10 +1,10 @@
-# Fellowship board
+# Playbook board
 
-Live DS-team status board as an Orca sidebar panel: the playbook's steps as a flow, one card
+Live playbook status board as an Orca sidebar panel: the playbook's steps as a flow, one card
 per step (▶ main session, 🔍 isolated reviewer, 📦 isolated build, ⛔ human gate) that turns
 green when done.
 
-- `board.mjs` writes one board per Claude session to `<repo>/.ds-team/boards/<session id>.json`
+- `board.mjs` writes one board per Claude session to `<repo>/.playbook/boards/<session id>.json`
   (gitignored), so parallel sessions never clash. The CLI takes the id from
   `CLAUDE_CODE_SESSION_ID`, the hook from its input's `session_id`. `start` drops boards
   untouched for 24 h. Steps come from the playbook skill's `## Steps` list
@@ -26,6 +26,6 @@ green when done.
   status (🙋 needs you first). **Clear** in a board's header deletes its file.
 
 ```bash
-orca plugin dev load ./scripts/fellowship-board --approve <fingerprint>  # Orca prints it
-orca plugin test ./scripts/fellowship-board
+orca plugin dev load ./scripts/playbook-board --approve <fingerprint>  # Orca prints it
+orca plugin test ./scripts/playbook-board
 ```

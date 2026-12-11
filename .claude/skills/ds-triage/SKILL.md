@@ -12,7 +12,7 @@ No component: the board's name is `backlog`, or the issue numbers (`issues-12-15
 
 ## Run it
 
-1. `node scripts/fellowship-board/board.mjs start ds-triage <backlog|issues-…>` — prints the steps.
+1. `node scripts/playbook-board/board.mjs start ds-triage <backlog|issues-…>` — prints the steps.
 2. Work the steps in order. A step whose skill you load moves on the board by itself; a step
    with no skill or a gate: `board.mjs next`.
 3. At the `gate:` stop and wait for the human.
