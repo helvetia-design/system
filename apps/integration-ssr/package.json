@@ -12,6 +12,7 @@
     "prebuild": "pnpm copy-assets",
     "build": "tsc --noEmit",
     "lint": "eslint .",
+    "measure": "node scripts/measure.mjs",
     "play:run": "pnpm exec playwright test"
   },
   "dependencies": {
