@@ -1,0 +1,104 @@
+name: 🔭 Preview
+
+# Deploy the PR's current head to Vercel (core + docs only) for manual testing.
+# Vercel's automatic branch deployments are off (`git.deploymentEnabled` in each vercel.json),
+# so this is the only way a PR gets a preview.
+#
+# Usage in PR comments:
+#   /preview   - Deploy core and docs from the PR head as it is right now
+#
+# Only OWNER and MEMBER may trigger it. PRs from forks are refused (deploy secrets).
+# Needs repo secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID_CORE, VERCEL_PROJECT_ID_DOCS.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: preview-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: 🔭 Deploy Preview
+    if: |
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/preview') &&
+      (github.event.comment.author_association == 'OWNER' ||
+       github.event.comment.author_association == 'MEMBER')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: React to command
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes
+
+      - name: Get PR head
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pr=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}")
+          echo "sha=$(jq -r '.head.sha' <<< "$pr")" >> "$GITHUB_OUTPUT"
+          echo "fork=$(jq -r '.head.repo.full_name != "${{ github.repository }}"' <<< "$pr")" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse fork PRs
+        if: steps.pr.outputs.fork == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" \
+            --body "**🚫 Preview not started** — \`/preview\` is not supported for PRs from forks."
+          exit 1
+
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          persist-credentials: false
+
+      # Vercel builds remotely with each project's own settings; the runner only uploads the source.
+      - name: Deploy core
+        id: core
+        env:
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_CORE }}
+        run: echo "url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy docs
+        id: docs
+        env:
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_DOCS }}
+        run: echo "url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+
+      - name: Comment URLs
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body "**🔭 Preview ready**
+
+          Commit: \`${{ steps.pr.outputs.sha }}\`
+
+          - Core: ${{ steps.core.outputs.url }}
+          - Docs: ${{ steps.docs.outputs.url }}
+
+          [Action ↗︎]($RUN_URL)"
+
+      - name: Comment failure
+        if: failure() && steps.pr.outputs.fork != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" \
+            --body "**🚨 Preview failed** — [Action ↗︎]($RUN_URL)"
