@@ -972,3 +972,55 @@ test.describe('tile hint reserve', () => {
     expect((await labelWidth('plain')) - (await labelWidth('hinted'))).toBe(32)
   })
 })
+
+test.describe('group listener', () => {
+  const spyOnGroupListeners = (page: DsPage) =>
+    page.evaluate(() => {
+      const calls: string[] = []
+      document.querySelectorAll('ds-radio-group').forEach(group => {
+        const add = group.addEventListener.bind(group)
+        const remove = group.removeEventListener.bind(group)
+        group.addEventListener = ((type: string, ...rest: any[]) => {
+          if (type === 'dsChange') calls.push(`add:${group.id}`)
+          return (add as any)(type, ...rest)
+        }) as typeof group.addEventListener
+        group.removeEventListener = ((type: string, ...rest: any[]) => {
+          if (type === 'dsChange') calls.push(`remove:${group.id}`)
+          return (remove as any)(type, ...rest)
+        }) as typeof group.removeEventListener
+      })
+      ;(window as any).__groupCalls = calls
+    })
+
+  const groupCalls = (page: DsPage) => page.evaluate(() => (window as any).__groupCalls as string[])
+
+  test('should remove the dsChange listener from the group when a radio is removed', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group id="a" name="a" label="Label">
+        <ds-radio value="one">One</ds-radio>
+        <ds-radio value="two">Two</ds-radio>
+      </ds-radio-group>
+    `)
+    await spyOnGroupListeners(page)
+
+    await page.evaluate(() => document.querySelector('ds-radio[value="two"]')!.remove())
+    await page.waitForChanges()
+
+    expect(await groupCalls(page)).toEqual(['remove:a'])
+  })
+
+  test('should register on the new group when a radio moves between groups', async ({ page }) => {
+    await page.mount(`
+      <ds-radio-group id="a" name="a" label="Label">
+        <ds-radio value="one">One</ds-radio>
+      </ds-radio-group>
+      <ds-radio-group id="b" name="b" label="Label"></ds-radio-group>
+    `)
+    await spyOnGroupListeners(page)
+
+    await page.evaluate(() => document.querySelector('#b')!.appendChild(document.querySelector('ds-radio')!))
+    await page.waitForChanges()
+
+    expect(await groupCalls(page)).toEqual(['remove:a', 'add:b'])
+  })
+})

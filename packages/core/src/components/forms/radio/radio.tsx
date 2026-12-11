@@ -62,6 +62,7 @@ export class Radio implements DsComponentInterface {
   inputId = `ds-rb-${radioIds++}`
   private inheritedAttributes: { [k: string]: any } = {}
   private nativeInput?: HTMLInputElement
+  private connectedGroup: HTMLDsRadioGroupElement | null = null
 
   log!: LogInstance
 
@@ -247,9 +248,10 @@ export class Radio implements DsComponentInterface {
       this.value = this.inputId
     }
 
-    if (this.group) {
+    this.connectedGroup = this.group
+    if (this.connectedGroup) {
       this.updateState()
-      this.group.addEventListener('dsChange', this.updateState)
+      this.connectedGroup.addEventListener('dsChange', this.updateState)
     }
   }
 
@@ -259,9 +261,8 @@ export class Radio implements DsComponentInterface {
   }
 
   disconnectedCallback() {
-    if (this.group) {
-      this.group.removeEventListener('dsChange', this.updateState)
-    }
+    this.connectedGroup?.removeEventListener('dsChange', this.updateState)
+    this.connectedGroup = null
   }
 
   formDisabledCallback(disabled: boolean) {

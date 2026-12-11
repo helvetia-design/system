@@ -9,17 +9,33 @@ function checkIfValueIsStringAndDoesNotHaveGermanFormat(val: any): boolean {
 
 // In a `.`-decimal locale (de-CH / fr-CH) a stray `,` can still reach the value — via paste, or
 // from Android IMEs that report the key as "Unidentified" — and must be treated as the decimal mark.
+// Not in en-LU, where `,` is the thousand separator.
+function acceptsStrayComma(): boolean {
+  return getDecimalSeparator() === '.' && getThousandSeparator() !== ','
+}
+
 function normalizeStrayComma(val: string): string {
-  return getDecimalSeparator() === '.' ? val.replace(',', '.') : val
+  return acceptsStrayComma() ? val.replace(',', '.') : val
+}
+
+function normalizeDecimalSeparator(val: string): string {
+  return normalizeStrayComma(val).replace(getDecimalSeparator(), '.')
 }
 
 export function isNumber(value: any): boolean {
-  const num = parseFloat(value)
+  const num = parseFloat(typeof value === 'string' ? normalizeDecimalSeparator(value) : value)
   return typeof num === 'number' && !isNaN(num)
 }
 
+// Mobile decimal keypads send `.` in every locale, see isDecimalSeparatorKey.
+function isIntermediateState(value: any): boolean {
+  const separators = [getDecimalSeparator(), '.', ...(acceptsStrayComma() ? [','] : [])]
+  const negative = getNegativeSymbol()
+  return value === '' || value === negative || separators.some(sep => value === sep || value === negative + sep)
+}
+
 export function isNotNumber(value: any): boolean {
-  return !isNumber(value) && value !== '' && value !== getNegativeSymbol() && value !== getDecimalSeparator()
+  return !isNumber(value) && !isIntermediateState(value)
 }
 
 export function toNumber(value: any, decimalPoints = 0): number | undefined {
@@ -41,10 +57,11 @@ export function toNumber(value: any, decimalPoints = 0): number | undefined {
   }
 
   if (typeof val === 'string') {
-    val = normalizeStrayComma(val).replace(getDecimalSeparator(), '.')
+    val = normalizeDecimalSeparator(val)
   }
 
-  return decimalPoints === 0 ? parseInt(val, 10) : parseFloat(val)
+  const num = decimalPoints === 0 ? parseInt(val, 10) : parseFloat(val)
+  return isNaN(num) ? undefined : num
 }
 
 export function toFixedNumber(value: string, decimalPoints = 0): string {
