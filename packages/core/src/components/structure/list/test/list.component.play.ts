@@ -131,4 +131,53 @@ test.describe('component', () => {
 
     await expect(page.locator('ds-item [part=action-icon]')).toHaveAttribute('name', 'caret-right')
   })
+
+  test('should apply --list-item-border-color to the bottom border of a ds-item', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item label="Item 1" style="--list-item-border-color: rgb(255, 0, 0)"></ds-item>
+      </ds-list>
+    `)
+
+    const borderColor = await page
+      .locator('ds-item [part=item]')
+      .evaluate(el => getComputedStyle(el, '::after').backgroundColor)
+
+    expect(borderColor).toBe('rgb(255, 0, 0)')
+  })
+
+  test('should still apply the deprecated --list-item-border-color-base to a ds-item', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item label="Item 1" style="--list-item-border-color-base: rgb(255, 0, 0)"></ds-item>
+      </ds-list>
+    `)
+
+    const borderColor = await page
+      .locator('ds-item [part=item]')
+      .evaluate(el => getComputedStyle(el, '::after').backgroundColor)
+
+    expect(borderColor).toBe('rgb(255, 0, 0)')
+  })
+
+  for (const { name, markup } of [
+    { name: 'inside an inverted ds-list', markup: '<ds-list inverted><ds-item label="Item 1"></ds-item></ds-list>' },
+    { name: 'with inverted set', markup: '<ds-list><ds-item inverted label="Item 1"></ds-item></ds-list>' },
+  ]) {
+    test(`should use the inverted border color token for a ds-item ${name}`, async ({ page }) => {
+      await page.mount(markup)
+
+      const { actual, expected } = await page.locator('ds-item [part=item]').evaluate(el => {
+        const probe = document.createElement('div')
+        probe.style.background = 'var(--ds-list-item-inverted-color-border-base)'
+        document.body.appendChild(probe)
+        const expected = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return { actual: getComputedStyle(el, '::after').backgroundColor, expected }
+      })
+
+      expect(expected).not.toBe('rgba(0, 0, 0, 0)')
+      expect(actual).toBe(expected)
+    })
+  }
 })
