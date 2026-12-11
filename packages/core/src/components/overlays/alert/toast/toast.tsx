@@ -20,7 +20,6 @@ import { pauseHandlers } from '../alert-pause-handlers'
  * Toast displays temporary notification messages that appear at the top of the page and auto-dismiss with optional action buttons and close control.
  *
  * @slot - The toast message content.
- * @slot action - The action button (if used).
  * @part icon - The icon element.
  * @part content - The content wrapper containing the heading and message.
  * @part heading - The toast heading.

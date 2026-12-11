@@ -9,7 +9,7 @@ export interface ToastCustomEvent<T> extends CustomEvent<T> {
   target: HTMLDsToastElement
 }
 
-export type ToastCloseClickDetail = MouseEvent
+export type ToastCloseClickDetail = void
 export type ToastCloseClick = ToastCustomEvent<ToastCloseClickDetail>
 
 export type ToastActionClickDetail = MouseEvent

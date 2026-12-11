@@ -22,6 +22,7 @@ test.describe('component', () => {
     await component.clickClose()
 
     expect(spy).toHaveReceivedEventTimes(1)
+    expect(spy).toHaveReceivedEventDetail(null)
   })
 
   test('Should fire dsActionClick event', async ({ page }) => {
