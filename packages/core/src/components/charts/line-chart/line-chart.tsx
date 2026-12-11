@@ -698,7 +698,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   componentDidLoad() {
     this.measure()
-    if (Build.isDev && this.getChartName().fallback && !this.nameWarned) {
+    if (this.getChartName().fallback && !this.nameWarned) {
       this.nameWarned = true
       console.warn('[ds-line-chart] The chart has no accessible name. Set `aria-label` or `aria-labelledby`.')
     }
