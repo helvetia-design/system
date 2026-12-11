@@ -46,6 +46,64 @@ describe('bal-number-input', () => {
     })
   })
 
+  describe('partial decimal input', () => {
+    const setLocale = (locale: string) => {
+      ;(window as any).DesignSystem = { config: { locale } }
+    }
+
+    afterEach(() => {
+      delete (window as any).DesignSystem
+    })
+
+    test('should accept intermediate states in a comma locale', () => {
+      setLocale('de-DE')
+      for (const value of ['', '-', ',', '-,', ',5', '-,5']) {
+        expect(isNotNumber(value)).toBeFalsy()
+      }
+      expect(isNotNumber('a')).toBeTruthy()
+      expect(isNumber(',5')).toBeTruthy()
+      expect(isNumber('-,5')).toBeTruthy()
+      expect(isNumber(',')).toBeFalsy()
+      expect(toNumber(',5', 1)).toBe(0.5)
+      expect(toNumber('-,5', 1)).toBe(-0.5)
+      expect(toNumber('-,', 1)).toBeUndefined()
+      expect(toNumber(',5', 0)).toBeUndefined()
+      expect(toNumber('-,5', 0)).toBeUndefined()
+    })
+
+    test('should accept a dot from a mobile decimal keypad in a comma locale', () => {
+      setLocale('de-DE')
+      for (const value of ['.', '-.', '.5', '-.5']) {
+        expect(isNotNumber(value)).toBeFalsy()
+      }
+      expect(toNumber('-.5', 1)).toBe(-0.5)
+    })
+
+    test('should not read a leading comma as the decimal mark where it is the thousand separator', () => {
+      setLocale('en-LU')
+      expect(isNotNumber(',5')).toBeTruthy()
+      expect(isNotNumber('-,')).toBeTruthy()
+      expect(toNumber('1,500', 0)).toBe(1500)
+    })
+
+    test('should accept intermediate states in a dot locale', () => {
+      setLocale('de-CH')
+      for (const value of ['', '-', '.', '-.', '.5', '-.5']) {
+        expect(isNotNumber(value)).toBeFalsy()
+      }
+      expect(isNotNumber('a')).toBeTruthy()
+      expect(toNumber('.5', 1)).toBe(0.5)
+      expect(toNumber('-.5', 1)).toBe(-0.5)
+      expect(toNumber('-.', 1)).toBeUndefined()
+    })
+
+    test('should keep treating a stray comma as the decimal mark in a dot locale', () => {
+      setLocale('fr-CH')
+      expect(toNumber('1,5', 1)).toBe(1.5)
+      expect(toNumber(',5', 1)).toBe(0.5)
+    })
+  })
+
   describe('countDecimalSeparators', () => {
     test('should count the amount of separators', () => {
       expect(countDecimalSeparators('')).toBe(0)

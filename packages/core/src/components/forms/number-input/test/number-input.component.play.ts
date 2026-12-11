@@ -522,3 +522,129 @@ test.describe('native form', () => {
     await expect(input.el).toHaveJSProperty('value', 42)
   })
 })
+
+test.describe('partial decimal input', () => {
+  const setRegion = (page: DsPage, language: string, region: string) =>
+    page.evaluate(
+      ([l, r]) => {
+        const config = (window as any).DesignSystem.config
+        config.language = l
+        config.region = r
+      },
+      [language, region],
+    )
+
+  test('should keep a leading decimal comma in a comma locale and commit 0.5 on blur', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" decimal="1"></ds-number-input>`)
+    await setRegion(page, 'de', 'DE')
+    await page.waitForChanges()
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const inputSpy = await input.el.spyOnEvent('dsInput')
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.nativeInput.focus()
+    await input.nativeInput.press(',')
+    await input.assertValue(',')
+    await input.nativeInput.press('5')
+    await input.assertValue(',5')
+    expect(inputSpy).toHaveReceivedEventDetail(0.5)
+
+    await input.blur()
+    expect(changeSpy).toHaveReceivedEventDetail(0.5)
+  })
+
+  test('should keep each intermediate state of -,5 in a comma locale', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" decimal="1"></ds-number-input>`)
+    await setRegion(page, 'de', 'DE')
+    await page.waitForChanges()
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.nativeInput.focus()
+    for (const [key, expected] of [
+      ['-', '-'],
+      [',', '-,'],
+      ['5', '-,5'],
+    ]) {
+      await input.nativeInput.press(key)
+      await input.assertValue(expected)
+    }
+
+    await input.blur()
+    await page.waitForChanges()
+    expect(changeSpy).toHaveReceivedEventDetail(-0.5)
+  })
+
+  test('should keep each intermediate state of -.5 in a dot locale', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" decimal="1"></ds-number-input>`)
+    await setRegion(page, 'de', 'CH')
+    await page.waitForChanges()
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.nativeInput.focus()
+    for (const [key, expected] of [
+      ['-', '-'],
+      ['.', '-.'],
+      ['5', '-.5'],
+    ]) {
+      await input.nativeInput.press(key)
+      await input.assertValue(expected)
+    }
+
+    await input.blur()
+    await page.waitForChanges()
+    expect(changeSpy).toHaveReceivedEventDetail(-0.5)
+  })
+
+  test('should keep -. from a mobile decimal keypad in a comma locale', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" decimal="1"></ds-number-input>`)
+    await setRegion(page, 'de', 'DE')
+    await page.waitForChanges()
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+
+    await input.nativeInput.focus()
+    for (const [key, expected] of [
+      ['-', '-'],
+      ['.', '-.'],
+      ['5', '-.5'],
+    ]) {
+      await input.nativeInput.press(key)
+      await input.assertValue(expected)
+    }
+
+    await input.blur()
+    await page.waitForChanges()
+    expect(changeSpy).toHaveReceivedEventDetail(-0.5)
+  })
+
+  test('should still revert letters', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label" decimal="1"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+
+    await input.nativeInput.fill('a')
+
+    await input.assertValue('')
+  })
+})
+
+test.describe('pattern', () => {
+  test('should set and remove the pattern attribute on the native input after load', async ({ page }) => {
+    await page.mount(`<ds-number-input label="Label"></ds-number-input>`)
+    const input = new DsNumberInput(page.locator('ds-number-input'))
+    await expect(input.nativeInput).not.toHaveAttribute('pattern', /.*/)
+
+    await input.el.evaluate((el: HTMLDsNumberInputElement) => {
+      el.pattern = '[0-9]*'
+    })
+    await page.waitForChanges()
+    await expect(input.nativeInput).toHaveAttribute('pattern', '[0-9]*')
+
+    await input.el.evaluate((el: HTMLDsNumberInputElement) => {
+      el.pattern = ''
+    })
+    await page.waitForChanges()
+    await expect(input.nativeInput).not.toHaveAttribute('pattern', /.*/)
+  })
+})

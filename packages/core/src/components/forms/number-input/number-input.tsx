@@ -91,7 +91,6 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
   @State() nativeInputValue = ''
-  @State() inputPattern = ''
   @State() private fieldsetDisabled = false
 
   /**
@@ -313,7 +312,6 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
 
   componentWillLoad() {
     this.inheritedAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
-    this.inputPattern = this.createPattern()
     this.valueChanged(this.value)
   }
 
@@ -354,7 +352,6 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
   async configChanged(state: DsConfigState): Promise<void> {
     this.language = state.language
     this.region = state.region
-    this.inputPattern = this.createPattern()
 
     if (this.nativeInput) {
       if (this.focused) {
@@ -513,14 +510,6 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
     return clamped === num ? value : mapDecimalSeparator(String(clamped))
   }
 
-  private createPattern(): string {
-    // Only ever reflect a consumer-supplied override to the DOM. An auto-generated pattern
-    // (e.g. embedding a letter-containing `suffix` like "CHF") makes mobile browsers ignore
-    // `inputmode="decimal"` and fall back to the full QWERTY keyboard (see issue #2008).
-    // Validation itself is already enforced via handleKeydown/handleInput/handleBlur.
-    return this.pattern
-  }
-
   /**
    * RENDER
    * ─────────────────────────────────────────────────────
@@ -545,7 +534,8 @@ export class NumberInput implements DsComponentInterface, FieldInterface, FormCo
           part="input"
           type="text"
           inputMode="decimal"
-          pattern={this.inputPattern || undefined}
+          // Only a consumer-supplied pattern may reach the DOM, an auto-generated one makes mobile browsers ignore inputmode="decimal" (#2008).
+          pattern={this.pattern || undefined}
           ref={el => (this.control.nativeEl = el)}
           aria-describedby="description"
           aria-invalid={isInvalid ? 'true' : 'false'}
