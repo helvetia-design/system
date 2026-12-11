@@ -21,3 +21,31 @@ test.describe('required attribute', () => {
     await expect(label.el).toHaveJSProperty('required', false)
   })
 })
+
+test.describe('optional suffix', () => {
+  test('should append the localized optional suffix when required is false', async ({ page }) => {
+    await page.mount(`<ds-root language="fr"><ds-label required="false">Prénom</ds-label></ds-root>`)
+    const label = new DsLabel(page.locator('ds-label'))
+
+    await expect(label.el.locator('label')).toHaveText('(optionnel)')
+  })
+
+  test('should not append the optional suffix when required', async ({ page }) => {
+    await page.mount(`<ds-root language="fr"><ds-label>Prénom</ds-label></ds-root>`)
+    const label = new DsLabel(page.locator('ds-label'))
+
+    await expect(label.el.locator('label')).toHaveText('')
+  })
+})
+
+test.describe('state classes', () => {
+  test('should toggle is-invalid with the invalid property', async ({ page }) => {
+    await page.mount(`<ds-label>Label</ds-label>`)
+    const label = new DsLabel(page.locator('ds-label'))
+
+    await expect(label.el).not.toHaveClass(/is-invalid/)
+    await label.el.evaluate((el: HTMLDsLabelElement) => (el.invalid = true))
+    await page.waitForChanges()
+    await expect(label.el).toHaveClass(/is-invalid/)
+  })
+})
