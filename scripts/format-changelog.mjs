@@ -8,7 +8,7 @@
  * Features/Fixes/Breaking lines are regrouped by their `**scope**:` label across changesets
  * (one list item per component), and lines a changeset marks with `⭐` are repeated on top
  * as `### 🌟 Highlights`. Lines marked `⚠️` (the consumer must act: rename, removal, changed
- * default — whatever the bump) are repeated, with their link, in `### ⚠️ Migration` below it.
+ * default — whatever the bump) are repeated, with their link and sorted by scope, in `### ⚠️ Migration` below it.
  *
  * The `## <version>` heading itself is left untouched (no date) — changesets/action reads
  * this file right after this script runs to build the Release PR description, and its
@@ -159,7 +159,9 @@ export function formatVersionBlock(block) {
   }
 
   if (migrations.length > 0) {
-    const lines = migrations.map(({ scope, entry }) => `- **${scope}**: ${entry.text}${entry.suffix}`)
+    const lines = migrations
+      .sort((a, b) => a.scope.localeCompare(b.scope))
+      .map(({ scope, entry }) => `- **${scope}**: ${entry.text}${entry.suffix}`)
     parts.splice(1, 0, `### ⚠️ Migration\n\n${lines.join('\n')}`)
   }
 

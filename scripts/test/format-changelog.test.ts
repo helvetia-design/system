@@ -38,8 +38,8 @@ describe('formatVersionBlock', () => {
 
 ### ⚠️ Migration
 
-- **popup**: \`role\` is renamed to \`panelRole\`. ([#4](https://x/4))
 - **logo**: The default color is now \`primary\`. ([#7](https://x/7))
+- **popup**: \`role\` is renamed to \`panelRole\`. ([#4](https://x/4))
 
 ### ✨ Features
 
