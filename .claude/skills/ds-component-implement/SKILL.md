@@ -190,8 +190,10 @@ Rules:
   whole surface at once.
 - **One `<section data-testid="stress">`** for real-world content: a very long unbroken label
   (`Kfz-Haftpflichtversicherungsbeitragsrückerstattung`), a long multi-word label that must
-  wrap, a one-character label, and every optional slot left empty. It gets screenshots like any
-  variant, so a broken layout on long or missing content is caught in CI, not by a user.
+  wrap, a one-character label, and every optional slot left empty — plus every row of
+  [`ds-test-visual/STRESS.md`](../ds-test-visual/STRESS.md) that fits what the component
+  renders (numbers, collections, media, non-Latin text). It gets screenshots like any variant,
+  so a broken layout on long or missing content is caught in CI, not by a user.
 - A CSS-only or hybrid component also gets `test/<name>.style.html`, the same sections
   rendered with classes instead of the custom element.
 

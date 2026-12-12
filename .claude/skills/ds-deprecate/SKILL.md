@@ -47,9 +47,10 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
 
 ## Notes
 
-- **grill settles three things** in `docs/plans/components/<name>-brief.md`: what exactly is
-  deprecated, its replacement (or "nothing — drop it"), and the major that removes it. No
-  replacement decision and no removal major → no deprecation yet; stop.
+- **grill settles four things** in `docs/plans/components/<name>-brief.md`: what exactly is
+  deprecated, its replacement (or "nothing — drop it"), the major that removes it, and who uses
+  it (internal uses counted; consumers from the human, or "unknown"). No replacement decision
+  and no removal major → no deprecation yet; stop.
 - **plan lists every surface it reaches** (without a plan, the brief does): the member,
   `--ds-<name>-*` tokens and public `--` variables, Angular/React wrapper inputs and outputs,
   stories and controls, internal use in other components. Internal use migrates in this run;
@@ -71,6 +72,7 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
   is removed from Figma **now**, so new designs stop using it while code still renders it.
   Dispatch `general-purpose` with the description `figma drift <name>`; `ds-figma-review` treats
   a `@deprecated` value as expected-absent. Plus one changeset file (minor; its line names the
-  member, its replacement and the removal major), the PR draft and, from an issue, the reply.
+  member, its replacement, the removal major and a search-and-replace recipe consumers can
+  run), the PR draft and, from an issue, the reply.
 - **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
   No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.

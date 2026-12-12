@@ -158,8 +158,11 @@ Page Object. Follow the `mattpocock-skills:tdd` skill's definition of a good tes
    tested. Layout on phones and tablets (one breakpoint) is the `📱 Mobile Chrome` visual project:
    check `visual.html` has the sections that reflow there. Emulation only — say so.
 6. **Stress content** — `visual.html` has a `stress` section (very long unbroken label, long
-   wrapping label, one-character label, optional slots empty). Missing is a finding for the
-   engineer; it is the only screenshot that catches overflow and empty-state breakage.
+   wrapping label, one-character label, optional slots empty) and covers the rows of
+   [STRESS.md](STRESS.md) that fit what the component renders: zero / one / many items for a
+   collection, `0` / `1` / a large value for a number, a missing and an extreme-ratio image for
+   media, non-Latin text for a label. Missing is a finding for the engineer; it is the only
+   screenshot that catches overflow and empty-state breakage.
 
 No numeric coverage threshold. **Never edit those files** — each gap is a finding in your report
 (`file:line`, what is missing, which check) for `ds-component-modify`.
