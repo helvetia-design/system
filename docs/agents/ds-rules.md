@@ -78,8 +78,9 @@ section of it, not a skill of its own.
 
 ## Every run
 
-- **Changes stay unstaged.** No commit, push or merge — the harness denies them. The human
-  reviews and commits.
+- **Changes stay unstaged until a gate is approved.** A playbook commits only right after the
+  human approves a gate (`playbook-run.md` → Commit after the approval). No push or merge —
+  the harness denies a push. Outside a playbook the human reviews and commits.
 - **Evidence or it didn't happen.** "Tests pass" without the output is not a result. A check
   that didn't run is named, with the reason.
 - **Never weaken, skip, `.only` or delete a test to make a suite pass.** A failing test is a

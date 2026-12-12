@@ -15,6 +15,10 @@
   `board.mjs set <label> human "<question>"`, then stop; after the answer, `set <label> working`.
 - **At a `gate:` stop and wait for the human.** Every gate is a resume point: the state is on
   disk, so the human may `/clear`.
+- **Commit after the approval.** Once the human approves a gate, commit what this run changed
+  since the last commit with the `git-commit` skill: only this run's files, one logical change
+  per commit, message style from `CONTRIBUTING.md`. Nothing changed → no commit. Never before
+  the approval, never a push.
 - **Context checkpoint**: when `start` or `next` prints `context …k at a checkpoint`, end the
   turn and tell the human `/clear`, then `/<playbook> resume <component>`.
 - Notes name steps by label (**repair**, gate **approve drafts**), never by number.
