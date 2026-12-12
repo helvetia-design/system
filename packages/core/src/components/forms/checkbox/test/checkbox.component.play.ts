@@ -76,11 +76,17 @@ test.describe('disabled', () => {
     expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
-  test('should not fire dsFocus or dsBlur when disabled', async ({ page }) => {
+  test('should not fire dsFocus or dsBlur when focus and blur events reach a disabled native input', async ({
+    page,
+  }) => {
     await page.mount(`<ds-checkbox value="on" disabled>Checkbox</ds-checkbox>`)
     const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
     const focusSpy = await checkbox.el.spyOnEvent('dsFocus')
     const blurSpy = await checkbox.el.spyOnEvent('dsBlur')
+
+    await checkbox.nativeInput.dispatchEvent('focus')
+    await checkbox.nativeInput.dispatchEvent('blur')
+    await page.waitForChanges()
 
     expect(focusSpy).toHaveReceivedEventTimes(0)
     expect(blurSpy).toHaveReceivedEventTimes(0)
@@ -119,6 +125,22 @@ test.describe('readonly', () => {
     const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
 
     await checkbox.assertToBeDisabled()
+  })
+
+  test('should not fire dsFocus or dsBlur when focus and blur events reach a readonly native input', async ({
+    page,
+  }) => {
+    await page.mount(`<ds-checkbox value="on" readonly>Checkbox</ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+    const focusSpy = await checkbox.el.spyOnEvent('dsFocus')
+    const blurSpy = await checkbox.el.spyOnEvent('dsBlur')
+
+    await checkbox.nativeInput.dispatchEvent('focus')
+    await checkbox.nativeInput.dispatchEvent('blur')
+    await page.waitForChanges()
+
+    expect(focusSpy).toHaveReceivedEventTimes(0)
+    expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 })
 

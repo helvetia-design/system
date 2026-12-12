@@ -68,6 +68,64 @@ test.describe('component', () => {
   })
 })
 
+test.describe('allowed-key-press', () => {
+  test('should block keys outside the pattern and keep typing digits and Backspace working', async ({ page }) => {
+    await page.mount(`<ds-input label="Label" allowed-key-press="[0-9]"></ds-input>`)
+    const input = new DsInput(page.locator('ds-input'))
+
+    await input.nativeInput.focus()
+    await page.keyboard.press('a')
+    await input.assertValue('')
+
+    await page.keyboard.type('123')
+    await input.assertValue('123')
+
+    await page.keyboard.press('Backspace')
+    await input.assertValue('12')
+  })
+})
+
+test.describe('suffix', () => {
+  test('should show the suffix after blur and the plain value while focused', async ({ page }) => {
+    await page.mount(`<ds-input label="Label" suffix="CHF" value="10"></ds-input>`)
+    const input = new DsInput(page.locator('ds-input'))
+
+    await input.assertValue('10 CHF')
+
+    await input.nativeInput.focus()
+    await input.assertValue('10')
+
+    await input.blur()
+    await input.assertValue('10 CHF')
+  })
+})
+
+test.describe('debounce', () => {
+  test('should emit dsChange no earlier than the debounce delay after blur', async ({ page }) => {
+    await page.mount(`<ds-input label="Label" debounce="200"></ds-input>`)
+    const input = new DsInput(page.locator('ds-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+    await input.el.evaluate(el => {
+      const w = window as unknown as { changeAt: number[] }
+      w.changeAt = []
+      el.addEventListener('dsChange', () => w.changeAt.push(performance.now()))
+    })
+
+    await input.fill('hello')
+    const blurAt = await input.nativeInput.evaluate(el => {
+      const at = performance.now()
+      el.blur()
+      return at
+    })
+
+    await expect.poll(() => changeSpy.length).toBe(1)
+    const changeAt = await page.evaluate(() => (window as unknown as { changeAt: number[] }).changeAt)
+    expect(changeAt).toHaveLength(1)
+    expect(changeAt[0]! - blurAt).toBeGreaterThanOrEqual(190)
+    expect(changeSpy).toHaveReceivedEventDetail('hello')
+  })
+})
+
 test.describe('disabled', () => {
   test('native input should be disabled', async ({ page }) => {
     await page.mount(`<ds-input label="Label" value="Fixed" disabled></ds-input>`)
