@@ -11,11 +11,13 @@ const block = `## 1.2.0
 
 - **card**: New wide layout. ( [#2](https://x/2))
 
-- ⭐ **popup**: \`role\` is renamed to \`panelRole\`. ( [#4](https://x/4))
+- ⭐ ⚠️ **popup**: \`role\` is renamed to \`panelRole\`. ( [#4](https://x/4))
 
 ### Patch Changes
 
 - **card**: No longer clips. ( null)
+
+- **logo**: ⚠️ The default color is now \`primary\`. ( [#7](https://x/7))
 
 - **core**: Internal improvements. ( [#5](https://x/5))
 
@@ -26,13 +28,18 @@ const block = `## 1.2.0
 `
 
 describe('formatVersionBlock', () => {
-  it('groups lines by scope, lifts ⭐ lines into Highlights, lists a repeated line once', () => {
+  it('groups lines by scope, lifts ⭐ lines into Highlights and ⚠️ lines into Migration, lists a repeated line once', () => {
     expect(formatVersionBlock(block)).toBe(`## 1.2.0
 
 ### 🌟 Highlights
 
 - **card**: New \`href\` prop (see docs).
 - **popup**: \`role\` is renamed to \`panelRole\`.
+
+### ⚠️ Migration
+
+- **popup**: \`role\` is renamed to \`panelRole\`. ([#4](https://x/4))
+- **logo**: The default color is now \`primary\`. ([#7](https://x/7))
 
 ### ✨ Features
 
@@ -46,6 +53,7 @@ describe('formatVersionBlock', () => {
 
 - **card**: No longer clips.
 - **core**: Internal improvements. ([#5](https://x/5))
+- **logo**: The default color is now \`primary\`. ([#7](https://x/7))
 
 ### 🧱 Updated Dependencies
 

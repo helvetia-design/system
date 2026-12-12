@@ -7,7 +7,8 @@
  * `.changeset/my-changelog-config.js` (which are stripped from the final output).
  * Features/Fixes/Breaking lines are regrouped by their `**scope**:` label across changesets
  * (one list item per component), and lines a changeset marks with `⭐` are repeated on top
- * as `### 🌟 Highlights`.
+ * as `### 🌟 Highlights`. Lines marked `⚠️` (the consumer must act: rename, removal, changed
+ * default — whatever the bump) are repeated, with their link, in `### ⚠️ Migration` below it.
  *
  * The `## <version>` heading itself is left untouched (no date) — changesets/action reads
  * this file right after this script runs to build the Release PR description, and its
@@ -30,6 +31,9 @@ const HEADER_RENAMES = [
 ]
 
 const SECTION_ORDER = ['### 💥 Breaking Change', '### ✨ Features', '### 🩹 Fixes', '### 🧱 Updated Dependencies']
+
+// `⭐` / `⚠️` markers, in any order, before the `**scope**:` label or before the text.
+const MARKERS_RE = /^(?:(?:⭐|⚠\uFE0F?)\s*)+/u
 
 const AUTHOR_MARKER_RE = /<!-- author:([^>]*?) -->/g
 
@@ -71,9 +75,10 @@ const LINK_RE = /\s*\(\s(\[[^\]]*\]\([^)]*\)|null)\)$/
  * Regroups changeset bullets (one per changeset, one `**scope**: text` per line) into one
  * bullet per scope, sorted by scope. Every line keeps its changeset's PR/commit link.
  * `⭐` lines (before the label or before the text) are also pushed to `highlights`, without
- * the link. A text repeated within a scope ("Internal improvements.") is listed once.
+ * the link; `⚠️` lines to `migrations`, with it. A text repeated within a scope
+ * ("Internal improvements.") is listed once.
  */
-function groupByScope(bullets, highlights) {
+function groupByScope(bullets, highlights, migrations) {
   const groups = new Map()
   for (const bullet of bullets) {
     const [first, ...rest] = bullet
@@ -85,7 +90,8 @@ function groupByScope(bullets, highlights) {
     const suffix = link && link !== 'null' ? ` (${link})` : ''
     let entry
     for (const rawLine of [first.replace(LINK_RE, ''), ...rest]) {
-      const line = rawLine.replace(/^⭐\s*/, '')
+      const lead = rawLine.match(MARKERS_RE)?.[0] ?? ''
+      const line = rawLine.slice(lead.length)
       const [, scope, text] = line.match(SCOPED_RE) ?? []
       if (scope === undefined && entry) {
         entry.text += ` ${line}` // wrapped line of the previous entry
@@ -93,8 +99,10 @@ function groupByScope(bullets, highlights) {
       }
       const body = text ?? line
       const key = scope ?? 'core'
-      entry = { text: body.replace(/^⭐\s*/, ''), suffix }
-      if (line !== rawLine || body.startsWith('⭐')) highlights.push({ scope: key, entry })
+      const markers = lead + (body.match(MARKERS_RE)?.[0] ?? '')
+      entry = { text: body.replace(MARKERS_RE, ''), suffix }
+      if (markers.includes('⭐')) highlights.push({ scope: key, entry })
+      if (markers.includes('⚠')) migrations.push({ scope: key, entry })
       if (groups.get(key)?.some(e => e.text === entry.text)) continue
       groups.set(key, [...(groups.get(key) ?? []), entry])
     }
@@ -141,12 +149,18 @@ export function formatVersionBlock(block) {
   const preamble = renamed.slice(0, renamed.search(/^### /m) === -1 ? renamed.length : renamed.search(/^### /m))
   const parts = [preamble.trimEnd()]
   const highlights = []
+  const migrations = []
 
   for (const heading of SECTION_ORDER) {
     let bullets = (bySection.get(heading) ?? []).map(stripMarkers)
     if (bullets.length === 0) continue
-    if (heading !== '### 🧱 Updated Dependencies') bullets = groupByScope(bullets, highlights)
+    if (heading !== '### 🧱 Updated Dependencies') bullets = groupByScope(bullets, highlights, migrations)
     parts.push(`${heading}\n\n${bullets.join('\n')}`)
+  }
+
+  if (migrations.length > 0) {
+    const lines = migrations.map(({ scope, entry }) => `- **${scope}**: ${entry.text}${entry.suffix}`)
+    parts.splice(1, 0, `### ⚠️ Migration\n\n${lines.join('\n')}`)
   }
 
   if (highlights.length > 0) {

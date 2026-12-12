@@ -37,6 +37,7 @@ If the whole PR is internal (nothing in the Keep column), the changeset is exact
 - **No "Breaking:" label unless the bump is `major`.**
 - End each line with a period.
 - **Highlight: `⭐` at the start of the text** (`**card**: ⭐ New …`) repeats the line in the release's Highlights on top of the changelog. Only for a change most consumers will use or must act on: a new component, a headline feature, a breaking rename. At most one per changeset; most changesets have none.
+- **Migration: `⚠️` at the start of the text** (`**logo**: ⚠️ …`) marks a line the consumer must act on: every breaking change from Step 1, whatever the bump. The release repeats it in a Migration section that humans and upgrade agents read first, so the line itself must say what to do, with the old → new identifiers. A line can carry both: `⭐ ⚠️`. Deprecations get no `⚠️`: nothing breaks yet.
 
 ### Examples
 
@@ -67,8 +68,8 @@ If the whole PR is internal (nothing in the Keep column), the changeset is exact
 
 <!-- ✅ what changed, then what to do -->
 
-**badge**: The `variant` prop is renamed to `appearance`; values stay the same.
-**badge**: Replace `variant="solid"` with `appearance="solid"`.
+**badge**: ⚠️ The `variant` prop is renamed to `appearance`; values stay the same.
+**badge**: ⚠️ Replace `variant="solid"` with `appearance="solid"`.
 ```
 
 ## Workflow
@@ -139,7 +140,7 @@ Read the file as the upgrading developer and check:
 
 - [ ] Every line passes the Keep/Drop table.
 - [ ] One scope per line, at most two lines per scope, one sentence each.
-- [ ] Every breaking change from Step 1 is in the file with old → new identifiers, and the bump matches.
+- [ ] Every breaking change from Step 1 is in the file with old → new identifiers and `⚠️`, and the bump matches.
 - [ ] No token names, px values, file paths or mechanism words, except identifiers the consumer must rename.
 - [ ] The frontmatter is exactly `'@helvetia-design/core': <level>`.
 
@@ -154,4 +155,4 @@ Do not stage or commit it.
 ## Notes
 
 - All `@helvetia-design/*` packages are one fixed version group. The frontmatter is always `'@helvetia-design/core'`, even for changes in `packages/angular`, `packages/playwright` or `packages/skills`. Never add another package to the frontmatter.
-- At release, CI (`scripts/format-changelog.mjs`) regroups the lines of all changesets by their exact `**scope**` label — one list item per component — sorted by scope, so every line must make sense on its own and the order in the file does not matter. `**deps**:` changesets go into their own section.
+- At release, CI (`scripts/format-changelog.mjs`) regroups the lines of all changesets by their exact `**scope**` label — one list item per component — sorted by scope, so every line must make sense on its own and the order in the file does not matter. `**deps**:` changesets go into their own section. `⭐` lines are repeated in Highlights, `⚠️` lines in Migration, both on top.
