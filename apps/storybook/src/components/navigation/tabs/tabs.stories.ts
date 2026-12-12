@@ -117,8 +117,8 @@ export const Badge = Story({
   ...withRender(
     () => `
 <ds-tabs>
-  <ds-tab name="a"><ds-badge size="sm">3</ds-badge>Tab A</ds-tab>
-  <ds-tab name="b">Tab B<ds-badge>!</ds-badge></ds-tab>
+  <ds-tab name="a">Tab A<ds-badge size="sm" value="3" label="3 unread messages"></ds-badge></ds-tab>
+  <ds-tab name="b">Tab B<ds-badge size="sm" color="danger" value="12" label="12 open alerts"></ds-badge></ds-tab>
   <ds-tab name="c">Tab C</ds-tab>
   <ds-tab-panel for="a">Content A</ds-tab-panel>
   <ds-tab-panel for="b">Content B</ds-tab-panel>

@@ -236,8 +236,8 @@ An independent DS component, with its own component folder, that another compone
 _Avoid_: child component, inner component
 
 **Attachment**:
-An optional nested component that its host positions out of flow on the host's own box, e.g. `ds-badge` on the top-right corner of `ds-button`, `ds-tab` or `ds-card`. Optional means it can be present or absent — slotted by the consumer, or rendered by the host behind a prop. The host owns the placement; the attachment owns only its own look. Declared on the host with an `@attachment` JSDoc tag. A nested component that is always present at a fixed place is not an attachment.
-_Avoid_: anchor, overlay, positioned slot, badge slot
+An optional nested component that its host positions out of flow on the host's own box, e.g. `ds-badge` on the top-right corner of `ds-card` or `ds-status-label`, or a `ds-status-label` / `ds-tag` on the top edge of `ds-card`. A `ds-badge` in `ds-button` or `ds-tab` is not an attachment: it sits inline after the label, in the flow. Optional means it can be present or absent — slotted by the consumer, or rendered by the host behind a prop. The host owns the placement; the attachment owns only its own look. Declared on the host with an `@attachment` JSDoc tag. A nested component that is always present at a fixed place is not an attachment.
+_Avoid_: anchor, overlay, positioned slot
 
 **Inverted**:
 A component shown on a dark surface. It is a state of the surface, not a color: it combines with any color the component offers, and every color has its own inverted look (see [ADR-0038](../../docs/adr/0038-inverted-is-not-a-color.md)). Inside an **Inverted surface** a component takes its inverted look by itself; the `inverted` prop stays for anywhere else.
@@ -277,7 +277,7 @@ folder listing, Storybook sidebar, docs. There are seven categories:
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `actions`    | brand-button, button, close, link                                                                                                                       |
 | `forms`      | checkbox, counter, datepicker, file-upload, form, input, label, number-input, phone-input, radio, segment, select, slider, textarea, time-input, toggle |
-| `indicators` | badge, hint, notification, progress-bar, spinner, tag                                                                                                   |
+| `indicators` | badge, hint, notification, progress-bar, spinner, status-label, tag                                                                                     |
 | `media`      | brand-icon, icon, logo, picture, shape                                                                                                                  |
 | `navigation` | app-navbar, pagination, steps, tabs                                                                                                                     |
 | `overlays`   | alert, drawer, modal, popup, sheet, tooltip                                                                                                             |

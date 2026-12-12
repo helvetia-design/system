@@ -3,12 +3,14 @@ import { Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
 import {
   CARD_ALIGNMENTS,
   CARD_IMAGE_TEASERS,
+  CARD_LABEL_POSITIONS,
   CARD_SPACES,
   CARD_COLORS,
   type CardAlignment,
   type CardImageTeaser,
   type CardSpace,
   type CardColor,
+  type CardLabelPosition,
 } from './card.interfaces'
 import { DsComponentInterface } from '@global'
 import { HTMLStencilElement } from '@stencil/core/internal'
@@ -21,10 +23,10 @@ import { BUTTON_TARGETS, type ButtonTarget } from '../../actions/button/button.i
  * @slot picture - Image shown above the card, used with image-teaser.
  * @part card - The card container element.
  * @part link - The link stretched over the whole card, only rendered if `href` is set.
- * @attachment ds-badge top-right - Optional badge as the first child of the default slot, centered on the card's top-right corner.
- * @attachment ds-tag top-left position=left - Optional tag as the first child of the default slot, centered on the card's top edge, aligned left.
- * @attachment ds-tag top-center position=center - Optional tag as the first child of the default slot, centered on the card's top edge.
- * @attachment ds-tag top-right position=right - Optional tag as the first child of the default slot, centered on the card's top edge, aligned right.
+ * @slot badge - A `ds-badge`, pinned to the card's top-right corner. Read after the content.
+ * @slot label - A `ds-status-label` (e.g. Bestseller) or `ds-tag` on the card's top edge, placed by `labelPosition`. Read before the content.
+ * @attachment ds-badge top-right - Optional badge in the `badge` slot, centered on the card's top-right corner.
+ * @attachment ds-status-label top-edge - Optional status label or tag in the `label` slot, centered on the card's top edge.
  */
 @Component({
   tag: 'ds-card',
@@ -119,6 +121,13 @@ export class Card implements DsComponentInterface {
   readonly space?: CardSpace
 
   /**
+   * Where the `label` slot sits on the card's top edge.
+   */
+  @Prop()
+  @OneOf(CARD_LABEL_POSITIONS)
+  readonly labelPosition: CardLabelPosition = 'left'
+
+  /**
    * Defines the color of the card.
    */
   @Prop()
@@ -197,9 +206,12 @@ export class Card implements DsComponentInterface {
           class={{
             [`is-fullheight`]: this.fullheight,
             [`align-${this.align}`]: hasValue(this.align),
+            [`label-${this.labelPosition}`]: hasValue(this.labelPosition),
           }}
         >
+          <slot name="label"></slot>
           <slot></slot>
+          <slot name="badge"></slot>
         </article>
         {hasLink && (
           <a

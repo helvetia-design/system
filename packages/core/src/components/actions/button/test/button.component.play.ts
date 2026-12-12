@@ -1,5 +1,6 @@
 import { BUTTON_COLORS } from '../button.interfaces'
 import {
+  DsBadge,
   DsButton,
   DsPage,
   expect,
@@ -457,6 +458,43 @@ test.describe('component', () => {
     expect(last!.y).toBe(first!.y)
     expect(first!.width).toBeLessThan(group!.width)
     expect(last!.width).toBeLessThan(group!.width)
+  })
+})
+
+test.describe('label wrapper', () => {
+  test('stays a plain inline span without a badge, so no-wrap ellipsis keeps working', async ({ page }) => {
+    await page.mount(
+      `<div style="width: 120px"><ds-button no-wrap>Kfz-Haftpflichtversicherungsbeitragsrueckerstattung</ds-button></div>`,
+    )
+
+    await expect(page.locator('ds-button [part="label"]')).not.toHaveCSS('display', 'flex')
+  })
+
+  test('becomes a flex row once a badge is slotted', async ({ page }) => {
+    await page.mount(`<ds-button>Inbox<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-button>`)
+
+    await expect(page.locator('ds-button [part="label"]')).toHaveCSS('display', 'flex')
+  })
+})
+
+test.describe('inline badge', () => {
+  // seam 15
+  test('a badge without color sits inline after the label and is tinted', async ({ page }) => {
+    await page.mount(`<ds-button>Inbox<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-button>`)
+    const badge = new DsBadge(page.locator('ds-badge'))
+
+    await badge.assertInlineIn(page.locator('ds-button'))
+    await badge.assertTinted()
+  })
+
+  test('color="danger" keeps the solid badge', async ({ page }) => {
+    await page.mount(
+      `<ds-button>Inbox<ds-badge size="sm" color="danger" value="3" label="3 unread"></ds-badge></ds-button>`,
+    )
+    const badge = new DsBadge(page.locator('ds-badge'))
+
+    await badge.assertInlineIn(page.locator('ds-button'))
+    await badge.assertSolid()
   })
 })
 

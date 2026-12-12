@@ -77,8 +77,8 @@ BasicHtml.storyName = '🌍 Basic'
 export const Tile = Story({
   ...withRender(
     ({ slot }) => `
-<ds-card tile>
-  <ds-tag position="right" color="yellow" size="sm">Discount</ds-tag>
+<ds-card tile label-position="right">
+  <ds-tag slot="label" color="yellow-dark" size="sm">Discount</ds-tag>
   <ds-card-header>
     <ds-brand-icon tile size="sm" svg='${BrandIconSavingComfortKidsTangerine}' color="yellow"></ds-brand-icon>
     <ds-card-title>Tile</ds-card-title>
@@ -97,7 +97,6 @@ export const TileHtml = Story({
   ...withRender(
     ({ slot }) => `
 <article class="ds-card is-tile">
-  <span class="ds-tag is-right is-yellow is-sm">Discount</span>
   <header class="ds-card-header">
     <ds-brand-icon size="sm" tile svg='${BrandIconSavingComfortKidsTangerine}' color="yellow"></ds-brand-icon>
     <h3 class="ds-title">Tile</h3>
@@ -399,8 +398,8 @@ export const Fullheight = Story({
     () => `
 <div class="ds-grid">
   <div class="ds-col is-one-third">
-    <ds-card color="purple" fullheight>
-      <ds-tag color="purple-dark" position="left">BESTSELLER</ds-tag>
+    <ds-card color="purple" fullheight label-position="left">
+      <ds-status-label slot="label" color="purple-dark" icon="star-full" size="sm">Bestseller</ds-status-label>
       <ds-card-content>
         <div class="ds-stack align-center">
           <ds-brand-icon svg='${BrandIconInvestSaveChfPurple}'></ds-brand-icon>
@@ -418,8 +417,8 @@ export const Fullheight = Story({
     </ds-card>
   </div>
   <div class="ds-col is-one-third">
-    <ds-card color="yellow" fullheight>
-      <ds-tag color="yellow-dark" position="center">BESTSELLER</ds-tag>
+    <ds-card color="yellow" fullheight label-position="center">
+      <ds-status-label slot="label" color="yellow-dark" icon="star-full" size="sm">Bestseller</ds-status-label>
       <ds-card-content>
         <div class="ds-stack align-center">
           <ds-brand-icon svg='${BrandIconSavingComfortKidsTangerine}'></ds-brand-icon>
@@ -435,8 +434,8 @@ export const Fullheight = Story({
     </ds-card>
   </div>
   <div class="ds-col is-one-third">
-    <ds-card color="red" fullheight>
-      <ds-tag color="red-dark" position="right">BESTSELLER</ds-tag>
+    <ds-card color="red" fullheight label-position="right">
+      <ds-status-label slot="label" color="red-dark" icon="star-full" size="sm">Bestseller</ds-status-label>
       <ds-card-content>
         <div class="ds-stack align-center">
           <ds-brand-icon svg='${BrandIconInvestSaveChfRed}'></ds-brand-icon>
@@ -464,7 +463,6 @@ export const FullheightHtml = Story({
 <div class="ds-grid">
   <div class="ds-col is-one-third">
     <article class="ds-card is-purple is-fullheight">
-      <span class="ds-tag is-purple-dark is-left">BESTSELLER</span>
       <div class="ds-card-content ds-stack align-center">
         <ds-brand-icon svg='${BrandIconInvestSaveChfPurple}'></ds-brand-icon>
         <div class="ds-stack-content align-top-center">
@@ -479,7 +477,6 @@ export const FullheightHtml = Story({
   </div>
   <div class="ds-col is-one-third">
     <article class="ds-card is-yellow is-fullheight">
-      <span class="ds-tag is-yellow-dark is-center">BESTSELLER</span>
       <div class="ds-card-content ds-stack align-center">
         <ds-brand-icon svg='${BrandIconSavingComfortKidsTangerine}'></ds-brand-icon>
         <div class="ds-stack-content align-top-center">
@@ -492,7 +489,6 @@ export const FullheightHtml = Story({
   </div>
   <div class="ds-col is-one-third">
     <article class="ds-card is-red is-fullheight">
-      <span class="ds-tag is-red-dark is-right">BESTSELLER</span>
       <div class="ds-card-content ds-stack align-center">
         <ds-brand-icon svg='${BrandIconInvestSaveChfRed}'></ds-brand-icon>
         <div class="ds-stack-content align-top-center">
@@ -836,3 +832,30 @@ export const ImageTeaserHtml = Story({
   ),
 })
 ImageTeaserHtml.storyName = '🌍 Image Teaser'
+
+// Label and badge slots
+// ------------------------------------------------------
+
+export const LabelAndBadge = Story({
+  ...withRender(
+    () => `
+<div class="ds-stack">
+  <ds-card>
+    <ds-status-label slot="label" color="green-dark" icon="star-full" size="sm">Bestseller</ds-status-label>
+    <ds-badge slot="badge" size="sm" value="3" label="3 new offers"></ds-badge>
+    <ds-card-header>
+      <ds-card-title>Home contentsversicherung</ds-card-title>
+    </ds-card-header>
+    <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
+  </ds-card>
+  <ds-card label-position="center">
+    <ds-tag slot="label" color="purple-light">Good to know</ds-tag>
+    <ds-card-header>
+      <ds-card-title>Tips for filing a claim</ds-card-title>
+    </ds-card-header>
+    <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
+  </ds-card>
+</div>`,
+  ),
+})
+LabelAndBadge.storyName = '🧩 Label and Badge'

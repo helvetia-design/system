@@ -3,10 +3,16 @@ export const TAG = 'badge'
 export const VARIANTS = [
   'basic',
   'colors',
+  'colors-icon',
   'sizes',
-  'icon',
+  'sizes-icon',
+  'dot',
+  'max',
+  'pyramid',
+  'attention',
   'list',
-  'card-position',
-  'button-position',
-  'tabs-position',
-]
+  'in-button',
+  'in-tabs',
+  'in-card',
+  'stress',
+] as const

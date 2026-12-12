@@ -20,6 +20,10 @@
     @include vars.local(close-color-icon, var(--ds-close-primary-color-icon-base));
 
     @include vars.local(close-color-focus, var(--ds-alias-interaction-focus-color-base));
+    @include vars.local(
+      close-focus-ring,
+      (var(--ds-alias-interaction-focus-color-border) 0 0 0 2px, var(--_close-color-focus) 0 0 0 5px)
+    );
 
     @include vars.local(close-radius, var(--ds-close-radius));
     @include vars.local(close-size-icon, var(--ds-close-size-base));
@@ -98,7 +102,9 @@
       &:focus-visible,
       &.is-focused {
         &:not(:active) {
-          @include focus-shadow(var(--_close-color-focus));
+          @include hover {
+            box-shadow: var(--_close-focus-ring) !important;
+          }
         }
       }
     }

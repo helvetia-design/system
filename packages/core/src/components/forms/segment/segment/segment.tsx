@@ -22,6 +22,7 @@ import {
   isDescendant,
   isOutside,
   ListenToResize,
+  hasValue,
   Type,
   watchInvalidTextSlot,
   setFormValue,
@@ -387,6 +388,8 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
           description: item.description,
           icon: item.icon,
           svg: item.svg,
+          badge: item.badge,
+          badgeLabel: item.badgeLabel,
         }
       })
       this.updateLayout()
@@ -482,7 +485,19 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
         <div id="group">
           <div id="pill"></div>
           {this.items.map(item => {
+            // After the text, in the flow (icon-only: floating at the end, there is no text to overlap)
+            const badge = hasValue(item.badge) ? (
+              <ds-badge
+                class={{ 'is-floating': this.iconOnly }}
+                size="sm"
+                value={item.badge}
+                label={item.badgeLabel}
+              ></ds-badge>
+            ) : (
+              ''
+            )
             const name = item.description ? `${item.label}, ${item.description}` : item.label
+
             return (
               <label
                 key={item.value}
@@ -491,7 +506,12 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
                 }}
                 aria-invalid={isInvalid ? 'true' : null}
                 aria-disabled={this.isDisabled ? 'true' : null}
-                {...(this.iconOnly ? { 'aria-label': name, 'title': name } : {})}
+                {...(this.iconOnly
+                  ? {
+                      'aria-label': `${name}${hasValue(item.badge) ? ` ${item.badgeLabel || item.badge}` : ''}`,
+                      'title': name,
+                    }
+                  : {})}
               >
                 <input
                   type="radio"
@@ -508,10 +528,14 @@ export class Segment implements DsComponentInterface, Omit<FieldInterface, 'colo
                 {item.svg && <ds-icon svg={item.svg}></ds-icon>}
                 {!this.iconOnly && (
                   <span id="content">
-                    <span>{item.label}</span>
+                    <span class="item-label">
+                      {item.label}
+                      {badge}
+                    </span>
                     {item.description && <span class="description">{item.description}</span>}
                   </span>
                 )}
+                {this.iconOnly && badge}
               </label>
             )
           })}

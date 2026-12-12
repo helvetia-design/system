@@ -6,6 +6,11 @@ export interface BadgeCellRendererOptions<TData = unknown, TValue = unknown> {
   readonly size?: string
   /** `ds-badge` `color` attribute, or a function deriving it from the cell's params. */
   readonly color?: CellValueOrFn<TData, TValue, string>
+  /**
+   * `ds-badge` `label` attribute: visually hidden accessible text such as "3 open claims", or a function
+   * deriving it from the cell's params. A badge showing a number should have one.
+   */
+  readonly label?: CellValueOrFn<TData, TValue, string | undefined>
   /** `ds-badge` `icon` attribute, or a function deriving it from the cell's params. */
   readonly icon?: CellValueOrFn<TData, TValue, string | undefined>
   /**
@@ -24,6 +29,7 @@ export interface BadgeCellRendererOptions<TData = unknown, TValue = unknown> {
  *   field: 'openClaims',
  *   cellRenderer: createBadgeCellRenderer<Policy>({
  *     color: 'danger',
+ *     label: params => `${params.value} open claims`,
  *   }),
  * }
  * ```
@@ -40,7 +46,8 @@ export function createBadgeCellRenderer<TData = unknown, TValue = unknown>(
     }
 
     const badge = document.createElement('ds-badge')
-    badge.textContent = String(params.value)
+    // `ds-badge` has no default slot: the number is its `value` attribute
+    badge.setAttribute('value', String(params.value))
     if (options.size) {
       badge.setAttribute('size', options.size)
     }
@@ -48,6 +55,11 @@ export function createBadgeCellRenderer<TData = unknown, TValue = unknown>(
     const color = resolve(options.color, params)
     if (color) {
       badge.setAttribute('color', color)
+    }
+
+    const label = resolve(options.label, params)
+    if (label) {
+      badge.setAttribute('label', label)
     }
 
     const icon = resolve(options.icon, params)

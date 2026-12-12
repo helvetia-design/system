@@ -22,8 +22,8 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
     pageTitle="Components/Indicators/Badge"
   >
     <ds-stack>
-      <ds-badge>42</ds-badge>
-      <ds-badge color="success" icon="check"></ds-badge>
+      <ds-badge value="42" label="42 unread"></ds-badge>
+      <ds-badge color="primary" icon="bell" label="New"></ds-badge>
     </ds-stack>
   </GridComponent>
   <GridComponent
@@ -79,13 +79,23 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
   </GridComponent>
   <GridComponent
     scale="1.2"
+    label="Status label"
+    component="status-label"
+    pageTitle="Components/Indicators/Status-label"
+  >
+    <ds-status-label color="success" icon="check">
+      Paid
+    </ds-status-label>
+  </GridComponent>
+  <GridComponent
+    scale="1.2"
     label="Tag"
     component="tag"
     pageTitle="Components/Indicators/Tag"
   >
     <ds-stack>
       <ds-tag color="primary">Blueberry</ds-tag>
-      <ds-tag closable color="red">
+      <ds-tag closable color="red-light">
         Apple
       </ds-tag>
     </ds-stack>

@@ -14,171 +14,52 @@
   </head>
   <body>
     <main class="ds-container">
-      <!-- Basic Style -->
       <section data-testid="basic">
         <span>Basic</span>
-        <span class="ds-tag">Tag</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <span class="ds-tag">Tag</span>
+        </div>
       </section>
 
-      <!-- Variants -->
-      <section data-testid="variants">
-        <span>Variants</span>
-        <span class="ds-tag is-purple-light">
-          Title
-          <span class="ds-text is-regular is-primary-light">Subtitle</span>
-        </span>
-        <span class="ds-tag is-purple-light">
-          <ds-icon name="info-circle"></ds-icon>
-          Title
-        </span>
-        <br />
-        <br />
-        <span class="ds-tag is-sm is-purple-light">
-          Title
-          <span class="ds-text is-regular is-primary-light">Subtitle</span>
-        </span>
-        <span class="ds-tag is-sm is-purple-light">
-          <ds-icon name="info-circle"></ds-icon>
-          <b>Title</b>
-        </span>
-      </section>
-
-      <!-- Closeable-->
-      <section data-testid="closeable">
-        <span>Closeable</span>
-        <span class="ds-tag">
-          Tag
-          <ds-close></ds-close>
-        </span>
-      </section>
-
-      <!-- Sizes -->
-      <section data-testid="sizes">
-        <span>Sizes</span>
-        <span class="ds-tag is-sm">
-          Small
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag">
-          Normal
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-md">
-          Medium
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-lg">
-          Large
-          <ds-close></ds-close>
-        </span>
-      </section>
-
-      <!-- Colors-->
       <section data-testid="colors">
         <span>Colors</span>
-        <span class="ds-tag">
-          <ds-icon name="info-circle"></ds-icon>
-          base
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-primary">
-          <ds-icon name="info-circle"></ds-icon>
-          primary
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-grey">
-          <ds-icon name="info-circle"></ds-icon>
-          grey
-          <ds-close></ds-close>
-        </span>
-        <br />
-        <br />
-        <span class="ds-tag is-info">
-          <ds-icon name="info-circle"></ds-icon>
-          info
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-success">
-          <ds-icon name="info-circle"></ds-icon>
-          success
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-warning">
-          <ds-icon name="info-circle"></ds-icon>
-          warning
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-danger">
-          <ds-icon name="info-circle"></ds-icon>
-          danger
-          <ds-close></ds-close>
-        </span>
-        <br />
-        <br />
-        <span class="ds-tag is-purple-dark">
-          <ds-icon name="info-circle"></ds-icon>
-          purple dark
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-red-dark">
-          <ds-icon name="info-circle"></ds-icon>
-          red dark
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-yellow-dark">
-          <ds-icon name="info-circle"></ds-icon>
-          yellow dark
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-green-dark">
-          <ds-icon name="info-circle"></ds-icon>
-          green dark
-          <ds-close></ds-close>
-        </span>
-        <br />
-        <br />
-        <span class="ds-tag is-purple">
-          <ds-icon name="info-circle"></ds-icon>
-          purple
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-red">
-          <ds-icon name="info-circle"></ds-icon>
-          red
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-yellow">
-          <ds-icon name="info-circle"></ds-icon>
-          yellow
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-green">
-          <ds-icon name="info-circle"></ds-icon>
-          green
-          <ds-close></ds-close>
-        </span>
-        <br />
-        <br />
-        <span class="ds-tag is-purple-light">
-          <ds-icon name="info-circle"></ds-icon>
-          purple light
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-red-light">
-          <ds-icon name="info-circle"></ds-icon>
-          red light
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-yellow-light">
-          <ds-icon name="info-circle"></ds-icon>
-          yellow light
-          <ds-close></ds-close>
-        </span>
-        <span class="ds-tag is-green-light">
-          <ds-icon name="info-circle"></ds-icon>
-          green light
-          <ds-close></ds-close>
-        </span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <span class="ds-tag is-grey">grey</span>
+          <span class="ds-tag is-primary">primary</span>
+          <span class="ds-tag is-purple-light">purple-light</span>
+          <span class="ds-tag is-red-light">red-light</span>
+          <span class="ds-tag is-yellow-light">yellow-light</span>
+          <span class="ds-tag is-green-light">green-light</span>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <span class="ds-tag is-purple-dark">purple-dark</span>
+          <span class="ds-tag is-red-dark">red-dark</span>
+          <span class="ds-tag is-yellow-dark">yellow-dark</span>
+          <span class="ds-tag is-green-dark">green-dark</span>
+        </div>
+      </section>
+
+      <section data-testid="sizes">
+        <span>Sizes</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <span class="ds-tag is-sm">sm</span>
+          <span class="ds-tag is-base">base</span>
+          <span class="ds-tag is-lg">lg</span>
+        </div>
+      </section>
+
+      <section data-testid="truncated">
+        <span>Truncated</span>
+        <div style="width: 8rem"><span class="ds-tag">Kfz-Haftpflichtversicherungsbeitragsrückerstattung</span></div>
+      </section>
+
+      <section data-testid="stress">
+        <span>Stress</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <span class="ds-tag">Kfz-Haftpflichtversicherungsbeitragsrückerstattung</span>
+          <span class="ds-tag">A long multi-word label that must stay on one line</span>
+          <span class="ds-tag">1</span>
+        </div>
       </section>
     </main>
   </body>

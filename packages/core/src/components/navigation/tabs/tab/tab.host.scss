@@ -84,13 +84,23 @@ a.is-selected {
   }
 }
 
-// Badge — positioned at top-right of the text area, offset by half its own height
-span ::slotted(ds-badge.is-sm),
-a ::slotted(ds-badge.is-sm) {
-  position: absolute;
-  top: calc(var(--_tabs-tab-badge-size));
-  right: 0;
-  transform: translateY(-50%);
+// Badge — inline after the label; without a `color` it is tinted with the selected tab color (20%), so an
+// unselected tab keeps a blue badge. `color="danger"` keeps the solid badge.
+span ::slotted(ds-badge:not([color]):not(.is-dot)),
+a ::slotted(ds-badge:not([color]):not(.is-dot)) {
+  --badge-color-background: color-mix(
+    in srgb,
+    var(--_tabs-tab-selected-color-base) var(--ds-tabs-tab-badge-color-background-mix),
+    transparent
+  );
+  --badge-color-text: var(--_tabs-tab-selected-color-base);
+  --badge-icon-color: var(--_tabs-tab-selected-color-base);
+}
+
+// A dot stays solid danger; on a dark (inverted) tab it gets a white ring
+:host(.is-inverted) ::slotted(ds-badge.is-dot) {
+  --badge-dot-ring-width: var(--ds-tabs-tab-badge-dot-ring-size);
+  --badge-dot-ring-color: var(--ds-tabs-tab-badge-dot-ring-color);
 }
 
 // Icon color follows tab text color in all states.

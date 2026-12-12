@@ -1,12 +1,5 @@
-import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks'
-import {
-  Banner,
-  BannerTabs,
-  Code,
-  Footer,
-  Lead,
-  UsageExamples,
-} from '../../../../.storybook/blocks'
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, Footer, UsageExamples } from '../../../../.storybook/blocks'
 import * as TagStories from './tag.stories'
 import { TAG_DOC_CONFIG, getTagTabs } from './tag.doc-config'
 
@@ -17,21 +10,30 @@ import { TAG_DOC_CONFIG, getTagTabs } from './tag.doc-config'
   tabs={getTagTabs('usage')}
 />
 
+## Tag, status label or badge
+
+Pick by meaning. Each of the three answers one question.
+
+| Component         | Answers               | Use it for                                                                      |
+| ----------------- | --------------------- | ------------------------------------------------------------------------------- |
+| `ds-tag`          | What is it?           | A category, a removable choice, a filter toggle, a box label ("Tip"). Often several. |
+| `ds-status-label` | What state?           | "Paid", "Pending", "Overdue". One per item, never clickable.                    |
+| `ds-badge`        | How many / look here? | A number, a dot or an icon. Never a text status.                                |
+
 ## When to Use
 
-- Display categories or classifications for content
-- Show skill tags or technology labels
-- Indicate status or priority levels
-- Filter or organize items by attribute
-- Display removable tokens in an input field
-- Show badges or labels for user-generated content
+- Name the category or topic of content ("Auto", "Home contents")
+- Let users toggle a filter (`selectable`) or remove a choice (`closable`)
+- Label a box with a short hint such as "Good to know"
+- Show a count next to the name of a category (`count`)
 
 ## When NOT to Use
 
-- For standalone buttons or navigation elements — use the button component instead
-- To display primary action calls-to-action — buttons are more prominent
-- For important alerts or critical information — use notification or alert components
-- As large block-level containers — tags are intended to be compact inline elements
+- For the state of an item ("Paid", "Overdue") — use `ds-status-label`
+- For a count on a button, tab or list step, or an unread dot — use `ds-badge`
+- For actions or navigation — use `ds-button`
+- For messages the user must notice — use `ds-notification`
+- As large block-level containers — tags are compact inline elements
 
 ## Do's and Don'ts
 
@@ -66,35 +68,81 @@ Keep tag content short and concise. Use single words or short phrases that quick
   ]}
 />
 
-### Color and Semantic Meaning
+### Meaning
 
-Use different tag colors to convey semantic meaning or category. Be consistent across your application.
+A tag says what something is. A state belongs in a status label, because it comes with its own colors and is never clickable.
 
 <UsageExamples
   items={[
     {
       type: 'correct',
-      title: 'Correct: Consistent semantic colors',
+      title: 'Correct: Tag for a category, status label for a state',
       content: (
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <ds-tag color="success">Active</ds-tag>
-          <ds-tag color="warning">Pending</ds-tag>
-          <ds-tag color="danger">Closed</ds-tag>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <ds-tag color="purple-light">Auto</ds-tag>
+          <ds-status-label color="success" icon="check">Paid</ds-status-label>
         </div>
       ),
-      description: 'Colors consistently map to status meanings',
+      description: 'Each component answers its own question',
     },
     {
       type: 'incorrect',
-      title: 'Incorrect: Random color usage',
+      title: 'Incorrect: Tag for a state',
       content: (
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <ds-tag color="warning">Active</ds-tag>
-          <ds-tag color="danger">Pending</ds-tag>
-          <ds-tag color="success">Closed</ds-tag>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <ds-tag color="green-dark">Paid</ds-tag>
+          <ds-tag color="red-dark">Overdue</ds-tag>
         </div>
       ),
-      description: 'Colors don\'t match status meanings',
+      description: 'States need a status label. The tag colors `success`, `info`, `warning` and `danger` are gone',
+    },
+  ]}
+/>
+
+### Choices
+
+Selectable tags toggle a filter, closable tags remove a choice. The two do not combine.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Selectable tags for a filter',
+      content: (
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <ds-tag selectable selected>Auto</ds-tag>
+          <ds-tag selectable>Home contents</ds-tag>
+          <ds-tag selectable>Liability</ds-tag>
+        </div>
+      ),
+      description: 'Selected is blue with a check, so the state is not only color',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Selectable and closable together',
+      content: <ds-tag selectable closable>Auto</ds-tag>,
+      description: 'Selectable wins, the remove button is not shown and a console warning is logged',
+    },
+  ]}
+/>
+
+### Count
+
+Put a number next to the tag text with `count`, not as a second tag.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Count segment',
+      content: <ds-tag color="purple-light" count={12}>Auto</ds-tag>,
+      description: 'Screen readers read "Auto 12"',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Large tag with a count',
+      content: <ds-tag size="lg" color="purple-light" count={12}>Auto</ds-tag>,
+      description: 'The large size is display-only, the count is ignored and a warning is logged',
     },
   ]}
 />

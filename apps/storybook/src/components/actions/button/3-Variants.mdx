@@ -128,4 +128,12 @@ An `<a>` element styled as a button using the `.button.is-link` class. Use when 
 
 <CanvasWithCodePen of={ButtonStories.LinkButton} />
 
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ButtonStories.WithBadge}></StoryHeading>
+
+A `ds-badge` in the default slot sits inline after the label. Put it after the label text in the markup, because the markup order is the reading order and the badge becomes part of the button name. tinted with the button's text color, so it works on every button color including inverted, alert, disabled and loading. `color="danger"` keeps the solid red. Set `size="sm"` and a `label`, and write the count into `a11y-label` if you use one, because it replaces the button's name.
+
+<CanvasWithCodePen of={ButtonStories.WithBadge} />
+
 <Footer />

@@ -5,9 +5,7 @@ import { TAG, VARIANTS } from './badge.variants'
 const baseline = visualBaseline(TAG)
 const PAGE_URL = `/components/indicators/${TAG}/test/${TAG}.visual.html`
 
-const FIXME: Record<string, string> = {
-  'tabs-position': 'SSR: ds-tabs is taller than the client render before and after hydration (#326)',
-}
+const FIXME: Record<string, string> = {}
 
 test.describe('ssr', () => {
   VARIANTS.forEach(variant => {

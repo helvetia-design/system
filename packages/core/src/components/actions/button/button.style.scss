@@ -190,26 +190,31 @@ $host-selector: ('#button');
 }
 
 //
-// Badge Position
+// Inline badge
 // --------------------------------
+// A slotted `ds-badge` sits inline after the label. Without a `color` it is tinted with the button text color
+// (20%); `color="danger"` keeps the solid badge.
 
 @include hybrid.host($use-host) {
-  :host ::slotted(ds-badge),
-  :host ::slotted(.ds-badge) {
-    // ds-token-check: intentional — badge overlap offset is structural positioning
-    --badge-position: absolute;
-    --badge-top: -0.5rem;
-    --badge-right: -0.5rem;
+  // Only with a badge: a flex label would break the `no-wrap` ellipsis. The badge must follow the text in the DOM.
+  :host(.has-badge) [part='label'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--_button-gap);
   }
-}
 
-@include hybrid.styles($css-selector, $use-host) {
-  .ds-badge,
-  ds-badge {
-    // ds-token-check: intentional — badge overlap offset is structural positioning
-    --badge-position: absolute;
-    --badge-top: -0.5rem;
-    --badge-right: -0.5rem;
+  :host ::slotted(ds-badge:not([color]):not(.is-dot)) {
+    --badge-color-background: color-mix(in srgb, currentColor var(--ds-button-badge-color-background-mix), transparent);
+    --badge-color-text: currentColor;
+    --badge-icon-color: currentColor;
+  }
+
+  // A dot stays solid danger; on a dark (inverted) button it gets a white ring
+  @include surface.host-inverted {
+    ::slotted(ds-badge.is-dot) {
+      --badge-dot-ring-width: var(--ds-button-badge-dot-ring-size);
+      --badge-dot-ring-color: var(--ds-button-badge-dot-ring-color);
+    }
   }
 }
 

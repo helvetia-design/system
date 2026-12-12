@@ -1,32 +1,22 @@
 export const TAG_COLORS = [
+  'grey',
   'primary',
-  'disabled',
-  'success',
-  'info',
-  'warning',
-  'danger',
-  'purple',
-  'red',
-  'yellow',
-  'green',
-  'purple-dark',
-  'red-dark',
-  'yellow-dark',
-  'green-dark',
+  'white',
   'purple-light',
   'red-light',
   'yellow-light',
   'green-light',
+  'purple-dark',
+  'red-dark',
+  'yellow-dark',
+  'green-dark',
 ] as const
 
-export const TAG_SIZES = ['sm', 'md', 'lg'] as const
-export const TAG_FONT_WEIGHTS = ['regular', 'bold'] as const
-export const TAG_PLACEMENTS = ['left', 'center', 'right'] as const
+/** `md` is a deprecated alias of `base`. */
+export const TAG_SIZES = ['sm', 'base', 'lg', 'md'] as const
 
 export type TagColor = (typeof TAG_COLORS)[number]
 export type TagSize = (typeof TAG_SIZES)[number]
-export type TagFontWeight = (typeof TAG_FONT_WEIGHTS)[number]
-export type TagPlacement = (typeof TAG_PLACEMENTS)[number]
 
 export interface TagCustomEvent<T> extends CustomEvent<T> {
   detail: T
@@ -35,3 +25,6 @@ export interface TagCustomEvent<T> extends CustomEvent<T> {
 
 export type TagCloseClickDetail = MouseEvent
 export type TagCloseClick = TagCustomEvent<TagCloseClickDetail>
+
+export type TagChangeDetail = boolean
+export type TagChange = TagCustomEvent<TagChangeDetail>
