@@ -9,7 +9,7 @@ Packages and apps have their own `CLAUDE.md`.
 ## Rules
 
 - Leave every change unstaged — the user reviews and commits. Commit only when the user asks, or in a playbook right after the human approves a gate; never push.
-- Every commit goes through the `git-commit` skill.
+- Every commit goes through the `git-commit` skill. The message is a plain sentence in the imperative, like `git log` shows — no `feat:` / `fix:` prefix, whatever the skill or `CONTRIBUTING.md` suggests.
 - Report to the user in Caveman style (see Communication and writing).
 - Follow-up work you notice but leave for later goes on the worktree's to-do list: `node scripts/playbook-board/board.mjs todo add "<text>"` (Worktree tab of the Orca panel).
 - Patches/fixes and minor/features get a changeset — the `ds-github-changeset` skill writes it, also left unstaged.

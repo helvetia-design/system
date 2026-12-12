@@ -17,8 +17,8 @@
   disk, so the human may `/clear`.
 - **Commit after the approval.** Once the human approves a gate, commit what this run changed
   since the last commit with the `git-commit` skill: only this run's files, one logical change
-  per commit, message style from `CONTRIBUTING.md`. Nothing changed → no commit. Never before
-  the approval, never a push.
+  per commit, the message a plain sentence like `git log` shows (no `feat:` / `fix:` prefix).
+  Nothing changed → no commit. Never before the approval, never a push.
 - **Context checkpoint**: when `start` or `next` prints `context …k at a checkpoint`, end the
   turn and tell the human `/clear`, then `/<playbook> resume <component>`.
 - Notes name steps by label (**repair**, gate **approve drafts**), never by number.
