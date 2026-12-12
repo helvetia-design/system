@@ -36,7 +36,7 @@ If the whole PR is internal (nothing in the Keep column), the changeset is exact
 - **Renames and removals keep the identifiers** so a consumer can grep for them: old → new, in the same line. Example: "`--carousel-scroll-fade-bg` is renamed to `--carousel-scroll-fade-background`".
 - **No "Breaking:" label unless the bump is `major`.**
 - End each line with a period.
-- **Highlight: `⭐` at the start of the text** (`**card**: ⭐ New …`) repeats the line in the release's Highlights on top of the changelog. Only for a change most consumers will use or must act on: a new component, a headline feature, a breaking rename. At most one per changeset; most changesets have none.
+- **Highlight: `⭐` at the start of the text** (`**card**: ⭐ New …`) repeats the line in the release's Highlights on top of the changelog. Only for a change most consumers will use or must act on: a new component, a headline feature, a breaking rename. At most one per changeset; most changesets have none. It is a proposal: `ds-release-notes` picks the final 3–5 at release time.
 - **Migration: `⚠️` at the start of the text** (`**logo**: ⚠️ …`) marks a line the consumer must act on: every breaking change from Step 1, whatever the bump. The release repeats it in a Migration section that humans and upgrade agents read first, so the line itself must say what to do, with the old → new identifiers. A line can carry both: `⭐ ⚠️`. Deprecations get no `⚠️`: nothing breaks yet.
 
 ### Examples

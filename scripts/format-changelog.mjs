@@ -9,6 +9,8 @@
  * (one list item per component), and lines a changeset marks with `⭐` are repeated on top
  * as `### 🌟 Highlights`. Lines marked `⚠️` (the consumer must act: rename, removal, changed
  * default — whatever the bump) are repeated, with their link and sorted by scope, in `### ⚠️ Migration` below it.
+ * `.changeset/release-intro.txt` (headline + intro, written at release time) goes on top of
+ * the block and is then deleted, so the Release PR commit removes it from main.
  *
  * The `## <version>` heading itself is left untouched (no date) — changesets/action reads
  * this file right after this script runs to build the Release PR description, and its
@@ -16,13 +18,16 @@
  * break that match and make it fall back to dumping the whole file. The date is added
  * later by scripts/pre-publish.mjs, once changesets/action no longer needs the bare heading.
  */
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const workspaceRoot = resolve(__dirname, '..')
 const changelogPath = resolve(workspaceRoot, 'packages/core/CHANGELOG.md')
+// Headline + intro written at release time (ds-release-notes skill). Not `.md`, so changesets
+// never reads it as a changeset. Consumed once: deleted after it is put into the version block.
+const introPath = resolve(workspaceRoot, '.changeset/release-intro.txt')
 
 const HEADER_RENAMES = [
   ['### Major Changes', '### 💥 Breaking Change'],
@@ -117,7 +122,7 @@ function groupByScope(bullets, highlights, migrations) {
     })
 }
 
-export function formatVersionBlock(block) {
+export function formatVersionBlock(block, intro = '') {
   let renamed = block
   for (const [from, to] of HEADER_RENAMES) {
     renamed = renamed.replaceAll(from, to)
@@ -170,6 +175,8 @@ export function formatVersionBlock(block) {
     parts.splice(1, 0, `### 🌟 Highlights\n\n${lines.join('\n')}`)
   }
 
+  if (intro.trim()) parts.splice(1, 0, intro.trim())
+
   if (authors.size > 0) {
     const thankYou = [...authors]
       .sort((a, b) => a.localeCompare(b))
@@ -194,10 +201,12 @@ async function main() {
   const blockEnd = nextHeadingMatch ? blockStart + firstHeadingMatch[0].length + nextHeadingMatch.index : content.length
 
   const block = content.slice(blockStart, blockEnd)
-  const formattedBlock = formatVersionBlock(block)
+  const intro = await readFile(introPath, 'utf-8').catch(() => '')
+  const formattedBlock = formatVersionBlock(block, intro)
 
   const updated = content.slice(0, blockStart) + formattedBlock + content.slice(blockEnd)
   await writeFile(changelogPath, updated, 'utf-8')
+  if (intro) await rm(introPath)
   console.log('✔ Formatted packages/core/CHANGELOG.md')
 }
 

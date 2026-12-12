@@ -66,4 +66,25 @@ describe('formatVersionBlock', () => {
 
 `)
   })
+
+  it('puts the release intro under the version heading, above Highlights', () => {
+    const intro =
+      '**Bottom drawers for select and datepicker**\n\nSelect and datepicker open in a drawer on small screens.\n'
+    expect(formatVersionBlock('## 1.3.0\n\n### Patch Changes\n\n- ⭐ **card**: No longer clips. ( null)\n', intro))
+      .toBe(`## 1.3.0
+
+**Bottom drawers for select and datepicker**
+
+Select and datepicker open in a drawer on small screens.
+
+### 🌟 Highlights
+
+- **card**: No longer clips.
+
+### 🩹 Fixes
+
+- **card**: No longer clips.
+
+`)
+  })
 })
