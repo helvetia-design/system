@@ -28,7 +28,7 @@ If the whole PR is internal (nothing in the Keep column), the changeset is exact
 
 ### How it reads
 
-- **One line per component, two at most.** Three or more means you are listing implementation steps. The release groups all lines of a component into one list item, so the scope is always a single component or area, never `a/b`.
+- **One line per component, two at most.** Three or more means you are listing implementation steps. A breaking change may use its second line for what the consumer has to do. The release groups all lines of a component into one list item, so the scope is always a single component or area, never `a/b`.
 - **The same change in several components is one `core` line** that names them: "**core**: With reduced motion on, modal, drawer and popup fade instead of slide."
 - **One sentence, about 15 words.** Front-load the news: start with what's new or fixed, not with the mechanism. No "so that…" clause selling the change — only what changed and what to do.
 - **Plain words.** Write it the way you would tell a colleague in the hallway. No "AT", "SSR", "live region", "host", "shadow DOM" unless the reader must act on it.
@@ -60,27 +60,56 @@ If the whole PR is internal (nothing in the Keep column), the changeset is exact
 **core**: Inputs with a debounce no longer react later and later after the component reconnects.
 ```
 
+```markdown
+<!-- ❌ vague, nothing to grep for -->
+
+**badge**: Breaking: the variant API changed.
+
+<!-- ✅ what changed, then what to do -->
+
+**badge**: The `variant` prop is renamed to `appearance`; values stay the same.
+**badge**: Replace `variant="solid"` with `appearance="solid"`.
+```
+
 ## Workflow
 
 ### Step 1: Understand the change
 
-Read the diff (uncommitted by default, or what the user points to):
+Read the whole branch, not only uncommitted work — playbooks commit after each gate (or read what the user points to):
 
 ```bash
 git status --short
-git diff
-git diff --staged
+git diff main...HEAD
+git diff HEAD
 ```
+
+**Check for breaking changes first.** Do not trust the PR's intent; look at the diff. Removed or renamed public surface is breaking:
+
+- `packages/core/src/components.d.ts` — props, events, methods (removed, renamed, narrowed type, changed default)
+- `<slot name="…">` and `part="…"` in component TSX
+- `--*` CSS custom properties consumers can set, and token names in `Base.tokens.json`
+- page-object API in `packages/playwright`, exports of the Angular/React wrappers
+
+A deprecation (old name still works, warns) is not breaking.
 
 For each component or area touched, decide:
 
 - **Bump level:**
-  - `patch` is a bug fix or an internal change.
-  - `minor` is a new feature or a non-breaking addition.
-  - `major` is a breaking change.
-  - While the packages are on `0.x`, breaking changes ship as `minor`, with the old → new names in the line.
+
+  | Change                                                                    | Bump                                   |
+  | ------------------------------------------------------------------------- | -------------------------------------- |
+  | Bug fix: keyboard, focus, hydration, wrong visual                         | `patch`                                |
+  | Internal only                                                             | `patch`                                |
+  | New prop, event, method, slot, part, variant, component or token          | `minor`                                |
+  | Deprecation (old still works)                                             | `minor`                                |
+  | Removed or renamed prop, event, method, slot, part, CSS variable or token | breaking                               |
+  | Changed default value, event payload or prop type                         | breaking                               |
+  | Dropped framework version                                                 | breaking                               |
+  | Visual change or token value correction                                   | `patch`; ask if consumers would notice |
+  - Breaking is `major`. While the packages are on `0.x`, it ships as `minor`, with the old → new names in the line.
   - Ask the user if the level is ambiguous.
   - One file has one level: the highest among its changes.
+
 - **Scope:** the component (from `packages/core/src/components/**/<name>/`) or the area (`angular`, `react`, `playwright`, `tokens`, `skills`, `deps`, `core`). Scope is only the bold label. It never changes which package is bumped.
 - **Lines:** per "Writing the entry" above.
 
@@ -110,6 +139,7 @@ Read the file as the upgrading developer and check:
 
 - [ ] Every line passes the Keep/Drop table.
 - [ ] One scope per line, at most two lines per scope, one sentence each.
+- [ ] Every breaking change from Step 1 is in the file with old → new identifiers, and the bump matches.
 - [ ] No token names, px values, file paths or mechanism words, except identifiers the consumer must rename.
 - [ ] The frontmatter is exactly `'@helvetia-design/core': <level>`.
 
