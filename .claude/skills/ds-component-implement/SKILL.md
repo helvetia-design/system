@@ -46,26 +46,9 @@ Read:
 
 Identify the reusable utilities, nested components and existing tokens the plan depends on.
 
-**When this repo has no precedent for a Stencil mechanism**, check these three before inventing
-one:
-
-- **[Swiss Post DS](https://github.com/swisspost/design-system)** — the nearest peer: a Swiss
-  enterprise design system on Stencil, desktop web, multi-framework. Go here first for
-  design-system-shaped problems — component-family decomposition, `@Prop()`/slot API
-  conventions, the token pipeline, Angular/React wrapper generation, composite-widget a11y.
-- **[Porsche DS](https://github.com/porsche-design-system/porsche-design-system)** — a second
-  design-system peer on Stencil with Angular/React/Vue wrappers. Go here for a11y contracts of
-  composite widgets, SSR/hydration handling and wrapper generation.
-- **[Ionic](https://github.com/ionic-team/ionic-framework)** — the largest production Stencil
-  codebase in the open. Go here for hard runtime mechanics: slot forwarding and delegated
-  focus in Shadow DOM, form-control participation (`formAssociated`, value accessors),
-  overlay/portal and scroll-lock handling, React/Angular output-target behavior, SSR and
-  hydration edge cases, `@Method()` design across an async boundary.
-
-Take the **mechanism only, never the design**. Ionic is mobile-first (its sizing, touch
-targets, density, gestures, theming system and `ios`/`md` modes are wrong for us); Swiss Post
-and Porsche carry their own brand and UX. This system is desktop-oriented and styles through the token
-cascade.
+**When this repo has no precedent for a Stencil mechanism**, check Swiss Post DS, Porsche DS
+and Ionic before inventing one — which for what, and why only the mechanism, never the design:
+[REFERENCE.md](REFERENCE.md) → Stencil prior art.
 
 For interface, behavior and a11y (never visuals), the plan's Angular Material notes (ADR 0040) apply; a component
 with a popup renders a bottom `ds-drawer` on touch viewports (ADR 0041, model `ds-hint`).

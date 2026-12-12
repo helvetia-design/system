@@ -19,7 +19,7 @@ $host-selector: ('#card');
  */
 
 @include vars.hybrid($name, $css-selector, $use-host) {
-  // light fill: content keeps the default look, also inside a dark surface (ADR 0045)
+  // light fill: content keeps the default look, also inside a dark surface (ADR 0056)
   @include surface.light;
   // a nested card must not inherit its parent's color modifiers (e.g. a white card in a primary card)
   --mod-card-color-background: initial;

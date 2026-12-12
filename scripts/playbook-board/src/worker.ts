@@ -1,4 +1,5 @@
 // Reads every <focused workspace>/.playbook/boards/*.json and pushes them to the panel on change.
+import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, watch, writeFileSync, type FSWatcher } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -154,6 +155,47 @@ let pushSoon: ReturnType<typeof setTimeout> | undefined
 let terminals: Record<string, string> = {}
 let launches: Pending[] = []
 
+const APP_CLI = '/Applications/Orca.app/Contents/Resources/bin/orca'
+
+/**
+ * Starts `claude` as a chat through Orca's CLI: the plugin host's `agent.launch` has no chat option and always
+ * opens a terminal. Answers the chat's handle, or null when the CLI is missing or refuses (the caller falls back).
+ */
+async function chatLaunch(dir: string, prompt: string): Promise<string | null> {
+  const cli = process.env.ORCA_CLI_COMMAND || (existsSync(APP_CLI) ? APP_CLI : null)
+  if (!cli) return null
+  return new Promise(resolve =>
+    execFile(
+      cli,
+      [
+        'agent',
+        'launch',
+        '--agent',
+        'claude',
+        '--worktree',
+        `path:${dir}`,
+        '--surface',
+        'chat',
+        '--prompt',
+        prompt,
+        '--json',
+      ],
+      { timeout: 30000, maxBuffer: 1024 * 1024 },
+      (error, stdout) => {
+        try {
+          const handle = error ? null : JSON.parse(stdout)?.result?.outcome?.handle
+          resolve(typeof handle === 'string' ? handle : null)
+        } catch {
+          resolve(null)
+        }
+      },
+    ),
+  )
+}
+
+/** Test seam: the chat launch (tests answer null, so the host's terminal launch runs). */
+export const agentShell = { chat: chatLaunch }
+
 /** Test seam: the setup checks run these shell commands. */
 export const setupShell = { run: sh, installedHash }
 /** Test seam: the Worktree summary's git commands and headless Claude call. */
@@ -164,11 +206,21 @@ export default function activate(orca: OrcaWorkerApi): void {
   terminals = {}
   launches = []
 
+  /** Starts a Claude session as a chat; falls back to the host's terminal launch. Answers its terminal id or chat handle. */
+  const launchClaude = async (workspaceId: string, dir: string, prompt: string): Promise<string> =>
+    (await agentShell.chat(dir, prompt)) ??
+    (await orca.host.call('agent.launch', { workspaceId, agent: 'claude', prompt })).terminalId
+
   const push = () => {
     const boards = readBoards(root)
     // A launch is "starting" until its session's board file exists.
     const started = new Set(boards.map(b => terminals[b.id]))
-    launches = launches.filter(l => !started.has(l.terminalId))
+    // A chat has no terminal to match: its launch is over once a board was written after it began.
+    launches = launches.filter(
+      l =>
+        !started.has(l.terminalId) &&
+        !(l.terminalId.startsWith('structured-') && boards.some(b => b.updatedAt >= l.startedAt)),
+    )
     orca.panels.post('session.changed', { terminals, pending: launches })
     orca.panels.post('board.changed', { boards })
   }
@@ -225,7 +277,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const { action, skill, label } = resolveAction(input)
     const now = Date.now()
     const prompt = buildPrompt(action, skill, input, saveImages(root, input.images ?? [], now))
-    const { terminalId } = await orca.host.call('agent.launch', { workspaceId, agent: 'claude', prompt })
+    const terminalId = await launchClaude(workspaceId, root, prompt)
     launches.push({
       terminalId,
       action: action.id,
@@ -280,13 +332,10 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (!script) throw new Error(`Unknown script: ${id}`)
     const { workspaceId, dir } = await focused()
     // The command comes from the fixed catalog only, never from the panel; a skill gets validated input.
-    const { terminalId } = script.skill
-      ? await orca.host.call('agent.launch', {
-          workspaceId,
-          agent: 'claude',
-          prompt: skillPrompt(script, { arg, run }, dir),
-        })
-      : await orca.host.call('terminal.create', { workspaceId, title: script.label, command: script.command! })
+    const terminalId = script.skill
+      ? await launchClaude(workspaceId, dir, skillPrompt(script, { arg, run }, dir))
+      : (await orca.host.call('terminal.create', { workspaceId, title: script.label, command: script.command! }))
+          .terminalId
     return { running: await liveScripts(workspaceId, dir, { ...readRunning(dir), [id]: terminalId }) }
   })
 
@@ -494,11 +543,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const { workspaceId, dir } = await target(named)
     const todo = findTodo(readWorktree(dir), id)
     // Always a new session: an idle one would carry its whole past context into every turn of the to-do.
-    const { terminalId } = await orca.host.call('agent.launch', {
-      workspaceId,
-      agent: 'claude',
-      prompt: todoPrompt(todo),
-    })
+    const terminalId = await launchClaude(workspaceId, dir, todoPrompt(todo))
     const { worktree } = await changeWorktree(w => void (findTodo(w, id).status = 'doing'), workspaceId)
     return { worktree, terminalId }
   })

@@ -79,7 +79,7 @@ Example: `.tablet:p-lg` applies padding-lg on tablet and up; base rules apply on
 `@media (prefers-reduced-motion: reduce)`, and `fade-fallback($duration, $easing, $extra)` makes a
 slide/scale transition opacity-only under reduced motion, with `@content` pinning the closed-state
 transform. Durations are already capped by the token CSS
-([ADR-0043](../../docs/adr/0043-reduced-motion-token-switch.md)); these mixins only remove movement.
+([ADR 0053](../../docs/adr/0053-reduced-motion-token-switch.md)); these mixins only remove movement.
 
 ### Token Integration
 
@@ -133,7 +133,7 @@ The hybrid component classes (`.ds-button`, `.ds-close`, `a.ds-link`, `.ds-text`
 `hr.ds-divider`, `ul.ds-list`, `ul.unordered-list`, `ol.ordered-list`) take their `.is-inverted`
 look by themselves inside a dark surface, through the internal `--ds-surface` property
 (`default | inverted | colored`) and a container style query. Inside a colored surface,
-`hr.ds-divider` and `ul.ds-list` separators turn primary (ADR 0045, `packages/core/CONTEXT.md` →
+`hr.ds-divider` and `ul.ds-list` separators turn primary (ADR 0056, `packages/core/CONTEXT.md` →
 Surface).
 
 ### Utility Generation

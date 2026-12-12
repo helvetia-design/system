@@ -1,0 +1,23 @@
+**How every playbook runs** (shared by all playbooks; edit here, not in a playbook):
+
+- **Resume**: invoked as `/<playbook> resume <component>` (after a `/clear`) → `board.mjs resume
+<component>` instead of `start`, read the files it prints in that order and go on from the first
+  open step.
+- **Work the steps in order.** A step whose skill you load moves on the board by itself; a
+  `review:` / `isolate:` dispatch too, when its `description` starts with the step label. A step
+  with no skill, or a gate: `board.mjs next`. A step whose `if:` does not hold:
+  `board.mjs set <label> skipped "<why>"` (a number or a range works too: `set 1-4 …`).
+- **`review:`** → dispatch the `reviewer` agent with the component, the paths, the skill and the
+  findings file — nothing about what you did or why. Parallel items go out in one message.
+  Verify each finding before acting on it.
+- **Do not end the turn between steps**: one status line, then the next step. The board's `Stop`
+  hook blocks the end of a turn until a gate. To ask the human mid-step:
+  `board.mjs set <label> human "<question>"`, then stop; after the answer, `set <label> working`.
+- **At a `gate:` stop and wait for the human.** Every gate is a resume point: the state is on
+  disk, so the human may `/clear`.
+- **Context checkpoint**: when `start` or `next` prints `context …k at a checkpoint`, end the
+  turn and tell the human `/clear`, then `/<playbook> resume <component>`.
+- Notes name steps by label (**repair**, gate **approve drafts**), never by number.
+- **Earlier retros**: a `docs/plans/retro-<playbook>-*.md` whose candidates are not in this
+  playbook yet → name them to the human in one line at kickoff.
+- Rules every run holds to: `docs/agents/ds-rules.md` → Every run.

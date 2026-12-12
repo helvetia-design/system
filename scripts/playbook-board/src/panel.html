@@ -169,6 +169,18 @@
         margin-bottom: 10px;
         padding-bottom: 4px;
       }
+      /* The node lines up with the first card, below the phase heading (margin + line + gap). */
+      .step.phase-start .node {
+        margin-top: 41px;
+      }
+      .phase-tag {
+        margin-top: 14px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--fg);
+      }
       .parallel-tag {
         font-size: 10px;
         font-weight: 600;
@@ -1881,10 +1893,12 @@
             { class: 'flow' },
             board.steps.map((step, n) => {
               const parallel = step.items.length > 1
+              // A phase heading over the first step of each `### <Phase>` of the playbook.
+              const phase = step.phase && step.phase !== board.steps[n - 1]?.phase ? step.phase : ''
               return h(
                 'li',
                 {
-                  'class': 'step',
+                  'class': 'step' + (phase ? ' phase-start' : ''),
                   'data-status': statuses[n],
                   ...(n === current ? { 'aria-current': 'step' } : {}),
                 },
@@ -1897,6 +1911,7 @@
                 h(
                   'div',
                   { class: 'items' + (parallel ? ' parallel' : '') },
+                  phase ? h('div', { class: 'phase-tag' }, phase) : null,
                   parallel ? h('div', { class: 'parallel-tag' }, `∥ ${step.items.length} in parallel`) : null,
                   step.items.map((item, i) => card(item, parallel ? `${n + 1}.${i + 1}` : `${n + 1}`)),
                 ),

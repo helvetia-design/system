@@ -1,4 +1,4 @@
-# 32. Coexist old and new DS packages via npm aliases
+# 50. Coexist old and new DS packages via npm aliases
 
 Package: `packages/skills`
 

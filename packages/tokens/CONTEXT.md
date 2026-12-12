@@ -274,7 +274,7 @@ An alias duration token that changes under reduced motion carries
 (`ds/css/variables-responsive`, `ds/css/variables-brand`) append a final
 `@media (prefers-reduced-motion: reduce)` block that re-points every such token to its reference, so
 `base` and up become 100ms in every base, brand and override file. The block is always last; the build
-throws on an unresolvable reference. See [ADR-0043](../../docs/adr/0043-reduced-motion-token-switch.md).
+throws on an unresolvable reference. See [ADR 0053](../../docs/adr/0053-reduced-motion-token-switch.md).
 
 ### Token Categories
 

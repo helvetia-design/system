@@ -68,20 +68,21 @@ test.describe('motion', () => {
     const popup = new DsPopup(page.locator('ds-popup'))
     const trigger = page.locator('#trigger')
     await trigger.focus()
-    const order = page.evaluate(
-      () =>
-        new Promise<{ expanded: number; present: number }>(resolve => {
-          const t = { expanded: 0, present: 0 }
-          const trig = document.querySelector('#trigger')!
-          new MutationObserver(() => {
-            if (!t.expanded && trig.getAttribute('aria-expanded') === 'true') t.expanded = performance.now()
-          }).observe(trig, { attributes: true })
-          document
-            .querySelector('ds-popup')!
-            .addEventListener('dsDidPresent', () => resolve({ ...t, present: performance.now() }), { once: true })
-        }),
-    )
+    // Await the observer's registration before pressing: an unawaited evaluate can reach the page after the keypress.
+    await page.evaluate(() => {
+      const t = { expanded: 0, present: 0 }
+      const trig = document.querySelector('#trigger')!
+      new MutationObserver(() => {
+        if (!t.expanded && trig.getAttribute('aria-expanded') === 'true') t.expanded = performance.now()
+      }).observe(trig, { attributes: true })
+      ;(window as any).__popupOrder = new Promise<{ expanded: number; present: number }>(resolve => {
+        document
+          .querySelector('ds-popup')!
+          .addEventListener('dsDidPresent', () => resolve({ ...t, present: performance.now() }), { once: true })
+      })
+    })
     await page.keyboard.press('Enter')
+    const order = page.evaluate(() => (window as any).__popupOrder as Promise<{ expanded: number; present: number }>)
     return { popup, trigger, ...(await order), base: await resolvedToken(popup.el, '--ds-alias-motion-duration-base') }
   }
 

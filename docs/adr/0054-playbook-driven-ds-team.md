@@ -1,4 +1,4 @@
-# 44. The DS team runs playbooks, not role agents
+# 54. The DS team runs playbooks, not role agents
 
 Package: repository (`.claude/`, `docs/agents/`, `scripts/playbook-board`)
 

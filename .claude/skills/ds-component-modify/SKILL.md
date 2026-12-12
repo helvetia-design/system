@@ -12,6 +12,10 @@ Change an existing component without breaking its consumers.
 - Change request or bug report
 - Acceptance criteria
 - Architecture plan, if the change needed one
+- `## Fix decisions` in `docs/plans/components/<slug>-research.md`, if it exists (written by
+  `ds-design-research` step 10): the grilled cause, smallest change and red test. Treat them as
+  settled; reproduce the red test from them in Phase 1. Say so in your report if the code
+  contradicts one.
 
 ## Phase 1: Analyze
 
@@ -51,8 +55,8 @@ Change an existing component without breaking its consumers.
   [Swiss Post DS](https://github.com/swisspost/design-system) (nearest peer — a design system
   on Stencil), [Porsche DS](https://github.com/porsche-design-system/porsche-design-system)
   (a11y contracts, SSR, wrappers) and [Ionic](https://github.com/ionic-team/ionic-framework)
-  (deep runtime mechanics). The mechanism only, never their design or UX. See `ds-component-implement`
-  Phase 2 for the full scope.
+  (deep runtime mechanics). The mechanism only, never their design or UX. Full scope:
+  [`ds-component-implement` REFERENCE → Stencil prior art](../ds-component-implement/REFERENCE.md#stencil-prior-art).
 
 ## Phase 2: Assess
 
@@ -106,9 +110,12 @@ The reproduction test from Phase 1 must now pass, and the component's existing s
 green. `play:component` waits by itself until the dev server has rebuilt your edit; exit code 4
 means the build failed. No server → `BLOCKED`; never start one here. A change to anything visible (SCSS,
 markup, a new state) also gets the screenshot self-critique from
-[`ds-component-implement` → Look at it](../ds-component-implement/SKILL.md#look-at-it); report
-what you saw. The full `ds-component-validate` pass
-is a separate workflow step (the `ds-fix` playbook), not part of this skill — `ds-feature` has none.
+[`ds-component-implement` → Look at it](../ds-component-implement/SKILL.md#look-at-it) before you
+report, not after the human sees it; report what you saw and fixed. A touch or drawer change: every
+open state at 375 and 320 px (long list, long label, searchable, multiple, other views). An input
+inside a drawer or sheet: open it on the iOS simulator (`orca emulator attach <udid>`,
+`xcrun simctl openurl <udid> <dev-server url>`) and check the on-screen keyboard leaves it usable.
+The full `ds-component-validate` pass is the playbook's validate step, not part of this skill.
 
 ## Phase 5: Deliver
 

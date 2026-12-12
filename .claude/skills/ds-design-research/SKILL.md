@@ -175,7 +175,8 @@ decisions. Once the team has decided, `grilling` and the `ds-feature` or `ds-new
 brief from this file.
 
 Reply in a few lines: the deck URL (private until the user shares it), the proposal in one
-sentence, the breaking-change count, the research file path, and what was not verified.
+sentence, the breaking-change count, the research file path, and what was not verified. Then
+ask once: "Grill the proposal into an implementation plan?" (step 10). No answer, no plan.
 
 ## 8. The decision record
 
@@ -204,6 +205,27 @@ Facts about one component belong in the research file. A run with nothing learne
 Follow the file's own header for format and pruning. Team feedback that arrives in a later
 session goes here too.
 
+## 10. Implementation plan (on request)
+
+Only when the user says yes. The research file is the input, the proposal the starting point.
+
+1. Run `mattpocock-skills:grilling` on the proposal: one question at a time, each with your
+   recommended answer, walking the open questions, breaking changes and scope. Answers the
+   codebase or research file already holds you look up instead of asking.
+2. With the decisions settled, pick the route by what the proposal is:
+   - new component or breaking change → `ds-new`; additive change → `ds-feature`. Run
+     `ds-component-plan` (plus `ds-a11y-plan` when interactive); it writes
+     `docs/plans/components/<slug>-plan.md`, the research file as brief.
+   - bug in a shipped component → `ds-fix`. It has no plan step, so append the grilled decisions
+     to the research file under "Fix decisions" (cause, smallest change, red test) instead.
+3. Set the ADR to `Status: Accepted` only if the user confirms the grilled decision.
+4. End with one line, so the build starts in a fresh session without the research chat:
+   "Plan saved at `<path>`. Run `/clear`, then `<playbook> <slug>`." `<path>` is the plan file,
+   or the research file for `ds-fix`; `<playbook>` is `ds-fix` (bug in a shipped component),
+   `ds-feature` (shipped component, additive) or `ds-new` (new component or breaking change).
+
+No code, no gate, no `/to-spec`; the playbook picks up from the plan.
+
 ## Done when
 
 - Every pain point has evidence and a tag
@@ -215,4 +237,5 @@ session goes here too.
 - The proposal lists its breaking changes, or states there are none
 - Every slide rendered and seen after its last change
 - Deck published, research file written, ADR written as `Proposed`, `LESSONS.md` updated or nothing learned
+- Step 10 only ran on a yes; its plan sits in `docs/plans/`
 - Nothing else outside `docs/plans/` and the one ADR changed

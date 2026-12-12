@@ -244,7 +244,7 @@ A component shown on a dark surface. It is a state of the surface, not a color: 
 _Avoid_: white, dark mode, inverted color
 
 **Surface**:
-What a component paints behind its content, as seen by the DS components placed inside: **default** (white), **inverted** (dark) or **colored**. The nearest surface wins, so a white card inside a dark one is default again. Set through `--ds-surface` and the mixins in `src/surface.scss`; internal until the follow-up PR adds the remaining resets (see [ADR-0045](../../docs/adr/0045-inverted-follows-the-surface.md)).
+What a component paints behind its content, as seen by the DS components placed inside: **default** (white), **inverted** (dark) or **colored**. The nearest surface wins, so a white card inside a dark one is default again. Set through `--ds-surface` and the mixins in `src/surface.scss`; internal until the follow-up PR adds the remaining resets (see [ADR 0056](../../docs/adr/0056-inverted-follows-the-surface.md)).
 _Avoid_: theme, mode, background
 
 **Inverted surface**:
@@ -256,7 +256,7 @@ A fill in a color other than white or primary, with primary text on top: the car
 _Avoid_: brand surface, tinted surface
 
 **List row**:
-An expandable row: `ds-accordion-list`, used standalone as stacked siblings. A nested row goes straight into the parent's `content` slot and is indented by `--ds-accordion-list-nested-indent`; plain content is not. It is its own component, not a `ds-accordion` mode; both share behavior and styles through `accordion/accordion.utils.tsx` and `accordion/accordion.mixin.scss`, and a `group` name works across both tags. Wrapping rows in `ds-list > li` is optional: it adds list semantics and cascades `size="lg"` and `inverted` to all rows (the row's own `size="lg"` and `inverted` props also work and win; nested rows inherit the parent row's size), through `--mod-accordion-list-*` and `--mod-accordion-*` custom properties (see [ADR-0042](../../docs/adr/0042-list-accordion-rows-are-ds-accordion-list.md)). `ds-item` has no accordion variant. Only a nested `ds-list` inside a row needs `<section slot="content">` around it, because the HTML `li` start-tag rule would otherwise let the first nested `<li>` close the outer `<li>`.
+An expandable row: `ds-accordion-list`, used standalone as stacked siblings. A nested row goes straight into the parent's `content` slot and is indented by `--ds-accordion-list-nested-indent`; plain content is not. It is its own component, not a `ds-accordion` mode; both share behavior and styles through `accordion/accordion.utils.tsx` and `accordion/accordion.mixin.scss`, and a `group` name works across both tags. Wrapping rows in `ds-list > li` is optional: it adds list semantics and cascades `size="lg"` and `inverted` to all rows (the row's own `size="lg"` and `inverted` props also work and win; nested rows inherit the parent row's size), through `--mod-accordion-list-*` and `--mod-accordion-*` custom properties (see [ADR-0052](../../docs/adr/0052-list-accordion-rows-are-ds-accordion-list.md)). `ds-item` has no accordion variant. Only a nested `ds-list` inside a row needs `<section slot="content">` around it, because the HTML `li` start-tag rule would otherwise let the first nested `<li>` close the outer `<li>`.
 _Avoid_: accordion item, `ds-item variant="accordion"`, `ds-accordion list`
 
 ### Usage-Category Taxonomy

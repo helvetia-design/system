@@ -21,6 +21,8 @@ carries a summary of what was built or why, ignore it and read the files.
 ## Steps
 
 1. Load the named skill with the `Skill` tool and follow it in review mode: report only.
+   A skill that dispatches sub-agents (`mattpocock-skills:code-review`): run its axes yourself,
+   one after the other — the dispatch names which (Spec, or Spec and Standards).
 2. Read the files yourself. Judge against the skill's named standard (brief, plan,
    `docs/STYLE_GUIDE.md`, a WCAG criterion, the token layering rules) — never against "what the
    code does now".

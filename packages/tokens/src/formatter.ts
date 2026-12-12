@@ -311,7 +311,7 @@ function formattedVariablesByOrigin(
  * at the extension's reference — `var(--…)` when outputting references, else the referenced
  * token's resolved value. Style Dictionary never resolves `$extensions`, so it's looked up here;
  * an unresolvable reference throws instead of silently dropping the reduce switch
- * (docs/adr/0043-reduced-motion-token-switch.md).
+ * (docs/adr/0053-reduced-motion-token-switch.md).
  */
 function reducedMotionTokens(tokens: TransformedToken[], referenceSyntax: ReferenceSyntax): TransformedToken[] {
   const reduceTokens = tokens.filter(token => token.original?.$extensions?.[REDUCED_MOTION_EXTENSION_KEY] !== undefined)

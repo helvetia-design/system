@@ -1,5 +1,5 @@
 // Inverted color scheme of ds-accordion, defined once.
-// Used by the accordion's own `.is-inverted` and by `ds-list.is-inverted` (ADR 0042).
+// Used by the accordion's own `.is-inverted` and by `ds-list.is-inverted` (ADR 0052).
 @mixin inverted() {
   // Inherited so slotted content stays readable on a dark surface.
   color: var(--ds-accordion-summary-color-inverted-base);

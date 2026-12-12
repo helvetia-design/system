@@ -1,4 +1,4 @@
-# 43. Reduced motion is a token switch
+# 53. Reduced motion is a token switch
 
 Package: `packages/tokens`, `packages/styles`, `packages/core`, `scripts/figma-sync`
 

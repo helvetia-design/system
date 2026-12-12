@@ -12,6 +12,10 @@ import { DATEPICKER_DOC_CONFIG, getDatepickerTabs } from './datepicker.doc-confi
 <Banner label={'Usage'} section={DATEPICKER_DOC_CONFIG.section} color={DATEPICKER_DOC_CONFIG.color} />
 <BannerTabs of={DatepickerStories} tabs={getDatepickerTabs('usage')} />
 
+## On Touch Screens
+
+Below 1024px the calendar opens in a bottom drawer instead of a popup next to the field. The drawer shows the field's `label` as its title, or "Choose date" when there is none. Closing it with the × button, the Escape key or a tap on the backdrop returns focus to the calendar button.
+
 ## When to Use
 
 - When the user must enter a specific calendar date (e.g. date of birth, appointment, contract date).

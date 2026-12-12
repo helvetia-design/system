@@ -167,7 +167,7 @@ function extractUsages(file, dsRoot) {
 function classify(token, familyKebab, siblingNames, allComponentNames, definedTokens, sharedOwners = []) {
   if (!definedTokens.has(token)) return 'missing'
   if (token.startsWith('--ds-global-')) return 'global'
-  // Motion aliases are cross-cutting by design (ADR 0043): no Component motion tokens exist.
+  // Motion aliases are cross-cutting by design (ADR 0053): no Component motion tokens exist.
   if (token.startsWith('--ds-alias-motion-')) return 'alias-motion'
   if (token.startsWith('--ds-alias-')) return 'alias'
   if (token.startsWith('--ds-device-')) return 'device'
