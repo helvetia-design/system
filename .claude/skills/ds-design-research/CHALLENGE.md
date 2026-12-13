@@ -23,6 +23,10 @@ Answer each question with a finding or "clean":
    the proposal's own lists? Critical for an unlisted breaking change, else minor.
 7. **Accessibility gate.** Does the proposal leave an `a11y` pain point of grade A open or fail
    on any listed background? Critical.
+8. **Risks and revisit trigger.** Does each risk carry a countermeasure, and is the revisit
+   trigger something a team can observe (a count, a measurement, a report)? A missing or
+   unobservable trigger, or a risk without a countermeasure, is minor; a risk the file's own
+   evidence shows and the list leaves out is major.
 
 Each finding: the section and line of the research file · severity · what is missing · the
 check or change that would settle it, in one line. At most ten findings, most severe first.

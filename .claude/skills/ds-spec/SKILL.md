@@ -31,7 +31,9 @@ and the plan files are written. To build later, run `ds-new` or `ds-feature` wit
 - **grill, plan, a11y plan, the plan review and the plan half of the gate are the `ds-new`
   playbook's** (brief, plans, review, gate decisions, out-of-scope findings filed as issues on
   the human's OK). Read its notes for them.
-- **Gate approve the plan**: `to-spec` is user-invoked only. Show the plan's decisions and print one line:
+- **Gate approve the plan**: `to-spec` is user-invoked only. Show the plan's decisions, each rejected
+  alternative with its reason, and the revisit trigger (the observation that reopens the spec), so
+  `to-spec` carries them into the issue. Then print one line:
   "Approve the plan, then type `/to-spec` to publish the spec." It synthesizes from the conversation
   and the brief, confirms the test seams, publishes the issue and applies `ready-for-agent`.
 - **link the spec**: add `Spec: #N` as the plan file's first line and report the issue number. The
