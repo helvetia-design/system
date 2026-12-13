@@ -64,9 +64,19 @@ job; only genuine decisions go to the human.
 
 Read, in this order:
 
-1. The relevant package `CONTEXT.md` (`packages/core/CONTEXT.md` for components), plus the
-   per-component `CONTEXT.md` next to the closest existing component if one exists (see the
-   "Per-Component Deep Dives" list in `packages/core/CONTEXT.md`).
+1. The relevant package `CONTEXT.md`, plus the per-component `CONTEXT.md` next to the closest
+   existing component if one exists (see the "Per-Component Deep Dives" list in
+   `packages/core/CONTEXT.md`). For a component, read only the authoring sections of
+   `packages/core/CONTEXT.md`, not the whole file (it also covers hydrate, global config and
+   the token preview, which a component plan does not need):
+
+   ```bash
+   for s in component_types naming_conventions css_variable_cascade_and_naming common_component_variables shadow_dom_encapsulation best_practices_for_component_variables component_organization component_relationships_language usage_category_taxonomy per_component_deep_dives key_constraints testing_requirements components_js_is_guaranteed_dynamic_import_free; do graphify section packages_core_context_$s --max-chars 20000; done
+   ```
+
+   A heading renamed in `CONTEXT.md` changes its id: a section that prints "No node" gets
+   read from the file instead.
+
 2. The nearest precedent component's actual source in
    `packages/core/src/components/<category>/<name>/` — its `.tsx`, `.interfaces.ts`, and
    `.host.scss`.

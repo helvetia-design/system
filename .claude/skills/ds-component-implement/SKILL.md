@@ -38,8 +38,17 @@ belong in the final report's "Deviations" line.
 
 Read:
 
-1. `packages/core/CONTEXT.md`, plus the per-component `CONTEXT.md` of the nearest precedent
-   (see its "Per-Component Deep Dives" list).
+1. The authoring sections of `packages/core/CONTEXT.md` (not the whole file: hydrate, global
+   config and the token preview are not needed to build a component), plus the per-component
+   `CONTEXT.md` of the nearest precedent (see its "Per-Component Deep Dives" list):
+
+   ```bash
+   for s in component_types naming_conventions css_variable_cascade_and_naming common_component_variables shadow_dom_encapsulation best_practices_for_component_variables component_organization component_relationships_language usage_category_taxonomy per_component_deep_dives key_constraints testing_requirements components_js_is_guaranteed_dynamic_import_free; do graphify section packages_core_context_$s --max-chars 20000; done
+   ```
+
+   A heading renamed in `CONTEXT.md` changes its id: a section that prints "No node" gets
+   read from the file instead.
+
 2. The precedent component's own source — `.tsx`, `.interfaces.ts`, `.host.scss` — in
    `packages/core/src/components/<category>/<name>/`.
 3. `docs/STYLE_GUIDE.md` for code standards, `docs/ARCHITECTURE.md` for file structure.
