@@ -458,8 +458,20 @@ test('todo adds, finishes and lists the Worktree tab to-dos as Claude', () => {
   assert.deepEqual([worktree.todos[1].text, worktree.todos[1].by], ['rename ids', 'claude'])
   assert.equal(todo(worktree, ['done', '1']), 'to-do 1 done')
   assert.equal(todo(worktree, ['list']), '2. [todo] rename ids')
+  assert.equal(
+    todo(worktree, ['add', 'Dot target', '--notes', 'fails 2.5.8', '--kind=a11y', '--prio', 'high']),
+    'to-do 3 added',
+  )
+  assert.deepEqual(
+    [worktree.todos[2].text, worktree.todos[2].notes, worktree.todos[2].kind, worktree.todos[2].prio],
+    ['Dot target', 'fails 2.5.8', 'a11y', 'high'],
+  )
+  assert.equal(todo(worktree, ['list']), '3. [todo] a11y · high — Dot target\n2. [todo] rename ids')
   assert.throws(() => todo(worktree, ['done', '9']))
   assert.throws(() => todo(worktree, ['add']))
+  assert.throws(() => todo(worktree, ['add', 'x'.repeat(81)]), /at most 80/)
+  assert.throws(() => todo(worktree, ['add', 'x', '--kind', 'nope']))
+  assert.throws(() => todo(worktree, ['add', 'x', '--size', 'big']))
 })
 
 test('savedOf sizes a graphify answer and the repo files it names, and ignores other calls', () => {

@@ -107,7 +107,7 @@ declare module 'orca' {
     /** Adds a to-do with an optional description and screenshots (data URLs, saved under .playbook/inbox/). */
     // Every todo.* request works on the focused worktree, or on `workspaceId`: another worktree of the same project.
     'todo.add': {
-      input: { text: string; notes?: string; images?: string[]; workspaceId?: string }
+      input: { text: string; notes?: string; images?: string[]; kind?: string; prio?: string; workspaceId?: string }
       output: { worktree: Worktree }
     }
     /** The to-dos of every worktree of the focused one's project, focused first. */

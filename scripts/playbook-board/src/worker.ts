@@ -518,12 +518,15 @@ export default function activate(orca: OrcaWorkerApi): void {
     return { worktree }
   }
 
-  orca.panels.handle('todo.add', async ({ text, notes, images, workspaceId }) => {
+  orca.panels.handle('todo.add', async ({ text, notes, images, kind, prio, workspaceId }) => {
     const { dir } = await target(workspaceId)
     // Checked before the screenshots are written, so a bad title leaves no files behind.
-    addTodo(readWorktree(dir), String(text ?? ''), 'you', { notes })
+    addTodo(readWorktree(dir), String(text ?? ''), 'you', { notes, kind, prio })
     const paths = saveImages(dir, (images ?? []).slice(0, 6), Date.now())
-    return changeWorktree(w => void addTodo(w, String(text ?? ''), 'you', { notes, images: paths }), workspaceId)
+    return changeWorktree(
+      w => void addTodo(w, String(text ?? ''), 'you', { notes, images: paths, kind, prio }),
+      workspaceId,
+    )
   })
 
   orca.panels.handle('todo.set', ({ id, status, workspaceId }) => {

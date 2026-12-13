@@ -10,7 +10,7 @@
 //   node scripts/playbook-board/board.mjs set 1-4 skipped "plan exists"      # steps 1 to 4
 //   node scripts/playbook-board/board.mjs resume ds-progress-bar             # after /clear (gate, or a context checkpoint)
 //   node scripts/playbook-board/board.mjs clear
-//   node scripts/playbook-board/board.mjs todo add "rename stale ids"        # Worktree tab to-do
+//   node scripts/playbook-board/board.mjs todo add "Rename stale ids" --notes "…" --kind tooling --prio low  # Worktree tab to-do
 //   node scripts/playbook-board/board.mjs todo done 3
 //   node scripts/playbook-board/board.mjs todo list
 //   (stdin hook JSON) | node scripts/playbook-board/board.mjs hook
@@ -521,6 +521,26 @@ export const newerHalf = text => text.slice(text.indexOf('\n', text.length / 2) 
 
 const WORKTREE = join(root, '.playbook', 'worktree.json')
 
+/** To-do categories and priorities the Worktree tab shows as chips; the panel sorts open to-dos by priority. */
+export const TODO_KINDS = ['a11y', 'bug', 'test', 'docs', 'tokens', 'figma', 'tooling']
+export const TODO_PRIOS = ['high', 'normal', 'low']
+const TODO_USAGE =
+  'usage: todo add "<short title>" [--notes "<details>"] [--kind <kind>] [--prio high|normal|low] | todo done <id> | todo list'
+
+/** Words and `--flag value` / `--flag=value` pairs of a todo command. */
+function todoArgs(args) {
+  const words = []
+  const flags = {}
+  for (let i = 0; i < args.length; i++) {
+    const m = args[i].match(/^--(\w+)(?:=(.*))?$/s)
+    if (!m) words.push(args[i])
+    else flags[m[1]] = m[2] ?? args[++i] ?? ''
+  }
+  return { text: words.join(' ').trim(), flags }
+}
+
+const prioRank = t => TODO_PRIOS.indexOf(t.prio ?? 'normal')
+
 /** The Worktree tab's to-dos in .playbook/worktree.json (the Orca worker writes the same file). */
 export function todo(worktree, [sub, ...args]) {
   worktree.todos ??= []
@@ -528,14 +548,27 @@ export function todo(worktree, [sub, ...args]) {
     return (
       worktree.todos
         .filter(t => t.status !== 'done')
-        .map(t => `${t.id}. [${t.status}] ${t.text}`)
+        .sort((a, b) => prioRank(a) - prioRank(b) || a.id - b.id)
+        .map(
+          t =>
+            `${t.id}. [${t.status}] ${[t.kind, t.prio].filter(Boolean).join(' · ')}${t.kind || t.prio ? ' — ' : ''}${t.text}`,
+        )
         .join('\n') || 'no open to-dos'
     )
   if (sub === 'add') {
-    const text = args.join(' ').trim()
-    if (!text) throw new Error('usage: todo add "<text>"')
+    const { text, flags } = todoArgs(args)
+    const unknown = Object.keys(flags).find(f => !['notes', 'kind', 'prio'].includes(f))
+    if (!text || unknown) throw new Error(TODO_USAGE)
+    // A title is scanned in a list: the detail goes in --notes.
+    if (text.length > 80) throw new Error(`title is ${text.length} characters, at most 80: put the detail in --notes`)
+    if (flags.kind && !TODO_KINDS.includes(flags.kind)) throw new Error(`--kind is one of ${TODO_KINDS.join(', ')}`)
+    if (flags.prio && !TODO_PRIOS.includes(flags.prio)) throw new Error(`--prio is one of ${TODO_PRIOS.join(', ')}`)
     const id = Math.max(0, ...worktree.todos.map(t => t.id)) + 1
-    worktree.todos.push({ id, text: text.slice(0, 1000), by: 'claude', status: 'todo', at: Date.now() })
+    const item = { id, text, by: 'claude', status: 'todo', at: Date.now() }
+    if (flags.notes?.trim()) item.notes = flags.notes.trim().slice(0, 5000)
+    if (flags.kind) item.kind = flags.kind
+    if (flags.prio) item.prio = flags.prio
+    worktree.todos.push(item)
     return `to-do ${id} added`
   }
   if (sub === 'done') {
@@ -544,7 +577,7 @@ export function todo(worktree, [sub, ...args]) {
     item.status = 'done'
     return `to-do ${item.id} done`
   }
-  throw new Error('usage: todo add "<text>" | todo done <id> | todo list')
+  throw new Error(TODO_USAGE)
 }
 
 /**

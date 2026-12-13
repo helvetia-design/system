@@ -515,13 +515,22 @@ test('to-dos: add, finish, remove, and start in a new Claude session', async () 
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
     await assert.rejects(worker.request('todo.add', { text: '   ' }))
-    await worker.request('todo.add', { text: ' rename ids ' })
-    const { worktree } = await worker.request('todo.add', { text: 'add changeset' })
+    await assert.rejects(worker.request('todo.add', { text: 'x', kind: 'nope' }))
+    await assert.rejects(worker.request('todo.add', { text: 'x', prio: 'urgent' }))
+    await worker.request('todo.add', { text: ' rename ids ', kind: 'tooling', prio: 'high' })
+    const { worktree } = await worker.request('todo.add', { text: 'add changeset', kind: '', prio: 'normal' })
     assert.deepEqual(
       worktree.todos.map(t => [t.id, t.text, t.by, t.status]),
       [
         [1, 'rename ids', 'you', 'todo'],
         [2, 'add changeset', 'you', 'todo'],
+      ],
+    )
+    assert.deepEqual(
+      worktree.todos.map(t => [t.kind, t.prio]),
+      [
+        ['tooling', 'high'],
+        [undefined, undefined],
       ],
     )
 

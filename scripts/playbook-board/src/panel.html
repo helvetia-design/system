@@ -1025,6 +1025,43 @@
         line-height: 1.4;
         overflow-wrap: anywhere;
       }
+      .todo-num {
+        margin-right: 6px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      .todo-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .tag {
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 18px;
+        color: var(--c, var(--muted));
+        background: color-mix(in srgb, var(--c, var(--muted)) 15%, transparent);
+      }
+      .tag[data-kind='a11y'] {
+        --c: var(--work);
+      }
+      .tag[data-kind='bug'],
+      .tag[data-prio='high'] {
+        --c: var(--bad);
+      }
+      .tag[data-kind='test'],
+      .tag[data-kind='tokens'] {
+        --c: var(--wait);
+      }
+      .tag[data-kind='figma'],
+      .tag[data-kind='docs'] {
+        --c: var(--warn);
+      }
+      .tag[data-kind='tooling'] {
+        --c: var(--ok);
+      }
       .todo-notes {
         display: -webkit-box;
         margin: 0;
@@ -1134,6 +1171,10 @@
       .composer select:focus-visible {
         outline: 2px solid var(--orca-ring);
         outline-offset: 2px;
+      }
+      .composer-pick {
+        display: flex;
+        gap: 8px;
       }
       .composer select {
         width: 100%;
@@ -2561,7 +2602,16 @@
       }
 
       // The new to-do being written; kept in state so a redraw never loses it.
-      const draft = { text: '', notes: '', images: [], open: false, error: '', workspaceId: '' }
+      const draft = {
+        text: '',
+        notes: '',
+        images: [],
+        kind: '',
+        prio: 'normal',
+        open: false,
+        error: '',
+        workspaceId: '',
+      }
       // Screenshot path -> data URL for the card thumbnails, from worktree.get.
       const thumbs = {}
 
@@ -2570,6 +2620,19 @@
           ? h('img', { src: thumbs[path], alt: `Screenshot ${i + 1} of ${todo.text}`, title: path })
           : null
       }
+
+      const KIND_LABEL = {
+        a11y: 'Accessibility',
+        bug: 'Bug',
+        test: 'Tests',
+        docs: 'Docs',
+        tokens: 'Tokens',
+        figma: 'Figma',
+        tooling: 'Tooling',
+      }
+      const PRIO_RANK = { high: 0, normal: 1, low: 2 }
+      /** Open to-dos high priority first, then by number. */
+      const byPrio = (a, b) => (PRIO_RANK[a.prio] ?? 1) - (PRIO_RANK[b.prio] ?? 1) || a.id - b.id
 
       /** One to-do; `ws` names another worktree's to-do in the All view ({ workspaceId, key }), else this worktree's. */
       function todoCard(todo, ws = { key: 'here' }) {
@@ -2596,7 +2659,19 @@
           h(
             'div',
             { class: 'todo-body' },
-            h('div', { class: 'todo-title' }, todo.text),
+            todo.kind || (todo.prio && todo.prio !== 'normal')
+              ? h(
+                  'div',
+                  { class: 'todo-tags' },
+                  todo.prio && todo.prio !== 'normal'
+                    ? h('span', { 'class': 'tag', 'data-prio': todo.prio }, `${todo.prio} priority`)
+                    : null,
+                  todo.kind
+                    ? h('span', { 'class': 'tag', 'data-kind': todo.kind }, KIND_LABEL[todo.kind] ?? todo.kind)
+                    : null,
+                )
+              : null,
+            h('div', { class: 'todo-title' }, h('span', { class: 'todo-num' }, `#${todo.id}`), todo.text),
             todo.notes ? h('p', { class: 'todo-notes' }, todo.notes) : null,
             todo.images?.length
               ? h(
@@ -2742,9 +2817,23 @@
                 renderWorktree('#wt-new')
                 return
               }
-              const input = { text: draft.text, notes: draft.notes, images: draft.images }
+              const input = {
+                text: draft.text,
+                notes: draft.notes,
+                images: draft.images,
+                kind: draft.kind,
+                prio: draft.prio,
+              }
               if (wt.scope === 'all' && draft.workspaceId) input.workspaceId = draft.workspaceId
-              Object.assign(draft, { text: '', notes: '', images: [], open: false, error: '' })
+              Object.assign(draft, {
+                text: '',
+                notes: '',
+                images: [],
+                kind: '',
+                prio: 'normal',
+                open: false,
+                error: '',
+              })
               // Reloads after, so the new screenshots arrive as thumbnails.
               worktreeAction('todo.add', input, '#wt-new').then(() => input.images.length && loadWorktree())
             },
@@ -2758,6 +2847,28 @@
             'aria-label': 'To-do title',
             'oninput': event => (draft.text = event.target.value),
           }),
+          h(
+            'div',
+            { class: 'composer-pick' },
+            h(
+              'select',
+              { 'id': 'wt-kind', 'aria-label': 'Category', 'onchange': event => (draft.kind = event.target.value) },
+              [['', 'No category'], ...Object.entries(KIND_LABEL)].map(([value, label]) =>
+                h('option', { value, ...(draft.kind === value ? { selected: '' } : {}) }, label),
+              ),
+            ),
+            h(
+              'select',
+              { 'id': 'wt-prio', 'aria-label': 'Priority', 'onchange': event => (draft.prio = event.target.value) },
+              Object.keys(PRIO_RANK).map(value =>
+                h(
+                  'option',
+                  { value, ...(draft.prio === value ? { selected: '' } : {}) },
+                  `${value[0].toUpperCase()}${value.slice(1)} priority`,
+                ),
+              ),
+            ),
+          ),
           wt.scope === 'all' && wt.groups.length > 1
             ? h(
                 'select',
@@ -2855,7 +2966,7 @@
             ? h(
                 'ul',
                 { 'class': 'todos', 'aria-label': 'Open to-dos' },
-                open.map(t => todoCard(t, ws)),
+                [...open].sort(byPrio).map(t => todoCard(t, ws)),
               )
             : h('p', { class: 'muted-line' }, 'No open to-dos.'),
           done.length

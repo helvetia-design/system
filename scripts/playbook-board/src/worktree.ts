@@ -5,6 +5,9 @@ import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, renameSync, wr
 import { extname, join, resolve, sep } from 'node:path'
 
 export type TodoStatus = 'todo' | 'doing' | 'done'
+// Same lists as board.mjs TODO_KINDS / TODO_PRIOS.
+export const TODO_KINDS = ['a11y', 'bug', 'test', 'docs', 'tokens', 'figma', 'tooling'] as const
+export const TODO_PRIOS = ['high', 'normal', 'low'] as const
 export type Todo = {
   id: number
   text: string
@@ -15,6 +18,10 @@ export type Todo = {
   notes?: string
   /** Absolute paths of screenshots saved under .playbook/inbox/. */
   images?: string[]
+  /** Category chip; board.mjs TODO_KINDS. */
+  kind?: (typeof TODO_KINDS)[number]
+  /** Unset means normal; open to-dos sort high first. */
+  prio?: (typeof TODO_PRIOS)[number]
 }
 export type Summary = { text: string; at: number; head: string; commits: number; files: number }
 export type Worktree = { summary: Summary | null; todos: Todo[] }
@@ -43,7 +50,7 @@ export function addTodo(
   worktree: Worktree,
   text: string,
   by: Todo['by'],
-  extra: { notes?: string; images?: string[] } = {},
+  extra: { notes?: string; images?: string[]; kind?: string; prio?: string } = {},
   now = Date.now(),
 ): Todo {
   const clean = text.trim()
@@ -51,9 +58,15 @@ export function addTodo(
   if (!clean) throw new Error('To-do is empty')
   if (clean.length > 300 || /[\r\n]/.test(clean)) throw new Error('Title must be one line, at most 300 characters')
   if (notes && notes.length > 5000) throw new Error('Description is longer than 5000 characters')
+  const kind = TODO_KINDS.find(k => k === extra.kind)
+  const prio = TODO_PRIOS.find(p => p === extra.prio)
+  if (extra.kind && !kind) throw new Error(`Unknown category: ${extra.kind}`)
+  if (extra.prio && !prio) throw new Error(`Unknown priority: ${extra.prio}`)
   const todo: Todo = { id: Math.max(0, ...worktree.todos.map(t => t.id)) + 1, text: clean, by, status: 'todo', at: now }
   if (notes) todo.notes = notes
   if (extra.images?.length) todo.images = extra.images
+  if (kind) todo.kind = kind
+  if (prio && prio !== 'normal') todo.prio = prio
   worktree.todos.push(todo)
   return todo
 }

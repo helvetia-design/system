@@ -44,8 +44,10 @@ green when done.
     (or nothing, when it has none). **All worktrees** lists the to-dos of every worktree of the
     project, grouped per worktree; there a new to-do can go to any of them, and **Start** runs a
     to-do in its own worktree. **This worktree** narrows the list back.
-    Claude adds and finishes to-dos with `board.mjs todo add "<text>"`, `todo done <id>` and
-    `todo list`; the tab redraws on each change. Code: `src/worktree.ts`.
+    Claude adds and finishes to-dos with `board.mjs todo add "<short title>" --notes "<details>"
+--kind <kind> --prio <high|normal|low>`, `todo done <id>` and `todo list`; the tab redraws on
+    each change. A card shows its number, a priority and a category chip, the title and the
+    notes below it; open to-dos sort high priority first. The form picks both under the title. Code: `src/worktree.ts`.
   - **Active** reads every board of the focused workspace and redraws on every write. With
     more than one, a switcher lists them with their most urgent status (🙋 needs you first).
     **Clear** in a board's header deletes its file. **Open session ↗** reveals the run's
