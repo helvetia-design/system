@@ -30,7 +30,7 @@ pnpm play:component <name> ["<test>"] [--suite component|a11y|ssr]   # One compo
 
 ## Where to look
 
-- Package domain language and patterns: its `CONTEXT.md`; see `docs/agents/domain.md`.
+- Package domain language and patterns: its `CONTEXT.md`; see `docs/agents/domain.md`. Read the heading you need with `graphify section "<heading>"`, not the whole file — several are over 20k characters.
 - Component code standards: `docs/STYLE_GUIDE.md`. Architecture, CSS variable cascade, deprecation policy: `docs/ARCHITECTURE.md`.
 - Setup and troubleshooting: `docs/DEVELOPMENT.md`. Contribution and release flow: `CONTRIBUTING.md`. Security: `SECURITY.md`, `docs/SECRETS.md`.
 - Issues: GitHub Issues — `docs/agents/issue-tracker.md`, labels in `docs/agents/triage-labels.md`.

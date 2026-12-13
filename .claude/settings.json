@@ -22,7 +22,23 @@
     "ponytail@ponytail": true,
     "mattpocock-skills@claude-plugins-official": true,
     "claude-mem@thedotmack": true,
-    "vercel@claude-plugins-official": false
+    "vercel@claude-plugins-official": false,
+    "obsidian@obsidian-skills": false
+  },
+  "skillOverrides": {
+    "ds-audit-sweep": "name-only",
+    "ds-ci-triage": "name-only",
+    "ds-deprecate": "name-only",
+    "ds-feature": "name-only",
+    "ds-figma": "name-only",
+    "ds-fix": "name-only",
+    "ds-new": "name-only",
+    "ds-recreate": "name-only",
+    "ds-remove": "name-only",
+    "ds-rescue-pr": "name-only",
+    "ds-review-pr": "name-only",
+    "ds-spec": "name-only",
+    "ds-triage": "name-only"
   },
   "hooks": {
     "SessionStart": [
