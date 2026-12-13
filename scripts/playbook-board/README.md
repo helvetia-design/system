@@ -43,7 +43,8 @@ green when done.
     Summary and to-dos follow focus: switching to another worktree shows that worktree's
     (or nothing, when it has none). **All worktrees** lists the to-dos of every worktree of the
     project, grouped per worktree; there a new to-do can go to any of them, and **Start** runs a
-    to-do in its own worktree. **This worktree** narrows the list back.
+    to-do in its own worktree. **Issue** starts a new Claude session that files the to-do as a
+    GitHub issue (`ds-github-issue`) and ticks it off. **This worktree** narrows the list back.
     Claude adds and finishes to-dos with `board.mjs todo add "<short title>" --notes "<details>"
 --kind <kind> --prio <high|normal|low>`, `todo done <id>` and `todo list`; the tab redraws on
     each change. A card shows its number, a priority and a category chip, the title and the

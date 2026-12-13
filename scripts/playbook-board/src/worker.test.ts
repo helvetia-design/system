@@ -551,6 +551,13 @@ test('to-dos: add, finish, remove, and start in a new Claude session', async () 
     assert.equal(host.callsOf('terminal.sendText').length, 0)
     assert.equal(host.callsOf('agent.launch').length, 2)
 
+    // The Issue button: a new session turns the to-do into a GitHub issue, then ticks it off.
+    await worker.request('todo.start', { id: 1, as: 'issue' })
+    assert.match(
+      (host.callsOf('agent.launch')[2] as { prompt: string }).prompt,
+      /^Create a GitHub issue from to-do #1[\s\S]*ds-github-issue[\s\S]*Title: rename ids\nCategory: tooling\nPriority: high[\s\S]*todo done 1/,
+    )
+
     await worker.request('todo.set', { id: 1, status: 'done' })
     await assert.rejects(worker.request('todo.set', { id: 1, status: 'doing' as 'done' }))
     await assert.rejects(worker.request('todo.remove', { id: 9 }))

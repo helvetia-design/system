@@ -17,7 +17,17 @@ import {
   updateCommands,
   type Check,
 } from './setup'
-import { addTodo, askClaude, findTodo, gitFacts, previews, readWorktree, todoPrompt, writeWorktree } from './worktree'
+import {
+  addTodo,
+  askClaude,
+  findTodo,
+  gitFacts,
+  issuePrompt,
+  previews,
+  readWorktree,
+  todoPrompt,
+  writeWorktree,
+} from './worktree'
 
 const boardsDir = (root: string) => join(root, '.playbook', 'boards')
 
@@ -541,12 +551,12 @@ export default function activate(orca: OrcaWorkerApi): void {
     }, workspaceId),
   )
 
-  orca.panels.handle('todo.start', async ({ id, workspaceId: named }) => {
+  orca.panels.handle('todo.start', async ({ id, as, workspaceId: named }) => {
     // A to-do of another worktree starts there, in a new session of that worktree.
     const { workspaceId, dir } = await target(named)
     const todo = findTodo(readWorktree(dir), id)
     // Always a new session: an idle one would carry its whole past context into every turn of the to-do.
-    const terminalId = await launchClaude(workspaceId, dir, todoPrompt(todo))
+    const terminalId = await launchClaude(workspaceId, dir, as === 'issue' ? issuePrompt(todo) : todoPrompt(todo))
     const { worktree } = await changeWorktree(w => void (findTodo(w, id).status = 'doing'), workspaceId)
     return { worktree, terminalId }
   })

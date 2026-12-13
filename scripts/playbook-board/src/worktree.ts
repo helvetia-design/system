@@ -115,6 +115,20 @@ export const todoPrompt = (todo: Todo) =>
     .filter(Boolean)
     .join('\n\n')
 
+/** The prompt that turns a to-do into a GitHub issue; the button press is the human's go to post. */
+export const issuePrompt = (todo: Todo) =>
+  [
+    `Create a GitHub issue from to-do #${todo.id} of the Worktree tab with the ds-github-issue skill. The human pressed its "Issue" button: that is the approval to post, no separate gate.`,
+    [`Title: ${todo.text}`, todo.kind && `Category: ${todo.kind}`, todo.prio && `Priority: ${todo.prio}`]
+      .filter(Boolean)
+      .join('\n'),
+    todo.notes,
+    todo.images?.length ? ['Screenshots:', ...todo.images.map(p => `- ${p}`)].join('\n') : '',
+    `Once the issue is posted (or is a duplicate of an existing one), run: node scripts/playbook-board/board.mjs todo done ${todo.id} — and report the issue URL.`,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+
 type Run = (command: string, cwd: string) => Promise<string | null>
 
 /** The commits, changed files and diff of this worktree against main, uncommitted work included. */

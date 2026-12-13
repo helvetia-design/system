@@ -1695,6 +1695,7 @@
         x: '<path d="M18 6 6 18M6 6l12 12"/>',
         clip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
         stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+        issue: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/>',
       }
       function icon(name, cls = '') {
         const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -2718,6 +2719,22 @@
                   },
                   icon('play'),
                   doing ? 'Again' : 'Start',
+                ),
+            done
+              ? null
+              : h(
+                  'button',
+                  {
+                    'class': 'btn',
+                    'type': 'button',
+                    'id': `todo-issue-${uid}`,
+                    'aria-label': `GitHub issue: ${todo.text}`,
+                    'title': 'Start a new Claude session that files this to-do as a GitHub issue',
+                    'onclick': () =>
+                      worktreeAction('todo.start', { id: todo.id, as: 'issue', ...at }, `#todo-issue-${uid}`),
+                  },
+                  icon('issue'),
+                  'Issue',
                 ),
             h(
               'button',

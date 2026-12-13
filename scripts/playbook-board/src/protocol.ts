@@ -116,7 +116,11 @@ declare module 'orca' {
     'todo.set': { input: { id: number; status: 'todo' | 'done'; workspaceId?: string }; output: { worktree: Worktree } }
     'todo.remove': { input: { id: number; workspaceId?: string }; output: { worktree: Worktree } }
     /** Starts a new Claude session of the workspace with the to-do; marks it doing. */
-    'todo.start': { input: { id: number; workspaceId?: string }; output: { worktree: Worktree; terminalId: string } }
+    /** `as: 'issue'` starts the session to turn the to-do into a GitHub issue (ds-github-issue) instead of doing it. */
+    'todo.start': {
+      input: { id: number; as?: 'issue'; workspaceId?: string }
+      output: { worktree: Worktree; terminalId: string }
+    }
   }
   interface PluginPanelEvents {
     /** Posted when a board file changes or the focused workspace moves. */
