@@ -36,10 +36,11 @@ test('basic', async ({ page, a11y }) => {
 `a11y(selector)` (`packages/playwright/src/lib/functions/a11y.ts`) runs AxeBuilder scoped to
 the selector and asserts zero violations.
 
-**Know its limits.** It is configured with `wcag2a, wcag2aa, wcag21a, wcag21aa` — so it does
-**not** run WCAG 2.2 rules, even though the installed `@axe-core/playwright` 4.14 ships them
-(notably `target-size` for 2.5.8). A green a11y suite is not WCAG 2.2 AA evidence. Treat
-2.4.11, 2.5.7 and 2.5.8 as manual checks in `ds-a11y-verify`.
+**Know its limits.** It is configured with `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`, so
+it runs `target-size` (2.5.8) on whatever the scan reaches — only the states the test puts on
+screen. axe has no rule for 2.4.11 (focus not obscured) or 2.5.7 (dragging movements): those
+stay manual checks in `ds-a11y-verify`, and a green a11y suite is still not full WCAG 2.2 AA
+evidence.
 
 ## Phase 1: Enumerate the cases
 
