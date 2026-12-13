@@ -70,7 +70,7 @@ green when done.
     card explains the graph in one line, with its size, when it was built and how many commits
     behind it is. **Open graph** opens `graphify-out/graph.html`, the interactive map, in an Orca
     browser tab of the worktree (through `orca tab create`, since plugins have no browser API).
-    **Update graph** runs `graphify update .` in a terminal. **What it saves** compares each
+    **Update graph** runs `pnpm graph` in a terminal. **What it saves** compares each
     graphify answer with the repo files it names: tokens in the answer against tokens if Claude
     read those files whole (capped at 100k characters each). It is an upper bound, since Claude may
     read less. **How often Claude uses it** shows graphify lookups against the code searches the
@@ -91,7 +91,7 @@ green when done.
   whether the installed panel matches the repo: its version, and its content hash from
   `orca plugin inspect`, so an edit without a version bump shows too). The gear shows a dot while
   something is missing. **Fix** runs that item's install command in a new terminal (the graph is built
-  with `graphify update .`, code only, no model call); **Fix all** runs every missing one. **Update all** updates the Claude Code
+  with `pnpm graph`, code only, no model call); **Fix all** runs every missing one. **Update all** updates the Claude Code
   plugins (each in the scope it is installed in; synced claude.ai skills update themselves),
   graphify and dependencies, then reinstalls the panel. The checks and commands are in
   `src/setup.ts`.

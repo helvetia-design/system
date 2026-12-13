@@ -92,7 +92,7 @@ declare module 'orca' {
     'setup.update': { output: { terminals: string[] } }
     /** The Graph tab: graphify-out/graph.json's numbers (null: not built), commits since its build, and tool-call usage. */
     'graph.stats': { output: { graph: GraphStats | null; behind: number | null; usage: Usage } }
-    /** Runs `graphify update .` in a new terminal. */
+    /** Runs `pnpm graph` in a new terminal. */
     'graph.update': { output: { terminalId: string } }
     /** Opens graphify-out/graph.html, the interactive graph, in an Orca browser tab. */
     'graph.open': { output: { opened: boolean } }

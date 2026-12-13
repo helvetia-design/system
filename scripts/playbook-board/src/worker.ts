@@ -427,7 +427,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const { terminalId } = await orca.host.call('terminal.create', {
       workspaceId,
       title: 'Graph update',
-      command: 'graphify update .',
+      command: 'pnpm graph',
     })
     await orca.host.call('terminal.focus', { terminalId }).catch(() => {})
     return { terminalId }

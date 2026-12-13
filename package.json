@@ -57,6 +57,7 @@
     "format": "pnpm exec prettier --write --log-level error --end-of-line lf .",
     "format:check": "pnpm exec prettier --check --log-level error --end-of-line lf .",
     "spell": "cspell --no-progress",
+    "graph": "graphify update . && node scripts/graphify-link.mjs",
     "changeset": "node scripts/create-changeset.mjs",
     "changeset:version": "changeset version && node scripts/format-changelog.mjs && node scripts/sync-codepen-version.mjs && pnpm install --no-frozen-lockfile --lockfile-only"
   },

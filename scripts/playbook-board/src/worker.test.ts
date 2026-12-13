@@ -284,7 +284,7 @@ test('setup.fix runs only failing checks, in one terminal', async () => {
         workspaceId: 'w1',
         title: 'Setup',
         command:
-          'claude plugin marketplace add blader/humanizer && claude plugin install humanizer@humanizer ; uv tool install graphifyy ; graphify update .',
+          'claude plugin marketplace add blader/humanizer && claude plugin install humanizer@humanizer ; uv tool install graphifyy ; pnpm graph',
       },
     ])
     assert.deepEqual(host.callsOf('agent.launch'), [])

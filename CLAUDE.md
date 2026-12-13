@@ -83,6 +83,7 @@ Use the humanizer skill when creating or updating:
 
 ### Writing rules
 
+- Write all documentation in English, whatever language the user chats in: Storybook, README, `docs/`, `CLAUDE.md` / `CONTEXT.md`, skills, changesets and code comments.
 - Never apply Caveman to public documentation.
 - Never apply Humanizer to source code.
 - Preserve technical accuracy and terminology.
@@ -107,7 +108,9 @@ This project has a knowledge graph at `graphify-out/` with god nodes, community 
 - When `graphify-out/graph.json` exists, use the graph before your first grep, search or source-file read for a codebase question. Put this rule in every subagent prompt that explores code.
 - Precise lookups, terse `file:line` output: `graphify def NAME`, `callers NAME` / `callees NAME` (add `--depth 3` for callers of callers), `chain FROM TO`, `importers FILE`, `tests NAME`, `outline FILE`. `callers` already cross-checks with rg, so do not grep again to confirm.
 - Broad questions on how a feature spans files: `graphify query "<question>"`. Relationships: `graphify path "<A>" "<B>"`. Focused concepts: `graphify explain "<concept>"`. Text under a Markdown heading: `graphify section "<heading>"`, no need to open the .md.
+- Everything about one component — tests, stories, MDX docs, SCSS, figma docs, changesets: `graphify explain <Component> --all` (an ambiguous name lists node ids; pass the `packages_core_…` one). Its tests only: `graphify tests <Component>`.
+- Design tokens are nodes named like their CSS variable without the leading `--`. Definition line in `Base.tokens.json`, alias target and the SCSS files using it: `graphify explain ds-button-color-primary-base-text`. Alias chain down to the global token: `graphify path <token> <token>`. What breaks when a token changes: `graphify affected <token>`. Tokens a component uses: `graphify explain <name>.style.scss` (or `.host.scss`). All tokens of a group, without opening the JSON: `graphify explain "ds-global-font-weight-*"` (groups end in `-*`, the root is `Base.tokens.json`).
 - Read raw files only for the lines these commands point to.
 - If `graphify-out/wiki/index.md` exists, use it for broad navigation instead of raw source browsing.
 - Read `graphify-out/GRAPH_REPORT.md` only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- After modifying code, run `pnpm graph` to keep the graph current (AST-only, no API cost). It runs `graphify update .`, then `scripts/graphify-link.mjs`, which adds what the AST pass misses: stories, MDX docs, tests and changesets linked to their `ds-*` component, plus SCSS files and design tokens as nodes.
