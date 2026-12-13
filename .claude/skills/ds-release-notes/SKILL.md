@@ -26,7 +26,7 @@ What the release block will look like (built by `scripts/format-changelog.mjs`):
 ### 💥 Breaking Change / ✨ Features / 🩹 Fixes / 🧱 Updated Dependencies
 ```
 
-## Steps
+## Procedure
 
 1. **Read the release.** Every `.changeset/*.md` except `README.md`, and the open Release PR
    (`gh pr list --head changeset-release/main`) for the version number. A `major` in any
