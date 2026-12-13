@@ -79,4 +79,16 @@ export class DsDatepicker extends PageObject {
   async assertToBeDisabled() {
     await expect(this.nativeInput).toBeDisabled()
   }
+
+  /** Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal. */
+  async assertDrawerOpen() {
+    const dialog = this.el.locator('ds-drawer dialog')
+    await expect(dialog).toHaveAttribute('open', '')
+    await expect(dialog).toBeVisible()
+  }
+
+  /** Touch layout: the bottom `ds-drawer` dialog is closed. */
+  async assertDrawerClosed() {
+    await expect(this.el.locator('ds-drawer dialog')).not.toHaveAttribute('open', '')
+  }
 }

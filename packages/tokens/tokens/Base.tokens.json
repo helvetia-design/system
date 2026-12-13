@@ -11996,6 +11996,32 @@
                 "ALL_SCOPES"
               ]
             }
+          },
+          "Height": {
+            "Touch": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.📏 Size.Control.Fixed}",
+              "$description": "Height of a day cell on touch viewports, where the calendar opens in a drawer (48px).",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "MonthYear": {
+          "Height": {
+            "Touch": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.📏 Size.Control.Fixed}",
+              "$description": "Height of a month or year cell on touch viewports, where the calendar opens in a drawer (48px).",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
           }
         },
         "DayName": {
@@ -12049,6 +12075,18 @@
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
+            }
+          },
+          "Height": {
+            "Touch": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.📏 Size.Control.Fixed}",
+              "$description": "Height and minimum width of the month/year navigation buttons on touch viewports (48px).",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
             }
           }
         },
@@ -14686,6 +14724,18 @@
             "$description": "Single-property part modifier — a selected option changes only weight (ADR-0037 decision 12).",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:1822",
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Height": {
+          "Touch": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.📏 Size.Control.Fixed}",
+            "$description": "Height of an option row on touch viewports, where the list opens in a drawer. Meets the 44px touch target (48px).",
+            "$extensions": {
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
@@ -26666,6 +26716,35 @@
           "$value": "{🔗 Alias.🗃️ Container.Width.Compact}",
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3283",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        }
+      },
+      "Title": {
+        "Typo": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+            "fontSize": "{📱 Device.🔤 Text.Size.LG}",
+            "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+            "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+            "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+            "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+          },
+          "$description": "Title row of a drawer that hosts a picker (ds-select, ds-datepicker on touch viewports).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Color": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]

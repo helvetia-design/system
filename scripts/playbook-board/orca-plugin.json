@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "playbook-board",
   "name": "Design System Board",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Design System panel: live playbook boards, playbook launcher and project scripts.",
   "engines": {
     "orca": ">=1.4.248"

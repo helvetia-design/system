@@ -19,6 +19,9 @@ adding a calendar-icon trigger that opens a date-picker popup. Shared vocabulary
 - **Popup** — the calendar dialog, rendered **inside the shadow root** with
   air-datepicker's stylesheet adopted via `adoptedStyleSheets`. Open/close and
   outside-click are owned by `ds-datepicker` (not air-datepicker's document listener).
+  Below the touch breakpoint (< 1024 px) the same `#popup` node sits inside a bottom
+  `ds-drawer` instead: the drawer's dialog is the only dialog, outside-click is off, and
+  the picker remounts when the node changes (ADR 0041, 0046).
 
 Library choices (air-datepicker, imask) and the shadow-root integration are
 recorded in [docs/adr/0001-ds-datepicker-external-datepicker-libraries.md](../../../../../docs/adr/0001-ds-datepicker-external-datepicker-libraries.md).

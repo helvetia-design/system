@@ -10,17 +10,26 @@ green when done.
   untouched for 24 h. Steps come from the playbook skill's `## Steps` list
   (`.claude/skills/<playbook>/SKILL.md`; grammar in `docs/agents/ds-rules.md` → Playbooks).
   - `start <playbook> <component>`: new board, prints the steps, e.g. `start fix ds-progress-bar`.
-  - `next [info]`: finishes the working main step or waiting gate, starts the next step.
-  - `set <step>[.<item>] <todo|working|waiting|human|done|blocked|skipped> [info]`: skips and
-    blocks, e.g. `set 3 skipped "no token needed"`.
-  - `resume <component>`: moves the component's board to this session (after `/clear` at a gate)
-    and prints the steps plus the handoff files to read.
+  - `next [info]`: finishes the working main step or waiting gate (stamping the session's context
+    size), starts the next step.
+  - `set <step>[.<item>]|<from>-<to>|<label> <todo|working|waiting|human|done|blocked|skipped> [info]`:
+    skips and blocks, e.g. `set 3 skipped "no token needed"`, `set 1-4 skipped "plan exists"`.
+  - `resume <component>`: moves the component's board to this session (after `/clear` at a gate
+    or a context checkpoint) and prints the steps, the handoff files to read (brief, plans,
+    findings, `<component>-review-*.md`) and the playbook to go on with.
+  - Context checkpoint: when `start` or `next` finds the session above 150k (`CLEAR_AT`), or
+    above 100k at the first step of a new `### Phase` (`CLEAR_AT_PHASE`), it prints
+    `context …k at a checkpoint`, leaves the next step unstarted and lets the `Stop` hook end the
+    turn, so the human can `/clear` and `/<playbook> resume <component>`.
   - `clear`.
   - `hook`, from `.claude/settings.json`: a `Skill` call starts the open main step with that
     skill and finishes the working one, stamping the main session's context size; an `Agent`
     dispatch whose description starts with a `review:` / `isolate:` label starts that item;
     `SubagentStop` finishes it (matched via the transcript's `.meta.json`) with the subagent's
-    context size.
+    context size. A step `next` started gets its clock reset when its skill loads. `Stop` blocks the
+    end of a turn while the next open step is not a gate, so a run goes on without "continue"; it
+    lets the turn end at a gate, a `human`/`blocked` item, running reviewers, the end of the
+    playbook, or a second stop with no progress since the last block.
 - The Orca plugin (`orca-plugin.json`, `src/`) has five tabs.
   - **Worktree** (the first tab) is the focused worktree's notebook, kept in
     `.playbook/worktree.json` (gitignored). **Refresh** writes a short summary of the work so far:
@@ -34,9 +43,12 @@ green when done.
     Summary and to-dos follow focus: switching to another worktree shows that worktree's
     (or nothing, when it has none). **All worktrees** lists the to-dos of every worktree of the
     project, grouped per worktree; there a new to-do can go to any of them, and **Start** runs a
-    to-do in its own worktree. **This worktree** narrows the list back.
-    Claude adds and finishes to-dos with `board.mjs todo add "<text>"`, `todo done <id>` and
-    `todo list`; the tab redraws on each change. Code: `src/worktree.ts`.
+    to-do in its own worktree. **Issue** starts a new Claude session that files the to-do as a
+    GitHub issue (`ds-github-issue`) and ticks it off. **This worktree** narrows the list back.
+    Claude adds and finishes to-dos with `board.mjs todo add "<short title>" --notes "<details>"
+--kind <kind> --prio <high|normal|low>`, `todo done <id>` and `todo list`; the tab redraws on
+    each change. A card shows its number, a priority and a category chip, the title and the
+    notes below it; open to-dos sort high priority first. The form picks both under the title. Code: `src/worktree.ts`.
   - **Active** reads every board of the focused workspace and redraws on every write. With
     more than one, a switcher lists them with their most urgent status (🙋 needs you first).
     **Clear** in a board's header deletes its file. **Open session ↗** reveals the run's
@@ -61,7 +73,7 @@ green when done.
     card explains the graph in one line, with its size, when it was built and how many commits
     behind it is. **Open graph** opens `graphify-out/graph.html`, the interactive map, in an Orca
     browser tab of the worktree (through `orca tab create`, since plugins have no browser API).
-    **Update graph** runs `graphify update .` in a terminal. **What it saves** compares each
+    **Update graph** runs `pnpm graph` in a terminal. **What it saves** compares each
     graphify answer with the repo files it names: tokens in the answer against tokens if Claude
     read those files whole (capped at 100k characters each). It is an upper bound, since Claude may
     read less. **How often Claude uses it** shows graphify lookups against the code searches the
@@ -82,7 +94,7 @@ green when done.
   whether the installed panel matches the repo: its version, and its content hash from
   `orca plugin inspect`, so an edit without a version bump shows too). The gear shows a dot while
   something is missing. **Fix** runs that item's install command in a new terminal (the graph is built
-  with `graphify update .`, code only, no model call); **Fix all** runs every missing one. **Update all** updates the Claude Code
+  with `pnpm graph`, code only, no model call); **Fix all** runs every missing one. **Update all** updates the Claude Code
   plugins (each in the scope it is installed in; synced claude.ai skills update themselves),
   graphify and dependencies, then reinstalls the panel. The checks and commands are in
   `src/setup.ts`.

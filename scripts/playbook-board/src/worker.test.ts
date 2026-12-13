@@ -59,6 +59,8 @@ test('board.clear deletes one board and ignores ids that leave the boards folder
   await worker.deactivate()
 })
 
+main.agentShell.chat = async () => null
+
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
 
 function launchSetup() {
@@ -255,7 +257,7 @@ test('setup.status reports versions, tools and plugins; synced plugins count as 
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
     const { version, checks } = await worker.request('setup.status')
-    assert.equal(version, '0.2.1')
+    assert.equal(version, '0.3.0')
     const state = Object.fromEntries(checks.map(c => [c.id, c.state]))
     assert.equal(state.node, 'ok')
     assert.equal(state.pnpm, 'missing')
@@ -282,7 +284,7 @@ test('setup.fix runs only failing checks, in one terminal', async () => {
         workspaceId: 'w1',
         title: 'Setup',
         command:
-          'claude plugin marketplace add blader/humanizer && claude plugin install humanizer@humanizer ; uv tool install graphifyy ; graphify update .',
+          'claude plugin marketplace add blader/humanizer && claude plugin install humanizer@humanizer ; uv tool install graphifyy ; pnpm graph',
       },
     ])
     assert.deepEqual(host.callsOf('agent.launch'), [])
@@ -513,13 +515,22 @@ test('to-dos: add, finish, remove, and start in a new Claude session', async () 
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
     await assert.rejects(worker.request('todo.add', { text: '   ' }))
-    await worker.request('todo.add', { text: ' rename ids ' })
-    const { worktree } = await worker.request('todo.add', { text: 'add changeset' })
+    await assert.rejects(worker.request('todo.add', { text: 'x', kind: 'nope' }))
+    await assert.rejects(worker.request('todo.add', { text: 'x', prio: 'urgent' }))
+    await worker.request('todo.add', { text: ' rename ids ', kind: 'tooling', prio: 'high' })
+    const { worktree } = await worker.request('todo.add', { text: 'add changeset', kind: '', prio: 'normal' })
     assert.deepEqual(
       worktree.todos.map(t => [t.id, t.text, t.by, t.status]),
       [
         [1, 'rename ids', 'you', 'todo'],
         [2, 'add changeset', 'you', 'todo'],
+      ],
+    )
+    assert.deepEqual(
+      worktree.todos.map(t => [t.kind, t.prio]),
+      [
+        ['tooling', 'high'],
+        [undefined, undefined],
       ],
     )
 
@@ -539,6 +550,13 @@ test('to-dos: add, finish, remove, and start in a new Claude session', async () 
     await worker.request('todo.start', { id: 2 })
     assert.equal(host.callsOf('terminal.sendText').length, 0)
     assert.equal(host.callsOf('agent.launch').length, 2)
+
+    // The Issue button: a new session turns the to-do into a GitHub issue, then ticks it off.
+    await worker.request('todo.start', { id: 1, as: 'issue' })
+    assert.match(
+      (host.callsOf('agent.launch')[2] as { prompt: string }).prompt,
+      /^Create a GitHub issue from to-do #1[\s\S]*ds-github-issue[\s\S]*Title: rename ids\nCategory: tooling\nPriority: high[\s\S]*todo done 1/,
+    )
 
     await worker.request('todo.set', { id: 1, status: 'done' })
     await assert.rejects(worker.request('todo.set', { id: 1, status: 'doing' as 'done' }))

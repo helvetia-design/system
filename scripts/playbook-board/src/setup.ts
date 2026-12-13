@@ -186,7 +186,7 @@ export async function runChecks(root: string, run = sh): Promise<Check[]> {
       state: existsSync(join(root, 'graphify-out', 'graph.json')) ? 'ok' : 'missing',
       detail: existsSync(join(root, 'graphify-out', 'graph.json')) ? 'graphify-out/graph.json' : 'not built yet',
       // Builds the code graph from nothing too, with no model call; `/graphify` in Claude would add the docs.
-      fix: 'graphify update .',
+      fix: 'pnpm graph',
     },
   ]
   return checks

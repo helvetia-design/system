@@ -169,6 +169,18 @@
         margin-bottom: 10px;
         padding-bottom: 4px;
       }
+      /* The node lines up with the first card, below the phase heading (margin + line + gap). */
+      .step.phase-start .node {
+        margin-top: 41px;
+      }
+      .phase-tag {
+        margin-top: 14px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--fg);
+      }
       .parallel-tag {
         font-size: 10px;
         font-weight: 600;
@@ -1013,6 +1025,43 @@
         line-height: 1.4;
         overflow-wrap: anywhere;
       }
+      .todo-num {
+        margin-right: 6px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      .todo-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .tag {
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 18px;
+        color: var(--c, var(--muted));
+        background: color-mix(in srgb, var(--c, var(--muted)) 15%, transparent);
+      }
+      .tag[data-kind='a11y'] {
+        --c: var(--work);
+      }
+      .tag[data-kind='bug'],
+      .tag[data-prio='high'] {
+        --c: var(--bad);
+      }
+      .tag[data-kind='test'],
+      .tag[data-kind='tokens'] {
+        --c: var(--wait);
+      }
+      .tag[data-kind='figma'],
+      .tag[data-kind='docs'] {
+        --c: var(--warn);
+      }
+      .tag[data-kind='tooling'] {
+        --c: var(--ok);
+      }
       .todo-notes {
         display: -webkit-box;
         margin: 0;
@@ -1123,14 +1172,31 @@
         outline: 2px solid var(--orca-ring);
         outline-offset: 2px;
       }
+      .composer-pick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
       .composer select {
+        appearance: none;
         width: 100%;
-        padding: 7px 10px;
+        padding: 6px 32px 6px 10px;
         border: 1px solid var(--line);
         border-radius: 8px;
         font: inherit;
+        font-size: 12.5px;
         color: var(--fg);
-        background: var(--orca-background);
+        background: var(--orca-background)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+          no-repeat right 10px center / 12px;
+        cursor: pointer;
+      }
+      .composer select:hover {
+        border-color: color-mix(in srgb, var(--fg) 30%, var(--line));
+      }
+      .composer-pick select {
+        width: auto;
+        min-width: 140px;
       }
       .wt-group + .wt-group {
         margin-top: 18px;
@@ -1629,6 +1695,7 @@
         x: '<path d="M18 6 6 18M6 6l12 12"/>',
         clip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
         stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+        issue: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/>',
       }
       function icon(name, cls = '') {
         const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -1881,10 +1948,12 @@
             { class: 'flow' },
             board.steps.map((step, n) => {
               const parallel = step.items.length > 1
+              // A phase heading over the first step of each `### <Phase>` of the playbook.
+              const phase = step.phase && step.phase !== board.steps[n - 1]?.phase ? step.phase : ''
               return h(
                 'li',
                 {
-                  'class': 'step',
+                  'class': 'step' + (phase ? ' phase-start' : ''),
                   'data-status': statuses[n],
                   ...(n === current ? { 'aria-current': 'step' } : {}),
                 },
@@ -1897,6 +1966,7 @@
                 h(
                   'div',
                   { class: 'items' + (parallel ? ' parallel' : '') },
+                  phase ? h('div', { class: 'phase-tag' }, phase) : null,
                   parallel ? h('div', { class: 'parallel-tag' }, `∥ ${step.items.length} in parallel`) : null,
                   step.items.map((item, i) => card(item, parallel ? `${n + 1}.${i + 1}` : `${n + 1}`)),
                 ),
@@ -2546,7 +2616,16 @@
       }
 
       // The new to-do being written; kept in state so a redraw never loses it.
-      const draft = { text: '', notes: '', images: [], open: false, error: '', workspaceId: '' }
+      const draft = {
+        text: '',
+        notes: '',
+        images: [],
+        kind: '',
+        prio: 'normal',
+        open: false,
+        error: '',
+        workspaceId: '',
+      }
       // Screenshot path -> data URL for the card thumbnails, from worktree.get.
       const thumbs = {}
 
@@ -2555,6 +2634,19 @@
           ? h('img', { src: thumbs[path], alt: `Screenshot ${i + 1} of ${todo.text}`, title: path })
           : null
       }
+
+      const KIND_LABEL = {
+        a11y: 'Accessibility',
+        bug: 'Bug',
+        test: 'Tests',
+        docs: 'Docs',
+        tokens: 'Tokens',
+        figma: 'Figma',
+        tooling: 'Tooling',
+      }
+      const PRIO_RANK = { high: 0, normal: 1, low: 2 }
+      /** Open to-dos high priority first, then by number. */
+      const byPrio = (a, b) => (PRIO_RANK[a.prio] ?? 1) - (PRIO_RANK[b.prio] ?? 1) || a.id - b.id
 
       /** One to-do; `ws` names another worktree's to-do in the All view ({ workspaceId, key }), else this worktree's. */
       function todoCard(todo, ws = { key: 'here' }) {
@@ -2581,7 +2673,19 @@
           h(
             'div',
             { class: 'todo-body' },
-            h('div', { class: 'todo-title' }, todo.text),
+            todo.kind || (todo.prio && todo.prio !== 'normal')
+              ? h(
+                  'div',
+                  { class: 'todo-tags' },
+                  todo.prio && todo.prio !== 'normal'
+                    ? h('span', { 'class': 'tag', 'data-prio': todo.prio }, `${todo.prio} priority`)
+                    : null,
+                  todo.kind
+                    ? h('span', { 'class': 'tag', 'data-kind': todo.kind }, KIND_LABEL[todo.kind] ?? todo.kind)
+                    : null,
+                )
+              : null,
+            h('div', { class: 'todo-title' }, h('span', { class: 'todo-num' }, `#${todo.id}`), todo.text),
             todo.notes ? h('p', { class: 'todo-notes' }, todo.notes) : null,
             todo.images?.length
               ? h(
@@ -2615,6 +2719,22 @@
                   },
                   icon('play'),
                   doing ? 'Again' : 'Start',
+                ),
+            done
+              ? null
+              : h(
+                  'button',
+                  {
+                    'class': 'btn',
+                    'type': 'button',
+                    'id': `todo-issue-${uid}`,
+                    'aria-label': `GitHub issue: ${todo.text}`,
+                    'title': 'Start a new Claude session that files this to-do as a GitHub issue',
+                    'onclick': () =>
+                      worktreeAction('todo.start', { id: todo.id, as: 'issue', ...at }, `#todo-issue-${uid}`),
+                  },
+                  icon('issue'),
+                  'Issue',
                 ),
             h(
               'button',
@@ -2727,9 +2847,23 @@
                 renderWorktree('#wt-new')
                 return
               }
-              const input = { text: draft.text, notes: draft.notes, images: draft.images }
+              const input = {
+                text: draft.text,
+                notes: draft.notes,
+                images: draft.images,
+                kind: draft.kind,
+                prio: draft.prio,
+              }
               if (wt.scope === 'all' && draft.workspaceId) input.workspaceId = draft.workspaceId
-              Object.assign(draft, { text: '', notes: '', images: [], open: false, error: '' })
+              Object.assign(draft, {
+                text: '',
+                notes: '',
+                images: [],
+                kind: '',
+                prio: 'normal',
+                open: false,
+                error: '',
+              })
               // Reloads after, so the new screenshots arrive as thumbnails.
               worktreeAction('todo.add', input, '#wt-new').then(() => input.images.length && loadWorktree())
             },
@@ -2743,6 +2877,28 @@
             'aria-label': 'To-do title',
             'oninput': event => (draft.text = event.target.value),
           }),
+          h(
+            'div',
+            { class: 'composer-pick' },
+            h(
+              'select',
+              { 'id': 'wt-kind', 'aria-label': 'Category', 'onchange': event => (draft.kind = event.target.value) },
+              [['', 'No category'], ...Object.entries(KIND_LABEL)].map(([value, label]) =>
+                h('option', { value, ...(draft.kind === value ? { selected: '' } : {}) }, label),
+              ),
+            ),
+            h(
+              'select',
+              { 'id': 'wt-prio', 'aria-label': 'Priority', 'onchange': event => (draft.prio = event.target.value) },
+              Object.keys(PRIO_RANK).map(value =>
+                h(
+                  'option',
+                  { value, ...(draft.prio === value ? { selected: '' } : {}) },
+                  `${value[0].toUpperCase()}${value.slice(1)} priority`,
+                ),
+              ),
+            ),
+          ),
           wt.scope === 'all' && wt.groups.length > 1
             ? h(
                 'select',
@@ -2840,7 +2996,7 @@
             ? h(
                 'ul',
                 { 'class': 'todos', 'aria-label': 'Open to-dos' },
-                open.map(t => todoCard(t, ws)),
+                [...open].sort(byPrio).map(t => todoCard(t, ws)),
               )
             : h('p', { class: 'muted-line' }, 'No open to-dos.'),
           done.length

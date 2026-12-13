@@ -1,4 +1,4 @@
-# 42. List accordion rows are ds-accordion-list
+# 52. List accordion rows are ds-accordion-list
 
 Package: `packages/core`, `packages/tokens`, `packages/skills`
 

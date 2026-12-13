@@ -174,13 +174,11 @@ Every DS playbook is a skill — the full list is in the Playbooks section of [C
 A playbook run shows its progress live in the Design System panel in Orca's right sidebar, with one card per playbook step on its Active tab. The Playbooks tab starts a playbook in a new Claude session, and the Scripts tab runs common `package.json` scripts such as the dev server or Storybook. To install it, run this from the repo root:
 
 ```bash
-orca plugin install ./scripts/playbook-board
-# exits with approval_required and prints a fingerprint, then:
-orca plugin install ./scripts/playbook-board --approve <fingerprint>
+pnpm orca:install   # installs and approves this checkout's copy; also runs on `pnpm install`
 orca plugin open playbook-board
 ```
 
-When the plugin changes, run the install again; a new version needs a new fingerprint. For local plugin work, use `orca plugin dev load` (see [scripts/playbook-board/README.md](scripts/playbook-board/README.md)).
+Orca keeps one `local.playbook-board` slot for all worktrees: the last install wins. When the plugin changes, or the panel disappears, run `pnpm orca:install` again. For local plugin work, use `orca plugin dev load` (see [scripts/playbook-board/README.md](scripts/playbook-board/README.md)).
 
 ## Reporting Issues
 

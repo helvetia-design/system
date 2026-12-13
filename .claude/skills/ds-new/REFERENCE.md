@@ -1,5 +1,18 @@
 # new — grilling reference
 
+## Grill
+
+**grill is never skipped**, except when `ds-recreate` handed over a brief — that brief is the
+grilling result. Work the design tree to an empty frontier and write
+`docs/plans/components/<name>-brief.md` in the human's words, with the always-ask checklist and
+the leftovers check below. Repo facts: look them up, don't ask.
+
+- **From a spec issue**: write the brief from the issue, grill only what it leaves open; the
+  plan's first line is `Spec: #N`.
+- **Handed over by `ds-design-research`**: if `docs/plans/components/<name>-research.md` and
+  `<name>-plan.md` exist, the research file is the brief: skip grill, reuse the plan.
+- External prior art (Angular Material, shadcn/ui): `ds-component-plan`.
+
 ## Always-ask checklist
 
 These recur on every component and otherwise come back as gate decisions or silent deviations.

@@ -42,7 +42,8 @@ export type Board = {
   tokens?: number
   name: string
   component: string
-  steps: { items: Item[] }[]
+  /** `phase`: the `### <Phase>` heading the step sits under in the playbook, if any. */
+  steps: { phase?: string; items: Item[] }[]
   updatedAt: number
 }
 
@@ -91,7 +92,7 @@ declare module 'orca' {
     'setup.update': { output: { terminals: string[] } }
     /** The Graph tab: graphify-out/graph.json's numbers (null: not built), commits since its build, and tool-call usage. */
     'graph.stats': { output: { graph: GraphStats | null; behind: number | null; usage: Usage } }
-    /** Runs `graphify update .` in a new terminal. */
+    /** Runs `pnpm graph` in a new terminal. */
     'graph.update': { output: { terminalId: string } }
     /** Opens graphify-out/graph.html, the interactive graph, in an Orca browser tab. */
     'graph.open': { output: { opened: boolean } }
@@ -106,7 +107,7 @@ declare module 'orca' {
     /** Adds a to-do with an optional description and screenshots (data URLs, saved under .playbook/inbox/). */
     // Every todo.* request works on the focused worktree, or on `workspaceId`: another worktree of the same project.
     'todo.add': {
-      input: { text: string; notes?: string; images?: string[]; workspaceId?: string }
+      input: { text: string; notes?: string; images?: string[]; kind?: string; prio?: string; workspaceId?: string }
       output: { worktree: Worktree }
     }
     /** The to-dos of every worktree of the focused one's project, focused first. */
@@ -115,7 +116,11 @@ declare module 'orca' {
     'todo.set': { input: { id: number; status: 'todo' | 'done'; workspaceId?: string }; output: { worktree: Worktree } }
     'todo.remove': { input: { id: number; workspaceId?: string }; output: { worktree: Worktree } }
     /** Starts a new Claude session of the workspace with the to-do; marks it doing. */
-    'todo.start': { input: { id: number; workspaceId?: string }; output: { worktree: Worktree; terminalId: string } }
+    /** `as: 'issue'` starts the session to turn the to-do into a GitHub issue (ds-github-issue) instead of doing it. */
+    'todo.start': {
+      input: { id: number; as?: 'issue'; workspaceId?: string }
+      output: { worktree: Worktree; terminalId: string }
+    }
   }
   interface PluginPanelEvents {
     /** Posted when a board file changes or the focused workspace moves. */
