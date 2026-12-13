@@ -1,7 +1,8 @@
 {
   "model": "opusplan",
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku",
+    "PONYTAIL_MAP": "0"
   },
   "permissions": {
     "allow": ["Edit(/.claude/skills/ds-figma-build/**)"],

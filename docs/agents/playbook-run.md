@@ -24,4 +24,6 @@
 - Notes name steps by label (**repair**, gate **approve drafts**), never by number.
 - **Earlier retros**: a `docs/plans/retro-<playbook>-*.md` whose candidates are not in this
   playbook yet → name them to the human in one line at kickoff.
-- Rules every run holds to: `docs/agents/ds-rules.md` → Every run.
+- Rules every run holds to: `docs/agents/ds-rules.md` → Every run. Load it with
+  `graphify section "Every run"`, not the whole file; another section (Which skill writes what,
+  Tests, Principles by domain, Handoff files) the same way, only when a step needs it.
