@@ -136,7 +136,7 @@ exists anywhere in this skill.
   - **Exception: motion tokens.** `--ds-alias-motion-duration-*` / `--ds-alias-motion-easing-*`
     are cross-cutting by design: there are no Component-layer motion tokens, and the
     reduced-motion switch lives on the Alias durations
-    ([ADR 0043](../../../docs/adr/0043-reduced-motion-token-switch.md), `docs/STYLE_GUIDE.md`
+    ([ADR 0053](../../../docs/adr/0053-reduced-motion-token-switch.md), `docs/STYLE_GUIDE.md`
     → Motion). A direct `var(--ds-alias-motion-*)` reference is `EXEMPT` — scan.js
     classifies it as layer `alias-motion` — and never a `VIOLATION`; do not propose a
     `--ds-<component>-*` motion token.

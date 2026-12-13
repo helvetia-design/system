@@ -1,5 +1,5 @@
 /**
- * Surface (ADR 0045): the surface decides, not the consumer.
+ * Surface (ADR 0056): the surface decides, not the consumer.
  * A surface sets `--ds-surface: default | inverted | colored`; the nearest one wins. Every child with
  * an inverted or colored look switches to it through a container style query.
  * Internal until the follow-up PR publishes the property.

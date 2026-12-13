@@ -92,7 +92,7 @@ Use CSS classes, never attribute selectors:
 
 An `inverted` look must also switch on by itself inside a dark surface (toast, hint panel, dark
 notification), so it is never a bare `.is-inverted` selector. Write it once through
-`src/surface.scss` ([ADR 0045](adr/0045-inverted-follows-the-surface.md)):
+`src/surface.scss` ([ADR 0056](adr/0056-inverted-follows-the-surface.md)):
 
 ```scss
 @use '../../../surface';

@@ -38,34 +38,26 @@ belong in the final report's "Deviations" line.
 
 Read:
 
-1. `packages/core/CONTEXT.md`, plus the per-component `CONTEXT.md` of the nearest precedent
-   (see its "Per-Component Deep Dives" list).
+1. The authoring sections of `packages/core/CONTEXT.md` (not the whole file: hydrate, global
+   config and the token preview are not needed to build a component), plus the per-component
+   `CONTEXT.md` of the nearest precedent (see its "Per-Component Deep Dives" list):
+
+   ```bash
+   for s in component_types naming_conventions css_variable_cascade_and_naming common_component_variables shadow_dom_encapsulation best_practices_for_component_variables component_organization component_relationships_language usage_category_taxonomy per_component_deep_dives key_constraints testing_requirements components_js_is_guaranteed_dynamic_import_free; do graphify section packages_core_context_$s --max-chars 20000; done
+   ```
+
+   A heading renamed in `CONTEXT.md` changes its id: a section that prints "No node" gets
+   read from the file instead.
+
 2. The precedent component's own source — `.tsx`, `.interfaces.ts`, `.host.scss` — in
    `packages/core/src/components/<category>/<name>/`.
 3. `docs/STYLE_GUIDE.md` for code standards, `docs/ARCHITECTURE.md` for file structure.
 
 Identify the reusable utilities, nested components and existing tokens the plan depends on.
 
-**When this repo has no precedent for a Stencil mechanism**, check these three before inventing
-one:
-
-- **[Swiss Post DS](https://github.com/swisspost/design-system)** — the nearest peer: a Swiss
-  enterprise design system on Stencil, desktop web, multi-framework. Go here first for
-  design-system-shaped problems — component-family decomposition, `@Prop()`/slot API
-  conventions, the token pipeline, Angular/React wrapper generation, composite-widget a11y.
-- **[Porsche DS](https://github.com/porsche-design-system/porsche-design-system)** — a second
-  design-system peer on Stencil with Angular/React/Vue wrappers. Go here for a11y contracts of
-  composite widgets, SSR/hydration handling and wrapper generation.
-- **[Ionic](https://github.com/ionic-team/ionic-framework)** — the largest production Stencil
-  codebase in the open. Go here for hard runtime mechanics: slot forwarding and delegated
-  focus in Shadow DOM, form-control participation (`formAssociated`, value accessors),
-  overlay/portal and scroll-lock handling, React/Angular output-target behavior, SSR and
-  hydration edge cases, `@Method()` design across an async boundary.
-
-Take the **mechanism only, never the design**. Ionic is mobile-first (its sizing, touch
-targets, density, gestures, theming system and `ios`/`md` modes are wrong for us); Swiss Post
-and Porsche carry their own brand and UX. This system is desktop-oriented and styles through the token
-cascade.
+**When this repo has no precedent for a Stencil mechanism**, check Swiss Post DS, Porsche DS
+and Ionic before inventing one — which for what, and why only the mechanism, never the design:
+[REFERENCE.md](REFERENCE.md) → Stencil prior art.
 
 For interface, behavior and a11y (never visuals), the plan's Angular Material notes (ADR 0040) apply; a component
 with a popup renders a bottom `ds-drawer` on touch viewports (ADR 0041, model `ds-hint`).
@@ -207,8 +199,10 @@ Rules:
   whole surface at once.
 - **One `<section data-testid="stress">`** for real-world content: a very long unbroken label
   (`Kfz-Haftpflichtversicherungsbeitragsrückerstattung`), a long multi-word label that must
-  wrap, a one-character label, and every optional slot left empty. It gets screenshots like any
-  variant, so a broken layout on long or missing content is caught in CI, not by a user.
+  wrap, a one-character label, and every optional slot left empty — plus every row of
+  [`ds-test-visual/STRESS.md`](../ds-test-visual/STRESS.md) that fits what the component
+  renders (numbers, collections, media, non-Latin text). It gets screenshots like any variant,
+  so a broken layout on long or missing content is caught in CI, not by a user.
 - A CSS-only or hybrid component also gets `test/<name>.style.html`, the same sections
   rendered with classes instead of the custom element.
 

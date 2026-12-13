@@ -84,6 +84,12 @@ export async function waitForMotionEnd(page: DsPage) {
 }
 
 /**
+ * Ms a `timeEvent` result may fall short of the token: animations start on the frame's timestamp, which
+ * can precede the listener's `performance.now()` by up to one frame. Assert `>= token - FRAME_SLACK`.
+ */
+export const FRAME_SLACK = 17
+
+/**
  * Elapsed ms between starting `action` and `host` firing `name`. Lower-bound only: the clock starts when the
  * listener is registered, a round trip before the action — so assert `>=` a token, never an upper bound.
  */

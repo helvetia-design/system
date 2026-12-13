@@ -46,7 +46,7 @@ Slug: `<site>-<page>[-<section>]`, e.g. `helvetia-de-home-hero`, `baloise-be`.
 ## 2. Research
 
 Compare first with the same section on the sister site, and with the pages in the DNA's source
-table. The six libraries are read only for the component patterns the options use.
+table. The chosen libraries are read only for the component patterns the options use.
 
 ## 3. Options and 4. proposal
 
