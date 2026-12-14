@@ -25682,6 +25682,12 @@
       "customStates": [],
       "listeners": [
         {
+          "event": "dsValidityChange",
+          "target": "document",
+          "capture": true,
+          "passive": false
+        },
+        {
           "event": "dsBlur",
           "target": "document",
           "capture": true,
@@ -41904,7 +41910,7 @@
           "docs": "Text color of a disabled list item."
         },
         {
-          "name": "--list-item-border-color-base",
+          "name": "--list-item-border-color",
           "docs": "Color of the bottom border line drawn after each list item."
         },
         {
@@ -88382,7 +88388,7 @@
       "path": "src/components/forms/input/input.interfaces.ts"
     },
     "src/components/forms/label/label.interfaces.ts::LabelSize": {
-      "declaration": "\"sm\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\"",
+      "declaration": "\"sm\" | \"lg\" | \"xl\" | \"3xl\" | \"2xl\"",
       "docstring": "",
       "path": "src/components/forms/label/label.interfaces.ts"
     },
@@ -88706,6 +88712,16 @@
       "docstring": "",
       "path": "src/components/indicators/tag/tag.interfaces.ts"
     },
+    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconSize": {
+      "declaration": "export type BrandIconSize = (typeof BRAND_ICON_SIZES)[number] | undefined",
+      "docstring": "",
+      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
+    },
+    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconColor": {
+      "declaration": "export type BrandIconColor = (typeof BRAND_ICON_COLORS)[number] | undefined",
+      "docstring": "",
+      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
+    },
     "src/components/media/icon/icon.interfaces.ts::IconSize": {
       "declaration": "export type IconSize = (typeof ICON_SIZES)[number] | undefined",
       "docstring": "",
@@ -88987,7 +89003,7 @@
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
     "src/components/structure/heading/heading.interfaces.ts::HeadingVisualLevel": {
-      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"lg\" | \"xl\" | \"base\" | \"md\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"display\" | \"display-2\"",
+      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"lg\" | \"xl\" | \"base\" | \"display\" | \"display-2\" | \"5xl\" | \"4xl\" | \"3xl\" | \"2xl\" | \"md\"",
       "docstring": "",
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
@@ -89042,7 +89058,7 @@
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
     "src/components/structure/divider/divider.interfaces.ts::DividerSpace": {
-      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"2xs\" | \"xs\" | \"md\" | \"2xl\" | \"3xl\"",
+      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"3xl\" | \"2xl\" | \"md\" | \"2xs\" | \"xs\"",
       "docstring": "",
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
@@ -89072,7 +89088,7 @@
       "path": "src/components/structure/list/item/item.interfaces.ts"
     },
     "src/components/structure/list/item/item.interfaces.ts::ItemLabelSize": {
-      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"lg\" | \"xl\" | \"base\" | \"2xl\" | \"3xl\"",
+      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"lg\" | \"xl\" | \"base\" | \"3xl\" | \"2xl\"",
       "docstring": "",
       "path": "src/components/structure/list/item/item.interfaces.ts"
     },
@@ -89107,12 +89123,12 @@
       "path": "src/global/index.ts"
     },
     "src/components/structure/stack/stack.interfaces.ts::StackPadding": {
-      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"2xs\" | \"xs\" | \"md\" | \"2xl\"",
+      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"2xl\" | \"md\" | \"2xs\" | \"xs\"",
       "docstring": "",
       "path": "src/components/structure/stack/stack.interfaces.ts"
     },
     "src/components/structure/stack/stack.interfaces.ts::StackSpace": {
-      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"auto\" | \"2xs\" | \"xs\" | \"md\" | \"2xl\"",
+      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"auto\" | \"2xl\" | \"md\" | \"2xs\" | \"xs\"",
       "docstring": "",
       "path": "src/components/structure/stack/stack.interfaces.ts"
     },
@@ -89127,7 +89143,7 @@
       "path": "src/components/structure/text/text.interfaces.ts"
     },
     "src/components/structure/text/text.interfaces.ts::TextSize": {
-      "declaration": "\"sm\" | \"lg\" | \"xl\" | \"base\" | \"small\" | \"xs\" | \"md\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"lead\" | \"block\"",
+      "declaration": "\"sm\" | \"lg\" | \"xl\" | \"base\" | \"small\" | \"5xl\" | \"4xl\" | \"3xl\" | \"2xl\" | \"md\" | \"xs\" | \"lead\" | \"block\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
     },
@@ -89135,16 +89151,6 @@
       "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
-    },
-    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconSize": {
-      "declaration": "export type BrandIconSize = (typeof BRAND_ICON_SIZES)[number] | undefined",
-      "docstring": "",
-      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
-    },
-    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconColor": {
-      "declaration": "export type BrandIconColor = (typeof BRAND_ICON_COLORS)[number] | undefined",
-      "docstring": "",
-      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
     }
   }
 }
