@@ -5,194 +5,258 @@ co-located with the component's other files. It's both the input spec you confir
 and the output record Phase 3 writes back into. A family has one file per member, next to each
 member's `.tsx` — see [Family fields](#family-fields) below.
 
-```markdown
-# <name> → Figma mapping
+## File layout
 
-\`\`\`yaml
+1. A heading, `# <name> → Figma mapping`.
+2. Optional: a `> **Status: …**` block quote with one checkpoint line per step (date, node id,
+   approved or not). Every checkpoint line of an isolated run goes here.
+3. **One `yaml` code block** — the schema below. `scripts/lib/mapping.mjs` reads the first `yaml`
+   block of the file, one top-level key at a time, so a broken section shows up as its own
+   error in `check-mapping-coverage.mjs` instead of hiding the rest.
+4. Notes on this mapping, open questions (`## Open questions`) and the rationale for any
+   non-obvious grouping decision, as prose below the YAML block.
+
+Keys not listed here (a component's own notes, e.g. `figmaStructure:` or `slotFill:`) are allowed;
+the scripts ignore them.
+
+## Schema
+
+```yaml
 sets: # filled in by Phase 3 — one entry per component set (top-level split), default set first.
+  # A parent component nesting this one uses the first entry's figmaComponentKey.
+  - name: Close # default set — bare name; also its stack's sub-label
+    figmaComponentKey: null
+    figmaMasterNodeId: null # component set node id, inside the documentation frame's `Component Sets` column
+    defaultVariantNodeId: null # the default variant, recorded at its checkpoint (PHASE-3-BUILD-DEFAULT.md step 4)
+    propertyKeys: { label: null, show label: null } # optional: component property keys as Figma returns them (label#123:4)
+  - name: CloseInverted # only when a top-level split exists
+    figmaComponentKey: null
+    figmaMasterNodeId: null
+    axes: [size] # optional, see "`axes` on a set entry"
+# The shared category page, e.g. "Core / Indicators" — NOT this component's own name; multiple
+# components share one page (conventions/documentation-frame.md → "Category pages").
+figmaPage: Core / <Category>
+# This component's "<Component> Documentation" frame id within the documentation-frames row —
+# filled in by Phase 3, since the page itself no longer uniquely identifies a component's content.
+figmaDocFrameNodeId: null
+copyMe: null # the kind=copy-me Section node id (Phase 6)
+anatomySectionNodeId: null # the kind=anatomy Section node id (Phase 7)
+measurementsSectionNodeId: null # the kind=measurements Section node id (Phase 8)
 
-# A parent component nesting this one uses the first entry's figmaComponentKey.
-
-- name: Close # default set — bare name; also its stack's sub-label
-  figmaComponentKey: null
-  figmaMasterNodeId: null # component set node id, inside the documentation frame's `Component Sets` column
-- name: CloseInverted # only when a top-level split exists
-  figmaComponentKey: null
-  figmaMasterNodeId: null
-  figmaPage: Core / <Category> # the shared category page, e.g. "Core / Indicators" — NOT this
-
-# component's own name; multiple components share one page (see PHASE-3-BUILD.md → "Category pages")
-
-figmaDocFrameNodeId: null # this component's "<Component> Documentation" frame id within the
-
-# documentation-frames row — filled in by Phase 3, since the page itself
-
-# no longer uniquely identifies a single component's content
-
-anatomy:
-
-- letter: A
-  part: label
-  description: "The text label wrapper (<span>)."
-- letter: B
-  part: icon
-  description: "The leading icon wrapper (or the brand icon wrapper when brandIcon is set)."
-
-# Omit this whole `anatomy:` key if the component has no @part tags at all.
+anatomy: # Omit this whole `anatomy:` key if the component has no @part tags at all.
+  - letter: A
+    part: label
+    description: 'The text label wrapper (<span>).'
+  - letter: B
+    part: icon
+    description: 'The leading icon wrapper (or the brand icon wrapper when brandIcon is set).'
 
 props:
+  - name: size
+    type: enum
+    options: [sm, base]
+    default: base
+    figmaProperty: size
+    figmaPropertyType: variant
+    figmaOptions: [base, sm] # code default first (top-left = default variant), then canonical order
+  - name: label # consumer-authored text: a string prop rendered as text, or a text-only slot (named after its @part)
+    type: string
+    figmaProperty: label
+    figmaPropertyType: text # TEXT component property bound to the node's characters on every variant
+    node: label # text layer name
+    default: Label # property name in sentence case
+    showBoolean: show label # the `show <name>` boolean when render() guards the part; note its default
+  - name: placeholder # one part rendering two props → two nodes, each with its own text property
+    type: string
+    figmaProperty: placeholder
+    figmaPropertyType: text
+    node: placeholder
+    default: Placeholder
+    shownWhen: filled=false # the variant(s) where this node is visible (e.g. color=invalid)
+  - name: icon # nested ds-icon → icon slot
+    type: string
+    figmaProperty: icon
+    figmaPropertyType: instance swap
+    showBoolean: show icon
+  - name: pageNumber
+    figmaPropertyType: excluded # generated — no property
+  - name: layout # a @deprecated prop: expected absent from Figma (ds-figma-review → Drift mode)
+    figmaPropertyType: deprecated
+    note: '@deprecated 1.0.0, removed from Figma'
+  - name: '[excluded]' # several excluded props in one entry
+    figmaPropertyType: excluded
+    props: [href, target, rel] # every code prop name, as a list — names only in `note` don't count (scripts/check-mapping-coverage.mjs)
+    note: 'link attributes, no visual effect'
 
-- name: size
-  type: enum
-  options: [sm, base]
-  figmaProperty: size
-  figmaPropertyType: variant
-  figmaOptions: [base, sm] # code default first (top-left = default variant), then canonical order
-- name: label # consumer-authored text: a string prop rendered as text, or a text-only slot (named after its @part)
-  type: string
-  figmaProperty: label
-  figmaPropertyType: text # TEXT component property bound to the node's characters on every variant
-  node: label # text layer name
-  default: Label # property name in sentence case
-- name: placeholder # one part rendering two props → two nodes, each with its own text property
-  type: string
-  figmaProperty: placeholder
-  figmaPropertyType: text
-  node: placeholder
-  default: Placeholder
-  shownWhen: filled=false # the variant(s) where this node is visible (e.g. color=invalid)
-- name: pageNumber
-  figmaPropertyType: excluded # generated — no property
-- name: '[excluded]' # several excluded props in one entry
-  figmaPropertyType: excluded
-  props: [href, target, rel] # every code prop name, as a list — names only in `note` don't count (scripts/check-mapping-coverage.mjs)
-  note: 'link attributes, no visual effect'
-  states:
+states:
   figmaProperty: state
   options: [default, hover, active] # interaction states only; focus is ignored
   sources:
-  hover: ":hover (spinner.host.scss)"
-  componentStates: # component-state props → own false/true variants (PHASE-2-PROPOSE.md); interactive (Phase 1 step 3) decides the columns
-  disabled: { figmaProperty: disabled, options: [false, true], interactive: false, source: "disabled prop; hover gated by :not(.is-disabled) (button.style.scss:284)" } # true only with state=default
-  invalid: { figmaProperty: invalid, options: [false, true], interactive: true, source: "invalid prop; hover still applies (form.mixin.scss:67)" } # true crossed with every interaction state
-  nested:
-- childTag: ds-icon
-  childMappingFile: ../icon/icon.figma.md
-  figmaComponentKey: <icon.figma.md → sets[0].figmaComponentKey>
-  iconSlot: # only for nested ds-icon / ds-brand-icon — always instance swap
-  codeProp: icon # → INSTANCE_SWAP property `icon`
-  acceptsBrandIcon: true # brandIcon replaces icon in part="icon" → brand-icon library in preferredValues
-  size: follows parent size # icon right: fixed sm
-  colorSource: # Phase 1 fills it, Phase 3 binds from it, Phase 4 checks against it.
-  # Key = state, or a component state for its `true` variant (`disabled`, `loading`); `default` covers every
-  # state not listed. Value = the variable the vector fill
-  # binds to, and where code takes it from. Use `<color>` for a per-variant token.
-  default: "Button/Color/<color>/Base/Text (--icon-color)"
-  hover: "Button/Color/<color>/Hover/Text (--icon-color)"
-  active: "Button/Color/<color>/Active/Text (--icon-color)"
-  disabled: "Button/Color/Disabled/Base/Text (--icon-color)"
-  device: # omit entirely if Phase 1 step 5a found no breakpoint-driven token differences.
+    hover: ':hover (spinner.host.scss)'
+componentStates: # component-state props → own false/true variants (PHASE-2-PROPOSE.md); interactive (Phase 1 step 3) decides the columns
+  disabled: # true only with state=default
+    {
+      figmaProperty: disabled,
+      options: [false, true],
+      interactive: false,
+      source: 'disabled prop; hover gated by :not(.is-disabled) (button.style.scss:284)',
+    }
+  invalid: # true crossed with every interaction state
+    {
+      figmaProperty: invalid,
+      options: [false, true],
+      interactive: true,
+      source: 'invalid prop; hover still applies (form.mixin.scss:67)',
+    }
+
+nested:
+  - childTag: ds-icon
+    childMappingFile: ../icon/icon.figma.md
+    figmaComponentKey: '<icon.figma.md → sets[0].figmaComponentKey>'
+    iconSlot: # only for nested ds-icon / ds-brand-icon — always instance swap
+      codeProp: icon # → INSTANCE_SWAP property `icon`
+      acceptsBrandIcon: true # brandIcon replaces icon in part="icon" → brand-icon library in preferredValues
+      size: follows parent size # icon right: fixed sm
+      colorSource: # Phase 1 fills it, Phase 3 binds from it, Phase 4 checks against it.
+        # Key = state, or a component state for its `true` variant (`disabled`, `loading`); `default` covers every
+        # state not listed. Value = the variable the vector fill binds to, and where code takes it from.
+        # Use `<color>` for a per-variant token.
+        default: 'Button/Color/<color>/Base/Text (--icon-color)'
+        hover: 'Button/Color/<color>/Hover/Text (--icon-color)'
+        active: 'Button/Color/<color>/Active/Text (--icon-color)'
+        disabled: 'Button/Color/Disabled/Base/Text (--icon-color)'
+  - childTag: ds-icon # a hardcoded `name` → fixed icon, no INSTANCE_SWAP
+    childMappingFile: ../icon/icon.figma.md
+    figmaComponentKey: '<icon.figma.md → sets[0].figmaComponentKey>'
+    fixedIcon:
+      glyph: alert
+      colorSource: { default: '🧩 Component/Form/Danger/Color/Description (--icon-color)' }
+  - childTag: ds-tooltip
+    childMappingFile: ../../overlays/tooltip/tooltip.figma.md
+    figmaComponentKey: null
+    exposed: true # isExposedInstance — the parent passes consumer text into it
+
+device: # omit entirely if Phase 1 step 5a found no breakpoint-driven token differences.
   # One entry per responsive binding — the single place that owns the mechanism detail (which
   # routing variable, its per-mode aliases, why this component needed it). tokens:/measurements: entries
   # for the same binding just reference the routing variable by name, no restating the breakdown.
   responsiveBindings:
-  - cssVar: [--ds-logo-size-base-mobile, --ds-logo-size-base-desktop] # every real --ds-* token
-    # involved across the component's breakpoints, in mobile→desktop order
-    routingVariable: 🧩 Component/Logo/Size/Base/Device # in Foundation's `Design Responsive
-    # Tokens`, created by the token sync — never by this skill; missing = stop and list (Phase 1 step 5a)
-    modes:
-    mobile: 🧩 Component/Logo/Size/Base/Mobile # real scripts/figma-sync-managed variable this
-    # mode's alias points at
-    tablet: 🧩 Component/Logo/Size/Base/Mobile # falls through to Mobile's token — code has no
-    # @include tablet override for this property, so Tablet renders the same as Mobile
-    desktop: 🧩 Component/Logo/Size/Base/Desktop
-    exists: true # false → listed for the token pipeline, the component waits
-    tokens:
-- cssVar: --ds-alias-surface-sky
-  figmaVariable: 🔗 Alias/🎨 Surface/Sky # token path joined with / — the Foundation variable name
-  # (PHASE-1-ANALYZE.md step 5). Phase 3 imports it from Foundation by key and binds it.
-  variableId: "VariableID:<id>" # Base.tokens.json → com.figma.variableId (css-token-lookup.mjs)
-  libraryKey: "<key>" # search_design_system hit whose variableSetKey is in foundationVariableCollections
-  resolved: true
-- cssVar: --ds-spinner-color-one-off
-  figmaVariable: null
-  variableId: null
-  libraryKey: null
-  resolved: false
-  resolution: "<decision made with the user — pick a token or accept hardcoded>"
-- cssVar: [--ds-logo-size-base-mobile, --ds-logo-size-base-desktop]
-  figmaVariable: 🧩 Component/Logo/Size/Base/Device # see device: above — responsive, not a
-  # single static token
-  variableId: "VariableID:<id>" # the Device routing variable's: com.figma.variableId → device
-  libraryKey: "<key>" # the Device routing variable's
-  resolved: true
-  measurements: # confirmed measurements triage (PHASE-1-ANALYZE.md step 6), rendered by Phase 8. Rules:
-  # conventions/measurements.md
+    - cssVar:
+        [--ds-logo-size-base-mobile, --ds-logo-size-base-desktop] # every real --ds-* token
+        # involved across the component's breakpoints, in mobile→desktop order
+      # In Foundation's `Design Responsive Tokens`, created by the token sync — never by this
+      # skill; missing = stop and list (Phase 1 step 5a).
+      routingVariable: 🧩 Component/Logo/Size/Base/Device
+      modes: # the real scripts/figma-sync-managed variable each mode's alias points at
+        mobile: 🧩 Component/Logo/Size/Base/Mobile
+        # Tablet falls through to Mobile's token — code has no @include tablet override for this
+        # property, so Tablet renders the same as Mobile.
+        tablet: 🧩 Component/Logo/Size/Base/Mobile
+        desktop: 🧩 Component/Logo/Size/Base/Desktop
+      exists: true # false → listed for the token pipeline, the component waits
+
+tokens: # written by ds-figma-map → "Resolve tokens", in one css-token-lookup.mjs call
+  - cssVar: --ds-alias-surface-sky
+    # Token path joined with / — the Foundation variable name (PHASE-1-ANALYZE.md step 5).
+    # Phase 3 imports it from Foundation by key and binds it.
+    figmaVariable: 🔗 Alias/🎨 Surface/Sky
+    variableId: 'VariableID:<id>' # Base.tokens.json → com.figma.variableId (css-token-lookup.mjs)
+    libraryKey: '<key>' # search_design_system hit whose variableSetKey is in foundationVariableCollections
+    resolved: true
+    binds: 'background of `control`' # optional: which node and property it binds
+  - cssVar: --ds-alias-text-line-height-text
+    figmaVariable: 🔗 Alias/🔤 Text/LineHeight/Text
+    resolved: true
+    bind: false # resolved but applied as a literal (PHASE-3-BUILD-DEFAULT.md → "Text property bindings")
+    note: 'STRING variable, cannot be bound — literal 150%'
+  - cssVar: --ds-spinner-color-one-off
+    figmaVariable: null
+    variableId: null
+    libraryKey: null
+    resolved: false
+    resolution: '<decision made with the user — pick a token or accept hardcoded>'
+  - cssVar: [--ds-logo-size-base-mobile, --ds-logo-size-base-desktop]
+    figmaVariable: 🧩 Component/Logo/Size/Base/Device # see device: above — responsive, not a single static token
+    variableId: 'VariableID:<id>' # the Device routing variable's: com.figma.variableId → device
+    libraryKey: '<key>' # the Device routing variable's
+    resolved: true
+
+completeness: # Phase 1 step 5b: every node the build needs, every attribute → its token
+  - { node: 'button (component root)', width / height: 'Close/Size/Base | MD', radius: Close/Radius }
+
+measurements: # confirmed measurements triage (ds-figma-map → "Measure and triage"), rendered by Phase 8.
+  # Rules: conventions/measurements.md
   drawnOption: base # the table-axis option shown on the drawn card
-  drawnColor: secondary # the color option every drawn instance uses — the default, unless its
-  # border = fill (conventions/measurements.md → "Border visibility"); omit when there is no color axis
-  drawnColorReason: "primary draws the border in the fill color — confirmed by the user" # required
-  # when drawnColor isn't the default color option
-  drawnState: hover # optional: the state the main instance is drawn in when the default state
-  # can't show the shape (transparent background, no border — conventions/measurements.md →
-  # "Shape visibility"); omit for default. Needs drawnStateReason, like drawnColor
+  # The color option every drawn instance uses — the default, unless its border = fill
+  # (conventions/measurements.md → "Border visibility"); omit when there is no color axis.
+  drawnColor: secondary
+  # Required when drawnColor isn't the default color option.
+  drawnColorReason: 'primary draws the border in the fill color — confirmed by the user'
+  # Optional: the state the main instance is drawn in when the default state can't show the shape
+  # (transparent background, no border — conventions/measurements.md → "Shape visibility"); omit
+  # for default. Needs drawnStateReason, like drawnColor.
+  drawnState: hover
+  drawnStateReason: 'transparent background and no border in state=default'
   options: [base, sm, lg] # table columns, code default first (like the component set); [] when there is no table axis
   behavior: # triage rows proposed as `behavior` land here, not in rows:. Omit when the size
-  # never changes with content/container (icon, spinner)
-  width: hug # hug | fill — from the behavior probe
-  overflow: truncate # truncate | wrap | overflow (flag overflow in the triage)
+    # never changes with content/container (icon, spinner)
+    width: hug # hug | fill — from the behavior probe
+    overflow: truncate # truncate | wrap | overflow (flag overflow in the triage)
   rows: # numbered in this order on the drawn card and in the table: size → spacing → shape → type
-  - property: Min height # Width | Height | Size (w = h) | Min/Max width/height | Padding X/Y/L/R | Gap | Radius | Border width | Text (<part>)
-    kind: size # size | spacing | shape | type
-    group: limit # fixed | inner spacing | limit | behavior | derived | outer margin | hit area | context-dependent | typography
-    show: drawn # drawn (marker + table row) | table (table row only, rare) | skip
-    instance: main # drawn rows only: main | min-content | … — see conventions/measurements.md → "Section layout"
-    source: button.host.scss:42 # the SCSS declaration that sets it
-    values: # one per option; measured px + its token (exact Figma variable name)
-    base: { px: 48, token: 🧩 Component/Button/Size/Base/MinHeight }
-    sm: { px: 32, token: 🧩 Component/Button/Size/SM/MinHeight }
-    lg: { px: 56, token: 🧩 Component/Button/Size/LG/MinHeight }
-  - property: Padding X
-    kind: spacing
-    group: context-dependent
-    show: drawn
-    source: logo.host.scss:12
-    values:
-    base: { px: { mobile: 16, tablet: 16, desktop: 24 }, token: 🧩 Component/Logo/Padding/Device } # routing variable — see device: above
-  - property: Text (label)
-    kind: type
-    group: typography
-    show: drawn
-    source: button.host.scss:60
-    values:
-    base: { px: 16, token: 🔤 Text/Size/Base, weight: 700, lineHeight: 1.3, family: BaloiseCreateHeadline }
-  - property: Height
-    kind: size
-    group: derived
-    show: skip
-    reason: "padding + line-height; min height already covers it" # required when show is skip, or when the user changed the default proposal
-    values:
-    base: { px: 48 }
-  - property: Min width
-    kind: size
-    group: limit
-    show: skip
-    reason: "never binds — border + padding alone are 52px > 48px" # a limit no content reaches
-    values:
-    base: { px: 48, token: 🧩 Component/Button/Size/Base/MinWidth }
-  - property: Margin
-    kind: spacing
-    group: outer margin
-    show: skip
-    reason: "margin-block on :host — layout's job; reported as a code smell"
-    values:
-    base: { px: 8 }
-  # A measured ≠ token mismatch the user resolved keeps both: { px: 15, token: …, tokenPx: 16, note: "…" }
-  \`\`\`
+    - property: Min height # Width | Height | Size (w = h) | Min/Max width/height | Padding X/Y/L/R | Gap | Radius | Border width | Text (<part>)
+      kind: size # size | spacing | shape | type
+      group: limit # fixed | inner spacing | limit | behavior | derived | outer margin | hit area | context-dependent | typography
+      show: drawn # drawn (marker + table row) | table (table row only, rare) | skip
+      instance: main # drawn rows only: main | min-content | … — see conventions/measurements.md → "Section layout"
+      source: button.host.scss:42 # the SCSS declaration that sets it
+      values: # one per option; measured px + its token (exact Figma variable name)
+        base: { px: 48, token: 🧩 Component/Button/Size/Base/MinHeight }
+        sm: { px: 32, token: 🧩 Component/Button/Size/SM/MinHeight }
+        lg: { px: 56, token: 🧩 Component/Button/Size/LG/MinHeight }
+    - property: Padding X
+      kind: spacing
+      group: context-dependent
+      show: drawn
+      source: logo.host.scss:12
+      values:
+        base: { px: { mobile: 16, tablet: 16, desktop: 24 }, token: 🧩 Component/Logo/Padding/Device } # routing variable — see device: above
+    - property: Text (label)
+      kind: type
+      group: typography
+      show: drawn
+      source: button.host.scss:60
+      values:
+        base: { px: 16, token: 🔤 Text/Size/Base, weight: 700, lineHeight: 1.3, family: BaloiseCreateHeadline }
+    - property: Height
+      kind: size
+      group: derived
+      show: skip
+      reason: 'padding + line-height; min height already covers it' # required when show is skip, or when the user changed the default proposal
+      values:
+        base: { px: 48 }
+    - property: Min width
+      kind: size
+      group: limit
+      show: skip
+      reason: 'never binds — border + padding alone are 52px > 48px' # a limit no content reaches
+      values:
+        base: { px: 48, token: 🧩 Component/Button/Size/Base/MinWidth }
+    - property: Margin
+      kind: spacing
+      group: outer margin
+      show: skip
+      reason: "margin-block on :host — layout's job; reported as a code smell"
+      values:
+        base: { px: 8 }
+    # A measured ≠ token mismatch the user resolved keeps both: { px: 15, token: …, tokenPx: 16, note: "…" }
 
-Notes on this mapping, open questions, and rationale for any non-obvious grouping decision go
-here as prose, below the YAML block.
+checkpoints: # optional, per docs section: built | confirmed
+  copyMe: confirmed
+  anatomy: confirmed
+  measurements: built
 ```
+
+The `variations:`, `slots:` and `figmaCheck:` keys and the family keys follow below.
 
 ## Variations field
 
@@ -209,7 +273,7 @@ variations:
       entries:
         - caption: 'show label · right' # one per option of each dependent axis
           props: { show label: true, label position: right }
-          snapshot: spinner-label-right # visual test case, or missing (Phase 2 adds it)
+          snapshot: spinner-label-right # visual test case, or missing (a code finding of ds-figma-plan)
           nodeId: null
         - caption: 'all on' # every show boolean true, default variant otherwise
           props: { show label: true }
@@ -220,7 +284,7 @@ variations:
 ## Slots field
 
 Drafted in Phase 1 (step 4), confirmed in Phase 2. One entry per open slot — a declared `@slot`
-that takes any content inside a part (`PHASE-3-BUILD.md` → "Slots"). Family slots that take
+that takes any content inside a part (`PHASE-3-BUILD-SET.md` → "Slots"). Family slots that take
 sub-component instances use the same key, see "Family fields".
 
 ```yaml

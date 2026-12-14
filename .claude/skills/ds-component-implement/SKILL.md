@@ -17,7 +17,7 @@ Implement a new component from an approved architecture plan.
 
 ## Phase 1: Understand
 
-- Read the requirements and the plan stepure plan.
+- Read the requirements and the approved plan.
 - Verify that blocking decisions in the plan have been resolved.
 - Identify implementation tasks and their dependencies.
 
@@ -38,39 +38,32 @@ belong in the final report's "Deviations" line.
 
 Read:
 
-1. The authoring sections of `packages/core/CONTEXT.md` (not the whole file: hydrate, global
-   config and the token preview are not needed to build a component), plus the per-component
-   `CONTEXT.md` of the nearest precedent (see its "Per-Component Deep Dives" list):
+1. The `packages/core/CONTEXT.md` sections the plan cites, from the plan. Of the rest, only
+   these, plus the per-component `CONTEXT.md` of the nearest precedent:
 
    ```bash
-   for s in component_types naming_conventions css_variable_cascade_and_naming common_component_variables shadow_dom_encapsulation best_practices_for_component_variables component_organization component_relationships_language usage_category_taxonomy per_component_deep_dives key_constraints testing_requirements components_js_is_guaranteed_dynamic_import_free; do graphify section packages_core_context_$s --max-chars 20000; done
+   for s in 'Component Organization' 'Best Practices for Component Variables' 'Testing Requirements' '`components/*.js` Is Guaranteed Dynamic-Import-Free'; do graphify section "$s" --max-chars 20000; done
    ```
 
-   A heading renamed in `CONTEXT.md` changes its id: a section that prints "No node" gets
-   read from the file instead.
+   A section that prints "No node": read it from the file (`grep -n '^#' packages/core/CONTEXT.md`).
 
-2. The precedent component's own source — `.tsx`, `.interfaces.ts`, `.host.scss` — in
-   `packages/core/src/components/<category>/<name>/`.
-3. `docs/STYLE_GUIDE.md` for code standards, `docs/ARCHITECTURE.md` for file structure.
+2. The precedent component's own source — `.tsx`, `.interfaces.ts`, `.host.scss`,
+   `.style.scss` — in `packages/core/src/components/<category>/<name>/`.
+3. `docs/STYLE_GUIDE.md` sections "Imports", "Event Listeners, Watchers, and Handlers",
+   "Class Management — Use JSX, Not DOM Mutation", "Never Modify External Element Styles",
+   "Component JSDoc", "Section Dividers" and "Prop Validation" (`graphify section "<heading>"`).
 
 Identify the reusable utilities, nested components and existing tokens the plan depends on.
 
-**When this repo has no precedent for a Stencil mechanism**, check Swiss Post DS, Porsche DS
-and Ionic before inventing one — which for what, and why only the mechanism, never the design:
-[REFERENCE.md](REFERENCE.md) → Stencil prior art.
-
-For interface, behavior and a11y (never visuals), the plan's Angular Material notes (ADR 0040) apply; a component
-with a popup renders a bottom `ds-drawer` on touch viewports (ADR 0041, model `ds-hint`).
-
-A precedent inside this repo always beats both — if `ds-modal` already solves focus return,
-copy `ds-modal`.
+A precedent inside this repo beats every external reference — if `ds-modal` already solves
+focus return, copy `ds-modal`. No precedent: the plan's external-reference notes apply; which
+reference answers what is `ds-component-plan` [REFERENCE.md](../ds-component-plan/REFERENCE.md)
+→ External references. Popups: `docs/agents/ds-rules.md` → External references.
 
 ## Phase 3: Implement — test-first
 
-**One test while iterating, the whole file once at the end.** Run only the test of the current
-cycle; never the whole file after every edit. Vitest: `pnpm --filter @helvetia-design/core test
-<file>`. Playwright only through this command — it waits by itself until the dev server has
-rebuilt your edit (exit 4: the build failed, errors printed); no own build or polling loops:
+One test while iterating, the whole file once (`docs/agents/ds-rules.md` → Every run). Vitest:
+`pnpm --filter @helvetia-design/core test <file>`. Playwright:
 
 ```bash
 pnpm play:component <name> "<test name>"   # while iterating: only the test you work on
@@ -84,14 +77,17 @@ Keep one red line and one green line of output per seam for the report.
 Component files live in `packages/core/src/components/<category>/<name>/` — the category
 folder comes from the taxonomy in `packages/core/CONTEXT.md`:
 
-- `<name>.tsx` — `shadow: true`, implements `ComponentInterface` and `Loggable`
+- `<name>.tsx` — `shadow: true`, implements `DsComponentInterface` from `@global` (it extends
+  Stencil's `ComponentInterface` and `Loggable` and requires `el`), plus `DsConfigObserver`
+  when it listens to the global config
 - `<name>.interfaces.ts` — types, enums, interfaces
-- `<name>.host.scss` — Shadow DOM styles
-- `<name>.style.scss` — only for CSS-only or hybrid components
+- `<name>.host.scss` — Shadow DOM entry
+- `<name>.style.scss` — the styles, only for CSS-only or hybrid components
 - `test/<name>.visual.html` — the visual fixture (see Phase 5; note the `test/` subfolder)
 - `test/<name>.style.html` — only for CSS-only or hybrid components
 
-See [REFERENCE.md](REFERENCE.md) for a working template of each, plus the token rules.
+The file tree, and which file of `tag` and `button` to copy for what:
+[REFERENCE.md](REFERENCE.md).
 
 **An `inverted` prop's look goes through `src/surface.scss`** (`surface.host-inverted` /
 `surface.inverted`), never a bare `.is-inverted` selector, so it also switches inside a dark
@@ -107,8 +103,8 @@ parity test: STYLE_GUIDE "Inverted look". `ds-component-lint` flags a bare selec
 Call the Skill tool with `mattpocock-skills:tdd` and follow it. You own the behavior tests:
 `test/<name>.spec.ts`, `test/<name>.component.play.ts` and the Page Object
 `packages/playwright/src/lib/components/<name>.po.ts`. Conventions:
-[`ds-test-visual/REFERENCE.md`](../ds-test-visual/REFERENCE.md) (Component Tests, Page
-Object, Unit Tests) — read, don't run the generator.
+[`ds-test-visual/REFERENCE.md`](../ds-test-visual/REFERENCE.md) — read only its sections
+"Component Tests", "Page Object" and "Unit Tests"; don't run the generator.
 
 1. **Setup, not a cycle** — the empty component skeleton (tag, `render()` returning `<Host>`) and
    a PO skeleton (class + constructor, exported like its neighbours).
@@ -124,9 +120,8 @@ Object, Unit Tests) — read, don't run the generator.
 **Touch seams** (from the plan's `## Touch`) are ordinary cycles: tag the test `@touch`
 (`test('opens on tap', { tag: '@touch' }, …)`), drive it with `tap()` from the Page Object —
 it then runs only in the `⚙️ Component / 👆 Touch` project (Pixel 5, `hasTouch`). Emulation
-only; say so in the report.
-
-Test commands and the one-test-while-iterating rule: Phase 3's opening.
+only; say so in the report. A change to tap, hover or gesture behavior always gets a touch
+seam.
 
 Through the cycles:
 
@@ -137,19 +132,10 @@ Through the cycles:
 - Style through the CSS variable cascade (`--_` → `--` → `--mod-` → `--ds-`), referencing
   Component-layer tokens — never hardcoded values or raw Global tokens.
 
-**You read tokens. You never create them.** `packages/tokens/` is written only through `ds-tokens-manage`.
-When the component needs a Component-layer token that does not exist yet:
-
-1. Reference it anyway, by the name it _should_ have under the anatomy convention —
-   `--ds-<component>-<element>-<property>-<variant>-<state>`.
-2. Do **not** add a fallback value, hardcode the literal, or reach for a Global/Alias token
-   instead. Each of those hides the gap; an unresolved `var()` makes it visible and the visual
-   test catches it.
-3. List every missing token in your report as a **blocking handoff to `ds-tokens-manage`**,
-   with the value it needs and where it's used.
-
-The component is not finished until `ds-tokens-manage` has defined them. Your proposed names
-are a request, not a decision — `ds-tokens-manage` may rename them.
+A missing token: `docs/agents/ds-rules.md` → "Tokens only through `ds-tokens-manage`". Name it
+`--ds-<component>-<element>-<property>-<variant>-<state>` and list each one in your report as a
+**blocking handoff to `ds-tokens-manage`**, with the value it needs and where it's used. The
+name is a request; `ds-tokens-manage` may rename it.
 
 - Implement keyboard interaction and the WCAG 2.2 AA requirements from the plan.
 
@@ -157,13 +143,10 @@ Avoid unrelated changes, speculative options, and abstractions the plan didn't a
 
 ## Phase 4: Register
 
-- **Framework wrappers** — the component ships through Stencil's generated `Components`; you
-  add only the hand-written parts with the `ds-component-wrappers` skill — React re-export
-  lists (both files) for every component, the Angular value-accessor wrapper for every form
-  component. Run `pnpm build` in `packages/core` first to regenerate `components.d.ts` and the
-  framework `generated/*` files — never hand-edit them.
-- **`packages/core/src/index.ts`** — only when the plan names a public interface type to export
-  (see [REFERENCE.md](REFERENCE.md#registration-in-indexts)); a new component needs no entry.
+- **Framework wrappers** are the next step's (`ds-component-wrappers`), with the run's one full
+  core build. Don't build here; the dev server's watch build covers your tests.
+- **`packages/core/src/index.ts`** — only when the plan names a public interface type to export;
+  a new component needs no entry.
 - Create the mirrored Storybook folder `apps/storybook/src/components/<category>/<name>/`
   (empty folder only — its contents belong to the docs step).
 - Document for the linter as you go: JSDoc on every `@Prop`/`@Event`/`@Method`, every
@@ -172,9 +155,10 @@ Avoid unrelated changes, speculative options, and abstractions the plan didn't a
 
 ## Phase 5: Build the visual fixture
 
-**This is yours, and it is the gate.** `test/<name>.visual.html` is how a human sees the
-component before any test is written. Build it complete — a reviewer who has to imagine the
-missing variants cannot approve anything.
+**This is yours, and it is the gate.** `test/<name>.visual.html` is the one page where the
+human sees every variant at once, at the gate after this step; the visual and SSR tests are
+generated from it later. Build it complete — a reviewer who has to imagine the missing variants
+cannot approve anything.
 
 Copy the structure from an existing fixture (`packages/core/src/components/indicators/tag/test/tag.visual.html`):
 the standard `<head>` with the token/design-system stylesheets and the `design-system.esm.js`

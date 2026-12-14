@@ -47,7 +47,7 @@ Treat its decisions as given, including what it puts out of scope. A plan that r
 settled decision wastes the round that settled it.
 
 If there is no brief and the requirements are too unsettled to plan against, stop and run the
-`grilling` skill with the user first — guessing the decisions produces a plan nobody agreed to.
+`mattpocock-skills:grilling` skill with the user first — guessing the decisions produces a plan nobody agreed to.
 
 ## Phase 1: Understand
 
@@ -66,16 +66,15 @@ Read, in this order:
 
 1. The relevant package `CONTEXT.md`, plus the per-component `CONTEXT.md` next to the closest
    existing component if one exists (see the "Per-Component Deep Dives" list in
-   `packages/core/CONTEXT.md`). For a component, read only the authoring sections of
-   `packages/core/CONTEXT.md`, not the whole file (it also covers hydrate, global config and
-   the token preview, which a component plan does not need):
+   `packages/core/CONTEXT.md`). For a component, read only these sections of
+   `packages/core/CONTEXT.md`, and cite in the plan the ones you used, so the build step
+   doesn't read them again:
 
    ```bash
-   for s in component_types naming_conventions css_variable_cascade_and_naming common_component_variables shadow_dom_encapsulation best_practices_for_component_variables component_organization component_relationships_language usage_category_taxonomy per_component_deep_dives key_constraints testing_requirements components_js_is_guaranteed_dynamic_import_free; do graphify section packages_core_context_$s --max-chars 20000; done
+   for s in 'Component Types' 'Naming Conventions' 'CSS Variable Cascade and Naming' 'Common Component Variables' 'Shadow DOM Encapsulation' 'Component Relationships — Language' 'Usage-Category Taxonomy' 'Per-Component Deep Dives' 'Key Constraints'; do graphify section "$s" --max-chars 20000; done
    ```
 
-   A heading renamed in `CONTEXT.md` changes its id: a section that prints "No node" gets
-   read from the file instead.
+   A section that prints "No node": read it from the file (`grep -n '^#' packages/core/CONTEXT.md`).
 
 2. The nearest precedent component's actual source in
    `packages/core/src/components/<category>/<name>/` — its `.tsx`, `.interfaces.ts`, and
@@ -87,26 +86,20 @@ Read, in this order:
    component's design in full is where most of a mirror plan's cost goes — `ds-country-select`'s
    plan took 70 tool calls, mostly re-documenting `ds-phone-input`.
 
-3. `docs/STYLE_GUIDE.md` and `docs/ARCHITECTURE.md` for naming and file conventions.
+3. `docs/STYLE_GUIDE.md` sections "Props", "Events", "Methods", "Styling", "Responsive Design &
+   Mobile-First Styling" ("Element Internals (Form-Associated Components)" for a form
+   component); `docs/ARCHITECTURE.md` sections "CSS Variable Cascade", "Hybrid Component Model"
+   and "Semantic Versioning Policy". `graphify section "<heading>"`; "Props" exists in both
+   files.
 4. `docs/adr/` for decisions that already bind this area.
-5. **External references** — [Angular Material](https://material.angular.dev/components/categories)
-   for the matching component's API (ADR 0040), [shadcn/ui](https://ui.shadcn.com/docs/components)
-   for the matching component, and [Porsche DS](https://designsystem.porsche.com/) /
-   [Swiss Post DS](https://github.com/swisspost/design-system) /
-   [Ionic](https://github.com/ionic-team/ionic-framework) when the component needs a
-   non-obvious Stencil pattern (see below).
+5. **External references** — which one answers which question, and how to cite one:
+   [REFERENCE.md](REFERENCE.md) → External references. Read it for a new component or a
+   capability with no precedent in this repo; skip it for a delta on a shipped one.
 
 Establish:
 
 - Which component is the nearest precedent, and what its API, slots and SCSS actually do.
 - Which utilities, nested components and design tokens are already available.
-
-### External references
-
-Material answers what it must do; shadcn/ui what it looks like; Porsche, Swiss Post and Ionic
-how to build it on Stencil — never swap them. Which reference for which question, and how to
-cite one: [REFERENCE.md](REFERENCE.md) → External references. Read it for a new component or a
-capability with no precedent in this repo; skip it for a delta on a shipped one.
 
 **Docs give you the conventions; code gives you the behavior.** Where a doc and the source
 disagree, the source wins — `CONTEXT.md` files and ADRs can drift. Verify every claim about an

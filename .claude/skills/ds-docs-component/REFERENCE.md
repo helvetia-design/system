@@ -95,12 +95,12 @@ export const <COMPONENT>_DOC_CONFIG = {
   section: 'Components / <ComponentName>',
   color: 'purple' as const,
   tabs: [
-    { label: 'Overview',      storyId: 'components-<component>--<component>' },
-    { label: 'Usage',         storyId: 'components-<component>--usage' },
-    { label: 'Variants',      storyId: 'components-<component>--variants-overview' },
-    { label: 'Styling',       storyId: 'components-<component>--styling' },
-    { label: 'Accessibility', storyId: 'components-<component>--accessibility' },
-    { label: 'Testing',       storyId: 'components-<component>--testing' },
+    { label: 'Overview',      storyId: 'components-<category>-<component>-<component>--<component>' },
+    { label: 'Usage',         storyId: 'components-<category>-<component>-usage--usage' },
+    { label: 'Variants',      storyId: 'components-<category>-<component>-variants-overview--overview' },
+    { label: 'Styling',       storyId: 'components-<category>-<component>-styling--styling' },
+    { label: 'Accessibility', storyId: 'components-<category>-<component>-accessibility--accessibility' },
+    { label: 'Testing',       storyId: 'components-<category>-<component>-testing--testing' },
   ],
 }
 

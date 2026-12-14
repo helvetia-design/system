@@ -2,7 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const { globSync } = require('glob')
 const { resolveComponentPath } = require('../_shared/component-categories')
-const { playwrightComponentsDir, storybookComponentsDir } = require('../_shared/ds-context')
+const { familyParents, playwrightComponentsDir, storybookComponentsDir } = require('../_shared/ds-context')
 
 const REPO_ROOT = path.resolve(__dirname, '../../..')
 
@@ -41,7 +41,7 @@ const DOC_KEYWORDS = [
 ]
 
 async function lintComponent(componentName, shouldFix = false) {
-  const componentPath = resolveComponentPath(REPO_ROOT, componentName)
+  const componentPath = resolveComponentPath(REPO_ROOT, componentName) || resolveSubComponentPath(componentName)
 
   if (!componentPath || !fs.existsSync(componentPath)) {
     throw new Error(`Component not found: ${componentName}`)
@@ -74,7 +74,7 @@ async function lintComponent(componentName, shouldFix = false) {
 
     if (shouldFix && report.violations.length > 0) {
       const fixed = await fixFile(file, report, interfaceFiles)
-      if (fixed.changes.length > 0) {
+      if (fixed.changes.length > 0 || fixed.manual.length > 0) {
         fixes.push(fixed)
       }
     }
@@ -89,6 +89,17 @@ async function lintComponent(componentName, shouldFix = false) {
   }
 
   printReport(componentName, results, shouldFix, fixes)
+}
+
+function resolveSubComponentPath(componentName) {
+  for (const parent of familyParents(REPO_ROOT)) {
+    for (const family of fs.readdirSync(parent.dir, { withFileTypes: true })) {
+      if (!family.isDirectory()) continue
+      const candidate = path.join(parent.dir, family.name, componentName)
+      if (fs.existsSync(path.join(candidate, `${componentName}.tsx`))) return candidate
+    }
+  }
+  return undefined
 }
 
 async function lintFile(filePath) {
@@ -621,6 +632,7 @@ function matchesType(validator, type) {
 async function fixFile(filePath, report, interfaceFiles = []) {
   let content = fs.readFileSync(filePath, 'utf-8')
   const changes = []
+  const manual = []
   const interfaceChanges = []
 
   // Apply fixes for missing documentation
@@ -631,17 +643,17 @@ async function fixFile(filePath, report, interfaceFiles = []) {
       if (updatedContent !== content) {
         content = updatedContent
         changes.push(`Added JSDoc for @${kind.charAt(0).toUpperCase() + kind.slice(1)} "${target}"`)
+      } else {
+        manual.push(violation.message)
       }
     }
 
     if (violation.type === 'missing-validator' && violation.prop) {
-      // Would need more complex logic to find and add validator
-      changes.push(`Would add validator for ${violation.prop}`)
+      manual.push(`Add @Type/@OneOf to "${violation.prop}"`)
     }
 
     if (violation.type === 'missing-divider') {
-      // Would need to add divider comment
-      changes.push(`Would add divider for ${violation.section}`)
+      manual.push(`Add the ${violation.section} divider`)
     }
 
     if (violation.type === 'empty-string-sentinel') {
@@ -664,8 +676,8 @@ async function fixFile(filePath, report, interfaceFiles = []) {
           interfaceChanges.push(`Removed '' from ${prop.oneOfArrayName} (${path.relative(REPO_ROOT, result.file)})`)
         }
       } else if (!propFixed) {
-        changes.push(
-          `Skipped "${prop.name}" — declaration didn't match expected pattern (e.g. missing "readonly"); fix manually`,
+        manual.push(
+          `Make "${prop.name}" optional — declaration didn't match the expected pattern (e.g. missing "readonly")`,
         )
       }
     }
@@ -678,6 +690,7 @@ async function fixFile(filePath, report, interfaceFiles = []) {
   return {
     file: filePath,
     changes: [...changes, ...interfaceChanges],
+    manual,
   }
 }
 
@@ -791,12 +804,25 @@ function printReport(componentName, results, shouldFix, fixes = []) {
     }
   }
 
-  if (shouldFix && fixes.length > 0) {
+  const applied = fixes.filter(fix => fix.changes.length > 0)
+  if (shouldFix && applied.length > 0) {
     console.log('\n🔧 Applied Fixes:\n')
-    for (const fix of fixes) {
+    for (const fix of applied) {
       console.log(`✓ ${fix.file}`)
       for (const change of fix.changes) {
         console.log(`  • ${change}`)
+      }
+      console.log()
+    }
+  }
+
+  const manual = fixes.filter(fix => fix.manual.length > 0)
+  if (shouldFix && manual.length > 0) {
+    console.log('\n✋ Not applied, fix by hand:\n')
+    for (const fix of manual) {
+      console.log(`⚠ ${fix.file}`)
+      for (const item of fix.manual) {
+        console.log(`  • ${item}`)
       }
       console.log()
     }

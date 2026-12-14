@@ -14,7 +14,7 @@ list is also the status board.
 ## Run it
 
 `node scripts/playbook-board/board.mjs start ds-ci-triage pr-<N>` prints the steps. Then start the dev server once, in the background with `timeout: 7200000`: `pnpm start:test`
-(port 4000); it stays up for the whole run.
+(port 4000, `DS_PORT` overrides); it stays up for the whole run.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 
@@ -36,8 +36,8 @@ list is also the status board.
 
   Branch-caused only if it passes on the base commit or the diff plainly explains it.
 
-- **Environment before code**: a stale server on port 4000 (maybe another worktree's) → kill
-  it, then this run's `pnpm start:test`; stale `packages/styles` → `pnpm styles` first. Rerun
+- **Environment before code**: a server already on the port → follow the `preflight:` line of
+  `board.mjs start`: reuse this checkout's, never stop another worktree's (`DS_PORT=<free port>`); stale `packages/styles` → `pnpm styles` first. Rerun
   with `pnpm play:component <name> [--suite …]` only — never the whole project. Known-broken setups:
   `packages/playwright/CONTEXT.md`, `packages/core/CONTEXT.md` — don't re-prove them.
 - **fix** and **test fix**: never weaken, skip or delete a test to go green.

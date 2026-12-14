@@ -14,7 +14,7 @@ holds the how. The `## Steps` list is also the status board.
 
 `node scripts/playbook-board/board.mjs start ds-deprecate ds-<name>` prints the steps. Then
 start the dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port
-4000); it stays up for the whole run.
+4000, `DS_PORT` overrides); it stays up for the whole run.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 
@@ -43,7 +43,7 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
 ### Ship
 
 12. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists ∥ changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-13. gate: approve drafts, then post · if: a PR or issue exists to post to
+13. gate: approve the run and its drafts, then post
 
 ## Notes
 
@@ -74,5 +74,6 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
   a `@deprecated` value as expected-absent. Plus one changeset file (minor; its line names the
   member, its replacement, the removal major and a search-and-replace recipe consumers can
   run), the PR draft and, from an issue, the reply.
-- **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
-  No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.
+- **Gate approve the run**: show what changed since the last commit and the draft paths under
+  `docs/plans/github/` (the changeset is written first; the PR draft reads it). After approval,
+  commit, then post; no PR and no issue yet → end with the `gh pr create --body-file …` line.

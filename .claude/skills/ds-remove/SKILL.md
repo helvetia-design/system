@@ -13,7 +13,7 @@ holds the how. The `## Steps` list is also the status board.
 ## Run it
 
 `node scripts/playbook-board/board.mjs start ds-remove ds-<name>` prints the steps. Then start
-the dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000);
+the dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000, `DS_PORT` overrides);
 it stays up for the whole run.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
@@ -38,7 +38,7 @@ it stays up for the whole run.
 ### Ship
 
 9. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists ∥ changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-10. gate: approve drafts, then post · if: a PR or issue exists to post to
+10. gate: approve the run and its drafts, then post
 
 ## Notes
 
@@ -61,5 +61,6 @@ it stays up for the whole run.
   checks nothing else drifted (dispatch `general-purpose`, description `figma drift <name>`).
   Plus one changeset file (major; its line names what was removed and what replaces it), the PR
   draft and, from an issue, the reply.
-- **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
-  No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.
+- **Gate approve the run**: show what changed since the last commit and the draft paths under
+  `docs/plans/github/` (the changeset is written first; the PR draft reads it). After approval,
+  commit, then post; no PR and no issue yet → end with the `gh pr create --body-file …` line.

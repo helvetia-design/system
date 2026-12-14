@@ -5,212 +5,208 @@ const { resolveComponentPath } = require('../_shared/component-categories')
 
 const REPO_ROOT = path.resolve(__dirname, '../../..')
 
-async function testComponent(componentName) {
-  const componentPath = resolveComponentPath(REPO_ROOT, componentName)
+async function testComponent(componentName, { dryRun = false, force = false, repoRoot = REPO_ROOT } = {}) {
+  const componentPath = resolveComponentPath(repoRoot, componentName)
 
   if (!componentPath || !fs.existsSync(componentPath)) {
     throw new Error(`Component not found: ${componentName}`)
   }
 
-  const tsxFiles = globSync(`${componentPath}/**/*.tsx`).filter(
-    f => !f.includes('.spec.') && !f.includes('.visual.') && !f.includes('.a11y.'),
-  )
+  const tsxFiles = globSync(`${componentPath}/*.tsx`)
 
   if (tsxFiles.length === 0) {
     throw new Error(`No .tsx files found in ${componentName}`)
   }
 
-  console.log(`\n📋 Preparing to generate tests for: ${componentName}\n`)
-
-  // Parse component
   const componentInfo = parseComponent(tsxFiles[0])
+  const files = generateTestFiles(repoRoot, componentName)
+  const sections = new Set(files.sections)
 
-  console.log(`Detected:
-  • Props: ${componentInfo.props.length} (${componentInfo.enumProps.length} enums, ${componentInfo.stateProps.length} states)
-  • Events: ${componentInfo.events.length}
-  • Slots: ${componentInfo.slots.length}
-  • Parts: ${componentInfo.parts.length}\n`)
+  console.log(`\nds-test-visual: ${componentName}${dryRun ? ' (dry run)' : ''}\n`)
+  console.log(`Fixture sections: ${files.sections.join(', ')}`)
+  if (files.styleSections) console.log(`Style sections:   ${files.styleSections.join(', ')}`)
+  console.log(
+    `Detected: ${componentInfo.props.length} props, ${componentInfo.events.length} events, ` +
+      `${componentInfo.slots.length} slots, ${componentInfo.parts.length} parts`,
+  )
 
-  // Show checklists
-  const visualProps = await promptVisualProps(componentInfo.enumProps, componentInfo.stateProps)
-  const slotsToDemo = await promptSlots(componentInfo.slots)
+  const unshown = [...componentInfo.enumProps, ...componentInfo.stateProps]
+    .map(p => p.name)
+    .concat(componentInfo.slots.filter(s => s.name !== 'default').map(s => `slot ${s.name}`))
+    .filter(name => ![...sections].some(id => id.includes(name.replace(/^slot /, ''))))
+  if (unshown.length > 0) {
+    console.log(`No section named after: ${[...new Set(unshown)].join(', ')} — check the fixture covers them`)
+  }
 
-  // Generate files
-  const files = generateTestFiles(componentName, componentInfo, visualProps, slotsToDemo)
-
-  // Report
-  reportGeneration(componentName, files)
+  await formatAll(files.list)
+  writeFiles(files.list, { dryRun, force, repoRoot })
 }
 
 function parseComponent(filePath) {
   const content = fs.readFileSync(filePath, 'utf-8')
+  const props = extractProps(content)
 
   return {
     path: filePath,
-    props: extractProps(content),
-    enumProps: extractEnumProps(content),
-    stateProps: extractStateProps(content),
+    props,
+    enumProps: props.filter(p => p.decorators.includes('@OneOf')),
+    stateProps: props.filter(p => STATE_NAMES.includes(p.name)),
     events: extractEvents(content),
     slots: extractSlots(content),
     parts: extractParts(content),
   }
 }
 
+const STATE_NAMES = ['disabled', 'loading', 'invalid', 'checked', 'selected', 'open', 'readonly', 'required']
+
 function extractProps(content) {
-  const propPattern = /@Prop\s*\({[^}]*}\)?\s*readonly\s+(\w+)\s*:\s*([^\s=]+)/g
-  const props = []
-  let match
-
-  while ((match = propPattern.exec(content)) !== null) {
-    props.push({ name: match[1], type: match[2] })
-  }
-
-  return props
-}
-
-function extractEnumProps(content) {
-  // Simplified: look for props with pipe-separated values (enums)
-  const props = extractProps(content)
-  return props.filter(p => p.type.includes('|') || (p.type !== 'string' && p.type !== 'boolean' && p.type !== 'number'))
-}
-
-function extractStateProps(content) {
-  const stateNames = ['disabled', 'loading', 'invalid', 'checked', 'selected', 'open', 'readonly', 'required']
-  const props = extractProps(content)
-  return props.filter(p => stateNames.includes(p.name))
+  const propPattern = /@Prop\([^)]*\)((?:\s*@\w+\([^)]*\))*)\s*(?:readonly\s+)?(\w+)\??\s*[:=]/g
+  return [...content.matchAll(propPattern)].map(m => ({ name: m[2], decorators: m[1] }))
 }
 
 function extractEvents(content) {
-  const eventPattern = /@Event\s*\(\)\s*(\w+)/g
-  const events = []
-  let match
-
-  while ((match = eventPattern.exec(content)) !== null) {
-    events.push(match[1])
-  }
-
-  return events
+  return [...content.matchAll(/@Event\([^)]*\)\s*(?:readonly\s+)?(\w+)/g)].map(m => m[1])
 }
 
 function extractSlots(content) {
-  const slotPattern = /<slot\s+(?:name="([^"]+)")?\s*\/>/g
   const slots = []
-  let match
   const seen = new Set()
-
-  // Add default slot
-  if (/<slot\s*\/>/.test(content)) {
-    slots.push({ name: 'default', type: 'default' })
-    seen.add('default')
-  }
-
-  while ((match = slotPattern.exec(content)) !== null) {
-    const name = match[1] || 'default'
+  for (const m of content.matchAll(/<slot\b([^>]*)\/?>/g)) {
+    const name = /name="([^"]+)"/.exec(m[1])?.[1] ?? 'default'
     if (!seen.has(name)) {
-      slots.push({ name, type: 'named' })
+      slots.push({ name })
       seen.add(name)
     }
   }
-
   return slots
 }
 
 function extractParts(content) {
-  const partPattern = /@part\s+(\w+)/g
-  const parts = []
-  let match
-
-  while ((match = partPattern.exec(content)) !== null) {
-    parts.push(match[1])
-  }
-
-  return parts
+  return [...content.matchAll(/@part\s+([\w-]+)/g)].map(m => m[1])
 }
 
-async function promptVisualProps(enumProps, stateProps) {
-  // For now, return all (interactive prompts would be implemented in actual CLI)
-  return {
-    enums: enumProps,
-    states: stateProps,
-  }
-}
+function generateTestFiles(repoRoot, componentName) {
+  const componentPath = resolveComponentPath(repoRoot, componentName)
+  const testDir = path.join(componentPath, 'test')
+  const urlDir = componentUrlDir(componentPath)
 
-async function promptSlots(slots) {
-  // For now, return all (interactive prompts would be implemented)
-  return slots
-}
-
-function generateTestFiles(componentName, componentInfo, visualProps, slotsToDemo) {
-  const testDir = path.join(resolveComponentPath(REPO_ROOT, componentName), 'test')
-
-  const files = []
-
-  // The fixture is the engineer's; its data-testid sections tell us what to screenshot.
-  const variants = readVariantsFromFixture(path.join(testDir, `${componentName}.visual.html`))
-  const urlDir = componentUrlDir(REPO_ROOT, componentName)
-
+  const sections = readVariantsFromFixture(path.join(testDir, `${componentName}.visual.html`))
   const stylePath = path.join(testDir, `${componentName}.style.html`)
-  const styleVariants = fs.existsSync(stylePath) ? readVariantsFromFixture(stylePath) : null
+  const styleSections = fs.existsSync(stylePath) ? readVariantsFromFixture(stylePath) : null
+  const split = styleSections !== null && styleSections.join() !== sections.join()
+  const hostList = split ? 'HOST_VARIANTS' : 'VARIANTS'
 
-  // variants.ts — one list, shared by the visual and SSR suites.
-  const variantsTs = generateVariantsTs(componentName, variants)
-  files.push({ path: path.join(testDir, `${componentName}.variants.ts`), content: variantsTs, type: 'variants' })
+  const list = [
+    {
+      path: path.join(testDir, `${componentName}.variants.ts`),
+      type: 'variants',
+      content: generateVariantsTs(componentName, split ? styleSections : sections, split ? sections : null),
+    },
+    {
+      path: path.join(testDir, `${componentName}.visual.play.ts`),
+      type: 'visual',
+      content: generateVisualPlayTs(componentName, urlDir, styleSections !== null, hostList),
+    },
+  ]
 
-  // Generate visual.play.ts
-  const visualPlayTs = generateVisualPlayTs(componentName, styleVariants, urlDir)
-  const visualPlayTsPath = path.join(testDir, `${componentName}.visual.play.ts`)
-  files.push({ path: visualPlayTsPath, content: visualPlayTs, type: 'visual' })
-
-  // SSR only where there is a shadow root to hydrate: CSS-only components have no .host.scss.
-  if (hasShadowRoot(REPO_ROOT, componentName)) {
-    const ssrPlayTs = generateSsrPlayTs(componentName, componentInfo, urlDir)
-    files.push({ path: path.join(testDir, `${componentName}.ssr.play.ts`), content: ssrPlayTs, type: 'ssr' })
+  if (hasShadowRoot(componentPath)) {
+    list.push({
+      path: path.join(testDir, `${componentName}.ssr.play.ts`),
+      type: 'ssr',
+      content: generateSsrPlayTs(componentName, urlDir, hostList),
+    })
   }
 
-  // component.play.ts, the Page Object and .spec.ts are written test-first by the build step,
-  // written test-first (TDD) before the code exists — never generated here.
-
-  return files
+  return { list, sections, styleSections }
 }
 
-/**
- * SSR/hydration only means something where there is a shadow root. A CSS-only component
- * (`.style.scss`, no `.host.scss`) renders as plain classed HTML, so it gets no SSR test —
- * see the component-type taxonomy in packages/core/CONTEXT.md.
- */
-function hasShadowRoot(repoRoot, componentName) {
-  const dir = resolveComponentPath(repoRoot, componentName)
-  return globSync(`${dir}/*.host.scss`).length > 0
+/** CSS-only components (no `.host.scss`) have no shadow root to hydrate, so no SSR test. */
+function hasShadowRoot(componentPath) {
+  return globSync(`${componentPath}/*.host.scss`).length > 0
 }
 
-/** One variant list, imported by both the visual and the SSR suite. */
-function generateVariantsTs(componentName, variants) {
-  return `export const TAG = '${componentName}'
+/** The dev server mirrors the source tree, so the URL carries the category folder. */
+function componentUrlDir(componentPath) {
+  const idx = componentPath.indexOf(`${path.sep}components${path.sep}`)
+  return componentPath
+    .slice(idx)
+    .split(path.sep)
+    .join('/')
+    .replace(/\/[^/]+$/, '')
+}
 
-export const VARIANTS = [${variants.map(v => `\n  '${v}',`).join('')}
-]
+function readVariantsFromFixture(fixturePath) {
+  if (!fs.existsSync(fixturePath)) {
+    throw new Error(
+      `Missing visual fixture: ${fixturePath}\n` +
+        'The build step writes test/<name>.visual.html (ds-component-implement).\n' +
+        'Ask for it before generating visual tests; do not author it here.',
+    )
+  }
+  const html = fs.readFileSync(fixturePath, 'utf-8')
+  const ids = [...new Set([...html.matchAll(/data-testid="([^"]+)"/g)].map(m => m[1]))]
+  if (ids.length === 0) {
+    throw new Error(`No <section data-testid="..."> found in ${fixturePath}: nothing to screenshot.`)
+  }
+  return ids
+}
+
+const list = values => `[${values.map(v => `'${v}'`).join(', ')}]`
+
+function generateVariantsTs(componentName, variants, hostVariants) {
+  const host = hostVariants ? `\nexport const HOST_VARIANTS = ${list(hostVariants)}\n` : ''
+  return `export const TAG = '${componentName}'\n\nexport const VARIANTS = ${list(variants)}\n${host}`
+}
+
+function generateVisualPlayTs(componentName, urlDir, hasStyle, hostList) {
+  const imports = hostList === 'HOST_VARIANTS' ? 'HOST_VARIANTS, TAG, VARIANTS' : 'TAG, VARIANTS'
+  const style = hasStyle
+    ? `test.describe('style', () => {
+  test.beforeEach('Setup', async ({ page }) => {
+    await page.setupVisualTest(\`${urlDir}/\${TAG}/test/\${TAG}.style.html\`)
+  })
+
+  VARIANTS.forEach(variant => {
+    test(variant, async ({ page }) => {
+      const el = page.getByTestId(variant)
+      await expectScreenshot(el, image(\`style-\${variant}\`))
+    })
+  })
+})
+
+`
+    : ''
+
+  return `import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { ${imports} } from './${componentName}.variants'
+
+const image = screenshot(TAG)
+
+${style}test.describe('host', () => {
+  test.beforeEach('Setup', async ({ page }) => {
+    await page.setupVisualTest(\`${urlDir}/\${TAG}/test/\${TAG}.visual.html\`)
+  })
+
+  ${hostList}.forEach(variant => {
+    test(variant, async ({ page }) => {
+      const el = page.getByTestId(variant)
+      await expectScreenshot(el, image(variant))
+    })
+  })
+})
 `
 }
 
-function generateSsrPlayTs(componentName, componentInfo, urlDir) {
-  const className = 'Ds' + componentName.charAt(0).toUpperCase() + componentName.slice(1)
-
-  return `import {
-  ${className},
-  expectScreenshot,
-  mountSsr,
-  setupSsrVisualTest,
-  test,
-  visualBaseline,
-} from '@helvetia-design/playwright'
+function generateSsrPlayTs(componentName, urlDir, hostList) {
+  return `import { expectScreenshot, setupSsrVisualTest, test, visualBaseline } from '@helvetia-design/playwright'
 import { renderToString } from '@helvetia-design/core/hydrate'
-import { TAG, VARIANTS } from './${componentName}.variants'
+import { ${[hostList, 'TAG'].sort().join(', ')} } from './${componentName}.variants'
 
 const baseline = visualBaseline(TAG)
-const PAGE_URL = \`${urlDir}/test/\${TAG}.visual.html\`
+const PAGE_URL = \`${urlDir}/\${TAG}/test/\${TAG}.visual.html\`
 
 test.describe('ssr', () => {
-  VARIANTS.forEach(variant => {
+  ${hostList}.forEach(variant => {
     test(variant, async ({ page }) => {
       const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
       const el = page.getByTestId(variant)
@@ -221,107 +217,38 @@ test.describe('ssr', () => {
     })
   })
 })
-
-test.describe('mountSsr', () => {
-  test('renders and hydrates', async ({ page }, testInfo) => {
-    await mountSsr(page, \`<ds-${componentName}>Content</ds-${componentName}>\`, renderToString, testInfo)
-
-    const ds${componentName.charAt(0).toUpperCase() + componentName.slice(1)} = new ${className}(page.locator('ds-${componentName}'))
-    await ds${componentName.charAt(0).toUpperCase() + componentName.slice(1)}.assertToBeVisible()
-  })
-})
 `
 }
 
-/** The dev server mirrors the source tree, so the URL carries the category folder. */
-function componentUrlDir(repoRoot, componentName) {
-  const abs = resolveComponentPath(repoRoot, componentName)
-  const idx = abs.indexOf(`${path.sep}components${path.sep}`)
-  return abs.slice(idx).split(path.sep).join('/')
-}
-
-/**
- * The visual fixture is the build step's artifact, not ours — it is how a human
- * reviews the component before any test exists. We read its `data-testid` sections to learn
- * which variants to screenshot; a variant with no section gets no test.
- */
-function readVariantsFromFixture(fixturePath) {
-  if (!fs.existsSync(fixturePath)) {
-    throw new Error(
-      `Missing visual fixture: ${fixturePath}\n` +
-        'The build step builds test/<name>.visual.html (ds-component-implement, Phase 5).\n' +
-        'Ask for it before generating visual tests — do not author it here.\n' +
-        'A CSS-only component has test/<name>.style.html instead and no .tsx, so it never reaches here.',
-    )
+async function formatAll(files) {
+  const prettier = require('prettier')
+  for (const file of files) {
+    const options = (await prettier.resolveConfig(path.join(REPO_ROOT, 'package.json'))) ?? {}
+    file.content = await prettier.format(file.content, { ...options, filepath: file.path })
   }
-  const html = fs.readFileSync(fixturePath, 'utf-8')
-  const ids = [...html.matchAll(/data-testid="([^"]+)"/g)].map(m => m[1])
-  const unique = [...new Set(ids)]
-  if (unique.length === 0) {
-    throw new Error(`No <section data-testid="..."> found in ${fixturePath} — nothing to screenshot.`)
+}
+
+function writeFiles(files, { dryRun, force, repoRoot }) {
+  const rel = p => path.relative(repoRoot, p)
+  let written = 0
+  console.log('')
+  for (const file of files) {
+    const exists = fs.existsSync(file.path)
+    const lines = file.content.trimEnd().split('\n').length
+    if (exists && !force) {
+      console.log(`  skip   ${rel(file.path)} (exists; --force overwrites)`)
+      continue
+    }
+    const verb = dryRun ? (exists ? 'would overwrite' : 'would write') : exists ? 'overwrite' : 'write'
+    console.log(`  ${verb} ${rel(file.path)} (${lines} lines, ${file.type})`)
+    if (dryRun) {
+      console.log(file.content.replace(/^/gm, '    | '))
+      continue
+    }
+    fs.writeFileSync(file.path, file.content)
+    written++
   }
-  return unique
-}
-
-function generateVisualPlayTs(componentName, styleVariants, urlDir) {
-  const styleBlock = styleVariants
-    ? `const STYLE_VARIANTS = [${styleVariants.map(v => `\n  '${v}',`).join('')}
-] as const
-
-`
-    : ''
-
-  return `import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
-import { TAG, VARIANTS } from './${componentName}.variants'
-
-${styleBlock}const image = screenshot(TAG)
-
-${
-  styleVariants
-    ? `test.describe('style', () => {
-  test.beforeEach('Setup', async ({ page }) => {
-    await page.setupVisualTest(\`${urlDir}/test/\${TAG}.style.html\`)
-  })
-
-  STYLE_VARIANTS.forEach(variant => {
-    test(variant, async ({ page }) => {
-      const el = page.getByTestId(variant)
-      await expectScreenshot(el, image(\`style-\${variant}\`))
-    })
-  })
-})
-
-`
-    : ''
-}test.describe('host', () => {
-  test.beforeEach('Setup', async ({ page }) => {
-    await page.setupVisualTest(\`${urlDir}/test/\${TAG}.visual.html\`)
-  })
-
-  VARIANTS.forEach(variant => {
-    test(variant, async ({ page }) => {
-      const el = page.getByTestId(variant)
-      await expectScreenshot(el, image(variant))
-    })
-  })
-})
-`
-}
-
-function reportGeneration(componentName, files) {
-  console.log(`📝 Test files to be generated:\n`)
-
-  files.forEach(file => {
-    const lines = file.content.split('\n').length
-    console.log(`  ✓ ${path.basename(file.path)} (${lines} lines, ${file.type})`)
-  })
-
-  console.log(`\n✅ Ready to generate ${files.length} test files`)
-  console.log(`\nNext steps:\n`)
-  console.log(`  1. Review the generated files`)
-  console.log(`  2. Visual snapshots run in CI only — new baselines via ds-test-screenshots`)
-  console.log(`  3. Review the build step's .spec.ts / .component.play.ts / PO coverage`)
-  console.log(`  4. a11y coverage (.a11y.play.ts) is ds-a11y-test's — not this skill\n`)
+  if (!dryRun) console.log(`\n${written} file(s) written. Visual snapshots compare in CI only.`)
 }
 
 module.exports = {

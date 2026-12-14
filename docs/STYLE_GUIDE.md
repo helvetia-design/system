@@ -30,7 +30,7 @@ import { DsConfigState } from '@global'
 
 ```ts
 @Component({ tag: 'ds-button', shadow: true })
-export class Button implements ComponentInterface, Loggable {}
+export class Button implements DsComponentInterface {}
 ```
 
 ### Props

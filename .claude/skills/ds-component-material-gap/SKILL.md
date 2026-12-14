@@ -64,9 +64,9 @@ Then add to every must-have:
 - **Smallest non-breaking shape**: a new prop value, an opt-in prop, a CSS fix or a platform
   feature (native `hidden`, logical `start`/`end` for RTL). **Never propose a breaking change or a
   deprecation unless no additive shape exists.** If none does, flag it ⚠️ BREAKING and say why.
-- **Route**: Workflow **B** if the API doesn't change (a CSS or a11y fix), **C** if it does.
+- **Route**: `ds-fix` if the API doesn't change (a CSS or a11y fix), `ds-feature` if it does.
 - **Open design question**: the one decision a planner needs settled first (e.g. "how the
-  badge attaches to its host"). It feeds `grilling`.
+  badge attaches to its host"). It feeds `mattpocock-skills:grilling`.
 
 ## Phase 5: Write the report
 
@@ -117,4 +117,4 @@ the must-haves, which ones are B and which are C, and the report path.
 
 ## Next
 
-Take the must-haves into `grilling`, then the `ds-spec`, `ds-fix` or `ds-feature` playbook.
+Take the must-haves into `mattpocock-skills:grilling`, then the `ds-spec`, `ds-fix` or `ds-feature` playbook.

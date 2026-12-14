@@ -13,9 +13,9 @@ holds the how. The `## Steps` list is also the status board.
 ## Run it
 
 `node scripts/playbook-board/board.mjs start ds-feature ds-<name>` prints the steps. Then start
-the dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000);
+the dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000, `DS_PORT` overrides);
 it stays up for the whole run. A plan that already exists (ADR, plan file, research handover):
-`board.mjs set 1-4 skipped "<why>"`.
+`board.mjs set phase:Plan skipped "<why>"`.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 
@@ -44,7 +44,7 @@ it stays up for the whole run. A plan that already exists (ADR, plan file, resea
 ### Ship
 
 12. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-13. gate: approve drafts, then post · if: a PR or issue exists to post to
+13. gate: approve the run and its drafts, then post
 
 ## Notes
 
@@ -72,6 +72,7 @@ it stays up for the whole run. A plan that already exists (ADR, plan file, resea
   contrast claim (text ≥ 4.5:1, UI ≥ 3:1, normal and inverted) the audit cannot resolve to a ratio.
 - **stories** come after **repair** so the docs show the repaired behavior.
 - **The ship step is one fan-out**: figma drift (dispatch `general-purpose` with the description
-  `figma drift <name>`), one changeset file, the PR draft and the issue reply draft.
-- **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
-  No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.
+  `figma drift <name>`; a "needs figma build" item it returns is a later `/ds-figma` run), one changeset file, the PR draft and the issue reply draft.
+- **Gate approve the run**: show what changed since the last commit and the draft paths under
+  `docs/plans/github/` (the changeset is written first; the PR draft reads it). After approval,
+  commit, then post; no PR and no issue yet → end with the `gh pr create --body-file …` line.

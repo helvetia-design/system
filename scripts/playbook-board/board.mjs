@@ -8,6 +8,7 @@
 //   node scripts/playbook-board/board.mjs set 3 skipped "no token needed"   # step 3, all items
 //   node scripts/playbook-board/board.mjs set 11.2 done                      # step 11, item 2
 //   node scripts/playbook-board/board.mjs set 1-4 skipped "plan exists"      # steps 1 to 4
+//   node scripts/playbook-board/board.mjs set phase:Plan skipped "plan exists" # every step of a phase
 //   node scripts/playbook-board/board.mjs resume ds-progress-bar             # after /clear (gate, or a context checkpoint)
 //   node scripts/playbook-board/board.mjs clear
 //   node scripts/playbook-board/board.mjs todo add "Rename stale ids" --notes "…" --kind tooling --prio low  # Worktree tab to-do
@@ -25,6 +26,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -260,11 +262,18 @@ export function applyHook(board, e) {
   return false
 }
 
-/** `set 3 human …` marks every item of step 3; `set 3.2 done` only its second item; `set 1-4 skipped` steps 1 to 4. */
+/** `set 3 human …` marks every item of step 3; `set 3.2 done` only its second item; `set 1-4 skipped` steps 1 to 4; `set phase:Plan skipped` every step under `### Plan`. */
 export function setStep(board, ref, status, info) {
   const range = String(ref).match(/^(\d+)-(\d+)$/)
   if (range) {
     for (let s = Number(range[1]); s <= Number(range[2]); s++) setStep(board, s, status, info)
+    return board
+  }
+  const phase = String(ref).match(/^phase:(.+)$/)?.[1]
+  if (phase) {
+    const steps = board.steps.filter(st => st.phase === phase)
+    if (!steps.length) throw new Error(`no phase "${phase}"`)
+    for (const item of steps.flatMap(st => st.items)) mark(item, status, info)
     return board
   }
   // A label, as the playbook notes name steps: `repair`, `review: tokens`, `approve drafts, then post`.
@@ -391,10 +400,36 @@ function boardLine() {
   )
 }
 
+/** Whether something listens on `port`; false when `lsof` is missing. */
+function listening(port) {
+  try {
+    return execFileSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-t'], { encoding: 'utf8' }).trim() !== ''
+  } catch {
+    return false
+  }
+}
+
+/**
+ * What a run needs before its first step: installed dependencies (the skill scripts import them)
+ * and, for a playbook that starts the dev server, a port nobody else holds.
+ */
+export function preflight(dir, markdown, portBusy = listening) {
+  if (existsSync(join(dir, 'package.json')) && !existsSync(join(dir, 'node_modules')))
+    return { error: 'no node_modules in this checkout: run `pnpm install --frozen-lockfile`, then start again' }
+  const port = process.env.DS_PORT ?? '4000'
+  if (/pnpm start:test/.test(markdown) && !/No dev server/.test(markdown) && portBusy(port))
+    return {
+      warning: `port ${port} already has a server. Yours from this checkout: reuse it. Another worktree's: leave it running and start this run's with DS_PORT=<free port> (set it for \`pnpm start:test\` and every \`pnpm play:component\`)`,
+    }
+  return {}
+}
+
 function start(file, playbook, component) {
   const skill = join(root, '.claude', 'skills', playbook, 'SKILL.md')
   if (!existsSync(skill)) throw new Error(`no playbook at ${skill}`)
   const markdown = readFileSync(skill, 'utf8')
+  const ready = preflight(root, markdown)
+  if (ready.error) throw new Error(ready.error)
   // Display name: the description's first sentence ("Bug fix").
   const name = markdown.match(/^description:\s*(.+?)[.\n]/m)?.[1] || playbook
   const board = { playbook, icon: PLAYBOOK_ICONS[playbook] || '📘', name, component, steps: parsePlaybook(markdown) }
@@ -411,6 +446,7 @@ function start(file, playbook, component) {
   save(file, board)
   print(board)
   boardLine()
+  if (ready.warning) console.log(`preflight: ${ready.warning}`)
   if (board.clear) console.log(clearHint(board))
 }
 
@@ -598,7 +634,10 @@ export function savedOf(e, dir) {
     if (seen.size >= 40 || seen.has(path) || path.startsWith('graphify-out/')) continue
     try {
       const st = statSync(join(dir, path))
-      if (st.isFile()) (seen.add(path), (src += Math.min(st.size, 100000)))
+      if (st.isFile()) {
+        seen.add(path)
+        src += Math.min(st.size, 100000)
+      }
     } catch {}
   }
   return { k: 'saved', c: m[1], out: out.length, src, f: [...seen].slice(0, 12) }

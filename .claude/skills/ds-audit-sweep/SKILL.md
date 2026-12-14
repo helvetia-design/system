@@ -31,7 +31,8 @@ skill and its findings file.
 
 - **scope**: list the components and batch them by family (button + button-group; form
   controls) to bound each reviewer's context — one reviewer per audit type per batch, never per
-  component. Layout-only components skip a11y. Name every skip.
+  component. Layout-only components skip a11y. Name every skip, and
+  the number of reviewer dispatches (batches × audit types) before the first one goes out.
 - **The reviews**: each reviewer writes `docs/plans/components/audit-<scope>-<type>.md`
   (`file:line`, criterion or rule, severity). Lint is report-only — never `--fix`. With
   several batches, run the reviews once per batch; the board shows the latest round.

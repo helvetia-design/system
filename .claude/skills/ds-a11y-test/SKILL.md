@@ -38,9 +38,9 @@ the selector and asserts zero violations.
 
 **Know its limits.** It is configured with `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`, so
 it runs `target-size` (2.5.8) on whatever the scan reaches — only the states the test puts on
-screen. axe has no rule for 2.4.11 (focus not obscured) or 2.5.7 (dragging movements): those
-stay manual checks in `ds-a11y-verify`, and a green a11y suite is still not full WCAG 2.2 AA
-evidence.
+screen; the rest of 2.5.8 is a manual check in `ds-a11y-verify`. axe has no rule for 2.4.11
+(focus not obscured) or 2.5.7 (dragging movements): those stay manual checks in
+`ds-a11y-verify`, and a green a11y suite is still not full WCAG 2.2 AA evidence.
 
 ## Phase 1: Enumerate the cases
 
