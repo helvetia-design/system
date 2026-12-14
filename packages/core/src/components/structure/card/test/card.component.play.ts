@@ -323,14 +323,14 @@ test.describe('colored surface', () => {
       page.locator(id).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim(), prop)
 
     await expect.poll(() => read('#divider', '--_divider-color')).toBe(primary)
-    await expect.poll(() => read('#colored-item', '--_list-item-border-color-base')).toBe(primary)
+    await expect.poll(() => read('#colored-item', '--_list-item-border-color')).toBe(primary)
     await expect.poll(() => read('#css-item', '--_list-item-border-color')).toBe(primary)
     await expect.poll(() => read('#row', '--_accordion-list-color-border-base')).toBe(primary)
     // explicit colors and the plain page keep their own
     await expectSameComputedStyle(page.locator('#divider-secondary'), page.locator('#ref-secondary'), [
       '--_divider-color',
     ])
-    await expect.poll(() => read('#plain-item', '--_list-item-border-color-base')).not.toBe(primary)
+    await expect.poll(() => read('#plain-item', '--_list-item-border-color')).not.toBe(primary)
   })
 
   test('should keep the default look in a white card inside a colored card', async ({ page }) => {
