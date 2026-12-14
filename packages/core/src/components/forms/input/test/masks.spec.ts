@@ -310,6 +310,34 @@ describe('DigitMask onInput cursor', () => {
   })
 })
 
+describe.each([
+  { name: 'BasicContractNumber', mask: new BasicContractNumber() },
+  { name: 'BeEnterpriseNumber', mask: new BeEnterpriseNumber() },
+  { name: 'BeIBAN', mask: new BeIBAN() },
+  { name: 'ClaimNumber', mask: new ClaimNumber() },
+  { name: 'ContractNumber', mask: new ContractNumber() },
+  { name: 'OfferNumber', mask: new OfferNumber() },
+  { name: 'VehicleRegistrationNumber', mask: new VehicleRegistrationNumber() },
+])('$name onKeydown', ({ mask }) => {
+  const keydown = (key: string) => {
+    const target = document.createElement('input')
+    const ev = new KeyboardEvent('keydown', { key, cancelable: true, bubbles: true })
+    Object.defineProperty(ev, 'target', { value: target })
+    mask.onKeydown(ev)
+    return ev
+  }
+
+  test('blocks a letter', () => {
+    expect(keydown('a').defaultPrevented).toBe(true)
+  })
+  test('allows a digit', () => {
+    expect(keydown('1').defaultPrevented).toBe(false)
+  })
+  test('allows Backspace', () => {
+    expect(keydown('Backspace').defaultPrevented).toBe(false)
+  })
+})
+
 describe('InputMaskUtil', () => {
   test('stops formatting after the formatter is removed', () => {
     const util = new InputMaskUtil({})
