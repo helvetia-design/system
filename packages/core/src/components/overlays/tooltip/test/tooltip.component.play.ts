@@ -154,6 +154,24 @@ test.describe('component', () => {
     await expect(trigger).toBeFocused()
   })
 
+  test('should hide on pointer leave when the trigger only has programmatic focus', async ({ page }) => {
+    // e.g. a popup moving initial focus to its close button after a pointer click
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    const trigger = page.locator('#my-trigger')
+
+    await page.mouse.click(5, 5)
+    await trigger.evaluate(el => (el as HTMLElement).focus())
+    await expect(trigger).toBeFocused()
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
+
+    await trigger.hover()
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false')
+    const box = (await dsTooltip.el.locator('[part="container"]').boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.move(box.x + box.width + 200, box.y + box.height + 200)
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
+  })
+
   test('should not emit a second dismiss when the pointer leaves after Escape', async ({ page }) => {
     const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
 
@@ -345,4 +363,87 @@ test.describe('motion', () => {
     `)
     await expect(page.locator('ds-tooltip [part="container"]')).toHaveCSS('transform', 'none')
   })
+})
+
+test.describe('describeTrigger', () => {
+  test('should not add aria-describedby to the trigger when describeTrigger is false', async ({ page }) => {
+    await page.mount(`<button id="t">Trigger</button><div id="host"></div>`)
+    await page.evaluate(async () => {
+      const el = document.createElement('ds-tooltip') as any
+      el.reference = 't'
+      el.describeTrigger = false
+      el.textContent = 'Text'
+      document.getElementById('host')!.appendChild(el)
+      await el.componentOnReady()
+    })
+
+    await expect(page.locator('#t')).not.toHaveAttribute('aria-describedby')
+  })
+
+  test('should still add aria-describedby by default', async ({ page }) => {
+    await page.mount(`<button id="t">Trigger</button><ds-tooltip reference="t">Text</ds-tooltip>`)
+
+    await expect(page.locator('#t')).toHaveAttribute('aria-describedby', /ds-tooltip-/)
+  })
+})
+
+test.describe('Escape', () => {
+  test('should close the tooltip but not a surrounding modal', async ({ page }) => {
+    await page.mount(`
+      <ds-modal id="modal">
+        <ds-modal-header>Title</ds-modal-header>
+        <ds-modal-body>
+          <button id="t">Trigger</button>
+          <ds-tooltip reference="t">Tip</ds-tooltip>
+        </ds-modal-body>
+      </ds-modal>
+    `)
+    const modal = new DsModal(page.locator('ds-modal'))
+    await modal.present()
+    await page.locator('#t').focus()
+    await page.locator('ds-tooltip[reference="t"]').evaluate((el: HTMLDsTooltipElement) => el.present())
+    await expect(page.locator('ds-tooltip[reference="t"]')).toHaveAttribute('aria-hidden', 'false')
+
+    await page.keyboard.press('Escape')
+
+    await expect(page.locator('ds-tooltip[reference="t"]')).toHaveAttribute('aria-hidden', 'true')
+    expect(await modal.dialogOpen()).toBe(true)
+  })
+})
+
+test.describe('arrow', () => {
+  test('should render no arrow element by default', async ({ page }) => {
+    await page.mount(`<button id="t">T</button><ds-tooltip reference="t">Tip</ds-tooltip>`)
+
+    await expect(page.locator('ds-tooltip [part="arrow"]')).toHaveCount(0)
+  })
+
+  for (const placement of ['top', 'bottom', 'left', 'right'] as const) {
+    test(`should sit on the container edge facing the trigger for placement ${placement}`, async ({ page }) => {
+      await page.mount(`
+        <div style="padding: 200px"><button id="t">Trigger</button></div>
+        <ds-tooltip reference="t" arrow placement="${placement}">Tip</ds-tooltip>
+      `)
+      const tooltip = page.locator('ds-tooltip')
+      await tooltip.evaluate((el: HTMLDsTooltipElement) => el.present())
+      await expect(tooltip.locator('[part="container"]')).toHaveAttribute('data-placement', placement)
+
+      const { arrow, box } = await tooltip.evaluate(el => {
+        const r = (e: Element) => e.getBoundingClientRect()
+        const root = el.shadowRoot!
+        return {
+          arrow: r(root.querySelector('[part="arrow"]')!),
+          box: r(root.querySelector('[part="container"]')!),
+        }
+      })
+      const cx = arrow.x + arrow.width / 2
+      const cy = arrow.y + arrow.height / 2
+      const near = (a: number, b: number) => Math.abs(a - b) <= 2
+      // the placement is where the tooltip sits relative to the trigger, so the arrow faces the opposite edge
+      if (placement === 'bottom') expect(near(cy, box.top)).toBe(true)
+      if (placement === 'top') expect(near(cy, box.bottom)).toBe(true)
+      if (placement === 'right') expect(near(cx, box.left)).toBe(true)
+      if (placement === 'left') expect(near(cx, box.right)).toBe(true)
+    })
+  }
 })

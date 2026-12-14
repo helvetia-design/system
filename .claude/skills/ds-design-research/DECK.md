@@ -23,10 +23,17 @@ component markup and the `/_blob/…` image ids (those belong to the toast deck)
 ## Build
 
 - Artifact tool, Slides type (`quickstart`, intent `slides`).
-- Start `project/deck.css` from [`deck.css`](deck.css) in this folder; its header says what to
-  keep, swap and check. New rules get your own class prefix (`.tq-…` is the toast's); short
-  names like `.warn` or `.card` are taken and will restyle your mocks. It gives the look: DS colours, type scale, dark cover and part slides,
-  the real-page panel, the comparison cards and the a11y grid.
+- Write a slim own `project/deck.css`: only the rules your slides use. [`deck.css`](deck.css)
+  in this folder is 32 KB, mostly toast rules — never read it whole. Pull the frame rules you
+  need by its section comments (`grep -n '^/\*' deck.css`, then `sed -n` that range): the
+  `:root` tokens, section and headings, `.eyebrow`, `.lead`, `.bg`, `.panel`, the comparison
+  cards, the a11y grid, key points, risks. New rules get your own class prefix (`.tq-…` is the
+  toast's); short names like `.warn` or `.card` are taken and will restyle your mocks. Check the
+  `:root` hex values against `packages/tokens/dist` before use.
+- Generate the slides with a small script (one function per mock, e.g. a phone frame) rather
+  than writing each slide by hand.
+- Files you use unchanged (fonts, screenshots) go into the deck folder with `cp`, never through
+  a read into context. Read a `slides/` template only for the slide type you are building.
 - Typefaces: upload `BaloiseCreateHeadline-*.woff2` and `BaloiseCreateText-*.woff2` from
   `packages/assets/src/fonts/` as deck faces named `Baloise Create Headline`,
   `Baloise Create Text` and `Baloise Create Text Bold`, the names `deck.css` uses.
@@ -90,7 +97,8 @@ component markup and the `/_blob/…` image ids (those belong to the toast deck)
 9. **Proposal.** The chosen option on the real page, then one slide with all its states or
    variants side by side.
 10. **Breaking changes.** What changes for teams, who is affected, the migration. Or one line:
-    no breaking changes.
+    no breaking changes. Below it, each risk with its countermeasure in one line, and "We look
+    at this again when …" with the revisit trigger.
 11. **Key points.** The rules this decision sets for the DS, numbered, plain words.
 
 A topic that spans several components gets one part per component: a dark part cover ("Part 2 ·

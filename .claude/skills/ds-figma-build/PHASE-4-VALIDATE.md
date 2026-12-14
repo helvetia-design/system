@@ -17,7 +17,7 @@ Verify the built Figma component set against the confirmed mapping file `<name>.
 ## References
 
 - The Figma page **`🗂️ Template / Category`** in the library file — the only source of page and
-  documentation-frame styling (see [Category pages](PHASE-3-BUILD.md#category-pages)). This skill holds no layout,
+  documentation-frame styling (see [`conventions/documentation-frame.md`](conventions/documentation-frame.md)). This skill holds no layout,
   spacing, colour or font values for it.
 
 ## Instructions
@@ -35,7 +35,8 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
      YAML parses, no `focus` state, text defaults per the naming rule. No Figma access.
    - **After step 1** (it needs `figma-use` and the session): `node
 .claude/skills/ds-figma-build/scripts/figma-check-set.mjs <name>` prints read-only
-     `use_figma` code; pass it as `code` unchanged. It checks every set of the family (the owner's
+     `use_figma` code (minified; `--readable` prints the commented source for debugging); pass it
+     as `code` unchanged. It checks every set of the family (the owner's
      and every sub-component's mapping file), per set: axes and options, every variant combination
      (blocked / interactive), text properties (default, binding on every variant), reactions
      (`blocked` when `node.reactions` can't be read — 4e), paint bindings to library variables,
@@ -53,7 +54,7 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
    nodes** by the mapping-file fields Phase 3 wrote (`sets:` → each `figmaMasterNodeId`,
    `figmaDocFrameNodeId`, `figmaPage`, `variations:` → `figmaSectionNodeId` and each entry's
    `nodeId`). If a node is missing, mark every check on it `fail` (`node not found`).
-2. **Check the documentation frame header** against `PHASE-3-BUILD.md` → "Documentation frame
+2. **Check the documentation frame header** against `conventions/documentation-frame.md` → "Documentation frame
    header": `kicker` reads `Core / <Category>` (breadcrumb only, no component name), `component`
    matches the component's real name, `lead` matches the component's JSDoc lead paragraph verbatim,
    `review-status` is `status=review` (never `status=approved`), the `VERSION` row reads
@@ -70,7 +71,7 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
    component-state prop (`disabled`, `loading`, `invalid`, …) is its own `false` / `true` variant — a
    `disabled` / `loading` option inside `state` is a `fail`. A blocked one (`interactive: false`)
    has `true` only on `state=default`; an interactive one has `true` on every interaction state.
-   **Text properties** (`PHASE-3-BUILD.md` → "Text properties"): every `figmaPropertyType: text`
+   **Text properties** (`PHASE-3-BUILD-SET.md` → "Text properties"): every `figmaPropertyType: text`
    prop exists as a `TEXT` property with the agreed name and sentence-case default, created in
    render order. Check the default against the rule itself (the property name in sentence case,
    `PHASE-2-PROPOSE.md` → "Naming"), not only against the mapping file: a mapping default that
@@ -98,7 +99,7 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
    (`variable.resolveForConsumer(node).value`, alpha included); a mismatch is a `fail` even when
    the binding itself is correct (see `conventions/build-mechanics.md` → "Color and paint").
    **Exception:** `lineHeight`, `textDecoration` and `textCase` are literals by design (see
-   `PHASE-3-BUILD.md` → "Text property bindings"), not a `fail`. `letterSpacing` is no exception:
+   `PHASE-3-BUILD-DEFAULT.md` → "Text property bindings"), not a `fail`. `letterSpacing` is no exception:
    an unbound one, or one bound to anything but the `Alias/Text/LetterSpacing/*` its typography
    token references, is a `fail`. Check that the literal equals the variable's resolved value and that the exception is
    recorded in `<name>.figma.md`.
@@ -125,7 +126,7 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
    component's bindings. Create and remove them in the same script, off-canvas, and return
    "created N, removed N"; never change the main component (e.g. the boolean's default) instead.
    Layers that are hidden without a boolean (Badge `sm`) are never shown: skip them.
-   e. **Interactions** (`PHASE-3-BUILD.md` → "Interactions"): every `state=default` / `state=hover`
+   e. **Interactions** (`PHASE-3-BUILD-SET.md` → "Interactions"): every `state=default` / `state=hover`
    variant with all component states `false`, or in an interactive component state's group, has
    exactly the listed reactions (trigger type, `CHANGE_TO`, instant), each pointing at the variant
    with the same other axes (component states included) and the target `state`; every other
@@ -133,7 +134,7 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
    A `blocked` reactions row (`node.reactions` unreadable, as 08–09.12.2026) means 4e is
    `blocked`: report it so and re-run 4e in a later run.
 5. **Check the component set's layout against the template** (`🗂️ Template / Category` →
-   `Labeled component set` in `PHASE-3-BUILD.md`):
+   `Labeled component set` in `PHASE-3-BUILD-SET.md`):
    a. **Outer stroke and grid dividers**, per set. Find the set's own `Grid` through its parent
    (`set.parent` → the sibling named `Grid` in the same `Column + Box`) and check only that node's
    `children` — never a name search across the page, which picks up other frames' dividers.
@@ -167,10 +168,10 @@ Labels`, set, `Grid`). Below the set, the set's fill covers every divider.
      template's `Inverted` stack — same fill and variable binding as that template node (the dark
      `Alias/Surface/Primary`). A light or missing background is a
      `fail`.
-     **Checkpoint leftovers** (`PHASE-3-BUILD.md` step 3/5): no `review` frame is left in `Sets`,
+     **Checkpoint leftovers** (`PHASE-3-BUILD-DEFAULT.md` step 3, `PHASE-3-BUILD-SET.md` step 1): no `review` frame is left in `Sets`,
      and every stack, label, bracket and divider in `Sets` is `visible`. A leftover `review` frame
      or a hidden node is a `fail`.
-     e. **Variations structure** (`PHASE-3-BUILD.md` → "Variations"): the `kind=variations`
+     e. **Variations structure** (`PHASE-3-BUILD-SET.md` → "Variations"): the `kind=variations`
      `Section` comes right after the `kind=copy-me` section in the `Documentation` column, with one `Preview` per covered set (none
      for an `…Inverted` set) and one instance per expected variation. Each instance's
      `componentProperties` match its caption (booleans and dependent-axis options) and everything
@@ -191,16 +192,20 @@ Labels`, set, `Grid`). Below the set, the set's fill covers every divider.
    `close-sizes: snapshot shows a navy × with no background, Figma shows a black filled circle`).
    d. Skip, and don't list as checks: states the snapshots don't show (hover, focus, active,
    disabled) and snapshot cases for props the confirmed mapping file deliberately excludes (e.g. a
-   `button` mode). No snapshot folder → mark this check `not verified`.
+   `button` mode). No snapshot folder, or no snapshot for a case → that check is `n/a`, naming the
+   missing case.
    e. **Every variation**, one check each: take one `get_screenshot` per variations `Preview` and
    compare each instance with its `snapshot` case — part present, its position relative to its
    neighbor (right / bottom), gap, size relation, color. The skip in d doesn't apply here. A
-   variation whose snapshot doesn't exist is `not verified`. Say whether a difference is in the
+   variation whose snapshot doesn't exist (`snapshot: missing`, or no PNG yet) is `n/a`, naming
+   the missing case; it is a code finding from `ds-figma-plan`, not a blocker. Say whether a difference is in the
    shown part (gap, position) or in the default variant itself (size, color of the whole
    component): the latter is a set bug that every instance has (seen on `ds-spinner`: default
    `size=sm`).
    f. **Documentation drawings still fit their instances** (Anatomy, Measurements — owner only),
-   one check each. Anatomy: every marker's dot is centred on its part (marker `x` = part centre
+   one check each. Run it only when the drawing exists: on a first build `ds-figma-docs` draws them
+   after this review, so 6f is `n/a` (drawings not built yet) and `ds-figma-docs` re-runs it once
+   they exist. Anatomy: every marker's dot is centred on its part (marker `x` = part centre
    − 12, ±1px) and its leader ends 4px above the part's visible top (±1px), per
    `PHASE-7-DOCUMENT-ANATOMY.md` step 2; the instances are centred in `diagram-area`.
    Measurements: each drawing's instances are centred in `stage`, every text box marker equals its
@@ -223,7 +228,7 @@ Labels`, set, `Grid`). Below the set, the set's fill covers every divider.
 ## Output
 
 `<name>.figma-validation.md` next to `<name>.figma.md`: one entry per check from steps 2–6 —
-every lettered sub-check included (e.g. 4e Interactions) — with its result (`pass` / `fail` / `not verified`), the affected node name/id, and for each failure what was
+every lettered sub-check included (e.g. 4e Interactions) — with its result (`pass` / `fail` / `not verified` / `n/a`), the affected node name/id, and for each failure what was
 expected vs. found — with the evidence required by [Rules](#rules). A check that wasn't run is
 listed as `not verified`, never left out (seen on `ds-button`, 20.11.2026: no Interactions entry hid
 missing reactions). End with an overall verdict:
@@ -231,6 +236,8 @@ missing reactions). End with an overall verdict:
 - `pass` — every check passed.
 - `fail` — at least one check failed.
 - `blocked` — no failures, but at least one check is `not verified`.
+
+`n/a` (nothing to check yet: a missing snapshot, drawings not built) never changes the verdict.
 
 On a re-run, overwrite the check results but keep any existing `## Repair log` section unchanged.
 
@@ -242,4 +249,5 @@ All checks pass.
 
 - `pass` → [`PHASE-6-DOCUMENT-COPY-ME.md`](PHASE-6-DOCUMENT-COPY-ME.md)
 - `fail` → [`PHASE-5-REPAIR.md`](PHASE-5-REPAIR.md)
-- `blocked` → stop, list the `not verified` checks and why, and ask the user how to proceed.
+- `blocked` → stop, list the `not verified` checks and why, and ask the user how to proceed (an
+  isolated run: end the dispatch and return them as the blocker).

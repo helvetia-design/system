@@ -2,25 +2,51 @@
 
 Rules every playbook (`.claude/skills/<playbook>/`) and `ds-*` skill holds to. A playbook says
 what to do in which order; a skill says how; this file says what must stay true throughout.
-Decision record: `docs/adr/0044-playbook-driven-ds-team.md`.
+Decision record: `docs/adr/0054-playbook-driven-ds-team.md`.
 
 ## Playbooks
 
-A playbook is a skill under 80 lines that names skills and never restates them. Its
+A playbook is a skill under 80 lines that names skills and never restates them. How every
+playbook runs lives once in `docs/agents/playbook-run.md`, injected into each by
+`` !`cat …` `` (hence `allowed-tools: Bash(cat:*)`); its description starts with "Use …" (when),
+then the pipeline. `board.test.mjs` checks all of this, and that every named skill exists and no
+note names a step by number. Its
 `## Steps` list is the single source for the model and the status board:
 
 ```text
+### <Phase>
 N. [review: | isolate: | gate: ]<label>[ — `<skill>`][ · if: <condition>]     ∥ joins parallel items
 ```
+
+**Four phases, few steps.** Long playbooks group their steps under `### Plan`, `### Build`,
+`### Review`, `### Ship` (Anthropic's explore → plan → code → commit; Spec Kit and Superpowers
+work the same way). A step earns its place only if it has its own input or a human decision:
+work that the step before needs to render right is part of that step (a missing token belongs
+to implement), independent work is one parallel step (all reviews in one fan-out; figma drift,
+changeset, PR and reply in one ship step), and docs come after the repair so they show the
+repaired behavior. Two gates in a row are one gate.
 
 - A plain step runs in the main session.
 - **`review:`** → the `reviewer` agent, read-only, for independence from the author. The
   dispatch holds the component, paths, one skill and the findings file — never a summary of what
   was built or why. Findings are verified before acting (`ds-component-modify`).
-- **`isolate:`** → `general-purpose` with the named skill, for measured context bloat only
+  `review: spec` runs `ds-spec-review` (the change against the brief, plan, ADR or issue);
+  `review: code` in `ds-review-pr` runs both axes of `mattpocock-skills:code-review` inline (a
+  reviewer has no sub-agents).
+- **`isolate:`** → `general-purpose` with the named skill and `model: "sonnet"`, for measured context bloat only
   (Figma builds, the browser scout). A main step that keeps ending above ~100k context earns
   `isolate:` — from board data, not upfront.
-- **`gate:`** → stop for the human. Every gate is a resume point.
+- **`gate:`** → stop for the human. Every gate is a resume point, and the only place a run
+  stops: between other steps the turn goes on, no "shall I continue?". The board's `Stop` hook
+  blocks the end of a turn until the next gate. To ask the human mid-step:
+  `board.mjs set <n> human "<question>"`, then stop; after the answer, `set <n> working`.
+- **Context checkpoint.** Every call re-reads the whole context, so a run at 300k costs three
+  times one at 100k for the same work. When `start` or `next` finds the session above 150k
+  (`CLEAR_AT`), or above 100k where a new phase starts (`CLEAR_AT_PHASE`), it prints
+  `context …k at a checkpoint` and leaves the next step unstarted: end the turn
+  and tell the human `/clear`, then `/<playbook> resume <component>`. The handoff files carry
+  the run (`## Handoff files`); write down anything the next step needs before you stop.
+  Research, a spike or planning before a playbook: let `start` decide, never carry it in.
 
 **Kickoff banner.** The first output after the playbook skill loads, before `board.mjs start`
 or any other tool call, is the plan as rendered markdown in its own message, so the UI shows it
@@ -30,10 +56,10 @@ board's notation: 🔍 review, 📦 isolate, ⛔ gate, no mark for a main step; 
 backticks, the `if:` kept, parallel items joined by ∥. Steps already decided (an `if:` that
 cannot hold, a Figma resume) are struck through. No code block: box borders break on emoji widths.
 
-The board (`scripts/fellowship-board/`) follows by hooks: loading a step's skill starts it, a
+The board (`scripts/playbook-board/`) follows by hooks: loading a step's skill starts it, a
 dispatch whose `description` starts with the step label starts a review or isolate item. The
-rest by hand: `board.mjs next` (steps without a skill, gates), `set <n>[.<i>] skipped "<why>"`,
-`resume <component>` after `/clear`.
+rest by hand: `board.mjs next` (steps without a skill, gates), `set <n>[.<i>] skipped "<why>"`
+(a range or a phase too: `set 1-4 skipped "plan exists"`, `set phase:Plan skipped "…"`), `resume <component>` after `/clear`.
 
 ## Naming skills
 
@@ -52,14 +78,19 @@ section of it, not a skill of its own.
 
 ## Every run
 
-- **Changes stay unstaged.** No commit, push or merge — the harness denies them. The human
-  reviews and commits.
+- **Changes stay unstaged until a gate is approved.** A playbook commits only right after the
+  human approves a gate (`playbook-run.md`, the **Commit after the approval** rule). No push or merge —
+  the harness denies a push. Outside a playbook the human reviews and commits.
 - **Evidence or it didn't happen.** "Tests pass" without the output is not a result. A check
   that didn't run is named, with the reason.
 - **Never weaken, skip, `.only` or delete a test to make a suite pass.** A failing test is a
   result. (Removing an API removes its tests — the `ds-remove` playbook names each one.)
+- **Batch tool calls.** Each call re-reads the whole context. Chain related commands in one
+  Bash call (`a && b; c`), read only the lines you need (`sed -n`, `graphify`), and send
+  independent calls in one message.
 - **One dev server per run.** A playbook that tests, measures or renders starts it once, right
-  after `board.mjs start`: `pnpm start:test` in the background (port 4000, Stencil watch build
+  after `board.mjs start`: `pnpm start:test` in the background with the longest timeout
+  (`timeout: 7200000`; the default stops it after 30 minutes) (port 4000, `DS_PORT` overrides; another worktree's server is never stopped; Stencil watch build
   with the SSR test bundle, no browser window). Skills never start or stop it; no server means
   `BLOCKED` (`play:component` exits 3). Stop it when the run ends.
 - **Two Playwright commands, nothing else.** `pnpm play:component <name> ["<test name>"]
@@ -74,15 +105,18 @@ section of it, not a skill of its own.
   file and read the tail.
 - **Visual baselines are approved by a human.** The visual projects exist locally only behind
   `DS_PLAY_VISUAL=1`, which only `play:visual` / `play:update` set — never run either. A visual
-  diff is CI's to report; new baselines come from `/ds-test-screenshots`. Check the look in a
+  diff is CI's to report; new baselines come from `/ds-test-screenshots`, or from the human's
+  Approve in `ds-ci-visual-review`. Check the look in a
   browser on the dev server.
 - **Fresh styles before tests.** `pnpm styles` when a CSS-only component or any SCSS in
   `packages/styles` changed; the core build is the dev server's.
 - **Known-broken is documented, not discovered.** Before investigating a failing suite, read
-  `packages/playwright/CONTEXT.md` and `packages/core/CONTEXT.md` → Testing Requirements.
+  `packages/playwright/CONTEXT.md` → Accessibility Testing and `packages/core/CONTEXT.md` →
+  Testing Requirements.
 - **Revert build drift.** `scripts/build-docs.mjs` rewrites the tracked
-  `apps/storybook/src/assets/data/components.json` and `brand-icons.json`: revert both unless the
-  public API changed, then keep and say so. `packages/core/src/components.d.ts` is regenerated
+  `apps/storybook/src/assets/data/components.json`, `brand-icons.json`, `tags.json` and
+  `apps/storybook/.storybook/story-paths.json`: revert them unless the public API changed (or, for
+  `story-paths.json`, an MDX page was added, moved or retitled), then keep and say so. `packages/core/src/components.d.ts` is regenerated
   by every Stencil build: keep its diff when it follows a changed prop, event, slot, `@part` or
   JSDoc lead, revert it otherwise.
 - **Stop what you start.** Kill any dev server or background process you started.
@@ -124,7 +158,7 @@ never a utility class.
 | React `wrappers.ts` + `wrappers.server.ts`, Angular value accessors, barrels                              | `ds-component-wrappers`                                     |
 | `apps/storybook/src/**`                                                                                   | `ds-docs-component`, `ds-docs-stories`, `ds-docs-guides`    |
 | Figma file, `<name>.figma.md`, `<name>.figma-validation.md`                                               | `ds-figma-*`                                                |
-| `docs/plans/github/**` drafts → GitHub after a gate                                                       | `ds-issue-*`, `ds-github-pr`                                |
+| `docs/plans/github/**` drafts → GitHub after a gate                                                       | `ds-github-issue`, `ds-github-reply`, `ds-github-pr`        |
 | `docs/adr/**`, package and component `CONTEXT.md`                                                         | the build step whose plan lists them                        |
 | `docs/adr/NNNN-*.md` with `Status: Proposed`, `Kind: design`                                              | `ds-design-research`; the build step flips it to `Accepted` |
 
@@ -183,8 +217,8 @@ API change; remove only what your change orphaned.
 
 **Accessibility** — WCAG 2.2 AA is mandatory. Native over ARIA; follow the APG pattern rather
 than inventing keyboard behavior; keyboard parity with pointer; holds in every color, state,
-breakpoint and inverted rendering. Axe here is tagged through WCAG 2.1, so 2.4.11, 2.5.7 and
-2.5.8 always need a manual check. "Axe-clean" and "WCAG 2.2 AA conformant" are different
+breakpoint and inverted rendering. Axe here is tagged through `wcag22aa`: it checks 2.5.8 on the
+states a test reaches; 2.4.11 and 2.5.7 always need a manual check. "Axe-clean" and "WCAG 2.2 AA conformant" are different
 claims; never claim conformance beyond what was verified.
 
 **Tokens** — component layer or nothing: a component references `--ds-<component>-*`, never a
@@ -201,7 +235,8 @@ reshape one for the other.
 
 **Figma** — code is the source, Figma the mirror. Never invent a value: every value binds to a
 variable, or it is a hard stop. Reuse masters and variables, never detach or fork. The family is
-the unit. Approval in Figma is the human's — stop at every checkpoint. Resolve variable ids
+the unit. Approval in Figma is the human's — stop at every checkpoint (in a dispatched run:
+`ds-figma-build` → Isolated run). Resolve variable ids
 locally (`scripts/figma-sync/lib/css-token-lookup.mjs`), never by listing Figma's variables;
 screenshot one node at a time, only when the visual is the question. State and keys live in
 `<name>.figma.md`. No Code Connect. A nested child needs its own `<child>.figma.md` with a key.
@@ -224,9 +259,9 @@ Files, never prose, carry a run — that is what makes a gate a resume point.
 | `docs/plans/components/<c>-a11y-plan.md`        | `ds-a11y-plan`                           | build, tests                                |
 | `docs/plans/components/<c>-figma-plan.md`       | `ds-figma-plan`                          | Figma steps                                 |
 | `docs/plans/components/<c>-review-<skill>.md`   | the `reviewer` agent                     | repair                                      |
-| `<family>.token-check.md`                       | `ds-tokens-audit`                        | `ds-tokens-manage`, planning                |
+| `docs/plans/components/<family>.token-check.md` | `ds-tokens-audit`                        | `ds-tokens-manage`, planning                |
 | `<name>.figma.md`, `<name>.figma-validation.md` | `ds-figma-*`                             | Figma steps, the next family nesting it     |
-| `docs/plans/github/*.md`                        | `ds-issue-*`, `ds-github-pr`             | the human at a gate                         |
+| `docs/plans/github/*.md`                        | `ds-github-*`                            | the human at a gate                         |
 | `docs/plans/components/<c>-research.md`         | `ds-design-research`                     | `grilling`, then `ds-feature` / `ds-new`    |
 | `docs/component-status.md` (one cell per run)   | Figma steps, `ds-component-material-gap` | the human                                   |
 
@@ -242,4 +277,4 @@ Angular Material answers _what it must do_ — interface, features, a11y, never 
 shadcn/ui answers _what it looks like_; Swiss Post, Porsche and Ionic answer _how_ (Stencil
 mechanics, a11y contracts, SSR, wrappers — never their look).
 Popups open as a bottom drawer on touch viewports (ADR 0041). Precedence and take/never-take
-lists: `ds-component-plan`, `ds-component-implement`.
+lists: `ds-component-plan` → REFERENCE.md → External references.

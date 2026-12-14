@@ -47,7 +47,7 @@ Treat its decisions as given, including what it puts out of scope. A plan that r
 settled decision wastes the round that settled it.
 
 If there is no brief and the requirements are too unsettled to plan against, stop and run the
-`grilling` skill with the user first — guessing the decisions produces a plan nobody agreed to.
+`mattpocock-skills:grilling` skill with the user first — guessing the decisions produces a plan nobody agreed to.
 
 ## Phase 1: Understand
 
@@ -64,9 +64,19 @@ job; only genuine decisions go to the human.
 
 Read, in this order:
 
-1. The relevant package `CONTEXT.md` (`packages/core/CONTEXT.md` for components), plus the
-   per-component `CONTEXT.md` next to the closest existing component if one exists (see the
-   "Per-Component Deep Dives" list in `packages/core/CONTEXT.md`).
+1. The relevant package `CONTEXT.md`, plus the per-component `CONTEXT.md` next to the closest
+   existing component if one exists (see the "Per-Component Deep Dives" list in
+   `packages/core/CONTEXT.md`). For a component, read only these sections of
+   `packages/core/CONTEXT.md`, and cite in the plan the ones you used, so the build step
+   doesn't read them again:
+
+   ```bash
+   for s in 'Component Types' 'Naming Conventions' 'CSS Variable Cascade and Naming' 'Common Component Variables' 'Shadow DOM Encapsulation' 'Component Relationships — Language' 'Usage-Category Taxonomy' 'Per-Component Deep Dives' 'Key Constraints'; do graphify section "packages/core/CONTEXT.md::$s" --max-chars 20000; done
+   ```
+
+   The `<file>::` prefix is needed: "Key Constraints" and "Naming Conventions" are headings in
+   several `CONTEXT.md` files. A section that prints "No node": read it from the file (`grep -n '^#' packages/core/CONTEXT.md`).
+
 2. The nearest precedent component's actual source in
    `packages/core/src/components/<category>/<name>/` — its `.tsx`, `.interfaces.ts`, and
    `.host.scss`.
@@ -77,130 +87,21 @@ Read, in this order:
    component's design in full is where most of a mirror plan's cost goes — `ds-country-select`'s
    plan took 70 tool calls, mostly re-documenting `ds-phone-input`.
 
-3. `docs/STYLE_GUIDE.md` and `docs/ARCHITECTURE.md` for naming and file conventions.
+3. `docs/STYLE_GUIDE.md` sections "Props", "Events", "Methods", "Styling", "Responsive Design &
+   Mobile-First Styling" ("Element Internals (Form-Associated Components)" for a form
+   component); `docs/ARCHITECTURE.md` sections "CSS Variable Cascade", "Hybrid Component Model"
+   and "Semantic Versioning Policy". `graphify section "<file>::<heading>"`, e.g.
+   `"docs/STYLE_GUIDE.md::Props"`: a bare "Props", "Events", "Methods" or "Styling" is a heading
+   in many files and prints "Ambiguous".
 4. `docs/adr/` for decisions that already bind this area.
-5. **External references** — [Angular Material](https://material.angular.dev/components/categories)
-   for the matching component's API (ADR 0040), [shadcn/ui](https://ui.shadcn.com/docs/components)
-   for the matching component, and [Porsche DS](https://designsystem.porsche.com/) /
-   [Swiss Post DS](https://github.com/swisspost/design-system) /
-   [Ionic](https://github.com/ionic-team/ionic-framework) when the component needs a
-   non-obvious Stencil pattern (see below).
+5. **External references** — which one answers which question, and how to cite one:
+   [REFERENCE.md](REFERENCE.md) → External references. Read it for a new component or a
+   capability with no precedent in this repo; skip it for a delta on a shipped one.
 
 Establish:
 
 - Which component is the nearest precedent, and what its API, slots and SCSS actually do.
 - Which utilities, nested components and design tokens are already available.
-
-### External references
-
-Five references, three questions. **Material answers what it must do; shadcn/ui answers what
-it looks like; Porsche, Swiss Post and Ionic answer how to build it on Stencil. Never swap them.**
-
-| Reference                                                              | Answers                                                 | Why it fits                                                                                                          | Where it doesn't                                         |
-| ---------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [Angular Material](https://material.angular.dev/components/categories) | **What it must do** — interface, features, a11y         | What our consumers migrate from — every missing feature or API difference is migration cost (ADR 0040)               | Material Design look. **Never a visual reference.**      |
-| [shadcn/ui](https://ui.shadcn.com/docs/components)                     | **What it looks like** — visual design, anatomy, states | Desktop-oriented UX, like this system                                                                                | React/Radix/Tailwind stack — nothing to copy technically |
-| [Ionic](https://github.com/ionic-team/ionic-framework)                 | **How to build it**                                     | The largest production Stencil codebase there is — deep runtime mechanics                                            | Mobile-first UX. **Never a design reference.**           |
-| [Swiss Post DS](https://github.com/swisspost/design-system)            | **How to build it**                                     | The nearest peer — a Swiss enterprise _design system_ on Stencil, desktop web, multi-framework                       | Its own brand and UX. **Never a design reference.**      |
-| [Porsche DS](https://designsystem.porsche.com/)                        | **How to build it**                                     | An enterprise _design system_ on Stencil with Angular/React/Vue wrappers, strict a11y, SSR, and well-structured docs | Its own brand and UX. **Never a design reference.**      |
-
-**Ionic vs. Swiss Post vs. Porsche:** Ionic is an app framework — go there for a hard Stencil
-runtime problem at scale. Swiss Post and Porsche are design systems with the same shape as this
-one — go there for how a _design system_ on Stencil is put together. Swiss Post is the closer
-peer (Swiss, same stack); Porsche is the more polished one for a11y, SSR and documentation.
-
-#### Angular Material — interface, features and a11y for migration
-
-The projects adopting this system run on Angular Material (ADR 0040); the goal is **feature
-completeness** against it so migration is cheap. Read the matching component's API and overview
-pages (`https://material.angular.dev/components/<name>/api`) before naming anything.
-
-**Take:** the technical interface (input/output names and values, methods, states), the feature
-set, behavior and how it is implemented (e.g. overlay, focus, form-control handling), and the
-accessibility it provides (roles, ARIA, keyboard, announcements). Name the Material counterpart
-in the plan and list every deliberate difference as a migration note.
-
-**Never take:** anything visual — look, spacing, density, motion; that comes from shadcn/ui and
-our tokens. No `mat-*` class/selector conventions, no copied Angular/CDK code — take the
-approach, build it the Stencil way. **Never break or deprecate** a shipped `ds-*` API to match Material —
-alignment is additive. No Material counterpart → say so and skip. Full parity report:
-`ds-component-material-gap`.
-
-#### shadcn/ui — design and API shape
-
-shadcn/ui is a mature, widely-reviewed catalogue. Reading its version of the component you're
-planning is a cheap way to catch a missing state, a sub-component you hadn't decomposed, or a
-composition pattern that solves a case you'd have hit later.
-
-**Take:** the anatomy and sub-component split, the set of variants and states worth
-supporting, what is composed rather than configured, which concerns are separate components,
-and the edge cases its docs call out.
-
-**Never take:** React, Radix or Tailwind anything. No `class-variance-authority`, no `cn()`,
-no utility-class styling, no `asChild`, no hook-based API, no copy-paste source. This repo is
-Stencil web components styled through the token cascade — a prop named after a Tailwind
-concept is a bug.
-
-#### Ionic — Stencil implementation patterns
-
-Ionic is the largest production Stencil codebase in the open. When a component needs a
-Stencil mechanism this repo has no precedent for, look at how Ionic solved it before
-inventing something.
-
-Worth reading it for: slot forwarding and delegated focus in Shadow DOM, form-control
-participation (`formAssociated`, value accessors), overlay/portal and scroll-lock handling,
-framework output-target behavior for React/Angular, SSR and hydration edge cases, and
-`@Method()` design on an async boundary.
-
-**Never read it for design.** Ionic is mobile-first — its sizing, touch targets, density,
-gestures, navigation model and visual language are built for phones. This system is desktop-
-oriented and covers 320px–2560px. Take the Stencil mechanism, never the UX.
-
-Also skip: Ionic's theming system (we have the token cascade), its CSS custom-property
-conventions, its mode/platform switching (`ios`/`md`), and its component API naming.
-
-#### Swiss Post Design System — design-system architecture on Stencil
-
-The closest peer this system has: a Swiss enterprise design system built on Stencil, aimed at
-desktop web, shipping framework wrappers — the same problem shape, solved by another team.
-
-Worth reading it for: how a component family is decomposed across a monorepo, the token
-pipeline and how tokens reach components, `@Prop()` and slot API conventions for a design
-system rather than an app, Angular/React wrapper generation, versioning and the changeset
-flow, Storybook documentation structure, and its accessibility approach to composite widgets.
-
-**Never read it for design.** It carries Swiss Post's brand, visual language and UX
-decisions, which are not ours. Take the plan stepure, never the look or the interaction
-choices.
-
-#### Porsche Design System — a11y, SSR and docs on Stencil
-
-A second design-system peer on Stencil ([source](https://github.com/porsche-design-system/porsche-design-system)),
-with Angular, React and Vue wrappers, SSR support and an unusually complete accessibility and
-documentation layer.
-
-Worth reading it for: how a component documents its a11y contract (keyboard, ARIA, focus) and
-tests it, SSR/hydration handling, wrapper generation for three frameworks, component API
-conventions (`@Prop()` naming, slots vs props), and how a docs page is structured (examples,
-usage, a11y, API). Its component pages are a good model when ours is missing a section.
-
-**Never read it for design.** Its brand, visual language and motion are Porsche's. Take the
-mechanism, the a11y contract and the docs structure, never the look.
-
-#### Precedence
-
-**Highest first:** this repo's existing components → `docs/STYLE_GUIDE.md` and ADRs → the
-ARIA Authoring Practices pattern → Angular Material (interface, features, a11y) → shadcn/ui (visual design) / Swiss Post, Porsche and Ionic (Stencil
-mechanics). Where an external reference disagrees with anything above it, the higher one wins
-and the external one is not mentioned again. Consistency with the components that already ship beats
-consistency with another library.
-
-**Popups:** a component with a popup plans a bottom `ds-drawer` on touch viewports and the
-anchored popup on desktop — ADR 0041, model `ds-hint`.
-
-Cite any of them as a **reference**, never as a justification on its own. "shadcn does X" and
-"Ionic does Y" are not reasons; "X, because this component needs a loading state and
-`ds-button` already models one the same way" is.
 
 **Docs give you the conventions; code gives you the behavior.** Where a doc and the source
 disagree, the source wins — `CONTEXT.md` files and ADRs can drift. Verify every claim about an
@@ -216,6 +117,11 @@ Define only the sections the component actually needs:
 - Internal state and the Stencil lifecycle hooks it depends on.
 - CSS variable cascade (`--_` → `--` → `--mod-` → `--ds-`) and the Component-layer tokens
   behind it.
+- **Inverted surface** (ADR 0056, STYLE_GUIDE "Inverted look"): an `inverted` prop means its
+  look is written with the `surface` mixins and gets a parity seam (inside a dark surface ==
+  `inverted`). A component with a dark background sets `surface.dark`, one with a colored fill
+  (not white, not primary) sets `surface.colored`, and one with an opaque white fill sets
+  `surface.light`; name which one applies, or "none".
 - Responsive behavior across 320px–2560px: what reflows, and at which boundaries.
 - Keyboard interaction and WCAG 2.2 AA requirements.
 - **Touch** (always — the DS must work on phones and tablets): what a tap does, every
@@ -297,7 +203,8 @@ The file must contain:
 4. Component specification (API, slots, tokens, responsive, accessibility)
 5. Files to create or modify
 6. Implementation steps
-7. `## Touch` — tap behavior, hover-only behaviors and their alternatives, gestures
+7. `## Touch` — tap behavior, hover-only behaviors and their alternatives, gestures, and the
+   on-screen keyboard over any drawer or sheet that holds an input
 8. Testing strategy, ending in a `## Test seams` section (touch seams included)
 9. Risks and open questions
 10. `## Self-review` — defaults found and what replaced them (Phase 5)

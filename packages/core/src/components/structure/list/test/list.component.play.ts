@@ -1,4 +1,11 @@
-import { DsItem, DsList, expect, test } from '@helvetia-design/playwright'
+import {
+  DsItem,
+  DsList,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render a content-only item at the row min-height', async ({ page }) => {
@@ -131,4 +138,95 @@ test.describe('component', () => {
 
     await expect(page.locator('ds-item [part=action-icon]')).toHaveAttribute('name', 'caret-right')
   })
+
+  test('should apply --list-item-border-color to the bottom border of a ds-item', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item label="Item 1" style="--list-item-border-color: rgb(255, 0, 0)"></ds-item>
+      </ds-list>
+    `)
+
+    const borderColor = await page
+      .locator('ds-item [part=item]')
+      .evaluate(el => getComputedStyle(el, '::after').backgroundColor)
+
+    expect(borderColor).toBe('rgb(255, 0, 0)')
+  })
+
+  test('should still apply the deprecated --list-item-border-color-base to a ds-item', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item label="Item 1" style="--list-item-border-color-base: rgb(255, 0, 0)"></ds-item>
+      </ds-list>
+    `)
+
+    const borderColor = await page
+      .locator('ds-item [part=item]')
+      .evaluate(el => getComputedStyle(el, '::after').backgroundColor)
+
+    expect(borderColor).toBe('rgb(255, 0, 0)')
+  })
+
+  for (const { name, markup } of [
+    { name: 'inside an inverted ds-list', markup: '<ds-list inverted><ds-item label="Item 1"></ds-item></ds-list>' },
+    { name: 'with inverted set', markup: '<ds-list><ds-item inverted label="Item 1"></ds-item></ds-list>' },
+  ]) {
+    test(`should use the inverted border color token for a ds-item ${name}`, async ({ page }) => {
+      await page.mount(markup)
+
+      const { actual, expected } = await page.locator('ds-item [part=item]').evaluate(el => {
+        const probe = document.createElement('div')
+        probe.style.background = 'var(--ds-list-item-inverted-color-border-base)'
+        document.body.appendChild(probe)
+        const expected = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return { actual: getComputedStyle(el, '::after').backgroundColor, expected }
+      })
+
+      expect(expected).not.toBe('rgba(0, 0, 0, 0)')
+      expect(actual).toBe(expected)
+    })
+  }
+})
+
+test.describe('inverted surface', () => {
+  const PROPS = ['--_list-item-color', '--_list-item-focus', 'color']
+  const CASES: [string, string, string][] = [
+    [
+      'ds-item',
+      `<ds-list><ds-item id="auto">A</ds-item></ds-list>`,
+      `<ds-list><ds-item id="ref" inverted>A</ds-item></ds-list>`,
+    ],
+    [
+      'ul.ds-list item',
+      `<ul class="ds-list"><li id="auto" class="ds-item">A</li></ul>`,
+      `<ul class="ds-list"><li id="ref" class="ds-item is-inverted">A</li></ul>`,
+    ],
+    [
+      'ul.ds-list',
+      `<ul class="ds-list"><li id="auto" class="ds-item">A</li></ul>`,
+      `<ul class="ds-list is-inverted"><li id="ref" class="ds-item">A</li></ul>`,
+    ],
+    [
+      'ul.unordered-list',
+      `<ul id="auto" class="unordered-list"><li>A</li></ul>`,
+      `<ul id="ref" class="unordered-list is-inverted"><li>A</li></ul>`,
+    ],
+    [
+      'ol.ordered-list',
+      `<ol id="auto" class="ordered-list"><li>A</li></ol>`,
+      `<ol id="ref" class="ordered-list is-inverted"><li>A</li></ol>`,
+    ],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+  }
 })

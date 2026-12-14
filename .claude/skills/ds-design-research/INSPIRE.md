@@ -4,7 +4,7 @@ The subject is a component we do not have, seen on another website or in another
 "the stepper on porsche.com", "Carbon's inline notification", a URL plus a CSS selector. The
 goal is to decide how it becomes ours — an existing `ds-*` component, an extension of one, a
 CSS pattern, or a new component — drawn with our tokens and the brand DNA, never copied. The
-eight steps of `SKILL.md` stay; this file says what each does differently.
+steps of `SKILL.md` stay; this file says what each does differently.
 
 Input: a URL (+ selector from DevTools → Copy selector or an Orca annotation), or a library and
 component name from the step 2 table. Slug: what the thing _is_ (`stepper`), not where it was

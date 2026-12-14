@@ -168,7 +168,7 @@
     color: var(--ds-slider-tooltip-color-text);
     @include typo.apply(slider-tooltip);
     border-radius: var(--ds-slider-tooltip-radius);
-    padding: 0.4rem 0.4rem;
+    padding: var(--ds-slider-tooltip-padding);
     // ds-token-check: intentional — tooltip anchor offset relative to thumb
     bottom: 130%;
 

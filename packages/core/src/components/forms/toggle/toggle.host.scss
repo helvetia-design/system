@@ -56,7 +56,7 @@
  * --------------------------------
  * `ds-toggle` renders inside the shared `Field` wrapper (`#inner` > `#container`) purely for the
  * `invalid`/`invalidText` description block and color-state plumbing — it does not use `Field`'s own
- * `label` heading (see docs/adr/0031-ds-toggle-field-migration-no-label.md). `#container` stays a
+ * `label` heading (see docs/adr/0049-ds-toggle-field-migration-no-label.md). `#container` stays a
  * transparent passthrough so the toggle's own `label` element keeps driving the visible layout.
  */
 
@@ -86,7 +86,7 @@
  * priority over this shadow tree's own `:host` rules at equal (or even higher, see
  * `:host(.ds-field)` below) specificity. That stretches every toggle to `display: grid; width: 100%`
  * and adds inter-toggle margins, breaking the pixel-parity layout this migration is meant to
- * preserve (see docs/adr/0031-ds-toggle-field-migration-no-label.md). `!important` is the only
+ * preserve (see docs/adr/0049-ds-toggle-field-migration-no-label.md). `!important` is the only
  * reliable way to win back these properties from outside the shadow tree.
  */
 

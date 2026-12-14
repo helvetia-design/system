@@ -169,7 +169,7 @@ for (const M of SPEC.members)
       )
     }
 
-    // 5. Reactions (PHASE-3-BUILD.md → Interactions), per row: in the all-false group and in each
+    // 5. Reactions (PHASE-3-BUILD-SET.md → Interactions), per row: in the all-false group and in each
     //    interactive component state's group. Every other variant has none. If the runtime can't
     //    read `node.reactions` (it threw `no such property` 08–09.12.2026, then worked again), the
     //    row is `blocked` with the expected count: 4e is re-run later.

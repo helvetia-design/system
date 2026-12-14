@@ -2,7 +2,7 @@
 
 The subject is a piece of one of our websites instead of a component: "the hero on helvetia.de",
 "the claims page", "baloise.be". The goal is to bring it closer to our brand DNA without losing
-accessibility. The eight steps of `SKILL.md` stay; this file says what each does differently.
+accessibility. The steps of `SKILL.md` stay; this file says what each does differently.
 
 | Scope   | Input                            | What you look at                                                    |
 | ------- | -------------------------------- | ------------------------------------------------------------------- |
@@ -46,7 +46,7 @@ Slug: `<site>-<page>[-<section>]`, e.g. `helvetia-de-home-hero`, `baloise-be`.
 ## 2. Research
 
 Compare first with the same section on the sister site, and with the pages in the DNA's source
-table. The six libraries are read only for the component patterns the options use.
+table. The chosen libraries are read only for the component patterns the options use.
 
 ## 3. Options and 4. proposal
 

@@ -21,24 +21,32 @@ Validate a component against project standards, its specification and its accept
 - Identify affected components and dependencies — a shared mixin, `Field` wrapper or util
   change reaches every consumer of it.
 
-This repo uses **pnpm workspaces + Turbo** (no Nx). Available checks:
+This repo uses **pnpm workspaces + Turbo** (no Nx). Lint, format and spell run on the changed
+files only, unit tests on the component's spec files only:
 
-| Check              | Command                                                    |
-| ------------------ | ---------------------------------------------------------- |
-| Unit tests         | `pnpm --filter @helvetia-design/core test`                 |
-| Single unit file   | `pnpm --filter @helvetia-design/core test -- <path>`       |
-| Lint               | `pnpm --filter @helvetia-design/core lint`                 |
-| Build (core)       | `pnpm core`                                                |
-| Interaction tests  | `pnpm play:component <name>`                               |
-| A11y tests         | `pnpm play:component <name> --suite a11y`                  |
-| SSR tests          | `pnpm play:component <name> --suite ssr`                   |
-| Single Playwright  | `pnpm play:component <name> "<test name>" [--suite …]`     |
-| No watching server | `pnpm play:rebuild <name> [--suite …]` (builds once first) |
-| Visual tests       | CI only. Never run locally; report as NOT_VERIFIED (CI)    |
-| Spell check        | `pnpm spell`                                               |
-| Format check       | `pnpm format:check`                                        |
+```bash
+files=$({ git diff --name-only main...HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u | while read -r f; do [ -f "$f" ] && echo "$f"; done)
+echo "$files" | grep -E '\.(ts|tsx|js|mjs)$' | xargs -r npx eslint              # lint
+echo "$files" | xargs -r npx prettier --check --ignore-unknown                  # format
+echo "$files" | xargs -r pnpm exec cspell --no-progress --no-must-find-files    # spell
+```
 
-Do not invent commands. If a check you want doesn't exist, say so and move on.
+| Check               | Command                                                                      |
+| ------------------- | ---------------------------------------------------------------------------- |
+| Lint, format, spell | the block above                                                              |
+| Unit tests          | `pnpm --filter @helvetia-design/core test <name>` (file filter)              |
+| Typecheck           | `pnpm --filter @helvetia-design/core exec tsc --noEmit -p tsconfig.lib.json` |
+| Build (core)        | `pnpm --filter @helvetia-design/core build` — see Phase 3                    |
+| Interaction tests   | `pnpm play:component <name>`                                                 |
+| A11y tests          | `pnpm play:component <name> --suite a11y`                                    |
+| SSR tests           | `pnpm play:component <name> --suite ssr`                                     |
+| Single Playwright   | `pnpm play:component <name> "<test name>" [--suite …]`                       |
+| No watching server  | `pnpm play:rebuild <name> [--suite …]` (builds once first)                   |
+| Visual tests        | CI only. Never run locally; report as NOT_VERIFIED (CI)                      |
+
+The typecheck needs the generated `src/global/constants/tags.constant.ts`; a fresh checkout
+gets it from the core build. Do not invent commands. If a check you want doesn't exist, say so
+and move on.
 
 ## Phase 2: Static validation
 
@@ -52,7 +60,7 @@ node .claude/skills/ds-component-lint/index.js <component>
 `ds-component-lint` covers divider comments and their order, JSDoc on every
 `@Prop`/`@Event`/`@Method`, documented `@slot`/`@part`, and `@Type`/`@OneOf`/`@Required`
 validator coverage with type matching. It takes `--fix` for the auto-correctable subset — if
-you use it, re-run `tsc --noEmit`, since fixing a prop's optionality can surface real type
+you use it, re-run the typecheck, since fixing a prop's optionality can surface real type
 errors (`hasValue()` is not a TS type guard under `strict`).
 
 For design tokens, use the `ds-tokens-audit` skill — it reports findings without editing.
@@ -71,15 +79,22 @@ Then check by reading, what no script covers:
 
 ## Phase 3: Automated validation
 
-Run targeted checks before repository-wide ones — a single test file before the suite, the
-core package before `pnpm build`.
+Every check runs scoped (the table above); a package- or repo-wide run only on the human's
+request.
+
+**Build:** the run's one full core build is the wrappers step's. If no source changed after it,
+cite its result line and when it ran. If a source edit came later (repair), build once with
+`pnpm --filter @helvetia-design/core build` and revert its drift (`docs/agents/ds-rules.md` →
+Every run, "Revert build drift"). Never `pnpm core` or `--force`.
 
 Run Playwright only through `play:component` (it waits for the dev server's rebuild), one suite
 per call, and only the suites the change can affect. Each whole file runs once; filter to one
-test while iterating. No server → `BLOCKED`, never start one here.
+test while iterating. No server → `BLOCKED`, never start one here. A suite that already ran
+green in this run after the last source edit is not run again: cite that run's result line and
+when it ran. Lint, typecheck, spell, unit and format always run.
 
-**Always run `pnpm spell`** (it is cheap) alongside lint: spell failures live in comments and
-JSDoc the lint scripts never read, and a late spell flag costs a whole extra round.
+**Always run the spell check** (it is cheap) alongside lint: spell failures live in comments
+and JSDoc the lint scripts never read, and a late spell flag costs a whole extra round.
 
 **Never run `pnpm play:update`.** Re-baselining visual snapshots goes through the
 `ds-test-screenshots` skill, which posts a PR comment and is user-invoked only. If visual

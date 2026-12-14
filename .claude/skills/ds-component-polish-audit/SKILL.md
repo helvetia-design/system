@@ -1,6 +1,6 @@
 ---
 name: ds-component-polish-audit
-description: Audit a component's SCSS/TSX for UI polish beyond WCAG and tokens — motion, long content, typography, forms, touch, forced colors, copy. Report only. Use when reviewing a component or PR, or in an audit sweep.
+description: Audit a component's SCSS/TSX for UI polish beyond WCAG and tokens — motion, long content, typography, forms, touch, forced colors, layout shift and LCP, copy. Report only. Use when reviewing a component or PR, or in an audit sweep.
 ---
 
 # ds-component-polish-audit
@@ -31,7 +31,7 @@ Apply every rule in scope, citing `file:line` for each finding.
 
 **Out of scope** — app-level or React-only, a component library cannot own them: skip link,
 `<meta name="theme-color">`, `color-scheme` on `<html>`, `Accept-Language`, `preconnect` /
-font preload, URL-synced state, `beforeunload`, `priority`, React controlled-input and
+font preload, URL-synced state, `beforeunload`, Next's `priority` prop, React controlled-input and
 `suppressHydrationWarning` rules, Tailwind class names (read them as the plain CSS they stand
 for). The **Accessibility** and **Focus States** sections are `ds-a11y-audit`'s.
 
@@ -59,12 +59,24 @@ for). The **Accessibility** and **Focus States** sections are `ds-a11y-audit`'s.
 - **Long content** — every text slot and label prop survives a very long, unbroken string:
   flex children carry `min-width: 0`, text wraps (`overflow-wrap: anywhere`) or truncates on
   purpose. Empty slot / empty string renders no broken chrome (stray gap, empty pill, divider).
+  Cause, fix and the truncate / wrap / clamp choice per slot:
+  [`references/layout-fixes.md`](references/layout-fixes.md).
 - **Numbers** — counters, dates, prices and table numbers use `font-variant-numeric:
 tabular-nums`; formatting goes through `Intl.*`, never a hardcoded pattern.
 - **Overlays** — modal, drawer, popover and sheet scroll containers set
   `overscroll-behavior: contain`.
 - **Touch** — interactive hosts set `touch-action: manipulation`; nothing is reachable by
   hover only.
+- **Layout stability (CLS)** — the component moves no content after first paint. The host has
+  its final size before it is defined and hydrated (a shadow-root component without
+  `ssr.play.ts` is a finding); media reserves its box with `width` / `height` or
+  `aspect-ratio`; loading → loaded (spinner, skeleton, async options) keeps the box size;
+  content that arrives later without user input (notification, hint, validation message)
+  overlays or fills reserved space.
+- **Largest paint (LCP)** — a component that can be the largest element above the fold
+  (picture, carousel, heading, card media) has its content in the server HTML and is not
+  hidden until hydration; it never forces `loading="lazy"` and passes `loading`,
+  `fetchpriority`, `decoding`, `srcset` and `sizes` through to the inner `<img>`.
 - **Default strings** — built-in user-facing text (labels, live-region text, placeholders,
   loading states) follows [`docs/STYLE_GUIDE.md` → Copy](../../../docs/STYLE_GUIDE.md#copy).
 
@@ -90,7 +102,7 @@ Close with the rules checked clean and what reading cannot settle (actual wrappi
 forced-colors rendering) — say it needs a rendered check rather than guessing.
 
 Write the report to the findings file the caller names (default
-`docs/plans/components/<component>-review-ds-ui-polish-audit.md`) and reply with its path and the count per
+`docs/plans/components/<component>-review-ds-component-polish-audit.md`) and reply with its path and the count per
 severity — not the findings themselves.
 
 ## Updating the rules

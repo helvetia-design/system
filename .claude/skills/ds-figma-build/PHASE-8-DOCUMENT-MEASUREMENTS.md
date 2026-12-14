@@ -21,7 +21,7 @@ is the last phase of the skill.
 - `conventions/measurements.md` — kinds, colors, line styles, placement, section layout. The source of
   truth for how every row looks.
 - `conventions/document-sections.md` — `Section` / `Preview` mechanics and "Sizing".
-- `PHASE-3-BUILD.md`'s cloned frame — its `kind=measurements` placeholder holds the worked
+- The frame cloned per `conventions/documentation-frame.md` — its `kind=measurements` placeholder holds the worked
   example this phase edits (`drawn-spec`, `sizes-table`, `behavior`).
 - `conventions/build-mechanics.md` — especially "Color and paint".
 - `🧰 Utilities` page, node `2046:5` — the `Spec/*` annotation components.
@@ -231,7 +231,7 @@ with a label text under it (the min-content case lives in the drawing):
 
 ### 5. Confirm
 
-Iterate on the section with the user in Figma before moving on. Changes to _what_ is shown go back
+Iterate on the section with the user in Figma before moving on. An isolated run follows `SKILL.md` → "Isolated run": write the checkpoint line to `<name>.figma.md` and go on; the playbook gate **approve the Figma sections** approves. Changes to _what_ is shown go back
 into `<name>.figma.md`'s `measurements:` (`show`, `reason`), so a re-run produces the same section.
 
 ## Output
