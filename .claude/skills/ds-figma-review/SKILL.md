@@ -53,9 +53,10 @@ removes it there at deprecation so new designs stop using it. Its presence is th
 and screenshot the set once: cells must not overlap. Fix with auto-layout gaps or a grid sized to
 the largest mode, not by pinning the set to one mode.
 
-³ The one `fail` Phase 4 hands to the human instead of repairing: the Plugin API can't reorder
-properties, and deleting and re-adding them drops every instance override. Name the set and the
-target order; the human drags them in the panel, then re-run this check.
+³ A manual check: the Plugin API can neither read the panel order (`componentPropertyDefinitions`
+comes back in creation order) nor change it, and deleting and re-adding properties drops every
+instance override. Name each set and its target order; the human confirms or drags them in the
+panel. Until they confirm, the check is `blocked`, not `pass`.
 
 **Comparing the two enum directions separately is the point.** "Figma has every code value" and
 "code has every Figma value" fail on different changes — an addition versus a removal — and a

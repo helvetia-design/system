@@ -382,8 +382,8 @@ variant (mechanics: `conventions/build-mechanics.md` → "Slots").
 
 ### Property order
 
-Figma lists component properties in the order they were created, and the Plugin API has no call
-that reorders them. So create every non-variant property (text, boolean, instance swap, slot) in
+Figma lists new component properties in the order they were created, and the Plugin API has no
+call that reorders them or reads the panel order. So create every non-variant property (text, boolean, instance swap, slot) in
 the mapping file's `propertyOrder:` for that set, in one pass, and the panel is right from the
 start (`PHASE-2-PROPOSE.md` → "Naming").
 
@@ -391,8 +391,8 @@ A property added to an existing set lands at the end of the panel. Leave it ther
 reorder to the human: they drag it into place in the properties panel, which keeps every binding
 and every instance override. Deleting and re-adding properties to force the order gives each one
 a new key, which drops the overrides in every existing instance, so reorder by hand only. Name the
-sets and the target order in the hand-off; the review then confirms the order (`PHASE-4-VALIDATE.md`
-step 3a).
+sets and the target order in the hand-off; the human confirms the result in the panel
+(`PHASE-4-VALIDATE.md` step 3a).
 
 ### Interactions
 

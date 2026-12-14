@@ -79,7 +79,7 @@ From the plan, write into the file:
 - `propertyOrder:` — per set, every non-variant property name (text, boolean, instance swap,
   slot) in render order, each `show <name>` directly before its property
   (`ds-figma-build` → `PHASE-2-PROPOSE.md` → "Naming"). The build creates properties in this
-  order and the review checks the panel against it.
+  order and the review asks the human to confirm the panel against it.
 - `variations:` — per covered set, each entry's visual-test snapshot case or `missing`
 
 ## Phase 4: Measure and triage
