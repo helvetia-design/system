@@ -20,6 +20,7 @@ import {
   areArraysEqual,
   OneOf,
   setFormValue,
+  setFormValidity,
   Type,
   watchInvalidTextSlot,
 } from '@utils'
@@ -72,6 +73,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   @State() focused = false
   @State() isDragOver = false
   @State() language: DsLanguage = defaultConfig.language
+  @State() private fieldsetDisabled = false
   @State() region: DsRegion = defaultConfig.region
   @State() hasInvalidTextSlotContent = false
 
@@ -304,6 +306,20 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     this.addDragListeners()
   }
 
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: !this.files.length,
+      anchor: this.nativeInput,
+    })
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.fieldsetDisabled = disabled
+  }
+
   disconnectedCallback() {
     this.removeDragListeners()
     this.disconnectInvalidTextSlotWatcher?.()
@@ -354,7 +370,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
    */
 
   private get isInteractionBlocked(): boolean {
-    return this.disabled || this.readonly || this.loading
+    return this.isDisabled || this.readonly || this.loading
   }
 
   private addDragListeners = () => {
@@ -408,6 +424,10 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     }
 
     this.updateFileInput()
+  }
+
+  private get isDisabled(): boolean {
+    return this.disabled || this.fieldsetDisabled
   }
 
   private syncFormValue() {
@@ -504,7 +524,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     return (
       <Field
         color={this.color}
-        disabled={this.disabled}
+        disabled={this.isDisabled}
         invalid={isInvalid}
         label={this.label}
         description={this.description}
