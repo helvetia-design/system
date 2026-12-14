@@ -30,7 +30,7 @@ import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config
 
 <StoryHeading of={LineChartStories.LegendRight}></StoryHeading>
 
-`legendPosition="right"` puts the legend beside the plot. Below 30rem host width it moves below. `legendTitle` shows a visible title.
+`legendPosition="right"` puts the legend beside the plot, in a column of 2/12 of the chart width. With `view` the plot gets narrower, it does not shrink as a picture. Below 30rem host width the legend moves below. `legendTitle` replaces the default title "Legend", and an empty `legendTitle` hides it.
 
 <CanvasWithCodePen of={LineChartStories.LegendRight} sourceState="shown" />
 

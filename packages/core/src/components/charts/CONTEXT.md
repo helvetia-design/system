@@ -44,12 +44,15 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   color. The timeline selection border and the chart button border use `Border.Color.PrimaryActive`.
 - **Grid and legend.** Grid lines are horizontal only (`showGridLines` switches them). The legend
   rows are packed with no gap at the 24 px target height (the list items are `display: flex`, so the
-  inline button adds no line-box space). The legend sits below by default, left-aligned, one entry per line, with no visible title unless
-  `legendTitle` is set. The list keeps a translated accessible name. `legendPosition="right"` still
-  works.
+  inline button adds no line-box space). The legend is a filled box, like the ngx-charts legend. It sits below by default with the entries
+  in a row. `legendPosition="right"` gives it a column of 2/12 of the host width, and the plot
+  shrinks by that width, also with `view`. The title is a translated "Legend" unless `legendTitle`
+  is set; `legend-title=""` hides it. Long names end with an ellipsis; the button keeps the full
+  name as its accessible name and `title`, and keyboard focus shows it in full.
 - **Size.** Without `view` the plot fills the container width and measures itself with a
   `ResizeObserver` (`@ListenToResize`). Height is `--line-chart-height`, and it is the height of the
-  plot only. Legend, reset button and data table sit outside it. `view` fixes the plot size.
+  plot only. Legend, reset button and data table sit outside it. `view` fixes the host width and the plot
+  height. The plot width is measured too, so a right legend narrows the plot instead of scaling it.
 - **Value format.** One value format serves the grid cell names (including range parts), the data
   table and the tooltip: `formatTooltipValue`. `yAxisTickFormatting` shapes the axis ticks only, so
   a tick formatter may abbreviate while the exact value stays available to assistive technology.

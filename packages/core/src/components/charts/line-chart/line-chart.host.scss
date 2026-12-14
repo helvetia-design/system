@@ -17,8 +17,7 @@
  * @prop --line-chart-inactive-opacity: Opacity of series that are not highlighted while another one is.
  * @prop --line-chart-range-opacity: Fill opacity of the min/max range band.
  * @prop --line-chart-marker-size: Size of the series markers.
- * @prop --line-chart-axis-line-color: Color of the axis lines.
- * @prop --line-chart-axis-line-width: Width of the axis lines.
+ * @prop --line-chart-axis-line-width: Stroke width of the crosshair, reference lines and timeline.
  * @prop --line-chart-grid-line-color: Color of the grid lines.
  * @prop --line-chart-grid-line-width: Width of the grid lines.
  * @prop --line-chart-tick-font-family: Font family of the tick labels.
@@ -45,7 +44,26 @@
  * @prop --line-chart-legend-text-decoration: Text decoration of the legend.
  * @prop --line-chart-legend-text-transform: Text transform of the legend.
  * @prop --line-chart-legend-color: Color of the legend text.
- * @prop --line-chart-legend-gap: Gap between legend entries and inside one entry.
+ * @prop --line-chart-legend-gap: Gap between the legend title and entries, and inside one entry.
+ * @prop --line-chart-legend-row-gap: Gap between legend entries.
+ * @prop --line-chart-legend-title-font-family: Font family of the legend title.
+ * @prop --line-chart-legend-title-font-size: Font size of the legend title.
+ * @prop --line-chart-legend-title-font-weight: Font weight of the legend title.
+ * @prop --line-chart-legend-title-line-height: Line height of the legend title.
+ * @prop --line-chart-legend-title-letter-spacing: Letter spacing of the legend title.
+ * @prop --line-chart-legend-title-text-decoration: Text decoration of the legend title.
+ * @prop --line-chart-legend-title-text-transform: Text transform of the legend title.
+ * @prop --line-chart-legend-item-font-family: Font family of the legend entries.
+ * @prop --line-chart-legend-item-font-size: Font size of the legend entries.
+ * @prop --line-chart-legend-item-font-weight: Font weight of the legend entries.
+ * @prop --line-chart-legend-item-line-height: Line height of the legend entries.
+ * @prop --line-chart-legend-item-letter-spacing: Letter spacing of the legend entries.
+ * @prop --line-chart-legend-item-text-decoration: Text decoration of the legend entries.
+ * @prop --line-chart-legend-item-text-transform: Text transform of the legend entries.
+ * @prop --line-chart-legend-bg: Background color of the legend box.
+ * @prop --line-chart-legend-padding-x: Horizontal padding of the legend box.
+ * @prop --line-chart-legend-padding-y: Vertical padding of the legend box.
+ * @prop --line-chart-legend-radius: Corner radius of the legend box.
  * @prop --line-chart-gap: Gap between the plot and the legend, and below the header.
  * @prop --line-chart-heading-font-family: Font family of the heading.
  * @prop --line-chart-heading-font-size: Font size of the heading.

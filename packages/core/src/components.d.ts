@@ -2114,7 +2114,7 @@ export namespace Components {
          */
         "legendPosition": LineChartLegendPosition;
         /**
-          * Visible title of the legend. Without it the legend has no visible title and its list is named by a translated "Legend".
+          * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
          */
         "legendTitle"?: string;
         /**
@@ -7937,7 +7937,7 @@ declare namespace LocalJSX {
          */
         "legendPosition"?: LineChartLegendPosition;
         /**
-          * Visible title of the legend. Without it the legend has no visible title and its list is named by a translated "Legend".
+          * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
          */
         "legendTitle"?: string;
         /**

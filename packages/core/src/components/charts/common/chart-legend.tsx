@@ -39,6 +39,7 @@ export const ChartLegend: FunctionalComponent<ChartLegendProps> = ({
             part="legend-item"
             class="ds-line-chart__legend-item"
             data-series={entry.name}
+            title={entry.name}
             onMouseEnter={() => onActivate(entry.name)}
             onMouseLeave={() => onDeactivate(entry.name)}
             onFocus={() => onActivate(entry.name)}

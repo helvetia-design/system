@@ -1,6 +1,6 @@
 import { isValidElement, type ReactElement } from 'react'
 import { describe, expect, test } from 'vitest'
-import { asOpaqueSsrMarkup } from './ssr-create-component'
+import { asOpaqueSsrMarkup, serializeJsonProps } from './ssr-create-component'
 
 describe('asOpaqueSsrMarkup', () => {
   test('wraps host markup so React does not reconcile declarative shadow DOM', () => {
@@ -20,5 +20,41 @@ describe('asOpaqueSsrMarkup', () => {
     expect(element.props.style).toEqual({ display: 'contents' })
     expect(element.props.dangerouslySetInnerHTML).toEqual({ __html: html })
     expect(element.props.children).toBeUndefined()
+  })
+})
+
+describe('serializeJsonProps', () => {
+  const data = [{ name: 'Revenue', series: [{ name: '2026-01-01', value: 120 }] }]
+
+  test('turns array and object props of a JSON-capable component into JSON strings', () => {
+    const props = serializeJsonProps('ds-line-chart', {
+      data,
+      view: [480, 280],
+      referenceLines: [{ name: 'Goal', value: 150 }],
+      heading: 'Revenue',
+      legend: true,
+    })
+
+    expect(props).toEqual({
+      data: JSON.stringify(data),
+      view: '[480,280]',
+      referenceLines: '[{"name":"Goal","value":150}]',
+      heading: 'Revenue',
+      legend: true,
+    })
+  })
+
+  test('keeps strings and functions as they are', () => {
+    const customColors = (name: string) => (name === 'Revenue' ? 'red' : 'blue')
+    const props = serializeJsonProps('ds-line-chart', { data: '[]', customColors })
+
+    expect(props.data).toBe('[]')
+    expect(props.customColors).toBe(customColors)
+  })
+
+  test('leaves props of other components untouched', () => {
+    const options = [{ key: 'a', value: 'A' }]
+
+    expect(serializeJsonProps('ds-select', { options })).toEqual({ options })
   })
 })

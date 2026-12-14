@@ -68,25 +68,44 @@ test.describe('legend', () => {
     await expect(chart.legendTitle).toHaveText('Series')
   })
 
-  test('without legendTitle there is no visible title, the list is named from the language config', async ({
-    page,
-  }) => {
+  test('without legendTitle the legend shows a translated title, an empty legendTitle shows none', async ({ page }) => {
     await page.mount(mountTwoSeries('legend'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
 
     await expect(chart.legendItems).toHaveCount(2)
-    await expect(chart.legendTitle).toHaveCount(0)
     await page.evaluate(() => {
       ;(window as any).DesignSystem.config.language = 'en'
     })
+    await expect(chart.legendTitle).toHaveText('Legend')
     await expect(chart.legendList).toHaveAttribute('aria-label', 'Legend')
     await page.evaluate(() => {
       ;(window as any).DesignSystem.config.language = 'de'
     })
+    await expect(chart.legendTitle).toHaveText('Legende')
+    await expect(chart.legendList).toHaveAttribute('aria-label', 'Legende')
+
+    await chart.el.evaluate((el: HTMLDsLineChartElement) => el.setAttribute('legend-title', ''))
+    await expect(chart.legendTitle).toHaveCount(0)
     await expect(chart.legendList).toHaveAttribute('aria-label', 'Legende')
   })
 
-  test('the legend sits below the plot by default, left-aligned with one entry per line', async ({ page }) => {
+  test('the legend sits in a filled box and cuts long names with an ellipsis', async ({ page }) => {
+    const long = 'Central African Republic and a much longer series name'
+    const data = [{ name: long, series: TWO_SERIES[0].series }, TWO_SERIES[1]]
+    await page.mount(
+      `<ds-line-chart view="[600,300]" legend legend-position="right" data='${JSON.stringify(data)}'></ds-line-chart>`,
+    )
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+
+    await expect(chart.legend).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    const label = chart.legendItem(long).locator('span')
+    await expect(label).toHaveCSS('text-overflow', 'ellipsis')
+    expect(await label.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+    await expect(chart.legendItem(long)).toHaveAttribute('title', long)
+    await expect(chart.legendItem(long)).toHaveAccessibleName(long)
+  })
+
+  test('the legend sits below the plot by default, left-aligned with the entries in a row', async ({ page }) => {
     await page.mount(mountSized('legend', '800px'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
 
@@ -97,17 +116,17 @@ test.describe('legend', () => {
     expect(Math.abs(legendBox.x - plotBox.x)).toBeLessThanOrEqual(1)
     const first = (await chart.legendItems.nth(0).boundingBox())!
     const second = (await chart.legendItems.nth(1).boundingBox())!
-    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
-    expect(Math.abs(second.x - first.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(second.y - first.y)).toBeLessThanOrEqual(1)
+    expect(second.x).toBeGreaterThanOrEqual(first.x + first.width)
   })
 
-  test('legend rows are packed at the 24 px target height and the swatch is centred on the text', async ({ page }) => {
-    await page.mount(mountTwoSeries('legend'))
+  test('legend rows are 24 px targets 8 px apart and the swatch is centred on the text', async ({ page }) => {
+    await page.mount(mountTwoSeries('legend legend-position="right"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const first = (await chart.legendItems.nth(0).boundingBox())!
     const second = (await chart.legendItems.nth(1).boundingBox())!
     expect(first.height).toBe(24)
-    expect(second.y - first.y).toBeCloseTo(24, 0)
+    expect(second.y - first.y).toBeCloseTo(32, 0)
     const swatch = (await chart.legendItems.nth(0).locator('svg').boundingBox())!
     const text = (await chart.legendItems.nth(0).locator('span').boundingBox())!
     expect(Math.abs(swatch.y + swatch.height / 2 - (text.y + text.height / 2))).toBeLessThanOrEqual(1)
@@ -298,6 +317,20 @@ test.describe('sizing', () => {
 
     await page.locator('#box').evaluate(box => (box.style.width = '500px'))
     await expect(chart.chart).toHaveAttribute('viewBox', '0 0 500 300')
+  })
+
+  test('with view and a legend on the right the plot shrinks instead of scaling', async ({ page }) => {
+    await page.mount(
+      `<div style="width: 900px"><ds-line-chart view="[700,300]" legend legend-position="right" data='${JSON.stringify(TWO_SERIES)}'></ds-line-chart></div>`,
+    )
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+
+    await expect(chart.legend).toBeVisible()
+    expect(Math.round((await chart.el.boundingBox())!.width)).toBe(700)
+    const svg = (await chart.chart.boundingBox())!
+    expect(svg.width).toBeLessThan(700)
+    expect(Math.round(svg.height)).toBe(300)
+    await expect(chart.chart).toHaveAttribute('viewBox', `0 0 ${Math.round(svg.width)} 300`)
   })
 
   test('with view the size stays fixed', async ({ page }) => {
@@ -868,7 +901,7 @@ test.describe('axes', () => {
 
   test('overlapping x labels rotate unless rotateXAxisTicks is false', async ({ page }) => {
     await page.mount(
-      `<ds-line-chart view="[300,400]" trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
+      `<ds-line-chart view="[220,400]" trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.xTickTexts.first()).toHaveAttribute('transform', /rotate\(-30\)/)
@@ -879,7 +912,7 @@ test.describe('axes', () => {
 
   test('wrapTicks wraps overlapping x labels onto two lines', async ({ page }) => {
     await page.mount(
-      `<ds-line-chart view="[300,400]" wrap-ticks trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
+      `<ds-line-chart view="[220,400]" wrap-ticks trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.xTickTexts.first().locator('tspan')).toHaveCount(2)
@@ -1812,10 +1845,14 @@ test.describe('forced colors and highlight', () => {
     await page.emulateMedia({ forcedColors: 'active' })
     await page.mount(mountTwoSeries('legend'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const axis = await chart.el
-      .locator('.ds-line-chart__axis-line')
-      .first()
-      .evaluate(el => getComputedStyle(el).stroke)
+    const axis = await page.evaluate(() => {
+      const probe = document.createElement('div')
+      probe.style.color = 'CanvasText'
+      document.body.append(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    })
     await expect(chart.seriesPath('Revenue')).toHaveCSS('stroke', axis)
     await expect(chart.seriesPath('Costs')).toHaveCSS('stroke', axis)
     await expect(chart.markers('Costs').first()).toHaveCSS('stroke', axis)
@@ -2222,10 +2259,9 @@ test.describe('y ticks and y domain', () => {
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.gridLines.first()).toBeAttached()
     const ys = await chart.gridLines.evaluateAll(lines => lines.map(line => Number(line.getAttribute('y1'))))
-    const plotHeight = await chart.yAxisGroup
-      .locator('.ds-line-chart__axis-line')
-      .first()
-      .evaluate(line => Number(line.getAttribute('y2')))
+    const plotHeight = await chart.el
+      .locator('.ds-line-chart__hit-area')
+      .evaluate(rect => Number(rect.getAttribute('height')) + 2 * Number(rect.getAttribute('y')))
     expect(Math.min(...ys)).toBeCloseTo(0, 1)
     expect(Math.max(...ys)).toBeLessThanOrEqual(plotHeight + 0.01)
   })

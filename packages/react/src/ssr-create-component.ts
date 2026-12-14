@@ -16,13 +16,44 @@ export function asOpaqueSsrMarkup(html: string): ReactNode {
   })
 }
 
+const JSON_ATTRIBUTE_PROPS: Record<string, readonly string[]> = {
+  'ds-line-chart': [
+    'data',
+    'view',
+    'scheme',
+    'customColors',
+    'activeEntries',
+    'referenceLines',
+    'xAxisTicks',
+    'yAxisTicks',
+  ],
+}
+
+/**
+ * Stencil sets array and object props only on the server, so a Server Component loses them on hydration.
+ * Props the component also accepts as JSON are written into the markup as JSON attributes instead.
+ */
+export function serializeJsonProps(tagName: string, props: Record<string, unknown>): Record<string, unknown> {
+  const jsonProps = JSON_ATTRIBUTE_PROPS[tagName]
+  if (!jsonProps) return props
+
+  const serialized = { ...props }
+  for (const name of jsonProps) {
+    const value = serialized[name]
+    if (value !== null && typeof value === 'object') {
+      serialized[name] = JSON.stringify(value)
+    }
+  }
+  return serialized
+}
+
 export function createComponent(options: Parameters<typeof createStencilSsrComponent>[0]) {
   const StencilComponent = createStencilSsrComponent(options) as (
     props: Record<string, unknown>,
   ) => Promise<ReactNode> | ReactNode
 
   return async function OpaqueSsrComponent(props: Record<string, unknown>) {
-    const vnode = await StencilComponent(props)
+    const vnode = await StencilComponent(serializeJsonProps(options.tagName, props))
     const { renderToStaticMarkup } = await import('react-dom/server')
     return asOpaqueSsrMarkup(renderToStaticMarkup(vnode))
   }

@@ -166,6 +166,7 @@ export interface LineChartModelInput {
   brush?: TimelineSelection
   locale: string
   tickFontSize: number
+  axisLabelFontSize?: number
   measureText: TextMeasurer
   palette: readonly string[]
   /** The palette as concrete colors, which a value scale can interpolate. */
@@ -237,8 +238,9 @@ export const buildLineChartModel = (input: LineChartModelInput): Model => {
   const lineHeight = fontSize * 1.2
   const hasXLabel = input.xAxis && !!input.xAxisLabel
   const hasYLabel = input.yAxis && !!input.yAxisLabel
-  const xLabelHeight = hasXLabel ? fontSize * 1.5 : 0
-  const yLabelWidth = hasYLabel ? fontSize * 1.5 : 0
+  const labelFontSize = input.axisLabelFontSize ?? fontSize
+  const xLabelHeight = hasXLabel ? labelFontSize * 1.5 : 0
+  const yLabelWidth = hasYLabel ? labelFontSize * 1.5 : 0
 
   const roughHeight = Math.max(
     0,
@@ -451,8 +453,8 @@ export const buildLineChartModel = (input: LineChartModelInput): Model => {
     xTicks: xTickValues.map((tick, index) => ({ x: xPosition(tick), lines: xLayout.lines[index] })),
     xAngle: xLayout.angle,
     yTicks: yTickValues.map((value, index) => ({ y: yScale(value), label: yLabels[index] })),
-    xLabelY: plotHeight + xTickHeight + fontSize * 0.25,
-    yLabelX: -(yAxisWidth + yLabelWidth - fontSize * 0.25),
+    xLabelY: plotHeight + xTickHeight + labelFontSize * 0.25,
+    yLabelX: -(yAxisWidth + yLabelWidth - labelFontSize * 0.25),
     lineHeight,
     scaleType,
     timeClock,

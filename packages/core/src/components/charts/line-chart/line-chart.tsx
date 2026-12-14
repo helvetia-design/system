@@ -109,6 +109,7 @@ const SWATCH_WIDTH_FALLBACK = 24
 const SWATCH_HEIGHT_FALLBACK = 16
 const TIMELINE_HEIGHT_FALLBACK = 48
 const TICK_FONT_FALLBACK = 12
+const AXIS_LABEL_FONT_FALLBACK = 16
 const TOOLTIP_OFFSET_FALLBACK = 8
 const TOOLTIP_HIDE_DELAY = 100
 const PAGE_STEP = 10
@@ -207,6 +208,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     marker: MARKER_SIZE_FALLBACK,
   }
   private tickFontSize = TICK_FONT_FALLBACK
+  private axisLabelFontSize = AXIS_LABEL_FONT_FALLBACK
   private measureText: TextMeasurer = text => text.length * TICK_FONT_FALLBACK * 0.6
   private measurerKey = ''
   private readonly baseId = this.tooltipId.replace('-tooltip', '')
@@ -321,7 +323,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       message => this.log(message),
       isViewTuple,
     )
-    this.remeasure = !this.parsedView
+    this.remeasure = true
   }
 
   /**
@@ -339,11 +341,16 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   readonly legend: boolean = false
 
   /**
-   * Visible title of the legend. Without it the legend has no visible title and its list is named by a translated "Legend".
+   * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
    */
   @Prop()
   @Type('string')
   readonly legendTitle?: string
+
+  @Watch('legend')
+  legendChanged() {
+    this.remeasure = true
+  }
 
   /**
    * Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.
@@ -351,6 +358,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   @Prop()
   @OneOf(LINE_CHART_LEGEND_POSITIONS)
   readonly legendPosition: LineChartLegendPosition = 'below'
+
+  @Watch('legendPosition')
+  legendPositionChanged() {
+    this.remeasure = true
+  }
 
   /**
    * Shows the x axis with ticks. Set `false` to hide it.
@@ -1217,15 +1229,16 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
    */
 
   private getSize(): [number, number] {
-    return this.parsedView ?? this.measured ?? DEFAULT_VIEW
+    if (this.parsedView) return [this.measured?.[0] ?? this.parsedView[0], this.parsedView[1]]
+    return this.measured ?? DEFAULT_VIEW
   }
 
   private measure() {
     this.refreshProbes()
-    if (this.parsedView || !this.plotEl) return
+    if (!this.plotEl) return
     const rect = this.plotEl.getBoundingClientRect()
     const width = Math.round(rect.width)
-    const height = Math.round(rect.height) || DEFAULT_VIEW[1]
+    const height = this.parsedView?.[1] ?? (Math.round(rect.height) || DEFAULT_VIEW[1])
     if (width <= 0) return
     if (this.measured?.[0] === width && this.measured?.[1] === height) return
     this.measured = [width, height]
@@ -1262,11 +1275,13 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   private refreshMeasurer(): boolean {
     const fontSize = resolvePx(this.el, '--_line-chart-tick-font-size', TICK_FONT_FALLBACK)
+    const labelFontSize = resolvePx(this.el, '--_line-chart-axis-label-font-size', AXIS_LABEL_FONT_FALLBACK)
     const family = Build.isBrowser ? getComputedStyle(this.el).fontFamily || 'sans-serif' : 'sans-serif'
-    const key = `${fontSize}|${family}`
+    const key = `${fontSize}|${labelFontSize}|${family}`
     if (key === this.measurerKey) return false
     this.measurerKey = key
     this.tickFontSize = fontSize
+    this.axisLabelFontSize = labelFontSize
     this.measureText = createTextMeasurer(fontSize, family)
     return true
   }
@@ -1281,7 +1296,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   private fitLabel(text: string | undefined, available: number): string | undefined {
     if (!text) return text
-    const width = this.measureText(text)
+    const width = (this.measureText(text) * this.axisLabelFontSize) / this.tickFontSize
     const fit = available * 0.9
     if (width <= fit || fit <= 0) return text
     return trimLabel(text, Math.max(2, Math.floor((text.length * fit) / width)))
@@ -1350,6 +1365,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       brush: this.brush,
       locale: this.locale,
       tickFontSize: this.tickFontSize,
+      axisLabelFontSize: this.axisLabelFontSize,
       measureText: this.measureText,
       palette: PALETTE,
       resolvedSchemeColors: this.resolvedPalette,
@@ -1390,7 +1406,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   private getLegendTitle(): string {
-    return this.legendTitle ?? ''
+    return this.legendTitle ?? i18nChart[this.language].legend
   }
 
   private colorOf(color: string): string {
@@ -1836,7 +1852,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     return (
       <Host
         class={{ 'is-animated': this.animations && Build.isBrowser && !prefersReducedMotion() }}
-        style={this.parsedView ? { width: `${model.width}px` } : undefined}
+        style={this.parsedView ? { width: `${this.parsedView[0]}px` } : undefined}
       >
         {(this.heading || this.subheading) && (
           <div part="header" class="ds-line-chart__header">

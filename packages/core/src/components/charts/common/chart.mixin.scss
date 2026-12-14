@@ -20,7 +20,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-inactive-opacity, var(--ds-chart-inactive-opacity));
   @include vars.local(#{$name}-range-opacity, var(--ds-chart-range-opacity));
   @include vars.local(#{$name}-marker-size, var(--ds-chart-marker-size));
-  @include vars.local(#{$name}-axis-line-color, var(--ds-chart-axis-line-color));
   @include vars.local(#{$name}-axis-line-width, var(--ds-chart-axis-line-width));
   @include vars.local(#{$name}-grid-line-color, var(--ds-chart-grid-line-color));
   @include vars.local(#{$name}-grid-line-width, var(--ds-chart-grid-line-width));
@@ -31,6 +30,13 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include typo.local(#{$name}-legend, 'chart-legend-typo');
   @include vars.local(#{$name}-legend-color, var(--ds-chart-legend-color-text));
   @include vars.local(#{$name}-legend-gap, var(--ds-chart-legend-gap));
+  @include vars.local(#{$name}-legend-row-gap, var(--ds-chart-legend-row-gap));
+  @include typo.local(#{$name}-legend-title, 'chart-legend-title-typo');
+  @include typo.local(#{$name}-legend-item, 'chart-legend-item-typo');
+  @include vars.local(#{$name}-legend-bg, var(--ds-chart-legend-color-background));
+  @include vars.local(#{$name}-legend-padding-x, var(--ds-chart-legend-padding-x));
+  @include vars.local(#{$name}-legend-padding-y, var(--ds-chart-legend-padding-y));
+  @include vars.local(#{$name}-legend-radius, var(--ds-chart-legend-radius));
   @include vars.local(#{$name}-gap, var(--ds-chart-gap));
   @include typo.local(#{$name}-heading, 'chart-heading-typo');
   @include vars.local(#{$name}-heading-color, var(--ds-chart-heading-color-text));
@@ -86,13 +92,31 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   }
 
   #{$root}.is-legend-right {
-    flex-direction: row;
+    flex-flow: row wrap;
+  }
+
+  #{$root}.is-legend-right #{$root}__main {
+    flex-basis: 0;
+  }
+
+  #{$root}.is-legend-right #{$root}__legend {
+    flex: 0 0 calc((100% - var(--_#{$name}-gap)) * 2 / 12);
+    align-self: flex-start;
+  }
+
+  #{$root}.is-legend-right #{$root}__table-block {
+    flex-basis: 100%;
   }
 
   // ds-token-check: intentional — a container query cannot read a custom property
   @container (max-width: 30rem) {
     #{$root}.is-legend-right {
       flex-direction: column;
+    }
+
+    #{$root}.is-legend-right #{$root}__main,
+    #{$root}.is-legend-right #{$root}__legend {
+      flex-basis: auto;
     }
   }
 
@@ -154,11 +178,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   #{$root}__grid-line {
     stroke: var(--_#{$name}-grid-line-color);
     stroke-width: var(--_#{$name}-grid-line-width);
-  }
-
-  #{$root}__axis-line {
-    stroke: var(--_#{$name}-axis-line-color);
-    stroke-width: var(--_#{$name}-axis-line-width);
   }
 
   #{$root}__tick-text {
@@ -289,25 +308,29 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     display: flex;
     flex-direction: column;
     gap: var(--_#{$name}-legend-gap);
+    box-sizing: border-box;
+    padding: var(--_#{$name}-legend-padding-y) var(--_#{$name}-legend-padding-x);
     color: var(--_#{$name}-legend-color);
+    background-color: var(--_#{$name}-legend-bg);
+    border-radius: var(--_#{$name}-legend-radius);
   }
 
   #{$root}__legend-title {
-    font-weight: inherit;
+    @include typo.apply(#{$name}-legend-title);
     overflow-wrap: anywhere;
   }
 
   #{$root}__legend-list {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: var(--_#{$name}-legend-row-gap);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   #{$root}__legend-item {
-    @include typo.apply(#{$name}-legend);
+    @include typo.apply(#{$name}-legend-item);
     display: inline-flex;
     align-items: center;
     gap: var(--_#{$name}-legend-gap);
@@ -328,9 +351,25 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
   }
 
+  #{$root}__legend-item {
+    max-width: 100%;
+  }
+
   #{$root}__legend-item span {
     min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  #{$root}__legend-item:focus-visible span {
+    white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  #{$root}.is-legend-below #{$root}__legend-list {
+    flex-flow: row wrap;
+    column-gap: var(--_#{$name}-gap);
   }
 
   #{$root}__legend,
@@ -553,7 +592,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     #{$root}__hover-marker,
     #{$root}__swatch-marker,
     #{$root}__swatch-line,
-    #{$root}__axis-line,
     #{$root}__timeline-line,
     #{$root}__tick-text,
     #{$root}__axis-label {

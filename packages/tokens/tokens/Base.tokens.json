@@ -26386,8 +26386,8 @@
       "Line": {
         "Width": {
           "$type": "dimension",
-          "$value": "{🔗 Alias.▭ Border.Width.Base}",
-          "$description": "Stroke width of series lines and markers: 2px (0.125rem), as in the brand chart guide."
+          "$value": "{🌐 Global.📏 Dimension.Size.1_5}",
+          "$description": "Stroke width of series lines and markers: 1.5px, as in the Helvetia pattern library chart."
         }
       },
       "Inactive": {
@@ -26418,10 +26418,6 @@
         }
       },
       "AxisLine": {
-        "Color": {
-          "$type": "color",
-          "$value": "{🔗 Alias.▭ Border.Color.GreyDarker}"
-        },
         "Width": {
           "$type": "dimension",
           "$value": "{🔗 Alias.▭ Border.Width.Hairline}"
@@ -26443,7 +26439,7 @@
           "$type": "typography",
           "$value": {
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
-            "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+            "fontSize": "{📱 Device.🔤 Text.Size.XS}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
             "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
@@ -26463,7 +26459,7 @@
           "$type": "typography",
           "$value": {
             "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
-            "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+            "fontSize": "{📱 Device.🔤 Text.Size.Base}",
             "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
             "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
             "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
@@ -26496,11 +26492,62 @@
           "Text": {
             "$type": "color",
             "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+          },
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.GreyLighter}"
           }
         },
         "Gap": {
           "$type": "dimension",
           "$value": "{🔗 Alias.↔️ Space.Gap.2XS}"
+        },
+        "RowGap": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
+          "$description": "Space between legend entries."
+        },
+        "Title": {
+          "Typo": {
+            "$type": "typography",
+            "$value": {
+              "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+              "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+              "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+              "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+              "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+              "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+              "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+            },
+            "$description": "Legend title above the entries."
+          }
+        },
+        "Item": {
+          "Typo": {
+            "$type": "typography",
+            "$value": {
+              "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+              "fontSize": "{📱 Device.🔤 Text.Size.XS}",
+              "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
+              "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+              "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+              "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+              "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+            },
+            "$description": "Series name in a legend entry."
+          }
+        },
+        "PaddingX": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.SM}"
+        },
+        "PaddingY": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.XS}"
+        },
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.Base}"
         }
       },
       "Crosshair": {

@@ -36,10 +36,8 @@ export const TICK_MARK = 4
 
 export const XAxis: FunctionalComponent<XAxisProps> = props => (
   <g class="ds-line-chart__x-axis" aria-hidden="true">
-    <line class="ds-line-chart__axis-line" x1={0} x2={props.plotWidth} y1={props.plotHeight} y2={props.plotHeight} />
     {props.ticks.map(tick => (
       <g transform={`translate(${tick.x},${props.plotHeight})`}>
-        <line class="ds-line-chart__axis-line" y2={TICK_MARK} />
         <text
           class="ds-line-chart__tick-text"
           transform={`translate(0,${TICK_MARK + props.tickGap})${props.angle ? ` rotate(${props.angle})` : ''}`}
@@ -74,10 +72,8 @@ export const YAxis: FunctionalComponent<YAxisProps> = props => (
       props.ticks.map(tick => (
         <line class="ds-line-chart__grid-line" x1={0} x2={props.plotWidth} y1={tick.y} y2={tick.y} />
       ))}
-    <line class="ds-line-chart__axis-line" x1={0} x2={0} y1={0} y2={props.plotHeight} />
     {props.ticks.map(tick => (
       <g transform={`translate(0,${tick.y})`}>
-        <line class="ds-line-chart__axis-line" x1={-TICK_MARK} x2={0} />
         <text
           class="ds-line-chart__tick-text"
           x={-(TICK_MARK + props.tickGap)}
