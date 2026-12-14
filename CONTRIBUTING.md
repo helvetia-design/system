@@ -104,12 +104,12 @@ Use descriptive prefixes for branch names:
 
 ### Commit Messages
 
-Write clear, descriptive commit messages:
+Write a plain sentence in the imperative, as `git log` shows them. No `feat:` / `fix:` prefix:
 
 ```
-feat: add button component with primary and secondary variants
-fix: resolve focus state contrast issue on tag component
-docs: update contribution guidelines
+Add button component with primary and secondary variants
+Resolve focus state contrast issue on tag component
+Update contribution guidelines
 ```
 
 ### Creating a Pull Request

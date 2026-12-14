@@ -13,7 +13,7 @@ merge as before it. The `## Steps` list is also the status board.
 ## Run it
 
 `node scripts/playbook-board/board.mjs start ds-rescue-pr pr-<N>` prints the steps. Then start the dev server once, in the background with `timeout: 7200000`: `pnpm start:test`
-(port 4000); it stays up for the whole run.
+(port 4000, `DS_PORT` overrides); it stays up for the whole run.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 

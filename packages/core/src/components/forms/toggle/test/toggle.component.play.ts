@@ -1,4 +1,13 @@
-import { DsPage, DsToggle, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsPage,
+  DsToggle,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('dsChange', () => {
   test('should fire dsChange with true when checked', async ({ page }) => {
@@ -133,11 +142,98 @@ test.describe('value', () => {
 })
 
 test.describe('readonly', () => {
-  test('native input should be disabled when readonly', async ({ page }) => {
+  test('native input should stay enabled and focusable when readonly', async ({ page }) => {
     await page.mount(`<ds-toggle value="on" readonly>Toggle</ds-toggle>`)
     const toggle = new DsToggle(page.locator('ds-toggle'))
 
-    await toggle.assertToBeDisabled()
+    await expect(toggle.nativeInput).toBeEnabled()
+    await page.keyboard.press('Tab')
+    await expect(toggle.nativeInput).toBeFocused()
+  })
+
+  test('should set aria-readonly only when readonly', async ({ page }) => {
+    await page.mount(
+      `<ds-toggle id="ro" value="on" readonly>Toggle</ds-toggle><ds-toggle id="rw" value="on">Toggle</ds-toggle>`,
+    )
+    const readonlyToggle = new DsToggle(page.locator('#ro'))
+    const editableToggle = new DsToggle(page.locator('#rw'))
+
+    await expect(readonlyToggle.nativeInput).toHaveAttribute('aria-readonly', 'true')
+    await expect(editableToggle.nativeInput).not.toHaveAttribute('aria-readonly', /.*/)
+  })
+
+  test('should not change on Space or fire dsChange when readonly', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on" readonly>Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    const changeSpy = await toggle.el.spyOnEvent('dsChange')
+
+    await toggle.nativeInput.focus()
+    await page.keyboard.press('Space')
+
+    await toggle.assertToBeUnchecked()
+    await expect(toggle.el).toHaveJSProperty('checked', false)
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not change on click when readonly', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on" readonly>Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    const changeSpy = await toggle.el.spyOnEvent('dsChange')
+
+    await toggle.nativeInput.click()
+    await toggle.el.locator('#slot').click()
+
+    await toggle.assertToBeUnchecked()
+    expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not dispatch click or input events to host listeners when readonly', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on" readonly>Toggle</ds-toggle>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    await toggle.el.evaluate((el: HTMLElement) => {
+      const w = window as unknown as { hostEvents: string[] }
+      w.hostEvents = []
+      el.addEventListener('click', () => w.hostEvents.push('click'))
+      el.addEventListener('input', () => w.hostEvents.push('input'))
+    })
+
+    await toggle.nativeInput.click()
+    await toggle.el.locator('#slot').click()
+    await toggle.nativeInput.focus()
+    await page.keyboard.press('Space')
+
+    expect(await page.evaluate(() => (window as unknown as { hostEvents: string[] }).hostEvents)).toEqual([])
+    await toggle.assertToBeUnchecked()
+    await expect(toggle.el).toHaveJSProperty('checked', false)
+  })
+
+  test('should fire dsFocus and dsBlur when readonly', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on" readonly>Toggle</ds-toggle><button data-testid="outside">Outside</button>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    const focusSpy = await toggle.el.spyOnEvent('dsFocus')
+    const blurSpy = await toggle.el.spyOnEvent('dsBlur')
+
+    await toggle.nativeInput.focus()
+    await page.getByTestId('outside').focus()
+
+    expect(focusSpy).toHaveReceivedEventTimes(1)
+    expect(blurSpy).toHaveReceivedEventTimes(1)
+  })
+
+  test('should not block form validity when readonly, required and unchecked', async ({ page }) => {
+    await page.mount(`<form><ds-toggle name="field" required readonly>Toggle</ds-toggle></form>`)
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+
+    await expect(toggle.nativeInput).toHaveJSProperty('required', false)
+    expect(await page.locator('form').evaluate((f: HTMLFormElement) => f.checkValidity())).toBe(true)
+  })
+
+  test('should apply is-readonly instead of is-disabled', async ({ page }) => {
+    await page.mount(`<ds-toggle value="on" readonly>Toggle</ds-toggle>`)
+    const host = page.locator('ds-toggle')
+
+    await expect(host).toHaveClass(/is-readonly/)
+    await expect(host).not.toHaveClass(/is-disabled/)
   })
 
   test('should not change value or fire dsChange when readonly', async ({ page }) => {
@@ -331,5 +427,66 @@ test.describe('keyboard', () => {
     await toggle.assertToBeUnchecked()
 
     expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-toggle name="field" value="on" ${attrs}>Toggle</ds-toggle>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required checked')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should follow the toggle: invalid, valid, invalid again, and invalid after form.reset()', async ({ page }) => {
+    await mount(page, 'required')
+    const toggle = new DsToggle(page.locator('ds-toggle'))
+    expect(await isFormValid(page)).toBe(false)
+
+    await toggle.check()
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(true)
+
+    await toggle.uncheck()
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
+
+    await toggle.check()
+    await page.waitForChanges()
+    await resetForm(page)
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
   })
 })

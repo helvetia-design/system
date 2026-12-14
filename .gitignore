@@ -18,7 +18,6 @@ vite.config.ts.**.mjs
 .playwright-mcp
 Base.tokens.json.backup
 debug.js
-*.token-check.md
 docs/plans/components/
 docs/plans/github/
 docs/plans/scout/
