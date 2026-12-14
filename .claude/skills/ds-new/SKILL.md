@@ -55,12 +55,6 @@ the brief wins where they differ.
 
 ## Notes
 
-- **material** runs `ds-component-material-gap` with scope `new` and writes
-  `docs/plans/components/<name>-material-gap.md`: Material's features and examples, each with a
-  proposed verdict. **grill** settles every row as `adopt`, `later` or `never`
-  (`ds-component-material-gap` → Verdicts); grill skipped → the rows go to the plan gate. An
-  `adopt` row is a requirement from here on: **plan** names its shape, **implement** builds it
-  (an adopted example is a `visual.html` section), **docs** adds its story and the migration table.
 - **grill** writes `docs/plans/components/<name>-brief.md` — how, and when it is skipped
   (recreate brief, research handover, spec issue): [REFERENCE.md](REFERENCE.md) → Grill.
 - **plan** and **a11y plan** read the brief; each writes its own plan file. A mirror of a shipped
@@ -76,8 +70,7 @@ the brief wins where they differ.
   simulator (`orca emulator`).
 - **Gate approve visual.html**: on the run's dev server, open
   `/components/<category>/<name>/test/<name>.visual.html`. A baseline over an unreviewed
-  component bakes the bug in, so no test is written before this. **wrappers** come after it, so
-  they follow the approved API.
+  component bakes the bug in, so no test is written before this. **wrappers** come after it, so they follow the approved API.
 - **visual tests** run nothing locally (CI only); baselines come from `/update-screenshots`.
 - **The reviews are one fan-out, one message, and not optional.** All findings go to **repair**
   — one pass. **a11y verify** or **validate** failing goes back to **repair**.

@@ -53,11 +53,6 @@ it stays up for the whole run. A plan that already exists (ADR, plan file, resea
 - **Handed over by `ds-design-research`**: if `docs/plans/components/<name>-research.md` and
   `<name>-plan.md` exist, the research file is the brief and its grilled decisions are the
   grilling result: skip **grill** and **plan**, go on from the plan review. Do not reread the deck.
-- **material** runs `ds-component-material-gap` with scope `feature <what>`: only the Material
-  rows the feature touches, each with a proposed verdict. **grill** settles every row as `adopt`,
-  `later` or `never` (`ds-component-material-gap` → Verdicts). An `adopt` row is a requirement
-  from here on: **implement** builds it (an adopted example is a `visual.html` section),
-  **stories** adds its story and the migration table row.
 - **grill** writes `docs/plans/components/<name>-brief.md` with the settled decisions under
   `## Gate decisions`. From a spec issue (`spec #N`): read the issue and write the brief from it.
 - **A new enum value is not an API change**: no material, no grill, no plan, no gate. It still fans out —
@@ -73,8 +68,7 @@ it stays up for the whole run. A plan that already exists (ADR, plan file, resea
   `.variants.ts` for new fixture sections. Stale baselines go to the PR.
 - **The reviews are one fan-out, one message**, and not optional for an API, color or
   interaction change: the only check by someone other than the author. A behavior-only change may
-  skip an item with nothing to read (`set "review: tokens" skipped "no token change"`). All
-  findings go to **repair** — one pass.
+  skip an item with nothing to read (`set "review: tokens" skipped "no token change"`). All findings go to **repair** — one pass.
 - **A new color always gets a11y tests and `ds-a11y-verify`** after **repair**: a color pair is a
   contrast claim (text ≥ 4.5:1, UI ≥ 3:1, normal and inverted) the audit cannot resolve to a ratio.
 - **stories** come after **repair** so the docs show the repaired behavior.

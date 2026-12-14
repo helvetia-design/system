@@ -135,7 +135,8 @@ Reply to the user in a few lines: the `adopt` proposals, the open questions, and
 
 The proposals become decisions in the step after this one — the playbook's **grill**, or
 `mattpocock-skills:grilling` when run directly. Put every Missing row to the human with its
-proposed verdict; one question may carry several rows that stand or fall together.
+proposed verdict; one question may carry several rows that stand or fall together. A playbook
+whose grill is skipped puts the rows to the human at the plan gate.
 
 - Write each decision into the report's **Verdict** column and into the brief
   (`docs/plans/components/<name>-brief.md`) under `## Gate decisions` → `### Material`, one line
