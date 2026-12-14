@@ -4,6 +4,7 @@
 @use '../../../typography' as typo;
 @use '../accordion/inverted' as accordion-inverted;
 @use '../accordion/accordion.mixin' as accordion-shared;
+@use '../../../surface';
 
 /**
  * Variables
@@ -152,8 +153,13 @@
 
 //
 // Inverted
-:host(.is-inverted) {
+@include surface.host-inverted {
   @include accordion-inverted.inverted;
+}
+
+// Colored surface: the resting row line turns primary
+@include surface.host-colored {
+  --mod-accordion-list-color-border-base: var(--ds-accordion-list-color-border-colored-base);
 }
 
 @include accordion-shared.animation();

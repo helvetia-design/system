@@ -302,13 +302,14 @@ export class Spinner implements DsComponentInterface, DsConfigObserver {
   }
 
   private getColor(): string {
-    // Prefer an explicit override (e.g. ds-button theming its nested spinner)
-    const override = this.readStyle('--spinner-logo-color')
-    if (override) {
-      return override
+    // Resolves the --spinner-logo-color override, then the inverted look (explicit or from a dark surface), then the token
+    // shortcut: color read on animate, a spinner moved into a surface while running keeps its color; upgrade if that case appears
+    const resolved = this.readStyle('--_spinner-logo-color')
+    if (resolved) {
+      return resolved
     }
 
-    // Otherwise resolve the component's own logo color token
+    // No component styles yet: resolve the logo color token directly
     const tokenColor = this.readStyle(
       this.inverted ? '--ds-spinner-logo-color-inverted' : '--ds-spinner-logo-color-primary',
     )

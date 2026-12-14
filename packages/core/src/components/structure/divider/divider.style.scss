@@ -1,6 +1,7 @@
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../hybrid' as hybrid;
 @use '../../../vars' as vars;
+@use '../../../surface';
 
 $use-host: false !default;
 $name: divider;
@@ -110,13 +111,13 @@ $colors: ('primary', 'secondary', 'default');
 }
 
 @include hybrid.styles($css-selector, $use-host) {
-  &.is-inverted {
+  @include surface.inverted {
     @include invertedColor('default');
   }
 }
 
 @include hybrid.host($use-host) {
-  :host(.is-inverted) {
+  @include surface.host-inverted {
     @include invertedColor('default');
   }
 }
@@ -126,7 +127,7 @@ $colors: ('primary', 'secondary', 'default');
     &.is-#{$color} {
       @include color($color);
     }
-    &.is-#{$color}.is-inverted {
+    @include surface.inverted('.is-#{$color}') {
       @include invertedColor($color);
     }
   }
@@ -135,9 +136,24 @@ $colors: ('primary', 'secondary', 'default');
     :host(.is-#{$color}) {
       @include color($color);
     }
-    :host(.is-#{$color}.is-inverted) {
+    @include surface.host-inverted('.is-#{$color}') {
       @include invertedColor($color);
     }
+  }
+}
+
+// Colored surface: only the default line turns primary, explicit colors keep theirs
+$colored-state: ':not(.is-primary):not(.is-secondary)';
+
+@include hybrid.styles($css-selector, $use-host) {
+  @include surface.colored-look($colored-state) {
+    --mod-divider-color: var(--ds-divider-color-colored-default);
+  }
+}
+
+@include hybrid.host($use-host) {
+  @include surface.host-colored($colored-state) {
+    --mod-divider-color: var(--ds-divider-color-colored-default);
   }
 }
 
