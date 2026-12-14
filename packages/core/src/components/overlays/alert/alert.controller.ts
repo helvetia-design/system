@@ -27,22 +27,20 @@ class AlertControllerImpl implements AlertController {
     await this.container?.removeAll()
   }
 
-  private setupContainer(_options: Alert) {
+  private setupContainer(options: Alert) {
     // Check if there is already a container for the given type, if so reuse it
     const containerId = `ds-${this.type}-container`
     this.container = document.getElementById(containerId) as HTMLDsAlertContainerElement
-
-    if (this.container) return
 
     // If not, create a new one and append it to the app root
     if (!this.container) {
       this.container = document.createElement('ds-alert-container') as HTMLDsAlertContainerElement
       this.container.id = containerId
       this.container.setAttribute('type', this.type)
-
-      const root = getRootElement(document)
-      root.appendChild(this.container)
+      getRootElement(document).appendChild(this.container)
     }
+
+    if (options.container) this.container.container = options.container
   }
 }
 

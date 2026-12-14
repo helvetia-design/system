@@ -205,7 +205,7 @@ test.describe('dots variant', () => {
     await expect(pagination.nav).toMatchAriaSnapshot(`
       - navigation "Seitennavigation":
         - button "Vorherige Seite"
-        - text: 3 von 10
+        - status: 3 von 10
         - button "Nächste Seite"
     `)
   })

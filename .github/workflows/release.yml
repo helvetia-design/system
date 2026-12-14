@@ -144,3 +144,16 @@ jobs:
           tag: 'v${{ steps.package-version.outputs.current-version }}'
         env:
           GITHUB_TOKEN: ${{ secrets.DS_BOT_RELEASE_TOKEN }}
+
+      # The release notes are the version's block of packages/core/CHANGELOG.md (bare `## <version>`
+      # heading), without the heading. Skipped when the release exists, so a re-run stays safe.
+      - name: Create GitHub Release
+        if: ${{ !inputs.dry-run }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 && { echo "ℹ️  $TAG already released"; exit 0; }
+          awk -v h="## $VERSION" '$0 == h { on = 1; next } on && /^## / { exit } on' packages/core/CHANGELOG.md > release-notes.md
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release-notes.md
+        env:
+          VERSION: ${{ steps.package-version.outputs.current-version }}
+          TAG: v${{ steps.package-version.outputs.current-version }}
+          GH_TOKEN: ${{ secrets.DS_BOT_RELEASE_TOKEN }}

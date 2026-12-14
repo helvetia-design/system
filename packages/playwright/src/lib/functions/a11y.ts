@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 
 export const a11y = async (page: Page, selector: string) => {
   const accessibilityScanResults = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .include(selector)
     .analyze()
 

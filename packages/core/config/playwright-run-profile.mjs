@@ -10,7 +10,7 @@ export function playwrightRunProfile(env, projects) {
   const ci = runner || !!env.CI
   const visual = runner || env.DS_PLAY_VISUAL === '1'
   return {
-    workers: runner ? 2 : '100%',
+    workers: runner ? 4 : '100%',
     reporter: runner ? [['blob'], ['github']] : [['list'], ['html']],
     forbidOnly: ci,
     webServerCommand: ci ? 'node ./web-server.js' : 'cross-env DS_SILENT=true DS_SSR_TESTING=true pnpm start',

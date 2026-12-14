@@ -1,0 +1,48 @@
+{
+  "manifestVersion": 2,
+  "id": "playbook-board",
+  "name": "Design System Board",
+  "version": "0.3.0",
+  "description": "Design System panel: live playbook boards, playbook launcher and project scripts.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "playbook-board",
+        "title": "Design System",
+        "icon": "blocks",
+        "entry": "src/panel.html"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "agent.status.changed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:launch"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "terminal:send"
+    }
+  ]
+}

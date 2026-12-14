@@ -65,6 +65,9 @@
  * @prop --datepicker-calendar-border-width: Border width used inside the calendar (nav, current-date cell).
  * @prop --datepicker-calendar-padding: Padding of the calendar popup.
  * @prop --datepicker-calendar-day-gap: Gap between day cells in the calendar grid.
+ * @prop --datepicker-calendar-day-height-touch: Height of a day cell on touch viewports, where the calendar opens in a drawer.
+ * @prop --datepicker-calendar-month-year-height-touch: Height of a month or year cell on touch viewports.
+ * @prop --datepicker-calendar-nav-height-touch: Height of the month/year navigation buttons on touch viewports.
  * @prop --datepicker-calendar-day-background-hover: Background color of a day cell on hover.
  * @prop --datepicker-calendar-day-background-active: Background color of a day cell when active/pressed.
  * @prop --datepicker-calendar-day-background-selected: Background color of the selected day cell.
@@ -96,6 +99,8 @@
   @include vars.local(datepicker-trigger-icon-color-disabled, var(--ds-datepicker-trigger-color-disabled));
   @include vars.local(datepicker-trigger-radius, var(--ds-datepicker-trigger-radius));
   @include vars.local(datepicker-focus-color, var(--ds-alias-interaction-focus-color-base));
+  @include typo.local(drawer-title, 'drawer-title-typo');
+  @include vars.local(drawer-title-color, var(--ds-drawer-title-color));
 
   @include vars.local(datepicker-popup-shadow, var(--ds-datepicker-popup-shadow));
 
@@ -110,6 +115,12 @@
   @include vars.local(datepicker-calendar-border-width, var(--ds-datepicker-calendar-border-width));
   @include vars.local(datepicker-calendar-padding, var(--ds-datepicker-calendar-padding));
   @include vars.local(datepicker-calendar-day-gap, var(--ds-datepicker-calendar-day-gap));
+  @include vars.local(datepicker-calendar-day-height-touch, var(--ds-datepicker-calendar-day-height-touch));
+  @include vars.local(
+    datepicker-calendar-month-year-height-touch,
+    var(--ds-datepicker-calendar-month-year-height-touch)
+  );
+  @include vars.local(datepicker-calendar-nav-height-touch, var(--ds-datepicker-calendar-nav-height-touch));
 
   @include vars.local(
     datepicker-calendar-day-background-hover,
@@ -401,6 +412,11 @@
     @include sr-only;
   }
 
+  .air-datepicker .air-datepicker-cell.-month-,
+  .air-datepicker .air-datepicker-cell.-year- {
+    height: var(--_datepicker-calendar-month-year-height-touch);
+  }
+
   .air-datepicker-nav--title:not(.-disabled-) button,
   .air-datepicker-nav--action:not(.-disabled-) button {
     @include button-mx.reset-button;
@@ -548,5 +564,64 @@
         pointer-events: none;
       }
     }
+  }
+}
+
+/**
+ * Touch: the calendar inside a ds-drawer (ADR 0041)
+ * --------------------------------
+ * The drawer is the surface, so the host drops its popup look and the calendar fills the drawer width.
+ * air-datepicker's cells are pinned to 2rem above; on touch they take the full column and the touch height.
+ */
+:host #popup.is-touch {
+  position: static;
+  width: 100%;
+  overflow: visible;
+  box-shadow: none;
+  transition: none;
+  transform: none;
+
+  .air-datepicker {
+    --adp-width: 100%;
+    --adp-day-cell-height: var(--_datepicker-calendar-day-height-touch);
+    --adp-padding: 0;
+
+    width: 100%;
+    box-shadow: none;
+  }
+
+  .air-datepicker .air-datepicker-cell.-day- {
+    width: 100%;
+    height: var(--_datepicker-calendar-day-height-touch);
+  }
+
+  .air-datepicker-nav--title:not(.-disabled-) button,
+  .air-datepicker-nav--action:not(.-disabled-) button {
+    height: var(--_datepicker-calendar-nav-height-touch);
+    min-width: var(--_datepicker-calendar-nav-height-touch);
+  }
+}
+
+// Title row of the touch drawer; its height also clears the drawer's close button.
+:host .drawer-title {
+  display: flex;
+  align-items: center;
+  min-height: var(--ds-alias-size-control-fixed);
+  margin: 0 var(--ds-alias-size-control-fixed) 0 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  @include typo.apply(drawer-title);
+  color: var(--_drawer-title-color);
+}
+
+@media (forced-colors: active) {
+  :host #popup.is-touch .air-datepicker-cell.-selected- {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  :host #popup.is-touch .air-datepicker-cell:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
 }
