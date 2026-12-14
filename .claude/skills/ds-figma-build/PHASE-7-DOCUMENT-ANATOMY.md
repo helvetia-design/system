@@ -28,7 +28,7 @@ Build this right after "Copy me" is confirmed, before
 ## References
 
 - `conventions/document-sections.md` — especially "Sizing".
-- `PHASE-3-BUILD.md`'s cloned frame (`body` › `Documentation` / `Component Sets` columns).
+- The frame cloned per `conventions/documentation-frame.md` (`body` › `Documentation` / `Component Sets` columns).
 - `conventions/build-mechanics.md`.
 
 ## Instructions
@@ -73,7 +73,7 @@ or the `Anatomy/Marker` or `Anatomy/Legend item` component is missing.
      part. A part with no fill or stroke of its own (e.g. a bare wrapper frame) has no visible
      edge — its `absoluteRenderBounds` is just the frame box. Measure the topmost visible
      descendant instead (e.g. the glyph vector inside the wrapper). A part built as two text
-     nodes (`PHASE-3-BUILD.md` → "Text properties") is marked on the node visible in the shown
+     nodes (`PHASE-3-BUILD-SET.md` → "Text properties") is marked on the node visible in the shown
      instance.
    - **Parts without a visible boundary get a purple dashed outline** (user decision 09.12.2026,
      precedents `ds-steps`, `ds-accordion`). When a part has no fill or stroke of its own and its
@@ -101,7 +101,7 @@ or the `Anatomy/Marker` or `Anatomy/Legend item` component is missing.
    or restyle an instance. Name each instance `<letter> · <part>`.
 
 The `kind=anatomy` placeholder already sits between Variations (filled in Phase 3; Copy me when
-Phase 3 deleted it) and Measurements in the cloned frame, so nothing is appended or moved. Iterate on it with the user in Figma before moving on.
+Phase 3 deleted it) and Measurements in the cloned frame, so nothing is appended or moved. Iterate on it with the user in Figma before moving on. An isolated run follows `SKILL.md` → "Isolated run": write the checkpoint line to `<name>.figma.md` and go on; the playbook gate **approve the Figma sections** approves.
 
 ## Output
 

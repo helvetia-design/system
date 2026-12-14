@@ -9,4 +9,5 @@ export const HOST_VARIANTS = [
   'invalid-slot',
   'required',
   'form',
+  'readonly',
 ]

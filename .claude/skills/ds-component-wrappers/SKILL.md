@@ -29,7 +29,10 @@ Anything else — a new Angular service, a new React hook or controlled componen
 overlay idioms) — is **not** this skill. It needs a plan (`ds-component-plan`) first.
 
 Build core first so the generated files exist: `pnpm --filter @helvetia-design/core build`
-(pipe to a file, read the tail).
+(pipe to a file, read the tail). The dev server's watch build never generates the wrappers
+(`IS_DS_DEVELOPMENT` in `packages/core/stencil.config.ts`), so this is the run's one full core
+build: report when it ran, and later steps (visual tests, validate) cite it instead of building
+again. Revert its drift per `docs/agents/ds-rules.md` → Every run, "Revert build drift".
 
 ## Step 2 — Angular form wrapper
 
@@ -89,4 +92,5 @@ for a form component — don't write or run them here.
 ## Report
 
 Files changed per package, the Angular config chosen (`changeEvent`/`blurEvent`/`valueProp`,
-`extractValue` if any) and why, and the build/test output tail.
+`extractValue` if any) and why, the core build's time and result line, and the build/test
+output tail.

@@ -78,7 +78,9 @@ for (const member of members) {
   }
   for (const key of Object.keys(map.componentStates || {})) add(key, 'component state')
 
-  const props = meta.props
+  // A @deprecated prop is expected absent from Figma (ds-figma-review → Drift mode): no row, or a
+  // `figmaPropertyType: deprecated` row, both pass. Any other row means it is still mapped.
+  const props = meta.props.filter(n => !meta.deprecated.includes(n))
   const missing = props.filter(n => !covered.has(n))
   row(
     `${member.tag}: props`,
@@ -87,6 +89,18 @@ for (const member of members) {
     `${props.length} / ${props.length}`,
     missing.length ? `not in the mapping: ${missing.join(', ')}` : '',
   )
+  if (meta.deprecated.length) {
+    const stillMapped = meta.deprecated.filter(
+      n => covered.has(n) && !['deprecated', 'excluded'].includes(covered.get(n)),
+    )
+    row(
+      `${member.tag}: @deprecated props absent`,
+      stillMapped.length ? 'fail' : 'pass',
+      `${meta.deprecated.length - stillMapped.length} / ${meta.deprecated.length}`,
+      `${meta.deprecated.length} / ${meta.deprecated.length}`,
+      stillMapped.length ? `still mapped: ${stillMapped.join(', ')} (mark figmaPropertyType: deprecated)` : '',
+    )
+  }
 
   // Every @part has an anatomy entry (the owner's merged list covers a family).
   const parts = meta.parts
@@ -129,7 +143,7 @@ console.log('| --- | --- | --- | --- | --- |')
 for (const r of rows) console.log(`| ${r.check} | ${r.verdict} | ${r.found} | ${r.expected} | ${r.details} |`)
 process.exit(rows.some(r => r.verdict === 'fail') ? 1 : 0)
 
-/** Public props (`@Prop()` fields) and `@part` JSDoc tags, straight from the .tsx. */
+/** Public props (`@Prop()` fields), the `@deprecated` ones and `@part` JSDoc tags, straight from the .tsx. */
 function readSource(file) {
   const text = fs.readFileSync(file, 'utf8')
   // `@Prop(…)`, then any other decorators, comments and whitespace (same line or the next ones),
@@ -140,8 +154,13 @@ function readSource(file) {
   // Commented-out props (`// @Prop() dsPopup …` in button.tsx) are not props: drop comments first.
   const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
   const props = [...code.matchAll(new RegExp(`@Prop${args}${between}${field}`, 'g'))].map(m => m[1])
+  const jsdoc = String.raw`\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*`
+  const deprecated = [...text.matchAll(new RegExp(`${jsdoc}@Prop${args}${between}${field}`, 'g'))]
+    .filter(m => /@deprecated\b/.test(m[1]))
+    .map(m => m[2])
+    .filter(n => props.includes(n))
   const parts = [...text.matchAll(/@part\s+([\w-]+)/g)].map(m => m[1])
-  return { props, parts }
+  return { props, parts, deprecated }
 }
 
 function sentenceCase(name) {
