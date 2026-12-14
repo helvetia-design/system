@@ -476,6 +476,7 @@ export class DsDatepicker
 
   componentDidRender() {
     this.mountDatePicker()
+    this.control.componentDidRender()
     if (this.refocusTriggerAfterSwap) {
       this.refocusTriggerAfterSwap = false
       this.triggerEl?.focus()
@@ -707,6 +708,7 @@ export class DsDatepicker
         // catches a fully-cleared field, not a partially-edited one — so blur's `setValue(inputValue)`
         // (see `FormControl.onBlur`) would resurrect that stale date instead of committing the clear.
         this.control.inputValue = isoValue
+        this.control.updateValidity()
 
         // Field fully cleared by backspace/DEL rather than the clear button — treat it as a clear too.
         // Gated on `event`, which IMask only supplies for a real keystroke: any of our own internal mask

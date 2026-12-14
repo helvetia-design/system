@@ -19,6 +19,7 @@ import {
   type Attributes,
   OneOf,
   setFormValue,
+  setFormValidity,
   Type,
   watchInvalidTextSlot,
   hasDefaultSlotContent,
@@ -57,6 +58,7 @@ export class Toggle implements DsComponentInterface {
   private inheritAttributes: Attributes = {}
   private initialValue = false
   private disconnectInvalidTextSlotWatcher?: () => void
+  private nativeInput?: HTMLInputElement
 
   log!: LogInstance
   @Logger('toggle')
@@ -215,6 +217,16 @@ export class Toggle implements DsComponentInterface {
     this.inheritAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
   }
 
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: !this.checked,
+      anchor: this.nativeInput,
+    })
+  }
+
   formDisabledCallback(disabled: boolean) {
     this.fieldsetDisabled = disabled
   }
@@ -302,6 +314,7 @@ export class Toggle implements DsComponentInterface {
             type="checkbox"
             role="switch"
             part="input"
+            ref={el => (this.nativeInput = el)}
             id={this.inputId}
             name={this.name}
             value={this.value}

@@ -13,7 +13,7 @@ holds the how. The `## Steps` list is also the status board.
 ## Run it
 
 `node scripts/playbook-board/board.mjs start ds-new ds-<name>` prints the steps. Then start the
-dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000); it
+dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000, `DS_PORT` overrides); it
 stays up for the whole run. This playbook outgrows one session (implement alone has ended at
 264k): offer `/clear` at both gates of Plan and Build. Resumed, read brief → plan → a11y plan;
 the brief wins where they differ.
@@ -48,8 +48,9 @@ the brief wins where they differ.
 
 ### Ship
 
-16. changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-17. gate: approve drafts, then post · if: a PR or issue exists to post to
+16. changeset — `ds-github-changeset`
+17. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+18. gate: approve the run and its drafts, then post
 
 ## Notes
 
@@ -74,7 +75,6 @@ the brief wins where they differ.
 - **The reviews are one fan-out, one message, and not optional.** All findings go to **repair**
   — one pass. **a11y verify** or **validate** failing goes back to **repair**.
 - **docs** come after **repair**. As an agent it ended at 197k; near that again → `isolate:`.
-- **The ship step** writes the run's only changeset (minor, every package touched), the PR draft
-  and, from an issue, the reply draft.
-- **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
-  No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.
+- **changeset** is the run's only one (minor, every package touched); the PR draft reads it.
+- **Gate approve the run**: show the changes since the last commit and the drafts under
+  `docs/plans/github/`. Approved: commit, post; no PR or issue yet → `gh pr create --body-file …`.

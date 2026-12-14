@@ -2,7 +2,7 @@
 
 The subject is a piece of one of our websites instead of a component: "the hero on helvetia.de",
 "the claims page", "baloise.be". The goal is to bring it closer to our brand DNA without losing
-accessibility. The eight steps of `SKILL.md` stay; this file says what each does differently.
+accessibility. The steps of `SKILL.md` stay; this file says what each does differently.
 
 | Scope   | Input                            | What you look at                                                    |
 | ------- | -------------------------------- | ------------------------------------------------------------------- |
