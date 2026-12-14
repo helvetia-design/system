@@ -195,7 +195,7 @@ states:
   sources:
     hover: ':hover / .is-hovered (button.style.scss:120)'
     active: ':active / .is-pressed (button.style.scss:129)'
-  reactions: # PHASE-3-BUILD.md → Interactions; per row with disabled=false, loading=false (Button 39 rows, ButtonInverted 15, ButtonSquare 39, ButtonSquareInverted 15)
+  reactions: # PHASE-3-BUILD-SET.md → Interactions; per row with disabled=false, loading=false (Button 39 rows, ButtonInverted 15, ButtonSquare 39, ButtonSquareInverted 15)
     - { from: default, trigger: ON_HOVER, to: hover }
     - { from: default, trigger: ON_PRESS, to: active }
     - { from: hover, trigger: ON_PRESS, to: active }

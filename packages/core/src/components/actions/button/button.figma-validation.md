@@ -5,7 +5,7 @@
 Re-run of 4e only; Run 7 had it **blocked** (the `use_figma` runtime threw "no such property" for
 `reactions` / `setReactionsAsync` on 08.12.2026, the API is back). Hover / press reactions wired on
 `ButtonSquare` (78 variants) and `ButtonSquareInverted` (30) with `setReactionsAsync`
-(`CHANGE_TO`, instant), per `PHASE-3-BUILD.md` → Interactions.
+(`CHANGE_TO`, instant), per `PHASE-3-BUILD-SET.md` → Interactions.
 
 | #   | Check        | Result                                                                                                                                   |
 | --- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |

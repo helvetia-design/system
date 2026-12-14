@@ -87,7 +87,7 @@ the owner, e.g. `ButtonGroup`'s slot holds `Button` instances).
   each instance's text property (`setProperties`), never by editing `characters`.
 - Record it under `slots:` in the mapping file of the component that owns the slot
   (`../examples/mapping-file-format.md`).
-- Build mechanics are the same as for an open slot outside a family: `../PHASE-3-BUILD.md` →
+- Build mechanics are the same as for an open slot outside a family: `../PHASE-3-BUILD-SET.md` →
   "Slots".
 
 ## 5. Anatomy
@@ -118,7 +118,7 @@ sub-components.
 
 ## 7. Documentation frame
 
-- One documentation frame per owner, never per sub-component (`PHASE-3-BUILD.md` → "Category pages").
+- One documentation frame per owner, never per sub-component (`documentation-frame.md` → "Category pages").
 - Every set of the family is a stack in the owner's `Sets`, **owner's sets first** (default set, then
   its `…Inverted`), then each sub-component's sets in build order (§2) — display order, not build
   order (decided 23.11.2026, `ds-list`). With more than one

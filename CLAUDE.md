@@ -56,6 +56,9 @@ writes which files, and domain principles: `docs/agents/ds-rules.md`.
 | Review a PR / resolve its conflicts / fix its CI | `ds-review-pr` / `ds-rescue-pr` / `ds-ci-triage` |
 | Audit many components                            | `ds-audit-sweep`                                 |
 
+A design decision before a playbook (pain points, other design systems, options as a deck):
+`/ds-design-research` — a skill of its own, no board.
+
 Each playbook starts the status board (`scripts/playbook-board/board.mjs start`; its Orca panel also launches playbooks and runs root scripts); a gate is a
 resume point (`board.mjs resume <component>` after `/clear`).
 

@@ -3,7 +3,7 @@
 How to fill the documentation frame's left-column sections, in column order (Copy me, Variations,
 Anatomy, Measurements; Names for asset components). The frame
 itself, its header and the 2-column body come from the `🗂️ Template / Category` clone in
-`../PHASE-3-BUILD.md`; the `Documentation` column already holds placeholder `Section` instances.
+`documentation-frame.md`; the `Documentation` column already holds placeholder `Section` instances.
 
 ## The shared components
 
@@ -56,7 +56,7 @@ A nested `Preview` you create (rather than clone) starts at the master's fixed w
 - **Variations**: `Section` `Flat`, second in the column, right after Copy me (template placeholder `4627:4226`); one
   nested `Default` `Preview` per covered set, each holding a `variations-set` card (`title` = set
   name, `entries` › `entry` = instance + `caption`). Filled in Phase 3, see
-  `../PHASE-3-BUILD.md` → "Variations".
+  `../PHASE-3-BUILD-SET.md` → "Variations".
 - **Anatomy**: `Section` `Flat`; one nested `Default` `Preview` inside the outer slot holds the
   diagram and legend.
 - **Measurements**: `Section` `Flat`; up to three nested `Default` `Preview`s, stacked — drawing,
@@ -64,7 +64,7 @@ A nested `Preview` you create (rather than clone) starts at the master's fixed w
   (`drawn-spec`, `sizes-table`, `behavior`), edited in place. See `measurements.md` → "Section
   layout" and `../PHASE-8-DOCUMENT-MEASUREMENTS.md` → "1. Structure".
 - **Names**: `Section` `Flat`, last in the column, after Measurements; asset components only. No template
-  placeholder — Phase 3 inserts it. Content not defined yet, see `../PHASE-3-BUILD.md` →
+  placeholder — Phase 3 inserts it. Content not defined yet, see `../PHASE-3-BUILD-SET.md` →
   "Special case — asset components".
-- **Component Set**: not a `Section`/`Preview` — see `../PHASE-3-BUILD.md`'s "Labeled component
+- **Component Set**: not a `Section`/`Preview` — see `../PHASE-3-BUILD-SET.md`'s "Labeled component
   set". The labeled set never sits inside another bordered `Preview`.

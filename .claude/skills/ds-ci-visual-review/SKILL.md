@@ -46,7 +46,7 @@ Show the decision table and confirm once, then:
 
 ## 4. Report
 
-Per component: approved baselines, fixes with root cause, skips. Next CI run proves the fixes — check with `/ci-report` after pushing.
+Per component: approved baselines, fixes with root cause, skips. Next CI run proves the fixes — check with `/ds-ci-visual-review` after pushing.
 
 ## Only open the report
 
