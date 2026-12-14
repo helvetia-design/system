@@ -299,7 +299,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       )
     }
     const points = this.parsedResults.reduce((sum, result) => sum + result.series.length, 0)
-    if (Build.isDev && points > POINT_BUDGET) {
+    if (points > POINT_BUDGET) {
       console.warn(
         `[ds-line-chart] "data" has ${points} points. Above ${POINT_BUDGET} points, hover and timeline drag get slow.`,
       )
