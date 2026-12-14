@@ -1,4 +1,4 @@
-# new — grilling reference
+# new — reference
 
 ## Grill
 
@@ -40,3 +40,37 @@ popup search to one side and the `countries` allow-list to the other, and cost a
 Before grilling, look for an existing `packages/core/src/components/<category>/<name>/` folder,
 `--ds-<name>-*` variables in `packages/tokens/dist`, stale `docs/plans/components/<name>-*.md`.
 Name them in the brief so **implement** removes or reuses them.
+
+## Feature complete
+
+A component is complete when it is in code, documented, migratable and in Figma.
+
+- **figma plan** runs beside the reviews, code-side only: no Figma access, nothing built. It is
+  here for what it finds in the code, so `ds-figma` later starts on clean code:
+  - Its code findings (`@part` text, missing `visual.html` cases) and its blocking handoffs (a
+    styled value with no token, a responsive token with no `device` id) go to **repair** with the
+    review findings. Hand that list to `ds-component-modify` yourself: it does not read the plan
+    file. A missing token is `ds-tokens-manage`'s, in the same pass.
+  - Its open questions wait for the `ds-figma` run's gate.
+  - `ds-figma-plan` asks for `ds-tokens-audit` to run first: here `review: tokens` runs beside
+    it, so skip that line.
+  - **docs** are not written yet, so no `doc-config` marks the family owner: the owner is the
+    component the brief names.
+  - The plan file is gitignored and older than **repair** and **docs**. `ds-figma` plans again
+    from the merged code; nobody reuses this file.
+- **migration guide**: a breaking change gets a page in `development/01-migrations/` (old → new,
+  per prop, event, slot and token). A new component has none; its Angular Material table is in
+  `2-Usage.mdx`, written by **docs**.
+- **validate** fails when `<name>-material-gap.md` exists and `2-Usage.mdx` has no migration
+  table, or when a breaking change has no migration guide (`ds-component-validate` → Phase 2).
+  Back to **docs**.
+- **figma check** instead of **figma issue** when the component is already in Figma (a breaking
+  change to a mapped component): `ds-figma-check` lists what changed as **build** and
+  **removal** gaps in its own issue draft. Never both.
+- **figma issue**: Figma mirrors merged code, so the Figma component is the next run, not a step
+  here, and the issue is what keeps it from being forgotten. Draft it with `ds-github-issue`:
+  template `chore_report.yml`, title `:wrench: chore(<name>): Figma component missing`, labels
+  `🔧 chore` and `🎨 design`. Body: the component is merged and not in Figma; acceptance criteria
+  are the Figma cell in `docs/component-status.md` set and
+  `check-mapping-coverage.mjs <name> --drift` passing; it ends with the command that closes it,
+  `/ds-figma ds-<name>`, to run once the PR is merged. The last gate posts it with the PR.

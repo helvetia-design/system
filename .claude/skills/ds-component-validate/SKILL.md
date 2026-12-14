@@ -75,6 +75,13 @@ Then check by reading, what no script covers:
 - `packages/core/src/index.ts` exports a public interface type only when the plan names one; a
   new component needs no entry.
 - No new dependencies that weren't approved.
+- Migration docs are there (presence only, not their content):
+  - `docs/plans/components/<name>-material-gap.md` exists → the component's `2-Usage.mdx` has its
+    "Migrating from Angular Material" table. Missing → `FAIL`.
+  - A breaking change in a `ds-new` run (the brief says so) → a page in
+    `apps/storybook/src/development/01-migrations/` covers it. Missing → `FAIL`.
+  - A `ds-remove` run → the component's docs page has the migration note (old → new markup) its
+    stories step writes. Missing → `FAIL`.
 - TypeScript and lint errors.
 
 ## Phase 3: Automated validation
