@@ -31,6 +31,131 @@ test.describe('panels variant — initial state', () => {
   })
 })
 
+test.describe('panels variant — stale value', () => {
+  const PAIR = `
+    <ds-tab name="a">Tab A</ds-tab>
+    <ds-tab name="b">Tab B</ds-tab>
+    <ds-tab-panel for="a">Content A</ds-tab-panel>
+    <ds-tab-panel for="b">Content B</ds-tab-panel>
+  `
+
+  const appendWithListener = (page: Page, html: string, value?: string) =>
+    page.evaluate(
+      ({ html: markup, value: initial }) => {
+        const el = document.createElement('ds-tabs')
+        ;(window as any).changes = []
+        el.addEventListener('dsChange', ev => (window as any).changes.push((ev as CustomEvent).detail))
+        if (initial) el.setAttribute('value', initial)
+        el.innerHTML = markup
+        document.body.appendChild(el)
+      },
+      { html, value },
+    )
+
+  test('does not emit dsChange for the initial default', async ({ page }) => {
+    await page.mount('')
+    await appendWithListener(page, PAIR)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await tabs.assertTabSelected('a')
+    await page.waitForChanges()
+    expect(await page.evaluate(() => (window as any).changes)).toEqual([])
+  })
+
+  test('falls back to the first tab when the value matches no tab on mount', async ({ page }) => {
+    await page.mount('')
+    await appendWithListener(page, PAIR, 'missing')
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await tabs.assertTabSelected('a')
+    await expect(tabs.tab('a')).toHaveAttribute('tabindex', '0')
+    await tabs.assertPanelVisible('a')
+    await tabs.assertPanelHidden('b')
+    await page.waitForChanges()
+    expect(await page.evaluate(() => (window as any).changes)).toEqual([{ value: 'a' }])
+  })
+
+  test('falls back to the first tab when value is set to an unknown name', async ({ page }) => {
+    await page.mount(`<ds-tabs value="b">${PAIR}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+    const spy = await tabs.el.spyOnEvent('dsChange')
+
+    await tabs.el.evaluate((el: HTMLDsTabsElement) => (el.value = 'missing'))
+
+    await tabs.assertTabSelected('a')
+    await expect(tabs.tab('a')).toHaveAttribute('tabindex', '0')
+    await expect(tabs.tab('b')).toHaveAttribute('tabindex', '-1')
+    await tabs.assertPanelVisible('a')
+    await page.waitForChanges()
+    expect(spy).toHaveReceivedEventTimes(1)
+    expect(spy).toHaveReceivedEventDetail({ value: 'a' })
+  })
+
+  test('falls back to the first remaining tab when the selected tab is removed', async ({ page }) => {
+    await page.mount(`<ds-tabs value="b">${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+    const spy = await tabs.el.spyOnEvent('dsChange')
+
+    await tabs.el.evaluate(el => {
+      el.querySelector('ds-tab[name="b"]')?.remove()
+      el.querySelector('ds-tab-panel[for="b"]')?.remove()
+    })
+
+    await tabs.assertTabSelected('a')
+    await expect(tabs.tab('a')).toHaveAttribute('tabindex', '0')
+    await expect(tabs.tab('c')).toHaveAttribute('tabindex', '-1')
+    await tabs.assertPanelVisible('a')
+    await page.waitForChanges()
+    expect(spy).toHaveReceivedEventTimes(1)
+    expect(spy).toHaveReceivedEventDetail({ value: 'a' })
+  })
+
+  test('keeps the value when the matching tab is appended in the same task', async ({ page }) => {
+    await page.mount('<ds-tabs></ds-tabs>')
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+    const spy = await tabs.el.spyOnEvent('dsChange')
+
+    await tabs.el.evaluate((el: HTMLDsTabsElement) => {
+      el.value = 'c'
+      for (const name of ['a', 'b', 'c']) {
+        const tab = document.createElement('ds-tab')
+        tab.setAttribute('name', name)
+        tab.textContent = `Tab ${name}`
+        el.appendChild(tab)
+        const panel = document.createElement('ds-tab-panel')
+        panel.setAttribute('for', name)
+        panel.textContent = `Content ${name}`
+        el.appendChild(panel)
+      }
+    })
+
+    await tabs.assertTabSelected('c')
+    await tabs.assertPanelVisible('c')
+    expect(await tabs.el.evaluate((el: HTMLDsTabsElement) => el.value)).toBe('c')
+    await page.waitForChanges()
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('does not select a fallback or emit dsChange for an unknown value in the navigation variant', async ({
+    page,
+  }) => {
+    await page.mount('')
+    await appendWithListener(
+      page,
+      `<ds-tab name="first"><a href="/first">First</a></ds-tab>
+       <ds-tab name="second"><a href="/second">Second</a></ds-tab>`,
+      'missing',
+    )
+    await page.waitForChanges()
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await tabs.assertTabNotSelected('first')
+    await tabs.assertTabNotSelected('second')
+    expect(await tabs.el.evaluate((el: HTMLDsTabsElement) => el.value)).toBe('missing')
+    expect(await page.evaluate(() => (window as any).changes)).toEqual([])
+  })
+})
+
 test.describe('panels variant — interaction', () => {
   test('clicking a tab shows its panel and hides the others', async ({ page }) => {
     await page.mount(`<ds-tabs>${PANELS}</ds-tabs>`)
