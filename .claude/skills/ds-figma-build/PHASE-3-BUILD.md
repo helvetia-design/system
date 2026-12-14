@@ -322,7 +322,8 @@ no Figma default layer names · no styling literal written by this skill.
 Every `figmaPropertyType: text` prop from the mapping file becomes a `TEXT` component property
 (`PHASE-2-PROPOSE.md` → mapping table and "Naming").
 
-1. After `combineAsVariants()`, add them on the set **in render order** (top → bottom):
+1. After `combineAsVariants()`, add them on the set **in `propertyOrder:`** (see "Property
+   order" below):
    `set.addComponentProperty('<name>', 'TEXT', '<Sentence case default>')`. Store the returned key
    (it comes back suffixed, `label#123:4`) and use it for every reference and `setProperties`.
 2. On **every** variant, set `textNode.componentPropertyReferences = { characters: key }` on the
@@ -350,10 +351,9 @@ Every `figmaPropertyType: text` prop from the mapping file becomes a `TEXT` comp
 Every `slots:` entry becomes one native `SLOT` component property on the set, shared by every
 variant (mechanics: `conventions/build-mechanics.md` → "Slots").
 
-1. After `combineAsVariants()`, add the properties on the set, **one slot at a time in render
-   order, each slot's `show` boolean first, then the slot** (`show start`, `start`, `show end`,
-   `end`). Figma lists component properties in the order they were created and the Plugin API
-   can't reorder them, so this order is final.
+1. After `combineAsVariants()`, add the properties on the set **in `propertyOrder:`**, each
+   slot's `show` boolean first, then the slot (`show start`, `start`, `show end`, `end`; see
+   "Property order" below).
    - **Open slot only:** `set.addComponentProperty('show <figmaSlot>', 'BOOLEAN', false)`. An
      empty Figma slot keeps a size and takes the part's gap; an empty code slot takes no space,
      so the slot is hidden until a designer turns it on.
@@ -368,15 +368,31 @@ variant (mechanics: `conventions/build-mechanics.md` → "Slots").
    `frame.componentPropertyReferences = { slotContentId: key, visible: showKey }` (`visible` only
    for an open slot). It turns into a `SLOT` node. The part's own gap and padding space it — the
    skill writes no spacing here.
-3. Default fill: the confirmed `defaultFill` (family slots), or empty for an open slot — except
-   an **open content slot that holds body content** (`ds-accordion` `content`): fill it on every
-   variant where it shows with one text node `text` ("Lorem ipsum dolor sit amet, consectetur
-   adipisicing elit."), `FILL` width, wrapping, bound to `🧩 Component/Text/Typo/Paragraph/*` and
-   `🔗 Alias/🔤 Text/Color/Primary` (user decision 19.11.2026; replaced by a `Text` instance once
-   Text is in Figma). Fill a
+3. Default fill: the confirmed `defaultFill` (family slots), or empty for an open slot. An
+   **open content slot that holds body content** (`ds-accordion`, `ds-accordion-list` `content`)
+   stays empty, with `show content` defaulting to `false`; the text most designs need sits
+   **beside** it, as a sibling directly before the slot. It is a text node `text` (`FILL` width,
+   wrapping, bound to the paragraph typography and text color tokens), bound
+   `{ visible: show text, characters: text }`. Add `show text` (`true`) and `text` (`Content`)
+   before `show content`. A designer then uses the text, or turns it off and fills the slot (UX
+   feedback 09.12.2026: a default text inside the slot stays when content is pasted in). Fill a
    slot in an instance by `appendChild`, never with `setProperties`; turn on its `show` boolean
    first, or the slot isn't reachable.
 4. Add slots before the grid layout (step 4 of "Labeled component set"), like text properties.
+
+### Property order
+
+Figma lists component properties in the order they were created, and the Plugin API has no call
+that reorders them. So create every non-variant property (text, boolean, instance swap, slot) in
+the mapping file's `propertyOrder:` for that set, in one pass, and the panel is right from the
+start (`PHASE-2-PROPOSE.md` → "Naming").
+
+A property added to an existing set lands at the end of the panel. Leave it there and hand the
+reorder to the human: they drag it into place in the properties panel, which keeps every binding
+and every instance override. Deleting and re-adding properties to force the order gives each one
+a new key, which drops the overrides in every existing instance, so reorder by hand only. Name the
+sets and the target order in the hand-off; the review then confirms the order (`PHASE-4-VALIDATE.md`
+step 3a).
 
 ### Interactions
 

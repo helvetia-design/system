@@ -43,6 +43,7 @@ Per `PHASE-4-VALIDATE.md`. The checks that matter most, and what each catches:
 | Each icon slot has exactly one `INSTANCE_SWAP`              | a baked-in icon                                         |
 | `@part` tags match the Anatomy legend                       | a part renamed in code                                  |
 | Header fields and set layout match the template             | drift from the library's own conventions                |
+| Property panel order equals `propertyOrder:`³               | a property added later, stuck at the end of the panel   |
 | Set layout holds in every Device mode (Mobile → Desktop)²   | a grid laid out at Mobile size that overlaps at Desktop |
 
 ¹ A value or prop marked `@deprecated` in code is **expected absent** from Figma — the `ds-deprecate` playbook
@@ -51,6 +52,10 @@ removes it there at deprecation so new designs stop using it. Its presence is th
 ² Only for a component bound to a Device variable. Switch the doc frame's Device mode to Desktop
 and screenshot the set once: cells must not overlap. Fix with auto-layout gaps or a grid sized to
 the largest mode, not by pinning the set to one mode.
+
+³ The one `fail` Phase 4 hands to the human instead of repairing: the Plugin API can't reorder
+properties, and deleting and re-adding them drops every instance override. Name the set and the
+target order; the human drags them in the panel, then re-run this check.
 
 **Comparing the two enum directions separately is the point.** "Figma has every code value" and
 "code has every Figma value" fail on different changes — an addition versus a removal — and a

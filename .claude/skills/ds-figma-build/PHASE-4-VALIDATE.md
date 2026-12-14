@@ -78,6 +78,11 @@ worst of all reports (`fail` > `blocked` > `pass`) and decides [Next Phase](#nex
    Every TEXT property is bound (`componentPropertyReferences.characters`) on every variant where
    its node exists. No consumer-authored text node is left unbound; no generated text is bound.
    Report found vs. expected bindings per property.
+   **Property order**: per set, the non-variant property names read from
+   `componentPropertyDefinitions` (key order = panel order, `#id` suffix stripped) equal that
+   set's `propertyOrder:` in the mapping file. A mismatch is a `fail` that Phase 5 does not repair:
+   the human drags the properties into place (`PHASE-3-BUILD.md` → "Property order"). Report
+   found vs. expected order.
    b. **Top-level splits** — walk `PHASE-2-PROPOSE.md` → "Top-level splits" in order, per prop:
    1. Different layers/structure per option → one `COMPONENT_SET` per option, not a variant
       property.
