@@ -346,7 +346,7 @@ $size-aliases: (
 
 // Colored surface: the resting separator turns primary
 @include surface.host-colored {
-  --mod-list-item-border-color-base: var(--ds-list-item-colored-color-border-base);
+  --mod-list-item-border-color: var(--ds-list-item-colored-color-border-base);
 }
 
 /**
