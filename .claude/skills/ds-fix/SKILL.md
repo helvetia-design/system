@@ -56,12 +56,12 @@ stays up for the whole run.
   touches (`ds-component-modify` → Phase 4) and fix what you see.
 - **New `visual.html` section** → `ds-test-visual` to regenerate `.variants.ts`; no visual test
   runs locally (CI only). Form value/event change → `ds-component-wrappers`.
-- **The ship step is one fan-out.** Figma drift: `<name>.figma.md` next to a changed `.tsx`, and
+- **Ship is two steps.** Figma drift: `<name>.figma.md` next to a changed `.tsx`, and
   a prop, enum value, slot, `@part`, Component token or `visual.html` changed; behavior-only
   fixes skip it. Dispatch `general-purpose` with the description `figma drift <name>`
   (`ds-figma-review` → Drift mode; a "needs figma build" item it returns is a later `/ds-figma` run). Figma MCP
-  not authorized → name the drift as open in the final report. Plus one changeset file, the PR
-  draft and, from an issue, the reply draft.
+  not authorized → name the drift as open in the final report. With it, one changeset file; then the PR
+  draft (it reads the changeset) and, from an issue, the reply draft.
 - **Gate approve the run**: show what changed since the last commit, the draft paths under
   `docs/plans/github/` and any "needs figma removal" item of the drift dispatch. After approval,
   commit, dispatch `figma drift <name>` again with `removals approved` if there was one, then

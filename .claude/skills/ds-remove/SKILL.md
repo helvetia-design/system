@@ -58,10 +58,10 @@ it stays up for the whole run.
 - **The reviews are one fan-out**; all findings go to **repair** — one pass.
 - **stories**, after **repair**: the deprecation note becomes a migration note (old → new
   markup) on the page.
-- **The ship step is one fan-out.** Figma already dropped the value at deprecation; figma drift
+- **Ship is two steps.** Figma already dropped the value at deprecation; figma drift
   checks nothing else drifted (dispatch `general-purpose`, description `figma drift <name>`).
-  Plus one changeset file (major; its line names what was removed and what replaces it), the PR
-  draft and, from an issue, the reply.
+  With it, one changeset file (major; its line names what was removed and what replaces it); then
+  the PR draft and, from an issue, the reply.
 - **Gate approve the run**: show what changed since the last commit and the draft paths under
   `docs/plans/github/` (the changeset is written first; the PR draft reads it). After approval,
   commit, then post; no PR and no issue yet → end with the `gh pr create --body-file …` line.

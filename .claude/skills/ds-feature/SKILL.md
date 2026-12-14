@@ -72,8 +72,8 @@ it stays up for the whole run. A plan that already exists (ADR, plan file, resea
 - **A new color always gets a11y tests and `ds-a11y-verify`** after **repair**: a color pair is a
   contrast claim (text ≥ 4.5:1, UI ≥ 3:1, normal and inverted) the audit cannot resolve to a ratio.
 - **stories** come after **repair** so the docs show the repaired behavior.
-- **The ship step is one fan-out**: figma drift (dispatch `general-purpose` with the description
-  `figma drift <name>`; a "needs figma build" item it returns is a later `/ds-figma` run), one changeset file, the PR draft and the issue reply draft.
+- **Ship is two steps**: figma drift (dispatch `general-purpose` with the description
+  `figma drift <name>`; a "needs figma build" item it returns is a later `/ds-figma` run) with one changeset file; then the PR draft, which reads the changeset, and the issue reply draft.
 - **Gate approve the run**: show what changed since the last commit, the draft paths under
   `docs/plans/github/` and any "needs figma removal" item of the drift dispatch. After approval,
   commit, dispatch `figma drift <name>` again with `removals approved` if there was one, then
