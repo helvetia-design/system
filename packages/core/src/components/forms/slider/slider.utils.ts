@@ -36,7 +36,8 @@ function decimalsOf(n: number): number {
 
 /**
  * Snaps `value` to the nearest step counted from `min`, the way noUiSlider
- * positions its handle. Never leaves `[min, max]`. Idempotent: snapping a
+ * positions its handle. Never leaves `[min, max]`. `min` and `max` are always
+ * valid, even when `max` is not on the step grid. Idempotent: snapping a
  * snapped value returns it unchanged. `"any"` and non-positive or non-numeric
  * steps leave the value untouched.
  */
@@ -46,6 +47,7 @@ export function snapToStep(value: number, min: number, max: number, step: string
 
   const lower = Math.min(min, max)
   const upper = Math.max(min, max)
+  if (value >= upper) return upper
   const precision = Math.max(decimalsFromStep(step), decimalsOf(lower))
   const at = (n: number) => Number((lower + n * size).toFixed(precision))
   let last = Math.floor((upper - lower) / size)

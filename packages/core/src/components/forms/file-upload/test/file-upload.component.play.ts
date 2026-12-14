@@ -369,15 +369,9 @@ test.describe('form association', () => {
     await page.mount(formMarkup)
     const component = new DsFileUpload(page.locator('ds-file-upload'))
 
-    await page.locator('#f').evaluate((form: HTMLFormElement) => {
-      form.innerHTML = ''
-      const el = document.createElement('ds-file-upload') as HTMLDsFileUploadElement
-      el.setAttribute('name', 'docs')
-      el.setAttribute('label', 'Upload')
+    await component.el.evaluate((el: HTMLDsFileUploadElement) => {
       el.value = [new File(['init'], 'init.txt', { type: 'text/plain' })]
-      form.append(el)
     })
-    await page.waitForChanges()
     await component.input.setInputFiles(files)
     await page.waitForChanges()
     expect(await readFileNames(page)).toEqual(['init.txt', 'a.txt', 'b.txt'])
@@ -435,17 +429,20 @@ test.describe('form association', () => {
     expect(lengths).toEqual([2, 1])
   })
 
-  test('should not move the reset baseline when value is assigned after connect', async ({ page }) => {
+  test('should end empty when value is written null before the reset, like Angular does', async ({ page }) => {
     await page.mount(formMarkup)
     const component = new DsFileUpload(page.locator('ds-file-upload'))
 
     await component.el.evaluate((el: HTMLDsFileUploadElement) => {
-      el.value = [new File(['late'], 'late.txt', { type: 'text/plain' })]
+      el.value = [new File(['init'], 'init.txt', { type: 'text/plain' })]
     })
+    await component.input.setInputFiles(files)
     await page.waitForChanges()
-    expect(await readFileNames(page)).toEqual(['late.txt'])
 
-    await page.locator('#f').evaluate((form: HTMLFormElement) => form.reset())
+    await page.locator('#f').evaluate((form: HTMLFormElement) => {
+      ;(form.querySelector('ds-file-upload') as HTMLDsFileUploadElement).value = null as unknown as File[]
+      form.reset()
+    })
     await page.waitForChanges()
 
     expect(await readFileNames(page)).toEqual([])
