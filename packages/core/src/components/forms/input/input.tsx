@@ -151,14 +151,14 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
   readonly color: InputColor = 'primary'
 
   /**
-   * Shows a loading indicator at the end of the input and replaces the end slot content.
+   * Shows a loading indicator at the end of the input, after the end slot content.
    */
   @Prop()
   @Type('boolean')
   readonly loading: boolean = false
 
   /**
-   * If `true` the component gets a invalid style.
+   * If `true` the component gets an invalid style.
    */
   @Prop()
   @Type('boolean')

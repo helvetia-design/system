@@ -49,7 +49,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 2     | ⭐ `ds-carousel`             | Structure  | `ds-icon`, `ds-pagination`                             | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 11.3   | 1         | 👻 Shadow DOM |
 | 0     | `ds-root`                    | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | –      | 1         | 🟢 Scoped     |
 | 0     | `ds-shape`                   | Media      | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 2.8    | 1         | 🟢 Scoped     |
-| 1     | `ds-input`                   | Forms      | `ds-icon`, `ds-spinner`                                | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 11.7   | 1         | 🟢 Scoped     |
+| 1     | `ds-input`                   | Forms      | `ds-icon`, `ds-spinner`                                | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 11.7   | 1         | 🟢 Scoped     |
 | 2     | `ds-data`                    | Structure  | `ds-button`                                            | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 8.5    | &lt;1     | 🟢 Scoped     |
 | 3     | `ds-modal`                   | Overlays   | `ds-close`                                             | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 5.2    | &lt;1     | 👻 Shadow DOM |
 | 0     | ⭐ `ds-grid`                 | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 20.9   | –         | 🟢 CSS-first  |
