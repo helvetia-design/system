@@ -256,7 +256,7 @@ checkpoints: # optional, per docs section: built | confirmed
   measurements: built
 ```
 
-The `variations:`, `slots:` and `figmaCheck:` keys and the family keys follow below.
+The `variations:`, `slots:`, `propertyOrder:` and `figmaCheck:` keys and the family keys follow below.
 
 ## Variations field
 
@@ -298,6 +298,19 @@ slots:
     defaultFill: empty
     figmaPropertyKey: null # filled in by Phase 3 (start#123:4)
     showPropertyKey: null # the `show start` boolean, filled in by Phase 3
+```
+
+## Property order field
+
+Drafted in Phase 1, confirmed in Phase 2. Per set, every non-variant property (text, boolean,
+instance swap, slot) in render order, each `show <name>` directly before its property
+(`PHASE-2-PROPOSE.md` → "Naming"). Phase 3 creates the properties in this order; the Plugin API
+can't reorder them later (`PHASE-3-BUILD-SET.md` → "Property order"). `all` when every set has the
+same order, otherwise one key per set name.
+
+```yaml
+propertyOrder:
+  all: [summary, show text, text, show content, content]
 ```
 
 ## `axes` on a set entry

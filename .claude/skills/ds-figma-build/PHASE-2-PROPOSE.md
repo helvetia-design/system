@@ -34,8 +34,11 @@ user sign-off on it — before anything is built.
   `label`).
 - **Text property defaults — the property name in sentence case:** `Label`, `Placeholder`,
   `Value`, `Description`, `Invalid text`.
-- **Text property order — render order:** create text properties top → bottom as they appear in
-  the component, so the panel reads like the component.
+- **Property order — render order:** every component property that is not a variant (text,
+  boolean, instance swap, slot) follows the part it drives top → bottom, as it appears in the
+  component, so the panel reads like the component. A `show <name>` boolean sits directly before
+  the property it shows (`summary`, `show text`, `text`, `show content`, `content`). The mapping
+  file's `propertyOrder:` records this order per set; the build creates properties in it.
 - **`sub-label` = its set's name**, exactly (`Spinner`, `SpinnerInverted`), so the canvas shows
   what Assets and instance names show.
 - **Component set and swap-library component names — PascalCase, flat, no `/`:** the default set (the one holding the code
