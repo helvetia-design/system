@@ -1878,7 +1878,7 @@ export namespace Components {
          */
         "inputmode"?: InputInputMode;
         /**
-          * If `true` the component gets a invalid style.
+          * If `true` the component gets an invalid style.
           * @default false
          */
         "invalid": boolean;
@@ -1893,7 +1893,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the input, after the end slot content.
           * @default false
          */
         "loading": boolean;
@@ -7544,7 +7544,7 @@ declare namespace LocalJSX {
          */
         "inputmode"?: InputInputMode;
         /**
-          * If `true` the component gets a invalid style.
+          * If `true` the component gets an invalid style.
           * @default false
          */
         "invalid"?: boolean;
@@ -7559,7 +7559,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the input, after the end slot content.
           * @default false
          */
         "loading"?: boolean;
