@@ -6,6 +6,6 @@ test('basic', async ({ page, a11y }) => {
 })
 
 test('labelled', async ({ page, a11y }) => {
-  await page.mount(`<ds-icon name="alert-triangle" a-1-1y-label="Warning"></ds-icon>`)
+  await page.mount(`<ds-icon name="alert-triangle" a11y-label="Warning"></ds-icon>`)
   await a11y('ds-icon')
 })

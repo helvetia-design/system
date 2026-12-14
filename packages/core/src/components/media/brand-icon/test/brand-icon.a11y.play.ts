@@ -6,6 +6,6 @@ test('basic', async ({ page, a11y }) => {
 })
 
 test('labelled', async ({ page, a11y }) => {
-  await page.mount(`<ds-brand-icon tile color="green" a-1-1y-label="Car insurance"></ds-brand-icon>`)
+  await page.mount(`<ds-brand-icon tile color="green" a11y-label="Car insurance"></ds-brand-icon>`)
   await a11y('ds-brand-icon')
 })

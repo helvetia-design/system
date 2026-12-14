@@ -9504,7 +9504,7 @@
             "references": {}
           },
           "mutable": false,
-          "attr": "a-1-1y-label",
+          "attr": "a11y-label",
           "reflectToAttr": false,
           "docs": "Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.",
           "docsTags": [],
@@ -37107,7 +37107,7 @@
             "references": {}
           },
           "mutable": false,
-          "attr": "a-1-1y-label",
+          "attr": "a11y-label",
           "reflectToAttr": false,
           "docs": "Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.",
           "docsTags": [],

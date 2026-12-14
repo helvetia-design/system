@@ -86,7 +86,7 @@ export class BrandIcon implements DsComponentInterface {
   /**
    * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-label' })
   @Type('string')
   readonly a11yLabel?: string
 

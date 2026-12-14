@@ -115,7 +115,7 @@ test.describe('accessible name', () => {
   })
 
   test('is exposed as a named image when a11yLabel is set', async ({ page }) => {
-    await page.mount(`<ds-icon name="alert-triangle" a-1-1y-label="Warning"></ds-icon>`)
+    await page.mount(`<ds-icon name="alert-triangle" a11y-label="Warning"></ds-icon>`)
 
     await expect(page.locator('ds-icon')).toHaveRole('img')
     await expect(page.locator('ds-icon')).toHaveAccessibleName('Warning')
@@ -123,7 +123,7 @@ test.describe('accessible name', () => {
   })
 
   test('is hidden again when a11yLabel is cleared', async ({ page }) => {
-    await page.mount(`<ds-icon a-1-1y-label="Warning"></ds-icon>`)
+    await page.mount(`<ds-icon a11y-label="Warning"></ds-icon>`)
     const host = page.locator('ds-icon')
     await expect(host).toHaveRole('img')
 
@@ -135,7 +135,7 @@ test.describe('accessible name', () => {
   })
 
   test('stays hidden when a11yLabel is only whitespace', async ({ page }) => {
-    await page.mount(`<ds-icon a-1-1y-label="  "></ds-icon>`)
+    await page.mount(`<ds-icon a11y-label="  "></ds-icon>`)
     const host = page.locator('ds-icon')
 
     await expect(host).toHaveAttribute('aria-hidden', 'true')

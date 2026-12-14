@@ -100,7 +100,7 @@ test.describe('accessible name', () => {
   })
 
   test('is exposed as a named image when a11yLabel is set', async ({ page }) => {
-    await page.mount(`<ds-brand-icon svg='${svgOf('labelled')}' a-1-1y-label="Car insurance"></ds-brand-icon>`)
+    await page.mount(`<ds-brand-icon svg='${svgOf('labelled')}' a11y-label="Car insurance"></ds-brand-icon>`)
 
     await expect(page.locator('ds-brand-icon')).toHaveRole('img')
     await expect(page.locator('ds-brand-icon')).toHaveAccessibleName('Car insurance')
@@ -108,7 +108,7 @@ test.describe('accessible name', () => {
   })
 
   test('is hidden again when a11yLabel is cleared', async ({ page }) => {
-    await page.mount(`<ds-brand-icon a-1-1y-label="Warning"></ds-brand-icon>`)
+    await page.mount(`<ds-brand-icon a11y-label="Warning"></ds-brand-icon>`)
     const host = page.locator('ds-brand-icon')
     await expect(host).toHaveRole('img')
 
@@ -120,7 +120,7 @@ test.describe('accessible name', () => {
   })
 
   test('stays hidden when a11yLabel is only whitespace', async ({ page }) => {
-    await page.mount(`<ds-brand-icon a-1-1y-label="  "></ds-brand-icon>`)
+    await page.mount(`<ds-brand-icon a11y-label="  "></ds-brand-icon>`)
     const host = page.locator('ds-brand-icon')
 
     await expect(host).toHaveAttribute('aria-hidden', 'true')
