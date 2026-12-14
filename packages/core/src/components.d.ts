@@ -3287,7 +3287,7 @@ export namespace Components {
      */
     interface DsSnackbar {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action": string;
@@ -3343,12 +3343,12 @@ export namespace Components {
          */
         "headingLevel": HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon": string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
           * @default ''
          */
         "message": string;
@@ -3919,7 +3919,7 @@ export namespace Components {
      */
     interface DsToast {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action": string;
@@ -3978,12 +3978,12 @@ export namespace Components {
          */
         "headingLevel": HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon": string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
          */
         "message": string;
         /**
@@ -9106,7 +9106,7 @@ declare namespace LocalJSX {
      */
     interface DsSnackbar {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action"?: string;
@@ -9157,12 +9157,12 @@ declare namespace LocalJSX {
          */
         "headingLevel"?: HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon"?: string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
           * @default ''
          */
         "message"?: string;
@@ -9776,7 +9776,7 @@ declare namespace LocalJSX {
      */
     interface DsToast {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action"?: string;
@@ -9830,12 +9830,12 @@ declare namespace LocalJSX {
          */
         "headingLevel"?: HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon"?: string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
          */
         "message": string;
         /**
