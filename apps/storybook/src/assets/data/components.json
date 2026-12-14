@@ -1915,6 +1915,35 @@
           ]
         },
         {
+          "name": "🧩 Component / Accordion / List / Color / Border / Colored / Base",
+          "cssVarName": "--ds-accordion-list-color-border-colored-base",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-accordion-list-color-border-colored-base",
+              "figmaName": "Component / Accordion / List / Color / Border / Colored / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Accordion",
+            "List",
+            "Color",
+            "Border",
+            "Colored",
+            "Base"
+          ]
+        },
+        {
           "name": "🧩 Component / Accordion / List / Color / Background / Base",
           "cssVarName": "--ds-accordion-list-color-background-base",
           "value": "{🔗 Alias.🎨 Surface.Transparent}",
@@ -2782,10 +2811,10 @@
         },
         {
           "name": "container",
-          "type": "\"blog-page\" | \"compact\" | \"detail-page\" | \"fluid\" | \"wide\" | undefined",
+          "type": "\"compact\" | \"default\" | \"fluid\"",
           "complexType": {
             "original": "AlertContainerSize",
-            "resolved": "\"blog-page\" | \"compact\" | \"detail-page\" | \"fluid\" | \"wide\" | undefined",
+            "resolved": "\"compact\" | \"default\" | \"fluid\"",
             "references": {
               "AlertContainerSize": {
                 "location": "import",
@@ -2797,44 +2826,37 @@
           },
           "mutable": false,
           "attr": "container",
-          "reflectToAttr": false,
-          "docs": "Defines the container size constraint for the alert layout.",
-          "docsTags": [],
-          "values": [
+          "reflectToAttr": true,
+          "docs": "Defines the layout container size a toast's max-width follows: `default`, `fluid` or `compact`.",
+          "docsTags": [
             {
-              "value": "blog-page",
-              "type": "string"
-            },
+              "name": "default",
+              "text": "'default'"
+            }
+          ],
+          "default": "'default'",
+          "values": [
             {
               "value": "compact",
               "type": "string"
             },
             {
-              "value": "detail-page",
+              "value": "default",
               "type": "string"
             },
             {
               "value": "fluid",
               "type": "string"
-            },
-            {
-              "value": "wide",
-              "type": "string"
-            },
-            {
-              "type": "undefined"
             }
           ],
-          "optional": true,
+          "optional": false,
           "required": false,
           "getter": false,
           "setter": false,
           "oneOfValues": [
+            "default",
             "fluid",
-            "detail-page",
-            "compact",
-            "blog-page",
-            "wide"
+            "compact"
           ]
         },
         {
@@ -2895,7 +2917,7 @@
             "parameters": [
               {
                 "name": "alert",
-                "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+                "type": "{ container?: \"default\" | \"fluid\" | \"compact\" | undefined; color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
                 "docs": ""
               }
             ],
@@ -2923,7 +2945,7 @@
           "parameters": [
             {
               "name": "alert",
-              "type": "{ color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+              "type": "{ container?: \"default\" | \"fluid\" | \"compact\" | undefined; color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
               "docs": ""
             }
           ],
@@ -10593,7 +10615,15 @@
         },
         {
           "name": "part",
+          "text": "description - The visually hidden accessible description (rendered when `a11yDescription` is set)."
+        },
+        {
+          "name": "part",
           "text": "icon-right - The trailing icon wrapper."
+        },
+        {
+          "name": "part",
+          "text": "icon-hint - The state icon of the `ds-hint` describing the `disabledInteractive` button, in the hint's state color."
         },
         {
           "name": "attachment",
@@ -10606,7 +10636,6 @@
         "ds-counter",
         "ds-data-item",
         "ds-file-upload",
-        "ds-hint",
         "ds-snackbar",
         "ds-toast"
       ],
@@ -10631,9 +10660,6 @@
           "ds-button"
         ],
         "ds-file-upload": [
-          "ds-button"
-        ],
-        "ds-hint": [
           "ds-button"
         ],
         "ds-snackbar": [
@@ -10685,6 +10711,35 @@
           "attr": "a-1-1y-current",
           "reflectToAttr": false,
           "docs": "A11y attributes for the native button element. Maps to `aria-current`, e.g. `page` for the current navigation entry.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "a11yDescription",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "a-1-1y-description",
+          "reflectToAttr": false,
+          "docs": "Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.",
           "docsTags": [
             {
               "name": "default",
@@ -10901,6 +10956,35 @@
           "attr": "disabled",
           "reflectToAttr": true,
           "docs": "If `true`, the user cannot interact with the button.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "disabledInteractive",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "disabled-interactive",
+          "reflectToAttr": true,
+          "docs": "Use instead of `disabled`: the button looks disabled and announces as disabled (`aria-disabled`) but stays focusable and hoverable, so a hint or tooltip can explain why. It does not activate: no `dsClick`, no form submit/reset, no link navigation. The native `click` event still bubbles — listen to `dsClick` for activation. Setting `disabled` as well keeps keyboard and assistive-technology behaviour, but the browser then suppresses mouse, hover and tap events on the host.",
           "docsTags": [
             {
               "name": "default",
@@ -11587,6 +11671,32 @@
           ],
           "docs": "",
           "docsTags": []
+        },
+        {
+          "name": "setFocus",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "HTMLElement": {
+                "location": "global",
+                "id": "global::HTMLElement"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "setFocus() => Promise<void>",
+          "parameters": [],
+          "docs": "Sets focus on the native button or link. Use this method instead of the global `button.focus()`.",
+          "docsTags": []
         }
       ],
       "events": [
@@ -11806,8 +11916,16 @@
       ],
       "parts": [
         {
+          "name": "description",
+          "docs": "The visually hidden accessible description (rendered when `a11yDescription` is set)."
+        },
+        {
           "name": "icon",
           "docs": "The leading icon wrapper."
+        },
+        {
+          "name": "icon-hint",
+          "docs": "The state icon of the `ds-hint` describing the `disabledInteractive` button, in the hint's state color."
         },
         {
           "name": "icon-right",
@@ -17694,7 +17812,7 @@
           "mutable": false,
           "attr": "inverted",
           "reflectToAttr": false,
-          "docs": "If `true` the card background color becomes blue.",
+          "docs": "If `true` the card background color becomes blue, like `color=\"primary\"`.\nDS components inside switch to their inverted look by themselves.",
           "docsTags": [
             {
               "name": "default",
@@ -19565,7 +19683,7 @@
           "mutable": false,
           "attr": "inverted",
           "reflectToAttr": false,
-          "docs": "If `true` the card text color becomes white.",
+          "docs": "If `true` the card text color becomes white.\nNot needed inside a primary card, the text follows the card color.",
           "docsTags": [
             {
               "name": "default",
@@ -19641,7 +19759,7 @@
           "mutable": false,
           "attr": "inverted",
           "reflectToAttr": false,
-          "docs": "If `true` the card text color becomes white.",
+          "docs": "If `true` the card text color becomes white.\nNot needed inside a primary card, the text follows the card color.",
           "docsTags": [
             {
               "name": "default",
@@ -28030,12 +28148,26 @@
       "dependents": [],
       "dependencies": [
         "ds-icon",
+        "ds-drawer",
         "ds-spinner"
       ],
       "dependencyGraph": {
         "ds-datepicker": [
           "ds-icon",
+          "ds-drawer",
           "ds-spinner"
+        ],
+        "ds-drawer": [
+          "ds-close"
+        ],
+        "ds-close": [
+          "ds-button",
+          "ds-tooltip"
+        ],
+        "ds-button": [
+          "ds-spinner",
+          "ds-icon",
+          "ds-tooltip"
         ]
       },
       "props": [
@@ -29384,6 +29516,18 @@
           "docs": "Gap between day cells in the calendar grid."
         },
         {
+          "name": "--datepicker-calendar-day-height-touch",
+          "docs": "Height of a day cell on touch viewports, where the calendar opens in a drawer."
+        },
+        {
+          "name": "--datepicker-calendar-month-year-height-touch",
+          "docs": "Height of a month or year cell on touch viewports."
+        },
+        {
+          "name": "--datepicker-calendar-nav-height-touch",
+          "docs": "Height of the month/year navigation buttons on touch viewports."
+        },
+        {
           "name": "--datepicker-calendar-day-background-hover",
           "docs": "Background color of a day cell on hover."
         },
@@ -30036,6 +30180,62 @@
           ]
         },
         {
+          "name": "🧩 Component / Datepicker / Calendar / Day / Height / Touch",
+          "cssVarName": "--ds-datepicker-calendar-day-height-touch",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-datepicker-calendar-day-height-touch",
+              "figmaName": "Component / Datepicker / Calendar / Day / Height / Touch"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Datepicker",
+            "Calendar",
+            "Day",
+            "Height",
+            "Touch"
+          ]
+        },
+        {
+          "name": "🧩 Component / Datepicker / Calendar / MonthYear / Height / Touch",
+          "cssVarName": "--ds-datepicker-calendar-monthyear-height-touch",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-datepicker-calendar-monthyear-height-touch",
+              "figmaName": "Component / Datepicker / Calendar / MonthYear / Height / Touch"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Datepicker",
+            "Calendar",
+            "MonthYear",
+            "Height",
+            "Touch"
+          ]
+        },
+        {
           "name": "🧩 Component / Datepicker / Calendar / DayName / Family",
           "cssVarName": "--ds-datepicker-calendar-dayname-family",
           "value": "{🔗 Alias.🔤 Text.Family.Heading}",
@@ -30168,6 +30368,34 @@
             "Calendar",
             "Nav",
             "ActionMargin"
+          ]
+        },
+        {
+          "name": "🧩 Component / Datepicker / Calendar / Nav / Height / Touch",
+          "cssVarName": "--ds-datepicker-calendar-nav-height-touch",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-datepicker-calendar-nav-height-touch",
+              "figmaName": "Component / Datepicker / Calendar / Nav / Height / Touch"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Datepicker",
+            "Calendar",
+            "Nav",
+            "Height",
+            "Touch"
           ]
         },
         {
@@ -30423,6 +30651,16 @@
             "name": "assertToBeDisabled",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "assertDrawerOpen",
+            "params": [],
+            "docs": "Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal."
+          },
+          {
+            "name": "assertDrawerClosed",
+            "params": [],
+            "docs": "Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal. */ async assertDrawerOpen() { const dialog = this.el.locator('ds-drawer dialog') await expect(dialog).toHaveAttribute('open', '') await expect(dialog).toBeVisible() } /** Touch layout: the bottom `ds-drawer` dialog is closed."
           }
         ]
       },
@@ -30902,6 +31140,32 @@
           ]
         },
         {
+          "name": "🧩 Component / Divider / Color / ColoredDefault",
+          "cssVarName": "--ds-divider-color-coloreddefault",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-divider-color-coloreddefault",
+              "figmaName": "Component / Divider / Color / ColoredDefault"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Divider",
+            "Color",
+            "ColoredDefault"
+          ]
+        },
+        {
           "name": "🧩 Component / Divider / Size",
           "cssVarName": "--ds-divider-size",
           "value": "{🔗 Alias.▭ Border.Width.Base}",
@@ -31222,7 +31486,9 @@
       ],
       "encapsulation": "shadow",
       "dependents": [
-        "ds-hint"
+        "ds-datepicker",
+        "ds-hint",
+        "ds-select"
       ],
       "dependencies": [
         "ds-close"
@@ -31240,7 +31506,13 @@
           "ds-icon",
           "ds-tooltip"
         ],
+        "ds-datepicker": [
+          "ds-drawer"
+        ],
         "ds-hint": [
+          "ds-drawer"
+        ],
+        "ds-select": [
           "ds-drawer"
         ]
       },
@@ -31887,6 +32159,54 @@
             "Drawer",
             "Width",
             "Compact"
+          ]
+        },
+        {
+          "name": "🧩 Component / Drawer / Title / Typo",
+          "cssVarName": "--ds-drawer-title-typo",
+          "value": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.LG}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "nativeValue": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.LG}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-text-family-textfontsize-device-text-size-lgfontweight-alias-text-weight-boldlineheight-alias-text-lineheight-textletterspacing-alias-text-letterspacing-texttextdecoration-alias-text-textdecoration-nonetexttransform-alias-text-texttransform-none",
+              "figmaName": "fontFamily Alias / Text / Family / TextfontSize Device / Text / Size / LGfontWeight Alias / Text / Weight / BoldlineHeight Alias / Text / LineHeight / TextletterSpacing Alias / Text / LetterSpacing / TexttextDecoration Alias / Text / TextDecoration / NonetextTransform Alias / Text / TextTransform / None"
+            },
+            {
+              "cssVar": "--ds-drawer-title-typo",
+              "figmaName": "Component / Drawer / Title / Typo"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Drawer",
+            "Title",
+            "Typo"
+          ]
+        },
+        {
+          "name": "🧩 Component / Drawer / Title / Color",
+          "cssVarName": "--ds-drawer-title-color",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-drawer-title-color",
+              "figmaName": "Component / Drawer / Title / Color"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Drawer",
+            "Title",
+            "Color"
           ]
         }
       ],
@@ -35119,21 +35439,22 @@
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
-        "ds-close",
-        "ds-icon",
         "ds-tooltip",
+        "ds-icon",
         "ds-drawer",
-        "ds-button",
+        "ds-close",
         "ds-popup"
       ],
       "dependencyGraph": {
         "ds-hint": [
-          "ds-close",
-          "ds-icon",
           "ds-tooltip",
+          "ds-icon",
           "ds-drawer",
-          "ds-button",
+          "ds-close",
           "ds-popup"
+        ],
+        "ds-drawer": [
+          "ds-close"
         ],
         "ds-close": [
           "ds-button",
@@ -35143,9 +35464,6 @@
           "ds-spinner",
           "ds-icon",
           "ds-tooltip"
-        ],
-        "ds-drawer": [
-          "ds-close"
         ],
         "ds-popup": [
           "ds-close"
@@ -35163,14 +35481,19 @@
           "mutable": false,
           "attr": "close-label",
           "reflectToAttr": false,
-          "docs": "Label for the close button shown in the drawer on touch viewports.\nWhen omitted the label is localised from the language config.",
+          "docs": "",
           "docsTags": [
+            {
+              "name": "deprecated",
+              "text": "No effect: the close × is a localised ds-close. Will be removed in the next major."
+            },
             {
               "name": "default",
               "text": "undefined"
             }
           ],
           "default": "undefined",
+          "deprecation": "No effect: the close × is a localised ds-close. Will be removed in the next major.",
           "values": [
             {
               "type": "string"
@@ -35185,6 +35508,61 @@
           "setter": false
         },
         {
+          "name": "color",
+          "type": "\"danger\" | \"info\" | \"success\" | \"warning\"",
+          "complexType": {
+            "original": "HintColor",
+            "resolved": "\"danger\" | \"info\" | \"success\" | \"warning\"",
+            "references": {
+              "HintColor": {
+                "location": "import",
+                "path": "./hint.interfaces",
+                "id": "src/components/indicators/hint/hint.interfaces.ts::HintColor",
+                "referenceLocation": "HintColor"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "color",
+          "reflectToAttr": false,
+          "docs": "State color of the trigger icon, the panel title and the title icon. The state also picks the icon shape\n(info, success, warning, danger) and prefixes the trigger's accessible name with the state word.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'info'"
+            }
+          ],
+          "default": "'info'",
+          "values": [
+            {
+              "value": "danger",
+              "type": "string"
+            },
+            {
+              "value": "info",
+              "type": "string"
+            },
+            {
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "value": "warning",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "info",
+            "success",
+            "warning",
+            "danger"
+          ]
+        },
+        {
           "name": "label",
           "type": "string | undefined",
           "complexType": {
@@ -35195,7 +35573,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Title text displayed in the hint panel.\nWhen provided, renders in the title section without needing a named slot.",
+          "docs": "Title text displayed in the hint panel. **Required** (or the `title` slot): it names the dialog and tells the\nuser what the hint is about. Without one the hint falls back to a text-only panel and logs a warning.",
           "docsTags": [
             {
               "name": "default",
@@ -35289,6 +35667,35 @@
             },
             {
               "value": "top-start",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "reference",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "reference",
+          "reflectToAttr": false,
+          "docs": "Id of an external element the hint describes (e.g. a `disabledInteractive` ds-button). The hint then opens on\nfocus and hover like a tooltip, on a touch tap as a drawer, and has no trigger of its own. **Text only** — for hints with links, buttons or\nform controls omit `reference` and use the default icon trigger.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
               "type": "string"
             }
           ],
@@ -35461,6 +35868,18 @@
           "docs": "Text color of the hint panel title."
         },
         {
+          "name": "--hint-color-icon",
+          "docs": "Color of the state icon beside the panel title (reference mode, touch drawer)."
+        },
+        {
+          "name": "--hint-header-gap",
+          "docs": "Gap between the panel header and the body."
+        },
+        {
+          "name": "--hint-shadow",
+          "docs": "Drop shadow of the notched panel."
+        },
+        {
           "name": "--hint-body-font-family",
           "docs": "Font family of the hint panel body."
         },
@@ -35487,6 +35906,10 @@
         {
           "name": "--hint-body-text-transform",
           "docs": "Text transform of the hint panel body."
+        },
+        {
+          "name": "--hint-color-link",
+          "docs": "Color of links in the hint panel."
         },
         {
           "name": "--hint-color-body",
@@ -35564,16 +35987,16 @@
         {
           "name": "🧩 Component / Hint / Color / Body",
           "cssVarName": "--ds-hint-color-body",
-          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-hint-color-body",
@@ -35590,16 +36013,16 @@
         {
           "name": "🧩 Component / Hint / Color / Heading",
           "cssVarName": "--ds-hint-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-hint-color-heading",
@@ -35616,16 +36039,16 @@
         {
           "name": "🧩 Component / Hint / Color / Background",
           "cssVarName": "--ds-hint-color-background",
-          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
-          "nativeValue": "#F6F6F6",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-grey-1",
-              "figmaName": "Global / Color / Grey / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-greylight",
-              "figmaName": "Alias / Surface / GreyLight"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-hint-color-background",
@@ -35637,6 +36060,32 @@
             "Hint",
             "Color",
             "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Color / Link",
+          "cssVarName": "--ds-hint-color-link",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-hint-color-link",
+              "figmaName": "Component / Hint / Color / Link"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Color",
+            "Link"
           ]
         },
         {
@@ -35829,12 +36278,12 @@
         {
           "name": "🧩 Component / Hint / Heading",
           "cssVarName": "--ds-hint-heading",
-          "value": "{🧩 Component.Heading.Level.3}",
-          "nativeValue": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Heading}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.XL}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Heading}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Heading}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "value": "{🧩 Component.Heading.Level.4}",
+          "nativeValue": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Heading}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.LG}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Heading}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Heading}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
           "inheritance": [
             {
-              "cssVar": "--ds-heading-level-3",
-              "figmaName": "Component / Heading / Level / 3"
+              "cssVar": "--ds-heading-level-4",
+              "figmaName": "Component / Heading / Level / 4"
             },
             {
               "cssVar": "--ds-hint-heading",
@@ -35921,6 +36370,621 @@
             "Hint",
             "Gap"
           ]
+        },
+        {
+          "name": "🧩 Component / Hint / Info / Trigger / Color / Icon / Base",
+          "cssVarName": "--ds-hint-info-trigger-color-icon-base",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-hint-info-trigger-color-icon-base",
+              "figmaName": "Component / Hint / Info / Trigger / Color / Icon / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Info",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Info / Trigger / Color / Icon / Hover",
+          "cssVarName": "--ds-hint-info-trigger-color-icon-hover",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryHover}",
+          "nativeValue": "#0014AA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-sky-5",
+              "figmaName": "Global / Color / Sky / 5"
+            },
+            {
+              "cssVar": "--ds-surface-primaryhover",
+              "figmaName": "Alias / Surface / PrimaryHover"
+            },
+            {
+              "cssVar": "--ds-hint-info-trigger-color-icon-hover",
+              "figmaName": "Component / Hint / Info / Trigger / Color / Icon / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Info",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Info / Trigger / Color / Icon / Active",
+          "cssVarName": "--ds-hint-info-trigger-color-icon-active",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryActive}",
+          "nativeValue": "#000739",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
+            },
+            {
+              "cssVar": "--ds-surface-primaryactive",
+              "figmaName": "Alias / Surface / PrimaryActive"
+            },
+            {
+              "cssVar": "--ds-hint-info-trigger-color-icon-active",
+              "figmaName": "Component / Hint / Info / Trigger / Color / Icon / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Info",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Info / Color / Heading",
+          "cssVarName": "--ds-hint-info-color-heading",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-hint-info-color-heading",
+              "figmaName": "Component / Hint / Info / Color / Heading"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Info",
+            "Color",
+            "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Info / Color / Icon",
+          "cssVarName": "--ds-hint-info-color-icon",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+          "nativeValue": "#B3B6D4",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-2",
+              "figmaName": "Global / Color / Primary / 2"
+            },
+            {
+              "cssVar": "--ds-surface-primarymuted",
+              "figmaName": "Alias / Surface / PrimaryMuted"
+            },
+            {
+              "cssVar": "--ds-hint-info-color-icon",
+              "figmaName": "Component / Hint / Info / Color / Icon"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Info",
+            "Color",
+            "Icon"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Success / Trigger / Color / Icon / Base",
+          "cssVarName": "--ds-hint-success-trigger-color-icon-base",
+          "value": "{🔗 Alias.🔤 Text.Color.Success}",
+          "nativeValue": "#116B34",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-5",
+              "figmaName": "Global / Color / Success / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-success",
+              "figmaName": "Alias / Text / Color / Success"
+            },
+            {
+              "cssVar": "--ds-hint-success-trigger-color-icon-base",
+              "figmaName": "Component / Hint / Success / Trigger / Color / Icon / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Success",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Success / Trigger / Color / Icon / Hover",
+          "cssVarName": "--ds-hint-success-trigger-color-icon-hover",
+          "value": "{🔗 Alias.🎨 Surface.SuccessDark}",
+          "nativeValue": "#168741",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-4",
+              "figmaName": "Global / Color / Success / 4"
+            },
+            {
+              "cssVar": "--ds-surface-successdark",
+              "figmaName": "Alias / Surface / SuccessDark"
+            },
+            {
+              "cssVar": "--ds-hint-success-trigger-color-icon-hover",
+              "figmaName": "Component / Hint / Success / Trigger / Color / Icon / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Success",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Success / Trigger / Color / Icon / Active",
+          "cssVarName": "--ds-hint-success-trigger-color-icon-active",
+          "value": "{🔗 Alias.🎨 Surface.SuccessDarkest}",
+          "nativeValue": "#0B5227",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-6",
+              "figmaName": "Global / Color / Success / 6"
+            },
+            {
+              "cssVar": "--ds-surface-successdarkest",
+              "figmaName": "Alias / Surface / SuccessDarkest"
+            },
+            {
+              "cssVar": "--ds-hint-success-trigger-color-icon-active",
+              "figmaName": "Component / Hint / Success / Trigger / Color / Icon / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Success",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Success / Color / Heading",
+          "cssVarName": "--ds-hint-success-color-heading",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-hint-success-color-heading",
+              "figmaName": "Component / Hint / Success / Color / Heading"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Success",
+            "Color",
+            "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Success / Color / Icon",
+          "cssVarName": "--ds-hint-success-color-icon",
+          "value": "{🔗 Alias.🎨 Surface.Success}",
+          "nativeValue": "#5BAB7A",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-3",
+              "figmaName": "Global / Color / Success / 3"
+            },
+            {
+              "cssVar": "--ds-surface-success",
+              "figmaName": "Alias / Surface / Success"
+            },
+            {
+              "cssVar": "--ds-hint-success-color-icon",
+              "figmaName": "Component / Hint / Success / Color / Icon"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Success",
+            "Color",
+            "Icon"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Warning / Trigger / Color / Icon / Base",
+          "cssVarName": "--ds-hint-warning-trigger-color-icon-base",
+          "value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
+          "nativeValue": "#C97612",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-6",
+              "figmaName": "Global / Color / Warning / 6"
+            },
+            {
+              "cssVar": "--ds-surface-warningdarkest",
+              "figmaName": "Alias / Surface / WarningDarkest"
+            },
+            {
+              "cssVar": "--ds-hint-warning-trigger-color-icon-base",
+              "figmaName": "Component / Hint / Warning / Trigger / Color / Icon / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Warning",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Warning / Trigger / Color / Icon / Hover",
+          "cssVarName": "--ds-hint-warning-trigger-color-icon-hover",
+          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
+          "nativeValue": "#7D4A0D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-6b",
+              "figmaName": "Global / Color / Warning / 6B"
+            },
+            {
+              "cssVar": "--ds-text-color-warning",
+              "figmaName": "Alias / Text / Color / Warning"
+            },
+            {
+              "cssVar": "--ds-hint-warning-trigger-color-icon-hover",
+              "figmaName": "Component / Hint / Warning / Trigger / Color / Icon / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Warning",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Warning / Trigger / Color / Icon / Active",
+          "cssVarName": "--ds-hint-warning-trigger-color-icon-active",
+          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
+          "nativeValue": "#7D4A0D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-6b",
+              "figmaName": "Global / Color / Warning / 6B"
+            },
+            {
+              "cssVar": "--ds-text-color-warning",
+              "figmaName": "Alias / Text / Color / Warning"
+            },
+            {
+              "cssVar": "--ds-hint-warning-trigger-color-icon-active",
+              "figmaName": "Component / Hint / Warning / Trigger / Color / Icon / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Warning",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Warning / Color / Heading",
+          "cssVarName": "--ds-hint-warning-color-heading",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-hint-warning-color-heading",
+              "figmaName": "Component / Hint / Warning / Color / Heading"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Warning",
+            "Color",
+            "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Warning / Color / Icon",
+          "cssVarName": "--ds-hint-warning-color-icon",
+          "value": "{🔗 Alias.🎨 Surface.WarningDark}",
+          "nativeValue": "#FFBE19",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-4",
+              "figmaName": "Global / Color / Warning / 4"
+            },
+            {
+              "cssVar": "--ds-surface-warningdark",
+              "figmaName": "Alias / Surface / WarningDark"
+            },
+            {
+              "cssVar": "--ds-hint-warning-color-icon",
+              "figmaName": "Component / Hint / Warning / Color / Icon"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Warning",
+            "Color",
+            "Icon"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Danger / Trigger / Color / Icon / Base",
+          "cssVarName": "--ds-hint-danger-trigger-color-icon-base",
+          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
+          "nativeValue": "#CB1501",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-5",
+              "figmaName": "Global / Color / Danger / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-danger",
+              "figmaName": "Alias / Text / Color / Danger"
+            },
+            {
+              "cssVar": "--ds-hint-danger-trigger-color-icon-base",
+              "figmaName": "Component / Hint / Danger / Trigger / Color / Icon / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Danger",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Danger / Trigger / Color / Icon / Hover",
+          "cssVarName": "--ds-hint-danger-trigger-color-icon-hover",
+          "value": "{🔗 Alias.🔤 Text.Color.DangerDark}",
+          "nativeValue": "#EA1800",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-4",
+              "figmaName": "Global / Color / Danger / 4"
+            },
+            {
+              "cssVar": "--ds-text-color-dangerdark",
+              "figmaName": "Alias / Text / Color / DangerDark"
+            },
+            {
+              "cssVar": "--ds-hint-danger-trigger-color-icon-hover",
+              "figmaName": "Component / Hint / Danger / Trigger / Color / Icon / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Danger",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Danger / Trigger / Color / Icon / Active",
+          "cssVarName": "--ds-hint-danger-trigger-color-icon-active",
+          "value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
+          "nativeValue": "#A01100",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-6",
+              "figmaName": "Global / Color / Danger / 6"
+            },
+            {
+              "cssVar": "--ds-text-color-dangerdarker",
+              "figmaName": "Alias / Text / Color / DangerDarker"
+            },
+            {
+              "cssVar": "--ds-hint-danger-trigger-color-icon-active",
+              "figmaName": "Component / Hint / Danger / Trigger / Color / Icon / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Danger",
+            "Trigger",
+            "Color",
+            "Icon",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Danger / Color / Heading",
+          "cssVarName": "--ds-hint-danger-color-heading",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-hint-danger-color-heading",
+              "figmaName": "Component / Hint / Danger / Color / Heading"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Danger",
+            "Color",
+            "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Danger / Color / Icon",
+          "cssVarName": "--ds-hint-danger-color-icon",
+          "value": "{🔗 Alias.🎨 Surface.Danger}",
+          "nativeValue": "#F05D4D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
+            },
+            {
+              "cssVar": "--ds-surface-danger",
+              "figmaName": "Alias / Surface / Danger"
+            },
+            {
+              "cssVar": "--ds-hint-danger-color-icon",
+              "figmaName": "Component / Hint / Danger / Color / Icon"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Danger",
+            "Color",
+            "Icon"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Shadow",
+          "cssVarName": "--ds-hint-shadow",
+          "value": "{🔗 Alias.🌓 Shadow.Drop.Elevated}",
+          "nativeValue": "{\"color\":{\"colorSpace\":\"srgb\",\"components\":[0,0.027450980392156862,0.2235294117647059],\"alpha\":0.15,\"hex\":\"#000739\"},\"offsetX\":{\"value\":0,\"unit\":\"rem\"},\"offsetY\":{\"value\":0,\"unit\":\"rem\"},\"blur\":{\"value\":1.875,\"unit\":\"rem\"},\"spread\":{\"value\":0,\"unit\":\"rem\"}}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-elevation-dropshadow-4",
+              "figmaName": "Global / Elevation / DropShadow / 4"
+            },
+            {
+              "cssVar": "--ds-shadow-drop-elevated",
+              "figmaName": "Alias / Shadow / Drop / Elevated"
+            },
+            {
+              "cssVar": "--ds-hint-shadow",
+              "figmaName": "Component / Hint / Shadow"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Shadow"
+          ]
+        },
+        {
+          "name": "🧩 Component / Hint / Header / Gap",
+          "cssVarName": "--ds-hint-header-gap",
+          "value": "{🔗 Alias.↔️ Space.Gap.SM}",
+          "nativeValue": "{\"value\":0.75,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-12",
+              "figmaName": "Global / Dimension / Space / 12"
+            },
+            {
+              "cssVar": "--ds-space-gap-sm",
+              "figmaName": "Alias / Space / Gap / SM"
+            },
+            {
+              "cssVar": "--ds-hint-header-gap",
+              "figmaName": "Component / Hint / Header / Gap"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Hint",
+            "Header",
+            "Gap"
+          ]
         }
       ],
       "pageObject": {
@@ -35958,16 +37022,16 @@
     {
       "fileName": "hint-text.tsx",
       "tag": "ds-hint-text",
-      "overview": "Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.\nProjects into the default slot of ds-hint.",
+      "overview": "Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.\nSlotted links get the hint's dark-surface link style.\nProjects into the default slot of ds-hint.",
       "usage": {},
-      "docs": "Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.\nProjects into the default slot of ds-hint.",
+      "docs": "Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.\nSlotted links get the hint's dark-surface link style.\nProjects into the default slot of ds-hint.",
       "docsTags": [
         {
           "name": "slot",
           "text": "- The hint body text."
         }
       ],
-      "encapsulation": "none",
+      "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [],
       "dependencyGraph": {},
@@ -36045,6 +37109,7 @@
         "ds-hint",
         "ds-input",
         "ds-item",
+        "ds-notification",
         "ds-number-input",
         "ds-pagination",
         "ds-phone-input",
@@ -36101,6 +37166,9 @@
           "ds-icon"
         ],
         "ds-item": [
+          "ds-icon"
+        ],
+        "ds-notification": [
           "ds-icon"
         ],
         "ds-number-input": [
@@ -36275,7 +37343,7 @@
           "mutable": false,
           "attr": "invalid",
           "reflectToAttr": false,
-          "docs": "If `true` the component gets a invalid red style.",
+          "docs": "If `true` the component gets a invalid red style. On dark backgrounds, combine it with `inverted` for a danger color readable there.",
           "docsTags": [
             {
               "name": "default",
@@ -36790,6 +37858,32 @@
             "Icon",
             "Color",
             "InvertedDisabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Icon / Color / InvertedDanger",
+          "cssVarName": "--ds-icon-color-inverteddanger",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedDanger}",
+          "nativeValue": "#F05D4D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddanger",
+              "figmaName": "Alias / Text / Color / InvertedDanger"
+            },
+            {
+              "cssVar": "--ds-icon-color-inverteddanger",
+              "figmaName": "Component / Icon / Color / InvertedDanger"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Icon",
+            "Color",
+            "InvertedDanger"
           ]
         },
         {
@@ -44226,6 +45320,35 @@
             "Item",
             "ContentGap"
           ]
+        },
+        {
+          "name": "🧩 Component / List / Item / Colored / Color / Border / Base",
+          "cssVarName": "--ds-list-item-colored-color-border-base",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-list-item-colored-color-border-base",
+              "figmaName": "Component / List / Item / Colored / Color / Border / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "List",
+            "Item",
+            "Colored",
+            "Color",
+            "Border",
+            "Base"
+          ]
         }
       ],
       "pageObject": {
@@ -45611,10 +46734,12 @@
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
+        "ds-icon",
         "ds-close"
       ],
       "dependencyGraph": {
         "ds-notification": [
+          "ds-icon",
           "ds-close"
         ],
         "ds-close": [
@@ -45696,7 +46821,7 @@
               "NotificationColor": {
                 "location": "import",
                 "path": "./notification.interfaces",
-                "id": "src/components/overlays/notification/notification.interfaces.ts::NotificationColor",
+                "id": "src/components/indicators/notification/notification.interfaces.ts::NotificationColor",
                 "referenceLocation": "NotificationColor"
               }
             }
@@ -45897,7 +47022,7 @@
               "NotificationSize": {
                 "location": "import",
                 "path": "./notification.interfaces",
-                "id": "src/components/overlays/notification/notification.interfaces.ts::NotificationSize",
+                "id": "src/components/indicators/notification/notification.interfaces.ts::NotificationSize",
                 "referenceLocation": "NotificationSize"
               }
             }
@@ -45961,7 +47086,7 @@
               "NotificationCloseClickDetail": {
                 "location": "import",
                 "path": "./notification.interfaces",
-                "id": "src/components/overlays/notification/notification.interfaces.ts::NotificationCloseClickDetail",
+                "id": "src/components/indicators/notification/notification.interfaces.ts::NotificationCloseClickDetail",
                 "referenceLocation": "NotificationCloseClickDetail"
               }
             }
@@ -46005,7 +47130,15 @@
         },
         {
           "name": "--notification-color-heading",
-          "docs": "Text color of the notification heading and icon."
+          "docs": "Text color of the notification heading."
+        },
+        {
+          "name": "--notification-color-icon",
+          "docs": "Color of the status icon and the left accent bar."
+        },
+        {
+          "name": "--notification-accent-width",
+          "docs": "Width of the left accent bar (0 for the outline colors)."
         },
         {
           "name": "--notification-heading-font-family",
@@ -46118,16 +47251,16 @@
         {
           "name": "🧩 Component / Notification / Default / Color / Background",
           "cssVarName": "--ds-notification-default-color-background",
-          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
-          "nativeValue": "#F6F6F6",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-grey-1",
-              "figmaName": "Global / Color / Grey / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-greylight",
-              "figmaName": "Alias / Surface / GreyLight"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-default-color-background",
@@ -46145,20 +47278,16 @@
         {
           "name": "🧩 Component / Notification / Default / Color / Text",
           "cssVarName": "--ds-notification-default-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnGreyLight}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-ongreylight",
-              "figmaName": "Alias / Surface / OnGreyLight"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-default-color-text",
@@ -46176,20 +47305,16 @@
         {
           "name": "🧩 Component / Notification / Default / Color / Heading",
           "cssVarName": "--ds-notification-default-color-heading",
-          "value": "{🔗 Alias.🎨 Surface.OnGreyLight}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-ongreylight",
-              "figmaName": "Alias / Surface / OnGreyLight"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-default-color-heading",
@@ -46202,6 +47327,33 @@
             "Default",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Default / Color / Accent",
+          "cssVarName": "--ds-notification-default-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+          "nativeValue": "#B3B6D4",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-2",
+              "figmaName": "Global / Color / Primary / 2"
+            },
+            {
+              "cssVar": "--ds-surface-primarymuted",
+              "figmaName": "Alias / Surface / PrimaryMuted"
+            },
+            {
+              "cssVar": "--ds-notification-default-color-accent",
+              "figmaName": "Component / Notification / Default / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Default",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -46375,16 +47527,16 @@
         {
           "name": "🧩 Component / Notification / Info / Color / Background",
           "cssVarName": "--ds-notification-info-color-background",
-          "value": "{🔗 Alias.🎨 Surface.InfoLighter}",
-          "nativeValue": "#E8F1FB",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-1",
-              "figmaName": "Global / Color / Info / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-infolighter",
-              "figmaName": "Alias / Surface / InfoLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-info-color-background",
@@ -46402,16 +47554,16 @@
         {
           "name": "🧩 Component / Notification / Info / Color / Heading",
           "cssVarName": "--ds-notification-info-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Info}",
-          "nativeValue": "#155BA3",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-5",
-              "figmaName": "Global / Color / Info / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-info",
-              "figmaName": "Alias / Text / Color / Info"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-info-color-heading",
@@ -46429,20 +47581,16 @@
         {
           "name": "🧩 Component / Notification / Info / Color / Text",
           "cssVarName": "--ds-notification-info-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnInfoLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-oninfolighter",
-              "figmaName": "Alias / Surface / OnInfoLighter"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-info-color-text",
@@ -46458,18 +47606,45 @@
           ]
         },
         {
-          "name": "🧩 Component / Notification / Success / Color / Background",
-          "cssVarName": "--ds-notification-success-color-background",
-          "value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
-          "nativeValue": "#E8F3EC",
+          "name": "🧩 Component / Notification / Info / Color / Accent",
+          "cssVarName": "--ds-notification-info-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+          "nativeValue": "#B3B6D4",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-1",
-              "figmaName": "Global / Color / Success / 1"
+              "cssVar": "--ds-color-primary-2",
+              "figmaName": "Global / Color / Primary / 2"
             },
             {
-              "cssVar": "--ds-surface-successlighter",
-              "figmaName": "Alias / Surface / SuccessLighter"
+              "cssVar": "--ds-surface-primarymuted",
+              "figmaName": "Alias / Surface / PrimaryMuted"
+            },
+            {
+              "cssVar": "--ds-notification-info-color-accent",
+              "figmaName": "Component / Notification / Info / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Info",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Success / Color / Background",
+          "cssVarName": "--ds-notification-success-color-background",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
+            },
+            {
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-success-color-background",
@@ -46487,20 +47662,16 @@
         {
           "name": "🧩 Component / Notification / Success / Color / Text",
           "cssVarName": "--ds-notification-success-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnSuccessLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-onsuccesslighter",
-              "figmaName": "Alias / Surface / OnSuccessLighter"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-success-color-text",
@@ -46518,16 +47689,16 @@
         {
           "name": "🧩 Component / Notification / Success / Color / Heading",
           "cssVarName": "--ds-notification-success-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Success}",
-          "nativeValue": "#116B34",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-5",
-              "figmaName": "Global / Color / Success / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-success",
-              "figmaName": "Alias / Text / Color / Success"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-success-color-heading",
@@ -46540,6 +47711,33 @@
             "Success",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Success / Color / Accent",
+          "cssVarName": "--ds-notification-success-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.Success}",
+          "nativeValue": "#5BAB7A",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-3",
+              "figmaName": "Global / Color / Success / 3"
+            },
+            {
+              "cssVar": "--ds-surface-success",
+              "figmaName": "Alias / Surface / Success"
+            },
+            {
+              "cssVar": "--ds-notification-success-color-accent",
+              "figmaName": "Component / Notification / Success / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Success",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -46629,16 +47827,16 @@
         {
           "name": "🧩 Component / Notification / Warning / Color / Background",
           "cssVarName": "--ds-notification-warning-color-background",
-          "value": "{🔗 Alias.🎨 Surface.WarningLighter}",
-          "nativeValue": "#FFF9E8",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-1",
-              "figmaName": "Global / Color / Warning / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-warninglighter",
-              "figmaName": "Alias / Surface / WarningLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-warning-color-background",
@@ -46656,20 +47854,16 @@
         {
           "name": "🧩 Component / Notification / Warning / Color / Text",
           "cssVarName": "--ds-notification-warning-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnWarningLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-onwarninglighter",
-              "figmaName": "Alias / Surface / OnWarningLighter"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-warning-color-text",
@@ -46687,16 +47881,16 @@
         {
           "name": "🧩 Component / Notification / Warning / Color / Heading",
           "cssVarName": "--ds-notification-warning-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
-          "nativeValue": "#7D4A0D",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-6b",
-              "figmaName": "Global / Color / Warning / 6B"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-warning",
-              "figmaName": "Alias / Text / Color / Warning"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-warning-color-heading",
@@ -46709,6 +47903,33 @@
             "Warning",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Warning / Color / Accent",
+          "cssVarName": "--ds-notification-warning-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.WarningDark}",
+          "nativeValue": "#FFBE19",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-4",
+              "figmaName": "Global / Color / Warning / 4"
+            },
+            {
+              "cssVar": "--ds-surface-warningdark",
+              "figmaName": "Alias / Surface / WarningDark"
+            },
+            {
+              "cssVar": "--ds-notification-warning-color-accent",
+              "figmaName": "Component / Notification / Warning / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Warning",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -46798,16 +48019,16 @@
         {
           "name": "🧩 Component / Notification / Danger / Color / Background",
           "cssVarName": "--ds-notification-danger-color-background",
-          "value": "{🔗 Alias.🎨 Surface.DangerLighter}",
-          "nativeValue": "#FCE8E6",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-1",
-              "figmaName": "Global / Color / Danger / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-dangerlighter",
-              "figmaName": "Alias / Surface / DangerLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
             },
             {
               "cssVar": "--ds-notification-danger-color-background",
@@ -46825,20 +48046,16 @@
         {
           "name": "🧩 Component / Notification / Danger / Color / Text",
           "cssVarName": "--ds-notification-danger-color-text",
-          "value": "{🔗 Alias.🎨 Surface.OnDangerLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
-            },
-            {
-              "cssVar": "--ds-surface-ondangerlighter",
-              "figmaName": "Alias / Surface / OnDangerLighter"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-danger-color-text",
@@ -46856,16 +48073,16 @@
         {
           "name": "🧩 Component / Notification / Danger / Color / Heading",
           "cssVarName": "--ds-notification-danger-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
-          "nativeValue": "#CB1501",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-5",
-              "figmaName": "Global / Color / Danger / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-danger",
-              "figmaName": "Alias / Text / Color / Danger"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
               "cssVar": "--ds-notification-danger-color-heading",
@@ -46878,6 +48095,33 @@
             "Danger",
             "Color",
             "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Notification / Danger / Color / Accent",
+          "cssVarName": "--ds-notification-danger-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.Danger}",
+          "nativeValue": "#F05D4D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
+            },
+            {
+              "cssVar": "--ds-surface-danger",
+              "figmaName": "Alias / Surface / Danger"
+            },
+            {
+              "cssVar": "--ds-notification-danger-color-accent",
+              "figmaName": "Component / Notification / Danger / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "Danger",
+            "Color",
+            "Accent"
           ]
         },
         {
@@ -48062,6 +49306,31 @@
             "Close",
             "Size"
           ]
+        },
+        {
+          "name": "🧩 Component / Notification / AccentWidth",
+          "cssVarName": "--ds-notification-accentwidth",
+          "value": "{🔗 Alias.📏 Size.Track.XS}",
+          "nativeValue": "{\"value\":0.25,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-4",
+              "figmaName": "Global / Dimension / Space / 4"
+            },
+            {
+              "cssVar": "--ds-size-track-xs",
+              "figmaName": "Alias / Size / Track / XS"
+            },
+            {
+              "cssVar": "--ds-notification-accentwidth",
+              "figmaName": "Component / Notification / AccentWidth"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Notification",
+            "AccentWidth"
+          ]
         }
       ],
       "pageObject": {
@@ -49162,10 +50431,6 @@
       "docs": "Pagination provides navigation controls for moving between pages of content with customizable size, alignment, and layout.",
       "docsTags": [
         {
-          "name": "slot",
-          "text": "- Optional custom content or labels."
-        },
-        {
           "name": "part",
           "text": "navigation - The nav landmark wrapping all pagination controls."
         },
@@ -49771,12 +51036,7 @@
           "docs": "Text transform of the current-page value."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "Optional custom content or labels."
-        }
-      ],
+      "slots": [],
       "parts": [
         {
           "name": "ellipsis",
@@ -60581,13 +61841,27 @@
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
+        "ds-drawer",
         "ds-spinner",
         "ds-icon"
       ],
       "dependencyGraph": {
         "ds-select": [
+          "ds-drawer",
           "ds-spinner",
           "ds-icon"
+        ],
+        "ds-drawer": [
+          "ds-close"
+        ],
+        "ds-close": [
+          "ds-button",
+          "ds-tooltip"
+        ],
+        "ds-button": [
+          "ds-spinner",
+          "ds-icon",
+          "ds-tooltip"
         ]
       },
       "props": [
@@ -63230,6 +64504,33 @@
           ]
         },
         {
+          "name": "🧩 Component / Select / Option / Height / Touch",
+          "cssVarName": "--ds-select-option-height-touch",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-select-option-height-touch",
+              "figmaName": "Component / Select / Option / Height / Touch"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Option",
+            "Height",
+            "Touch"
+          ]
+        },
+        {
           "name": "🧩 Component / Select / Optgroup / Typo",
           "cssVarName": "--ds-select-optgroup-typo",
           "value": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.Base}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
@@ -63589,6 +64890,16 @@
             "name": "assertClosed",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "assertDrawerOpen",
+            "params": [],
+            "docs": "Selects an option the way a user would: opens the dropdown and clicks the option by its visible label (e.g. \"Basel\", not \"ch-bs\"). */ async select(label: string) { await this.open() await this.option(label).click() } /** Selects multiple options by their visible labels (multi-select keeps the dropdown open between clicks). */ async selectMultiple(labels: string[]) { await this.open() for (const label of labels) { await this.option(label).click() } } async search(text: string) { await this.open() await this.searchInput.fill(text) } async clear() { await this.clearButton.click() } /** Asserts the selected label(s): a single string checks the trigger text, an array checks the multi-select chips. */ async assertValue(value: string | string[]) { if (Array.isArray(value)) { await expect(this.chips).toHaveText(value) } else { await expect(this.trigger).toContainText(value) } } async assertToBeDisabled() { await expect(this.trigger).toHaveClass(/ss-disabled/) } async assertOpen() { await expect(this.trigger).toHaveAttribute('aria-expanded', 'true') } async assertClosed() { await expect(this.trigger).toHaveAttribute('aria-expanded', 'false') } /** Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal."
+          },
+          {
+            "name": "assertDrawerClosed",
+            "params": [],
+            "docs": "Selects an option the way a user would: opens the dropdown and clicks the option by its visible label (e.g. \"Basel\", not \"ch-bs\"). */ async select(label: string) { await this.open() await this.option(label).click() } /** Selects multiple options by their visible labels (multi-select keeps the dropdown open between clicks). */ async selectMultiple(labels: string[]) { await this.open() for (const label of labels) { await this.option(label).click() } } async search(text: string) { await this.open() await this.searchInput.fill(text) } async clear() { await this.clearButton.click() } /** Asserts the selected label(s): a single string checks the trigger text, an array checks the multi-select chips. */ async assertValue(value: string | string[]) { if (Array.isArray(value)) { await expect(this.chips).toHaveText(value) } else { await expect(this.trigger).toContainText(value) } } async assertToBeDisabled() { await expect(this.trigger).toHaveClass(/ss-disabled/) } async assertOpen() { await expect(this.trigger).toHaveAttribute('aria-expanded', 'true') } async assertClosed() { await expect(this.trigger).toHaveAttribute('aria-expanded', 'false') } /** Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal. */ async assertDrawerOpen() { const dialog = this.el.locator('ds-drawer dialog') await expect(dialog).toHaveAttribute('open', '') await expect(dialog).toBeVisible() } /** Touch layout: the bottom `ds-drawer` dialog is closed."
           },
           {
             "name": "assertHighlighted",
@@ -65101,7 +66412,23 @@
         },
         {
           "name": "part",
-          "text": "slider - The noUiSlider target element."
+          "text": "inner - The field's outer wrapper element."
+        },
+        {
+          "name": "part",
+          "text": "label - The field's label element."
+        },
+        {
+          "name": "part",
+          "text": "control - The wrapper around the slider."
+        },
+        {
+          "name": "part",
+          "text": "slider - The noUiSlider target element: track, filled connect, handle and value tooltip."
+        },
+        {
+          "name": "part",
+          "text": "description - The description or invalid-text message element below the control."
         }
       ],
       "encapsulation": "shadow",
@@ -65924,8 +67251,24 @@
       ],
       "parts": [
         {
+          "name": "control",
+          "docs": "The wrapper around the slider."
+        },
+        {
+          "name": "description",
+          "docs": "The description or invalid-text message element below the control."
+        },
+        {
+          "name": "inner",
+          "docs": "The field's outer wrapper element."
+        },
+        {
+          "name": "label",
+          "docs": "The field's label element."
+        },
+        {
           "name": "slider",
-          "docs": "The noUiSlider target element."
+          "docs": "The noUiSlider target element: track, filled connect, handle and value tooltip."
         }
       ],
       "customStates": [],
@@ -66101,6 +67444,28 @@
             "Thumb",
             "Color",
             "Ring"
+          ]
+        },
+        {
+          "name": "🧩 Component / Slider / Tooltip / Padding",
+          "cssVarName": "--ds-slider-tooltip-padding",
+          "value": "{\"value\":0.4,\"unit\":\"rem\"}",
+          "nativeValue": "{\"value\":0.4,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-4unitrem",
+              "figmaName": "value0 / 4unitrem"
+            },
+            {
+              "cssVar": "--ds-slider-tooltip-padding",
+              "figmaName": "Component / Slider / Tooltip / Padding"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Slider",
+            "Tooltip",
+            "Padding"
           ]
         },
         {
@@ -67039,18 +68404,18 @@
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
-        "ds-button",
-        "ds-icon",
         "ds-brand-icon",
+        "ds-icon",
         "ds-button-group",
+        "ds-button",
         "ds-close"
       ],
       "dependencyGraph": {
         "ds-snackbar": [
-          "ds-button",
-          "ds-icon",
           "ds-brand-icon",
+          "ds-icon",
           "ds-button-group",
+          "ds-button",
           "ds-close"
         ],
         "ds-button": [
@@ -67538,6 +68903,22 @@
           "docs": "Box shadow of the snackbar."
         },
         {
+          "name": "--snackbar-mobile-button-size",
+          "docs": "Width and height of the collapsed mobile button."
+        },
+        {
+          "name": "--snackbar-mobile-button-icon-size",
+          "docs": "Icon size inside the collapsed mobile button."
+        },
+        {
+          "name": "--snackbar-mobile-button-brand-icon-size",
+          "docs": "Brand icon size inside the collapsed mobile button."
+        },
+        {
+          "name": "--snackbar-color-focus",
+          "docs": "Focus ring color of the collapsed mobile button."
+        },
+        {
           "name": "--snackbar-radius",
           "docs": "Border radius of the snackbar."
         },
@@ -67555,7 +68936,11 @@
         },
         {
           "name": "--snackbar-icon-color",
-          "docs": "Color of the snackbar icon."
+          "docs": "State color of the snackbar icon and left accent bar."
+        },
+        {
+          "name": "--snackbar-accent-width",
+          "docs": "Width of the left accent bar."
         },
         {
           "name": "--snackbar-heading-font-family",
@@ -67780,14 +69165,41 @@
           ]
         },
         {
-          "name": "🧩 Component / Snackbar / Primary / Border",
-          "cssVarName": "--ds-snackbar-primary-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
-          "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "name": "🧩 Component / Snackbar / Primary / Color / Accent",
+          "cssVarName": "--ds-snackbar-primary-color-accent",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-border-composite-none",
-              "figmaName": "Alias / Border / Composite / None"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-snackbar-primary-color-accent",
+              "figmaName": "Component / Snackbar / Primary / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Primary",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Primary / Border",
+          "cssVarName": "--ds-snackbar-primary-border",
+          "value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
+          "nativeValue": "{\"color\":\"{🔗 Alias.▭ Border.Color.GreyLight}\",\"width\":\"{🔗 Alias.▭ Border.Width.Base}\",\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-border-composite-greylight",
+              "figmaName": "Alias / Border / Composite / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-primary-border",
@@ -67831,16 +69243,16 @@
         {
           "name": "🧩 Component / Snackbar / Success / Color / Background",
           "cssVarName": "--ds-snackbar-success-color-background",
-          "value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
-          "nativeValue": "#E8F3EC",
+          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
+          "nativeValue": "#F6F6F6",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-1",
-              "figmaName": "Global / Color / Success / 1"
+              "cssVar": "--ds-color-grey-1",
+              "figmaName": "Global / Color / Grey / 1"
             },
             {
-              "cssVar": "--ds-surface-successlighter",
-              "figmaName": "Alias / Surface / SuccessLighter"
+              "cssVar": "--ds-surface-greylight",
+              "figmaName": "Alias / Surface / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-success-color-background",
@@ -67858,16 +69270,16 @@
         {
           "name": "🧩 Component / Snackbar / Success / Color / Heading",
           "cssVarName": "--ds-snackbar-success-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Success}",
-          "nativeValue": "#116B34",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-5",
-              "figmaName": "Global / Color / Success / 5"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
             },
             {
-              "cssVar": "--ds-text-color-success",
-              "figmaName": "Alias / Text / Color / Success"
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
             },
             {
               "cssVar": "--ds-snackbar-success-color-heading",
@@ -67883,14 +69295,41 @@
           ]
         },
         {
-          "name": "🧩 Component / Snackbar / Success / Border",
-          "cssVarName": "--ds-snackbar-success-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
-          "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "name": "🧩 Component / Snackbar / Success / Color / Accent",
+          "cssVarName": "--ds-snackbar-success-color-accent",
+          "value": "{🔗 Alias.🔤 Text.Color.Success}",
+          "nativeValue": "#116B34",
           "inheritance": [
             {
-              "cssVar": "--ds-border-composite-none",
-              "figmaName": "Alias / Border / Composite / None"
+              "cssVar": "--ds-color-success-5",
+              "figmaName": "Global / Color / Success / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-success",
+              "figmaName": "Alias / Text / Color / Success"
+            },
+            {
+              "cssVar": "--ds-snackbar-success-color-accent",
+              "figmaName": "Component / Snackbar / Success / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Success",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Success / Border",
+          "cssVarName": "--ds-snackbar-success-border",
+          "value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
+          "nativeValue": "{\"color\":\"{🔗 Alias.▭ Border.Color.GreyLight}\",\"width\":\"{🔗 Alias.▭ Border.Width.Base}\",\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-border-composite-greylight",
+              "figmaName": "Alias / Border / Composite / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-success-border",
@@ -67934,16 +69373,16 @@
         {
           "name": "🧩 Component / Snackbar / Info / Color / Heading",
           "cssVarName": "--ds-snackbar-info-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Info}",
-          "nativeValue": "#155BA3",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-5",
-              "figmaName": "Global / Color / Info / 5"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
             },
             {
-              "cssVar": "--ds-text-color-info",
-              "figmaName": "Alias / Text / Color / Info"
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
             },
             {
               "cssVar": "--ds-snackbar-info-color-heading",
@@ -67961,16 +69400,16 @@
         {
           "name": "🧩 Component / Snackbar / Info / Color / Background",
           "cssVarName": "--ds-snackbar-info-color-background",
-          "value": "{🔗 Alias.🎨 Surface.InfoLighter}",
-          "nativeValue": "#E8F1FB",
+          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
+          "nativeValue": "#F6F6F6",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-1",
-              "figmaName": "Global / Color / Info / 1"
+              "cssVar": "--ds-color-grey-1",
+              "figmaName": "Global / Color / Grey / 1"
             },
             {
-              "cssVar": "--ds-surface-infolighter",
-              "figmaName": "Alias / Surface / InfoLighter"
+              "cssVar": "--ds-surface-greylight",
+              "figmaName": "Alias / Surface / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-info-color-background",
@@ -67986,14 +69425,41 @@
           ]
         },
         {
-          "name": "🧩 Component / Snackbar / Info / Border",
-          "cssVarName": "--ds-snackbar-info-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
-          "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "name": "🧩 Component / Snackbar / Info / Color / Accent",
+          "cssVarName": "--ds-snackbar-info-color-accent",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-border-composite-none",
-              "figmaName": "Alias / Border / Composite / None"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-snackbar-info-color-accent",
+              "figmaName": "Component / Snackbar / Info / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Info",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Info / Border",
+          "cssVarName": "--ds-snackbar-info-border",
+          "value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
+          "nativeValue": "{\"color\":\"{🔗 Alias.▭ Border.Color.GreyLight}\",\"width\":\"{🔗 Alias.▭ Border.Width.Base}\",\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-border-composite-greylight",
+              "figmaName": "Alias / Border / Composite / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-info-border",
@@ -68037,16 +69503,16 @@
         {
           "name": "🧩 Component / Snackbar / Warning / Color / Background",
           "cssVarName": "--ds-snackbar-warning-color-background",
-          "value": "{🔗 Alias.🎨 Surface.WarningLighter}",
-          "nativeValue": "#FFF9E8",
+          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
+          "nativeValue": "#F6F6F6",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-1",
-              "figmaName": "Global / Color / Warning / 1"
+              "cssVar": "--ds-color-grey-1",
+              "figmaName": "Global / Color / Grey / 1"
             },
             {
-              "cssVar": "--ds-surface-warninglighter",
-              "figmaName": "Alias / Surface / WarningLighter"
+              "cssVar": "--ds-surface-greylight",
+              "figmaName": "Alias / Surface / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-warning-color-background",
@@ -68064,16 +69530,16 @@
         {
           "name": "🧩 Component / Snackbar / Warning / Color / Heading",
           "cssVarName": "--ds-snackbar-warning-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
-          "nativeValue": "#7D4A0D",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-6b",
-              "figmaName": "Global / Color / Warning / 6B"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
             },
             {
-              "cssVar": "--ds-text-color-warning",
-              "figmaName": "Alias / Text / Color / Warning"
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
             },
             {
               "cssVar": "--ds-snackbar-warning-color-heading",
@@ -68089,14 +69555,41 @@
           ]
         },
         {
-          "name": "🧩 Component / Snackbar / Warning / Border",
-          "cssVarName": "--ds-snackbar-warning-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
-          "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "name": "🧩 Component / Snackbar / Warning / Color / Accent",
+          "cssVarName": "--ds-snackbar-warning-color-accent",
+          "value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
+          "nativeValue": "#C97612",
           "inheritance": [
             {
-              "cssVar": "--ds-border-composite-none",
-              "figmaName": "Alias / Border / Composite / None"
+              "cssVar": "--ds-color-warning-6",
+              "figmaName": "Global / Color / Warning / 6"
+            },
+            {
+              "cssVar": "--ds-surface-warningdarkest",
+              "figmaName": "Alias / Surface / WarningDarkest"
+            },
+            {
+              "cssVar": "--ds-snackbar-warning-color-accent",
+              "figmaName": "Component / Snackbar / Warning / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Warning",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Warning / Border",
+          "cssVarName": "--ds-snackbar-warning-border",
+          "value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
+          "nativeValue": "{\"color\":\"{🔗 Alias.▭ Border.Color.GreyLight}\",\"width\":\"{🔗 Alias.▭ Border.Width.Base}\",\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-border-composite-greylight",
+              "figmaName": "Alias / Border / Composite / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-warning-border",
@@ -68140,16 +69633,16 @@
         {
           "name": "🧩 Component / Snackbar / Danger / Color / Background",
           "cssVarName": "--ds-snackbar-danger-color-background",
-          "value": "{🔗 Alias.🎨 Surface.DangerLighter}",
-          "nativeValue": "#FCE8E6",
+          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
+          "nativeValue": "#F6F6F6",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-1",
-              "figmaName": "Global / Color / Danger / 1"
+              "cssVar": "--ds-color-grey-1",
+              "figmaName": "Global / Color / Grey / 1"
             },
             {
-              "cssVar": "--ds-surface-dangerlighter",
-              "figmaName": "Alias / Surface / DangerLighter"
+              "cssVar": "--ds-surface-greylight",
+              "figmaName": "Alias / Surface / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-danger-color-background",
@@ -68167,16 +69660,16 @@
         {
           "name": "🧩 Component / Snackbar / Danger / Color / Heading",
           "cssVarName": "--ds-snackbar-danger-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
-          "nativeValue": "#CB1501",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-5",
-              "figmaName": "Global / Color / Danger / 5"
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
             },
             {
-              "cssVar": "--ds-text-color-danger",
-              "figmaName": "Alias / Text / Color / Danger"
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
             },
             {
               "cssVar": "--ds-snackbar-danger-color-heading",
@@ -68192,14 +69685,41 @@
           ]
         },
         {
-          "name": "🧩 Component / Snackbar / Danger / Border",
-          "cssVarName": "--ds-snackbar-danger-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
-          "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "name": "🧩 Component / Snackbar / Danger / Color / Accent",
+          "cssVarName": "--ds-snackbar-danger-color-accent",
+          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
+          "nativeValue": "#CB1501",
           "inheritance": [
             {
-              "cssVar": "--ds-border-composite-none",
-              "figmaName": "Alias / Border / Composite / None"
+              "cssVar": "--ds-color-danger-5",
+              "figmaName": "Global / Color / Danger / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-danger",
+              "figmaName": "Alias / Text / Color / Danger"
+            },
+            {
+              "cssVar": "--ds-snackbar-danger-color-accent",
+              "figmaName": "Component / Snackbar / Danger / Color / Accent"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Danger",
+            "Color",
+            "Accent"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Danger / Border",
+          "cssVarName": "--ds-snackbar-danger-border",
+          "value": "{🔗 Alias.▭ Border.Composite.GreyLight}",
+          "nativeValue": "{\"color\":\"{🔗 Alias.▭ Border.Color.GreyLight}\",\"width\":\"{🔗 Alias.▭ Border.Width.Base}\",\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-border-composite-greylight",
+              "figmaName": "Alias / Border / Composite / GreyLight"
             },
             {
               "cssVar": "--ds-snackbar-danger-border",
@@ -68457,6 +69977,134 @@
             "Snackbar",
             "Action",
             "PaddingX"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Color / Focus",
+          "cssVarName": "--ds-snackbar-color-focus",
+          "value": "{🔗 Alias.✨ Interaction.Focus.Color.Base}",
+          "nativeValue": "#6C2273",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-purple-6",
+              "figmaName": "Global / Color / Purple / 6"
+            },
+            {
+              "cssVar": "--ds-interaction-focus-color-base",
+              "figmaName": "Alias / Interaction / Focus / Color / Base"
+            },
+            {
+              "cssVar": "--ds-snackbar-color-focus",
+              "figmaName": "Component / Snackbar / Color / Focus"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Color",
+            "Focus"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / MobileButton / Size",
+          "cssVarName": "--ds-snackbar-mobilebutton-size",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-snackbar-mobilebutton-size",
+              "figmaName": "Component / Snackbar / MobileButton / Size"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "MobileButton",
+            "Size"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / MobileButton / Icon / Size",
+          "cssVarName": "--ds-snackbar-mobilebutton-icon-size",
+          "value": "{🔗 Alias.📏 Size.Icon.Fixed}",
+          "nativeValue": "{\"value\":24,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-24",
+              "figmaName": "Global / Dimension / Size / 24"
+            },
+            {
+              "cssVar": "--ds-size-icon-fixed",
+              "figmaName": "Alias / Size / Icon / Fixed"
+            },
+            {
+              "cssVar": "--ds-snackbar-mobilebutton-icon-size",
+              "figmaName": "Component / Snackbar / MobileButton / Icon / Size"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "MobileButton",
+            "Icon",
+            "Size"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / MobileButton / BrandIcon / Size",
+          "cssVarName": "--ds-snackbar-mobilebutton-brandicon-size",
+          "value": "{🌐 Global.📏 Dimension.Size.32}",
+          "nativeValue": "{\"value\":32,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-32",
+              "figmaName": "Global / Dimension / Size / 32"
+            },
+            {
+              "cssVar": "--ds-snackbar-mobilebutton-brandicon-size",
+              "figmaName": "Component / Snackbar / MobileButton / BrandIcon / Size"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "MobileButton",
+            "BrandIcon",
+            "Size"
+          ]
+        },
+        {
+          "name": "🧩 Component / Snackbar / Accent / Width",
+          "cssVarName": "--ds-snackbar-accent-width",
+          "value": "{🔗 Alias.📏 Size.Track.XS}",
+          "nativeValue": "{\"value\":0.25,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-4",
+              "figmaName": "Global / Dimension / Space / 4"
+            },
+            {
+              "cssVar": "--ds-size-track-xs",
+              "figmaName": "Alias / Size / Track / XS"
+            },
+            {
+              "cssVar": "--ds-snackbar-accent-width",
+              "figmaName": "Component / Snackbar / Accent / Width"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Snackbar",
+            "Accent",
+            "Width"
           ]
         }
       ],
@@ -68895,7 +70543,7 @@
         },
         {
           "name": "--spinner-logo-color",
-          "docs": "Overrides the animated logo's fill color (read via JS, not CSS cascade — see spinner.tsx getColor())."
+          "docs": "Overrides the animated logo's fill color (read via JS from the cascade — see spinner.tsx getColor())."
         },
         {
           "name": "--spinner-animation-duration",
@@ -77661,7 +79309,7 @@
           "mutable": false,
           "attr": "invalid",
           "reflectToAttr": true,
-          "docs": "If `true` the component gets a invalid style.",
+          "docs": "If `true` the component gets a invalid style. On dark backgrounds, combine it with `inverted` for a danger color readable there.",
           "docsTags": [
             {
               "name": "default",
@@ -78210,6 +79858,32 @@
             "Text",
             "Color",
             "InvertedDisabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Text / Color / InvertedDanger",
+          "cssVarName": "--ds-text-color-inverteddanger",
+          "value": "{🔗 Alias.🔤 Text.Color.InvertedDanger}",
+          "nativeValue": "#F05D4D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddanger",
+              "figmaName": "Alias / Text / Color / InvertedDanger"
+            },
+            {
+              "cssVar": "--ds-text-color-inverteddanger",
+              "figmaName": "Component / Text / Color / InvertedDanger"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Text",
+            "Color",
+            "InvertedDanger"
           ]
         },
         {
@@ -80555,6 +82229,10 @@
           "docs": "Box shadow of the toast."
         },
         {
+          "name": "--toast-glow",
+          "docs": "Light glow around the toast, so it lifts off dark backgrounds."
+        },
+        {
           "name": "--toast-radius",
           "docs": "Border radius of the toast."
         },
@@ -80705,16 +82383,20 @@
         {
           "name": "🧩 Component / Toast / Primary / Color / Background",
           "cssVarName": "--ds-toast-primary-color-background",
-          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
-          "nativeValue": "#F6F6F6",
+          "value": "{🧩 Component.Toast.Color.Background}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-grey-1",
-              "figmaName": "Global / Color / Grey / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-greylight",
-              "figmaName": "Alias / Surface / GreyLight"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
+            },
+            {
+              "cssVar": "--ds-toast-color-background",
+              "figmaName": "Component / Toast / Color / Background"
             },
             {
               "cssVar": "--ds-toast-primary-color-background",
@@ -80732,16 +82414,20 @@
         {
           "name": "🧩 Component / Toast / Primary / Color / Heading",
           "cssVarName": "--ds-toast-primary-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
-          "nativeValue": "#000D6E",
+          "value": "{🧩 Component.Toast.Color.Heading}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-toast-color-heading",
+              "figmaName": "Component / Toast / Color / Heading"
             },
             {
               "cssVar": "--ds-toast-primary-color-heading",
@@ -80759,20 +82445,20 @@
         {
           "name": "🧩 Component / Toast / Primary / Color / Body",
           "cssVarName": "--ds-toast-primary-color-body",
-          "value": "{🔗 Alias.🎨 Surface.OnGreyLight}",
-          "nativeValue": "#000D6E",
+          "value": "{🧩 Component.Toast.Color.Body}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
-              "cssVar": "--ds-surface-ongreylight",
-              "figmaName": "Alias / Surface / OnGreyLight"
+              "cssVar": "--ds-toast-color-body",
+              "figmaName": "Component / Toast / Color / Body"
             },
             {
               "cssVar": "--ds-toast-primary-color-body",
@@ -80790,12 +82476,16 @@
         {
           "name": "🧩 Component / Toast / Primary / Border",
           "cssVarName": "--ds-toast-primary-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
+          "value": "{🧩 Component.Toast.Border}",
           "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
           "inheritance": [
             {
               "cssVar": "--ds-border-composite-none",
               "figmaName": "Alias / Border / Composite / None"
+            },
+            {
+              "cssVar": "--ds-toast-border",
+              "figmaName": "Component / Toast / Border"
             },
             {
               "cssVar": "--ds-toast-primary-border",
@@ -80812,16 +82502,20 @@
         {
           "name": "🧩 Component / Toast / Primary / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-primary-progress-track-color-background",
-          "value": "{🔗 Alias.🎨 Surface.PrimarySubtle}",
-          "nativeValue": "#CCCFE2",
+          "value": "{🧩 Component.Toast.Info.Progress.Track.Color.Background}",
+          "nativeValue": "#656EA8",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-1b",
-              "figmaName": "Global / Color / Primary / 1B"
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
             },
             {
-              "cssVar": "--ds-surface-primarysubtle",
-              "figmaName": "Alias / Surface / PrimarySubtle"
+              "cssVar": "--ds-surface-primarylight",
+              "figmaName": "Alias / Surface / PrimaryLight"
+            },
+            {
+              "cssVar": "--ds-toast-info-progress-track-color-background",
+              "figmaName": "Component / Toast / Info / Progress / Track / Color / Background"
             },
             {
               "cssVar": "--ds-toast-primary-progress-track-color-background",
@@ -80841,16 +82535,20 @@
         {
           "name": "🧩 Component / Toast / Primary / Progress / Bar / Color / Background",
           "cssVarName": "--ds-toast-primary-progress-bar-color-background",
-          "value": "{🔗 Alias.🎨 Surface.Primary}",
-          "nativeValue": "#000D6E",
+          "value": "{🧩 Component.Toast.Info.Progress.Bar.Color.Background}",
+          "nativeValue": "#B3B6D4",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-primary-2",
+              "figmaName": "Global / Color / Primary / 2"
             },
             {
-              "cssVar": "--ds-surface-primary",
-              "figmaName": "Alias / Surface / Primary"
+              "cssVar": "--ds-surface-primarymuted",
+              "figmaName": "Alias / Surface / PrimaryMuted"
+            },
+            {
+              "cssVar": "--ds-toast-info-progress-bar-color-background",
+              "figmaName": "Component / Toast / Info / Progress / Bar / Color / Background"
             },
             {
               "cssVar": "--ds-toast-primary-progress-bar-color-background",
@@ -80870,16 +82568,20 @@
         {
           "name": "🧩 Component / Toast / Success / Color / Background",
           "cssVarName": "--ds-toast-success-color-background",
-          "value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
-          "nativeValue": "#E8F3EC",
+          "value": "{🧩 Component.Toast.Color.Background}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-1",
-              "figmaName": "Global / Color / Success / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-successlighter",
-              "figmaName": "Alias / Surface / SuccessLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
+            },
+            {
+              "cssVar": "--ds-toast-color-background",
+              "figmaName": "Component / Toast / Color / Background"
             },
             {
               "cssVar": "--ds-toast-success-color-background",
@@ -80897,16 +82599,20 @@
         {
           "name": "🧩 Component / Toast / Success / Color / Heading",
           "cssVarName": "--ds-toast-success-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Success}",
-          "nativeValue": "#116B34",
+          "value": "{🧩 Component.Toast.Color.Heading}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-5",
-              "figmaName": "Global / Color / Success / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-success",
-              "figmaName": "Alias / Text / Color / Success"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-toast-color-heading",
+              "figmaName": "Component / Toast / Color / Heading"
             },
             {
               "cssVar": "--ds-toast-success-color-heading",
@@ -80924,20 +82630,20 @@
         {
           "name": "🧩 Component / Toast / Success / Color / Body",
           "cssVarName": "--ds-toast-success-color-body",
-          "value": "{🔗 Alias.🎨 Surface.OnSuccessLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🧩 Component.Toast.Color.Body}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
-              "cssVar": "--ds-surface-onsuccesslighter",
-              "figmaName": "Alias / Surface / OnSuccessLighter"
+              "cssVar": "--ds-toast-color-body",
+              "figmaName": "Component / Toast / Color / Body"
             },
             {
               "cssVar": "--ds-toast-success-color-body",
@@ -80953,14 +82659,45 @@
           ]
         },
         {
+          "name": "🧩 Component / Toast / Success / Color / Icon",
+          "cssVarName": "--ds-toast-success-color-icon",
+          "value": "{🔗 Alias.🎨 Surface.Success}",
+          "nativeValue": "#5BAB7A",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-3",
+              "figmaName": "Global / Color / Success / 3"
+            },
+            {
+              "cssVar": "--ds-surface-success",
+              "figmaName": "Alias / Surface / Success"
+            },
+            {
+              "cssVar": "--ds-toast-success-color-icon",
+              "figmaName": "Component / Toast / Success / Color / Icon"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Success",
+            "Color",
+            "Icon"
+          ]
+        },
+        {
           "name": "🧩 Component / Toast / Success / Border",
           "cssVarName": "--ds-toast-success-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
+          "value": "{🧩 Component.Toast.Border}",
           "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
           "inheritance": [
             {
               "cssVar": "--ds-border-composite-none",
               "figmaName": "Alias / Border / Composite / None"
+            },
+            {
+              "cssVar": "--ds-toast-border",
+              "figmaName": "Component / Toast / Border"
             },
             {
               "cssVar": "--ds-toast-success-border",
@@ -80977,16 +82714,16 @@
         {
           "name": "🧩 Component / Toast / Success / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-success-progress-track-color-background",
-          "value": "{🔗 Alias.🎨 Surface.SuccessLight}",
-          "nativeValue": "#A1CFB3",
+          "value": "{🔗 Alias.🎨 Surface.SuccessDarker}",
+          "nativeValue": "#116B34",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-2",
-              "figmaName": "Global / Color / Success / 2"
+              "cssVar": "--ds-color-success-5",
+              "figmaName": "Global / Color / Success / 5"
             },
             {
-              "cssVar": "--ds-surface-successlight",
-              "figmaName": "Alias / Surface / SuccessLight"
+              "cssVar": "--ds-surface-successdarker",
+              "figmaName": "Alias / Surface / SuccessDarker"
             },
             {
               "cssVar": "--ds-toast-success-progress-track-color-background",
@@ -81006,16 +82743,16 @@
         {
           "name": "🧩 Component / Toast / Success / Progress / Bar / Color / Background",
           "cssVarName": "--ds-toast-success-progress-bar-color-background",
-          "value": "{🔗 Alias.🎨 Surface.SuccessDarkest}",
-          "nativeValue": "#0B5227",
+          "value": "{🔗 Alias.🎨 Surface.Success}",
+          "nativeValue": "#5BAB7A",
           "inheritance": [
             {
-              "cssVar": "--ds-color-success-6",
-              "figmaName": "Global / Color / Success / 6"
+              "cssVar": "--ds-color-success-3",
+              "figmaName": "Global / Color / Success / 3"
             },
             {
-              "cssVar": "--ds-surface-successdarkest",
-              "figmaName": "Alias / Surface / SuccessDarkest"
+              "cssVar": "--ds-surface-success",
+              "figmaName": "Alias / Surface / Success"
             },
             {
               "cssVar": "--ds-toast-success-progress-bar-color-background",
@@ -81035,12 +82772,16 @@
         {
           "name": "🧩 Component / Toast / Info / Border",
           "cssVarName": "--ds-toast-info-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
+          "value": "{🧩 Component.Toast.Border}",
           "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
           "inheritance": [
             {
               "cssVar": "--ds-border-composite-none",
               "figmaName": "Alias / Border / Composite / None"
+            },
+            {
+              "cssVar": "--ds-toast-border",
+              "figmaName": "Component / Toast / Border"
             },
             {
               "cssVar": "--ds-toast-info-border",
@@ -81057,16 +82798,20 @@
         {
           "name": "🧩 Component / Toast / Info / Color / Background",
           "cssVarName": "--ds-toast-info-color-background",
-          "value": "{🔗 Alias.🎨 Surface.InfoLighter}",
-          "nativeValue": "#E8F1FB",
+          "value": "{🧩 Component.Toast.Color.Background}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-1",
-              "figmaName": "Global / Color / Info / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-infolighter",
-              "figmaName": "Alias / Surface / InfoLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
+            },
+            {
+              "cssVar": "--ds-toast-color-background",
+              "figmaName": "Component / Toast / Color / Background"
             },
             {
               "cssVar": "--ds-toast-info-color-background",
@@ -81084,16 +82829,20 @@
         {
           "name": "🧩 Component / Toast / Info / Color / Heading",
           "cssVarName": "--ds-toast-info-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Info}",
-          "nativeValue": "#155BA3",
+          "value": "{🧩 Component.Toast.Color.Heading}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-5",
-              "figmaName": "Global / Color / Info / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-info",
-              "figmaName": "Alias / Text / Color / Info"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-toast-color-heading",
+              "figmaName": "Component / Toast / Color / Heading"
             },
             {
               "cssVar": "--ds-toast-info-color-heading",
@@ -81111,20 +82860,20 @@
         {
           "name": "🧩 Component / Toast / Info / Color / Body",
           "cssVarName": "--ds-toast-info-color-body",
-          "value": "{🔗 Alias.🎨 Surface.OnInfoLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🧩 Component.Toast.Color.Body}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
-              "cssVar": "--ds-surface-oninfolighter",
-              "figmaName": "Alias / Surface / OnInfoLighter"
+              "cssVar": "--ds-toast-color-body",
+              "figmaName": "Component / Toast / Color / Body"
             },
             {
               "cssVar": "--ds-toast-info-color-body",
@@ -81140,18 +82889,45 @@
           ]
         },
         {
-          "name": "🧩 Component / Toast / Info / Progress / Track / Color / Background",
-          "cssVarName": "--ds-toast-info-progress-track-color-background",
-          "value": "{🔗 Alias.🎨 Surface.InfoLight}",
-          "nativeValue": "#A4C9ED",
+          "name": "🧩 Component / Toast / Info / Color / Icon",
+          "cssVarName": "--ds-toast-info-color-icon",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+          "nativeValue": "#B3B6D4",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-2",
-              "figmaName": "Global / Color / Info / 2"
+              "cssVar": "--ds-color-primary-2",
+              "figmaName": "Global / Color / Primary / 2"
             },
             {
-              "cssVar": "--ds-surface-infolight",
-              "figmaName": "Alias / Surface / InfoLight"
+              "cssVar": "--ds-surface-primarymuted",
+              "figmaName": "Alias / Surface / PrimaryMuted"
+            },
+            {
+              "cssVar": "--ds-toast-info-color-icon",
+              "figmaName": "Component / Toast / Info / Color / Icon"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Info",
+            "Color",
+            "Icon"
+          ]
+        },
+        {
+          "name": "🧩 Component / Toast / Info / Progress / Track / Color / Background",
+          "cssVarName": "--ds-toast-info-progress-track-color-background",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryLight}",
+          "nativeValue": "#656EA8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
+            },
+            {
+              "cssVar": "--ds-surface-primarylight",
+              "figmaName": "Alias / Surface / PrimaryLight"
             },
             {
               "cssVar": "--ds-toast-info-progress-track-color-background",
@@ -81171,16 +82947,16 @@
         {
           "name": "🧩 Component / Toast / Info / Progress / Bar / Color / Background",
           "cssVarName": "--ds-toast-info-progress-bar-color-background",
-          "value": "{🔗 Alias.🎨 Surface.InfoDarkest}",
-          "nativeValue": "#0E457B",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryMuted}",
+          "nativeValue": "#B3B6D4",
           "inheritance": [
             {
-              "cssVar": "--ds-color-info-6",
-              "figmaName": "Global / Color / Info / 6"
+              "cssVar": "--ds-color-primary-2",
+              "figmaName": "Global / Color / Primary / 2"
             },
             {
-              "cssVar": "--ds-surface-infodarkest",
-              "figmaName": "Alias / Surface / InfoDarkest"
+              "cssVar": "--ds-surface-primarymuted",
+              "figmaName": "Alias / Surface / PrimaryMuted"
             },
             {
               "cssVar": "--ds-toast-info-progress-bar-color-background",
@@ -81200,16 +82976,20 @@
         {
           "name": "🧩 Component / Toast / Warning / Color / Background",
           "cssVarName": "--ds-toast-warning-color-background",
-          "value": "{🔗 Alias.🎨 Surface.WarningLighter}",
-          "nativeValue": "#FFF9E8",
+          "value": "{🧩 Component.Toast.Color.Background}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-1",
-              "figmaName": "Global / Color / Warning / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-warninglighter",
-              "figmaName": "Alias / Surface / WarningLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
+            },
+            {
+              "cssVar": "--ds-toast-color-background",
+              "figmaName": "Component / Toast / Color / Background"
             },
             {
               "cssVar": "--ds-toast-warning-color-background",
@@ -81227,20 +83007,20 @@
         {
           "name": "🧩 Component / Toast / Warning / Color / Body",
           "cssVarName": "--ds-toast-warning-color-body",
-          "value": "{🔗 Alias.🎨 Surface.OnWarningLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🧩 Component.Toast.Color.Body}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
-              "cssVar": "--ds-surface-onwarninglighter",
-              "figmaName": "Alias / Surface / OnWarningLighter"
+              "cssVar": "--ds-toast-color-body",
+              "figmaName": "Component / Toast / Color / Body"
             },
             {
               "cssVar": "--ds-toast-warning-color-body",
@@ -81258,16 +83038,20 @@
         {
           "name": "🧩 Component / Toast / Warning / Color / Heading",
           "cssVarName": "--ds-toast-warning-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
-          "nativeValue": "#7D4A0D",
+          "value": "{🧩 Component.Toast.Color.Heading}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-6b",
-              "figmaName": "Global / Color / Warning / 6B"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-warning",
-              "figmaName": "Alias / Text / Color / Warning"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-toast-color-heading",
+              "figmaName": "Component / Toast / Color / Heading"
             },
             {
               "cssVar": "--ds-toast-warning-color-heading",
@@ -81283,14 +83067,45 @@
           ]
         },
         {
+          "name": "🧩 Component / Toast / Warning / Color / Icon",
+          "cssVarName": "--ds-toast-warning-color-icon",
+          "value": "{🔗 Alias.🎨 Surface.WarningDark}",
+          "nativeValue": "#FFBE19",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-4",
+              "figmaName": "Global / Color / Warning / 4"
+            },
+            {
+              "cssVar": "--ds-surface-warningdark",
+              "figmaName": "Alias / Surface / WarningDark"
+            },
+            {
+              "cssVar": "--ds-toast-warning-color-icon",
+              "figmaName": "Component / Toast / Warning / Color / Icon"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Warning",
+            "Color",
+            "Icon"
+          ]
+        },
+        {
           "name": "🧩 Component / Toast / Warning / Border",
           "cssVarName": "--ds-toast-warning-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
+          "value": "{🧩 Component.Toast.Border}",
           "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
           "inheritance": [
             {
               "cssVar": "--ds-border-composite-none",
               "figmaName": "Alias / Border / Composite / None"
+            },
+            {
+              "cssVar": "--ds-toast-border",
+              "figmaName": "Component / Toast / Border"
             },
             {
               "cssVar": "--ds-toast-warning-border",
@@ -81307,16 +83122,16 @@
         {
           "name": "🧩 Component / Toast / Warning / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-warning-progress-track-color-background",
-          "value": "{🔗 Alias.🎨 Surface.WarningLight}",
-          "nativeValue": "#FFE5A3",
+          "value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
+          "nativeValue": "#C97612",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-2",
-              "figmaName": "Global / Color / Warning / 2"
+              "cssVar": "--ds-color-warning-6",
+              "figmaName": "Global / Color / Warning / 6"
             },
             {
-              "cssVar": "--ds-surface-warninglight",
-              "figmaName": "Alias / Surface / WarningLight"
+              "cssVar": "--ds-surface-warningdarkest",
+              "figmaName": "Alias / Surface / WarningDarkest"
             },
             {
               "cssVar": "--ds-toast-warning-progress-track-color-background",
@@ -81336,16 +83151,16 @@
         {
           "name": "🧩 Component / Toast / Warning / Progress / Bar / Color / Background",
           "cssVarName": "--ds-toast-warning-progress-bar-color-background",
-          "value": "{🔗 Alias.🎨 Surface.WarningDarkest}",
-          "nativeValue": "#C97612",
+          "value": "{🔗 Alias.🎨 Surface.WarningDark}",
+          "nativeValue": "#FFBE19",
           "inheritance": [
             {
-              "cssVar": "--ds-color-warning-6",
-              "figmaName": "Global / Color / Warning / 6"
+              "cssVar": "--ds-color-warning-4",
+              "figmaName": "Global / Color / Warning / 4"
             },
             {
-              "cssVar": "--ds-surface-warningdarkest",
-              "figmaName": "Alias / Surface / WarningDarkest"
+              "cssVar": "--ds-surface-warningdark",
+              "figmaName": "Alias / Surface / WarningDark"
             },
             {
               "cssVar": "--ds-toast-warning-progress-bar-color-background",
@@ -81365,16 +83180,20 @@
         {
           "name": "🧩 Component / Toast / Danger / Color / Background",
           "cssVarName": "--ds-toast-danger-color-background",
-          "value": "{🔗 Alias.🎨 Surface.DangerLighter}",
-          "nativeValue": "#FCE8E6",
+          "value": "{🧩 Component.Toast.Color.Background}",
+          "nativeValue": "#000739",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-1",
-              "figmaName": "Global / Color / Danger / 1"
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
             },
             {
-              "cssVar": "--ds-surface-dangerlighter",
-              "figmaName": "Alias / Surface / DangerLighter"
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
+            },
+            {
+              "cssVar": "--ds-toast-color-background",
+              "figmaName": "Component / Toast / Color / Background"
             },
             {
               "cssVar": "--ds-toast-danger-color-background",
@@ -81392,16 +83211,20 @@
         {
           "name": "🧩 Component / Toast / Danger / Color / Heading",
           "cssVarName": "--ds-toast-danger-color-heading",
-          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
-          "nativeValue": "#CB1501",
+          "value": "{🧩 Component.Toast.Color.Heading}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-5",
-              "figmaName": "Global / Color / Danger / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-danger",
-              "figmaName": "Alias / Text / Color / Danger"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-toast-color-heading",
+              "figmaName": "Component / Toast / Color / Heading"
             },
             {
               "cssVar": "--ds-toast-danger-color-heading",
@@ -81419,20 +83242,20 @@
         {
           "name": "🧩 Component / Toast / Danger / Color / Body",
           "cssVarName": "--ds-toast-danger-color-body",
-          "value": "{🔗 Alias.🎨 Surface.OnDangerLighter}",
-          "nativeValue": "#000D6E",
+          "value": "{🧩 Component.Toast.Color.Body}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-5",
-              "figmaName": "Global / Color / Primary / 5"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-text-color-primary",
-              "figmaName": "Alias / Text / Color / Primary"
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
             },
             {
-              "cssVar": "--ds-surface-ondangerlighter",
-              "figmaName": "Alias / Surface / OnDangerLighter"
+              "cssVar": "--ds-toast-color-body",
+              "figmaName": "Component / Toast / Color / Body"
             },
             {
               "cssVar": "--ds-toast-danger-color-body",
@@ -81448,14 +83271,45 @@
           ]
         },
         {
+          "name": "🧩 Component / Toast / Danger / Color / Icon",
+          "cssVarName": "--ds-toast-danger-color-icon",
+          "value": "{🔗 Alias.🎨 Surface.Danger}",
+          "nativeValue": "#F05D4D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
+            },
+            {
+              "cssVar": "--ds-surface-danger",
+              "figmaName": "Alias / Surface / Danger"
+            },
+            {
+              "cssVar": "--ds-toast-danger-color-icon",
+              "figmaName": "Component / Toast / Danger / Color / Icon"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Danger",
+            "Color",
+            "Icon"
+          ]
+        },
+        {
           "name": "🧩 Component / Toast / Danger / Border",
           "cssVarName": "--ds-toast-danger-border",
-          "value": "{🔗 Alias.▭ Border.Composite.None}",
+          "value": "{🧩 Component.Toast.Border}",
           "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
           "inheritance": [
             {
               "cssVar": "--ds-border-composite-none",
               "figmaName": "Alias / Border / Composite / None"
+            },
+            {
+              "cssVar": "--ds-toast-border",
+              "figmaName": "Component / Toast / Border"
             },
             {
               "cssVar": "--ds-toast-danger-border",
@@ -81472,16 +83326,16 @@
         {
           "name": "🧩 Component / Toast / Danger / Progress / Track / Color / Background",
           "cssVarName": "--ds-toast-danger-progress-track-color-background",
-          "value": "{🔗 Alias.🎨 Surface.DangerLight}",
-          "nativeValue": "#F7A299",
+          "value": "{🔗 Alias.🎨 Surface.DangerDarkest}",
+          "nativeValue": "#A01100",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-2",
-              "figmaName": "Global / Color / Danger / 2"
+              "cssVar": "--ds-color-danger-6",
+              "figmaName": "Global / Color / Danger / 6"
             },
             {
-              "cssVar": "--ds-surface-dangerlight",
-              "figmaName": "Alias / Surface / DangerLight"
+              "cssVar": "--ds-surface-dangerdarkest",
+              "figmaName": "Alias / Surface / DangerDarkest"
             },
             {
               "cssVar": "--ds-toast-danger-progress-track-color-background",
@@ -81501,16 +83355,16 @@
         {
           "name": "🧩 Component / Toast / Danger / Progress / Bar / Color / Background",
           "cssVarName": "--ds-toast-danger-progress-bar-color-background",
-          "value": "{🔗 Alias.🎨 Surface.DangerDarkest}",
-          "nativeValue": "#A01100",
+          "value": "{🔗 Alias.🎨 Surface.Danger}",
+          "nativeValue": "#F05D4D",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-6",
-              "figmaName": "Global / Color / Danger / 6"
+              "cssVar": "--ds-color-danger-3",
+              "figmaName": "Global / Color / Danger / 3"
             },
             {
-              "cssVar": "--ds-surface-dangerdarkest",
-              "figmaName": "Alias / Surface / DangerDarkest"
+              "cssVar": "--ds-surface-danger",
+              "figmaName": "Alias / Surface / Danger"
             },
             {
               "cssVar": "--ds-toast-danger-progress-bar-color-background",
@@ -81693,6 +83547,130 @@
             "🧩 Component",
             "Toast",
             "Shadow"
+          ]
+        },
+        {
+          "name": "🧩 Component / Toast / Color / Background",
+          "cssVarName": "--ds-toast-color-background",
+          "value": "{🔗 Alias.🎨 Surface.PrimaryDarkest}",
+          "nativeValue": "#000739",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
+            },
+            {
+              "cssVar": "--ds-surface-primarydarkest",
+              "figmaName": "Alias / Surface / PrimaryDarkest"
+            },
+            {
+              "cssVar": "--ds-toast-color-background",
+              "figmaName": "Component / Toast / Color / Background"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Color",
+            "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Toast / Color / Heading",
+          "cssVarName": "--ds-toast-color-heading",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-toast-color-heading",
+              "figmaName": "Component / Toast / Color / Heading"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Color",
+            "Heading"
+          ]
+        },
+        {
+          "name": "🧩 Component / Toast / Color / Body",
+          "cssVarName": "--ds-toast-color-body",
+          "value": "{🔗 Alias.🔤 Text.Color.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-text-color-white",
+              "figmaName": "Alias / Text / Color / White"
+            },
+            {
+              "cssVar": "--ds-toast-color-body",
+              "figmaName": "Component / Toast / Color / Body"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Color",
+            "Body"
+          ]
+        },
+        {
+          "name": "🧩 Component / Toast / Border",
+          "cssVarName": "--ds-toast-border",
+          "value": "{🔗 Alias.▭ Border.Composite.None}",
+          "nativeValue": "{\"color\":\"{🌐 Global.🌈 Color.Neutral}\",\"width\":{\"value\":0,\"unit\":\"rem\"},\"style\":\"{🔗 Alias.▭ Border.Style.Solid}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-border-composite-none",
+              "figmaName": "Alias / Border / Composite / None"
+            },
+            {
+              "cssVar": "--ds-toast-border",
+              "figmaName": "Component / Toast / Border"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Border"
+          ]
+        },
+        {
+          "name": "🧩 Component / Toast / Glow",
+          "cssVarName": "--ds-toast-glow",
+          "value": "{🔗 Alias.🌓 Shadow.Box.Glow}",
+          "nativeValue": "{\"color\":{\"colorSpace\":\"srgb\",\"components\":[1,1,1],\"alpha\":0.5,\"hex\":\"#FFFFFF\"},\"offsetX\":{\"value\":0,\"unit\":\"rem\"},\"offsetY\":{\"value\":0,\"unit\":\"rem\"},\"blur\":{\"value\":1.5,\"unit\":\"rem\"},\"spread\":{\"value\":0.25,\"unit\":\"rem\"}}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-elevation-shadow-glow",
+              "figmaName": "Global / Elevation / Shadow / Glow"
+            },
+            {
+              "cssVar": "--ds-shadow-box-glow",
+              "figmaName": "Alias / Shadow / Box / Glow"
+            },
+            {
+              "cssVar": "--ds-toast-glow",
+              "figmaName": "Component / Toast / Glow"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Toast",
+            "Glow"
           ]
         }
       ],
@@ -83813,6 +85791,10 @@
         {
           "name": "part",
           "text": "content - The inner content wrapper element."
+        },
+        {
+          "name": "part",
+          "text": "arrow - The arrow indicator, rendered when `arrow` is set."
         }
       ],
       "encapsulation": "shadow",
@@ -83834,6 +85816,35 @@
         ]
       },
       "props": [
+        {
+          "name": "arrow",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "arrow",
+          "reflectToAttr": false,
+          "docs": "If `true`, renders a small arrow pointing from the tooltip toward its trigger.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
         {
           "name": "contentWidth",
           "type": "number | undefined",
@@ -84219,6 +86230,10 @@
           "docs": "Text transform of the tooltip text."
         },
         {
+          "name": "--tooltip-arrow-size",
+          "docs": "Size of the arrow indicator (rendered with the `arrow` prop)."
+        },
+        {
           "name": "--tooltip-z-index",
           "docs": "Z-index of the tooltip layer."
         }
@@ -84230,6 +86245,10 @@
         }
       ],
       "parts": [
+        {
+          "name": "arrow",
+          "docs": "The arrow indicator, rendered when `arrow` is set."
+        },
         {
           "name": "container",
           "docs": "The floating tooltip container element."
@@ -84520,6 +86539,32 @@
             "🧩 Component",
             "Tooltip",
             "Gutter"
+          ]
+        },
+        {
+          "name": "🧩 Component / Tooltip / Arrow / Size",
+          "cssVarName": "--ds-tooltip-arrow-size",
+          "value": "{🔗 Alias.📏 Size.Arrow.Base}",
+          "nativeValue": "{\"value\":8,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-8",
+              "figmaName": "Global / Dimension / Size / 8"
+            },
+            {
+              "cssVar": "--ds-size-arrow-base",
+              "figmaName": "Alias / Size / Arrow / Base"
+            },
+            {
+              "cssVar": "--ds-tooltip-arrow-size",
+              "figmaName": "Component / Tooltip / Arrow / Size"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Tooltip",
+            "Arrow",
+            "Size"
           ]
         }
       ],
@@ -85200,6 +87245,26 @@
       "docstring": "",
       "path": "src/components/overlays/popup/popup.interfaces.ts"
     },
+    "src/components/indicators/hint/hint.interfaces.ts::HintColor": {
+      "declaration": "\"success\" | \"warning\" | \"danger\" | \"info\"",
+      "docstring": "",
+      "path": "src/components/indicators/hint/hint.interfaces.ts"
+    },
+    "src/components/indicators/notification/notification.interfaces.ts::NotificationColor": {
+      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | \"outline-default\"",
+      "docstring": "",
+      "path": "src/components/indicators/notification/notification.interfaces.ts"
+    },
+    "src/components/indicators/notification/notification.interfaces.ts::NotificationSize": {
+      "declaration": "\"sm\"",
+      "docstring": "",
+      "path": "src/components/indicators/notification/notification.interfaces.ts"
+    },
+    "src/components/indicators/notification/notification.interfaces.ts::NotificationCloseClickDetail": {
+      "declaration": "export type NotificationCloseClickDetail = MouseEvent",
+      "docstring": "",
+      "path": "src/components/indicators/notification/notification.interfaces.ts"
+    },
     "src/components/indicators/progress-bar/progress-bar.interfaces.ts::ProgressBarBackground": {
       "declaration": "\"light\" | \"dark\"",
       "docstring": "",
@@ -85341,7 +87406,7 @@
       "path": "src/components/navigation/tabs/tabs.interfaces.ts"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::AlertContainerSize": {
-      "declaration": "\"fluid\" | \"compact\" | \"detail-page\" | \"blog-page\" | \"wide\"",
+      "declaration": "\"default\" | \"fluid\" | \"compact\"",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -85351,7 +87416,7 @@
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::Alert": {
-      "declaration": "{\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
+      "declaration": "{\n  /**\n   * Layout container size the toast's max-width follows (`default`, `fluid`, `compact`). Set on the shared toast\n   * container, so the last `create()` call wins. Toast only; snackbars ignore it.\n   * @default 'default'\n   */\n  container?: AlertContainerSize\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -85419,21 +87484,6 @@
       "declaration": "export interface ModalDismissDetail {\n  data?: unknown\n  role?: string\n}",
       "docstring": "",
       "path": "src/components/overlays/modal/modal.interfaces.ts"
-    },
-    "src/components/overlays/notification/notification.interfaces.ts::NotificationColor": {
-      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | \"outline-default\"",
-      "docstring": "",
-      "path": "src/components/overlays/notification/notification.interfaces.ts"
-    },
-    "src/components/overlays/notification/notification.interfaces.ts::NotificationSize": {
-      "declaration": "\"sm\"",
-      "docstring": "",
-      "path": "src/components/overlays/notification/notification.interfaces.ts"
-    },
-    "src/components/overlays/notification/notification.interfaces.ts::NotificationCloseClickDetail": {
-      "declaration": "export type NotificationCloseClickDetail = MouseEvent",
-      "docstring": "",
-      "path": "src/components/overlays/notification/notification.interfaces.ts"
     },
     "src/components/overlays/popup/popup.interfaces.ts::PopupRole": {
       "declaration": "\"dialog\" | \"menu\" | \"listbox\" | \"tree\" | \"grid\"",

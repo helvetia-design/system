@@ -52,7 +52,7 @@ test('ds-phone-input renders and fires dsInput with an E.164 value', async ({ pa
 
   // Regression coverage for a bundler incompatibility in Stencil's `resourcesUrl` auto-detection that
   // used to crash this component's render entirely under Vite (`TypeError: Invalid base URL`) — see
-  // docs/adr/0033-ds-phone-input-bundled-svg-flags.md, which removed the runtime asset path this
+  // docs/adr/0051-ds-phone-input-bundled-svg-flags.md, which removed the runtime asset path this
   // crash came from entirely.
   await expect(nativeInput).toHaveValue('79 123 45 67')
 

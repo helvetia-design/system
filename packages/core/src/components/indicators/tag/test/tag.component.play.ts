@@ -1,4 +1,4 @@
-import { DsTag, expect, test } from '@helvetia-design/playwright'
+import { DsTag, expect, expectSameComputedStyle, test } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should have a default slot', async ({ page }) => {
@@ -122,5 +122,19 @@ test.describe('tag group', () => {
         .map(tag => tag.textContent),
     )
     expect(assigned).toEqual(['One', 'Two'])
+  })
+})
+
+test.describe('inverted surface', () => {
+  test('should keep its close in the tag look inside a dark surface', async ({ page }) => {
+    await page.mount(`
+      <ds-tag id="ref" closable>A</ds-tag>
+      <div style="--ds-surface: inverted"><ds-tag id="auto" closable>A</ds-tag></div>
+    `)
+
+    await expectSameComputedStyle(page.locator('#auto ds-close button'), page.locator('#ref ds-close button'), [
+      '--_close-color-icon',
+      '--_close-color-background-hover',
+    ])
   })
 })

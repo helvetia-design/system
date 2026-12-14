@@ -95,6 +95,16 @@ export class AppComponent {
 
 </AngularFramework>
 
+## On Touch Screens
+
+Below 1024px the options open in a bottom drawer instead of a dropdown. The title stays at the top and only the list scrolls.
+
+With `searchable`, the search field is not focused when the drawer opens, so the on-screen keyboard stays down and the options stay visible. Tapping the field raises the keyboard. Some mobile browsers draw the keyboard over the page. To make the layout shrink above it, add `interactive-widget=resizes-content` to your page's viewport meta tag:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+```
+
 ## When to Use
 
 - Present a list of mutually exclusive options in a form

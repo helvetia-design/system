@@ -90,7 +90,8 @@ component markup and the `/_blob/…` image ids (those belong to the toast deck)
 9. **Proposal.** The chosen option on the real page, then one slide with all its states or
    variants side by side.
 10. **Breaking changes.** What changes for teams, who is affected, the migration. Or one line:
-    no breaking changes.
+    no breaking changes. Below it, each risk with its countermeasure in one line, and "We look
+    at this again when …" with the revisit trigger.
 11. **Key points.** The rules this decision sets for the DS, numbered, plain words.
 
 A topic that spans several components gets one part per component: a dark part cover ("Part 2 ·
