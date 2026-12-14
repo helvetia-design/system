@@ -116,22 +116,21 @@ export function saveImages(root: string, images: string[], now: number): string[
   })
 }
 
-/** The prompt that starts a catalog skill: `/<skill> <arg>`, plus the past run to work on. Throws on missing or odd input. */
-export function skillPrompt(script: Script, input: { arg?: string; run?: string }, root: string): string {
+/** The prompt that starts a catalog skill: `/<skill> <arg>`. Throws on missing or odd input. */
+export function skillPrompt(script: Script, input: { arg?: string }): string {
   const arg = input.arg?.trim()
   if (script.arg?.required && !arg) throw new Error(`${script.label}: ${script.arg.label} is required`)
   if (arg && (arg.length > 300 || /[\r\n]/.test(arg))) throw new Error('Input must be one line, at most 300 characters')
-  const lines = [`/${script.skill}${arg ? ` ${arg}` : ''}`]
-  if (script.run) {
-    const run = input.run
-    if (!run && script.run.required) throw new Error(`${script.label}: pick a run`)
-    // The id names a file: refuse anything that could leave the boards folder.
-    if (run) {
-      if (!/^[\w-]+$/.test(run) || !existsSync(join(boardsDir(root), `${run}.json`))) throw new Error('Unknown run')
-      lines.push(`Run: session ${run}, board file .playbook/boards/${run}.json. Use it, not this session's board.`)
-    }
-  }
-  return lines.join('\n')
+  return `/${script.skill}${arg ? ` ${arg}` : ''}`
+}
+
+/** `gh pr comment` for a catalog comment: the PR of the current branch. The argument goes into a shell, so a strict whitelist. */
+export function commentCommand(script: Script, arg = ''): string {
+  // Test files are named without the prefix (button.visual.play.ts): ds-button would match nothing.
+  const input = arg.trim().replace(/(^|[\s,])ds-/g, '$1')
+  if (input && !/^[a-z0-9-]+(\s*,\s*[a-z0-9-]+)*( --all)?$/.test(input))
+    throw new Error(`${script.label}: components as name, name … (and --all), lower case`)
+  return `gh pr comment --body '${script.comment}${input ? ` ${input}` : ''}'`
 }
 
 const runningFile = (root: string) => join(root, '.playbook', 'scripts.json')
@@ -339,15 +338,15 @@ export default function activate(orca: OrcaWorkerApi): void {
     return { scripts: SCRIPTS, running: await liveScripts(workspaceId, dir) }
   })
 
-  orca.panels.handle('script.run', async ({ id, arg, run }) => {
+  orca.panels.handle('script.run', async ({ id, arg }) => {
     const script = SCRIPTS.find(s => s.id === id)
     if (!script) throw new Error(`Unknown script: ${id}`)
     const { workspaceId, dir } = await focused()
-    // The command comes from the fixed catalog only, never from the panel; a skill gets validated input.
+    // The command comes from the fixed catalog only, never from the panel; a skill or comment gets validated input.
+    const command = script.comment ? commentCommand(script, arg) : script.command!
     const terminalId = script.skill
-      ? await launchClaude(workspaceId, dir, skillPrompt(script, { arg, run }, dir))
-      : (await orca.host.call('terminal.create', { workspaceId, title: script.label, command: script.command! }))
-          .terminalId
+      ? await launchClaude(workspaceId, dir, skillPrompt(script, { arg }))
+      : (await orca.host.call('terminal.create', { workspaceId, title: script.label, command })).terminalId
     return { running: await liveScripts(workspaceId, dir, { ...readRunning(dir), [id]: terminalId }) }
   })
 

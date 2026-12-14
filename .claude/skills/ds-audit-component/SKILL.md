@@ -1,11 +1,11 @@
 ---
-name: ds-audit-sweep
-description: Use for a health check of many components — a family or all. Audit a11y, tokens, lint, polish and docs in isolated reviewers, draft issues, gate, post. Find, don't fix.
+name: ds-audit-component
+description: Use to check that components meet the DS guidelines — one, a family or all. Audit a11y, tokens, lint, polish and docs in isolated reviewers, draft issues, gate, post. Find, don't fix.
 argument-hint: <component family, list, or "all">
 allowed-tools: Bash(cat:*)
 ---
 
-# ds-audit-sweep
+# ds-audit-component
 
 Run this playbook in the main session for: $ARGUMENTS. **Find, don't fix**: no code, test or
 doc is edited. Findings become issues; fixes run later as `ds-fix` per issue. The `## Steps`
@@ -13,7 +13,7 @@ list is also the status board.
 
 ## Run it
 
-`node scripts/playbook-board/board.mjs start ds-audit-sweep audit-<scope>` prints the steps. No
+`node scripts/playbook-board/board.mjs start ds-audit-component audit-<scope>` prints the steps. No
 dev server. One `reviewer` per audit type per batch, with the batch's component paths, the
 skill and its findings file.
 

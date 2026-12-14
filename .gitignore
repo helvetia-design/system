@@ -159,7 +159,7 @@ docs/superpowers
 # Playbook status board (scripts/playbook-board)
 .playbook
 
-# Downloaded CI Playwright reports (ds-ci-visual-review skill)
+# Downloaded CI Playwright reports (ds-ci-fix skill)
 .ci-reports
 
 # Local clone, not part of the repo

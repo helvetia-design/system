@@ -1669,11 +1669,6 @@
         shield:
           '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
         chev: '<path d="m9 18 6-6-6-6"/>',
-        eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
-        history:
-          '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
-        accessibility:
-          '<circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/>',
         scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/>',
         play: '<path d="M6 3l14 9-14 9V3z"/>',
         book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
@@ -1752,6 +1747,8 @@
         scripts: [],
         // Per tool row: the skill's argument and the past run picked in it.
         scriptInputs: {},
+        // Id of the comment entry whose Run was clicked once: the second click posts it.
+        confirmScript: '',
         running: {},
         scriptError: '',
         graph: null,
@@ -3120,40 +3117,21 @@
           .finally(() => state.tab === 'scripts' && renderScripts(focus))
       }
 
-      /** A skill row's argument field and past-run picker; the values live in state so a redraw keeps them. */
+      /** A skill row's argument field; the value lives in state so a redraw keeps it. */
       function scriptInputs(s) {
-        if (!s.arg && !s.run) return null
+        if (!s.arg) return null
         const mine = (state.scriptInputs[s.id] ||= {})
         return h(
           'div',
           { class: 'script-inputs' },
-          s.arg
-            ? h('input', {
-                'type': 'text',
-                'value': mine.arg || '',
-                'placeholder': s.arg.placeholder,
-                'aria-label': s.arg.label + (s.arg.required ? ' (required)' : ''),
-                'title': s.arg.label,
-                'oninput': event => (mine.arg = event.target.value),
-              })
-            : null,
-          s.run
-            ? h(
-                'select',
-                {
-                  'aria-label': 'Run' + (s.run.required ? ' (required)' : ''),
-                  'onchange': event => (mine.run = event.target.value),
-                },
-                h('option', { value: '' }, boards.length ? 'Pick a run' : 'No runs on this workspace'),
-                boards.map(b =>
-                  h(
-                    'option',
-                    { value: b.id, ...(mine.run === b.id ? { selected: '' } : {}) },
-                    `${b.name} · ${b.component}`,
-                  ),
-                ),
-              )
-            : null,
+          h('input', {
+            'type': 'text',
+            'value': mine.arg || '',
+            'placeholder': s.arg.placeholder,
+            'aria-label': s.arg.label + (s.arg.required ? ' (required)' : ''),
+            'title': s.arg.label,
+            'oninput': event => (mine.arg = event.target.value),
+          }),
         )
       }
 
@@ -3190,7 +3168,7 @@
                           'div',
                           { class: 'script-head' },
                           h('span', { class: 'tt' }, s.label),
-                          h('code', { class: 'cmd' }, s.command || `/${s.skill}`),
+                          h('code', { class: 'cmd' }, s.command || s.comment || `/${s.skill}`),
                           on ? h('span', { class: 'live' }, 'Running') : null,
                         ),
                         h('span', { class: 'td' }, s.description),
@@ -3226,18 +3204,42 @@
                                 icon('stop'),
                               ),
                             ]
-                          : h(
-                              'button',
-                              {
-                                'class': 'btn run-btn',
-                                'type': 'button',
-                                'data-script': `${s.id}-run`,
-                                'aria-label': `Run ${s.label}`,
-                                'onclick': () => scriptAction('script.run', s, `[data-script="${s.id}-show"]`),
-                              },
-                              icon('play'),
-                              'Run',
-                            ),
+                          : state.confirmScript === s.id
+                            ? h(
+                                'button',
+                                {
+                                  'class': 'btn run-btn',
+                                  'type': 'button',
+                                  'data-script': `${s.id}-run`,
+                                  'aria-label': `Confirm: post ${s.comment} on the pull request`,
+                                  'onclick': () => {
+                                    state.confirmScript = ''
+                                    scriptAction('script.run', s, `[data-script="${s.id}-show"]`)
+                                  },
+                                  'onblur': () => {
+                                    state.confirmScript = ''
+                                    renderScripts()
+                                  },
+                                },
+                                icon('play'),
+                                'Post?',
+                              )
+                            : h(
+                                'button',
+                                {
+                                  'class': 'btn run-btn',
+                                  'type': 'button',
+                                  'data-script': `${s.id}-run`,
+                                  'aria-label': s.comment ? `Post ${s.comment} on the pull request` : `Run ${s.label}`,
+                                  'onclick': () => {
+                                    if (!s.comment) return scriptAction('script.run', s, `[data-script="${s.id}-show"]`)
+                                    state.confirmScript = s.id
+                                    renderScripts(`[data-script="${s.id}-run"]`)
+                                  },
+                                },
+                                icon('play'),
+                                s.comment ? 'Post' : 'Run',
+                              ),
                       ),
                     )
                   }),
@@ -3247,7 +3249,7 @@
           h(
             'p',
             { class: 'hint' },
-            'Scripts run in a terminal of the focused workspace, skills in a new Claude session.',
+            'Scripts run in a terminal of the focused workspace, skills in a new Claude session. GitHub entries comment on the branch’s pull request after a second click.',
           ),
         )
         if (focus) view.querySelector(focus)?.focus()

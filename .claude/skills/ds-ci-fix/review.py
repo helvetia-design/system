@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads a downloaded Playwright HTML report (from ds-ci-visual-review) and approves screenshot diffs.
+"""Reads a downloaded Playwright HTML report (from ds-ci-fix) and approves screenshot diffs.
 
   review.py list <reportDir>                 failing screenshots grouped by component (JSON)
   review.py approve <reportDir> <testId>...  copy CI `actual` PNGs over the repo baselines

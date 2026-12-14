@@ -60,12 +60,14 @@ green when done.
     screenshots (drop, paste or choose). The worker saves the screenshots to
     `.playbook/inbox/<timestamp>/` (gitignored) and sends `/<skill> <component>`, the issue,
     notes and the screenshot paths as the prompt.
-  - **Tools** lists what you run around a playbook, in five groups (Run, Review, Build, Audit, Check;
+  - **Tools** lists what you run around a playbook, in six groups (Run, Review, GitHub, Build, Audit, Check;
     the list is `SCRIPTS` in `src/actions.ts`). A shell entry (dev server, Storybook, Toky, the
     builds, and Check: lint, unit tests, format check and spell check in one run) starts its
-    fixed command in a new terminal of the focused workspace. A skill entry (CI visual review,
-    Retro, the accessibility, token and Ponytail audits) starts `/<skill> <input>` in a new Claude
-    session; Retro also asks which past run to work on. A running entry can be shown or stopped,
+    fixed command in a new terminal of the focused workspace. A skill entry (Fix CI, the
+    Ponytail audit) starts `/<skill> <input>` in a new Claude
+    session. A GitHub entry (Snapshot, Preview, Update screenshots) posts its workflow's PR comment
+    on the current branch's PR with `gh pr comment`, after a second click; Update screenshots
+    takes component names, checked against a whitelist. A running entry can be shown or stopped,
     which closes its terminal. Each workspace's running entries are saved to
     `.playbook/scripts.json` (gitignored), so they survive a plugin restart; an entry whose
     terminal is gone drops out.

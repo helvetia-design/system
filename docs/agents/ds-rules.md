@@ -106,7 +106,7 @@ section of it, not a skill of its own.
 - **Visual baselines are approved by a human.** The visual projects exist locally only behind
   `DS_PLAY_VISUAL=1`, which only `play:visual` / `play:update` set — never run either. A visual
   diff is CI's to report; new baselines come from `/ds-test-screenshots`, or from the human's
-  Approve in `ds-ci-visual-review`. Check the look in a
+  Approve in `ds-ci-fix`. Check the look in a
   browser on the dev server.
 - **Fresh styles before tests.** `pnpm styles` when a CSS-only component or any SCSS in
   `packages/styles` changed; the core build is the dev server's.
