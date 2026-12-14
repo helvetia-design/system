@@ -26417,10 +26417,11 @@
           }
         }
       },
-      "AxisLine": {
+      "GuideLine": {
         "Width": {
           "$type": "dimension",
-          "$value": "{🔗 Alias.▭ Border.Width.Hairline}"
+          "$value": "{🔗 Alias.▭ Border.Width.Hairline}",
+          "$description": "Stroke width of the crosshair, reference lines and timeline."
         }
       },
       "GridLine": {

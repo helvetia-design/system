@@ -39,12 +39,12 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   `--line-chart-inactive-opacity` is `Opacity.Full` on purpose, so the highlight is the thicker
   line and nothing dims. A consumer may lower it. Then the consumer owns the contrast of the dimmed
   lines (WCAG 1.4.11, 3:1 on the chart background).
-- **Line colors.** Grid lines use `Border.Color.Grey`. Axis line, reference line and crosshair use
-  `Border.Color.GreyDarker` (Global Grey.5, 4.67:1 on white). The reference label has the tick text
+- **Line colors.** Grid lines use `Border.Color.Grey`. The chart draws no axis lines. Reference
+  line and crosshair use `Border.Color.GreyDarker` (Global Grey.5, 4.67:1 on white). The reference label has the tick text
   color. The timeline selection border and the chart button border use `Border.Color.PrimaryActive`.
-- **Grid and legend.** Grid lines are horizontal only (`showGridLines` switches them). The legend
-  rows are packed with no gap at the 24 px target height (the list items are `display: flex`, so the
-  inline button adds no line-box space). The legend is a filled box, like the ngx-charts legend. It sits below by default with the entries
+- **Grid and legend.** Grid lines are horizontal only (`showGridLines` switches them). Legend
+  entries are 24 px targets, separated by `--line-chart-legend-row-gap` (the list items are
+  `display: flex`, so the inline button adds no line-box space). The legend is a filled box, like the ngx-charts legend. It sits below by default with the entries
   in a row. `legendPosition="right"` gives it a column of 2/12 of the host width, and the plot
   shrinks by that width, also with `view`. The title is a translated "Legend" unless `legendTitle`
   is set; `legend-title=""` hides it. Long names end with an ellipsis; the button keeps the full

@@ -1,6 +1,16 @@
 import type { Locator, Page } from '@playwright/test'
 import { DsLineChart, expect, expectMinTargetSize, test } from '@helvetia-design/playwright'
 
+const systemColor = (page: Page, keyword: string) =>
+  page.evaluate(name => {
+    const probe = document.createElement('div')
+    probe.style.color = name
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  }, keyword)
+
 const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
 
@@ -708,6 +718,15 @@ test.describe('axes', () => {
     await setAttr(chart, 'y-axis', 'false')
     await expect(chart.yAxisGroup).toHaveCount(0)
     await expect(chart.chart).toBeVisible()
+  })
+
+  test('the axes draw tick labels without axis lines or tick marks', async ({ page }) => {
+    await page.mount(mountTwoSeries(''))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    expect(await chart.xTickTexts.count()).toBeGreaterThan(1)
+    await expect(chart.xAxisGroup.locator('line')).toHaveCount(0)
+    await expect(chart.yAxisGroup.locator('line:not(.ds-line-chart__grid-line)')).toHaveCount(0)
+    expect(await chart.gridLines.count()).toBeGreaterThan(0)
   })
 
   test('showGridLines draws grid lines by default and false removes them', async ({ page }) => {
@@ -1845,34 +1864,20 @@ test.describe('forced colors and highlight', () => {
     await page.emulateMedia({ forcedColors: 'active' })
     await page.mount(mountTwoSeries('legend'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const axis = await page.evaluate(() => {
-      const probe = document.createElement('div')
-      probe.style.color = 'CanvasText'
-      document.body.append(probe)
-      const color = getComputedStyle(probe).color
-      probe.remove()
-      return color
-    })
-    await expect(chart.seriesPath('Revenue')).toHaveCSS('stroke', axis)
-    await expect(chart.seriesPath('Costs')).toHaveCSS('stroke', axis)
-    await expect(chart.markers('Costs').first()).toHaveCSS('stroke', axis)
-    await expect(chart.legendItem('Costs').locator('svg line')).toHaveCSS('stroke', axis)
+    const text = await systemColor(page, 'CanvasText')
+    await expect(chart.seriesPath('Revenue')).toHaveCSS('stroke', text)
+    await expect(chart.seriesPath('Costs')).toHaveCSS('stroke', text)
+    await expect(chart.markers('Costs').first()).toHaveCSS('stroke', text)
+    await expect(chart.legendItem('Costs').locator('svg line')).toHaveCSS('stroke', text)
     await chart.hoverPoint('Costs', 1)
-    await expect(chart.tooltip.locator('svg line').first()).toHaveCSS('stroke', axis)
+    await expect(chart.tooltip.locator('svg line').first()).toHaveCSS('stroke', text)
   })
 
   test('the timeline line has a forced-colors override', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' })
     await page.mount(mountTwoSeries('timeline'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const text = await page.evaluate(() => {
-      const probe = document.createElement('div')
-      probe.style.color = 'CanvasText'
-      document.body.append(probe)
-      const color = getComputedStyle(probe).color
-      probe.remove()
-      return color
-    })
+    const text = await systemColor(page, 'CanvasText')
     await expect(chart.el.locator('.ds-line-chart__timeline-line').first()).toHaveCSS('stroke', text)
   })
 
@@ -2516,15 +2521,6 @@ test.describe('timeline thumb focus', () => {
     await page.emulateMedia({ forcedColors: 'active' })
     await page.mount(mountTwoSeries('timeline'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const colorOf = (keyword: string) =>
-      page.evaluate(name => {
-        const probe = document.createElement('div')
-        probe.style.color = name
-        document.body.append(probe)
-        const color = getComputedStyle(probe).color
-        probe.remove()
-        return color
-      }, keyword)
 
     await chart.timelineHandle('start').focus()
     await page.keyboard.press('ArrowRight')
@@ -2532,11 +2528,11 @@ test.describe('timeline thumb focus', () => {
     const thumb = chart.timelineHandle('start')
     await expect(thumb.locator('.ds-line-chart__timeline-focus.ds-line-chart__focus-ring')).toHaveCSS(
       'stroke',
-      await colorOf('Highlight'),
+      await systemColor(page, 'Highlight'),
     )
     await expect(thumb.locator('.ds-line-chart__timeline-focus.ds-line-chart__focus-ring-halo')).toHaveCSS(
       'stroke',
-      await colorOf('Canvas'),
+      await systemColor(page, 'Canvas'),
     )
   })
 })

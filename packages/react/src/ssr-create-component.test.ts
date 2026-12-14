@@ -52,6 +52,20 @@ describe('serializeJsonProps', () => {
     expect(props.customColors).toBe(customColors)
   })
 
+  test.each(['data', 'view', 'scheme', 'customColors', 'activeEntries', 'referenceLines', 'xAxisTicks', 'yAxisTicks'])(
+    'serializes the %s prop of ds-line-chart',
+    name => {
+      expect(serializeJsonProps('ds-line-chart', { [name]: [1] })[name]).toBe('[1]')
+    },
+  )
+
+  test('leaves null and undefined props as they are', () => {
+    expect(serializeJsonProps('ds-line-chart', { data: null, referenceLines: undefined })).toEqual({
+      data: null,
+      referenceLines: undefined,
+    })
+  })
+
   test('leaves props of other components untouched', () => {
     const options = [{ key: 'a', value: 'A' }]
 

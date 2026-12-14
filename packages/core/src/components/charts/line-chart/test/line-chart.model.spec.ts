@@ -116,6 +116,18 @@ describe('buildLineChartModel', () => {
     expect(model.paths[0].line).not.toBe(model.paths[1].line)
   })
 
+  it('sizes the axis label space by the axis label font size', () => {
+    const labelled = { xAxisLabel: 'Month', yAxisLabel: 'CHF' }
+    const small = buildLineChartModel(input({ ...labelled, axisLabelFontSize: 16 }))
+    const large = buildLineChartModel(input({ ...labelled, axisLabelFontSize: 32 }))
+    expect(small.plotHeight - large.plotHeight).toBeCloseTo(24)
+    expect(large.plotLeft - small.plotLeft).toBeCloseTo(24)
+    expect(large.xLabelY - large.plotHeight - (small.xLabelY - small.plotHeight)).toBeCloseTo(4)
+    expect(buildLineChartModel(input(labelled)).plotHeight).toBeCloseTo(
+      buildLineChartModel(input({ ...labelled, axisLabelFontSize: 14 })).plotHeight,
+    )
+  })
+
   it('extends the y domain to the reference lines', () => {
     const model = buildLineChartModel(input({ referenceLines: [{ name: 'Goal', value: 90 }] }))
     expect(model.yDomain[1]).toBe(90)

@@ -17,7 +17,7 @@
  * @prop --line-chart-inactive-opacity: Opacity of series that are not highlighted while another one is.
  * @prop --line-chart-range-opacity: Fill opacity of the min/max range band.
  * @prop --line-chart-marker-size: Size of the series markers.
- * @prop --line-chart-axis-line-width: Stroke width of the crosshair, reference lines and timeline.
+ * @prop --line-chart-guide-line-width: Stroke width of the crosshair, reference lines and timeline.
  * @prop --line-chart-grid-line-color: Color of the grid lines.
  * @prop --line-chart-grid-line-width: Width of the grid lines.
  * @prop --line-chart-tick-font-family: Font family of the tick labels.
@@ -36,13 +36,13 @@
  * @prop --line-chart-axis-label-text-decoration: Text decoration of the axis labels.
  * @prop --line-chart-axis-label-text-transform: Text transform of the axis labels.
  * @prop --line-chart-axis-label-color: Color of the axis labels.
- * @prop --line-chart-legend-font-family: Font family of the legend.
- * @prop --line-chart-legend-font-size: Font size of the legend.
- * @prop --line-chart-legend-font-weight: Font weight of the legend.
- * @prop --line-chart-legend-line-height: Line height of the legend.
- * @prop --line-chart-legend-letter-spacing: Letter spacing of the legend.
- * @prop --line-chart-legend-text-decoration: Text decoration of the legend.
- * @prop --line-chart-legend-text-transform: Text transform of the legend.
+ * @prop --line-chart-legend-font-family: Font family of the legend box, the chart buttons and the data table. Entries and title use the item and title props.
+ * @prop --line-chart-legend-font-size: Font size of the legend box, the chart buttons and the data table.
+ * @prop --line-chart-legend-font-weight: Font weight of the legend box, the chart buttons and the data table.
+ * @prop --line-chart-legend-line-height: Line height of the legend box, the chart buttons and the data table.
+ * @prop --line-chart-legend-letter-spacing: Letter spacing of the legend box, the chart buttons and the data table.
+ * @prop --line-chart-legend-text-decoration: Text decoration of the legend box, the chart buttons and the data table.
+ * @prop --line-chart-legend-text-transform: Text transform of the legend box, the chart buttons and the data table.
  * @prop --line-chart-legend-color: Color of the legend text.
  * @prop --line-chart-legend-gap: Gap between the legend title and entries, and inside one entry.
  * @prop --line-chart-legend-row-gap: Gap between legend entries.
