@@ -198,7 +198,7 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
 
   private renderSocialList(links: AppFooterSocialLink[]) {
     return (
-      <ul class="social-list" aria-label="Social links">
+      <ul class="social-list" aria-label={this.i18n.socialLinks}>
         {links.map(link => (
           <li key={`${link.href}-${link.icon}`}>
             <a
@@ -265,14 +265,14 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
             {textToDisplay && <p class="legal">{textToDisplay}</p>}
 
             {showSocial && (
-              <nav class="social" aria-label="Social navigation">
+              <nav class="social" aria-label={this.i18n.socialNavigation}>
                 <slot name="social-links" />
                 {!hasSocialSlot && configSocial && this.renderSocialList(configSocial)}
               </nav>
             )}
 
             {showLinks && (
-              <nav class="links" aria-label="Footer links">
+              <nav class="links" aria-label={this.i18n.footerLinks}>
                 <slot name="links" />
                 {!hasLinksSlot && configLinks && this.renderLinkList(configLinks, 'link-list')}
               </nav>
