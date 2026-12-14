@@ -234,6 +234,15 @@ export const SCRIPTS: Script[] = [
     arg: { label: 'Folder or package (empty: whole repo)', placeholder: 'packages/core' },
   },
   {
+    id: 'material-gap',
+    label: 'Material gap',
+    skill: 'ds-component-material-gap',
+    icon: 'scan',
+    group: 'Audit',
+    description: 'Compare a component with its Angular Material equivalent: what is missing, with a proposed verdict.',
+    arg: { label: 'Component', placeholder: 'ds-badge', required: true },
+  },
+  {
     id: 'check',
     label: 'Check',
     // format:check, not format: a check must not rewrite files.

@@ -64,7 +64,7 @@ green when done.
     the list is `SCRIPTS` in `src/actions.ts`). A shell entry (dev server, Storybook, Toky, the
     builds, and Check: lint, unit tests, format check and spell check in one run) starts its
     fixed command in a new terminal of the focused workspace. A skill entry (Fix CI, the
-    Ponytail audit) starts `/<skill> <input>` in a new Claude
+    Ponytail audit, Material gap) starts `/<skill> <input>` in a new Claude
     session. A GitHub entry (Snapshot, Preview, Update screenshots) posts its workflow's PR comment
     on the current branch's PR with `gh pr comment`, after a second click; Update screenshots
     takes component names, checked against a whitelist. A running entry can be shown or stopped,
