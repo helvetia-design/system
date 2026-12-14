@@ -31,10 +31,10 @@ describe('playwrightRunProfile', () => {
     expect(names(profile)).toEqual(['♿️ A11Y', '⚙️ Component', '🧬 SSR'])
   })
 
-  it('limits the CI runner to 2 workers, blob and github reporters and all projects', () => {
+  it('limits the CI runner to 4 workers, blob and github reporters and all projects', () => {
     const profile = playwrightRunProfile({ CI: 'true', GITHUB_ACTIONS: 'true' }, projects)
 
-    expect(profile.workers).toBe(2)
+    expect(profile.workers).toBe(4)
     expect(profile.reporter).toEqual([['blob'], ['github']])
     expect(profile.forbidOnly).toBe(true)
     expect(profile.webServerCommand).toBe('node ./web-server.js')
