@@ -66,6 +66,115 @@ test.describe('motion', () => {
   })
 })
 
+test.describe('persistence', () => {
+  const add = (page: any, alert: Record<string, unknown>) =>
+    page.locator('ds-alert-container').evaluate((el: HTMLDsAlertContainerElement, a: any) => el.addAlert(a), alert)
+
+  test('should keep danger and actionable toasts past the duration and dismiss plain ones', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+    const container = page.locator('ds-alert-container')
+
+    const danger = await add(page, { heading: 'D', message: 'danger', color: 'danger', duration: 300 })
+    const action = await add(page, { heading: 'A', message: 'action', color: 'info', action: 'Undo', duration: 300 })
+    const plain = await add(page, { heading: 'P', message: 'plain', color: 'info', duration: 300 })
+
+    await page.waitForTimeout(1000) // well past duration + removal
+    await expect(container.locator(`#${plain}`)).toHaveCount(0)
+    await expect(container.locator(`#${danger}`)).toHaveCount(1)
+    await expect(container.locator(`#${action}`)).toHaveCount(1)
+    await expect(container.locator(`#${danger}`)).not.toHaveClass(/has-progress-bar/)
+    await expect(container.locator(`#${action}`)).not.toHaveClass(/has-progress-bar/)
+  })
+})
+
+// toasts never span the page: the wrapper max-width follows the layout container size
+test.describe('container', () => {
+  // max-width of the wrapper vs the token it should resolve to (probe resolves the token in the same host)
+  const widths = (el: HTMLElement, token: string) => {
+    const probe = document.createElement('div')
+    probe.style.maxWidth = `var(${token})`
+    el.shadowRoot!.appendChild(probe)
+    const expected = getComputedStyle(probe).maxWidth
+    probe.remove()
+    return { expected, actual: getComputedStyle(el.shadowRoot!.querySelector('#wrapper')!).maxWidth }
+  }
+
+  const CASES = [
+    { attr: '', token: '--ds-alias-container-width-default' },
+    { attr: 'container="default"', token: '--ds-alias-container-width-default' },
+    { attr: 'container="fluid"', token: '--ds-alias-container-width-fluid' },
+    { attr: 'container="compact"', token: '--ds-alias-container-width-compact' },
+  ]
+
+  CASES.forEach(({ attr, token }) => {
+    test(`toast wrapper max-width follows ${token} for "${attr}"`, async ({ page }) => {
+      await page.setViewportSize({ width: 2000, height: 900 })
+      await page.mount(`<ds-alert-container type="toast" ${attr}></ds-alert-container>`)
+      const { expected, actual } = await page.locator('ds-alert-container').evaluate(widths, token)
+      expect(expected).not.toBe('none')
+      expect(actual).toBe(expected)
+    })
+  })
+
+  const create = (page: any, opts: object) =>
+    page.evaluate(
+      (o: object) =>
+        (window as any).DesignSystem.toastController.create({
+          heading: 'H',
+          message: 'm',
+          closable: true,
+          duration: 'infinite',
+          ...o,
+        }),
+      opts,
+    )
+
+  // polls until the wrapper max-width matches `token` and differs from `other`
+  const pollWidth = (page: any, token: string, other = '--ds-alias-container-width-default') =>
+    expect
+      .poll(async () => {
+        const locator = page.locator('ds-alert-container')
+        const a = await locator.evaluate(widths, token)
+        const b = await locator.evaluate(widths, other)
+        return a.actual === a.expected && b.actual !== b.expected
+      })
+      .toBe(true)
+
+  test('dsToastController.create sets the container size on the shared container', async ({ page }) => {
+    await page.setViewportSize({ width: 2000, height: 900 })
+    await page.mount(`<ds-alert-container id="ds-toast-container" type="toast"></ds-alert-container>`)
+    await create(page, { container: 'compact' })
+    await pollWidth(page, '--ds-alias-container-width-compact')
+  })
+
+  test('dsToastController.create sets the container size when it creates the container', async ({ page }) => {
+    await page.setViewportSize({ width: 2000, height: 900 })
+    await page.mount(`<div></div>`)
+    await expect(page.locator('ds-alert-container')).toHaveCount(0)
+    await create(page, { container: 'compact' })
+    await expect(page.locator('ds-alert-container')).toHaveCount(1)
+    await pollWidth(page, '--ds-alias-container-width-compact')
+  })
+
+  test('dsToastController.create without container keeps the existing size', async ({ page }) => {
+    await page.setViewportSize({ width: 2000, height: 900 })
+    await page.mount(
+      `<ds-alert-container id="ds-toast-container" type="toast" container="compact"></ds-alert-container>`,
+    )
+    await create(page, {})
+    await expect(page.locator('ds-alert-container ds-toast')).toHaveCount(1)
+    await pollWidth(page, '--ds-alias-container-width-compact')
+  })
+
+  test('snackbar ignores container: no ds-container class on the wrapper', async ({ page }) => {
+    await page.mount(`<ds-alert-container type="snackbar" container="fluid"></ds-alert-container>`)
+    const wrapper = page.locator('ds-alert-container #wrapper')
+    await expect(wrapper).toBeAttached()
+    await expect(wrapper).not.toHaveClass(/ds-container/)
+  })
+})
+
 test.describe('deprecation warnings', () => {
   const collectWarnings = (page: DsPage) => {
     const warnings: string[] = []
@@ -84,17 +193,6 @@ test.describe('deprecation warnings', () => {
     const animatedWarnings = warnings.filter(text => text.includes('[ds-alert-container] `animated` is deprecated'))
     expect(animatedWarnings).toHaveLength(1)
     expect(animatedWarnings[0]).toContain('Removed in 1.0.0.')
-  })
-
-  test('should warn once about container, also for the initial attribute', async ({ page }) => {
-    const warnings = collectWarnings(page)
-    await page.mount(`<ds-alert-container type="toast" container="fluid"></ds-alert-container>`)
-    await page.locator('ds-alert-container').evaluate((el: HTMLDsAlertContainerElement) => (el.container = 'wide'))
-    await page.waitForChanges()
-
-    const containerWarnings = warnings.filter(text => text.includes('[ds-alert-container] `container` is deprecated'))
-    expect(containerWarnings).toHaveLength(1)
-    expect(containerWarnings[0]).toContain('Removed in 1.0.0.')
   })
 
   test('should not warn without deprecated props', async ({ page }) => {

@@ -76,13 +76,35 @@ import { SPINNER_DOC_CONFIG, getSpinnerTabs } from './spinner.doc-config'
   ]}
 />
 
-## WCAG 2.2 AA Compliance
+## Built-in Behavior
 
-The spinner component supports patterns that meet WCAG 2.2 Level AA standards:
+- **Role and name** — The host has `role="progressbar"`. Its `aria-label` is the `label` when set, otherwise a translated "loading" text. The visible `label` is therefore the accessible name too.
+- **Decorative graphic** — The graphic, circle or logo, is hidden from assistive technology with `aria-hidden="true"`. Only the progressbar and its name are exposed.
+- **Reduced motion** — With `prefers-reduced-motion: reduce` the animation is slowed, not stopped, so it still reads as loading. The circle rotates at 6.4s per turn and the logo animation (played by Lottie, not rotated with CSS) runs at 0.25 speed. The preference is read once when the animation starts, so a change while the spinner is mounted is not picked up.
+- **Forced colors** — In forced-colors mode the circle track uses `GrayText` and its arc `CanvasText`, and the logo is filled with `CanvasText`.
 
-- **Status Messages (4.1.3)** — Loading state is announced via ARIA live regions
-- **Name, Role, Value (4.1.2)** — Spinner has proper ARIA attributes
-- **Color Contrast (4.11.1)** — Spinner is visible against background
-- **Animation Concerns (2.3.3)** — No flashing or animations that could trigger seizures
+The spinner does not announce loading state changes itself. Put `aria-live` and `aria-busy` on the surrounding container, as described above.
+
+## WCAG 2.2 AA results
+
+Verified on 2026-12-10.
+
+<Markdown>{`
+| Criterion | Result | Notes |
+| --- | --- | --- |
+| 1.1.1 Non-text Content | Pass | The graphic is hidden from assistive technology; the name sits on the progressbar. |
+| 1.3.1 Info and Relationships | Pass | \`role="progressbar"\` with an accessible name. |
+| 1.4.3 Contrast (Minimum) | Pass | Label contrast, default and inverted. |
+| 1.4.11 Non-text Contrast | Pass | The graphic reaches about 18:1 on white. In forced colors it uses system colors. |
+| 2.2.2 Pause, Stop, Hide | Pass | A loading indicator is covered by the essential exception. |
+| 2.3.1 Three Flashes or Below Threshold | Pass | Rotation only, no flashing. |
+| 4.1.2 Name, Role, Value | Pass | Role and name are exposed on the progressbar. |
+| 2.3.3 Animation from Interactions (AAA) | Info | Under reduced motion the animation is slowed (circle 6.4s per turn, logo at quarter speed), not stopped. |
+| 1.4.1, 2.1.1, 2.4.7, 2.4.11, 2.5.7, 2.5.8 | Not applicable | The spinner is not interactive and not focusable. |
+| 1.4.4, 1.4.10, 1.4.12 | Not verified | Zoom, reflow and text spacing on the label. |
+| 4.1.3 Status Messages | Not verified | The progressbar is not a live region. Whether a screen reader announces the spinner appearing depends on how it is inserted. If users need to hear the loading state, announce it through your own live region. |
+`}</Markdown>
+
+Criteria marked "Not verified" are not claimed as conformant.
 
 <Footer />

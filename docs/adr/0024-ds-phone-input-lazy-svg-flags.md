@@ -2,11 +2,13 @@
 
 Package: `packages/core`
 
+Kind: architecture
+
 Date: 2026-08-28
 
 ## Status
 
-Superseded by [ADR-0033](0033-ds-phone-input-bundled-svg-flags.md)
+Superseded by [ADR-0033](0051-ds-phone-input-bundled-svg-flags.md)
 
 ## Context
 

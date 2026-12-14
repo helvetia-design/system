@@ -1,4 +1,4 @@
-import { DsCounter, expect, getFormEntries, test } from '@helvetia-design/playwright'
+import { DsCounter, DsPage, expect, getFormEntries, isFormValid, mountInForm, test } from '@helvetia-design/playwright'
 
 test.describe('events', () => {
   test('fires dsInput, dsChange, dsIncrease on increase click', async ({ page }) => {
@@ -202,7 +202,7 @@ test.describe('disabled', () => {
     await counter.assertToBeDisabled()
     expect(await getFormEntries(page)).not.toContainEqual(['quantity', expect.anything()])
 
-    await page.locator('fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
+    await page.locator('form > fieldset').evaluate((el: HTMLFieldSetElement) => (el.disabled = false))
     await page.waitForChanges()
 
     expect(await getFormEntries(page)).toContainEqual(['quantity', expect.anything()])
@@ -304,6 +304,54 @@ test.describe('required attribute', () => {
   })
 })
 
+test.describe('semantics', () => {
+  test('should render a labelled group with a polite live value', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    const group = counter.el.getByRole('group', { name: 'Quantity' })
+    await expect(group).toHaveAttribute('aria-labelledby', 'label')
+    await expect(counter.el.getByTestId('ds-counter-value')).toHaveAttribute('aria-live', 'polite')
+  })
+
+  test('should keep the group role and description link without a label', async ({ page }) => {
+    await page.mount(`<ds-counter description="Anzahl Artikel" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await expect(counter.el.getByRole('group')).toHaveCount(1)
+    await expect(counter.el.getByRole('group')).toHaveAttribute('aria-describedby', 'description')
+  })
+})
+
+test.describe('label styling', () => {
+  test('should style the legend like the label of a ds-radio-group', async ({ page }) => {
+    await page.mount(`
+      <ds-counter label="Quantity" value="3"></ds-counter>
+      <ds-radio-group label="Quantity"><ds-radio value="a" label="A"></ds-radio></ds-radio-group>
+    `)
+    const read = (host: string) =>
+      page
+        .locator(host)
+        .locator('legend')
+        .evaluate(el => {
+          const s = getComputedStyle(el)
+          return { fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight }
+        })
+
+    expect(await read('ds-counter')).toEqual(await read('ds-radio-group'))
+  })
+})
+
+test.describe('button names', () => {
+  test('should not expose empty status nodes in the group', async ({ page }) => {
+    await page.mount(`<ds-counter label="Quantity" value="3"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await expect(counter.el.getByRole('status')).toHaveCount(0)
+    expect(await counter.el.ariaSnapshot()).not.toContain('status')
+  })
+})
+
 test.describe('motion', () => {
   test('under reduced motion a step renders a single value node in the next frame', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -325,5 +373,16 @@ test.describe('motion', () => {
     await counter.increase()
 
     expect(await counter.valueNodesNextFrame()).toBe(1)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-counter name="field" label="Label" ${attrs}></ds-counter>`, { disabledFieldset })
+
+  test('should keep the form valid when required, because a counter is never empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(true)
   })
 })

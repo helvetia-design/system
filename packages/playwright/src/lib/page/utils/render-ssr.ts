@@ -1,11 +1,14 @@
 import type { RenderToString } from './mount-ssr'
+import { serializeShadowRoot } from './ssr-mode'
 
-/** Renders `html` with `renderToString` and fails on render errors or when no component rendered server-side. */
+/** Renders `html` with `renderToString` in the project's SSR mode (see `serializeShadowRoot()`) and fails on render errors or when no component rendered server-side. */
 export const renderSsr = async (renderToString: RenderToString, html: string, url: string, caller: string) => {
   const rendered = await renderToString(html, {
     fullDocument: true,
+    // Stencil's default stops after 300 components and leaves the rest as bare tags
+    maxHydrateCount: Number.MAX_SAFE_INTEGER,
     url,
-    serializeShadowRoot: 'declarative-shadow-dom',
+    serializeShadowRoot: serializeShadowRoot(),
   })
   if (!('diagnostics' in rendered)) {
     throw new Error(`${caller}: renderToString unexpectedly returned a stream`)

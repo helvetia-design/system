@@ -23,6 +23,7 @@ import { BUTTON_DOC_CONFIG, getButtonTabs } from './button.doc-config'
 - Provide a clear call-to-action with a visible label
 - Group related actions in a button group or toolbar
 - Show a loading state while an async operation is in progress
+- Offer a familiar, repeated action in tight space (a toolbar, a table row, a stepper) with `square` and an `icon`
 
 ## When NOT to Use
 
@@ -30,6 +31,7 @@ import { BUTTON_DOC_CONFIG, getButtonTabs } from './button.doc-config'
 - As a container for complex content — buttons should contain only short labels and/or an icon
 - To display status information — use a badge or tag component instead
 - When no interaction is available — do not render a disabled button as a placeholder
+- For an action whose icon is not self-explanatory, such as "Download policy": use a regular labelled button. `a11yTitle` adds a hover tooltip, not a visible label
 - For a tile with a brand icon above the label — use [`ds-brand-button`](?path=/docs/components-actions-brandbutton-usage--usage)
 
 ## Do's and Don'ts
@@ -61,20 +63,18 @@ Labels should be short, specific, and action-oriented. Avoid generic verbs like 
 
 ### Icon-only Buttons
 
-Always provide an accessible label for icon-only square buttons.
+Always give icon-only square buttons an accessible name with `a11yLabel` or `a11yTitle`. Square buttons take their icon from the `icon` prop and ignore `iconRight`.
 
 <UsageExamples
   items={[
     {
       type: 'correct',
-      title: 'Correct: aria-label on icon button',
+      title: 'Correct: a11y-label on icon button',
       content: (
         <>
-          <ds-button square aria-label="Add item">
-            <ds-icon name="plus"></ds-icon>
-          </ds-button>
+          <ds-button square icon="plus" a11y-label="Add item"></ds-button>
           <div style={{ textAlign: 'left' }}>
-            <Code noPreview code={'<ds-button square aria-label="Add item">\n  <ds-icon name="plus"></ds-icon>\n</ds-button>'} />
+            <Code noPreview code={'<ds-button square icon="plus" a11y-label="Add item"></ds-button>'} />
           </div>
         </>
       ),
@@ -85,15 +85,48 @@ Always provide an accessible label for icon-only square buttons.
       title: 'Incorrect: No accessible label',
       content: (
         <>
-          <ds-button square>
-            <ds-icon name="plus"></ds-icon>
-          </ds-button>
+          <ds-button square icon="plus"></ds-button>
           <div style={{ textAlign: 'left' }}>
-            <Code noPreview code={'<ds-button square>\n  <ds-icon name="plus"></ds-icon>\n</ds-button>'} />
+            <Code noPreview code={'<ds-button square icon="plus"></ds-button>'} />
           </div>
         </>
       ),
       description: 'Screen readers have no context for this button',
+    },
+  ]}
+/>
+
+### Square: icon or label
+
+Use a square button only when the icon alone says what happens. Everything else keeps its label.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Familiar icon, named, with tooltip',
+      content: (
+        <>
+          <ds-button square color="tertiary" icon="trash" a11y-title="Delete document"></ds-button>
+          <div style={{ textAlign: 'left' }}>
+            <Code noPreview code={'<ds-button square color="tertiary" icon="trash" a11y-title="Delete document"></ds-button>'} />
+          </div>
+        </>
+      ),
+      description: 'a11yTitle names the button for screen readers and shows the name as a tooltip on hover and focus',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Main action hidden behind an icon',
+      content: (
+        <>
+          <ds-button square icon="download" a11y-label="Download policy"></ds-button>
+          <div style={{ textAlign: 'left' }}>
+            <Code noPreview code={'<ds-button square icon="download" a11y-label="Download policy"></ds-button>'} />
+          </div>
+        </>
+      ),
+      description: 'Sighted users get no hint what it does. Use a labelled button: <ds-button icon="download">Download policy</ds-button>',
     },
   ]}
 />

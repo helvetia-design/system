@@ -28,4 +28,8 @@ import { APP_NAVBAR_DOC_CONFIG, getAppNavbarTabs } from './app-navbar.doc-config
 - For mobile-only navigation — navbar is responsive and works on all screen sizes
 - When you need custom animations — the navbar has built-in animation handling
 
+## Controlling the menu
+
+The navbar sets `open` to `false` when Escape, the backdrop or a link click closes the menu. If you hold `open` in framework state (React, Angular), update that state from `dsMenuCloseEnd`. Otherwise the menu reopens on the next re-render.
+
 <Footer />

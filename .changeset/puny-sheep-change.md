@@ -1,6 +1,6 @@
 ---
-'@helvetia-design/core': patch
+'@helvetia-design/core': minor
 ---
 
-**button-group**: A column button group without `align` now starts at the left instead of centering its buttons. This also applies to button groups inside cards.
-**button-group**: A wide row group now shares the row between its buttons instead of stacking them on separate lines.
+**button-group**: ⚠️ A column group without `align` now starts left instead of centered; add `align="center"` to keep it centered.
+**button-group**: Buttons in a wide row share the row instead of stacking.

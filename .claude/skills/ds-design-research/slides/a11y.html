@@ -1,0 +1,122 @@
+<section id="a11y" style="background: #ffffff">
+  <p class="eyebrow">Accessibility</p>
+  <h2>Option 2 is the only one that passes on all four pages</h2>
+  <p class="ax-intro">How clearly the box separates from the page behind it. Rule: at least 3:1.</p>
+  <div class="ax ax4">
+    <div class="ax-h"></div>
+    <div class="ax-h">
+      <div class="ax-sw" style="background: #ffffff"></div>
+      <p>White page</p>
+    </div>
+    <div class="ax-h">
+      <div class="ax-sw" style="background: #ffaca6"></div>
+      <p>Coral hero</p>
+    </div>
+    <div class="ax-h">
+      <div class="ax-sw" style="background: #fae052"></div>
+      <p>Yellow hero</p>
+    </div>
+    <div class="ax-h">
+      <div class="ax-sw" style="background: #000d6e"></div>
+      <p>Dark menu bar</p>
+    </div>
+    <div class="ax-row">
+      <div class="ax-sw" style="background: #fce8e6"></div>
+      <p>Today · pink</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">1.2:1</p>
+      <p class="ax-p no">Fail</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">1.5:1</p>
+      <p class="ax-p no">Fail</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">1.1:1</p>
+      <p class="ax-p no">Fail</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">13.9:1</p>
+      <p class="ax-p ok">Pass</p>
+    </div>
+    <div class="ax-row">
+      <div class="ax-sw" style="background: #fce8e6; border-color: #cb1501"></div>
+      <p>Option 1 · edge</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">5.8:1</p>
+      <p class="ax-p ok">Pass</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">3.2:1</p>
+      <p class="ax-p ok">Pass</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">4.3:1</p>
+      <p class="ax-p ok">Pass</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">2.8:1</p>
+      <p class="ax-p no">Fail</p>
+    </div>
+    <div class="ax-row rec">
+      <div class="ax-sw" style="background: #000739"></div>
+      <p>Option 2 · dark</p>
+    </div>
+    <div class="ax-c rec">
+      <p class="ax-v">19.3:1</p>
+      <p class="ax-p ok">Pass</p>
+    </div>
+    <div class="ax-c rec">
+      <p class="ax-v">10.7:1</p>
+      <p class="ax-p ok">Pass</p>
+    </div>
+    <div class="ax-c rec">
+      <p class="ax-v">14.5:1</p>
+      <p class="ax-p ok">Pass</p>
+    </div>
+    <div class="ax-c rec">
+      <p class="ax-v">4:1</p>
+      <p class="ax-p ok">Pass · ring</p>
+    </div>
+    <div class="ax-row">
+      <div class="ax-sw" style="background: #ffbe19"></div>
+      <p>Option 3 · warning</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">1.7:1</p>
+      <p class="ax-p no">Fail</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">1.1:1</p>
+      <p class="ax-p no">Fail</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">1.3:1</p>
+      <p class="ax-p no">Fail</p>
+    </div>
+    <div class="ax-c">
+      <p class="ax-v">9.8:1</p>
+      <p class="ax-p ok">Pass</p>
+    </div>
+  </div>
+  <div class="ax-points">
+    <p><b>Text 19:1.</b> White on the dark box is far above what the rules ask, also for small text.</p>
+    <p>
+      <b>Dark on dark needs help.</b> On our own menu bar the dark box alone is 1.2:1. A soft light ring lifts it to
+      4:1.
+    </p>
+    <p><b>Red on red.</b> Options 1 and 3 in red against the red brand shape: 1.2:1.</p>
+  </div>
+  <aside>
+    WCAG 2.2, 1.4.11 Non-text Contrast: 3:1 for the visual boundary of a component; whether a shadow alone satisfies it
+    is debated, so we measure the box. Numbers computed from token values with the WCAG formula: box surface (option 1:
+    its edge colour) against the page colour sampled on the live pages. Today danger-1 #fce8e6; option 1 edge danger-5
+    #cb1501; option 2 primary-6 #000739; option 3 shown in its weakest state, warning-4 #ffbe19 (its red state scores
+    like option 1: 5.8, 3.2, 4.3, 2.8). Pages: #ffffff, coral #ffaca6, yellow #fae052, menu bar primary-5 #000d6e. Ring:
+    white at 45% over primary-5 gives about #737aaf, 4.0:1 against the bar and 4.7:1 against the box. Icons on the dark
+    box: danger-3 5.9:1, warning-4 11.6:1, info (primary-2) 9.7:1, success-3 6.9:1. Not measured: the photo area of the
+    hero.
+  </aside>
+</section>

@@ -1,6 +1,12 @@
 import { describe, test, expect, afterEach } from 'vitest'
 import { createDatepickerMask, DatepickerMask, isoToDisplay } from '../datepicker.mask'
 
+function typeInto(inputEl: HTMLInputElement, text: string) {
+  inputEl.value = text
+  inputEl.setSelectionRange(text.length, text.length)
+  inputEl.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
 describe('dsDate', () => {
   describe('isoToDisplay', () => {
     test('formats a historical date (before the June 1894 timezone standardization) unchanged', () => {
@@ -50,10 +56,9 @@ describe('dsDate', () => {
       setup()
       // IMask's own round-trip validation (format(parse(str)) === str) rejects this,
       // even though our custom `parse` performs no calendar validation itself.
-      ;(mask as any).mask.value = '30.02.2026'
+      typeInto(inputEl, '30.02.2026')
 
-      expect((mask as any).mask.typedValue).toBeNull()
-      expect((mask as any).getISO()).toBeNull()
+      expect(mask.getISO()).toBeNull()
     })
 
     test('does not fire onComplete for a calendar-invalid date', () => {
@@ -68,7 +73,7 @@ describe('dsDate', () => {
         onComplete: iso => completed.push(iso),
       })
 
-      ;(mask as any).mask.value = '30.02.2026'
+      typeInto(inputEl, '30.02.2026')
 
       expect(completed).toEqual([])
     })
@@ -111,13 +116,13 @@ describe('dsDate', () => {
 
       test('fires once for a typed complete date', () => {
         setupWithInitialValue(null)
-        ;(mask as any).mask.value = '01.01.2024'
+        typeInto(inputEl, '01.01.2024')
         expect(completed).toEqual(['2024-01-01'])
       })
 
       test('fires once when a short date is expanded', () => {
         setupWithInitialValue(null)
-        ;(mask as any).mask.value = '01.01.24'
+        typeInto(inputEl, '01.01.24')
         expect(mask.expandShortInput()).toBe(true)
         expect(completed).toEqual(['2024-01-01'])
       })
@@ -162,6 +167,26 @@ describe('dsDate', () => {
 
       expect(mask.expandShortInput()).toBe(true)
       expect(inputEl.value).toBe('01.01.1976')
+    })
+
+    test.each([
+      ['01.01.49', '01.01.2049'],
+      ['01.01.50', '01.01.1950'],
+      ['01.01.00', '01.01.2000'],
+    ])('expandShortInput expands %s at the year pivot to %s', (input, expected) => {
+      setup()
+      inputEl.value = input
+
+      expect(mask.expandShortInput()).toBe(true)
+      expect(inputEl.value).toBe(expected)
+    })
+
+    test.each(['31.02.26', '01.01.202'])('expandShortInput rejects %s and leaves the input untouched', input => {
+      setup()
+      inputEl.value = input
+
+      expect(mask.expandShortInput()).toBe(false)
+      expect(inputEl.value).toBe(input)
     })
 
     test('expandShortInput leaves a full four-digit year untouched', () => {

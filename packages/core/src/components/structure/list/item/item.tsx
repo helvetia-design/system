@@ -37,10 +37,11 @@ type Attributes = {
 }
 
 /**
- * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+ * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
  *
  * @slot icon - An optional icon to display on the left side of the item.
  * @slot content - The main content of the item, displayed next to the label and description.
+ * @slot - Additional content, rendered after the content slot inside the content area.
  *
  * @part item - The main container of the item.
  * @part label - The label element, only applicable if the `label` prop is set.

@@ -3,10 +3,7 @@ import { HeadingTag } from '../../structure/heading/heading.interfaces'
 
 export const ALERT_TYPES = ['toast', 'snackbar'] as const
 
-/**
- * @deprecated Only used by the deprecated `container` prop of `ds-alert-container`. Removed in 1.0.0.
- */
-export const ALERT_CONTAINER_SIZES = ['fluid', 'detail-page', 'compact', 'blog-page', 'wide'] as const
+export const ALERT_CONTAINER_SIZES = ['default', 'fluid', 'compact'] as const
 
 export const ALERT_COLORS = [
   'primary',
@@ -23,14 +20,17 @@ export const ALERT_COLORS = [
 
 export type AlertType = (typeof ALERT_TYPES)[number]
 
-/**
- * @deprecated Only used by the deprecated `container` prop of `ds-alert-container`. Removed in 1.0.0.
- */
 export type AlertContainerSize = (typeof ALERT_CONTAINER_SIZES)[number]
 
 export type AlertColors = (typeof ALERT_COLORS)[number]
 
 export type Alert = {
+  /**
+   * Layout container size the toast's max-width follows (`default`, `fluid`, `compact`). Set on the shared toast
+   * container, so the last `create()` call wins. Toast only; snackbars ignore it.
+   * @default 'default'
+   */
+  container?: AlertContainerSize
   color?: AlertColors
   heading: string
   headingLevel?: HeadingTag

@@ -4,7 +4,7 @@ interface I18nDsLabel {
   optional: string
 }
 
-export const I18nDsLabel: I18n<I18nDsLabel> = {
+export const i18nDsLabel: I18n<I18nDsLabel> = {
   de: {
     optional: ' (optional)',
   },
@@ -36,3 +36,8 @@ export const I18nDsLabel: I18n<I18nDsLabel> = {
     optional: ' (valinnainen)',
   },
 }
+
+/**
+ * @deprecated Use `i18nDsLabel` instead.
+ */
+export const I18nDsLabel = i18nDsLabel

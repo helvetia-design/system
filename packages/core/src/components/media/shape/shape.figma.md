@@ -1,7 +1,7 @@
 # shape → Figma mapping
 
 ```yaml
-sets: # filled in by ds-figma-component-set
+sets: # filled in by ds-figma-build
   - name: Shape
     figmaComponentKey: c313e240cce512269d70a78395e0ec82eeedbd22
     figmaMasterNodeId: '7027:1892' # COMPONENT_SET, 96 variants, stack 'Shape' (7025:1704) in Sets; frame approval PENDING
@@ -9,7 +9,7 @@ figmaPage: Core / Media
 figmaDocFrameNodeId: '7025:1693' # Shape Documentation, Core / Media › Documentation Frames (appended last)
 defaultVariant: # built first, awaiting human approval
   nodeId: '7025:2002' # color=purple, variation=1, rotation=0 — first variant of set 7027:1892
-  approved: true # human, relayed by orchestrator 28.11.2026
+  approved: true # human, 28.11.2026
 
 anatomy:
   - letter: A

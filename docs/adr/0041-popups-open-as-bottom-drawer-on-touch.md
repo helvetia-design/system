@@ -2,6 +2,8 @@
 
 Package: `packages/core`
 
+Kind: design
+
 Date: 2026-12-03
 
 ## Status

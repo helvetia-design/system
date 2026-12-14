@@ -2,6 +2,7 @@
 '@helvetia-design/core': minor
 ---
 
-**alert-container**: `animated` and `container` are deprecated and do nothing. They are removed in 1.0.0, along with `ALERT_CONTAINER_SIZES` and `AlertContainerSize`.
-**notification/toast/snackbar**: The `dsCloseClick` event detail is typed `void` instead of `MouseEvent`, as the event never carried a click event. Remove any reads of `event.detail`.
+**alert-container**: The `animated` prop is deprecated and does nothing. It is removed in 1.0.0.
 **app-navbar**: The documented `nav`, `hamburger` and `sidebar` parts now exist, so `::part()` styling works.
+**core**: ⚠️ The `dsCloseClick` detail of notification, toast and snackbar is typed `void` instead of `MouseEvent`; it was always `null`.
+**core**: ⚠️ Remove any reads of `event.detail` in `dsCloseClick` handlers of those components.

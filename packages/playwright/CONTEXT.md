@@ -103,12 +103,11 @@ A11y tests verify WCAG 2.2 AA compliance:
 - **Screen reader support** — Proper ARIA labels, roles, live regions
 - **Color contrast** — 4.5:1 for text, 3:1 for UI components
 
-**The axe fixture does not cover WCAG 2.2.** `a11y()` (`src/lib/functions/a11y.ts`) runs
-`AxeBuilder` tagged `wcag2a, wcag2aa, wcag21a, wcag21aa` — no `wcag22aa`, even though the
-installed `@axe-core/playwright` 4.14 ships those rules (including `target-size`). So **2.4.11
-Focus Not Obscured**, **2.5.7 Dragging Movements** and **2.5.8 Target Size** are never
-automatically checked here, and a green a11y suite is not WCAG 2.2 AA evidence by itself — those
-three need a manual pass (see `ds-a11y-verify`). This is the one place that explains why; other
+**The axe fixture covers WCAG 2.2 only in part.** `a11y()` (`src/lib/functions/a11y.ts`) runs
+`AxeBuilder` tagged `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`, so `target-size` (**2.5.8**)
+is checked on the states a test reaches. **2.4.11 Focus Not Obscured** and **2.5.7 Dragging
+Movements** are never automatically checked here, and a green a11y suite is not WCAG 2.2 AA
+evidence by itself — those two need a manual pass (see `ds-a11y-verify`). This is the one place that explains why; other
 docs should link here rather than re-deriving it.
 
 ## Notable Patterns
@@ -187,15 +186,20 @@ Helpers:
 - `holdHydration(page, { scripts? })` holds back the client bundle requests. `scripts` defaults to `**/build/**`. It works against any server and returns `{ hydrate() }`.
 - `hydrate()` releases the bundle, waits for the components, and runs `assertHydrated()`.
 - `assertHydrated(page)` fails on console errors since `trackConsoleErrors(page)` and on leftover `c-id` attributes. `mountSsr()` uses it too.
-- `visualBaseline(tag, visualTestFile?)(name)` names the baseline of `screenshot(tag)(name)` in `<tag>.visual.play.ts`. The `🧬 SSR` project resolves it through its `snapshotPathTemplate`, so no baseline is renamed.
+- `visualBaseline(tag, visualTestFile?)(name)` names the baseline of `screenshot(tag)(name)` in `<tag>.visual.play.ts`. The `🧬 SSR` projects resolve it through its `snapshotPathTemplate`, so no baseline is renamed.
 
-**Known environment failure — do not re-prove it.** The `🧬 SSR` project currently fails on every
-variant of every component with `assertHydrated: N leftover c-id attribute(s)`. This reproduces
-identically on long-shipped components (`ds-phone-input` among them), so it is a tooling/environment
-problem, not a defect in whichever component you are working on. Write the `.ssr.play.ts` file to
-the pattern above, report the suite as blocked by this known issue, and move on — running it a
-second time against another component to confirm is a full Playwright run that tells you nothing
-new.
+**Two server render modes.** The `🧬 SSR` project renders declarative shadow DOM, `🧬 SSR / Scoped` renders the mixed config (`ssrSerializeShadowRoot` from `@helvetia-design/core/ssr`: scoped, with complex families as DSD; ADR 0042). Both match the same `*.ssr.play.ts` files and compare against the same baselines. `renderSsr()` (used by `setupSsrVisualTest` and `mountSsr`) passes the project `metadata.serializeShadowRoot` (a mode or a per-tag config) through, default DSD. `ssrMode()` returns `scoped` for a config whose default is scoped, inside a test body only. Mark a component that fails in one mode:
+
+```typescript
+const SCOPED_FIXME: Record<string, string> = { closeable: 'shifts on hydration, #123' }
+test.fixme(ssrMode() === 'scoped' && variant in SCOPED_FIXME, SCOPED_FIXME[variant])
+```
+
+Never run `--update-snapshots` on `🧬 SSR / Scoped`.
+
+**Server needs the hydrate target.** The client only adopts server markup when the dev server was built with `DS_SSR_TESTING=true` (Stencil compiles the adoption code path only next to a `dist-hydrate-script` target). `playwright.config.mts` starts it that way, but `reuseExistingServer: true` reuses whatever already listens on :4000 — a plain `pnpm start` makes every variant fail with `assertHydrated: N leftover c-id attribute(s)`. Stop that server (or start with `DS_SSR_TESTING=true`). A prod build (CI) always has it. Baselines are linux PNGs: on macOS the first screenshot reports `snapshot doesn't exist` — run with `--ignore-snapshots` to check hydration only.
+
+**Scoped needs HMR off.** With HMR the dev client appends component `<style>` elements into the shadow root, and Stencil only adopts scoped markup into an empty one. `stencil.config.ts` sets `devServer.reloadStrategy: 'pageReload'` under `DS_SSR_TESTING`, so a server started that way hydrates scoped markup. A plain `pnpm start` (HMR) does not; neither does it hydrate DSD markup (see above).
 
 The `variants.ts` file exists because Playwright does not allow a test file to import another test file.
 
@@ -212,7 +216,7 @@ await expectScreenshot(el, 'server')
 await ssr.hydrate()
 ```
 
-The held bundle blocks `domcontentloaded` and `load`. Use `page.mainFrame().goto()`, because the fixture's `page.goto()` waits for `document.fonts.ready`, which can stay pending while the bundle is held. `waitForServerMarkup()` waits for the parser, stylesheets, images, and fonts. `waitForChanges()` returns early while the bundle is held.
+The held bundle blocks `domcontentloaded` and `load`. Use `page.mainFrame().goto()`, because the fixture's `page.goto()` waits for `document.fonts.ready`, which can stay pending while the bundle is held. `waitForServerMarkup()` waits for the parser, stylesheets, images, and fonts. It polls on a timer and skips `document.fonts.ready` outside Chromium, so it also works in Firefox and WebKit. `waitForChanges()` returns early while the bundle is held.
 
 #### Components that finish rendering in the browser
 
@@ -223,7 +227,7 @@ const staticImage = visualBaseline(TAG, `${TAG}.ssr.play.ts`)
 await expectScreenshot(el, staticImage(`${variant}-ssr-static`))
 ```
 
-The `/update-screenshots` bot (`.github/workflows/screenshots.yml`) only runs the visual projects. It never writes SSR baselines. Update `-ssr-static` baselines locally in the Playwright Linux image on amd64 (`docker run --platform linux/amd64 mcr.microsoft.com/playwright:v1.59.1-noble`). The arm64 build of the image renders differently than CI. Never run `--update-snapshots` with the `🧬 SSR` project and without a filter: its template points at the visual baselines, so it would overwrite them with the server render. Limit it to the `-ssr-static` tests with `-g`.
+The `/update-screenshots` bot (`.github/workflows/screenshots.yml`) runs the `🧬 SSR` project after the visual projects and discards anything SSR writes into the visual baseline folders, so from the SSR run it only keeps `-ssr-static` baselines. To update them locally instead, use the Playwright Linux image on amd64 (`docker run --platform linux/amd64 mcr.microsoft.com/playwright:v1.59.1-noble`). The arm64 build of the image renders differently than CI. Never run `--update-snapshots` with the `🧬 SSR` project and without a filter: its template points at the visual baselines, so it would overwrite them with the server render. Limit it to the `-ssr-static` tests with `-g`.
 
 Client-only components (`ds-modal`, `ds-toast`, `ds-snackbar`, see ADR 0031) keep `mountSsr()` with an inline snippet.
 

@@ -19,3 +19,11 @@ declare module '@helvetia-design/core/hydrate' {
     diagnostics: { level: string; messageText: string }[]
   }>
 }
+
+/** `@helvetia-design/core/ssr` (`ssr.mjs` at the package root) is resolved by the same Node self-reference, so it needs the same stand-in. */
+declare module '@helvetia-design/core/ssr' {
+  export const ssrSerializeShadowRoot: {
+    'default': 'scoped'
+    'declarative-shadow-dom': string[]
+  }
+}

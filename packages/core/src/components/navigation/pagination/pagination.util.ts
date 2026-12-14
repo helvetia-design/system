@@ -7,7 +7,7 @@ export type PaginationControl = {
 }
 
 export function generatePaginationControl(value: number, totalPages: number, pageRange: number): PaginationControl[] {
-  if (value > totalPages || value < 0) {
+  if (value > totalPages || value < 1) {
     value = 1
   }
 

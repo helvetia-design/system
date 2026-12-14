@@ -359,7 +359,7 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
   readonly autoInvalidOff: boolean = false
 
   /**
-   * Emitted when a keyboard input occurred.
+   * Emitted when the input loses focus.
    */
   @Event() dsBlur!: EventEmitter<InputBlurDetail>
 
@@ -379,7 +379,7 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
   @Event() dsClick!: EventEmitter<InputClickDetail>
 
   /**
-   * Emitted when a keyboard input occurred.
+   * Emitted on every edit of the input text, before the value is committed.
    */
   @Event() dsInput!: EventEmitter<InputInputDetail>
 
@@ -412,6 +412,10 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
 
   componentDidLoad() {
     this.control.componentDidLoad()
+  }
+
+  componentDidRender() {
+    this.control.componentDidRender()
   }
 
   formDisabledCallback(disabled: boolean) {

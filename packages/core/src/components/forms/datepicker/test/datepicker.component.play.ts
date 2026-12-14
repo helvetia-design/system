@@ -1,4 +1,13 @@
-import { DsDatepicker, DsPage, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsDatepicker,
+  DsPage,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -394,6 +403,21 @@ test.describe('disabled', () => {
   })
 })
 
+test.describe('disabled cells', () => {
+  test('should mark out-of-range day cells with aria-disabled', async ({ page }) => {
+    await page.mount(
+      `<ds-datepicker label="Date" inline value="2026-07-15" min="2026-07-10" max="2026-07-20"></ds-datepicker>`,
+    )
+    const date = new DsDatepicker(page.locator('ds-datepicker'), { inline: true })
+    const disabledCells = date.el.locator('.air-datepicker-cell.-day-.-disabled-')
+    const enabledCells = date.el.locator('.air-datepicker-cell.-day-:not(.-disabled-):not(.-other-month-)')
+
+    expect(await disabledCells.count()).toBeGreaterThan(0)
+    for (const cell of await disabledCells.all()) await expect(cell).toHaveAttribute('aria-disabled', 'true')
+    for (const cell of await enabledCells.all()) await expect(cell).not.toHaveAttribute('aria-disabled')
+  })
+})
+
 test.describe('moved in the DOM', () => {
   test('should still open the calendar and accept a typed date after being moved', async ({ page }) => {
     await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
@@ -480,5 +504,98 @@ test.describe('native form', () => {
 
     expect(await getFormEntries(page)).toEqual([['field', '2026-07-13']])
     await date.assertValue('13.07.2026')
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-datepicker name="field" label="Label" ${attrs}></ds-datepicker>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="2026-07-13"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become valid while typing a full date, before blur', async ({ page }) => {
+    await mount(page, 'required')
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.type('13.07.2026')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid again when the typed date is cleared before blur', async ({ page }) => {
+    await mount(page, 'required value="2026-07-13"')
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.nativeInput.click()
+    await date.nativeInput.press('ControlOrMeta+A')
+    await date.nativeInput.press('Backspace')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+})
+
+test.describe('form reset', () => {
+  const mount = (page: DsPage) =>
+    page.mount(`
+      <form id="own"><ds-datepicker name="field" label="Date"></ds-datepicker></form>
+      <form id="other"><input name="other" /></form>
+    `)
+
+  test('should keep a partially typed date when an unrelated form is reset', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.type('13.07.20')
+    await resetForm(page, '#other')
+    await page.waitForChanges()
+
+    await date.assertValue('13.07.20__')
+  })
+
+  test('should clear a typed date when its own form is reset', async ({ page }) => {
+    await mount(page)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+
+    await date.type('13.07.2026')
+    await date.blur()
+    await resetForm(page, '#own')
+    await page.waitForChanges()
+
+    await expect(date.el).not.toHaveAttribute('value')
+    await date.assertValue('')
   })
 })

@@ -11,13 +11,15 @@ Write the automated accessibility coverage for a component.
 
 **Everything a11y lives in `test/<name>.a11y.play.ts`** — the axe scans _and_ the keyboard,
 focus-order and ARIA-state tests. It is your file alone; you never write
-`.component.play.ts` (component-engineer's behavior suite) or `.po.ts`.
+`.component.play.ts` (build step's behavior suite) or `.po.ts`.
 
 It is one ordinary Playwright suite: the `a11y` fixture is an extra scan helper on a live
 page, so the same test can press keys, open overlays and assert focus.
 
-Pre-existing keyboard tests in a shipped component's `.component.play.ts` stay there — read
-them so you don't duplicate, and report, don't move them. Everything you add goes in
+Pre-existing keyboard tests in a shipped component's `.component.play.ts` and
+`.touch.component.play.ts` stay there — read both first so you don't duplicate (Escape and focus
+return, dialog name, target size are the usual overlaps), and report, don't move them. Add only
+what they lack: axe scans, focus containment, Tab order. Everything you add goes in
 `.a11y.play.ts`.
 
 ## The axe fixture
@@ -34,10 +36,11 @@ test('basic', async ({ page, a11y }) => {
 `a11y(selector)` (`packages/playwright/src/lib/functions/a11y.ts`) runs AxeBuilder scoped to
 the selector and asserts zero violations.
 
-**Know its limits.** It is configured with `wcag2a, wcag2aa, wcag21a, wcag21aa` — so it does
-**not** run WCAG 2.2 rules, even though the installed `@axe-core/playwright` 4.14 ships them
-(notably `target-size` for 2.5.8). A green a11y suite is not WCAG 2.2 AA evidence. Treat
-2.4.11, 2.5.7 and 2.5.8 as manual checks in `ds-a11y-verify`.
+**Know its limits.** It is configured with `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`, so
+it runs `target-size` (2.5.8) on whatever the scan reaches — only the states the test puts on
+screen; the rest of 2.5.8 is a manual check in `ds-a11y-verify`. axe has no rule for 2.4.11
+(focus not obscured) or 2.5.7 (dragging movements): those stay manual checks in
+`ds-a11y-verify`, and a green a11y suite is still not full WCAG 2.2 AA evidence.
 
 ## Phase 1: Enumerate the cases
 
@@ -78,16 +81,19 @@ plan's keyboard map:
   it rather than writing a mouse-only test.
 
 Use the component's Page Object from `@helvetia-design/playwright` where it has what you need.
-`.po.ts` is the component-engineer's file: if a locator is missing, use a local locator in your test and
+`.po.ts` is the build step's file: if a locator is missing, use a local locator in your test and
 report the gap instead of editing the PO.
 
 ## Phase 4: Run and report
 
 ```bash
-pnpm play:a11y                          # the ♿️ A11Y project — your whole suite
-pnpm play:file -- --grep="<test name>"  # one test
+pnpm play:component <name> "<test name>" --suite a11y   # while iterating: one test
+pnpm play:component <name> --suite a11y                 # once, before you report: the whole file
 ```
+
+The command waits for the dev server's rebuild and queues behind another run. No server →
+`BLOCKED`; never start one here.
 
 Report the tests added, the matrix they cover, and — explicitly — the cases you did **not**
 cover and why. Never weaken an assertion to make a test pass; a failing a11y test is a finding
-for `ds-a11y-audit` or `ds-repair-component`.
+for `ds-a11y-audit` or `ds-component-modify`.

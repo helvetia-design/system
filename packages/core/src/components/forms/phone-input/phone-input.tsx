@@ -31,6 +31,8 @@ import {
   isEndKey,
   isTabKey,
   setFormValue,
+  setFormValidity,
+  isEmptyValue,
 } from '@utils'
 import { Field, FieldInterface } from '../input/field.util'
 import { INPUT_COLORS, InputColor } from '../input/input.interfaces'
@@ -293,6 +295,14 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   }
 
   componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: isEmptyValue(this.value),
+      anchor: this.inputEl,
+    })
+
     if (this.pendingCaret !== null && this.inputEl) {
       try {
         this.inputEl.setSelectionRange(this.pendingCaret, this.pendingCaret)
@@ -865,7 +875,11 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
               ref={el => (this.filterEl = el as HTMLInputElement)}
               type="text"
               autocomplete="off"
+              role="combobox"
+              aria-expanded={this.pickerOpen ? 'true' : 'false'}
+              aria-autocomplete="list"
               aria-controls="country-list"
+              aria-activedescendant={this.pickerOpen && this.activeCode ? this.optionId(this.activeCode) : undefined}
               placeholder={i18n.filterCountries}
               value={this.filterQuery}
               onInput={ev => this.handleFilterInput(ev as InputEvent)}
@@ -875,13 +889,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
           <span id="country-list-label" class="sr-only">
             {i18n.selectCountry}
           </span>
-          <div
-            id="country-list"
-            role="listbox"
-            tabIndex={0}
-            aria-labelledby="country-list-label"
-            aria-activedescendant={this.activeCode ? this.optionId(this.activeCode) : undefined}
-          >
+          <div id="country-list" role="listbox" aria-labelledby="country-list-label">
             {this.pickerOpen && visible.length === 0 && <div class="no-results">{i18n.noResults}</div>}
             {this.pickerOpen &&
               visible.map(country => {

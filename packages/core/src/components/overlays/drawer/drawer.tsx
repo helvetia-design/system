@@ -21,6 +21,7 @@ import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerCont
 })
 export class Drawer implements DsComponentInterface, DsConfigObserver {
   private dialogEl: HTMLDialogElement | undefined
+  private pointerDownOnBackdrop = false
   private scrollHandler = new ScrollHandler()
   private transitionQueue: Promise<void> = Promise.resolve()
 
@@ -203,8 +204,14 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
    * ------------------------------------------------------
    */
 
+  private handlePointerDown = (ev: PointerEvent): void => {
+    this.pointerDownOnBackdrop = ev.target === this.dialogEl
+  }
+
   private handleBackdropClick = (ev: MouseEvent): void => {
-    if (this.backdropDismiss && ev.target === this.dialogEl) {
+    const startedOnBackdrop = this.pointerDownOnBackdrop
+    this.pointerDownOnBackdrop = false
+    if (this.backdropDismiss && startedOnBackdrop && ev.target === this.dialogEl) {
       this.open = false
     }
   }
@@ -227,6 +234,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
           tabindex={-1}
           ref={el => (this.dialogEl = el as HTMLDialogElement)}
           aria-label={this.label || this.dialogName || undefined}
+          onPointerDown={this.handlePointerDown}
           onClick={this.handleBackdropClick}
           onCancel={this.handleCancel}
           onClose={this.handleNativeClose}

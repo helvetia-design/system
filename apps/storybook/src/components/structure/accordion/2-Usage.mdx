@@ -12,16 +12,22 @@ import { ACCORDION_DOC_CONFIG, getAccordionTabs } from './accordion.doc-config'
 - Group related content into expandable sections
 - Organize FAQs or documentation with collapsible Q&A pairs
 - Hide secondary or detailed information to reduce cognitive load
-- Create step-by-step processes where users expand sections sequentially
 - Manage form fields organized by category
-- Build an FAQ-style list of expandable rows: use [`ds-accordion-list`](?path=/docs/components-structure-accordion-list-usage--usage) instead
+- Reveal extra detail behind a button-styled trigger with `button`, such as a "Show details" toggle
+- Place a collapsible section on a dark surface with `inverted`
 
 ## When NOT to Use
 
-- For content that should always be visible — do not hide essential information in accordion sections
-- When the content is short enough to fit on screen without scrolling — simpler layouts are clearer
-- For critical user warnings or alerts — these should never be hidden
-- As a replacement for proper information hierarchy — structure content logically first, then consider accordion
+- For content that should always be visible: do not hide essential information in accordion sections
+- When the content is short enough to fit on screen without scrolling: simpler layouts are clearer
+- For critical user warnings or alerts: these should never be hidden
+- As a replacement for proper information hierarchy: structure content logically first, then consider an accordion
+- For FAQ-style stacked rows with a bottom border and hover background: use [`ds-accordion-list`](?path=/docs/components-structure-accordion-list-usage--usage)
+- For rows that only link or show static content: use `ds-list` with `ds-item`, see [List](?path=/docs/components-structure-list-usage--usage)
+
+## Which tag to pick
+
+`ds-accordion` is a standalone collapsible section. It can be styled as a button (`button`), as a title (`summary-title`, `summary-visual-level`), carry a different marker (`marker`, `marker-position`) and sit on a dark surface (`inverted`). `ds-accordion-list` is a stacked row of a list with a bottom border and hover background, and it has none of the button or title props. The two share the same toggle behavior, slots, parts and events, and rows with the same `group` close each other across both tags.
 
 ## Do's and Don'ts
 
@@ -102,6 +108,107 @@ When users should only be able to open one section at a time, use the `group` pr
         </>
       ),
       description: 'Users can open multiple sections, causing information overload',
+    },
+  ]}
+/>
+
+### Disabled sections
+
+A disabled accordion cannot be opened and shows greyed-out text and marker. Say in the summary why it is unavailable.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Reason in the summary',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion disabled>
+          <div slot="summary">Legal protection (not part of your plan)</div>
+          <div slot="content">Covers court and lawyer costs.</div>
+        </ds-accordion>
+      ),
+      description: 'Readers understand why they cannot open the section',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Disabled without a reason',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion disabled>
+          <div slot="summary">Legal protection</div>
+          <div slot="content">Covers court and lawyer costs.</div>
+        </ds-accordion>
+      ),
+      description: 'Looks broken, and readers cannot find out what is behind it',
+    },
+  ]}
+/>
+
+### Dark surfaces
+
+On a dark background such as the primary surface, set `inverted` so the summary, marker and focus ring stay readable.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Inverted on a dark surface',
+      contentIsLeftAligned: true,
+      content: (
+        <div className="bg-primary p-base">
+          <ds-accordion inverted>
+            <div slot="summary">Policy conditions</div>
+            <div slot="content">The general conditions apply to all household contents policies.</div>
+          </ds-accordion>
+        </div>
+      ),
+      description: 'The summary and marker use the inverted colors',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Default colors on a dark surface',
+      contentIsLeftAligned: true,
+      content: (
+        <div className="bg-primary p-base">
+          <ds-accordion>
+            <div slot="summary">Policy conditions</div>
+            <div slot="content">The general conditions apply to all household contents policies.</div>
+          </ds-accordion>
+        </div>
+      ),
+      description: 'Dark text and marker on a dark background are hard to read',
+    },
+  ]}
+/>
+
+### Button labels
+
+With `button`, the summary slot is optional. If you leave it out, the button shows `button-label-close` while closed and `button-label-open` while open. Set both, or the button has no text.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Label for each state',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion button button-color="secondary" button-label-close="Show details" button-label-open="Hide details">
+          <div slot="content">Your excess is CHF 200 per claim.</div>
+        </ds-accordion>
+      ),
+      description: 'The button says what it does in both states',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Button without a label',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-accordion button button-color="secondary">
+          <div slot="content">Your excess is CHF 200 per claim.</div>
+        </ds-accordion>
+      ),
+      description: 'An empty button gives no hint of what it opens',
     },
   ]}
 />

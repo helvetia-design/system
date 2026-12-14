@@ -2,6 +2,8 @@
 
 Package: `packages/core`, `apps/storybook`, `packages/playwright`, `packages/tokens`
 
+Kind: architecture
+
 Date: 2026-08-31
 
 ## Status

@@ -1,6 +1,6 @@
-import { Component, Element, h, Host, Prop, State } from '@stencil/core'
+import { Build, Component, Element, h, Host, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { sanitizeSvg, fetchSvg, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
+import { sanitizeSvg, fetchSvg, copyScopeClasses, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
 import { DsComponentInterface } from '@global'
 import { type IconColor, type IconSize, BRAND_ICON_SIZES, BRAND_ICON_COLORS } from './brand-icon.interfaces'
 
@@ -25,6 +25,8 @@ export class BrandIcon implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
 
   private _fetchedSrc = ''
+  private _fetching?: Promise<void>
+  private innerEl?: HTMLElement
 
   @State() svgContent = ''
 
@@ -95,17 +97,26 @@ export class BrandIcon implements DsComponentInterface {
     await this.generateSvgContent()
   }
 
+  componentDidRender() {
+    copyScopeClasses(this.innerEl) // scoped SSR: the injected svg would miss every rule
+  }
+
   /**
    * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
 
   private generateSvgContent = async () => {
-    if (this.src && this.src !== this._fetchedSrc) {
+    const startedFetch = !!this.src && this.src !== this._fetchedSrc
+    if (startedFetch) {
       this._fetchedSrc = this.src
-      this.svgContent = await fetchSvg(this.src)
-      return
+      this._fetching = fetchSvg(this.src).then(svg => {
+        this.svgContent = svg
+      })
     }
+    // SSR joins the fetch so the markup carries the svg; the browser renders at once (host reserves the size) and swaps it in.
+    if (Build.isServer) await this._fetching
+    if (startedFetch) return
 
     if (this.svg) {
       const sanitized = sanitizeSvg(this.svg)
@@ -132,7 +143,7 @@ export class BrandIcon implements DsComponentInterface {
           'is-invalid': this.invalid,
         }}
       >
-        <div id="inner" part="inner" innerHTML={this.svgContent}></div>
+        <div id="inner" part="inner" innerHTML={this.svgContent} ref={el => (this.innerEl = el)}></div>
       </Host>
     )
   }

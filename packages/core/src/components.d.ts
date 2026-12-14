@@ -30,12 +30,13 @@ import { DividerColor, DividerLayout, DividerSpace } from "./components/structur
 import { DrawerContainer, DrawerDismissDetail, DrawerPresentDetail } from "./components/overlays/drawer/drawer.interfaces";
 import { FileUploadBlurDetail, FileUploadChangeDetail, FileUploadFilesAddedDetail, FileUploadFilesRemovedDetail, FileUploadFocusDetail, FileUploadInputClickDetail, FileUploadRejectedFileDetail } from "./components/forms/file-upload/file-upload.interfaces";
 import { PopupDismissDetail, PopupPlacement, PopupPresentDetail, PopupRole } from "./components/overlays/popup/popup.interfaces";
+import { HintColor } from "./components/indicators/hint/hint.interfaces";
 import { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
 import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 import { LabelSize } from "./components/forms/label/label.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
-import { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/overlays/notification/notification.interfaces";
+import { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/indicators/notification/notification.interfaces";
 import { NumberInputBlurDetail, NumberInputChangeDetail, NumberInputClickDetail, NumberInputFocusDetail, NumberInputInputDetail, NumberInputKeyPressDetail } from "./components/forms/number-input/number-input.interfaces";
 import { PaginationAlignment, PaginationChangeDetail, PaginationSize, PaginationVariant } from "./components/navigation/pagination/pagination.interfaces";
 import { PhoneChangeDetail, PhoneCountryChangeDetail, PhoneInputDetail } from "./components/forms/phone-input/phone-input.interfaces";
@@ -80,12 +81,13 @@ export { DividerColor, DividerLayout, DividerSpace } from "./components/structur
 export { DrawerContainer, DrawerDismissDetail, DrawerPresentDetail } from "./components/overlays/drawer/drawer.interfaces";
 export { FileUploadBlurDetail, FileUploadChangeDetail, FileUploadFilesAddedDetail, FileUploadFilesRemovedDetail, FileUploadFocusDetail, FileUploadInputClickDetail, FileUploadRejectedFileDetail } from "./components/forms/file-upload/file-upload.interfaces";
 export { PopupDismissDetail, PopupPlacement, PopupPresentDetail, PopupRole } from "./components/overlays/popup/popup.interfaces";
+export { HintColor } from "./components/indicators/hint/hint.interfaces";
 export { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
 export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 export { LabelSize } from "./components/forms/label/label.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
-export { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/overlays/notification/notification.interfaces";
+export { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/indicators/notification/notification.interfaces";
 export { NumberInputBlurDetail, NumberInputChangeDetail, NumberInputClickDetail, NumberInputFocusDetail, NumberInputInputDetail, NumberInputKeyPressDetail } from "./components/forms/number-input/number-input.interfaces";
 export { PaginationAlignment, PaginationChangeDetail, PaginationSize, PaginationVariant } from "./components/navigation/pagination/pagination.interfaces";
 export { PhoneChangeDetail, PhoneCountryChangeDetail, PhoneInputDetail } from "./components/forms/phone-input/phone-input.interfaces";
@@ -257,9 +259,10 @@ export namespace Components {
          */
         "animated": boolean;
         /**
-          * @deprecated Has no effect. Removed in 1.0.0.
+          * Defines the layout container size a toast's max-width follows: `default`, `fluid` or `compact`.
+          * @default 'default'
          */
-        "container"?: AlertContainerSize;
+        "container": AlertContainerSize;
         /**
           * Removes the alert with the given ID.
          */
@@ -497,6 +500,11 @@ export namespace Components {
          */
         "a11yCurrent": string;
         /**
+          * Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.
+          * @default ''
+         */
+        "a11yDescription": string;
+        /**
           * A11y attributes for the native button element.
           * @default ''
          */
@@ -523,6 +531,11 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
+          * Use instead of `disabled`: the button looks disabled and announces as disabled (`aria-disabled`) but stays focusable and hoverable, so a hint or tooltip can explain why. It does not activate: no `dsClick`, no form submit/reset, no link navigation. The native `click` event still bubbles — listen to `dsClick` for activation. Setting `disabled` as well keeps keyboard and assistive-technology behaviour, but the browser then suppresses mouse, hover and tap events on the host.
+          * @default false
+         */
+        "disabledInteractive": boolean;
+        /**
           * This attribute instructs browsers to download a URL instead of navigating to it, so the user will be prompted to save it as a local file. If the attribute has a value, it is used as the pre-filled file name in the Save prompt (the user can still change the file name if they want).
          */
         "download"?: string;
@@ -536,6 +549,10 @@ export namespace Components {
           * @default false
          */
         "flat": boolean;
+        /**
+          * @default ''
+         */
+        "hintColor": string;
         /**
           * Specifies the URL of the page the link goes to
           * @default ''
@@ -582,6 +599,10 @@ export namespace Components {
          */
         "rel": string;
         /**
+          * Sets focus on the native button or link. Use this method instead of the global `button.focus()`.
+         */
+        "setFocus": () => Promise<void>;
+        /**
           * If `true` adds a box shadow to improve readability on image background
           * @default false
          */
@@ -591,7 +612,7 @@ export namespace Components {
          */
         "size"?: ButtonSize;
         /**
-          * If `true` the width of the buttons is limited
+          * If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.
           * @default false
          */
         "square": boolean;
@@ -692,7 +713,7 @@ export namespace Components {
          */
         "imageTeaser"?: CardImageTeaser;
         /**
-          * If `true` the card background color becomes blue.
+          * If `true` the card background color becomes blue, like `color="primary"`. DS components inside switch to their inverted look by themselves.
           * @default false
          */
         "inverted": boolean;
@@ -754,7 +775,7 @@ export namespace Components {
          */
         "bold": boolean;
         /**
-          * If `true` the card text color becomes white.
+          * If `true` the card text color becomes white. Not needed inside a primary card, the text follows the card color.
           * @default false
          */
         "inverted": boolean;
@@ -764,7 +785,7 @@ export namespace Components {
      */
     interface DsCardTitle {
         /**
-          * If `true` the card text color becomes white.
+          * If `true` the card text color becomes white. Not needed inside a primary card, the text follows the card color.
           * @default false
          */
         "inverted": boolean;
@@ -826,6 +847,16 @@ export namespace Components {
           * @default 'slide'
          */
         "carouselVariant": CarouselVariant;
+        /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count": number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide": { slide: string; slideOf: string };
         /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
@@ -1011,7 +1042,7 @@ export namespace Components {
          */
         "labelPosition": CheckboxLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading spinner after the checkboxes.
           * @default false
          */
         "loading": boolean;
@@ -1510,7 +1541,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+          * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
           * @default ''
          */
         "dropZoneLabel": string;
@@ -1630,17 +1661,22 @@ export namespace Components {
      */
     interface DsHint {
         /**
-          * Label for the close button shown in the drawer on touch viewports. When omitted the label is localised from the language config.
+          * @deprecated No effect: the close × is a localised ds-close. Will be removed in the next major.
           * @default undefined
          */
         "closeLabel": string | undefined;
+        /**
+          * State color of the trigger icon, the panel title and the title icon. The state also picks the icon shape (info, success, warning, danger) and prefixes the trigger's accessible name with the state word.
+          * @default 'info'
+         */
+        "color": HintColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * Closes the hint panel.
          */
         "dismiss": () => Promise<void>;
         /**
-          * Title text displayed in the hint panel. When provided, renders in the title section without needing a named slot.
+          * Title text displayed in the hint panel. **Required** (or the `title` slot): it names the dialog and tells the user what the hint is about. Without one the hint falls back to a text-only panel and logs a warning.
           * @default undefined
          */
         "label": string | undefined;
@@ -1654,6 +1690,11 @@ export namespace Components {
          */
         "present": () => Promise<void>;
         /**
+          * Id of an external element the hint describes (e.g. a `disabledInteractive` ds-button). The hint then opens on focus and hover like a tooltip, on a touch tap as a drawer, and has no trigger of its own. **Text only** — for hints with links, buttons or form controls omit `reference` and use the default icon trigger.
+          * @default ''
+         */
+        "reference": string;
+        /**
           * Toggles the hint panel open or closed.
          */
         "toggle": () => Promise<void>;
@@ -1665,6 +1706,7 @@ export namespace Components {
     }
     /**
      * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+     * Slotted links get the hint's dark-surface link style.
      * Projects into the default slot of ds-hint.
      */
     interface DsHintText {
@@ -1695,7 +1737,7 @@ export namespace Components {
          */
         "inline": boolean;
         /**
-          * If `true` the component gets a invalid red style.
+          * If `true` the component gets a invalid red style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
           * @default false
          */
         "invalid": boolean;
@@ -1904,7 +1946,7 @@ export namespace Components {
         "value": string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface DsItem {
         /**
@@ -1998,7 +2040,7 @@ export namespace Components {
          */
         "noWrap": boolean;
         /**
-          * If `true` the form control needs to be filled. If it is set to `false` an optional label is added to the label..
+          * If `true` the form control needs to be filled. If it is set to `false`, the label shows a localized "(optional)" suffix.
           * @default true
          */
         "required": boolean;
@@ -2138,6 +2180,7 @@ export namespace Components {
           * Defines the color of the element
          */
         "color"?: NotificationColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * Defines the heading of the notification.
           * @default ''
@@ -3278,7 +3321,7 @@ export namespace Components {
         "visible": boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -3627,7 +3670,7 @@ export namespace Components {
          */
         "inline": boolean;
         /**
-          * If `true` the component gets a invalid style.
+          * If `true` the component gets a invalid style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
           * @default false
          */
         "invalid": boolean;
@@ -3934,10 +3977,19 @@ export namespace Components {
      */
     interface DsTooltip {
         /**
+          * If `true`, renders a small arrow pointing from the tooltip toward its trigger.
+          * @default false
+         */
+        "arrow": boolean;
+        /**
           * Defines the maximum width of the tooltip content in pixels. Defaults to the `--ds-tooltip-max-width` token; always capped to the viewport.
           * @default undefined
          */
         "contentWidth": number | undefined;
+        /**
+          * @default true
+         */
+        "describeTrigger": boolean;
         /**
           * When true, the tooltip never presents, even on hover/focus of the trigger.
           * @default false
@@ -4416,6 +4468,7 @@ declare global {
         "dsFocus": CheckboxFocusDetail;
         "dsBlur": CheckboxBlurDetail;
         "dsChange": CheckboxChangeDetail;
+        "dsValidityChange": void;
     }
     /**
      * Checkbox renders a checkbox form control for selecting multiple options from a group with optional label and help text.
@@ -4647,6 +4700,7 @@ declare global {
     };
     /**
      * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+     * Slotted links get the hint's dark-surface link style.
      * Projects into the default slot of ds-hint.
      */
     interface HTMLDsHintTextElement extends Components.DsHintText, HTMLStencilElement {
@@ -4703,7 +4757,7 @@ declare global {
         "dsClick": ButtonClickDetail;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface HTMLDsItemElement extends Components.DsItem, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsItemElementEventMap>(type: K, listener: (this: HTMLDsItemElement, ev: DsItemCustomEvent<HTMLDsItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5131,6 +5185,8 @@ declare global {
         "dsCloseClick": SnackbarCloseClickDetail;
         "dsActionClick": SnackbarActionClickDetail;
         "dsDidLoad": void;
+        "dsDidPause": void;
+        "dsDidResume": void;
     }
     /**
      * Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.
@@ -5150,7 +5206,7 @@ declare global {
         new (): HTMLDsSnackbarElement;
     };
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface HTMLDsSpinnerElement extends Components.DsSpinner, HTMLStencilElement {
     }
@@ -5654,7 +5710,8 @@ declare namespace LocalJSX {
          */
         "animated"?: boolean;
         /**
-          * @deprecated Has no effect. Removed in 1.0.0.
+          * Defines the layout container size a toast's max-width follows: `default`, `fluid` or `compact`.
+          * @default 'default'
          */
         "container"?: AlertContainerSize;
         /**
@@ -5911,6 +5968,11 @@ declare namespace LocalJSX {
          */
         "a11yCurrent"?: string;
         /**
+          * Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.
+          * @default ''
+         */
+        "a11yDescription"?: string;
+        /**
           * A11y attributes for the native button element.
           * @default ''
          */
@@ -5936,6 +5998,11 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
+          * Use instead of `disabled`: the button looks disabled and announces as disabled (`aria-disabled`) but stays focusable and hoverable, so a hint or tooltip can explain why. It does not activate: no `dsClick`, no form submit/reset, no link navigation. The native `click` event still bubbles — listen to `dsClick` for activation. Setting `disabled` as well keeps keyboard and assistive-technology behaviour, but the browser then suppresses mouse, hover and tap events on the host.
+          * @default false
+         */
+        "disabledInteractive"?: boolean;
+        /**
           * This attribute instructs browsers to download a URL instead of navigating to it, so the user will be prompted to save it as a local file. If the attribute has a value, it is used as the pre-filled file name in the Save prompt (the user can still change the file name if they want).
          */
         "download"?: string;
@@ -5953,6 +6020,10 @@ declare namespace LocalJSX {
           * The `id` of a `<form>` element to associate this element with.
          */
         "form"?: string;
+        /**
+          * @default ''
+         */
+        "hintColor"?: string;
         /**
           * Specifies the URL of the page the link goes to
           * @default ''
@@ -6028,7 +6099,7 @@ declare namespace LocalJSX {
          */
         "size"?: ButtonSize;
         /**
-          * If `true` the width of the buttons is limited
+          * If `true`, the button is a square icon-only button: no label and no horizontal padding; width and height equal the size's minimum height. Give it an accessible name with `a11yLabel` or `a11yTitle`.
           * @default false
          */
         "square"?: boolean;
@@ -6129,7 +6200,7 @@ declare namespace LocalJSX {
          */
         "imageTeaser"?: CardImageTeaser;
         /**
-          * If `true` the card background color becomes blue.
+          * If `true` the card background color becomes blue, like `color="primary"`. DS components inside switch to their inverted look by themselves.
           * @default false
          */
         "inverted"?: boolean;
@@ -6191,7 +6262,7 @@ declare namespace LocalJSX {
          */
         "bold"?: boolean;
         /**
-          * If `true` the card text color becomes white.
+          * If `true` the card text color becomes white. Not needed inside a primary card, the text follows the card color.
           * @default false
          */
         "inverted"?: boolean;
@@ -6201,7 +6272,7 @@ declare namespace LocalJSX {
      */
     interface DsCardTitle {
         /**
-          * If `true` the card text color becomes white.
+          * If `true` the card text color becomes white. Not needed inside a primary card, the text follows the card color.
           * @default false
          */
         "inverted"?: boolean;
@@ -6266,6 +6337,16 @@ declare namespace LocalJSX {
           * @default 'slide'
          */
         "carouselVariant"?: CarouselVariant;
+        /**
+          * Set by ds-carousel. Total number of items.
+          * @default 0
+         */
+        "count"?: number;
+        /**
+          * Set by ds-carousel. Translated texts for the slide role description and label.
+          * @default { slide: 'Slide', slideOf: 'of' }
+         */
+        "i18nSlide"?: { slide: string; slideOf: string };
         /**
           * Set by ds-carousel. 1-based position index.
           * @default 0
@@ -6364,7 +6445,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when the toggle loses focus.
+          * Emitted when the checkbox loses focus.
          */
         "onDsBlur"?: (event: DsCheckboxCustomEvent<CheckboxBlurDetail>) => void;
         /**
@@ -6372,9 +6453,10 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsCheckboxCustomEvent<CheckboxChangeDetail>) => void;
         /**
-          * Emitted when the toggle has focus.
+          * Emitted when the checkbox has focus.
          */
         "onDsFocus"?: (event: DsCheckboxCustomEvent<CheckboxFocusDetail>) => void;
+        "onDsValidityChange"?: (event: DsCheckboxCustomEvent<void>) => void;
         /**
           * If `true` the element can not mutated, meaning the user can not edit the control.
           * @default false
@@ -6474,7 +6556,7 @@ declare namespace LocalJSX {
          */
         "labelPosition"?: CheckboxLabelPosition;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading spinner after the checkboxes.
           * @default false
          */
         "loading"?: boolean;
@@ -6484,7 +6566,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when focus leaves the group.
          */
         "onDsBlur"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupBlurDetail>) => void;
         /**
@@ -6492,7 +6574,7 @@ declare namespace LocalJSX {
          */
         "onDsChange"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupChangeDetail>) => void;
         /**
-          * Emitted when the input has focus.
+          * Emitted when focus enters the group.
          */
         "onDsFocus"?: (event: DsCheckboxGroupCustomEvent<CheckboxGroupFocusDetail>) => void;
         /**
@@ -7016,7 +7098,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+          * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
           * @default ''
          */
         "dropZoneLabel"?: string;
@@ -7164,12 +7246,17 @@ declare namespace LocalJSX {
      */
     interface DsHint {
         /**
-          * Label for the close button shown in the drawer on touch viewports. When omitted the label is localised from the language config.
+          * @deprecated No effect: the close × is a localised ds-close. Will be removed in the next major.
           * @default undefined
          */
         "closeLabel"?: string | undefined;
         /**
-          * Title text displayed in the hint panel. When provided, renders in the title section without needing a named slot.
+          * State color of the trigger icon, the panel title and the title icon. The state also picks the icon shape (info, success, warning, danger) and prefixes the trigger's accessible name with the state word.
+          * @default 'info'
+         */
+        "color"?: HintColor;
+        /**
+          * Title text displayed in the hint panel. **Required** (or the `title` slot): it names the dialog and tells the user what the hint is about. Without one the hint falls back to a text-only panel and logs a warning.
           * @default undefined
          */
         "label"?: string | undefined;
@@ -7179,6 +7266,11 @@ declare namespace LocalJSX {
          */
         "placement"?: PopupPlacement;
         /**
+          * Id of an external element the hint describes (e.g. a `disabledInteractive` ds-button). The hint then opens on focus and hover like a tooltip, on a touch tap as a drawer, and has no trigger of its own. **Text only** — for hints with links, buttons or form controls omit `reference` and use the default icon trigger.
+          * @default ''
+         */
+        "reference"?: string;
+        /**
           * Accessible label for the trigger button. When omitted the label is localised from the language config.
           * @default undefined
          */
@@ -7186,6 +7278,7 @@ declare namespace LocalJSX {
     }
     /**
      * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+     * Slotted links get the hint's dark-surface link style.
      * Projects into the default slot of ds-hint.
      */
     interface DsHintText {
@@ -7215,7 +7308,7 @@ declare namespace LocalJSX {
          */
         "inline"?: boolean;
         /**
-          * If `true` the component gets a invalid red style.
+          * If `true` the component gets a invalid red style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
           * @default false
          */
         "invalid"?: boolean;
@@ -7374,7 +7467,7 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted when the input loses focus.
          */
         "onDsBlur"?: (event: DsInputCustomEvent<InputBlurDetail>) => void;
         /**
@@ -7390,7 +7483,7 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsInputCustomEvent<InputFocusDetail>) => void;
         /**
-          * Emitted when a keyboard input occurred.
+          * Emitted on every edit of the input text, before the value is committed.
          */
         "onDsInput"?: (event: DsInputCustomEvent<InputInputDetail>) => void;
         /**
@@ -7439,7 +7532,7 @@ declare namespace LocalJSX {
         "value"?: string | null;
     }
     /**
-     * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+     * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
      */
     interface DsItem {
         /**
@@ -7536,7 +7629,7 @@ declare namespace LocalJSX {
          */
         "noWrap"?: boolean;
         /**
-          * If `true` the form control needs to be filled. If it is set to `false` an optional label is added to the label..
+          * If `true` the form control needs to be filled. If it is set to `false`, the label shows a localized "(optional)" suffix.
           * @default true
          */
         "required"?: boolean;
@@ -8944,6 +9037,8 @@ declare namespace LocalJSX {
          */
         "onDsCloseClick"?: (event: DsSnackbarCustomEvent<SnackbarCloseClickDetail>) => void;
         "onDsDidLoad"?: (event: DsSnackbarCustomEvent<void>) => void;
+        "onDsDidPause"?: (event: DsSnackbarCustomEvent<void>) => void;
+        "onDsDidResume"?: (event: DsSnackbarCustomEvent<void>) => void;
         /**
           * Defines the svg content of the icon
           * @default ''
@@ -8955,7 +9050,7 @@ declare namespace LocalJSX {
         "visible"?: boolean;
     }
     /**
-     * Spinner displays an animated loading indicator with customizable color, size, and variation.
+     * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
      */
     interface DsSpinner {
         /**
@@ -9319,7 +9414,7 @@ declare namespace LocalJSX {
          */
         "inline"?: boolean;
         /**
-          * If `true` the component gets a invalid style.
+          * If `true` the component gets a invalid style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
           * @default false
          */
         "invalid"?: boolean;
@@ -9663,10 +9758,19 @@ declare namespace LocalJSX {
      */
     interface DsTooltip {
         /**
+          * If `true`, renders a small arrow pointing from the tooltip toward its trigger.
+          * @default false
+         */
+        "arrow"?: boolean;
+        /**
           * Defines the maximum width of the tooltip content in pixels. Defaults to the `--ds-tooltip-max-width` token; always capped to the viewport.
           * @default undefined
          */
         "contentWidth"?: number | undefined;
+        /**
+          * @default true
+         */
+        "describeTrigger"?: boolean;
         /**
           * When true, the tooltip never presents, even on hover/focus of the trigger.
           * @default false
@@ -9784,6 +9888,7 @@ declare namespace LocalJSX {
         "color": ButtonColor;
         "elementType": ButtonElementType;
         "disabled": boolean;
+        "disabledInteractive": boolean;
         "size": ButtonSize;
         "href": string;
         "target": ButtonTarget;
@@ -9806,6 +9911,8 @@ declare namespace LocalJSX {
         "a11yTitle": string;
         "tooltipPlacement": TooltipPlacement;
         "a11yLabel": string;
+        "a11yDescription": string;
+        "hintColor": string;
         "a11yHaspopup": string;
     }
     interface DsButtonGroupAttributes {
@@ -9858,6 +9965,7 @@ declare namespace LocalJSX {
         "carouselVariant": CarouselVariant;
         "navigation": boolean;
         "index": number;
+        "count": number;
         "name": string;
         "selected": boolean;
         "src": string;
@@ -10021,7 +10129,9 @@ declare namespace LocalJSX {
         "shadow": boolean;
     }
     interface DsHintAttributes {
+        "reference": string;
         "placement": PopupPlacement;
+        "color": HintColor;
         "label": string | undefined;
         "closeLabel": string | undefined;
         "triggerLabel": string | undefined;
@@ -10489,6 +10599,8 @@ declare namespace LocalJSX {
         "contentWidth": number | undefined;
         "open": boolean;
         "disabled": boolean;
+        "arrow": boolean;
+        "describeTrigger": boolean;
     }
 
     interface IntrinsicElements {
@@ -10732,6 +10844,7 @@ declare module "@stencil/core" {
             "ds-hint": LocalJSX.IntrinsicElements["ds-hint"] & JSXBase.HTMLAttributes<HTMLDsHintElement>;
             /**
              * Hint Text renders the body content inside a ds-hint panel. Place it as a direct child of ds-hint.
+             * Slotted links get the hint's dark-surface link style.
              * Projects into the default slot of ds-hint.
              */
             "ds-hint-text": LocalJSX.IntrinsicElements["ds-hint-text"] & JSXBase.HTMLAttributes<HTMLDsHintTextElement>;
@@ -10749,7 +10862,7 @@ declare module "@stencil/core" {
              */
             "ds-input": LocalJSX.IntrinsicElements["ds-input"] & JSXBase.HTMLAttributes<HTMLDsInputElement>;
             /**
-             * Item displays a list entry that supports plain content, link, and button variants with optional icon, label, and description slots.
+             * Item displays a list entry that supports plain content, link, and button variants with an optional icon slot, label, and description.
              */
             "ds-item": LocalJSX.IntrinsicElements["ds-item"] & JSXBase.HTMLAttributes<HTMLDsItemElement>;
             /**
@@ -10868,7 +10981,7 @@ declare module "@stencil/core" {
              */
             "ds-snackbar": LocalJSX.IntrinsicElements["ds-snackbar"] & JSXBase.HTMLAttributes<HTMLDsSnackbarElement>;
             /**
-             * Spinner displays an animated loading indicator with customizable color, size, and variation.
+             * Spinner displays an animated loading indicator as a logo or a circle, in two sizes, with an optional label.
              */
             "ds-spinner": LocalJSX.IntrinsicElements["ds-spinner"] & JSXBase.HTMLAttributes<HTMLDsSpinnerElement>;
             /**

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 const { brandSiblings, candidatesFor, contrast, deltaE, familyOf, parseColor, preferFor, snapColor, snapPx } =
-  await import('../../.claude/skills/ds-scout-component/scripts/snap.mjs')
+  await import('../../.claude/skills/ds-component-scout/scripts/snap.mjs')
 
 const tokens = [
   { name: 'ds-device-space-sm', px: 12 },

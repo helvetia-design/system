@@ -11,19 +11,58 @@ import { HINT_DOC_CONFIG, getHintTabs } from './hint.doc-config'
 
 ## When to Use
 
-- Provide additional context or explanation for form fields or UI elements
-- Offer tips or guidance without disrupting the main workflow
-- Inline help within sentences or paragraphs
-- Contextual information that's optional but valuable
+A hint is static help before an action — like a tooltip, but with richer content: a title, text and links. The user
+opens it by hovering or tapping its icon or a disabled element, and it closes when the user moves on. It is the
+quietest of the three alerts: toast first, snackbar second, hint last.
+
+- Explain a term or field — e.g. "What is a deductible?"
+- Explain why a control is disabled — e.g. hover a disabled "Next": "Please enter your date of birth." Point
+  `reference` at the disabled element.
+  A `disabledInteractive` `ds-button` then shows the hint's state icon in its state color after its label, so users see it explains itself. On
+  touch viewports (mobile, tablet) and on a touch tap, a click opens the hint as a drawer; on desktop, mouse and keyboard get the tooltip panel.
+- Show the state with `color` (info, success, warning, danger) when the hint is attached to another element: danger
+  when a field must be fixed first, warning when the user lacks permission for the action.
+- Offer tips or optional context without disrupting the main workflow.
+
+### Icon rule
+
+Show the state icon in the panel only when the trigger is not an icon — it avoids repeating what the user just
+clicked.
+
+- **Trigger is the icon** (default): the icon already says what it is, so the panel shows only title and text.
+- **Trigger is something else** (`reference`, e.g. a disabled button): the panel shows the state icon, so the state is
+  clear — danger when fields must be fixed first, warning when the user lacks permission.
+
+| Alert        | Job                                                       | Triggered by                                 | Stays                                     |
+| ------------ | --------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
+| **Toast**    | Answer to something the user just did                     | The system, after an action                  | A few seconds; errors until closed        |
+| **Snackbar** | General news or a promotion, not linked to the action     | Helvetia: a campaign, season, service update | Until the user acts on it or closes it    |
+| **Hint**     | Help before an action, like a tooltip with richer content | The user, hovering or tapping an icon        | While open; closes when the user moves on |
 
 ## When NOT to Use
 
-- Critical instructions that users must read — use persistent text or tooltips
-- Essential validation messages — place these inline with the field
+- For feedback on something the user just did — use **Toast** instead
+- For news or promotions — use **Snackbar** instead
+- Critical instructions that users must read — use persistent text
+- Essential validation messages on their own — place these inline with the field
 - Long explanations that require scrolling — use a separate help page
 - Information that should always be visible — avoid hiding behind a trigger
 
 ## Do's and Don'ts
+
+### DS components on the dark surface
+
+The hint panel is a dark surface. DS components placed inside it — text, headings, links, lists,
+buttons, close, icons, dividers, accordions — switch to their inverted look by themselves. Don't
+add `inverted` to them. A white button keeps its own content in the default look, and a tag keeps
+its own colors.
+
+```html
+<ds-hint label="Deductible">
+  <ds-text>The amount you pay yourself per claim.</ds-text>
+  <a class="ds-link" href="/glossary">Glossary</a>
+</ds-hint>
+```
 
 ### Clear and Concise Content
 

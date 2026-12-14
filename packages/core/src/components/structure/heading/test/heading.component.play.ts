@@ -1,4 +1,11 @@
-import { DsHeading, type DsPage, expect, test } from '@helvetia-design/playwright'
+import {
+  DsHeading,
+  type DsPage,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  test,
+} from '@helvetia-design/playwright'
 
 const settleFrames = (page: DsPage) =>
   page.evaluate(async () => {
@@ -53,5 +60,30 @@ test.describe('component', () => {
     `)
 
     await expect(page.locator('ds-heading')).toHaveCSS('margin-top', '30px')
+  })
+})
+
+test.describe('inverted surface', () => {
+  const CASES: [string, string, string][] = [
+    ['base', `<ds-heading id="auto">A</ds-heading>`, `<ds-heading id="ref" inverted>A</ds-heading>`],
+    ['.ds-heading', `<h2 id="auto" class="ds-heading">A</h2>`, `<h2 id="ref" class="ds-heading is-inverted">A</h2>`],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), ['--_heading-color'])
+    })
+  }
+
+  test('should keep its default look outside a dark surface', async ({ page }) => {
+    await page.mount(
+      `<div id="plain-box"><ds-heading id="plain">A</ds-heading></div><ds-heading id="ref" inverted>A</ds-heading>`,
+    )
+
+    await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), ['--_heading-color'])
   })
 })
