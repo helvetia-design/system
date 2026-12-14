@@ -37,7 +37,7 @@ const playbook = [
   '2. fix (red → green) — `ds-component-modify`',
   '3. code review — `mattpocock-skills:code-review`',
   '4. review: tokens — `ds-tokens-audit` ∥ review: coverage — `ds-test-visual`',
-  '5. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists',
+  '5. isolate: figma review — `ds-figma-review` · if: `<name>.figma.md` exists',
   '6. gate: approve drafts, then post',
   '',
   '## Notes',
@@ -66,7 +66,7 @@ test('parses kind, label, skill, condition and parallel items from ## Steps only
         ['review', 'tokens', 'ds-tokens-audit', ''],
         ['review', 'coverage', 'ds-test-visual', ''],
       ],
-      [['isolate', 'figma drift', 'ds-figma-review', '`<name>.figma.md` exists']],
+      [['isolate', 'figma review', 'ds-figma-review', '`<name>.figma.md` exists']],
       [['gate', 'approve drafts, then post', '', '']],
     ],
   )
