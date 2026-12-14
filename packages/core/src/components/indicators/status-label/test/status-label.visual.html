@@ -1,0 +1,123 @@
+<!doctype html>
+<html dir="ltr" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+  </head>
+  <body>
+    <main class="ds-container">
+      <section data-testid="basic">
+        <span>Basic</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-status-label>Status</ds-status-label>
+          <ds-status-label icon="info-circle">With icon</ds-status-label>
+          <ds-status-label icon="check" label="Paid"></ds-status-label>
+        </div>
+      </section>
+
+      <section data-testid="colors-apps">
+        <span>Apps</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-status-label color="grey" icon="info-circle">grey</ds-status-label>
+          <ds-status-label color="info" icon="info-circle">info</ds-status-label>
+          <ds-status-label color="success" icon="info-circle">success</ds-status-label>
+          <ds-status-label color="warning" icon="info-circle">warning</ds-status-label>
+          <ds-status-label color="danger" icon="info-circle">danger</ds-status-label>
+        </div>
+      </section>
+
+      <section data-testid="colors-website">
+        <span>Website</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-status-label color="primary-dark" icon="star-full">primary-dark</ds-status-label>
+          <ds-status-label color="purple-light" icon="star-full">purple-light</ds-status-label>
+          <ds-status-label color="purple-dark" icon="star-full">purple-dark</ds-status-label>
+          <ds-status-label color="red-light" icon="star-full">red-light</ds-status-label>
+          <ds-status-label color="red-dark" icon="star-full">red-dark</ds-status-label>
+          <ds-status-label color="yellow-light" icon="star-full">yellow-light</ds-status-label>
+          <ds-status-label color="yellow-dark" icon="star-full">yellow-dark</ds-status-label>
+          <ds-status-label color="green-light" icon="star-full">green-light</ds-status-label>
+          <ds-status-label color="green-dark" icon="star-full">green-dark</ds-status-label>
+        </div>
+      </section>
+
+      <section data-testid="sizes">
+        <span>Sizes</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-status-label size="xs" color="success" icon="check">xs</ds-status-label>
+          <ds-status-label size="sm" color="success" icon="check">sm</ds-status-label>
+          <ds-status-label size="base" color="success" icon="check">base</ds-status-label>
+        </div>
+      </section>
+
+      <section data-testid="sizes-text">
+        <span>Sizes text</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-status-label size="xs">xs</ds-status-label>
+          <ds-status-label size="sm">sm</ds-status-label>
+          <ds-status-label size="base">base</ds-status-label>
+        </div>
+      </section>
+
+      <section data-testid="icon-only">
+        <span>Icon only</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-status-label size="xs" color="success" icon="check" label="Paid"></ds-status-label>
+          <ds-status-label size="sm" color="success" icon="check" label="Paid"></ds-status-label>
+          <ds-status-label size="base" color="success" icon="check" label="Paid"></ds-status-label>
+        </div>
+      </section>
+
+      <section data-testid="badge-slot">
+        <span>Badge slot</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-status-label color="warning" icon="clock"
+            >Pending<ds-badge slot="badge" size="sm" icon="info-circle" color="warning" label="More info"></ds-badge
+          ></ds-status-label>
+          <ds-status-label size="sm" color="danger" icon="alert-triangle"
+            >Overdue<ds-badge slot="badge" size="xs" icon="bell" color="danger" label="Reminder"></ds-badge
+          ></ds-status-label>
+          <ds-status-label color="info"
+            >Info<ds-badge slot="badge" size="sm" icon="bell" color="info" label="New"></ds-badge
+          ></ds-status-label>
+          <ds-status-label color="success"
+            >Interactive<button type="button" slot="badge" aria-label="More info about Interactive">
+              <ds-badge size="sm" icon="info-circle" color="info"></ds-badge></button
+          ></ds-status-label>
+        </div>
+      </section>
+
+      <section data-testid="truncated">
+        <span>Truncated</span>
+        <div style="width: 7.5rem">
+          <ds-status-label color="info">Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-status-label>
+        </div>
+      </section>
+
+      <section data-testid="stress">
+        <span>Stress</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-status-label>Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-status-label>
+          <ds-status-label color="info"
+            >A very long status text that has several words and must not wrap</ds-status-label
+          >
+          <ds-status-label color="success">1</ds-status-label>
+          <ds-status-label color="warning"></ds-status-label>
+        </div>
+        <div style="width: 10rem">
+          <ds-status-label color="danger" icon="alert-triangle"
+            >Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-status-label
+          >
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

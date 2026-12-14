@@ -53,8 +53,8 @@ writes which files, and domain principles: `docs/agents/ds-rules.md`.
 | Element marked on another site                   | `ds-recreate`                                    |
 | Write a spec issue, build nothing                | `ds-spec`                                        |
 | Triage `needs-triage` issues                     | `ds-triage`                                      |
-| Review a PR / resolve its conflicts / fix its CI | `ds-review-pr` / `ds-rescue-pr` / `ds-ci-triage` |
-| Audit many components                            | `ds-audit-sweep`                                 |
+| Review a PR / resolve its conflicts / fix its CI | `ds-review-pr` / `ds-rescue-pr` / `ds-ci-fix`    |
+| Audit components against the DS guidelines       | `ds-audit-component`                             |
 
 A design decision before a playbook (pain points, other design systems, options as a deck):
 `/ds-design-research` — a skill of its own, no board.

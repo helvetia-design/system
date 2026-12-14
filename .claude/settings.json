@@ -6,7 +6,7 @@
   },
   "permissions": {
     "allow": ["Edit(/.claude/skills/ds-figma-build/**)"],
-    "deny": ["Bash(git push:*)", "Bash(pnpm play:update:*)"]
+    "deny": ["Bash(pnpm play:update:*)"]
   },
   "extraKnownMarketplaces": {
     "karpathy-skills": { "source": { "source": "github", "repo": "forrestchang/andrej-karpathy-skills" } },
@@ -26,8 +26,8 @@
     "obsidian@obsidian-skills": false
   },
   "skillOverrides": {
-    "ds-audit-sweep": "name-only",
-    "ds-ci-triage": "name-only",
+    "ds-audit-component": "name-only",
+    "ds-ci-fix": "name-only",
     "ds-deprecate": "name-only",
     "ds-design-research": "name-only",
     "ds-feature": "name-only",

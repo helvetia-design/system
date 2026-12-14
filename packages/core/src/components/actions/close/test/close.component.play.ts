@@ -94,3 +94,40 @@ test.describe('component', () => {
     }
   })
 })
+
+test.describe('action', () => {
+  test('names the button "Schliessen" (default language de) by default', async ({ page }) => {
+    await page.mount(`<ds-close></ds-close>`)
+
+    await new DsClose(page.locator('ds-close')).assertAccessibleName(/^Schliessen$/)
+  })
+
+  test('action="remove" names the button "Entfernen" (de)', async ({ page }) => {
+    await page.mount(`<ds-close action="remove"></ds-close>`)
+
+    await new DsClose(page.locator('ds-close')).assertAccessibleName(/^Entfernen$/)
+  })
+
+  test('subject is appended to the name', async ({ page }) => {
+    await page.mount(`<ds-close action="remove" subject="Auto"></ds-close>`)
+
+    await new DsClose(page.locator('ds-close')).assertAccessibleName(/^Entfernen Auto$/)
+  })
+
+  // A-4
+  test('the focus ring is the double shadow by default and follows --close-focus-ring', async ({ page }) => {
+    await page.mount(
+      `<ds-close id="a" label="a"></ds-close><ds-close id="b" label="b" style="--close-focus-ring: none"></ds-close>`,
+    )
+    const ring = async (id: string) => {
+      const button = page.locator(`#${id} #close`)
+      await button.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      return button.evaluate(el => getComputedStyle(el).boxShadow)
+    }
+
+    await expect.poll(() => ring('a')).toMatch(/0px 0px 0px 2px.*0px 0px 0px 5px/)
+    await expect.poll(() => ring('b')).toBe('none')
+  })
+})

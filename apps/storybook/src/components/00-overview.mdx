@@ -93,7 +93,7 @@ import { Banner, GridCategory, GridComponents, Lead } from '../../.storybook/blo
     pageTitle="Components/Indicators/Overview"
     description="Indicators communicate status, progress or emphasis to the user."
   >
-    <ds-badge>42</ds-badge>
+    <ds-badge value="42" label="42 unread"></ds-badge>
     <ds-tag color="primary">Blueberry</ds-tag>
     <ds-spinner></ds-spinner>
   </GridCategory>
@@ -181,19 +181,19 @@ import { Banner, GridCategory, GridComponents, Lead } from '../../.storybook/blo
   <tbody>
     <tr>
       <td>Apple</td>
-      <td><span className="ds-tag is-success is-sm">Ready</span></td>
+      <td><ds-status-label color="success" size="sm">Ready</ds-status-label></td>
     </tr>
         <tr>
       <td>Mango</td>
-      <td><span className="ds-tag is-danger is-sm">Out</span></td>
+      <td><ds-status-label color="danger" size="sm">Out</ds-status-label></td>
     </tr>
         <tr>
       <td>Banana</td>
-      <td><span className="ds-tag is-info is-sm">Ordered</span></td>
+      <td><ds-status-label color="info" size="sm">Ordered</ds-status-label></td>
     </tr>
             {/* <tr>
       <td>Strawberry</td>
-      <td><span className="ds-tag is-info is-sm">Ordered</span></td>
+      <td><ds-status-label color="info" size="sm">Ordered</ds-status-label></td>
     </tr> */}
   </tbody>
 </table>
