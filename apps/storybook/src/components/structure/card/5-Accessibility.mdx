@@ -48,6 +48,15 @@ import { CARD_DOC_CONFIG, getCardTabs } from './card.doc-config'
     },
     {
       type: 'do',
+      title: 'Name the Card Link',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          The card link takes its accessible name from <code>a11yLabel</code>, otherwise from the text of the <code>ds-card-title</code>, and follows the title when its text changes. Without either the link has no name, and the card logs a console warning.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
       title: 'Image Descriptions',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>

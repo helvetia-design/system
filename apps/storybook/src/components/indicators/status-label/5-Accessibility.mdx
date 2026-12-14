@@ -1,0 +1,70 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { A11yGuidelines, Banner, BannerTabs, Footer } from '../../../../.storybook/blocks'
+import * as StatusLabelStories from './status-label.stories'
+import { STATUS_LABEL_DOC_CONFIG, getStatusLabelTabs } from './status-label.doc-config'
+
+<Meta title="Components/Indicators/Status-label/Accessibility" name="Accessibility" />
+<Banner label={'Accessibility'} section={STATUS_LABEL_DOC_CONFIG.section} color={STATUS_LABEL_DOC_CONFIG.color} />
+<BannerTabs of={StatusLabelStories} tabs={getStatusLabelTabs('accessibility')} />
+
+## Guidelines
+
+<A11yGuidelines
+  items={[
+    {
+      type: 'do',
+      title: 'Text or label for every state',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Write the state as text. An icon-only status label needs the <code>label</code> prop, which is read by screen readers. Without it the component logs a console warning.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Pair color with an icon or text',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          The color alone must not carry the state. The text says what it is, an icon helps readers who cannot tell the colors apart.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Announce changes yourself',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          The status label is not a live region and has no <code>role="status"</code>. When a state change must be announced, for example a payment going through, use your own live region.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Name an interactive corner badge',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          When the corner badge opens a tooltip or popover, wrap the <code>ds-badge</code> in a native <code>button</code> with an accessible name. That button is the only interactive part, the status label stays static.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: 'Make the status label clickable',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Never wrap a status label in a link or button, and never add a click handler to it. It has no role and no keyboard behavior.
+        </p>
+      ),
+    },
+  ]}
+/>
+
+## Truncated text
+
+Text never wraps. Only when it is actually cut off with an ellipsis, the label gets <code>tabindex="0"</code> and shows the full text in a <code>ds-tooltip</code> on hover and focus. Short labels stay out of the tab order.
+
+## Conformance
+
+The accessibility requirements for this component are planned in `docs/plans/components/tag-badge-status-a11y-plan.md`. They are **not verified yet**: no per-criterion WCAG 2.2 result exists for `ds-status-label`, so this page makes no conformance claim. Contrast of the color pairs, target size of an interactive corner badge and the tooltip double announcement are still open.
+
+<Footer />

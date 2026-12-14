@@ -146,9 +146,9 @@ export class Heading implements DsComponentInterface {
   private get rows() {
     if (this.headingEl && dsBrowser.hasWindow) {
       const computedStyle = window.getComputedStyle(this.headingEl)
-      const lineHeight = parseInt(computedStyle.lineHeight.slice(0, -2), 10)
+      const lineHeight = parseFloat(computedStyle.lineHeight)
       const height = this.headingEl.offsetHeight
-      return height / lineHeight
+      return Math.round(height / lineHeight)
     }
     return 1
   }

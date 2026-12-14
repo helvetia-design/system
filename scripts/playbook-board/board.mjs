@@ -47,8 +47,8 @@ export const PLAYBOOK_ICONS = {
   'ds-recreate': '🪞',
   'ds-review-pr': '🔍',
   'ds-rescue-pr': '🛟',
-  'ds-ci-triage': '🚦',
-  'ds-audit-sweep': '🧹',
+  'ds-ci-fix': '🚦',
+  'ds-audit-component': '🧹',
   'ds-spec': '📝',
 }
 

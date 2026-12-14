@@ -529,6 +529,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
         label={this.label || i18nDsFileUpload[this.language].label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         inputId={this.fileUploadId}

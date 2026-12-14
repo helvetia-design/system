@@ -1,0 +1,199 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, Footer, InfoQuote, Lead, WarningQuote } from '../../../.storybook/blocks'
+
+<Meta title="Development/Migrations/Tag, Status label and Badge" name="Tag, Status label and Badge" />
+
+<Banner label="Tag, Status label and Badge" section="Development/Migrations">
+  <Lead>
+    `ds-tag` and `ds-badge` now have one job each, and `ds-status-label` is new. This breaking
+    change ships in the next major release, without a deprecation period.
+  </Lead>
+</Banner>
+
+<br />
+
+<InfoQuote>
+**Let a skill do the search**
+
+`npx @helvetia-design/skills add ds-migrate-to-v1` installs a Claude Code skill that scans your app for every change on this page, asks before it rewrites, and writes a report for your review. It never commits.
+</InfoQuote>
+
+<WarningQuote>
+**Some changes fail silently**
+
+`<ds-badge>3</ds-badge>` still renders, but as a dot. A tag with `color="success"` falls back to an unknown color. Search your code for every `ds-badge`, `ds-tag` and `position=` before you ship.
+</WarningQuote>
+
+## Pick by meaning
+
+| Question          | Component         | Before                                   |
+| ----------------- | ----------------- | ---------------------------------------- |
+| What is it?       | `ds-tag`          | `ds-tag`                                 |
+| What state?       | `ds-status-label` | `ds-tag` or `ds-badge` with a state color |
+| How many / look here? | `ds-badge`    | `ds-badge`                               |
+
+## Tag
+
+### Alert colors move to the status label
+
+`success`, `info`, `warning` and `danger` are gone from `ds-tag`. They described a state, so they now live in [`ds-status-label`](?path=/docs/components-indicators-status-label-status-label--status-label), with the same names. Add an icon, so the state does not rely on color alone.
+
+```html
+<!-- Before -->
+<ds-tag color="success">Paid</ds-tag>
+
+<!-- After -->
+<ds-status-label color="success" icon="check">Paid</ds-status-label>
+```
+
+The same goes for a `ds-badge` used to show a state in words.
+
+```html
+<!-- Before -->
+<ds-badge color="warning">Pending</ds-badge>
+
+<!-- After -->
+<ds-status-label color="warning" icon="clock">Pending</ds-status-label>
+```
+
+### Mid tones are gone
+
+`purple`, `red`, `yellow` and `green` no longer exist on their own. Pick `-light` or `-dark`, for example `purple-light` or `purple-dark`. `disabled` is no longer a color, use the `disabled` prop. The colors are now `grey` (default), `primary`, `white`, and `purple`, `red`, `yellow`, `green` in `-light` and `-dark`.
+
+```html
+<!-- Before -->
+<ds-tag color="purple">Auto</ds-tag>
+
+<!-- After -->
+<ds-tag color="purple-light">Auto</ds-tag>
+```
+
+### Sizes
+
+`md` is a deprecated alias of `base`. It still renders as `base` and logs a warning, so replace it. `base` is 32px, `sm` 24px and `lg` 48px, and the tag text is no longer bold.
+
+```html
+<!-- Before -->
+<ds-tag size="md">Auto</ds-tag>
+
+<!-- After -->
+<ds-tag size="base">Auto</ds-tag>
+```
+
+### Rules per size
+
+- `closable` works on `base` only. It is ignored on `sm` and `lg` and logs a warning.
+- `lg` is display-only: text and icon, no `closable`, `selectable` or `count`.
+- A tag with `count` cannot be `selectable` or `closable`.
+- `selectable` and `closable` cannot be combined, `selectable` wins.
+
+### `position` is removed
+
+`ds-tag` no longer has a `position` prop. A card places its label itself, see [Card](#card).
+
+### New in the tag
+
+`icon`, `selectable` with `selected` and the `dsChange` event, `count`, and the color `white`. The remove button is now named "Remove" plus the tag text.
+
+## Badge
+
+### The number moves from the slot to `value`
+
+The default slot is gone. Without `value` and without `icon` a badge is a dot, so a badge with a slotted number silently turns into one.
+
+```html
+<!-- Before -->
+<ds-badge color="danger">3</ds-badge>
+
+<!-- After -->
+<ds-badge value="3" label="3 unread messages"></ds-badge>
+```
+
+Add a `label` to every badge that shows a number. Screen readers read it instead of the number, and a number without a label logs a console warning. Numbers above `max` (99 by default) show as "99+".
+
+### `size="sm"` is no longer a dot
+
+A dot is a badge without `value` and `icon`, at any size. `sm` is now 24px and shows its text and icon. The sizes are `xs` (20px), `sm`, `base` (32px) and `lg` (48px).
+
+### `position` is removed
+
+`ds-badge` no longer has a `position` prop. Where a badge goes depends on its host:
+
+| Host                        | Now                                                               |
+| --------------------------- | ----------------------------------------------------------------- |
+| `ds-button`, `ds-tab`       | Default slot, inline after the label. Set `size="sm"` yourself.   |
+| `ds-card`                   | `slot="badge"`, pinned top-right                                  |
+| `ds-segment-item`           | `badge` and `badge-label` props                                   |
+| `ds-status-label`           | `slot="badge"`, one icon-only badge, no dot                       |
+| Ordered `ds-list`           | `slot="icon"` on the `ds-item`, `base` size                       |
+
+### Other badge changes
+
+- The text is bold, and the heights changed with the new sizes.
+- New colors: `primary`, `purple`, `red`, `yellow`, `green`, `light-blue`, `invalid` and `done`. `done` shows a check, use it for finished list steps.
+- `icon` shows at every size.
+- `pulse` runs a few times, five seconds at most, and not at all with reduced motion.
+- List steps use `base` instead of `lg`.
+
+```html
+<!-- Before -->
+<ds-item label="Payment"><ds-badge color="info" size="lg" slot="icon">3</ds-badge></ds-item>
+
+<!-- After -->
+<ds-item label="Payment"><ds-badge color="primary" slot="icon" value="3"></ds-badge></ds-item>
+```
+
+## Hosts
+
+### Button and tab
+
+The badge is no longer pinned to the corner. It sits inline after the label and takes the host's text color at 20%. `color="danger"` keeps the solid red. The `ds-button` `a11y-label` replaces the button's name, so write the count into it.
+
+```html
+<ds-button>Inbox<ds-badge size="sm" value="3" label="3 unread messages"></ds-badge></ds-button>
+```
+
+### Card
+
+The card no longer places the first `ds-badge` or a `ds-tag[position]` in its markup. Use the named slots, and `label-position` (`left`, default, `center`, `right`) for the label.
+
+```html
+<!-- Before -->
+<ds-card>
+  <ds-tag position="right" color="yellow-dark">Discount</ds-tag>
+  <ds-badge color="danger">3</ds-badge>
+</ds-card>
+
+<!-- After -->
+<ds-card label-position="right">
+  <ds-tag slot="label" color="yellow-dark">Discount</ds-tag>
+  <ds-badge slot="badge" size="sm" value="3" label="3 new offers"></ds-badge>
+</ds-card>
+```
+
+For a state such as "Bestseller", put a `ds-status-label` in the `label` slot. The CSS-only `.ds-card` has no replacement, and the `ds-card-header` no longer positions badges or tags.
+
+### Segment
+
+New: `badge` and `badge-label` on `ds-segment-item` show a small badge after the label.
+
+### Close
+
+`ds-close` has two new props: `action` (`close` by default, or `remove`) picks the accessible name, and `subject` is appended to it ("Remove Auto").
+
+## CSS-only
+
+`.ds-tag` keeps only its static look. The color classes `is-success`, `is-info`, `is-warning`, `is-danger` and the mid tones are removed, and `is-left`, `is-center` and `is-right` inside `.ds-card` no longer do anything. Icon, count, selectable, closable and the truncation tooltip need the web component. There is no CSS-only status label.
+
+## Removed tokens and variables
+
+| Removed                                                                                     | Use instead                                             |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `--ds-tag-radius`                                                                           | The radius follows the size. Override `--tag-radius`    |
+| `--ds-tag-size-md-*`                                                                        | `--ds-tag-size-base-*`                                  |
+| `--ds-tag-size-{sm,base,lg}-padding-y`                                                      | Fixed heights, `--ds-tag-size-*-height`                 |
+| `--ds-tag-{success,info,warning,danger}-color-*`                                            | `--ds-status-label-{success,info,warning,danger}-color-*` |
+| `--ds-tag-{purple,red,yellow,green}-color-*`                                                | `--ds-tag-{color}-light-*` or `--ds-tag-{color}-dark-*` |
+| `--ds-tabs-tab-badge-size`                                                                  | Set `size` on the badge                                 |
+
+<Footer />

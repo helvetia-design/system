@@ -1,5 +1,5 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks'
-import { Banner, BannerTabs, CanvasTabs, Footer, StoryHeading } from '../../../../.storybook/blocks'
+import { Banner, BannerTabs, CanvasTabs, CanvasWithCodePen, Footer, StoryHeading } from '../../../../.storybook/blocks'
 import * as CardStories from './card.stories'
 import { CARD_DOC_CONFIG, getCardTabs } from './card.doc-config'
 
@@ -21,7 +21,7 @@ The default card with a header, content area and action buttons.
 
 <StoryHeading of={CardStories.Tile}></StoryHeading>
 
-Use the `tile` property to display a compact card with a brand icon, a tag and a toggle in the header — handy for
+Use the `tile` property to display a compact card with a brand icon and a toggle in the header, and in the web component a label in the `label` slot — handy for
 selectable options or coverage tiles.
 
 <CanvasTabs htmlOf={CardStories.TileHtml} of={CardStories.Tile} />
@@ -77,6 +77,16 @@ Use the `fullheight` property so cards in a grid stretch to match the height of 
 ideal for teaser cards.
 
 <CanvasTabs htmlOf={CardStories.FullheightHtml} of={CardStories.Fullheight} />
+
+The web component cards carry a `ds-status-label` in the `label` slot. The CSS-only `.ds-card` has no label or badge placement.
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={CardStories.LabelAndBadge}></StoryHeading>
+
+Two named slots place a `ds-badge` and a label on the card. The `badge` slot pins an icon or number badge to the top-right corner. The `label` slot takes a `ds-status-label` (for example "Bestseller") or a `ds-tag` (for example "Good to know") on the top edge, placed by `label-position` (`left`, default, `center` or `right`). A first-child `ds-badge` or `ds-tag[position]` is no longer placed by the card.
+
+<CanvasWithCodePen of={CardStories.LabelAndBadge} />
 
 {/* ------------------------------------------------------ */}
 
