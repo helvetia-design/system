@@ -14,7 +14,10 @@ import {
 import { DsComponentInterface } from '@global'
 import {
   deserializeBooleanAttribute,
+  DsBreakpointObserver,
+  DsBreakpoints,
   inheritAttributes,
+  ListenToBreakpoints,
   Logger,
   type LogInstance,
   OneOf,
@@ -59,10 +62,14 @@ import type { Option } from 'slim-select/dist/store'
   shadow: true,
   formAssociated: true,
 })
-export class DsSelect implements DsComponentInterface, FieldInterface {
+export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpointObserver {
   private inheritedAttributes: { [k: string]: any } = {}
   private selectEl: HTMLSelectElement | undefined
   private popupEl: HTMLDivElement | undefined
+  private drawerEl: HTMLDsDrawerElement | undefined
+  private refocusTriggerAfterSwap = false
+  // The popup node the current picker was built on: it is replaced when the options move into the touch drawer.
+  private pickerPopupEl: HTMLDivElement | undefined
   private picker: SelectPickerController | undefined
   private initialValue: string | string[] | null = null
 
@@ -77,6 +84,8 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
   @Element() el!: HTMLStencilElement
 
   private focused = false
+  // Touch viewports (< 1024 px) open the options in a bottom ds-drawer instead of under the field (ADR 0041).
+  @State() isTouch = false
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
   @State() slottedOptions: SelectOption[] = []
@@ -300,6 +309,11 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
   }
 
   componentDidRender() {
+    // The options node was swapped (page <-> drawer on a breakpoint change): rebuild the picker on the new one.
+    if (this.picker && this.popupEl && this.popupEl !== this.pickerPopupEl) {
+      this.picker.destroy()
+      this.mountPicker()
+    }
     this.picker?.syncTriggerAria({ invalid: this.invalid || this.hasInvalidTextSlotContent, required: this.required })
     setFormValidity(this.internals, {
       required: this.required,
@@ -308,6 +322,10 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
       empty: isEmptyValue(this.value),
       anchor: this.el.shadowRoot?.querySelector<HTMLElement>('.ss-main') ?? undefined,
     })
+    if (this.refocusTriggerAfterSwap) {
+      this.refocusTriggerAfterSwap = false
+      this.picker?.focus()
+    }
   }
 
   componentDidLoad() {
@@ -348,6 +366,18 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
     this.picker?.rememberDocumentClick(ev)
     if (this.isInteractionBlocked && ev.target === this.el) {
       stopEventBubbling(ev)
+    }
+  }
+
+  @ListenToBreakpoints()
+  listenToBreakpoint(breakpoints: DsBreakpoints): void {
+    const wasTouch = this.isTouch
+    this.isTouch = breakpoints.touch
+    // the options move between the page and a drawer: close them, the picker is rebuilt on the new node
+    if (wasTouch !== this.isTouch) {
+      // the open drawer or list is about to be removed with focus inside it: put focus back on the trigger
+      if (this.el.shadowRoot?.querySelector('.ss-main[aria-expanded="true"]')) this.refocusTriggerAfterSwap = true
+      this.picker?.close()
     }
   }
 
@@ -435,6 +465,23 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
     this.refreshSlimData()
   }
 
+  // The picker drives open and close, the drawer follows it; Esc, backdrop and × end in handleDrawerDidDismiss.
+  private handleOpenChange = (open: boolean) => {
+    if (!this.isTouch) return
+    if (open) this.drawerEl?.present()
+    else this.drawerEl?.dismiss()
+  }
+
+  // Focus is in the dialog once it is open: put it where the user types or arrows.
+  private handleDrawerDidPresent = () => {
+    this.picker?.focusInDrawer()
+  }
+
+  private handleDrawerDidDismiss = () => {
+    this.picker?.close()
+    this.picker?.focus()
+  }
+
   private handleAfterChange(newVal: Option[]) {
     const selected = newVal.filter(o => !o.placeholder)
 
@@ -472,7 +519,10 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
   private mountPicker() {
     if (!this.selectEl || !this.popupEl || !this.el.shadowRoot || typeof MutationObserver === 'undefined') return
 
+    this.pickerPopupEl = this.popupEl
     this.picker = new SelectPickerController({
+      touch: this.isTouch,
+      onOpenChange: this.handleOpenChange,
       selectEl: this.selectEl,
       popupEl: this.popupEl,
       shadowRoot: this.el.shadowRoot,
@@ -565,6 +615,22 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
    * ─────────────────────────────────────────────────────
    */
 
+  private renderPopup() {
+    return (
+      <div
+        id="popup"
+        class={{
+          'is-multiple': this.multiple,
+          'is-touch': this.isTouch,
+        }}
+        ref={el => (this.popupEl = el as HTMLDivElement)}
+      >
+        {/* Hidden ds-select-option / ds-select-optgroup children — the HTML-only alternative to options/optionGroups */}
+        <slot onSlotchange={this.handleSlotChange}></slot>
+      </div>
+    )
+  }
+
   render() {
     return (
       <Field
@@ -590,16 +656,21 @@ export class DsSelect implements DsComponentInterface, FieldInterface {
           ref={el => (this.selectEl = el as HTMLSelectElement)}
         />
         {/* Slim-select mounts its dropdown content here via contentLocation */}
-        <div
-          id="popup"
-          class={{
-            'is-multiple': this.multiple,
-          }}
-          ref={el => (this.popupEl = el as HTMLDivElement)}
-        >
-          {/* Hidden ds-select-option / ds-select-optgroup children — the HTML-only alternative to options/optionGroups */}
-          <slot onSlotchange={this.handleSlotChange}></slot>
-        </div>
+        {this.isTouch ? (
+          <ds-drawer
+            ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
+            closable
+            backdropDismiss
+            label={this.label || this.placeholder || this.inheritedAttributes['aria-label']}
+            onDsDidPresent={this.handleDrawerDidPresent}
+            onDsDidDismiss={this.handleDrawerDidDismiss}
+          >
+            {this.label && <p class="drawer-title">{this.label}</p>}
+            {this.renderPopup()}
+          </ds-drawer>
+        ) : (
+          this.renderPopup()
+        )}
       </Field>
     )
   }

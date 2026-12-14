@@ -76,7 +76,9 @@ core package before `pnpm build`.
 
 Run Playwright only through `play:component` (it waits for the dev server's rebuild), one suite
 per call, and only the suites the change can affect. Each whole file runs once; filter to one
-test while iterating. No server → `BLOCKED`, never start one here.
+test while iterating. No server → `BLOCKED`, never start one here. A suite that already ran
+green in this run after the last source edit is not run again: cite that run's result line and
+when it ran. Lint, `tsc`, spell, unit and format always run.
 
 **Always run `pnpm spell`** (it is cheap) alongside lint: spell failures live in comments and
 JSDoc the lint scripts never read, and a late spell flag costs a whole extra round.

@@ -1,4 +1,10 @@
-import { expect, mountAnimated, test } from '@helvetia-design/playwright'
+import {
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  mountAnimated,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   const LOGO_SIZE_MD = 64
@@ -161,6 +167,21 @@ test.describe('component', () => {
     await page.locator('ds-spinner').evaluate((el: HTMLDsSpinnerElement) => (el.inverted = true))
 
     await expect(fill).toHaveAttribute('fill', 'rgb(255,255,255)')
+  })
+
+  test('should draw the logo in the inverted color inside a dark surface, unless --spinner-logo-color is set', async ({
+    page,
+  }) => {
+    await page.mount(`<div id="host" style="--ds-surface: inverted"></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+      document.querySelector('#host')!.innerHTML =
+        '<ds-spinner id="auto"></ds-spinner><ds-spinner id="own" style="--spinner-logo-color: #ff0000"></ds-spinner>'
+    })
+
+    await expect(page.locator('#auto #inner svg path[fill]').first()).toHaveAttribute('fill', 'rgb(255,255,255)')
+    await expect(page.locator('#own #inner svg path[fill]').first()).toHaveAttribute('fill', 'rgb(255,0,0)')
   })
 
   test('should not draw a deactivated spinner when the global config turns animation back on', async ({ page }) => {
@@ -372,4 +393,44 @@ test.describe('component', () => {
       await expect(page.locator('ds-spinner .label')).toHaveCSS('text-align', textAlign)
     })
   })
+})
+
+test.describe('inverted surface', () => {
+  const PROPS = [
+    '--_spinner-circle-progress-color',
+    '--_spinner-circle-background-color',
+    '--_spinner-label-color-text',
+    '--_spinner-logo-color',
+  ]
+  const CASES: [string, string, string][] = [
+    [
+      'circle',
+      `<ds-spinner id="auto" variation="circle"></ds-spinner>`,
+      `<ds-spinner id="ref" variation="circle" inverted></ds-spinner>`,
+    ],
+    ['logo', `<ds-spinner id="auto"></ds-spinner>`, `<ds-spinner id="ref" inverted></ds-spinner>`],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+  }
+})
+
+test('should keep an explicit --spinner-logo-color inside a dark surface', async ({ page }) => {
+  await page.mount(
+    `<div style="--ds-surface: inverted"><ds-spinner id="auto" style="--spinner-logo-color: rgb(255, 0, 0)"></ds-spinner></div>`,
+  )
+
+  await expect
+    .poll(() =>
+      page.locator('#auto').evaluate(n => getComputedStyle(n).getPropertyValue('--_spinner-logo-color').trim()),
+    )
+    .toBe('rgb(255, 0, 0)')
 })

@@ -62,9 +62,27 @@ Run 19.11.2026 (re-run after repair iteration 1) against file `NzMFv5HwO14Mmro8b
 | dots                     | pass    | grey pill, white / navy dots, bold value + regular "/ total", ghost sm prev / next; snapshot's ~8px dot gap is stale (pre-fix) — code and Figma 2px, user confirmed; needs `/update-screenshots` |
 | disabled                 | skipped | disabled state (6d)                                                                                                                                                                              |
 
+## Run 13.12.2026 (code change `d9baf1598`, dots 24px targets, prev/next `aria-disabled`)
+
+Automated script `figma-check-set.mjs` not usable: `pagination.figma.md` YAML is broken (`completeness` and `measurements`, see `check-mapping-coverage`), so its generated SPEC lists only `Pagination` (no dots sets). Checks below done by hand, read-only, except the repair.
+
+| Check                                | Result              | Evidence                                                                                                                                             |
+| ------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2 header                             | not verified        | not re-read this run (unchanged since 19.11.2026; code JSDoc lead changed: `@slot -` removed)                                                        |
+| 3a axes / options                    | pass                | `6356:955` `size` base·sm, `disabled` false·true; `6356:1030`, `6356:1104` `disabled` false·true; no `state` / `focus`                               |
+| 3b split rule 1                      | pass                | 3 sets, 4 + 2 + 2 variants                                                                                                                           |
+| 4a bound variables                   | pass                | dot markers `page` 10×10 width/height/radius bound; dots `counter` min/maxWidth bound (counter keeps max-width in code)                              |
+| 4a `PaginationDotsRow` list maxWidth | **fail → repaired** | `6356:851`, `6356:872` `list` bound `maxWidth` → `Dots/MaxWidth` (88). Code: `.dots:is(ul) { max-width: none }`, 24px targets make row wider than 88 |
+| 4b–4e nested / icons / interactions  | not verified        | not re-run this pass (no nested or icon change in diff)                                                                                              |
+| 5 layout / grid                      | not verified        | not re-run (no size change to sets; set sizes unchanged 1024×160, 398×64)                                                                            |
+| 6 snapshots                          | not verified        | `pagination-dots` snapshot predates `d9baf1598` (24px target, focus ring)                                                                            |
+| 6f measurements                      | not verified        | `measurements:` YAML broken; cannot read drawing rows                                                                                                |
+
+Visual non-impact (checked against diff): 24px target and marker `::before` keep the 10px visual; focus ring not a Figma state (`focus` never a state); `aria-disabled` no visual change.
+
 ## Verdict
 
-**pass** — nav spacing fixed in repair iteration 1; base caret icon size is an accepted deviation (user decision 19.11.2026).
+**blocked** — iteration 2 repaired the dots row list `maxWidth` binding (read back: `maxWidth` null, unbound, 64×32). Not verified: checks 2, 4b–4e, 5, 6, 6f (YAML broken, full script not runnable). Open: mapping still says dot hit area "finding 10×10" and row max-width "skip, never binds" (stale after `d9baf1598`).
 
 ## Repair log
 
@@ -80,3 +98,7 @@ Run 19.11.2026 (re-run after repair iteration 1) against file `NzMFv5HwO14Mmro8b
   `Space/0`, min width `Button/Size/Base/MinWidth`, icon padding `Icon/Padding/MD`); read back
   identical to the pre-repair state. **Unresolved — hard stop** (same error twice): the Button
   master's `icon` frame size can't be overridden on an instance via the Plugin API.
+
+### Iteration 2 (13.12.2026, after `d9baf1598`)
+
+- **Dots row list `maxWidth` bound** — `6356:851` (`disabled=false`), `6356:872` (`disabled=true`) › `list`: `maxWidth` was bound to `Dots/MaxWidth`; code no longer applies max-width to the dots `ul`. `setBoundVariable('maxWidth', null)` then `maxWidth = null`. Read back: unbound, `maxWidth` null, size 64×32 unchanged. Fixed.

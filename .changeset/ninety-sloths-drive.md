@@ -1,5 +1,5 @@
 ---
-'@helvetia-design/core': patch
+'@helvetia-design/core': minor
 ---
 
-**core**: Server-rendered pages with declarative shadow DOM are about 12% smaller (one `<style>` per component instead of two), and the reset still applies before hydration under a nonce-based `style-src`. Add `<meta name="csp-nonce">` to the rendered `<head>`.
+**core**: ⚠️ Server-rendered pages are about 12% smaller; with a nonce-based `style-src`, add `<meta name="csp-nonce">` to the `<head>`.

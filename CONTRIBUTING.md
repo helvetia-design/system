@@ -30,7 +30,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md). We are committ
 
 - **Node.js**: >=24 <25
 - **pnpm**: 11.x
-- **Claude Code plugin** (when working with the DS playbooks in Claude Code): `mattpocock-skills` — the DS playbooks use its `grilling`, `/to-spec`, `code-review` and `/retro` skills. Claude Code offers it when you trust the repo; otherwise run `/plugin install mattpocock-skills@claude-plugins-official`. A session without it prints a warning.
+- **Claude Code** (for the DS playbooks): see [Claude Code Setup](#claude-code-setup).
 
 ### Setup
 
@@ -43,6 +43,53 @@ pnpm install --frozen-lockfile
 ```
 
 For full setup instructions, troubleshooting, and dev server details, see [DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+### Claude Code Setup
+
+The DS playbooks (`.claude/skills/ds-*`) lean on a few plugins and tools. Do this once per machine; a session without a required plugin prints a warning.
+
+**Plugins.** `.claude/settings.json` declares the marketplaces and enables the plugins below. Claude Code offers to install them when you trust the repo; accept. If it doesn't, run in a Claude Code session:
+
+```
+/plugin marketplace add forrestchang/andrej-karpathy-skills
+/plugin marketplace add DietrichGebert/ponytail
+/plugin marketplace add akramsystems/caveman
+/plugin marketplace add blader/humanizer
+/plugin marketplace add thedotmack/claude-mem
+/plugin install mattpocock-skills@claude-plugins-official
+/plugin install andrej-karpathy-skills@karpathy-skills
+/plugin install ponytail@ponytail
+/plugin install caveman@akramsystems-plugins
+/plugin install humanizer@humanizer
+/plugin install claude-mem@thedotmack
+```
+
+| Plugin / tool            | Why                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `mattpocock-skills`      | Playbooks use `grilling`, `/to-spec`, `code-review`, `/retro`.                                                |
+| `caveman`                | `CLAUDE.md` requires terse replies for routine developer communication.                                       |
+| `humanizer`              | `CLAUDE.md` requires it for public docs, Storybook docs, READMEs, release notes.                              |
+| `ponytail`               | Smallest-change coding mode.                                                                                  |
+| `andrej-karpathy-skills` | Karpathy-inspired coding principles: think first, keep changes simple and surgical.                           |
+| `claude-mem`             | Session memory across Claude Code runs.                                                                       |
+| `graphify` CLI           | Knowledge graph for code research; hooks in `.claude/settings.json` call it. The skill itself is in the repo. |
+
+Install the graphify CLI, then build the graph once (it is gitignored; git hooks refresh it after commits):
+
+```bash
+uv tool install graphifyy   # or: pipx install graphifyy
+graphify --version
+```
+
+Then run `/graphify` in Claude Code once.
+
+**Optional MCP servers** (via plugins, install as needed):
+
+- `figma@claude-plugins-official` — needed for `/ds-figma` and the `ds-figma-*` skills.
+- `github@claude-plugins-official` — issue and PR work (`ds-github-*`); the [GitHub CLI](https://cli.github.com) works too.
+- `playwright@claude-plugins-official` — browser checks.
+
+The playbook status board needs [Orca](#orca-plugin-playbook-board). Once its Design System panel is installed, the gear at its top right checks everything in this section and installs what is missing.
 
 ## Git Workflow
 
@@ -93,6 +140,7 @@ Post these as a PR comment to trigger automation:
 | Command               | Effect                                                                                                                                                                                                                                                                                                |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/update-screenshots` | Regenerates visual regression snapshots and commits them to your branch. Use after intentional visual changes. Only failing screenshots are saved; add `--all` with a component (`/update-screenshots button --all`) to rewrite all of its screenshots, e.g. for changes under the 5% diff threshold. |
+| `/preview`            | Deploys the PR's current head to Vercel (core and docs only) for manual testing and comments the URLs. OWNER and MEMBER only, no fork PRs. Vercel no longer builds PRs on push; comment again after new commits.                                                                                      |
 | `/snapshot`           | Publishes a snapshot npm version from your branch so you can test it in a real project before merging. See [Snapshot Versions](docs/ARCHITECTURE.md#snapshot-versions-testing-before-merge) for details.                                                                                              |
 | `/cib`                | Post on an **issue** to auto-create a correctly named branch. The issue must have a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …); other labels such as `ready-for-agent` are skipped.                                                                                                           |
 
@@ -117,22 +165,20 @@ Type these in a Claude Code session in this repo (defined in `.claude/commands/`
 | `/ds-figma <name>`     | Runs the playbook for mirroring a component into Figma.                                                                                                            |
 | `/ds-ci-visual-review` | Opens the PR's latest failing CI Playwright report in Orca and walks the visual failures one component at a time: approve the new screenshot or fix the component. |
 
-Every DS playbook is a skill — the full list is in the DS team section of [AGENTS.md](AGENTS.md); shared rules in [docs/agents/ds-rules.md](docs/agents/ds-rules.md).
+Every DS playbook is a skill — the full list is in the Playbooks section of [CLAUDE.md](CLAUDE.md); shared rules in [docs/agents/ds-rules.md](docs/agents/ds-rules.md).
 
 `/ds-ci-visual-review` needs the [GitHub CLI](https://cli.github.com) (`gh auth login`) and Orca — the report opens in Orca's browser.
 
-### Orca Plugin: Fellowship Board
+### Orca Plugin: Playbook Board
 
-A playbook run shows its progress live in the 🧱 Fellowship panel in Orca's right sidebar, with one card per playbook step. To install it, run this from the repo root:
+A playbook run shows its progress live in the Design System panel in Orca's right sidebar, with one card per playbook step on its Active tab. The Playbooks tab starts a playbook in a new Claude session, and the Scripts tab runs common `package.json` scripts such as the dev server or Storybook. To install it, run this from the repo root:
 
 ```bash
-orca plugin install ./scripts/fellowship-board
-# exits with approval_required and prints a fingerprint, then:
-orca plugin install ./scripts/fellowship-board --approve <fingerprint>
-orca plugin open fellowship-board
+pnpm orca:install   # installs and approves this checkout's copy; also runs on `pnpm install`
+orca plugin open playbook-board
 ```
 
-When the plugin changes, run the install again; a new version needs a new fingerprint. For local plugin work, use `orca plugin dev load` (see [scripts/fellowship-board/README.md](scripts/fellowship-board/README.md)).
+Orca keeps one `local.playbook-board` slot for all worktrees: the last install wins. When the plugin changes, or the panel disappears, run `pnpm orca:install` again. For local plugin work, use `orca plugin dev load` (see [scripts/playbook-board/README.md](scripts/playbook-board/README.md)).
 
 ## Reporting Issues
 

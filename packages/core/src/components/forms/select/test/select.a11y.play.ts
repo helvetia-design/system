@@ -3,6 +3,7 @@ import {
   DsSelect,
   MOVEMENT_PROPERTIES,
   expect,
+  expectMinTargetSize,
   recordMotion,
   test,
   waitForMotionEnd,
@@ -135,5 +136,74 @@ test.describe('motion', () => {
       expect((await motion).some(p => DROPDOWN.includes(p))).toBe(animates)
       await a11y('ds-select')
     })
+  })
+})
+
+/**
+ * TOUCH DRAWER — below 1024 px the options open in a bottom ds-drawer (ADR 0041 / 0046)
+ * ─────────────────────────────────────────────────────
+ */
+test.describe('touch drawer', () => {
+  const mountTouch = async (page: DsPage, attrs = '') => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    const select = await mountSelect(page, `<ds-select label="Country" ${attrs}></ds-select>`)
+    return { select, dialog: select.el.locator('ds-drawer dialog') }
+  }
+
+  test('open drawer has no axe violations', async ({ page, a11y }) => {
+    const { select, dialog } = await mountTouch(page)
+    await select.open()
+    await expect(dialog).toHaveAttribute('open', '')
+    await waitForMotionEnd(page)
+    await a11y('ds-select')
+  })
+
+  test('open drawer with search has no axe violations', async ({ page, a11y }) => {
+    const { select, dialog } = await mountTouch(page, 'searchable')
+    await select.open()
+    await expect(dialog).toHaveAttribute('open', '')
+    await waitForMotionEnd(page)
+    await a11y('ds-select')
+  })
+
+  test('dialog is named by the field label', async ({ page }) => {
+    const { select, dialog } = await mountTouch(page)
+    await select.open()
+    await expect(dialog).toHaveAttribute('open', '')
+    await expect(dialog).toHaveAccessibleName('Country')
+  })
+
+  test('Tab never reaches the page behind the open drawer', async ({ page }) => {
+    const { select, dialog } = await mountTouch(page)
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('afterbegin', '<button id="before">before</button>')
+      document.body.insertAdjacentHTML('beforeend', '<button id="after">after</button>')
+    })
+    await select.open()
+    await expect(dialog).toHaveAttribute('open', '')
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab')
+      await expect(page.locator('#before')).not.toBeFocused()
+      await expect(page.locator('#after')).not.toBeFocused()
+    }
+  })
+
+  test('Escape closes the drawer and returns focus to the trigger', async ({ page }) => {
+    const { select, dialog } = await mountTouch(page)
+    await select.open()
+    await expect(dialog).toHaveAttribute('open', '')
+    await page.keyboard.press('Escape')
+    await expect(dialog).not.toHaveAttribute('open', '')
+    await expect(select.trigger).toBeFocused()
+    await expect(select.trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('option rows and the close button are large enough to tap', async ({ page }) => {
+    const { select, dialog } = await mountTouch(page)
+    await select.open()
+    await expect(dialog).toHaveAttribute('open', '')
+    await waitForMotionEnd(page)
+    await expectMinTargetSize(select.option('Germany'), 44)
+    await expectMinTargetSize(select.el.locator('ds-drawer ds-close'), 24)
   })
 })
