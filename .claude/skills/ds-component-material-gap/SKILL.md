@@ -105,7 +105,7 @@ Then set the component's **Material gap** cell in `docs/component-status.md` to 
 other cell or row.
 
 Reply to the user in a few lines:
-the must-haves, which ones are B and which are C, and the report path.
+the must-haves, which ones go to `ds-fix` and which to `ds-feature`, and the report path.
 
 ## Done when
 

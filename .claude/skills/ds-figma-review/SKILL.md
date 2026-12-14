@@ -13,7 +13,7 @@ repair loop).** Read those; this skill is the contract.
 
 Load `figma-use` once, before the first `use_figma` call (skip if already loaded this run).
 
-**Isolated run:** dispatched by `ds-figma` (`figma build`) or as a `figma drift` dispatch, this
+**Isolated run:** dispatched by `ds-figma` (`figma review`) or as a `figma drift` dispatch, this
 skill has no human to ask. Every stop follows `ds-figma-build/SKILL.md` → "Isolated run"; a
 `blocked` verdict or failures left after 3 repairs end the dispatch with the blocker.
 
@@ -94,15 +94,21 @@ component that is already in Figma. Run [Read both sides](#read-both-sides) and 
 then classify every finding by what changed in code, and handle each class as below — not with
 the plain [Repair](#repair) loop.
 
-| Drift                                               | Handling                                                                                                                                                         |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Option or prop **removed**, or marked `@deprecated` | Delete its variants from the set and re-lay out the grid, labels and dividers (`PHASE-3-BUILD-SET.md` → "Labeled component set"); update the mapping file's rows |
-| Option or prop **added**                            | Build nothing. Hand back "needs figma build" with the new values and their tokens; `ds-figma-map` updates the mapping file in that run                           |
-| Token **renamed**                                   | Repair in place: rebind to the new variable (imported by key per `ds-figma-map` → "Resolve tokens"), update the `tokens:` row                                    |
-| Anything else                                       | The normal [Repair](#repair) loop                                                                                                                                |
+| Drift                                               | Handling                                                                                                                                                                    |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Option or prop **removed**, or marked `@deprecated` | Delete nothing yet. Hand back "needs figma removal" with the variants and mapping rows it would drop. Only a dispatch that says `removals approved` deletes them: see below |
+| Option or prop **added**                            | Build nothing. Hand back "needs figma build" with the new values and their tokens; `ds-figma-map` updates the mapping file in that run                                      |
+| Token **renamed**                                   | Repair in place: rebind to the new variable (imported by key per `ds-figma-map` → "Resolve tokens"), update the `tokens:` row                                               |
+| Anything else                                       | The normal [Repair](#repair) loop                                                                                                                                           |
 
-**Removing is the one exception to `PHASE-5-REPAIR.md`'s "never delete nodes, never edit the
-mapping file" rule**, and it holds only in drift mode, only for a removed or `@deprecated`
+**Removing needs the human's approval.** A deleted variant breaks every instance designers placed,
+and the value may still ship in code. The first drift dispatch runs before the playbook's last
+gate, so it only reports. After the gate the playbook dispatches `figma drift <name>` again with
+`removals approved`; that dispatch deletes the listed variants and re-lays out the grid, labels and
+dividers (`PHASE-3-BUILD-SET.md` → "Labeled component set").
+
+**It is the one exception to `PHASE-5-REPAIR.md`'s "never delete nodes, never edit the
+mapping file" rule**, and it holds only in an approved drift dispatch, only for a removed or `@deprecated`
 option or prop: a deprecated value leaves Figma at deprecation, so new designs stop using it. Change
 the mapping file through `ds-figma-map`'s rules: drop the value from `figmaOptions`, keep it in
 `options` with a `note: '@deprecated <version>, removed from Figma'`, and mark a deprecated prop
@@ -117,5 +123,5 @@ without its main component — fix it on the doc frame, or hand it to `ds-figma-
 - `<name>.figma-validation.md` with the verdict and repair log
 - Code-side findings, routed by owner
 - Unresolved failures after 3 iterations
-- Drift mode: every drift with its class and what was done; "needs figma build" items for the
+- Drift mode: every drift with its class and what was done; "needs figma removal" and "needs figma build" items for the
   playbook

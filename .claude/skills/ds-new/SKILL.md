@@ -48,8 +48,9 @@ the brief wins where they differ.
 
 ### Ship
 
-16. changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-17. gate: approve the run and its drafts, then post
+16. changeset — `ds-github-changeset`
+17. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+18. gate: approve the run and its drafts, then post
 
 ## Notes
 
@@ -74,7 +75,6 @@ the brief wins where they differ.
 - **The reviews are one fan-out, one message, and not optional.** All findings go to **repair**
   — one pass. **a11y verify** or **validate** failing goes back to **repair**.
 - **docs** come after **repair**. As an agent it ended at 197k; near that again → `isolate:`.
-- **The ship step** writes the run's only changeset (minor, every package touched) first, then
-  the PR draft, which reads it, and, from an issue, the reply draft.
+- **changeset** is the run's only one (minor, every package touched); the PR draft reads it.
 - **Gate approve the run**: show the changes since the last commit and the drafts under
   `docs/plans/github/`. Approved: commit, post; no PR or issue yet → `gh pr create --body-file …`.

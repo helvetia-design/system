@@ -71,10 +71,11 @@ Read, in this order:
    doesn't read them again:
 
    ```bash
-   for s in 'Component Types' 'Naming Conventions' 'CSS Variable Cascade and Naming' 'Common Component Variables' 'Shadow DOM Encapsulation' 'Component Relationships — Language' 'Usage-Category Taxonomy' 'Per-Component Deep Dives' 'Key Constraints'; do graphify section "$s" --max-chars 20000; done
+   for s in 'Component Types' 'Naming Conventions' 'CSS Variable Cascade and Naming' 'Common Component Variables' 'Shadow DOM Encapsulation' 'Component Relationships — Language' 'Usage-Category Taxonomy' 'Per-Component Deep Dives' 'Key Constraints'; do graphify section "packages/core/CONTEXT.md::$s" --max-chars 20000; done
    ```
 
-   A section that prints "No node": read it from the file (`grep -n '^#' packages/core/CONTEXT.md`).
+   The `<file>::` prefix is needed: "Key Constraints" and "Naming Conventions" are headings in
+   several `CONTEXT.md` files. A section that prints "No node": read it from the file (`grep -n '^#' packages/core/CONTEXT.md`).
 
 2. The nearest precedent component's actual source in
    `packages/core/src/components/<category>/<name>/` — its `.tsx`, `.interfaces.ts`, and
@@ -89,8 +90,9 @@ Read, in this order:
 3. `docs/STYLE_GUIDE.md` sections "Props", "Events", "Methods", "Styling", "Responsive Design &
    Mobile-First Styling" ("Element Internals (Form-Associated Components)" for a form
    component); `docs/ARCHITECTURE.md` sections "CSS Variable Cascade", "Hybrid Component Model"
-   and "Semantic Versioning Policy". `graphify section "<heading>"`; "Props" exists in both
-   files.
+   and "Semantic Versioning Policy". `graphify section "<file>::<heading>"`, e.g.
+   `"docs/STYLE_GUIDE.md::Props"`: a bare "Props", "Events", "Methods" or "Styling" is a heading
+   in many files and prints "Ambiguous".
 4. `docs/adr/` for decisions that already bind this area.
 5. **External references** — which one answers which question, and how to cite one:
    [REFERENCE.md](REFERENCE.md) → External references. Read it for a new component or a

@@ -42,7 +42,7 @@ Read:
    these, plus the per-component `CONTEXT.md` of the nearest precedent:
 
    ```bash
-   for s in 'Component Organization' 'Best Practices for Component Variables' 'Testing Requirements' '`components/*.js` Is Guaranteed Dynamic-Import-Free'; do graphify section "$s" --max-chars 20000; done
+   for s in 'Component Organization' 'Best Practices for Component Variables' 'Testing Requirements' '`components/*.js` Is Guaranteed Dynamic-Import-Free'; do graphify section "packages/core/CONTEXT.md::$s" --max-chars 20000; done
    ```
 
    A section that prints "No node": read it from the file (`grep -n '^#' packages/core/CONTEXT.md`).
@@ -51,7 +51,8 @@ Read:
    `.style.scss` — in `packages/core/src/components/<category>/<name>/`.
 3. `docs/STYLE_GUIDE.md` sections "Imports", "Event Listeners, Watchers, and Handlers",
    "Class Management — Use JSX, Not DOM Mutation", "Never Modify External Element Styles",
-   "Component JSDoc", "Section Dividers" and "Prop Validation" (`graphify section "<heading>"`).
+   "Component JSDoc", "Section Dividers" and "Prop Validation" (`graphify section "docs/STYLE_GUIDE.md::<heading>"`; a bare
+   "Imports" is ambiguous).
 
 Identify the reusable utilities, nested components and existing tokens the plan depends on.
 
@@ -193,12 +194,12 @@ Rules:
 ### Look at it
 
 A picture beats reading the SCSS. Before handing over, screenshot the fixture at phone and wide
-desktop width on the run's dev server (port 4000; never start or stop it):
+desktop width on the run's dev server (port 4000, `DS_PORT` overrides; never start or stop it):
 
 ```bash
 for w in 320 1440; do
   pnpm --dir packages/core exec playwright screenshot --full-page --viewport-size="$w,900" \
-    http://localhost:4000/components/<category>/<name>/test/<name>.visual.html /tmp/<name>-$w.png
+    "http://localhost:${DS_PORT:-4000}/components/<category>/<name>/test/<name>.visual.html" /tmp/<name>-$w.png
 done
 ```
 

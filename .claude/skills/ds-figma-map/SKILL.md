@@ -23,7 +23,7 @@ Every stop below follows `ds-figma-build/SKILL.md` → "Isolated run".
 
 - The plan from `ds-figma-plan` — props, anatomy, variant axes, the
   token table
-- The run's dev server (`pnpm start:test`, port 4000) for the measurement step
+- The run's dev server (`pnpm start:test`, port 4000, `DS_PORT` overrides) for the measurement step
 
 ## Resolve the family
 
@@ -100,7 +100,7 @@ From the plan, write into the file:
 
 ## Measure and triage
 
-The dev server is the playbook's (`pnpm start:test`, port 4000): never start or stop it; none
+The dev server is the playbook's (`pnpm start:test`, port 4000, `DS_PORT` overrides): never start or stop it; none
 running → `BLOCKED`. Measure the **rendered** component — computed styles and box model — so
 derived and inherited values are exact. Read the SCSS only to decide _why_ a value exists, which
 assigns its group.

@@ -8,7 +8,7 @@ description: Build a component's Figma doc frame — 👉 Copy me (always), 📐
 The three sections of the documentation frame, in order. Each keeps its own checkpoint line in
 `<name>.figma.md`; stop for the human at each.
 
-**Isolated run:** dispatched by `ds-figma` (`figma build`, after `ds-figma-review`), this skill has
+**Isolated run:** dispatched by `ds-figma` (`figma docs`, after `figma review`), this skill has
 no human to ask. Every stop follows `ds-figma-build/SKILL.md` → "Isolated run": the checkpoint
 line stays, the "Confirm" steps below go on, and the playbook gate **approve the Figma sections**
 approves all three.

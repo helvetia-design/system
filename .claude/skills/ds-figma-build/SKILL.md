@@ -51,7 +51,8 @@ Nothing is fanned out; the gate **approve the default variant** decides.
 | `conventions/tokens-and-props.md` → "Binding Foundation variables"                                     | when a binding has no recorded `libraryKey`             |
 | `conventions/build-mechanics.md` → the section a rule names                                            | when a rule points there, or a `use_figma` call fails   |
 
-**Full set** (`figma build`, then `ds-figma-review` and `ds-figma-docs` in the same dispatch): the
+**Full set** (`figma build`; `ds-figma-review` and `ds-figma-docs` follow as their own dispatches,
+`figma review` and `figma docs`): the
 [Fan out](#fan-out) and [Record](#record) from the approved default variant.
 
 | File or section                                                                          | Load                                                       |

@@ -1,8 +1,8 @@
 const fs = require('fs')
 const path = require('path')
 const { globSync } = require('glob')
-const { resolveComponentPath } = require('../_shared/component-categories')
-const { familyParents, playwrightComponentsDir, storybookComponentsDir } = require('../_shared/ds-context')
+const { resolveComponentPath, resolveSubComponentPath } = require('../_shared/component-categories')
+const { playwrightComponentsDir, storybookComponentsDir } = require('../_shared/ds-context')
 
 const REPO_ROOT = path.resolve(__dirname, '../../..')
 
@@ -41,7 +41,8 @@ const DOC_KEYWORDS = [
 ]
 
 async function lintComponent(componentName, shouldFix = false) {
-  const componentPath = resolveComponentPath(REPO_ROOT, componentName) || resolveSubComponentPath(componentName)
+  const componentPath =
+    resolveComponentPath(REPO_ROOT, componentName) || resolveSubComponentPath(REPO_ROOT, componentName)
 
   if (!componentPath || !fs.existsSync(componentPath)) {
     throw new Error(`Component not found: ${componentName}`)
@@ -89,17 +90,6 @@ async function lintComponent(componentName, shouldFix = false) {
   }
 
   printReport(componentName, results, shouldFix, fixes)
-}
-
-function resolveSubComponentPath(componentName) {
-  for (const parent of familyParents(REPO_ROOT)) {
-    for (const family of fs.readdirSync(parent.dir, { withFileTypes: true })) {
-      if (!family.isDirectory()) continue
-      const candidate = path.join(parent.dir, family.name, componentName)
-      if (fs.existsSync(path.join(candidate, `${componentName}.tsx`))) return candidate
-    }
-  }
-  return undefined
 }
 
 async function lintFile(filePath) {

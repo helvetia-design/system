@@ -243,7 +243,7 @@ Tokens` collection has exactly those three. Any other mixin (`desktop-lg`, `desk
    `conventions/measurements.md`. Numbers come from the browser, groups come from the SCSS.
    **Measured once:** when `<name>.figma.md` already has `measurements:` from `ds-figma-map` →
    "Measure and triage", use them; measure only an option or part the file does not have.
-   - 6a. **Measure.** The dev server is the playbook's (`pnpm start:test`, port 4000): never
+   - 6a. **Measure.** The dev server is the playbook's (`pnpm start:test`, port 4000, `DS_PORT` overrides): never
      start or stop it; none running → `BLOCKED`. Open the component's `test/*.visual.html`. For every option of the table axis (one element each; default
      values for every other prop), read the host and every `[part]` in its `shadowRoot`:
      ```js

@@ -33,6 +33,8 @@ skill and its findings file.
   controls) to bound each reviewer's context — one reviewer per audit type per batch, never per
   component. Layout-only components skip a11y. Name every skip, and
   the number of reviewer dispatches (batches × audit types) before the first one goes out.
+  The reviewer runs on Opus: above 10 dispatches, ask first
+  (`board.mjs set scope human "<n> reviewer dispatches — go?"`) and wait for the answer.
 - **The reviews**: each reviewer writes `docs/plans/components/audit-<scope>-<type>.md`
   (`file:line`, criterion or rule, severity). Lint is report-only — never `--fix`. With
   several batches, run the reviews once per batch; the board shows the latest round.

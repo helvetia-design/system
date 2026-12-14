@@ -113,9 +113,9 @@ another test file, so the visual and SSR tests both import this file:
 ```ts
 export const TAG = 'button'
 
-export const VARIANTS = ['basic', 'colors', 'html-tags']
+export const VARIANTS = ['basic', 'colors', 'html-tags'] as const
 
-export const HOST_VARIANTS = ['basic', 'colors', 'disabled-interactive']
+export const HOST_VARIANTS = ['basic', 'colors', 'disabled-interactive'] as const
 ```
 
 **ssr.play.ts** — Renders `visual.html` with `renderToString`, takes one screenshot before and one after hydration, and compares both against the desktop baseline of the visual test (code: [examples.md](examples.md#ssr-test)).

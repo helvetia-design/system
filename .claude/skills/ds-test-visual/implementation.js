@@ -1,12 +1,15 @@
 const fs = require('fs')
 const path = require('path')
 const { globSync } = require('glob')
-const { resolveComponentPath } = require('../_shared/component-categories')
+const { resolveComponentPath, resolveSubComponentPath } = require('../_shared/component-categories')
+
+/** A family folder, or a sub-component folder inside one (`tab`). */
+const componentDir = (repoRoot, name) => resolveComponentPath(repoRoot, name) || resolveSubComponentPath(repoRoot, name)
 
 const REPO_ROOT = path.resolve(__dirname, '../../..')
 
 async function testComponent(componentName, { dryRun = false, force = false, repoRoot = REPO_ROOT } = {}) {
-  const componentPath = resolveComponentPath(repoRoot, componentName)
+  const componentPath = componentDir(repoRoot, componentName)
 
   if (!componentPath || !fs.existsSync(componentPath)) {
     throw new Error(`Component not found: ${componentName}`)
@@ -38,7 +41,7 @@ async function testComponent(componentName, { dryRun = false, force = false, rep
     console.log(`No section named after: ${[...new Set(unshown)].join(', ')} — check the fixture covers them`)
   }
 
-  await formatAll(files.list)
+  await formatAll(files.list, repoRoot)
   writeFiles(files.list, { dryRun, force, repoRoot })
 }
 
@@ -86,7 +89,7 @@ function extractParts(content) {
 }
 
 function generateTestFiles(repoRoot, componentName) {
-  const componentPath = resolveComponentPath(repoRoot, componentName)
+  const componentPath = componentDir(repoRoot, componentName)
   const testDir = path.join(componentPath, 'test')
   const urlDir = componentUrlDir(componentPath)
 
@@ -151,7 +154,7 @@ function readVariantsFromFixture(fixturePath) {
   return ids
 }
 
-const list = values => `[${values.map(v => `'${v}'`).join(', ')}]`
+const list = values => `[${values.map(v => `'${v}'`).join(', ')}] as const`
 
 function generateVariantsTs(componentName, variants, hostVariants) {
   const host = hostVariants ? `\nexport const HOST_VARIANTS = ${list(hostVariants)}\n` : ''
@@ -220,10 +223,10 @@ test.describe('ssr', () => {
 `
 }
 
-async function formatAll(files) {
+async function formatAll(files, repoRoot) {
   const prettier = require('prettier')
   for (const file of files) {
-    const options = (await prettier.resolveConfig(path.join(REPO_ROOT, 'package.json'))) ?? {}
+    const options = (await prettier.resolveConfig(path.join(repoRoot, 'package.json'))) ?? {}
     file.content = await prettier.format(file.content, { ...options, filepath: file.path })
   }
 }

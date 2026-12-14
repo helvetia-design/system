@@ -37,8 +37,9 @@ it stays up for the whole run.
 
 ### Ship
 
-9. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists ∥ changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-10. gate: approve the run and its drafts, then post
+9. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists ∥ changeset — `ds-github-changeset`
+10. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+11. gate: approve the run and its drafts, then post
 
 ## Notes
 
