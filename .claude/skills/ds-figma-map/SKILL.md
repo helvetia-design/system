@@ -136,4 +136,5 @@ Before handing off, every one of these or a recorded hard stop:
 - Confirm the checklist has no unresolved gaps, then hand to `ds-figma-build`
 
 `sets:` and the component keys are filled in later by `ds-figma-build` — leave them
-empty here.
+empty here. In an update run they are already filled: keep `sets:`, every key and node id, and
+every row the plan does not name, exactly as they are.

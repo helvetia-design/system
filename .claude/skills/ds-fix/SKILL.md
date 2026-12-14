@@ -33,7 +33,7 @@ stays up for the whole run.
 
 ### Ship
 
-6. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset`
+6. figma check — `ds-figma-check` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset`
 7. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
 8. gate: approve the run and its drafts, then post
 
@@ -56,13 +56,11 @@ stays up for the whole run.
   touches (`ds-component-modify` → Phase 4) and fix what you see.
 - **New `visual.html` section** → `ds-test-visual` to regenerate `.variants.ts`; no visual test
   runs locally (CI only). Form value/event change → `ds-component-wrappers`.
-- **Ship is two steps.** Figma drift: `<name>.figma.md` next to a changed `.tsx`, and
-  a prop, enum value, slot, `@part`, Component token or `visual.html` changed; behavior-only
-  fixes skip it. Dispatch `general-purpose` with the description `figma drift <name>`
-  (`ds-figma-review` → Drift mode; a "needs figma build" item it returns is a later `/ds-figma` run). Figma MCP
-  not authorized → name the drift as open in the final report. With it, one changeset file; then the PR
-  draft (it reads the changeset) and, from an issue, the reply draft.
-- **Gate approve the run**: show what changed since the last commit, the draft paths under
-  `docs/plans/github/` and any "needs figma removal" item of the drift dispatch. After approval,
-  commit, dispatch `figma drift <name>` again with `removals approved` if there was one, then
-  post; no PR and no issue yet → end with the `gh pr create --body-file …` line.
+- **Ship is two steps.** Figma check: `<name>.figma.md` next to a changed `.tsx`, and a prop,
+  enum value, slot, `@part`, Component token or `visual.html` changed; behavior-only fixes skip
+  it. Code-side only, no Figma access; a gap becomes an issue draft that a later `/ds-figma` run
+  closes. With it, one changeset file; then the PR draft (it reads the changeset) and, from an
+  issue, the reply draft.
+- **Gate approve the run**: show what changed since the last commit and the draft paths under
+  `docs/plans/github/`, the Figma issue among them. After approval, commit, then post; no PR and
+  no issue yet → end with the `gh pr create --body-file …` line.
