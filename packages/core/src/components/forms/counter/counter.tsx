@@ -27,6 +27,7 @@ import {
   setFormValue,
   motionDurationMs,
   prefersReducedMotion,
+  watchInvalidTextSlot,
 } from '@utils'
 import { defaultConfig, DsComponentInterface, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
 import { Field, FieldInterface } from '../input/field.util'
@@ -97,6 +98,9 @@ export class Counter implements DsComponentInterface, FieldInterface {
    */
   @State() valueDirection: 'increase' | 'decrease' | null = null
   @State() private fieldsetDisabled = false
+  @State() hasInvalidTextSlotContent = false
+
+  private disconnectInvalidTextSlotWatcher?: () => void
 
   /**
    * PUBLIC PROPERTY API
@@ -299,6 +303,9 @@ export class Counter implements DsComponentInterface, FieldInterface {
     this.value = clampValue(this.value, this.min, this.max)
     this.initialValue = this.value
     this.syncFormValue(this.value)
+    this.disconnectInvalidTextSlotWatcher = watchInvalidTextSlot(this.el, hasContent => {
+      this.hasInvalidTextSlotContent = hasContent
+    })
   }
 
   componentWillLoad() {
@@ -307,6 +314,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
 
   disconnectedCallback() {
     clearTimeout(this.valueAnimationTimer)
+    this.disconnectInvalidTextSlotWatcher?.()
   }
 
   formDisabledCallback(disabled: boolean) {
@@ -459,7 +467,7 @@ export class Counter implements DsComponentInterface, FieldInterface {
   }
 
   private get buttonColor(): ButtonColor {
-    if (this.invalid) return 'danger'
+    if (this.invalid || this.hasInvalidTextSlotContent) return 'danger'
     return this.color === 'danger' || this.color === 'warning' || this.color === 'success' ? this.color : 'ghost'
   }
 
@@ -519,16 +527,18 @@ export class Counter implements DsComponentInterface, FieldInterface {
   render() {
     const decreaseLabel = i18nDsCounter[this.language].decrease
     const increaseLabel = i18nDsCounter[this.language].increase
+    const isInvalid = this.invalid || this.hasInvalidTextSlotContent
 
     return (
       <Field
         disabled={this.isInactive}
         role="fieldset"
         color={this.color}
-        invalid={this.invalid}
+        invalid={isInvalid}
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
       >

@@ -12,6 +12,7 @@ export type FieldInterface = {
   label: string
   description: string
   invalidText: string
+  hasInvalidTextSlot?: boolean
   required: boolean
   language: DsLanguage
   inputId?: string
@@ -35,7 +36,7 @@ export const Field: FunctionalComponent<FieldProps> = (props, children) => {
   const role = isFieldset ? (props.radiogroupReadonly ? 'radiogroup' : 'group') : undefined
   const RoleTag = isFieldset ? 'fieldset' : 'div'
   const LabelTag = isFieldset ? 'legend' : 'label'
-  const showInvalidText = props.invalid && props.invalidText
+  const showInvalidText = !!props.invalid && (!!props.invalidText || !!props.hasInvalidTextSlot)
   const optional = props.label && !props.required && <span>{i18nDsLabel[props.language].optional || ''}</span>
   return (
     <Host
