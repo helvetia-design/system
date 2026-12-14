@@ -157,7 +157,7 @@ jobs:
 
       - name: Run Playwright tests
         working-directory: packages/core
-        run: pnpm exec playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --reporter=list,blob
+        run: pnpm exec playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
 
       - name: Upload Playwright blob report
         if: always()
