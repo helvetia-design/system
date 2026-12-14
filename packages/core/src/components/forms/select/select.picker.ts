@@ -41,6 +41,9 @@ export interface SelectPickerConfig {
   multiple: boolean
   clearable: boolean
   data: (Partial<Option> | Partial<Optgroup>)[]
+  /** Touch viewport: the options live in a ds-drawer, which owns focus, dismissal and (via forwarding) the keys. */
+  touch: boolean
+  onOpenChange: (open: boolean) => void
   onChange: (selected: Option[]) => void
 }
 
@@ -81,6 +84,13 @@ export class SelectPickerController {
 
   blur() {
     this.trigger?.blur()
+  }
+
+  /** Touch: moves focus into the open drawer, to the search field or else the list. */
+  focusInDrawer() {
+    // Focusing the search field would raise the on-screen keyboard over the drawer; the list takes focus and a tap on the field opens it.
+    this.list?.focus()
+    this.mirrorActiveDescendant()
   }
 
   // Replacing the options re-derives the selection; that is not a user change, so it must not emit dsChange.
@@ -146,6 +156,10 @@ export class SelectPickerController {
     return this.config.shadowRoot.querySelector<HTMLElement>('.ss-main')
   }
 
+  private get list(): HTMLElement | null {
+    return this.config.popupEl.querySelector<HTMLElement>('.ss-list')
+  }
+
   private getHighlightedOption(): HTMLDivElement | null {
     const render = this.slimSelect?.render
     if (!render) return null
@@ -178,9 +192,15 @@ export class SelectPickerController {
           if (!this.silent) this.config.onChange(newVal)
           this.fixValueDeleteFocus()
         },
-        beforeOpen: () => this.setContentExposed(true),
+        beforeOpen: () => {
+          this.setContentExposed(true)
+          this.config.onOpenChange(true)
+        },
         afterOpen: () => this.highlightOnOpen(),
-        afterClose: () => this.setContentExposed(false),
+        afterClose: () => {
+          this.setContentExposed(false)
+          this.config.onOpenChange(false)
+        },
         beforeClose: (info: CloseInfo) => this.allowClose(info),
       },
     })
@@ -191,6 +211,7 @@ export class SelectPickerController {
     this.fixKeyboardOpen()
     this.fixOptionFocus()
     this.fixTypeAhead()
+    this.fixDrawerKeyboard()
     this.fixHoverHighlight()
     this.fixValueDeleteFocus()
     this.highlightFirstOption()
@@ -209,6 +230,8 @@ export class SelectPickerController {
   // shadow DOM retargets to the host. The host records every document click, so the real path is checked here.
   private allowClose(info: CloseInfo): boolean {
     if (info.source !== 'outside' || !this.slimSelect) return true
+    // in the drawer the backdrop and × dismiss it, and the dismissal closes the picker
+    if (this.config.touch) return false
     const path = this.lastDocumentClick?.composedPath() ?? []
     const { main, content } = this.slimSelect.render
     return !path.includes(main.main) && !path.includes(content.main)
@@ -358,6 +381,37 @@ export class SelectPickerController {
       },
       { capture: true, signal: this.listeners.signal },
     )
+  }
+
+  // In the drawer a modal dialog holds focus, so the trigger (where slim-select listens for keys) is inert.
+  // The list takes focus instead, as the listbox, and its keys are handed to the same handlers the trigger uses.
+  // The search field keeps its own key handling.
+  private fixDrawerKeyboard() {
+    if (!this.config.touch) return
+    const list = this.list
+    if (!list) return
+    list.setAttribute('role', 'listbox')
+    list.setAttribute('tabindex', '-1')
+    this.config.popupEl.addEventListener('keydown', ev => this.forwardKey(ev), { signal: this.listeners.signal })
+  }
+
+  private forwardKey(ev: KeyboardEvent) {
+    const trigger = this.trigger
+    if (!trigger || ev.target !== this.list) return
+    if (['ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', ' '].includes(ev.key)) {
+      ev.preventDefault()
+      trigger.onkeydown?.call(trigger, ev)
+    } else {
+      this.handleTypeAhead(ev)
+    }
+    this.mirrorActiveDescendant()
+  }
+
+  // aria-activedescendant belongs on the element that has focus
+  private mirrorActiveDescendant() {
+    if (!this.config.touch) return
+    const id = this.trigger?.getAttribute('aria-activedescendant')
+    if (id) this.list?.setAttribute('aria-activedescendant', id)
   }
 
   // Non-searchable selects have no way to jump to an option by typing, unlike a native

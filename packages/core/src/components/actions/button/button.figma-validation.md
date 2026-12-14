@@ -1,5 +1,16 @@
 # button → Figma validation (Phase 4)
 
+## Run 8 — square set reactions (10.12.2026)
+
+Re-run of 4e only; Run 7 had it **blocked** (the `use_figma` runtime threw "no such property" for
+`reactions` / `setReactionsAsync` on 08.12.2026, the API is back). Hover / press reactions wired on
+`ButtonSquare` (78 variants) and `ButtonSquareInverted` (30) with `setReactionsAsync`
+(`CHANGE_TO`, instant), per `PHASE-3-BUILD.md` → Interactions.
+
+| #   | Check        | Result                                                                                                                                   |
+| --- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 4e  | Interactions | pass — script row `reactions`: Button 117 / 117, ButtonInverted 45 / 45, ButtonSquare 117 / 117, ButtonSquareInverted 45 / 45, no extras |
+
 ## Run 7 — square sets (08.12.2026)
 
 After the build of `ButtonSquare` (`8577:1225`, 195) and `ButtonSquareInverted` (`8577:1838`, 75), plan

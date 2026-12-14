@@ -34,6 +34,22 @@ import { CARD_DOC_CONFIG, getCardTabs } from './card.doc-config'
 
 ## Do's and Don'ts
 
-> WIP
+### DS components on the primary card
+
+The `primary` card (and `inverted`) is a dark surface. DS components placed inside it — text, headings, links,
+lists, buttons, close, icons, dividers, accordions — switch to their inverted look by themselves. Don't add
+`inverted` to them. A white card placed inside a dark surface, such as a notification, keeps the default look.
+
+The other colored cards (`grey`, `red`, `green`, `purple`, `yellow` and their `-dark` variants) are colored
+surfaces: the separators of lists, accordion lists and plain dividers inside them turn primary instead of grey.
+Dividers with an explicit `color` keep it.
+
+```html
+<ds-card color="primary">
+  <ds-card-header><ds-card-title>Offer</ds-card-title></ds-card-header>
+  <ds-card-content><ds-text>Save 10% on your first year.</ds-text></ds-card-content>
+  <ds-card-actions><ds-button color="secondary">Details</ds-button></ds-card-actions>
+</ds-card>
+```
 
 <Footer />

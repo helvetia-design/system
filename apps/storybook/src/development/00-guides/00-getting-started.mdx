@@ -425,31 +425,44 @@ preserving that folder structure. The second copies the two CSS bundles straight
 so only the files themselves land in the destination; `-f` flattens the CSS sources to their
 basenames.
 
+### Choose a render mode
+
+`renderToString` renders in one of three ways, set with `serializeShadowRoot`:
+
+- **Mixed (recommended for CMS and plain-HTML pages)** — most components render as light DOM with their
+  CSS hoisted once into `<head>` (`'scoped'`); the components with complex internals (navbar, carousel,
+  tabs, overlays, selects, …) always render as declarative shadow DOM. Import the ready config from
+  `@helvetia-design/core/ssr`. The browser turns the scoped ones into real shadow DOM when
+  `design-system.esm.js` loads.
+- **`'scoped'`** — all components scoped, only for CMS and plain-HTML pages. Same hydration as mixed.
+- **`'declarative-shadow-dom'`** (default) — real shadow DOM in the server HTML, with each component's CSS
+  repeated inside it. Required for framework apps (React, Next.js, Angular and others), which need
+  shadow DOM to keep conditional rendering and node ownership working. The React and Next.js wrappers use
+  this mode.
+
+Measured on a demo page with 1,245 components (4× CPU throttle, Slow 4G, cache disabled, median of 5 runs, 2026-12-04):
+
+| Mode                      | HTML (gzip) | All components ready | CLS         |
+| ------------------------- | ----------- | -------------------- | ----------- |
+| Scoped (mixed)            | 290 KB      | ~5.8 s               | 0.001       |
+| Declarative shadow DOM    | 2.0 MB      | ~16 s                | 0.001       |
+| Client-only (no SSR)      | 4 KB        | ~4.1 s               | 2.0–3.2     |
+
+Scoped is much smaller and ready sooner than declarative shadow DOM, with the same layout stability.
+Client-only is quick to finish but shifts the layout heavily while components render.
+
+See [ADR 0042](https://github.com/helvetia-design/system/blob/next/docs/adr/0042-scoped-ssr-for-non-react-consumers.md)
+and [ADR 0043](https://github.com/helvetia-design/system/blob/next/docs/adr/0043-framework-apps-use-shadow-dom.md)
+for the decisions.
+
 ### Render and serve
 
 ```js
 import express from 'express'
 import { renderToString } from '@helvetia-design/core/hydrate'
+import { ssrRenderOptions } from '@helvetia-design/core/ssr'
 
-const fragment = `
-  <ds-root>
-    <main class="ds-container mt-base">
-      <h1 class="ds-heading">Hello World</h1>
-      <button class="ds-button">Button</button>
-    </main>
-  </ds-root>
-`
-
-async function renderPage() {
-  const { html } = await renderToString(fragment, {
-    // Render only the fragment, not a full <html> document — for embedding into an
-    // existing CMS page template. Omit (defaults to `true`) to get a full document.
-    fullDocument: false,
-    // Real shadow DOM, sent as part of the HTML response (the default).
-    serializeShadowRoot: 'declarative-shadow-dom',
-  })
-
-  return `<!doctype html>
+const page = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -459,11 +472,24 @@ async function renderPage() {
     <link rel="stylesheet" href="/assets/design-system.css" />
   </head>
   <body>
-    ${html}
+    <ds-root>
+      <main class="ds-container mt-base">
+        <h1 class="ds-heading">Hello World</h1>
+        <button class="ds-button">Button</button>
+      </main>
+    </ds-root>
     <script type="module" src="/assets/design-system/design-system.esm.js"></script>
   </body>
 </html>
 `
+
+async function renderPage() {
+  const { html } = await renderToString(page, {
+    // Full document, scoped with the complex components as declarative shadow DOM,
+    // and no component limit (Stencil stops after 300 and leaves the rest unstyled).
+    ...ssrRenderOptions,
+  })
+  return html
 }
 
 const app = express()
@@ -478,6 +504,31 @@ app.use('/assets', express.static('public'))
 app.listen(3000)
 ```
 
+`ssrRenderOptions` bundles `fullDocument: true` (scoped mode puts the component CSS in `<head>`; a fragment render drops it),
+the mixed `serializeShadowRoot` config and `maxHydrateCount: Number.MAX_SAFE_INTEGER`. Stencil renders only
+300 components per call by default and leaves the rest as bare, unstyled tags. Spread it and add your own options
+(`url`, …). `ssrSerializeShadowRoot` is still exported on its own.
+
+<WarningQuote>
+**Compress the HTML with brotli (or zstd).**
+
+Server-rendered HTML repeats component styles. In declarative shadow DOM mode gzip cannot remove that repetition
+(its 32 KB window is smaller than a component's styles); brotli can. On the demo page with 10 repeats, DSD HTML is
+2.2 MB with gzip and 77 KB with brotli. Turn brotli (or zstd) on in your CDN or server. The `compression` package
+(1.8 or later, Node 18+) negotiates brotli by default at quality 4. Raise it with
+`compression({ brotli: { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } } })`. See
+[ADR 0045](https://github.com/helvetia-design/system/blob/next/docs/adr/0045-dsd-keeps-inline-styles-compress-with-brotli.md).
+
+</WarningQuote>
+
+<WarningQuote>
+**Rendering a fragment?**
+
+Pass `fullDocument: false` only with `serializeShadowRoot: 'declarative-shadow-dom'`, for example to embed
+into an existing CMS template. Combined with `'scoped'` or the mixed config it drops the component CSS.
+
+</WarningQuote>
+
 Need a non-default brand, region, or language? Add the `<meta name="design-system-config">` tag
 from the "Default HTML" section above into `<head>`, before the stylesheets.
 
@@ -489,7 +540,7 @@ the same trick React and Next.js use for hydration, without requiring either.
 
 - A Node.js-capable server or build step to call `renderToString` (or `hydrateDocument` /
   `streamToString` for a `Document` or streaming variant).
-- A browser that supports [declarative shadow
+- For `'declarative-shadow-dom'` and mixed: a browser that supports [declarative shadow
   DOM](https://developer.chrome.com/docs/css-ui/declarative-shadow-dom) (Chrome/Edge, Safari 16.4+,
   Firefox 123+) — the design system's default target already assumes evergreen browsers.
 - The client loader script still included, so interactive components pick up their event listeners
@@ -498,8 +549,22 @@ the same trick React and Next.js use for hydration, without requiring either.
 Components that never need interactivity (e.g. a static header or footer) can be listed in
 `staticComponents` — they render once and are excluded from client-side hydration entirely.
 
-See the [`integration-ssr`](https://github.com/helvetia-design/system/tree/next/apps/integration-ssr)
-app in the repo for a working example.
+**Content Security Policy.** Under a nonce-based `style-src`, put `<meta name="csp-nonce" content="<nonce>">` in the
+`<head>` you pass to `renderToString`. The renderer stamps that nonce on every `<style>` it emits (the component styles, which
+include the reset), so no `'unsafe-inline'` is needed.
+
+### Known limits
+
+- **Modal, toast and snackbar render client-only** (see [ADR 0031](https://github.com/helvetia-design/system/blob/next/docs/adr/0031-ssr-hydrate-build.md)).
+- **Scoped components have no style encapsulation before hydration.** Until the client moves the inner elements into the shadow root, your page CSS reaches them: element selectors such as `p`, `button`, `h3` or `svg`, and universal rules. This matters most for CMS templates with broad global CSS. Scope global element selectors to the template's own containers, and check the page with JavaScript disabled.
+- **`::part()` rules apply only after hydration.** Scoped markup has no shadow root yet, so a consumer `::part()` rule matches nothing until the client has hydrated the component.
+- **Scoped components inside a declarative shadow DOM component repeat their styles.** For example `ds-button` inside `ds-counter` or `ds-file-upload`, and `ds-icon` inside `ds-pagination` or `ds-datepicker`. Stencil copies the styles into each parent's shadow root, so these nested instances save no bytes compared with declarative shadow DOM.
+
+### Try it
+
+The [`integration-ssr`](https://github.com/helvetia-design/system/tree/next/apps/integration-ssr)
+app compares all three modes side by side. From the repo root run `pnpm --filter integration-ssr dev`,
+then open `http://localhost:3100/demo`.
 
 <WarningQuote>
 **Note**

@@ -12,11 +12,12 @@ import localeSv from 'air-datepicker/locale/sv'
 import type { DsLanguage, DsRegion } from '@global'
 import { i18nDsDatepicker } from './datepicker.i18n'
 import { getDisplayFormat, isoToNativeDate, nativeDateToISO } from './datepicker.mask'
-import { raf } from '@utils'
+import { copyScopeClasses, raf } from '@utils'
 
 export interface DatepickerConfig {
   popupHostEl: HTMLDivElement
-  shadowRoot: ShadowRoot
+  /** The host element itself with scoped SSR, which has no shadow root. */
+  shadowRoot: ShadowRoot | HTMLElement
   language: DsLanguage
   region: DsRegion
   min: string | undefined
@@ -99,6 +100,11 @@ export class DatepickerController {
 
   close() {
     this.config.shadowRoot.removeEventListener('keydown', this.handleTab as EventListener, true)
+  }
+
+  /** Touch: the drawer takes focus when it has finished opening, so move it onto the active day afterwards. */
+  focusCalendar() {
+    this.enhanceAccessibility(true)
   }
 
   syncFromValue(value: string | null) {
@@ -247,6 +253,7 @@ export class DatepickerController {
     this.syncFromValue(this.config.initialValue)
     this.setupGridObserver()
     this.setupNavObserver()
+    copyScopeClasses(popupHostEl) // scoped SSR: air-datepicker's own markup would miss every rule
   }
 
   private enhanceAccessibility(focusOnDate = true) {
@@ -533,7 +540,7 @@ export class DatepickerController {
 
   private renderWithoutStealingFocus(render: () => void) {
     const grid = this.config.popupHostEl.querySelector('.air-datepicker-body--cells')
-    if (grid?.contains(this.config.shadowRoot.activeElement)) {
+    if (grid?.contains((this.config.shadowRoot.getRootNode() as Document | ShadowRoot).activeElement)) {
       this.pendingKeyboardTarget = this.startDate
     } else {
       this.skipFocusOnNextRender = true

@@ -1,0 +1,9 @@
+# Read by graphify on top of .gitignore (same syntax).
+
+# graphify cannot resolve turbo's `"extends": ["//"]` and retries these on every update.
+packages/*/turbo.json
+
+# Images have no code structure. They are over half of the scanned files and the main cost
+# of an LLM run (`/graphify`): one model call per image.
+*.png
+*.svg

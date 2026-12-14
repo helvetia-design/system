@@ -135,6 +135,11 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
     }
   }
 
+  componentWillLoad() {
+    // Before the first render, so scoped SSR can place the tabs into the named slot.
+    this.getTabs().forEach(tab => tab.setAttribute('slot', 'tab'))
+  }
+
   componentDidLoad() {
     this.setup()
     this.initCarousel()

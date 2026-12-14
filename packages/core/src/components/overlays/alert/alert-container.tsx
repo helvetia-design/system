@@ -3,6 +3,7 @@ import {
   raf,
   wait,
   motionDurationMs,
+  hasValue,
   createPausableTimer,
   Logger,
   type LogInstance,
@@ -59,11 +60,11 @@ export class AlertContainer implements DsComponentInterface {
   readonly animated: boolean = false
 
   /**
-   * Defines the container size constraint for the alert layout.
+   * Defines the layout container size a toast's max-width follows: `default`, `fluid` or `compact`.
    */
-  @Prop()
+  @Prop({ reflect: true })
   @OneOf(ALERT_CONTAINER_SIZES)
-  readonly container?: AlertContainerSize
+  readonly container: AlertContainerSize = 'default'
 
   /**
    * Defines the display type: `toast` (top-right overlay) or `snackbar` (bottom banner).
@@ -148,15 +149,16 @@ export class AlertContainer implements DsComponentInterface {
 
   private getDuration(alert: Alert): number | 'infinite' {
     let duration: number | 'infinite' = 4000
-    if (alert.duration === 'infinite' || alert.duration === 0) {
+    // danger and actionable toasts never auto-close: errors must not vanish, an action needs time
+    if (this.type === 'toast' && (alert.color === 'danger' || hasValue(alert.action))) {
+      duration = 'infinite'
+    } else if (alert.duration === 'infinite' || alert.duration === 0) {
       duration = 'infinite'
     } else if (alert.duration === undefined) {
       //
       // Toasts
       if (this.type === 'toast') {
-        if (alert.color === 'danger') {
-          duration = 7000
-        } else if (alert.color === 'warning') {
+        if (alert.color === 'warning') {
           duration = 5000
         }
       }
@@ -202,7 +204,14 @@ export class AlertContainer implements DsComponentInterface {
           'is-snackbar': this.type === 'snackbar',
         }}
       >
-        <div id="wrapper" class={{ container: this.type === 'toast' }}>
+        <div
+          id="wrapper"
+          class={{
+            'ds-container': this.type === 'toast',
+            'is-fluid': this.type === 'toast' && this.container === 'fluid',
+            'is-compact': this.type === 'toast' && this.container === 'compact',
+          }}
+        >
           {visibleAlerts.map(alert => (
             <AlertElement
               key={alert.alertId}

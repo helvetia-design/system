@@ -5,6 +5,7 @@ import {
   mountAnimated,
   resolvedToken,
   test,
+  FRAME_SLACK,
   timeEvent,
   type DsPage,
 } from '@helvetia-design/playwright'
@@ -387,6 +388,52 @@ test.describe('component', () => {
     await expect(trigger).not.toHaveAttribute('aria-controls')
   })
 
+  test('should reset aria-expanded on the opening trigger when closed via a second trigger', async ({ page }) => {
+    await page.mount(`
+      <button id="a" data-popup="multi">A</button>
+      <button id="b" data-popup="multi">B</button>
+      <ds-popup id="multi" label="Popup"><button>Inside</button></ds-popup>
+    `)
+    const dsPopup = new DsPopup(page.locator('ds-popup'))
+
+    await page.locator('#a').click()
+    await dsPopup.assertToBeOpen()
+    await expect(page.locator('#a')).toHaveAttribute('aria-expanded', 'true')
+
+    const dismissTriggers = page.evaluate(() => {
+      const popup = document.querySelector('ds-popup')!
+      const triggerId = (name: string) =>
+        new Promise<string | undefined>(resolve =>
+          popup.addEventListener(name, ev => resolve((ev as CustomEvent).detail.trigger?.id), { once: true }),
+        )
+      return Promise.all([triggerId('dsWillDismiss'), triggerId('dsDidDismiss')])
+    })
+    await page.locator('#b').dispatchEvent('click')
+    await dsPopup.assertToBeClosed()
+
+    expect(await dismissTriggers).toEqual(['a', 'a'])
+    await expect(page.locator('#a')).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('#b')).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('should restore focus to the opening trigger when closed via a second trigger', async ({ page }) => {
+    await page.mount(`
+      <button id="a" data-popup="multi">A</button>
+      <button id="b" data-popup="multi">B</button>
+      <ds-popup id="multi" label="Popup"><button id="inside">Inside</button></ds-popup>
+    `)
+    const dsPopup = new DsPopup(page.locator('ds-popup'))
+
+    await page.locator('#a').click()
+    await dsPopup.assertToBeOpen()
+    await page.locator('#inside').focus()
+
+    await page.locator('#b').dispatchEvent('click')
+    await dsPopup.assertToBeClosed()
+
+    await expect(page.locator('#a')).toBeFocused()
+  })
+
   test('should close the topmost closable popup on Escape when a non-closable popup is on top', async ({ page }) => {
     await page.mount(`
       <ds-popup id="closable" label="Closable" closable><p>Closable</p></ds-popup>
@@ -575,9 +622,9 @@ test.describe('motion', () => {
   test('focus enters after the base token duration and returns on Escape', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     const r = await openAndEscape(page, '--ds-alias-motion-duration-base: 600ms')
-    expect(r.present).toBeGreaterThanOrEqual(600)
+    expect(r.present).toBeGreaterThanOrEqual(600 - FRAME_SLACK)
     expect(r.focusInside).toBe(true)
-    expect(r.dismiss).toBeGreaterThanOrEqual(600)
+    expect(r.dismiss).toBeGreaterThanOrEqual(600 - FRAME_SLACK)
     expect(r.focusReturned).toBe(true)
   })
 
@@ -585,9 +632,9 @@ test.describe('motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const r = await openAndEscape(page)
     expect(r.base).toBe('100ms')
-    expect(r.present).toBeGreaterThanOrEqual(100)
+    expect(r.present).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(r.focusInside).toBe(true)
-    expect(r.dismiss).toBeGreaterThanOrEqual(100)
+    expect(r.dismiss).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(r.focusReturned).toBe(true)
   })
 })

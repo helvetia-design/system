@@ -5,6 +5,7 @@ import {
   dsBrowser,
   getRootElement,
   removeEventListener,
+  topmostOpenModal,
 } from '@utils'
 import { ModalController, ModalOptions } from './modal.interfaces'
 
@@ -65,8 +66,9 @@ class ModalControllerImpl implements ModalController {
   async dismiss(id?: string, data?: unknown, role?: string): Promise<void> {
     if (!dsBrowser.hasDocument) return
 
-    const selector = id ? `ds-modal#${CSS.escape(id)}` : 'ds-modal[open]'
-    const modal = document.querySelector(selector) as HTMLDsModalElement | null
+    const modal = id
+      ? (document.querySelector(`ds-modal#${CSS.escape(id)}`) as HTMLDsModalElement | null)
+      : topmostOpenModal()
     await modal?.dismiss(data, role)
   }
 

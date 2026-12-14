@@ -42,10 +42,16 @@ the old, now-deprecated `bal-modal` also used) rather than invented fresh:
   top-of-stack `dismiss()`, which dismissed whatever overlay happened to be
   on top rather than the one the caller meant — a real bug class with
   nested/concurrent overlays. `packages/core` only exposes
-  `dismiss(id?, data?, role?)` (still name/top-of-stack based); the scoped
-  ref itself is `packages/angular`'s `DsModalRef`. `ModalControllerImpl.create()`
+  `dismiss(id?, data?, role?)`: with an id it closes that modal, without one
+  the **topmost open modal**; the scoped ref itself is `packages/angular`'s
+  `DsModalRef`. `ModalControllerImpl.create()`
   owns detaching the mounted component via `detachComponent` on `dsDidDismiss`
   (and removing `<ds-modal>` itself from `root`), so this cleanup happens
   regardless of whether a caller ever holds onto a `DsModalRef`. See
   [docs/adr/0022-modal-overlay-component-delegate-pattern.md](../../../../../docs/adr/0022-modal-overlay-component-delegate-pattern.md).
   _Avoid_: global dismiss, top-of-stack dismiss.
+- **Topmost open modal**: the most recently presented `ds-modal` that is still
+  open, across all bundles on the page (`utils/modal-stack.ts`, kept on
+  `globalThis`). It is the fallback target of `dismiss()` without an id — a
+  convenience for the single-modal case, not a substitute for a modal ref.
+  _Avoid_: top of stack, last modal, oldest modal.

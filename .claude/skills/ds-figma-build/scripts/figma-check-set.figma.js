@@ -1,7 +1,7 @@
 // Phase 4 check body — runs inside `use_figma` (Plugin API). Never run it by hand: generate the
 // full script with `node scripts/figma-check-set.mjs <component>`, which puts `SPEC` above this.
 // Read-only: it changes nothing in the file. Returns { rows } — one row per check and set:
-// { set, check, verdict: pass | fail | review, found, expected, details }.
+// { set, check, verdict: pass | fail | review | blocked, found, expected, details }.
 
 const rows = []
 const row = (set, check, verdict, found, expected, details = '') =>
@@ -170,9 +170,17 @@ for (const M of SPEC.members)
     }
 
     // 5. Reactions (PHASE-3-BUILD.md → Interactions), per row: in the all-false group and in each
-    //    interactive component state's group. Every other variant has none.
+    //    interactive component state's group. Every other variant has none. If the runtime can't
+    //    read `node.reactions` (it threw `no such property` 08–09.12.2026, then worked again), the
+    //    row is `blocked` with the expected count: 4e is re-run later.
     if (M.state && M.reactions.length) {
       const byKey = new Map(variants.map(v => [key(parseVariant(v.name)), v]))
+      let readable = true
+      try {
+        if (variants.length) void variants[0].reactions
+      } catch {
+        readable = false
+      }
       let ok = 0,
         want = 0
       const problems = []
@@ -183,6 +191,8 @@ for (const M of SPEC.members)
         const expectedHere = inGroup
           ? M.reactions.filter(r => r.from === p.state && byKey.has(key({ ...p, state: r.to })))
           : []
+        want += expectedHere.length
+        if (!readable) continue
         const found = (v.reactions || []).flatMap(r =>
           (r.actions || (r.action ? [r.action] : [])).map(a => ({
             trigger: r.trigger?.type,
@@ -190,7 +200,6 @@ for (const M of SPEC.members)
             nav: a.navigation,
           })),
         )
-        want += expectedHere.length
         for (const r of expectedHere) {
           const dest = byKey.get(key({ ...p, state: r.to })).id
           if (found.some(f => f.trigger === r.trigger && f.dest === dest && f.nav === 'CHANGE_TO')) ok++
@@ -198,7 +207,9 @@ for (const M of SPEC.members)
         }
         if (found.length > expectedHere.length) problems.push(`${v.name}: ${found.length - expectedHere.length} extra`)
       }
-      row(S, 'reactions', ok === want && !problems.length ? 'pass' : 'fail', ok, want, sample(problems, 3))
+      if (readable)
+        row(S, 'reactions', ok === want && !problems.length ? 'pass' : 'fail', ok, want, sample(problems, 3))
+      else row(S, 'reactions', 'blocked', '—', want, 'node.reactions unreadable — re-run 4e later')
     }
 
     // 6. Paint bindings: every visible solid fill / stroke on the variants' own layers is bound to a

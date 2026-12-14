@@ -20,10 +20,10 @@
         <span>Basic</span>
         <ds-progress-bar id="progress" value="50"></ds-progress-bar>
 
-        <ds-button id="button" class="mt-normal">Toggle</ds-button>
+        <ds-button id="toggle" class="mt-normal">Toggle</ds-button>
         <script>
           const progress = document.getElementById('progress')
-          const button = document.getElementById('button')
+          const button = document.getElementById('toggle')
           button.addEventListener('click', () => {
             const newValue = Math.random() * (101 - 1) + 1 - 1
             progress.value = newValue

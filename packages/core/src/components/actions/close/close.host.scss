@@ -1,6 +1,8 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use './close.mixin' as close-mx;
+@use '../../../surface';
 
 /**
  * Variables
@@ -49,15 +51,6 @@
 }
 
 //
-// Inverted Variants
-:host(.is-inverted:not(.is-disabled)) {
-  --mod-close-color-icon: var(--ds-close-inverted-color-icon-base);
-  --mod-close-color-background-hover: var(--ds-close-inverted-color-background-hover);
-  --mod-close-color-background-active: var(--ds-close-inverted-color-background-active);
-  --mod-close-color-focus: var(--ds-alias-interaction-focus-color-inverted);
-}
-
-//
 // Disabled Variants
 :host(.is-disabled:not(.is-inverted)) {
   --mod-close-color-icon: var(--ds-close-primary-color-icon-disabled);
@@ -67,7 +60,19 @@
   --mod-close-color-focus: var(--ds-alias-interaction-focus-color-base);
 }
 
-:host(.is-inverted.is-disabled) {
+//
+// Inverted Variants — after the disabled rule: the surface twin must win by source order
+@include surface.host-inverted(':not(.is-disabled)') {
+  --mod-close-color-icon: var(--ds-close-inverted-color-icon-base);
+  --mod-close-color-background-hover: var(--ds-close-inverted-color-background-hover);
+  --mod-close-color-background-active: var(--ds-close-inverted-color-background-active);
+  --mod-close-color-focus: var(--ds-alias-interaction-focus-color-inverted);
+  // on a dark surface the dark tooltip would vanish: flip it to the inverse (white) surface
+  --tooltip-color-background: var(--ds-alias-surface-white);
+  --tooltip-color-text: var(--ds-alias-surface-on-white);
+}
+
+@include surface.host-inverted('.is-disabled') {
   --mod-close-color-icon: var(--ds-close-inverted-color-icon-disabled);
   --mod-close-color-background: var(--ds-close-inverted-color-background-disabled);
   --mod-close-color-background-hover: var(--ds-close-inverted-color-background-disabled);
