@@ -23,38 +23,44 @@ it stays up for the whole run. A plan that already exists (ADR, plan file, resea
 
 ### Plan
 
-1. grill — `mattpocock-skills:grilling` · if: new prop, event, method or slot
-2. plan — `ds-component-plan` · if: grill ran, or `ds-recreate` handed over a brief
-3. review: plan — `ds-component-plan-review` · if: plan ran
-4. gate: approve the plan · if: plan ran
+1. material — `ds-component-material-gap` · if: new prop, event, method or slot, and Angular Material has a counterpart
+2. grill — `mattpocock-skills:grilling` · if: new prop, event, method or slot
+3. plan — `ds-component-plan` · if: grill ran, or `ds-recreate` handed over a brief
+4. review: plan — `ds-component-plan-review` · if: plan ran
+5. gate: approve the plan · if: plan ran
 
 ### Build
 
-5. implement (tdd) — `ds-component-modify`
-6. visual tests — `ds-test-visual` · if: a new `visual.html` section, or a form value or event change
-7. a11y tests — `ds-a11y-test` · if: new interaction, color or state
+6. implement (tdd) — `ds-component-modify`
+7. visual tests — `ds-test-visual` · if: a new `visual.html` section, or a form value or event change
+8. a11y tests — `ds-a11y-test` · if: new interaction, color or state
 
 ### Review
 
-8. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` · if: tokens or SCSS custom properties changed ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual` · if: tests changed
-9. repair — `ds-component-modify` · if: a review found anything
-10. stories — `ds-docs-stories` · if: the public API changed or a docs page needs a section
-11. validate — `ds-component-validate`
+9. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` · if: tokens or SCSS custom properties changed ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual` · if: tests changed
+10. repair — `ds-component-modify` · if: a review found anything
+11. stories — `ds-docs-stories` · if: the public API changed or a docs page needs a section
+12. validate — `ds-component-validate`
 
 ### Ship
 
-12. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset`
-13. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-14. gate: approve the run and its drafts, then post
+13. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset`
+14. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+15. gate: approve the run and its drafts, then post
 
 ## Notes
 
 - **Handed over by `ds-design-research`**: if `docs/plans/components/<name>-research.md` and
   `<name>-plan.md` exist, the research file is the brief and its grilled decisions are the
   grilling result: skip **grill** and **plan**, go on from the plan review. Do not reread the deck.
+- **material** runs `ds-component-material-gap` with scope `feature <what>`: only the Material
+  rows the feature touches, each with a proposed verdict. **grill** settles every row as `adopt`,
+  `later` or `never` (`ds-component-material-gap` → Verdicts). An `adopt` row is a requirement
+  from here on: **implement** builds it (an adopted example is a `visual.html` section),
+  **stories** adds its story and the migration table row.
 - **grill** writes `docs/plans/components/<name>-brief.md` with the settled decisions under
   `## Gate decisions`. From a spec issue (`spec #N`): read the issue and write the brief from it.
-- **A new enum value is not an API change**: no grill, no plan, no gate. It still fans out —
+- **A new enum value is not an API change**: no material, no grill, no plan, no gate. It still fans out —
   variant class, Component tokens, the `visual.html` swatch, the a11y `COLORS` array, the story.
 - **implement** includes a missing token (`ds-tokens-manage` the moment the SCSS needs it, never
   an inline value) and, for a form value, event or disabled/validity change,

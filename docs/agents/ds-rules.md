@@ -263,6 +263,7 @@ Files, never prose, carry a run — that is what makes a gate a resume point.
 | `<name>.figma.md`, `<name>.figma-validation.md` | `ds-figma-*`                             | Figma steps, the next family nesting it     |
 | `docs/plans/github/*.md`                        | `ds-github-*`                            | the human at a gate                         |
 | `docs/plans/components/<c>-research.md`         | `ds-design-research`                     | `grilling`, then `ds-feature` / `ds-new`    |
+| `docs/plans/components/<c>-material-gap.md`     | `ds-component-material-gap`              | `grilling` — its verdicts go to the brief   |
 | `docs/component-status.md` (one cell per run)   | Figma steps, `ds-component-material-gap` | the human                                   |
 
 Read order is brief → plan → a11y plan; the brief wins. **`docs/plans/components/` is

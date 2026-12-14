@@ -11,7 +11,8 @@ the leftovers check below. Repo facts: look them up, don't ask.
   plan's first line is `Spec: #N`.
 - **Handed over by `ds-design-research`**: if `docs/plans/components/<name>-research.md` and
   `<name>-plan.md` exist, the research file is the brief: skip grill, reuse the plan.
-- External prior art (Angular Material, shadcn/ui): `ds-component-plan`.
+- **Material verdicts**: every Missing row of `<name>-material-gap.md` is a grill question —
+  `ds-component-material-gap` → Verdicts. Other external prior art (shadcn/ui): `ds-component-plan`.
 
 ## Always-ask checklist
 
@@ -38,4 +39,4 @@ popup search to one side and the `countries` allow-list to the other, and cost a
 
 Before grilling, look for an existing `packages/core/src/components/<category>/<name>/` folder,
 `--ds-<name>-*` variables in `packages/tokens/dist`, stale `docs/plans/components/<name>-*.md`.
-Name them in the brief so step 6 removes or reuses them.
+Name them in the brief so **implement** removes or reuses them.

@@ -24,36 +24,43 @@ the brief wins where they differ.
 
 ### Plan
 
-1. grill — `mattpocock-skills:grilling`
-2. plan — `ds-component-plan`
-3. a11y plan — `ds-a11y-plan`
-4. review: plan — `ds-component-plan-review`
-5. gate: approve the plan
+1. material — `ds-component-material-gap` · if: Angular Material has a counterpart
+2. grill — `mattpocock-skills:grilling`
+3. plan — `ds-component-plan`
+4. a11y plan — `ds-a11y-plan`
+5. review: plan — `ds-component-plan-review`
+6. gate: approve the plan
 
 ### Build
 
-6. implement (tdd) — `ds-component-implement`
-7. gate: approve test/<name>.visual.html
-8. wrappers — `ds-component-wrappers`
-9. visual tests — `ds-test-visual`
-10. a11y tests — `ds-a11y-test`
+7. implement (tdd) — `ds-component-implement`
+8. gate: approve test/<name>.visual.html
+9. wrappers — `ds-component-wrappers`
+10. visual tests — `ds-test-visual`
+11. a11y tests — `ds-a11y-test`
 
 ### Review
 
-11. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual`
-12. repair — `ds-component-modify`
-13. a11y verify — `ds-a11y-verify`
-14. docs — `ds-docs-component`
-15. validate — `ds-component-validate`
+12. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual`
+13. repair — `ds-component-modify`
+14. a11y verify — `ds-a11y-verify`
+15. docs — `ds-docs-component`
+16. validate — `ds-component-validate`
 
 ### Ship
 
-16. changeset — `ds-github-changeset`
-17. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-18. gate: approve the run and its drafts, then post
+17. changeset — `ds-github-changeset`
+18. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+19. gate: approve the run and its drafts, then post
 
 ## Notes
 
+- **material** runs `ds-component-material-gap` with scope `new` and writes
+  `docs/plans/components/<name>-material-gap.md`: Material's features and examples, each with a
+  proposed verdict. **grill** settles every row as `adopt`, `later` or `never`
+  (`ds-component-material-gap` → Verdicts); grill skipped → the rows go to the plan gate. An
+  `adopt` row is a requirement from here on: **plan** names its shape, **implement** builds it
+  (an adopted example is a `visual.html` section), **docs** adds its story and the migration table.
 - **grill** writes `docs/plans/components/<name>-brief.md` — how, and when it is skipped
   (recreate brief, research handover, spec issue): [REFERENCE.md](REFERENCE.md) → Grill.
 - **plan** and **a11y plan** read the brief; each writes its own plan file. A mirror of a shipped
