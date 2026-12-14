@@ -287,7 +287,7 @@ test('should render loading spinner when loading', async ({ page }) => {
 ### Inverted Surface Testing
 
 A component with an `inverted` prop gets a parity test per color/state: the component inside a
-dark surface computes the same styles as with explicit `inverted` (ADR 0045), and differs outside.
+dark surface computes the same styles as with explicit `inverted` (ADR 0056), and differs outside.
 
 ```ts
 test('should look as inverted inside a dark surface', async ({ page }) => {

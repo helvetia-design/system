@@ -31,6 +31,7 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
  * These variables can be used in the component styles below and later on be overridden in themes.
  *
  * @prop --select-color - Text color of the selected value.
+ * @prop --select-option-height-touch - Height of an option row on touch viewports, where the options open in a drawer.
  * @prop --select-placeholder - Text color of the placeholder text.
  * @prop --select-font-family - Font family of the select control.
  * @prop --select-font-weight - Font weight of the select control.
@@ -118,11 +119,14 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
   @include vars.local(select-success-color, var(--ds-select-color-success));
   @include vars.local(select-error-color, var(--ds-select-color-error));
   @include vars.local(select-radius, var(--ds-select-radius));
+  @include vars.local(select-option-height-touch, var(--ds-select-option-height-touch));
 
   @include typo.local(select-option, 'select-option-typo');
   @include vars.local(select-option-selected-font-weight, var(--ds-select-option-weight-selected));
   @include typo.local(select-optgroup, 'select-optgroup-typo');
   @include typo.local(select-tag, 'select-chip-typo');
+  @include typo.local(drawer-title, 'drawer-title-typo');
+  @include vars.local(drawer-title-color, var(--ds-drawer-title-color));
 
   @include vars.local(select-content-background-color, var(--ds-select-content-color-background));
   @include vars.local(select-content-shadow, var(--ds-select-content-shadow));
@@ -579,7 +583,6 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
   .ss-main .ss-values .ss-value {
     @include unselectable();
 
-    min-height: var(--ds-select-control-height);
     padding-block: var(--ds-select-chip-size-sm-padding-y);
     padding-inline: var(--ds-select-chip-size-sm-padding-x);
     border-radius: var(--ds-select-chip-radius);
@@ -648,4 +651,71 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
       }
     }
   }
+}
+
+/**
+ * Touch: the options inside a ds-drawer (ADR 0041)
+ * --------------------------------
+ * The drawer is the surface, so the list drops its popup look: it flows in the drawer at full width, the drawer
+ * scrolls, and the rows take the touch height.
+ */
+:host #popup.is-touch {
+  --ss-option-height: var(--_select-option-height-touch);
+
+  .ss-content {
+    position: static;
+    width: 100%;
+    max-height: none;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    // The drawer animates; slim-select's own open/close scale would double it.
+    // ds-token-check: intentional — reset of slim-select's closed state, not a themeable value
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  // Title (and search) stay put; only the list scrolls, so the drawer stays near 60% of the screen.
+  .ss-content .ss-list {
+    // ds-token-check: intentional — drawer list height cap, layout is not themeable
+    max-height: 50dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  // Focus sits on the list (aria-activedescendant); the highlighted row is the visible indicator.
+  .ss-content .ss-list:focus,
+  .ss-content .ss-list:focus-visible {
+    outline: none;
+  }
+
+  .ss-content .ss-list .ss-option {
+    min-height: var(--_select-option-height-touch);
+    margin: 0;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+  }
+}
+
+@media (forced-colors: active) {
+  :host #popup.is-touch .ss-content .ss-list .ss-option.ss-selected,
+  :host #popup.is-touch .ss-content .ss-list .ss-option.ss-highlighted {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  :host #popup.is-touch .ss-content .ss-list:focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}
+
+:host .drawer-title {
+  // clears the drawer's close button
+  margin: 0 var(--ds-alias-size-control-fixed) var(--ds-alias-space-padding-sm) 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  @include typo.apply(drawer-title);
+  color: var(--_drawer-title-color);
 }

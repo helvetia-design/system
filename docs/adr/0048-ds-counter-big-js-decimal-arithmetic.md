@@ -1,4 +1,4 @@
-# 17. ds-counter uses `big.js` for step arithmetic
+# 48. ds-counter uses `big.js` for step arithmetic
 
 Package: `packages/core`
 

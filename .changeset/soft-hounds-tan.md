@@ -1,5 +1,5 @@
 ---
-'@helvetia-design/core': patch
+'@helvetia-design/core': minor
 ---
 
-**toggle**: Screen readers now announce the toggle as a switch and read out on/off instead of checked/not checked. Tests that find `ds-toggle` with `getByRole('checkbox')` must use `getByRole('switch')`.
+**toggle**: ⚠️ Screen readers announce a switch with on and off; tests using `getByRole('checkbox')` for `ds-toggle` must use `getByRole('switch')`.

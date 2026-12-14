@@ -1,4 +1,4 @@
-# 45. The surface decides the look
+# 56. The surface decides the look
 
 Package: `packages/core`, `packages/styles`
 
@@ -69,9 +69,9 @@ nearly disappeared.
 
 - **JS ancestor lookup (`closest()`).** Does not cross shadow roots, does not reach hybrid CSS
   classes, does not run in SSR. Rejected.
-- **The surface sets every child's `--mod-*` (the `ds-list` pattern, ADR 0042).** Couples the
+- **The surface sets every child's `--mod-*` (the `ds-list` pattern, ADR 0052).** Couples the
   surface to every child's tokens. Rejected.
-- **A token for the flag (ADR 0043 precedent).** Emitted on `:root`, a brand override would flip
+- **A token for the flag (ADR 0053 precedent).** Emitted on `:root`, a brand override would flip
   every page; DTCG has no boolean type. Rejected.
 - **Two boolean flags (`--ds-surface-inverted`, `--ds-surface-colored`).** Allow inverted and
   colored at once, and every reset must clear both. Rejected for one property with three values.

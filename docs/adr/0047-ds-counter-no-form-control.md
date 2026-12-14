@@ -1,4 +1,4 @@
-# 16. ds-counter does not use the `FormControl` utility
+# 47. ds-counter does not use the `FormControl` utility
 
 Package: `packages/core`
 

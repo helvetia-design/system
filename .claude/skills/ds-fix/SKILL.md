@@ -1,7 +1,8 @@
 ---
 name: ds-fix
-description: Bug fix playbook for a shipped ds-* component — red test, root-cause fix, validate, changeset, PR draft. Use for a bug report, an issue, or a findings file.
+description: Use for a bug in a shipped ds-* component — a report, an issue or a findings file. Red test, root-cause fix, validate, ship.
 argument-hint: <issue #, findings file, or description>
+allowed-tools: Bash(cat:*)
 ---
 
 # ds-fix
@@ -11,48 +12,53 @@ holds the how. The `## Steps` list is also the status board.
 
 ## Run it
 
-1. `node scripts/playbook-board/board.mjs start ds-fix ds-<name>` — prints the steps.
-   Then start the dev server once, in the background: `pnpm start:test` (port 4000). It stays
-   up for the whole run and is stopped at the end; every step tests and measures against it.
-2. Work the steps in order. A step whose skill you load moves on the board by itself; a `review:`
-   dispatch too, when its `description` starts with the step label. A step with no skill or a
-   gate: `board.mjs next`. A step whose `if:` does not hold: `board.mjs set <n> skipped "<why>"`.
-3. `review:` → dispatch the `reviewer` agent with the component, the paths and the skill —
-   nothing about what you did or why. Then verify each finding before acting on it.
-4. At a `gate:` stop and wait for the human.
+`node scripts/playbook-board/board.mjs start ds-fix ds-<name>` prints the steps. Then start the
+dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000); it
+stays up for the whole run.
+
+!`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 
 ## Steps
 
+### Build
+
 1. review: a11y — `ds-a11y-audit` · if: the report is an a11y defect
 2. fix (red → green) — `ds-component-modify`
-3. tokens — `ds-tokens-manage` · if: a needed token is missing
-4. a11y tests — `ds-a11y-test` · if: step 1 ran, or an a11y decision changed
-5. stories — `ds-docs-stories` · if: public API or visible behavior changed
-6. validate — `ds-component-validate`
-7. changeset — `ds-github-changeset`
-8. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists and its surface changed
-9. pr — `ds-github-pr`
-10. reply — `ds-github-reply` · if: started from an issue
-11. gate: approve drafts, then post
+3. a11y tests — `ds-a11y-test` · if: the a11y review ran, or an a11y decision changed
+
+### Review
+
+4. stories — `ds-docs-stories` · if: public API or visible behavior changed
+5. validate — `ds-component-validate`
+
+### Ship
+
+6. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+7. gate: approve drafts, then post · if: a PR or issue exists to post to
 
 ## Notes
 
 - **A breaking API change is not a fix.** Stop and name `ds-deprecate` instead.
-- **An a11y defect starts with the audit** (step 1): which keys or roles are wrong comes from the
-  APG pattern, not the current code. Then step 2 runs `ds-component-modify` on that findings
-  file instead of `ds-component-modify`, and `ds-a11y-verify` follows step 4 — axe cannot check
-  keyboard operability of a custom widget.
-- **An a11y decision** (native `disabled` vs `aria-disabled`, which APG pattern) gets step 1;
-  a symptom that merely touches a11y (a click handler ignoring `disabled`) does not.
-- **A findings file is one batch**: fix every finding in one pass, then mark each
-  `RESOLVED` / `INVALID` / `BLOCKED` in that file. Tests and docs follow once, after the batch.
-- **New `visual.html` section** → `ds-test-visual` to regenerate `.variants.ts`. Form
-  value/event change → `ds-component-wrappers`.
-- **Figma drift** (step 8): `<name>.figma.md` next to a changed `.tsx`, and a prop, enum value,
-  slot, `@part`, Component token or `visual.html` changed. Behavior-only fixes skip it. Dispatch
-  `general-purpose` with the description `figma drift <name>` and the skill name. Figma MCP not
-  authorized → name the drift as open in the final report.
-- **Gate (step 11)**: show the draft paths under `docs/plans/github/`. After approval, post; no
-  PR yet → give the human the `gh pr create --body-file …` line.
-- Shared rules (no commits, no `play:update`, fresh builds, revert build drift):
-  `docs/agents/ds-rules.md`.
+- **An a11y defect starts with the a11y review**: which keys or roles are wrong comes from the
+  APG pattern, not the current code. **fix** then works that findings file, and
+  `ds-a11y-verify` follows **a11y tests** — axe cannot check keyboard operability of a custom
+  widget.
+- **An a11y decision** (native `disabled` vs `aria-disabled`, which APG pattern) gets the a11y
+  review; a symptom that merely touches a11y (a click handler ignoring `disabled`) does not.
+- **Research slug**: if `docs/plans/components/<slug>-research.md` exists with a
+  `## Fix decisions` section (from `ds-design-research`), `<slug>` is the argument or the
+  component name. Say it when you load `ds-component-modify`: "research slug: `<slug>`".
+- **A findings file is one batch**: fix every finding in one pass, then mark each `RESOLVED` /
+  `INVALID` / `BLOCKED` in that file. Tests and docs follow once, after the batch.
+- **fix** includes a missing token (`ds-tokens-manage` when the SCSS needs it, never an inline
+  value), and **ends with a look at it** when the fix is visible: screenshot the states it
+  touches (`ds-component-modify` → Phase 4) and fix what you see.
+- **New `visual.html` section** → `ds-test-visual` to regenerate `.variants.ts`; no visual test
+  runs locally (CI only). Form value/event change → `ds-component-wrappers`.
+- **The ship step is one fan-out.** Figma drift: `<name>.figma.md` next to a changed `.tsx`, and
+  a prop, enum value, slot, `@part`, Component token or `visual.html` changed; behavior-only
+  fixes skip it. Dispatch `general-purpose` with the description `figma drift <name>`. Figma MCP
+  not authorized → name the drift as open in the final report. Plus one changeset file, the PR
+  draft and, from an issue, the reply draft.
+- **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
+  No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.

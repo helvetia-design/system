@@ -1,7 +1,8 @@
 ---
 name: ds-triage
-description: Triage playbook — decide labels and draft replies for issues labelled needs-triage, gate, then post. Use to triage the backlog or named issues.
+description: Use to triage the needs-triage backlog or named issues — decide labels, draft replies, gate, post.
 argument-hint: <issue numbers, or empty for the whole needs-triage backlog>
+allowed-tools: Bash(cat:*)
 ---
 
 # ds-triage
@@ -12,10 +13,9 @@ No component: the board's name is `backlog`, or the issue numbers (`issues-12-15
 
 ## Run it
 
-1. `node scripts/playbook-board/board.mjs start ds-triage <backlog|issues-…>` — prints the steps.
-2. Work the steps in order. A step whose skill you load moves on the board by itself; a step
-   with no skill or a gate: `board.mjs next`.
-3. At the `gate:` stop and wait for the human.
+`node scripts/playbook-board/board.mjs start ds-triage <backlog|issues-…>` prints the steps. No dev server.
+
+!`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 
 ## Steps
 
@@ -26,12 +26,12 @@ No component: the board's name is `backlog`, or the issue numbers (`issues-12-15
 
 ## Notes
 
-- **Step 1** writes `docs/plans/github/triage-<date>.md`, one row per issue. Verify every
+- **decide** writes `docs/plans/github/triage-<date>.md`, one row per issue. Verify every
   reported defect in the source before deciding; a report is not evidence.
-- **Step 2** writes one draft per issue under `docs/plans/github/` — the triage plan links each.
-- **Gate 3**: show the plan path; the human edits rows or drafts, or drops issues. Post only
+- **reply drafts** writes one draft per issue under `docs/plans/github/` — the triage plan links each.
+- **Gate approve the triage plan**: show the plan path; the human edits rows or drafts, or drops issues. Post only
   the approved rows.
-- **Step 4** is "Post" below: labels, then comments. Never close an issue — end
+- **post** is "Post" below: labels, then comments. Never close an issue — end
   with the list the human should close (duplicates, won't-do).
 - A ready issue that needs work is a new run (`ds-fix`, `ds-feature`, …), never part of this one.
 

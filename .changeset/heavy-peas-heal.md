@@ -2,4 +2,4 @@
 '@helvetia-design/core': patch
 ---
 
-**accordion/accordion-list**: Disabled summary text and chevron are now grey, like disabled list items, so they stand apart from the primary color.
+**accordion**: Disabled accordions and accordion-list rows show grey text and chevron, like disabled list items.
