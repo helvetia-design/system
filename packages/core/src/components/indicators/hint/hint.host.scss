@@ -1,6 +1,8 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
+@use '../../../surface';
 
 /**
  * @prop --hint-trigger-color-icon-base: Color of the info-circle trigger icon.
@@ -18,6 +20,9 @@
  * @prop --hint-heading-text-decoration: Text decoration of the hint panel title.
  * @prop --hint-heading-text-transform: Text transform of the hint panel title.
  * @prop --hint-color-heading: Text color of the hint panel title.
+ * @prop --hint-color-icon: Color of the state icon beside the panel title (reference mode, touch drawer).
+ * @prop --hint-header-gap: Gap between the panel header and the body.
+ * @prop --hint-shadow: Drop shadow of the notched panel.
  * @prop --hint-body-font-family: Font family of the hint panel body.
  * @prop --hint-body-font-size: Font size of the hint panel body.
  * @prop --hint-body-font-weight: Font weight of the hint panel body.
@@ -25,6 +30,7 @@
  * @prop --hint-body-letter-spacing: Letter spacing of the hint panel body.
  * @prop --hint-body-text-decoration: Text decoration of the hint panel body.
  * @prop --hint-body-text-transform: Text transform of the hint panel body.
+ * @prop --hint-color-link: Color of links in the hint panel.
  * @prop --hint-color-body: Text color of the hint panel body.
  * @prop --hint-color-background: Background color of the hint panel.
  * @prop --hint-radius: Border radius of the hint panel.
@@ -37,23 +43,27 @@
 :host {
   @include vars.base(hint);
 
-  @include vars.local(hint-trigger-color-icon-base, var(--ds-hint-trigger-color-icon-base));
-  @include vars.local(hint-trigger-color-icon-hover, var(--ds-hint-trigger-color-icon-hover));
-  @include vars.local(hint-trigger-color-icon-active, var(--ds-hint-trigger-color-icon-active));
+  @include vars.local(hint-trigger-color-icon-base, var(--ds-hint-info-trigger-color-icon-base));
+  @include vars.local(hint-trigger-color-icon-hover, var(--ds-hint-info-trigger-color-icon-hover));
+  @include vars.local(hint-trigger-color-icon-active, var(--ds-hint-info-trigger-color-icon-active));
   @include vars.local(hint-trigger-radius, var(--ds-hint-trigger-radius));
   @include vars.local(hint-trigger-padding, var(--ds-hint-trigger-padding));
   @include vars.local(hint-trigger-size, var(--ds-hint-trigger-size));
   @include vars.local(hint-color-focus, var(--ds-hint-color-focus));
 
   @include typo.local(hint-heading, 'hint-heading');
-  @include vars.local(hint-color-heading, var(--ds-hint-color-heading));
+  @include vars.local(hint-color-heading, var(--ds-hint-info-color-heading));
+  @include vars.local(hint-color-icon, var(--ds-hint-info-color-icon));
 
   @include typo.local(hint-body, 'hint-body');
   @include vars.local(hint-color-body, var(--ds-hint-color-body));
+  @include vars.local(hint-color-link, var(--ds-hint-color-link));
 
   @include vars.local(hint-color-background, var(--ds-hint-color-background));
   @include vars.local(hint-radius, var(--ds-hint-radius));
   @include vars.local(hint-gap, var(--ds-hint-gap));
+  @include vars.local(hint-header-gap, var(--ds-hint-header-gap));
+  @include vars.local(hint-shadow, var(--ds-hint-shadow));
   @include vars.local(hint-max-width, var(--ds-hint-max-width));
 }
 
@@ -82,27 +92,38 @@
     cursor: pointer;
     color: var(--_hint-trigger-color-icon-base);
     --icon-color: var(--_hint-trigger-color-icon-base);
+    // scoped SSR: the document's `button` font rule would otherwise reach this light-DOM button
+    font: revert;
     line-height: 0;
+    transition: color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 
+    // hover: calm grow + slightly brighter icon, no color or halo change
     @include hover {
-      &:hover {
-        color: var(--_hint-trigger-color-icon-hover);
-        --icon-color: var(--_hint-trigger-color-icon-hover);
+      &:hover ds-icon {
+        // ds-token-check: intentional — interaction effect, like the button press nudge
+        scale: 1.15;
+        filter: brightness(1.25);
       }
     }
 
     &:active {
       color: var(--_hint-trigger-color-icon-active);
       --icon-color: var(--_hint-trigger-color-icon-active);
+      // ds-token-check: intentional — same press nudge as ds-button
+      translate: 0 0.5px;
     }
 
     &:focus-visible {
+      outline: none; // the UA outline (currentColor = state color) would be a second ring
       @include focus-shadow(var(--_hint-color-focus));
     }
 
     ds-icon {
       --icon-size: calc(var(--_hint-trigger-size) - var(--_hint-trigger-padding));
       --icon-inner-size: calc(var(--_hint-trigger-size) - var(--_hint-trigger-padding));
+      transition:
+        scale var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move),
+        filter var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
     }
   }
 }
@@ -114,21 +135,118 @@
     --popup-background: var(--_hint-color-background);
     --popup-radius: var(--_hint-radius);
     --popup-max-width: var(--_hint-max-width);
+    // the notch carries the shadow too, so it is a drop-shadow on the panel instead of a box-shadow
+    --popup-shadow: none;
+  }
+
+  ds-popup::part(panel) {
+    filter: drop-shadow(var(--_hint-shadow));
+  }
+
+  // touch: the state icon sits left of the title, centred on its first line
+  ds-drawer .hint-title {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--_hint-gap);
+
+    > ds-icon {
+      --icon-color: var(--_hint-color-icon);
+      flex-shrink: 0;
+      margin-block-start: calc((var(--_hint-heading-line-height) - var(--ds-icon-size-md)) / 2);
+    }
   }
 
   ds-drawer {
     --drawer-background: var(--_hint-color-background);
     --drawer-radius: var(--_hint-radius);
   }
+
+  // touch: the × keeps its look, its hit area grows to the 48px touch-target control size
+  ds-drawer ds-close {
+    position: relative;
+    isolation: isolate; // own stacking context, so the hit area below stays inside the ×
+
+    // behind the button: the pointer still reaches it, so its hover background shows
+    &::after {
+      z-index: -1;
+      content: '';
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      width: var(--ds-alias-size-control-fixed);
+      height: var(--ds-alias-size-control-fixed);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+// ─── Reference mode: tooltip surface ──────────────────────────────────────────
+
+:host(.is-reference) ds-tooltip {
+  --tooltip-color-background: var(--_hint-color-background);
+  --tooltip-color-text: var(--_hint-color-body);
+  --tooltip-radius: var(--_hint-radius);
+  --tooltip-max-width: var(--_hint-max-width);
+  // same panel padding as the popup, so both modes match
+  --tooltip-px: var(--ds-popup-padding);
+  --tooltip-py: var(--ds-popup-padding);
+  --tooltip-shadow: none;
+}
+
+:host(.is-reference) ds-tooltip .hint-content {
+  // ds-tooltip resets slotted children with `all: initial`, which would make the hidden panel visible and
+  // hit-testable at the viewport origin
+  visibility: inherit;
+  pointer-events: inherit;
+}
+
+:host(.is-reference) ds-tooltip::part(container) {
+  filter: drop-shadow(var(--_hint-shadow));
+}
+
+:host(.is-reference) ds-tooltip .hint-content {
+  // state icon in its own column, beside title and body
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--_hint-gap);
+
+  > ds-icon {
+    --icon-color: var(--_hint-color-icon);
+    // centre the icon on the first title line
+    align-self: start;
+    margin-block-start: calc((var(--_hint-heading-line-height) - var(--ds-icon-size-md)) / 2);
+  }
 }
 
 // ─── Hint panel content ───────────────────────────────────────────────────────
 
 :host {
-  .hint-content {
+  .hint-main {
     display: flex;
     flex-direction: column;
-    gap: var(--_hint-gap);
+    gap: var(--_hint-header-gap);
+  }
+
+  // slotted links on the dark surface
+  ::slotted(a) {
+    color: var(--_hint-color-link);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  ::slotted(a:focus-visible) {
+    @include focus-inverted-shadow;
+    outline: none;
+  }
+
+  .hint-content {
+    // dark panel: slotted DS components switch to their inverted look (not :host — the trigger sits on the page)
+    @include surface.dark;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--_hint-header-gap);
   }
 
   .hint-header {
@@ -136,6 +254,19 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--_hint-gap);
+
+    // centre the × on the first title line (a taller × overflows evenly), also for multi-line titles
+    > ds-close {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      height: var(--_hint-heading-line-height);
+    }
+
+    // no title: the × centres on the first body line instead
+    &.has-no-title > ds-close {
+      height: var(--_hint-body-line-height);
+    }
   }
 
   .hint-title {
@@ -147,9 +278,18 @@
     @include typo.apply(hint-body);
     color: var(--_hint-color-body);
   }
+}
 
-  .hint-close-btn {
-    margin-top: var(--_hint-gap);
-    width: 100%;
+// ─── Colors ───────────────────────────────────────────────────────────────────
+
+$colors: ('info', 'success', 'warning', 'danger');
+
+@each $color in $colors {
+  :host(.is-#{$color}) {
+    --mod-hint-trigger-color-icon-base: var(--ds-hint-#{$color}-trigger-color-icon-base);
+    --mod-hint-trigger-color-icon-hover: var(--ds-hint-#{$color}-trigger-color-icon-hover);
+    --mod-hint-trigger-color-icon-active: var(--ds-hint-#{$color}-trigger-color-icon-active);
+    --mod-hint-color-heading: var(--ds-hint-#{$color}-color-heading);
+    --mod-hint-color-icon: var(--ds-hint-#{$color}-color-icon);
   }
 }

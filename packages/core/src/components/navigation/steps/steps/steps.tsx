@@ -116,6 +116,11 @@ export class Steps implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  componentWillLoad() {
+    // Before the first render, so scoped SSR can place the steps into the named slot.
+    this.getSteps().forEach(step => step.setAttribute('slot', 'step'))
+  }
+
   componentDidLoad() {
     this.setup()
     this.observeChildren()

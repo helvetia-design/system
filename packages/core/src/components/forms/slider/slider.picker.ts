@@ -1,4 +1,5 @@
 import noUiSlider, { type API, type target as TargetElement } from 'nouislider'
+import { copyScopeClasses } from '@utils'
 import { decimalsFromStep } from './slider.utils'
 
 export interface SliderPickerConfig {
@@ -102,6 +103,8 @@ export class SliderPickerController {
       tooltips: true,
       keyboardSupport: true,
     })
+
+    copyScopeClasses(targetEl) // scoped SSR: noUiSlider's own children would miss every rule
 
     if (disabled) this.slider.disable()
 

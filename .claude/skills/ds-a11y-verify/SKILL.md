@@ -13,12 +13,12 @@ strength of a green axe run.**
 ## Phase 1: Run what can be run
 
 ```bash
-pnpm play:a11y                          # ♿️ A11Y project — axe scans, keyboard, focus, ARIA state
-pnpm play:file -- --grep="<name>"       # a single test
+pnpm play:component <name> --suite a11y                 # ♿️ A11Y — axe scans, keyboard, focus, ARIA state
+pnpm play:component <name> "<test name>" --suite a11y   # a single test
 ```
 
 Capture the actual output. "Tests pass" without it is not evidence. Older components still keep
-their keyboard tests in `.component.play.ts` — add `pnpm play:components` when that is the case.
+their keyboard tests in `.component.play.ts` — add `pnpm play:component <name>` when that is the case.
 
 ## Phase 2: Know the automation gap
 
@@ -47,8 +47,13 @@ For each item, state what you did and what you observed:
 - **Contrast** — every `color` variant and the inverted state, text ≥ 4.5:1, UI ≥ 3:1.
 - **Reduced motion** — with `prefers-reduced-motion: reduce`, animations are suppressed.
 - **Zoom / reflow** — usable at 200% zoom and 320px width.
-- **Screen reader** — if you cannot run one, mark affected criteria `NOT_VERIFIED`. Do not
-  infer announcements from the markup.
+- **Screen reader** — name the pair you used (VoiceOver + Safari, NVDA + Firefox). With
+  VoiceOver (Cmd+F5, rotor: Ctrl+Option+U): the role, name and state announced on focus; each
+  state change announced (expanded, selected, checked, invalid); the rotor lists its headings,
+  links and form controls with names that make sense out of context; a form field reads its
+  label, hint and error; a live update (toast, validation, loading) is announced once. If you
+  cannot run one, mark affected criteria `NOT_VERIFIED`. Do not infer announcements from the
+  markup.
 
 ## Phase 4: Report per criterion
 
@@ -65,7 +70,7 @@ Then:
 
 - Commands run, with their output
 - Manual checks performed, with observations
-- Failures, each as an actionable finding for `ds-repair-component`
+- Failures, each as an actionable finding for `ds-component-modify`
 - What remains unverified, and what it would take to verify it
 
 Close with a plain statement of scope — which criteria were verified and by what means. A

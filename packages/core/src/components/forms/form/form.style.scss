@@ -107,6 +107,33 @@
 // Form + Grid
 // --------------------------------
 
+$semantic-col-sizes: (
+  half: 6,
+  one-third: 4,
+  two-thirds: 8,
+  one-quarter: 3,
+  three-quarters: 9,
+);
+
+@mixin col-sizes($prefix: '') {
+  @for $i from 1 through 11 {
+    &.#{$prefix}is-#{$i} {
+      flex: 0 0 calc($i / 12 * 100%);
+    }
+  }
+  &.#{$prefix}is-12,
+  &.#{$prefix}is-full,
+  &.#{$prefix}is-fullwidth {
+    flex: 0 0 100%;
+  }
+
+  @each $name, $cols in $semantic-col-sizes {
+    &.#{$prefix}is-#{$name} {
+      flex: 0 0 calc($cols / 12 * 100%);
+    }
+  }
+}
+
 .ds-form {
   display: flex;
   flex-direction: row;
@@ -119,179 +146,14 @@
     flex: 0 0 100%;
     padding-inline: 1rem;
 
-    // Numeric sizing classes (1-12 columns out of 12)
-    // Mobile-first: default full width, override with breakpoint prefixes
-    &.is-1 {
-      flex: 0 0 calc(1 / 12 * 100%);
-    }
-    &.is-2 {
-      flex: 0 0 calc(2 / 12 * 100%);
-    }
-    &.is-3 {
-      flex: 0 0 calc(3 / 12 * 100%);
-    }
-    &.is-4 {
-      flex: 0 0 calc(4 / 12 * 100%);
-    }
-    &.is-5 {
-      flex: 0 0 calc(5 / 12 * 100%);
-    }
-    &.is-6 {
-      flex: 0 0 calc(6 / 12 * 100%);
-    }
-    &.is-7 {
-      flex: 0 0 calc(7 / 12 * 100%);
-    }
-    &.is-8 {
-      flex: 0 0 calc(8 / 12 * 100%);
-    }
-    &.is-9 {
-      flex: 0 0 calc(9 / 12 * 100%);
-    }
-    &.is-10 {
-      flex: 0 0 calc(10 / 12 * 100%);
-    }
-    &.is-11 {
-      flex: 0 0 calc(11 / 12 * 100%);
-    }
-    &.is-12,
-    &.is-full,
-    &.is-fullwidth {
-      flex: 0 0 100%;
-    }
+    @include col-sizes();
 
-    // Semantic sizing classes
-    &.is-half {
-      flex: 0 0 calc(6 / 12 * 100%);
-    }
-    &.is-one-third {
-      flex: 0 0 calc(4 / 12 * 100%);
-    }
-    &.is-two-thirds {
-      flex: 0 0 calc(8 / 12 * 100%);
-    }
-    &.is-one-quarter {
-      flex: 0 0 calc(3 / 12 * 100%);
-    }
-    &.is-three-quarters {
-      flex: 0 0 calc(9 / 12 * 100%);
-    }
-
-    // Responsive numeric breakpoint variants
     @include tablet() {
-      &.tablet\:is-1 {
-        flex: 0 0 calc(1 / 12 * 100%);
-      }
-      &.tablet\:is-2 {
-        flex: 0 0 calc(2 / 12 * 100%);
-      }
-      &.tablet\:is-3 {
-        flex: 0 0 calc(3 / 12 * 100%);
-      }
-      &.tablet\:is-4 {
-        flex: 0 0 calc(4 / 12 * 100%);
-      }
-      &.tablet\:is-5 {
-        flex: 0 0 calc(5 / 12 * 100%);
-      }
-      &.tablet\:is-6 {
-        flex: 0 0 calc(6 / 12 * 100%);
-      }
-      &.tablet\:is-7 {
-        flex: 0 0 calc(7 / 12 * 100%);
-      }
-      &.tablet\:is-8 {
-        flex: 0 0 calc(8 / 12 * 100%);
-      }
-      &.tablet\:is-9 {
-        flex: 0 0 calc(9 / 12 * 100%);
-      }
-      &.tablet\:is-10 {
-        flex: 0 0 calc(10 / 12 * 100%);
-      }
-      &.tablet\:is-11 {
-        flex: 0 0 calc(11 / 12 * 100%);
-      }
-      &.tablet\:is-12,
-      &.tablet\:is-full,
-      &.tablet\:is-fullwidth {
-        flex: 0 0 100%;
-      }
-
-      // Responsive semantic breakpoint variants
-      &.tablet\:is-half {
-        flex: 0 0 calc(6 / 12 * 100%);
-      }
-      &.tablet\:is-one-third {
-        flex: 0 0 calc(4 / 12 * 100%);
-      }
-      &.tablet\:is-two-thirds {
-        flex: 0 0 calc(8 / 12 * 100%);
-      }
-      &.tablet\:is-one-quarter {
-        flex: 0 0 calc(3 / 12 * 100%);
-      }
-      &.tablet\:is-three-quarters {
-        flex: 0 0 calc(9 / 12 * 100%);
-      }
+      @include col-sizes('tablet\\:');
     }
 
     @include desktop() {
-      &.desktop\:is-1 {
-        flex: 0 0 calc(1 / 12 * 100%);
-      }
-      &.desktop\:is-2 {
-        flex: 0 0 calc(2 / 12 * 100%);
-      }
-      &.desktop\:is-3 {
-        flex: 0 0 calc(3 / 12 * 100%);
-      }
-      &.desktop\:is-4 {
-        flex: 0 0 calc(4 / 12 * 100%);
-      }
-      &.desktop\:is-5 {
-        flex: 0 0 calc(5 / 12 * 100%);
-      }
-      &.desktop\:is-6 {
-        flex: 0 0 calc(6 / 12 * 100%);
-      }
-      &.desktop\:is-7 {
-        flex: 0 0 calc(7 / 12 * 100%);
-      }
-      &.desktop\:is-8 {
-        flex: 0 0 calc(8 / 12 * 100%);
-      }
-      &.desktop\:is-9 {
-        flex: 0 0 calc(9 / 12 * 100%);
-      }
-      &.desktop\:is-10 {
-        flex: 0 0 calc(10 / 12 * 100%);
-      }
-      &.desktop\:is-11 {
-        flex: 0 0 calc(11 / 12 * 100%);
-      }
-      &.desktop\:is-12,
-      &.desktop\:is-full,
-      &.desktop\:is-fullwidth {
-        flex: 0 0 100%;
-      }
-
-      // Responsive semantic breakpoint variants
-      &.desktop\:is-half {
-        flex: 0 0 calc(6 / 12 * 100%);
-      }
-      &.desktop\:is-one-third {
-        flex: 0 0 calc(4 / 12 * 100%);
-      }
-      &.desktop\:is-two-thirds {
-        flex: 0 0 calc(8 / 12 * 100%);
-      }
-      &.desktop\:is-one-quarter {
-        flex: 0 0 calc(3 / 12 * 100%);
-      }
-      &.desktop\:is-three-quarters {
-        flex: 0 0 calc(9 / 12 * 100%);
-      }
+      @include col-sizes('desktop\\:');
     }
   }
 }

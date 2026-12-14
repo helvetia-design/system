@@ -2,6 +2,8 @@
 
 Package: `packages/core`, `packages/angular`
 
+Kind: architecture
+
 Date: 2026-08-10
 
 ## Status

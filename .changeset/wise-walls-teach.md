@@ -2,4 +2,4 @@
 '@helvetia-design/core': patch
 ---
 
-**css/list**: Fix `is-inside` on unordered lists so bullets render inside the list item
+**list**: `is-inside` on unordered lists puts the bullets inside the list item again.

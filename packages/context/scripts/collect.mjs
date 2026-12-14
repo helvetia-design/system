@@ -10,7 +10,7 @@
  *
  *   node_modules/@helvetia-design/context/dist/docs/STYLE_GUIDE.md
  *   node_modules/@helvetia-design/context/dist/docs/adr/0021-….md
- *   node_modules/@helvetia-design/context/dist/skills/ds-lint-component/SKILL.md
+ *   node_modules/@helvetia-design/context/dist/skills/ds-component-lint/SKILL.md
  *
  * Everything written here is generated and gitignored. Run `pnpm build` in this package,
  * or let `prepack` do it at publish time.

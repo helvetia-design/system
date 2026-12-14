@@ -119,21 +119,62 @@ WIP
 
 </AngularFramework>
 
+## Container width
+
+A toast never spans the full page width. Its max-width follows a layout container: `default` (the default page
+container), `fluid` or `compact`. Pass `container` to `create()`. It sets the shared toast container, so the last call
+wins. Snackbars are not affected.
+
+```js
+dsToastController.create({
+  heading: 'Saved',
+  message: 'Your changes have been saved.',
+  closable: true,
+  container: 'fluid',
+})
+```
+
+When you render `ds-alert-container` yourself, set its `container` prop to the same values.
+
 ## When to Use
 
-- Display brief, temporary notifications that auto-dismiss after a short duration
-- Show confirmation messages for completed actions (e.g., "File saved successfully")
-- Provide non-blocking feedback that doesn't require user action
-- Inform users of background processes or updates that don't demand immediate attention
+A toast is the answer to something the user just did. The system triggers it after an action, and it appears at the
+top of the page, within the layout container width. It is the loudest of the three alerts: toast first, snackbar second, hint last.
+
+- Confirm a completed action: sending a form, saving, uploading — e.g. "Your claim was sent."
+- Report a failed action or a system state the user must know about — e.g. "No internet connection. We'll try again."
+- Give brief feedback that doesn't block the page. Toasts stay a few seconds and pause on hover and focus.
+- Report errors with `color="danger"`. Danger toasts never auto-dismiss; they stay until the user closes them.
+
+| Alert        | Job                                                      | Triggered by                                 | Stays                                   |
+| ------------ | -------------------------------------------------------- | -------------------------------------------- | --------------------------------------- |
+| **Toast**    | Answer to something the user just did                    | The system, after an action                  | A few seconds; errors until closed      |
+| **Snackbar** | General news or a promotion, not linked to the action    | Helvetia: a campaign, season, service update | Until the user acts on it or closes it  |
+| **Hint**     | Help before an action, like a tooltip with richer content | The user, hovering or tapping an icon        | While open; closes when the user moves on |
 
 ## When NOT to Use
 
-- For notifications that need to remain visible for extended periods — use **Snackbar** instead
-- For critical errors or warnings that require user interaction — use **Alert** in a modal dialog
+- For news, campaigns or promotions not tied to the user's action — use **Snackbar** instead
+- For help or explanations before an action, or to explain a disabled control — use **Hint** instead
+- For form validation errors on their own — a failed form also marks the wrong fields inline
 - For large amounts of content or complex information — use a dedicated notification panel
-- For form validation errors — use inline field-level feedback
+- Never rely on color alone: keep a clear heading; the state icon's shape (circle, triangle, octagon) tells the state
 
 ## Do's and Don'ts
+
+### DS components on the dark surface
+
+The toast is a dark surface. DS components placed inside it — text, headings, links, lists,
+buttons, close, icons, dividers, accordions — switch to their inverted look by themselves. Don't
+add `inverted` to them. A white button keeps its own content in the default look, and a tag keeps
+its own colors.
+
+```html
+<ds-toast heading="Saved">
+  <ds-text>Your changes have been saved.</ds-text>
+  <ds-button color="secondary">Undo</ds-button>
+</ds-toast>
+```
 
 ### Timely and Non-intrusive
 
@@ -157,7 +198,7 @@ WIP
           <p className="text-sm mb-base">Avoid displaying toasts that stay visible indefinitely or for more than 10 seconds.</p>
         </div>
       ),
-      description: 'Long-lived toasts feel intrusive and clutter the interface.',
+      description: 'Long-lived toasts feel intrusive and clutter the interface. Danger toasts are the exception: they stay until closed.',
     },
   ]}
 />

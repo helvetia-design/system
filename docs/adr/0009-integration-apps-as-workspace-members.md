@@ -2,6 +2,8 @@
 
 Package: `apps/integration-react`, `apps/integration-angular`
 
+Kind: architecture
+
 Date: 2026-08-02
 
 ## Status

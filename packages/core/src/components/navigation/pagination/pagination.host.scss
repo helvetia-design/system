@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 @use '../../../typography' as typo;
@@ -106,6 +107,14 @@
     order: 3;
   }
 
+  // aria-disabled keeps both focusable; the disabled button style drops the focus ring
+  #previous,
+  #next {
+    &.is-disabled:focus-visible {
+      @include focus-shadow(var(--_button-focus-shadow));
+    }
+  }
+
   #ellipsis {
     width: var(--ds-pagination-size-sm-ellipsis-width);
     color: var(--_pagination-ellipsis-color);
@@ -177,6 +186,11 @@
   // !important needed so the dots gap token actually applies to both the counter and the dot row.
   gap: var(--_pagination-dots-gap) !important;
 
+  // the max width belongs to the counter badge; a row of 24px dot targets is wider
+  &:is(ul) {
+    max-width: none;
+  }
+
   li {
     display: flex;
     justify-content: center;
@@ -191,17 +205,35 @@
     @include sr-only;
   }
 
+  // The button is the 24px target (WCAG 2.5.8); the visible marker is its ::before.
   button.dot {
     cursor: pointer;
-    width: var(--_pagination-dots-marker-size);
-    height: var(--_pagination-dots-marker-size);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: var(--ds-alias-size-control-indicator);
+    height: var(--ds-alias-size-control-indicator);
     border-radius: var(--_pagination-dots-marker-radius);
-    background-color: var(--_pagination-dots-inactive-color);
+    background: none;
     border: none;
     padding: 0;
+    outline: none;
 
-    &.is-active {
+    &::before {
+      content: '';
+      width: var(--_pagination-dots-marker-size);
+      height: var(--_pagination-dots-marker-size);
+      border-radius: var(--_pagination-dots-marker-radius);
+      background-color: var(--_pagination-dots-inactive-color);
+    }
+
+    &.is-active::before {
       background-color: var(--_pagination-dots-active-color);
+    }
+
+    // not a .ds-button, so --_button-focus-shadow is not in scope here
+    &:focus-visible {
+      @include focus-shadow;
     }
   }
 }

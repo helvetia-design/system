@@ -23,12 +23,26 @@ sets: # filled in by ds-figma-component-set — default set first
     figmaMasterNodeId: '8618:10916' # 420 variants, cell 512 × 96, Primary stack
     axes: [open, summary visual level, marker, marker position]
     defaultVariantNodeId: '8611:10744' # approved by human 09.12.2026; top-left cell, first layer
-    propertyKeys: { summary: 'summary#8618:0', content: 'content#8618:421' }
+    propertyKeys:
+      {
+        summary: 'summary#8618:0',
+        content: 'content#8618:421',
+        show text: 'show text#8689:966',
+        text: 'text#8689:1387',
+        show content: 'show content#8689:1808',
+      }
   - name: AccordionInverted # NEW set, 70 variants, no `summary visual level` axis (O2)
     figmaComponentKey: ea8490bc2258777385419bd309838cc72f5cd116
     figmaMasterNodeId: '8621:10275' # Inverted stack
     axes: [open, marker, marker position] # O2: no summary visual level
-    propertyKeys: { summary: 'summary#8621:0', content: 'content#8621:71' }
+    propertyKeys:
+      {
+        summary: 'summary#8621:0',
+        content: 'content#8621:71',
+        show text: 'show text#8689:2229',
+        text: 'text#8689:2300',
+        show content: 'show content#8689:2371',
+      }
 deprecated: [] # AccordionSummaryBrandIconItem (8e373dfb…) no longer exists in the file (09.12.2026) — nothing to deprecate
 figmaPage: Core / Structure
 figmaDocFrameNodeId: '8611:10082' # Accordion Documentation, cloned from template 09.12.2026; header v0.2.0, 09.12.2026, status=review, 3 links
@@ -105,6 +119,26 @@ props:
     props:
       [button, buttonWide, buttonColor, buttonSize, buttonLabelOpen, buttonLabelClose, buttonIconOpen, buttonIconClose]
     figmaPropertyType: excluded # button mode not mirrored (19.11.2026, gate Q7)
+  # Figma-only (09.12.2026, UX feedback: default text stayed when content was pasted into the slot) — no code prop.
+  # "text OR slot": two independent booleans, same pattern as the `Item` set's `show content`/`content`. open=true variants only.
+  - name: show text
+    figmaOnly: true
+    figmaProperty: show text
+    figmaPropertyType: boolean
+    default: true
+    node: TEXT `text` (visible)
+  - name: text # Figma-only convenience for a plain paragraph in the code `content`/default slot
+    figmaOnly: true
+    figmaProperty: text
+    figmaPropertyType: text
+    node: TEXT `text` (characters)
+    default: Content
+  - name: show content
+    figmaOnly: true
+    figmaProperty: show content
+    figmaPropertyType: boolean
+    default: false
+    node: SLOT `content` (visible)
 
 states:
   figmaProperty: state
@@ -151,11 +185,12 @@ slots:
     position: only child
     content: open
     preferred: []
-    defaultFill: 'one TEXT "Content", Body/Font + Body/Color (inverted: Summary/Color/InvertedBase), letterSpacing Alias LetterSpacing/Text, literal lineHeight 150%, NO padding (code has none) — gate Q8'
-    shownWhen: open=true # hidden={!open}
+    defaultFill: 'empty (09.12.2026); the default text is the sibling TEXT `text` before the slot (Figma-only `show text` / `text`): Body/Font + Body/Color (inverted: Summary/Color/InvertedBase), letterSpacing Alias LetterSpacing/Text, literal lineHeight 150%, NO padding (code has none) — gate Q8'
+    shownWhen: open=true and show content # hidden={!open}; slot visible bound to `show content`
     figmaPropertyKey: { Accordion: 'content#8618:421', AccordionInverted: 'content#8621:71' }
+    visibleProperty: { Accordion: 'show content#8689:1808', AccordionInverted: 'show content#8689:2371' }
 
-variations: [] # no show booleans — Variations placeholder section deleted 09.12.2026
+variations: [] # `show text` / `show content` are Figma-only (no code variation) — Variations placeholder section deleted 09.12.2026
 interactions: 'per row: default→hover ON_HOVER, default→active ON_PRESS, hover→active ON_PRESS (294 reactions). CSS transitions (open/close grid-rows, marker rotation) not mirrored.'
 
 device:
@@ -458,7 +493,7 @@ figmaStructure:
   component: 'VERTICAL, FILL width (480 representation width, sibling precedent), no fill; children header · content (open=true only)'
   header: 'VERTICAL, minHeight Header/MinHeight, counter-axis center; child summary FILL'
   summary: 'HORIZONTAL, counter-axis center, itemSpacing Summary/Gap, no padding, no fill; children label (FILL, wraps) · marker (marker position=left → first) · focus ring (state=focus: ABSOLUTE inset 0, radius Accordion/Radius, inner + outer ring frames, outside strokes)'
-  content: 'open=true only: VERTICAL › SLOT content (default TEXT "Content", no padding)'
+  content: 'open=true only: VERTICAL › TEXT text (visible = show text, characters = text, "Content") · SLOT content (empty, visible = show content, no padding)'
 
 measurements: # options for the Sizes table: [base, h1, h2, h3, h4, h5]; rows numbered 1 min height, 2 marker, 3 gap, 4 focus ring, 5 radius, 6 text
   # confirmed 19.11.2026; still valid 08.12.2026 — `git diff 60c27345c HEAD` touches no token and only button-mode / interpolate-size SCSS (outside the Figma surface)

@@ -8,7 +8,7 @@ description: Audit a component's source against WCAG 2.2 AA; reports findings, f
 Find accessibility defects by reading the component's source.
 
 This skill **reports findings**. It does not fix them — hand findings to
-`ds-repair-component` — and it does not run tests, which is `ds-a11y-verify`.
+`ds-component-modify` — and it does not run tests, which is `ds-a11y-verify`.
 
 ## Phase 1: Read the implementation
 
@@ -90,3 +90,7 @@ For each finding:
 Close with what you checked and found clean, and what you could **not** determine by reading —
 contrast ratios of computed/token colors, actual AT announcements, and real focus order often
 need `ds-a11y-verify` to run. Say so rather than guessing.
+
+Write the report to the findings file the caller names (default
+`docs/plans/components/<component>-review-ds-a11y-audit.md`) and reply with its path and the count per
+severity — not the findings themselves.

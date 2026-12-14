@@ -1,10 +1,10 @@
 # Triage Labels
 
-This file documents the canonical label vocabulary used by the 🗺️ `issue-manager` agent (`ds-issue-triage` skill) to move issues through their lifecycle.
+This file documents the canonical label vocabulary used by the `ds-triage` playbook to move issues through their lifecycle.
 
 ## Canonical Labels
 
-The `issue-manager` moves issues through five states using these labels:
+Triage moves issues through five states using these labels:
 
 An issue gets `ready-for-agent` or `ready-for-human` only once it passes the [Definition of Ready](definition-of-ready.md).
 
@@ -28,11 +28,11 @@ ready-for-human: 🧑 ready-for-human
 wontfix: 🚫 wontfix
 ```
 
-If you want to change these label names in the future, update this file and the agent configuration will use the new names.
+If you want to change these label names in the future, update this file and the skills will use the new names.
 
-## Agent Behavior
+## Triage behavior
 
-The `issue-manager` will (drafts first; labels and comments post only after a human gate):
+The `ds-triage` playbook will (drafts first; labels and comments post only after a human gate):
 
 1. Read issues with the `🔍 needs-triage` label
 2. Evaluate the issue (is it clear? is it scoped? does it have acceptance criteria?)

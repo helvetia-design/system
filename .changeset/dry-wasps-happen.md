@@ -1,7 +1,6 @@
 ---
-'@helvetia-design/core': patch
+'@helvetia-design/core': minor
 ---
 
-**accordion**: `button-size="xl"` is deprecated and now renders as `lg`; use `lg` instead. Removed in 1.0.0.
-**accordion**: Button-mode accordions now honor `marker="none"` and rotate the default caret when opened again.
-**accordion**: Corrected the API docs for `dsToggle`, `buttonIconOpen`, `buttonIconClose`, `marker` and the parts.
+**accordion**: `button-size="xl"` is deprecated and renders as `lg`; use `lg` instead.
+**accordion**: Button-mode accordions honor `marker="none"` and rotate the caret again when reopened.

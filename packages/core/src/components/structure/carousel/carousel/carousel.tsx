@@ -94,6 +94,11 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   @Prop()
   readonly itemsPerView: number | 'auto' | string = 'auto'
 
+  @Watch('language')
+  languageChanged() {
+    this.updateChildren()
+  }
+
   @Watch('itemsPerView')
   itemsPerViewChanged() {
     this.setup()
@@ -440,8 +445,11 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
 
   private updateChildren() {
     const items = this.getItems()
+    const { slide, slideOf } = i18nDsCarousel[this.language] ?? i18nDsCarousel.en
     items.forEach(item => {
       item.carouselVariant = this.variant
+      item.count = items.length
+      item.i18nSlide = { slide, slideOf }
       item.selected = item.name === this.value
     })
     this.activeIndex = items.findIndex(i => i.name === this.value)
@@ -468,17 +476,29 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   private scrollToActive(behavior: ScrollBehavior = scrollBehavior()) {
     const items = this.getItems()
     const active = items.find(i => i.name === this.value)
-    if (!active) return
+    const track = this.trackEl
+    if (!active || !track) return
 
-    if (this.variant === 'slide' && this.trackEl && behavior === 'smooth') {
+    if (this.variant === 'slide' && behavior === 'smooth') {
       this.isProgrammaticScroll = true
       clearTimeout(this.programmaticScrollTimeout)
       // Fallback in case 'scrollend' doesn't fire (e.g. scroll is a no-op, or unsupported browser).
       this.programmaticScrollTimeout = window.setTimeout(this.handleScrollEnd, 800)
-      this.trackEl.addEventListener('scrollend', this.handleScrollEnd, { once: true })
+      track.addEventListener('scrollend', this.handleScrollEnd, { once: true })
     }
 
-    active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior })
+    // Scroll the track only: scrollIntoView would also scroll the window (page jumps to a carousel below the fold).
+    const itemRect = active.getBoundingClientRect()
+    const trackRect = track.getBoundingClientRect()
+    // inline: 'nearest' — move only as far as needed to bring the item into view
+    // shortcut: LTR only (rect delta vs scrollLeft<=0 in RTL), the DS has no RTL support; add when it does
+    const delta =
+      itemRect.left < trackRect.left
+        ? itemRect.left - trackRect.left
+        : itemRect.right > trackRect.right
+          ? itemRect.right - trackRect.right
+          : 0
+    track.scrollTo({ left: track.scrollLeft + delta, behavior })
   }
 
   private handleScrollEnd = () => {
@@ -589,7 +609,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
         class="carousel-track"
         part="track"
         role="region"
-        aria-label={this.label || i18n.scrollLeft}
+        aria-label={this.label || i18n.carousel}
         tabIndex={0}
         onKeyDown={this.handleKeyDown}
         onPointerDown={this.handlePointerDown}

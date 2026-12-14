@@ -87,7 +87,7 @@ links storybook `…/docs/components-forms-radio-radio--radio`, toky `?filter=ra
 
 ## Code-side findings
 
-- **F11 (component-engineer / test-engineer):** RadioGroup disabled. SCSS binds
+- **F11 (code / tests):** RadioGroup disabled. SCSS binds
   `--ds-form-disabled-color-label/-description` → Alias Text Disabled → Grey.6 `#313131`; Figma
   binds those variables (`#313131`). Baseline `radio-field-disabled` renders legend and
   description `#747474`, `radio-tile-disabled` renders them in the enabled colours (`#000d6e`,

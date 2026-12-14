@@ -55,16 +55,18 @@ test.describe('loading', () => {
 test.describe('live region', () => {
   test('exists and is empty while idle', async ({ page }) => {
     await page.mount(`<ds-button>Save</ds-button>`)
-    const status = page.locator('ds-button').getByRole('status')
+    const status = page.locator('ds-button .live-region')
 
     await expect(status).toHaveCount(1)
     await expect(status).toHaveText('')
+    await expect(status).toHaveAttribute('aria-live', 'polite')
+    await expect(page.locator('ds-button').getByRole('status')).toHaveCount(0)
   })
 
   test('gets the loading text when loading starts on a focused button, cleared when it ends', async ({ page }) => {
     await page.mount(`<ds-button>Save</ds-button>`)
     const host = page.locator('ds-button')
-    const status = host.getByRole('status')
+    const status = host.locator('.live-region')
 
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button')).toBeFocused()
@@ -83,7 +85,7 @@ test.describe('live region', () => {
     const host = page.locator('ds-button')
 
     await host.evaluate((el: HTMLDsButtonElement) => (el.loading = true))
-    await expect(host.getByRole('status')).toHaveText('Edit, Laden')
+    await expect(host.locator('.live-region')).toHaveText('Edit, Laden')
   })
 })
 

@@ -1,4 +1,16 @@
-import { DsIcon, expect, test } from '@helvetia-design/playwright'
+import type { Locator } from '@playwright/test'
+import {
+  DsIcon,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  test,
+} from '@helvetia-design/playwright'
+
+const boxSize = async (el: Locator) => {
+  const box = await el.boundingBox()
+  return { width: box?.width ?? 0, height: box?.height ?? 0 }
+}
 
 test.describe('component', () => {
   test('should be visible', async ({ page }) => {
@@ -38,6 +50,37 @@ test.describe('component', () => {
     const inner = page.locator('ds-icon').locator('[part="inner"]')
     await expect(inner).toBeEmpty()
   })
+
+  for (const size of ['sm', 'lg']) {
+    test(`keeps its box while the src is loading or failed (size ${size})`, async ({ page }) => {
+      const svgBody =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'
+      let release!: () => void
+      const gate = new Promise<void>(resolve => (release = resolve))
+      await page.route('**/slow-icon.svg', async route => {
+        await gate
+        await route.fulfill({ contentType: 'image/svg+xml', body: svgBody })
+      })
+      await page.route('**/missing-icon.svg', route => route.fulfill({ status: 404, body: 'Not Found' }))
+
+      // mount waits for hydration, which waits for the held fetch, so measure while it is pending
+      const mounting = page.mount(
+        `<ds-icon size="${size}" src="/slow-icon.svg"></ds-icon><ds-icon size="${size}" src="/missing-icon.svg"></ds-icon>`,
+      )
+      const loading = page.locator('ds-icon').first()
+      const failed = page.locator('ds-icon').last()
+      await expect.poll(async () => (await loading.boundingBox())?.width).toBeGreaterThan(0)
+      const empty = await boxSize(loading)
+      await expect(failed.locator('[part="inner"]')).toBeEmpty()
+      release()
+      await mounting
+      await expect(loading.locator('circle')).toBeVisible()
+
+      expect(empty.width).toBeGreaterThan(0)
+      expect(await boxSize(loading)).toEqual(empty)
+      expect(await boxSize(failed)).toEqual(empty)
+    })
+  }
 
   test('clears the svg when the name is removed', async ({ page }) => {
     await page.mount(`<ds-icon name="plus"></ds-icon>`)
@@ -175,4 +218,55 @@ test.describe('component', () => {
       await expect(inner.locator('rect')).toBeAttached()
     })
   })
+})
+
+test.describe('inverted surface', () => {
+  const CASES: [string, string, string][] = [
+    ['base', `<ds-icon id="auto" name="edit"></ds-icon>`, `<ds-icon id="ref" name="edit" inverted></ds-icon>`],
+    [
+      'color',
+      `<ds-icon id="auto" name="edit" color="success"></ds-icon>`,
+      `<ds-icon id="ref" name="edit" color="success" inverted></ds-icon>`,
+    ],
+    [
+      'invalid',
+      `<ds-icon id="auto" name="edit" invalid></ds-icon>`,
+      `<ds-icon id="ref" name="edit" invalid inverted></ds-icon>`,
+    ],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), ['--_icon-color'])
+    })
+  }
+
+  test('should keep its default look outside a dark surface', async ({ page }) => {
+    await page.mount(
+      `<div id="plain-box"><ds-icon id="plain" name="edit"></ds-icon></div><ds-icon id="ref" name="edit" inverted></ds-icon>`,
+    )
+
+    await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), ['--_icon-color'])
+  })
+})
+
+test('should use the inverted danger color when invalid inside a dark surface', async ({ page }) => {
+  await page.mount(`
+    <div style="--ds-surface: inverted"><ds-icon id="auto" name="edit" invalid></ds-icon></div>
+    <ds-icon id="ref" name="edit" invalid inverted></ds-icon>
+  `)
+  const token = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--ds-icon-color-inverted-danger').trim(),
+  )
+
+  await expect
+    .poll(() => page.locator('#auto').evaluate(n => getComputedStyle(n).getPropertyValue('--_icon-color').trim()))
+    .toBe(token)
+  await expect
+    .poll(() => page.locator('#ref').evaluate(n => getComputedStyle(n).getPropertyValue('--_icon-color').trim()))
+    .toBe(token)
 })

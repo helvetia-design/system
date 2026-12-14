@@ -1,0 +1,58 @@
+<section id="research">
+  <p class="eyebrow">Research · what the others decided</p>
+  <h2>Two answers: one dark box, or a light tint</h2>
+  <div class="kp">
+    <div class="card">
+      <h3>Google Material</h3>
+      <p class="sm">
+        One dark box for every message. No status icons. Never placed over the navigation. One at a time.
+      </p>
+    </div>
+    <div class="card">
+      <h3>IBM Carbon</h3>
+      <p class="sm">
+        Two looks. Light tint for calm products, one dark box “best for critical messaging”. Colour only in icon and
+        edge.
+      </p>
+    </div>
+    <div class="card">
+      <h3>Base UI</h3>
+      <p class="sm">
+        No look of its own. Two urgency levels: read out politely by default, urgently on request. Three visible at
+        most.
+      </p>
+    </div>
+    <div class="card">
+      <h3>Swiss Post</h3>
+      <p class="sm">
+        Light tint with a coloured edge and shape icons. Read out politely by default. Important toasts stay until
+        closed.
+      </p>
+    </div>
+    <div class="card">
+      <h3>Ionic</h3>
+      <p class="sm">Read out politely, never urgently. On phones the buttons move under the text. Swipe to dismiss.</p>
+    </div>
+    <div class="card" style="background: #000d6e">
+      <h3 style="color: #ffffff">What we take</h3>
+      <p class="sm" style="color: #e5e7f0">
+        The dark box from Material and Carbon. Polite by default from Post, Ionic and Base UI. Buttons under the text
+        from Ionic.
+      </p>
+    </div>
+  </div>
+  <aside>
+    Sources, read on 9 December 2026. Material 3 Snackbar guidelines and specs (m3.material.io/components/snackbar):
+    container “Inverse surface”, “Avoid adding icons to snackbars”, “Avoid placing snackbars in front of navigation
+    components”, “Only one snackbar may be displayed at a time”, and on web auto-dismissing snackbars need the same
+    message inline too. Carbon Notification usage, style and accessibility
+    (carbondesignsystem.com/components/notification): low-contrast and high-contrast variants, high contrast uses one
+    inverse background with the status colour in the 3px left border and the icon; “When in doubt, use low-contrast.”
+    Base UI Toast (base-ui.com/react/components/toast): unstyled, type exposed as data-type, priority low or high, limit
+    3, timeout 5000 ms, F6 jumps to the toasts. Swiss Post Toast (design-system.post.ch, Components / Toast): tinted
+    info surface measured #bfd3e7, role="status" aria-live="polite" by default with an alert variant, guidance to keep
+    important toasts until dismissed and to pause the timer on hover and focus. Ionic ion-toast
+    (ionicframework.com/docs/api/toast): role="status" aria-live="polite", “should never be set to assertive”, layout
+    “stacked” for buttons, swipeGesture. No library could not be read; Material and Swiss Post needed a real browser.
+  </aside>
+</section>

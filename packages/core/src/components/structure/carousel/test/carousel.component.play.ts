@@ -47,6 +47,30 @@ test.describe('image variant — initial state', () => {
   })
 })
 
+test.describe('image variant — page scroll', () => {
+  const belowFold = (attrs = '') =>
+    `<div style="height:1500px"></div><ds-carousel style="width:300px" ${attrs}>${ITEMS}</ds-carousel>`
+
+  test('does not scroll the window when a preset value initialises below the fold', async ({ page }) => {
+    await page.mount(belowFold('value="s3"'))
+    const track = page.locator('ds-carousel .carousel-track')
+
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await settle(page)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
+  test('does not scroll the window when value changes below the fold', async ({ page }) => {
+    await page.mount(belowFold())
+    await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.value = 's3'))
+    const track = page.locator('ds-carousel .carousel-track')
+
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await settle(page)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+})
+
 test.describe('image variant — dsChange event', () => {
   test('emits dsChange when dot is clicked', async ({ page }) => {
     await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)
@@ -403,6 +427,30 @@ test.describe('image variant — alt text', () => {
     await expect(page.locator('ds-carousel-item img')).toHaveCount(0)
     await page.waitForChanges()
     expect(warnings).toHaveLength(0)
+  })
+})
+
+// The test environment defaults to the German UI language.
+test.describe('accessible names', () => {
+  test('uses a dedicated carousel label as region fallback', async ({ page }) => {
+    await page.mount(`<ds-carousel>${ITEMS}</ds-carousel>`)
+
+    await expect(page.locator('ds-carousel [part="track"]')).toHaveAttribute('aria-label', 'Karussell')
+  })
+
+  test('uses the label prop for the region when set', async ({ page }) => {
+    await page.mount(`<ds-carousel label="Offers">${ITEMS}</ds-carousel>`)
+
+    await expect(page.locator('ds-carousel [part="track"]')).toHaveAttribute('aria-label', 'Offers')
+  })
+
+  test('exposes slides as translated groups with position and count', async ({ page }) => {
+    await page.mount(`<ds-carousel>${ITEMS}</ds-carousel>`)
+    const second = page.locator('ds-carousel-item[name="s2"]')
+
+    await expect(second).toHaveAttribute('role', 'group')
+    await expect(second).toHaveAttribute('aria-roledescription', 'Folie')
+    await expect(second).toHaveAttribute('aria-label', '2 von 3')
   })
 })
 

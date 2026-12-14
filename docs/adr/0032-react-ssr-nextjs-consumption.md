@@ -2,6 +2,8 @@
 
 Package: `packages/react`, `apps/integration-next`
 
+Kind: architecture
+
 Date: 2026-09-17
 
 ## Status
