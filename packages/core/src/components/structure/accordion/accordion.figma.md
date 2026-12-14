@@ -190,6 +190,9 @@ slots:
     figmaPropertyKey: { Accordion: 'content#8618:421', AccordionInverted: 'content#8621:71' }
     visibleProperty: { Accordion: 'show content#8689:1808', AccordionInverted: 'show content#8689:2371' }
 
+propertyOrder: # render order, panel top → bottom; same in every set (ds-figma-build → Property order). Human reorders by hand in the panel (14.12.2026)
+  all: [summary, show text, text, show content, content]
+
 variations: [] # `show text` / `show content` are Figma-only (no code variation) — Variations placeholder section deleted 09.12.2026
 interactions: 'per row: default→hover ON_HOVER, default→active ON_PRESS, hover→active ON_PRESS (294 reactions). CSS transitions (open/close grid-rows, marker rotation) not mirrored.'
 

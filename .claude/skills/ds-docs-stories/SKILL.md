@@ -65,6 +65,20 @@ it, so a visual check of the rendered page is part of the job, not an extra.
 Stories added, changed or removed; the props/variants now covered; pages updated; anything
 the component's API prevented you from documenting.
 
+## Migrating from Angular Material
+
+Applies when the brief (`docs/plans/components/<name>-brief.md`) has a `### Material` list or
+`<name>-material-gap.md` exists; a component with no Material counterpart gets no section.
+
+- Every `adopt` example gets a story, named for its use case, in the normal variants — Material
+  is the source of the use case, never part of the story's name or look.
+- `2-Usage.mdx` ends with `## Migrating from Angular Material`: one line naming the Material
+  component and the model difference, then one table, `Angular Material | ds-<name> | Note`.
+  Rows: every **Even** mapping with a different name, every `adopt` row once built, every
+  `never` row with what to use instead. `later` rows stay out. Update the rows this run
+  touched; keep the others.
+- Every `ds-*` name in the table exists in the `.tsx` read this session.
+
 ## Usage guidance — when to use, do's and don'ts
 
 Write the design guidance for a component: when to use it, when not to, and the do's and don'ts.

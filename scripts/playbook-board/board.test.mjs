@@ -12,6 +12,7 @@ import {
   nudgeOf,
   parsePlaybook,
   PLAYBOOK_ICONS,
+  preflight,
   savedOf,
   setStep,
   stopReason,
@@ -36,7 +37,7 @@ const playbook = [
   '2. fix (red → green) — `ds-component-modify`',
   '3. code review — `mattpocock-skills:code-review`',
   '4. review: tokens — `ds-tokens-audit` ∥ review: coverage — `ds-test-visual`',
-  '5. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists',
+  '5. isolate: figma review — `ds-figma-review` · if: `<name>.figma.md` exists',
   '6. gate: approve drafts, then post',
   '',
   '## Notes',
@@ -65,7 +66,7 @@ test('parses kind, label, skill, condition and parallel items from ## Steps only
         ['review', 'tokens', 'ds-tokens-audit', ''],
         ['review', 'coverage', 'ds-test-visual', ''],
       ],
-      [['isolate', 'figma drift', 'ds-figma-review', '`<name>.figma.md` exists']],
+      [['isolate', 'figma review', 'ds-figma-review', '`<name>.figma.md` exists']],
       [['gate', 'approve drafts, then post', '', '']],
     ],
   )
@@ -222,6 +223,33 @@ test('set takes a step range', () => {
     ['skipped', 'skipped', 'skipped', 'todo'],
   )
   assert.throws(() => setStep(board, '5-9', 'done'))
+})
+
+test('set takes a phase, so a playbook can skip one without naming step numbers', () => {
+  const board = {
+    steps: parsePlaybook('## Steps\n\n### Plan\n\n1. grill\n2. gate: approve\n\n### Build\n\n3. implement\n'),
+  }
+  setStep(board, 'phase:Plan', 'skipped', 'plan exists')
+  assert.deepEqual(
+    board.steps.map(s => s.items[0].status),
+    ['skipped', 'skipped', 'todo'],
+  )
+  assert.throws(() => setStep(board, 'phase:Ship', 'done'))
+})
+
+test('ds-rules.md and playbook-run.md name only skills that exist', () => {
+  const skills = join(repo, '.claude', 'skills')
+  for (const doc of ['ds-rules.md', 'playbook-run.md']) {
+    const names =
+      readFileSync(join(repo, 'docs', 'agents', doc), 'utf8').match(
+        /`ds-(?:component|a11y|tokens|test|docs|figma|github|ci|design|issue)-[a-z0-9*-]+`/g,
+      ) ?? []
+    for (const name of new Set(names.map(n => n.slice(1, -1))))
+      assert.ok(
+        existsSync(join(skills, name, 'SKILL.md')) || name === 'ds-figma-*' || name === 'ds-github-*',
+        `${doc}: no skill ${name}`,
+      )
+  }
 })
 
 test('next stamps the context size; a Skill load restarts the clock of the step next started', () => {
@@ -494,4 +522,25 @@ test('savedOf sizes a graphify answer and the repo files it names, and ignores o
   })
   assert.equal(savedOf(post('pnpm test', out), dir), null)
   assert.equal(savedOf({ ...post('graphify query a', out), hook_event_name: 'PreToolUse' }, dir), null)
+})
+
+test('preflight refuses a checkout without node_modules and names a busy dev-server port', () => {
+  const project = mkdtempSync(join(tmpdir(), 'playbook-preflight-'))
+  const withServer = 'Then start the dev server once: `pnpm start:test` (port 4000).'
+  assert.deepEqual(
+    preflight(project, withServer, () => false),
+    {},
+  )
+  writeFileSync(join(project, 'package.json'), '{}')
+  assert.match(preflight(project, withServer, () => false).error, /pnpm install --frozen-lockfile/)
+  mkdirSync(join(project, 'node_modules'))
+  assert.deepEqual(
+    preflight(project, withServer, () => false),
+    {},
+  )
+  assert.match(preflight(project, withServer, () => true).warning, /DS_PORT/)
+  assert.deepEqual(
+    preflight(project, 'No dev server.', () => true),
+    {},
+  )
 })

@@ -1,17 +1,6 @@
-import { Markdown, Meta } from '@storybook/addon-docs/blocks'
-import {
-  Banner,
-  BannerTabs,
-  CanvasTabs,
-  CanvasWithCodePen,
-  Footer,
-  InfoQuote,
-  Lead,
-  StoryHeading,
-  TokenOverview,
-} from '../../../../.storybook/blocks'
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, CanvasWithCodePen, Footer, StoryHeading } from '../../../../.storybook/blocks'
 import * as BadgeStories from './badge.stories'
-import BadgeParts from './badge.parts.svg'
 import { BADGE_DOC_CONFIG, getBadgeTabs } from './badge.doc-config'
 
 <Meta title="Components/Indicators/Badge/Variants/Overview" name="Overview" />
@@ -27,7 +16,7 @@ import { BADGE_DOC_CONFIG, getBadgeTabs } from './badge.doc-config'
 
 <StoryHeading of={BadgeStories.Basic}></StoryHeading>
 
-The default badge displays its content, typically a short number or label, in the base color.
+A number in the `value` prop. A circle for one character, a pill for more. Give it a `label` that tells screen readers what is counted. The default is `danger` at `base` size.
 
 <CanvasWithCodePen of={BadgeStories.Basic} sourceState="shown" />
 
@@ -35,17 +24,39 @@ The default badge displays its content, typically a short number or label, in th
 
 <StoryHeading of={BadgeStories.WithIcon}></StoryHeading>
 
-A badge can optionally include an icon by setting the `icon` prop.
-The icon will only be rendered if the badge size is not `small`, as small badges are designed to be compact and
-may not have enough space to accommodate an icon without compromising readability.
+The `icon` prop shows an icon at every size. Without `value` and `icon`, the badge is a dot.
 
 <CanvasWithCodePen of={BadgeStories.WithIcon} />
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={BadgeStories.Max}></StoryHeading>
+
+A number above `max` (default 99) is shown as "99+". The `label` carries the real number.
+
+<CanvasWithCodePen of={BadgeStories.Max} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BadgeStories.Dot}></StoryHeading>
+
+A badge with no `value` and no `icon` is a dot: 8px at `xs` and `sm`, 12px at `base` and `lg`.
+
+<CanvasWithCodePen of={BadgeStories.Dot} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BadgeStories.Pulse}></StoryHeading>
+
+`pulse` draws attention with a few pulses, five seconds at most. There is no pulse when the user prefers reduced motion.
+
+<CanvasWithCodePen of={BadgeStories.Pulse} />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={BadgeStories.Colors}></StoryHeading>
 
-A badge can be styled with different color variants to indicate various statuses or categories. The available color variants are:
+`danger` (default), `info`, `success`, `warning`, `primary`, `purple`, `red`, `yellow`, `green`, `light-blue`, `disabled`, `invalid` and `done`. `done` shows a check and is meant for list steps.
 
 <CanvasWithCodePen of={BadgeStories.Colors} />
 
@@ -53,35 +64,41 @@ A badge can be styled with different color variants to indicate various statuses
 
 <StoryHeading of={BadgeStories.Sizes}></StoryHeading>
 
-A badge can be rendered in different sizes to accommodate various design requirements. The available sizes are:
+`xs` (20px), `sm` (24px), `base` (32px, default) and `lg` (48px). The host does not change the size of a slotted badge, you set it.
 
 <CanvasWithCodePen of={BadgeStories.Sizes} />
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={BadgeStories.ListBadges}></StoryHeading>
+<StoryHeading of={BadgeStories.ButtonBadge}></StoryHeading>
 
-A badge can be used in combination with list items to indicate unread messages, notifications, or other status information.
-When used in a list context, the badge is typically positioned at the end of the list item to provide a clear visual cue.
+In the default slot of a `ds-button` the badge sits inline after the label, tinted with the button's text color. `color="danger"` keeps the solid red. Use `size="sm"`.
 
-<CanvasWithCodePen of={BadgeStories.ListBadges} />
+<CanvasWithCodePen of={BadgeStories.ButtonBadge} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BadgeStories.TabBadge}></StoryHeading>
+
+The same in a `ds-tab`. Use `size="sm"`.
+
+<CanvasWithCodePen of={BadgeStories.TabBadge} />
 
 {/* ------------------------------------------------------ */}
 
 <StoryHeading of={BadgeStories.CardBadge}></StoryHeading>
 
-A badge can be used in combination with a card component to indicate notifications, status, or other relevant information.
-When used in a card context, the badge is often positioned at the top-right corner of the card to ensure visibility and prominence.
+Put the badge in the `badge` slot of a `ds-card` to pin it to the top-right corner. Cards no longer place a badge by its position in the markup.
 
 <CanvasWithCodePen of={BadgeStories.CardBadge} />
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={BadgeStories.ButtonBadge}></StoryHeading>
+<StoryHeading of={BadgeStories.ListBadges}></StoryHeading>
 
-With the pulse animation, the badge can draw attention to the button, indicating that there is new information or an action that requires the user's attention.
+The steps of an ordered `ds-list`, in the `icon` slot of each `ds-item`. Use `base` (the default size) and `done` for completed steps. The list already announces the position, so a step number needs no `label`.
 
-<CanvasWithCodePen of={BadgeStories.ButtonBadge} />
+<CanvasWithCodePen of={BadgeStories.ListBadges} />
 
 {/* ------------------------------------------------------ */}
 

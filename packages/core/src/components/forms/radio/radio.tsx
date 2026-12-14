@@ -25,6 +25,7 @@ import {
   OneOf,
   Type,
   setFormValue,
+  setFormValidity,
   hasDefaultSlotContent,
   isSlottedInteractiveClick,
 } from '@utils'
@@ -256,6 +257,16 @@ export class Radio implements DsComponentInterface {
   componentWillLoad() {
     this.updateFormValue()
     this.inheritedAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
+  }
+
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required && !this.group,
+      disabled: this.isDisabled,
+      readonly: this.isReadonly,
+      empty: !this.checked,
+      anchor: this.nativeInput,
+    })
   }
 
   disconnectedCallback() {

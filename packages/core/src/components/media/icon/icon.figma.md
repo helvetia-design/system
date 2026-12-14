@@ -26,7 +26,7 @@ props:
     type: string
     figmaProperty: icon
     figmaPropertyType: instance swap # over the glyph library (79 components from packages/assets/src/icons/svg), default `check`
-    note: 'Asset component (PHASE-3-BUILD.md → "Special case — asset components"): glyph library + wrapper set, plus the "🖼️ Icon names" section.'
+    note: 'Asset component (PHASE-3-BUILD-SET.md → "Special case — asset components"): glyph library + wrapper set, plus the "🖼️ Icon names" section.'
   - name: size
     type: enum
     options: [sm, md, lg, xl]

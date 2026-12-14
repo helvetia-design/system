@@ -1,6 +1,6 @@
 ---
 name: ds-deprecate
-description: Use when a public prop, enum value, event, slot, @part, token or whole ds-* component should go away. Deprecate without breaking consumers, minor changeset, Figma removal.
+description: Use when a public prop, enum value, event, slot, @part, token or whole ds-* component should go away. Deprecate without breaking consumers, minor changeset, Figma removal issue.
 argument-hint: <ds-component + what to deprecate, or issue number>
 allowed-tools: Bash(cat:*)
 ---
@@ -14,7 +14,7 @@ holds the how. The `## Steps` list is also the status board.
 
 `node scripts/playbook-board/board.mjs start ds-deprecate ds-<name>` prints the steps. Then
 start the dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port
-4000); it stays up for the whole run.
+4000, `DS_PORT` overrides); it stays up for the whole run.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 
@@ -42,8 +42,9 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
 
 ### Ship
 
-12. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists ∥ changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-13. gate: approve drafts, then post · if: a PR or issue exists to post to
+12. figma check — `ds-figma-check` · if: `<name>.figma.md` exists ∥ changeset — `ds-github-changeset`
+13. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+14. gate: approve the run and its drafts, then post
 
 ## Notes
 
@@ -68,11 +69,10 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
 - **The reviews are one fan-out**; all findings go to **repair** — one pass.
 - **stories**, after **repair**: the deprecated member leaves controls and examples; its page
   gets a deprecation note with old → new markup.
-- **The ship step is one fan-out.** Figma drift is not a drift check here: the deprecated value
-  is removed from Figma **now**, so new designs stop using it while code still renders it.
-  Dispatch `general-purpose` with the description `figma drift <name>`; `ds-figma-review` treats
-  a `@deprecated` value as expected-absent. Plus one changeset file (minor; its line names the
-  member, its replacement, the removal major and a search-and-replace recipe consumers can
-  run), the PR draft and, from an issue, the reply.
-- **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
-  No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.
+- **Ship.** figma check names the deprecated member as a **removal** in its issue draft; the
+  `/ds-figma` run after the merge drops it from Figma, so new designs stop using it. Plus one
+  changeset file (minor: the member, its replacement, the removal major, a search-and-replace
+  recipe), the PR draft and, from an issue, the reply.
+- **Gate approve the run**: show the changes since the last commit and the drafts under
+  `docs/plans/github/`, the Figma issue among them. Approved: commit, post; no PR or issue yet →
+  `gh pr create --body-file …`.

@@ -1,4 +1,13 @@
-import { DsPage, DsSegment, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsPage,
+  DsSegment,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 const ITEMS = `
   <ds-segment-item value="apple" label="Apple"></ds-segment-item>
@@ -362,6 +371,40 @@ test.describe('native form', () => {
   })
 })
 
+test.describe('item badge', () => {
+  // seam 17
+  test('renders a ds-badge after the label inside the radio name', async ({ page }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail">
+      <ds-segment-item value="inbox" label="Inbox" badge="3" badge-label="3 unread"></ds-segment-item>
+      <ds-segment-item value="sent" label="Sent"></ds-segment-item>
+    </ds-segment>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+
+    await expect(segment.itemBadge('inbox')).toBeVisible()
+    await expect(segment.itemBadge('sent')).toHaveCount(0)
+    await segment.assertBadgeAfterLabel('inbox')
+    await expect(segment.itemInput('inbox')).toHaveAccessibleName(/^Inbox 3 unread/)
+  })
+
+  test('iconOnly: the item aria-label includes the badge label', async ({ page }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail" icon-only>
+      <ds-segment-item value="inbox" label="Inbox" icon="message" badge="3" badge-label="3 unread"></ds-segment-item>
+    </ds-segment>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+
+    await expect(segment.itemInput('inbox')).toHaveAccessibleName(/^Inbox.*3 unread/)
+  })
+
+  test('a 3-digit badge stays inline and never overlaps the label text', async ({ page }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail">
+      <ds-segment-item value="inbox" label="Inbox" badge="120" badge-label="120 unread"></ds-segment-item>
+      <ds-segment-item value="sent" label="Sent"></ds-segment-item>
+    </ds-segment>`)
+
+    await new DsSegment(page.locator('ds-segment')).assertBadgeAfterLabel('inbox')
+  })
+})
+
 test.describe('motion', () => {
   test('focus ring uses the move easing', async ({ page }) => {
     await page.mount(`<ds-segment name="fruits" label="Fruits">${ITEMS}</ds-segment>`)
@@ -376,5 +419,46 @@ test.describe('motion', () => {
       return [getComputedStyle(input!).transitionTimingFunction, move]
     })
     expect(actual).toBe(move)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-segment name="field" label="Label" ${attrs}>${ITEMS}</ds-segment>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="apple"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
   })
 })

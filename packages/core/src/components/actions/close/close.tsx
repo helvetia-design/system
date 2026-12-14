@@ -11,7 +11,14 @@ import {
 } from '@global'
 import { i18nDsClose } from './close.i18n'
 import { BUTTON_COLORS, ButtonColor } from '../button/button.interfaces'
-import { CLOSE_BUTTON_SIZES, CLOSE_SIZES, CloseButtonSize, CloseSize } from './close.interfaces'
+import {
+  CLOSE_ACTIONS,
+  CLOSE_BUTTON_SIZES,
+  CLOSE_SIZES,
+  CloseAction,
+  CloseButtonSize,
+  CloseSize,
+} from './close.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
 
 /**
@@ -48,6 +55,20 @@ export class Close implements DsComponentInterface, DsConfigObserver {
   @Prop({ reflect: true })
   @OneOf(CLOSE_SIZES)
   readonly size?: CloseSize
+
+  /**
+   * What the control does. Picks the accessible name: `close` (default) or `remove`.
+   */
+  @Prop()
+  @OneOf(CLOSE_ACTIONS)
+  readonly action: CloseAction = 'close'
+
+  /**
+   * What the action applies to, appended to the accessible name (e.g. "Remove Auto").
+   */
+  @Prop()
+  @Type('string')
+  readonly subject: string = ''
 
   /**
    * If `true` it supports dark backgrounds.
@@ -114,7 +135,7 @@ export class Close implements DsComponentInterface, DsConfigObserver {
    */
 
   render() {
-    const label = this.closeLabel || i18nDsClose[this.language].close
+    const label = this.closeLabel || [i18nDsClose[this.language][this.action], this.subject].filter(Boolean).join(' ')
 
     if (this.button) {
       return (
