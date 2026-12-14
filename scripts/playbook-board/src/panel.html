@@ -3621,6 +3621,14 @@
         if (state.tab === 'playbooks') render()
       }
       orca.plugin.on('board.changed', show)
+      // Focus moved to another worktree: scripts, graph, playbook catalog and setup belong to it.
+      orca.plugin.on('focus.changed', () => {
+        // These two draw straight away, so only the open tab asks.
+        if (state.tab === 'scripts') loadScripts()
+        if (state.tab === 'graph') loadGraph()
+        loadCatalog()
+        loadSetup()
+      })
       orca.plugin.on('session.changed', payload => {
         state.terminals = payload.terminals
         state.pending = payload.pending

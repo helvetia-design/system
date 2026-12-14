@@ -33,6 +33,7 @@ test('answers every session board of the focused workspace, newest first, and cl
 
   await worker.emit('workspace.changed', { context: null })
   assert.deepEqual(worker.posts.at(-1), { event: 'board.changed', payload: { boards: [] } })
+  assert.ok(worker.posts.some(p => p.event === 'focus.changed'))
   assert.deepEqual(worker.refusals, [])
   await worker.deactivate()
 })

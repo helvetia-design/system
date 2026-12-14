@@ -1,4 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks'
+import { navigate } from '@storybook/addon-links'
 import { Banner, BannerTabs, Footer, UsageExamples } from '../../../../.storybook/blocks'
 import * as BadgeStories from './badge.stories'
 import { BADGE_DOC_CONFIG, getBadgeTabs } from './badge.doc-config'
@@ -14,11 +15,59 @@ import { BADGE_DOC_CONFIG, getBadgeTabs } from './badge.doc-config'
 
 Pick by meaning. Each of the three answers one question.
 
-| Component         | Answers               | Use it for                                                  |
-| ----------------- | --------------------- | ----------------------------------------------------------- |
-| `ds-tag`          | What is it?           | A category, a removable choice, a filter toggle, a box label. |
-| `ds-status-label` | What state?           | "Paid", "Pending", "Overdue". One per item, never clickable. |
-| `ds-badge`        | How many / look here? | A number, a dot or an icon. Never a text status.            |
+<table className="ds-table is-wide">
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Looks like</th>
+      <th>Use it for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="?path=/docs/components-indicators-tag-tag--tag" onClick={e => { e.preventDefault(); navigate({ storyId: 'components-indicators-tag-tag--tag' }) }}><code>ds-tag</code></a></td>
+      <td>
+        <ds-stack>
+          <ds-tag color="primary">Tip</ds-tag>
+          <ds-tag closable color="grey">Apple</ds-tag>
+        </ds-stack>
+      </td>
+      <td>
+        <strong>What is it?</strong>
+        <br />
+        A category, a removable choice, a filter, a box label ("Tip"). Often several.
+      </td>
+    </tr>
+    <tr>
+      <td><a href="?path=/docs/components-indicators-status-label-status-label--status-label" onClick={e => { e.preventDefault(); navigate({ storyId: 'components-indicators-status-label-status-label--status-label' }) }}><code>ds-status-label</code></a></td>
+      <td>
+        <ds-stack>
+          <ds-status-label color="success" icon="check">Paid</ds-status-label>
+          <ds-status-label color="warning" icon="clock">Pending</ds-status-label>
+        </ds-stack>
+      </td>
+      <td>
+        <strong>What state?</strong>
+        <br />
+        "Paid", "Pending", "Overdue", "Bestseller". One per item. Never clickable.
+      </td>
+    </tr>
+    <tr>
+      <td><a href="?path=/docs/components-indicators-badge-badge--badge" onClick={e => { e.preventDefault(); navigate({ storyId: 'components-indicators-badge-badge--badge' }) }}><code>ds-badge</code></a></td>
+      <td>
+        <ds-stack>
+          <ds-badge value="42" label="42 unread"></ds-badge>
+          <ds-badge color="primary" icon="bell" label="New"></ds-badge>
+        </ds-stack>
+      </td>
+      <td>
+        <strong>How many / look here?</strong>
+        <br />
+        A number, a dot or an icon. Never a text status.
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## When to Use
 

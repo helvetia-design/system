@@ -129,5 +129,7 @@ declare module 'orca' {
     'session.changed': { terminals: Record<string, string>; pending: Pending[] }
     /** Posted when .playbook/worktree.json changes (board.mjs `todo`, or another panel). */
     'worktree.changed': { worktree: Worktree }
+    /** Posted when focus moves to another worktree: every tab that reads the worktree's files or terminals reloads. */
+    'focus.changed': Record<string, never>
   }
 }

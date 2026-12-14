@@ -157,7 +157,7 @@ export const SCRIPTS: Script[] = [
     command: 'pnpm run docs',
     icon: 'book',
     group: 'Run',
-    description: 'Build core and serve the docs on port 6006.',
+    description: 'Build core and serve the docs on the first free port from 6006.',
   },
   {
     id: 'toky',

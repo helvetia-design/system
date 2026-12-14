@@ -29351,12 +29351,26 @@
       "dependents": [],
       "dependencies": [
         "ds-icon",
+        "ds-drawer",
         "ds-spinner"
       ],
       "dependencyGraph": {
         "ds-datepicker": [
           "ds-icon",
+          "ds-drawer",
           "ds-spinner"
+        ],
+        "ds-drawer": [
+          "ds-close"
+        ],
+        "ds-close": [
+          "ds-button",
+          "ds-tooltip"
+        ],
+        "ds-button": [
+          "ds-spinner",
+          "ds-icon",
+          "ds-tooltip"
         ]
       },
       "props": [
@@ -30705,6 +30719,18 @@
           "docs": "Gap between day cells in the calendar grid."
         },
         {
+          "name": "--datepicker-calendar-day-height-touch",
+          "docs": "Height of a day cell on touch viewports, where the calendar opens in a drawer."
+        },
+        {
+          "name": "--datepicker-calendar-month-year-height-touch",
+          "docs": "Height of a month or year cell on touch viewports."
+        },
+        {
+          "name": "--datepicker-calendar-nav-height-touch",
+          "docs": "Height of the month/year navigation buttons on touch viewports."
+        },
+        {
           "name": "--datepicker-calendar-day-background-hover",
           "docs": "Background color of a day cell on hover."
         },
@@ -31357,6 +31383,62 @@
           ]
         },
         {
+          "name": "🧩 Component / Datepicker / Calendar / Day / Height / Touch",
+          "cssVarName": "--ds-datepicker-calendar-day-height-touch",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-datepicker-calendar-day-height-touch",
+              "figmaName": "Component / Datepicker / Calendar / Day / Height / Touch"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Datepicker",
+            "Calendar",
+            "Day",
+            "Height",
+            "Touch"
+          ]
+        },
+        {
+          "name": "🧩 Component / Datepicker / Calendar / MonthYear / Height / Touch",
+          "cssVarName": "--ds-datepicker-calendar-monthyear-height-touch",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-datepicker-calendar-monthyear-height-touch",
+              "figmaName": "Component / Datepicker / Calendar / MonthYear / Height / Touch"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Datepicker",
+            "Calendar",
+            "MonthYear",
+            "Height",
+            "Touch"
+          ]
+        },
+        {
           "name": "🧩 Component / Datepicker / Calendar / DayName / Family",
           "cssVarName": "--ds-datepicker-calendar-dayname-family",
           "value": "{🔗 Alias.🔤 Text.Family.Heading}",
@@ -31489,6 +31571,34 @@
             "Calendar",
             "Nav",
             "ActionMargin"
+          ]
+        },
+        {
+          "name": "🧩 Component / Datepicker / Calendar / Nav / Height / Touch",
+          "cssVarName": "--ds-datepicker-calendar-nav-height-touch",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-datepicker-calendar-nav-height-touch",
+              "figmaName": "Component / Datepicker / Calendar / Nav / Height / Touch"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Datepicker",
+            "Calendar",
+            "Nav",
+            "Height",
+            "Touch"
           ]
         },
         {
@@ -31744,6 +31854,16 @@
             "name": "assertToBeDisabled",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "assertDrawerOpen",
+            "params": [],
+            "docs": "Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal."
+          },
+          {
+            "name": "assertDrawerClosed",
+            "params": [],
+            "docs": "Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal. */ async assertDrawerOpen() { const dialog = this.el.locator('ds-drawer dialog') await expect(dialog).toHaveAttribute('open', '') await expect(dialog).toBeVisible() } /** Touch layout: the bottom `ds-drawer` dialog is closed."
           }
         ]
       },
@@ -32569,7 +32689,9 @@
       ],
       "encapsulation": "shadow",
       "dependents": [
-        "ds-hint"
+        "ds-datepicker",
+        "ds-hint",
+        "ds-select"
       ],
       "dependencies": [
         "ds-close"
@@ -32587,7 +32709,13 @@
           "ds-icon",
           "ds-tooltip"
         ],
+        "ds-datepicker": [
+          "ds-drawer"
+        ],
         "ds-hint": [
+          "ds-drawer"
+        ],
+        "ds-select": [
           "ds-drawer"
         ]
       },
@@ -33234,6 +33362,54 @@
             "Drawer",
             "Width",
             "Compact"
+          ]
+        },
+        {
+          "name": "🧩 Component / Drawer / Title / Typo",
+          "cssVarName": "--ds-drawer-title-typo",
+          "value": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.LG}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "nativeValue": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.LG}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-text-family-textfontsize-device-text-size-lgfontweight-alias-text-weight-boldlineheight-alias-text-lineheight-textletterspacing-alias-text-letterspacing-texttextdecoration-alias-text-textdecoration-nonetexttransform-alias-text-texttransform-none",
+              "figmaName": "fontFamily Alias / Text / Family / TextfontSize Device / Text / Size / LGfontWeight Alias / Text / Weight / BoldlineHeight Alias / Text / LineHeight / TextletterSpacing Alias / Text / LetterSpacing / TexttextDecoration Alias / Text / TextDecoration / NonetextTransform Alias / Text / TextTransform / None"
+            },
+            {
+              "cssVar": "--ds-drawer-title-typo",
+              "figmaName": "Component / Drawer / Title / Typo"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Drawer",
+            "Title",
+            "Typo"
+          ]
+        },
+        {
+          "name": "🧩 Component / Drawer / Title / Color",
+          "cssVarName": "--ds-drawer-title-color",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-drawer-title-color",
+              "figmaName": "Component / Drawer / Title / Color"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Drawer",
+            "Title",
+            "Color"
           ]
         }
       ],
@@ -49183,10 +49359,6 @@
       "docs": "Pagination provides navigation controls for moving between pages of content with customizable size, alignment, and layout.",
       "docsTags": [
         {
-          "name": "slot",
-          "text": "- Optional custom content or labels."
-        },
-        {
           "name": "part",
           "text": "navigation - The nav landmark wrapping all pagination controls."
         },
@@ -49792,12 +49964,7 @@
           "docs": "Text transform of the current-page value."
         }
       ],
-      "slots": [
-        {
-          "name": "",
-          "docs": "Optional custom content or labels."
-        }
-      ],
+      "slots": [],
       "parts": [
         {
           "name": "ellipsis",
@@ -60948,13 +61115,27 @@
       "encapsulation": "shadow",
       "dependents": [],
       "dependencies": [
+        "ds-drawer",
         "ds-spinner",
         "ds-icon"
       ],
       "dependencyGraph": {
         "ds-select": [
+          "ds-drawer",
           "ds-spinner",
           "ds-icon"
+        ],
+        "ds-drawer": [
+          "ds-close"
+        ],
+        "ds-close": [
+          "ds-button",
+          "ds-tooltip"
+        ],
+        "ds-button": [
+          "ds-spinner",
+          "ds-icon",
+          "ds-tooltip"
         ]
       },
       "props": [
@@ -63597,6 +63778,33 @@
           ]
         },
         {
+          "name": "🧩 Component / Select / Option / Height / Touch",
+          "cssVarName": "--ds-select-option-height-touch",
+          "value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "nativeValue": "{\"value\":48,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-48",
+              "figmaName": "Global / Dimension / Size / 48"
+            },
+            {
+              "cssVar": "--ds-size-control-fixed",
+              "figmaName": "Alias / Size / Control / Fixed"
+            },
+            {
+              "cssVar": "--ds-select-option-height-touch",
+              "figmaName": "Component / Select / Option / Height / Touch"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Option",
+            "Height",
+            "Touch"
+          ]
+        },
+        {
           "name": "🧩 Component / Select / Optgroup / Typo",
           "cssVarName": "--ds-select-optgroup-typo",
           "value": "{\"fontFamily\":\"{🔗 Alias.🔤 Text.Family.Text}\",\"fontSize\":\"{📱 Device.🔤 Text.Size.Base}\",\"fontWeight\":\"{🔗 Alias.🔤 Text.Weight.Bold}\",\"lineHeight\":\"{🔗 Alias.🔤 Text.LineHeight.Text}\",\"letterSpacing\":\"{🔗 Alias.🔤 Text.LetterSpacing.Text}\",\"textDecoration\":\"{🔗 Alias.🔤 Text.TextDecoration.None}\",\"textTransform\":\"{🔗 Alias.🔤 Text.TextTransform.None}\"}",
@@ -63956,6 +64164,16 @@
             "name": "assertClosed",
             "params": [],
             "docs": ""
+          },
+          {
+            "name": "assertDrawerOpen",
+            "params": [],
+            "docs": "Selects an option the way a user would: opens the dropdown and clicks the option by its visible label (e.g. \"Basel\", not \"ch-bs\"). */ async select(label: string) { await this.open() await this.option(label).click() } /** Selects multiple options by their visible labels (multi-select keeps the dropdown open between clicks). */ async selectMultiple(labels: string[]) { await this.open() for (const label of labels) { await this.option(label).click() } } async search(text: string) { await this.open() await this.searchInput.fill(text) } async clear() { await this.clearButton.click() } /** Asserts the selected label(s): a single string checks the trigger text, an array checks the multi-select chips. */ async assertValue(value: string | string[]) { if (Array.isArray(value)) { await expect(this.chips).toHaveText(value) } else { await expect(this.trigger).toContainText(value) } } async assertToBeDisabled() { await expect(this.trigger).toHaveClass(/ss-disabled/) } async assertOpen() { await expect(this.trigger).toHaveAttribute('aria-expanded', 'true') } async assertClosed() { await expect(this.trigger).toHaveAttribute('aria-expanded', 'false') } /** Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal."
+          },
+          {
+            "name": "assertDrawerClosed",
+            "params": [],
+            "docs": "Selects an option the way a user would: opens the dropdown and clicks the option by its visible label (e.g. \"Basel\", not \"ch-bs\"). */ async select(label: string) { await this.open() await this.option(label).click() } /** Selects multiple options by their visible labels (multi-select keeps the dropdown open between clicks). */ async selectMultiple(labels: string[]) { await this.open() for (const label of labels) { await this.option(label).click() } } async search(text: string) { await this.open() await this.searchInput.fill(text) } async clear() { await this.clearButton.click() } /** Asserts the selected label(s): a single string checks the trigger text, an array checks the multi-select chips. */ async assertValue(value: string | string[]) { if (Array.isArray(value)) { await expect(this.chips).toHaveText(value) } else { await expect(this.trigger).toContainText(value) } } async assertToBeDisabled() { await expect(this.trigger).toHaveClass(/ss-disabled/) } async assertOpen() { await expect(this.trigger).toHaveAttribute('aria-expanded', 'true') } async assertClosed() { await expect(this.trigger).toHaveAttribute('aria-expanded', 'false') } /** Touch layout (< 1024 px): the bottom `ds-drawer` dialog is open and modal. */ async assertDrawerOpen() { const dialog = this.el.locator('ds-drawer dialog') await expect(dialog).toHaveAttribute('open', '') await expect(dialog).toBeVisible() } /** Touch layout: the bottom `ds-drawer` dialog is closed."
           },
           {
             "name": "assertHighlighted",
@@ -65468,7 +65686,23 @@
         },
         {
           "name": "part",
-          "text": "slider - The noUiSlider target element."
+          "text": "inner - The field's outer wrapper element."
+        },
+        {
+          "name": "part",
+          "text": "label - The field's label element."
+        },
+        {
+          "name": "part",
+          "text": "control - The wrapper around the slider."
+        },
+        {
+          "name": "part",
+          "text": "slider - The noUiSlider target element: track, filled connect, handle and value tooltip."
+        },
+        {
+          "name": "part",
+          "text": "description - The description or invalid-text message element below the control."
         }
       ],
       "encapsulation": "shadow",
@@ -66291,8 +66525,24 @@
       ],
       "parts": [
         {
+          "name": "control",
+          "docs": "The wrapper around the slider."
+        },
+        {
+          "name": "description",
+          "docs": "The description or invalid-text message element below the control."
+        },
+        {
+          "name": "inner",
+          "docs": "The field's outer wrapper element."
+        },
+        {
+          "name": "label",
+          "docs": "The field's label element."
+        },
+        {
           "name": "slider",
-          "docs": "The noUiSlider target element."
+          "docs": "The noUiSlider target element: track, filled connect, handle and value tooltip."
         }
       ],
       "customStates": [],
@@ -66468,6 +66718,28 @@
             "Thumb",
             "Color",
             "Ring"
+          ]
+        },
+        {
+          "name": "🧩 Component / Slider / Tooltip / Padding",
+          "cssVarName": "--ds-slider-tooltip-padding",
+          "value": "{\"value\":0.4,\"unit\":\"rem\"}",
+          "nativeValue": "{\"value\":0.4,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-4unitrem",
+              "figmaName": "value0 / 4unitrem"
+            },
+            {
+              "cssVar": "--ds-slider-tooltip-padding",
+              "figmaName": "Component / Slider / Tooltip / Padding"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Slider",
+            "Tooltip",
+            "Padding"
           ]
         },
         {

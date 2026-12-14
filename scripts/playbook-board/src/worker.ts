@@ -266,7 +266,9 @@ export default function activate(orca: OrcaWorkerApi): void {
   }
 
   orca.events.on('workspace.changed', async ({ context }) => {
-    follow(await rootOf(orca, context?.workspaceId))
+    const next = await rootOf(orca, context?.workspaceId)
+    if (next !== root) orca.panels.post('focus.changed', {})
+    follow(next)
   })
 
   orca.events.on('agent.status.changed', ({ sessionId, terminalId }) => {
