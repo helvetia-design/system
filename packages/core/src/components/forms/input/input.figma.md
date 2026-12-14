@@ -169,6 +169,13 @@ props:
     figmaPropertyType: text
     node: TEXT `end text` (characters)
     default: End text
+  # Figma-only (14.12.2026): mirrors the empty description line code renders for label without description (field.util.tsx); set by hand
+  - name: reserve description
+    figmaOnly: true
+    figmaProperty: reserve description
+    figmaPropertyType: boolean
+    default: false
+    node: FRAME `description space` (visible) # spacer in all 80 variants, directly below `control`, before `description`. Height 18 = one description line (12 px × 150 %), bind: false (see tokens). Hidden statically on invalid=true (the description line is already there)
 
 states:
   figmaProperty: state
@@ -250,29 +257,29 @@ variations:
       previewNodeId: 'I8723:2145;2192:7515;2192:5066;8723:2296'
       entries:
         - caption: 'show label'
-          props: { show label: true }
+          props: { show label: true, reserve description: true }
           snapshot: input-basic # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3403'
+          nodeId: '8733:3411' # reserve description on (14.12.2026)
         - caption: 'show label · optional'
-          props: { show label: true, optional: true }
+          props: { show label: true, optional: true, reserve description: true }
           snapshot: input-basic # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3414'
+          nodeId: '8733:3422' # reserve description on (14.12.2026)
         - caption: 'show description'
           props: { show description: true }
           snapshot: input-basic # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3425'
+          nodeId: '8733:3433'
         - caption: 'show start'
           props: { show start: true }
           snapshot: input-slots # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3435'
+          nodeId: '8733:3443'
         - caption: 'show end'
           props: { show end: true }
           snapshot: input-slots # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3444'
+          nodeId: '8733:3452'
         - caption: 'all on'
           props: { show label: true, optional: true, show description: true, show start: true, show end: true }
           snapshot: input-slots # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3453'
+          nodeId: '8733:3461'
 
 # Every variable below exists in DS - Foundation › Design Tokens (variableSetKey b563ad0f28e332283dfe9f2cd63bb13bcc7cc7a0),
 # checked 10.12.2026 by exact name. variableId = Base.tokens.json com.figma.variableId (css-token-lookup.mjs).
@@ -651,6 +658,13 @@ tokens:
       binds: 'Input variant root width',
       bind: false,
       reason: 'no token: #container is width 100% (fills its container, measurements behavior width: fill); 320 is the measured wrapper width, designers stretch the instance',
+    }
+  # representation height, not a token (14.12.2026): the description text uses a literal lineHeight 150 % on fontSize 12 (STRING, unbound), so one description line = 18
+  - {
+      value: 18,
+      binds: 'Input description space height (spacer under control, 80 variants)',
+      bind: false,
+      reason: 'no token: the description text line height is literal 150 % (not bindable); 12 × 1.5 = 18, same as the description frame height',
     }
   # resolved but intentionally unbound (Plugin API can't bind STRING here): …/Typo/LineHeight, …/Typo/TextDecoration,
   # …/Typo/TextTransform, …/Border/BorderStyle — resolved value applied as a literal (PHASE-3-BUILD.md step 3).
