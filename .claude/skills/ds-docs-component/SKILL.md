@@ -112,6 +112,9 @@ Which sections should become story variants?
 
 Wait for user selection before generating anything.
 
+A Material verdict list or gap report for the component: its `adopt` examples are story variants
+and `2-Usage.mdx` gets the migration table — `ds-docs-stories` → Migrating from Angular Material.
+
 ### Step 3 — Write the files
 
 For each of the eight files, follow its template in [REFERENCE.md](REFERENCE.md) exactly —

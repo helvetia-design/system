@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { cp, lstat, mkdir, readdir, readFile, readlink, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const PACKAGE_NAME = '@helvetia-design/skills'
-const SKILL_NAME = 'ds-migrate-from-baloise'
-const USAGE = 'Usage: skills add [--force]\n'
+const DEFAULT_SKILL = 'ds-migrate-from-baloise'
+const USAGE = 'Usage: skills add [<skill>] [--force]\n'
 const MARKER_FILE = '.installed.json'
 const LOCK_FILES = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'npm-shrinkwrap.json']
 
@@ -146,16 +146,16 @@ async function recoverLeftovers(temp: string, backup: string, destination: strin
   }
 }
 
-function formatChanges(changes: Change[], marker: MarkerState['state']): string {
+function formatChanges(changes: Change[], marker: MarkerState['state'], skill: string): string {
   const list = changes.map(change => `  ${change.kind}: ${change.path}`).join('\n')
   const note =
     'These files differ from the new version. This list cannot tell local edits from upstream changes, which happens once per project:'
   const reason =
     marker === 'valid'
-      ? `Local changes found in the installed ${SKILL_NAME} skill:`
+      ? `Local changes found in the installed ${skill} skill:`
       : marker === 'invalid'
-        ? `${MARKER_FILE} in the installed ${SKILL_NAME} skill is invalid. ${note}`
-        : `No ${MARKER_FILE} found in the installed ${SKILL_NAME} skill (installed before this check existed). ${note}`
+        ? `${MARKER_FILE} in the installed ${skill} skill is invalid. ${note}`
+        : `No ${MARKER_FILE} found in the installed ${skill} skill (installed before this check existed). ${note}`
   return `${reason}\n${list}\nRun "skills add --force" to overwrite them.\n`
 }
 
@@ -163,33 +163,36 @@ export async function run(
   argv: string[],
   io: CliIo = { cwd: process.cwd(), stdout: process.stdout, stderr: process.stderr },
 ): Promise<number> {
-  const isAdd = argv[0] === 'add'
-  const force = argv.length === 2 && argv[1] === '--force'
-  if (!isAdd || (argv.length !== 1 && !force)) {
+  const args = argv.slice(1)
+  const force = args.includes('--force')
+  const names = args.filter(arg => arg !== '--force')
+  if (argv[0] !== 'add' || names.length > 1 || names.some(name => name.startsWith('-'))) {
     io.stderr.write(USAGE)
     return 1
   }
 
+  const skill = names[0] ?? DEFAULT_SKILL
   const packageRoot = findPackageRoot(dirname(fileURLToPath(import.meta.url)))
-  const source = join(packageRoot.dir, 'skills', SKILL_NAME)
-  const claudeDir = join(findProjectRoot(io.cwd), '.claude')
-  const destination = join(claudeDir, 'skills', SKILL_NAME)
-  const temp = join(claudeDir, `.${SKILL_NAME}.tmp`)
-  const backup = join(claudeDir, `.${SKILL_NAME}.bak`)
-  const copy = io.copy ?? (async (from, to) => cp(from, to, { recursive: true, force: true }))
-  const swap = io.rename ?? rename
-
-  if (!existsSync(source)) {
-    io.stderr.write(`Skill payload not found at ${source}\n`)
+  const skillsDir = join(packageRoot.dir, 'skills')
+  const source = join(skillsDir, skill)
+  if (!/^[\w-]+$/.test(skill) || !existsSync(source)) {
+    const available = existsSync(skillsDir) ? readdirSync(skillsDir).sort().join(', ') : ''
+    io.stderr.write(`Unknown skill "${skill}". Available skills: ${available}\n`)
     return 1
   }
+  const claudeDir = join(findProjectRoot(io.cwd), '.claude')
+  const destination = join(claudeDir, 'skills', skill)
+  const temp = join(claudeDir, `.${skill}.tmp`)
+  const backup = join(claudeDir, `.${skill}.bak`)
+  const copy = io.copy ?? (async (from, to) => cp(from, to, { recursive: true, force: true }))
+  const swap = io.rename ?? rename
 
   await recoverLeftovers(temp, backup, destination)
 
   if (existsSync(destination) && !force) {
     if (!(await lstat(destination)).isDirectory()) {
       io.stderr.write(
-        `The installed ${SKILL_NAME} path is not a folder:\n  changed: .\nRun "skills add --force" to overwrite it.\n`,
+        `The installed ${skill} path is not a folder:\n  changed: .\nRun "skills add --force" to overwrite it.\n`,
       )
       return 1
     }
@@ -198,7 +201,7 @@ export async function run(
     const baseline = marker.state === 'valid' ? marker.files : await hashDirectory(source)
     const changes = diffHashes(baseline, installed)
     if (changes.length > 0) {
-      io.stderr.write(formatChanges(changes, marker.state))
+      io.stderr.write(formatChanges(changes, marker.state, skill))
       return 1
     }
   }
@@ -232,7 +235,7 @@ export async function run(
     await rm(temp, RM_OPTIONS)
   }
 
-  io.stdout.write(`Copied ${SKILL_NAME} to ${destination}\n`)
+  io.stdout.write(`Copied ${skill} to ${destination}\n`)
   return 0
 }
 

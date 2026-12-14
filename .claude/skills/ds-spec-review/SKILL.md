@@ -16,6 +16,10 @@ order of authority: the brief's `## Gate decisions`, the plan(s), the ADR, the i
 (`gh issue view <N>`). A source the dispatch does not name but the component's
 `docs/plans/components/<name>-*.md` holds counts too.
 
+A `### Material` list under the brief's `## Gate decisions` (ADR 0040): every `adopt` line is a
+requirement — the feature built and tested, an adopted example present as a `visual.html`
+section. A `later` or `never` line found built in the diff is scope creep.
+
 ## Review
 
 1. Read the spec sources. List every requirement as one line: behavior, API, a11y, touch, docs.

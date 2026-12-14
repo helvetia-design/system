@@ -1,0 +1,74 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  Footer,
+  StoryHeading,
+} from '../../../../.storybook/blocks'
+import * as StatusLabelStories from './status-label.stories'
+import { STATUS_LABEL_DOC_CONFIG, getStatusLabelTabs } from './status-label.doc-config'
+
+<Meta title="Components/Indicators/Status-label/Variants/Overview" name="Overview" />
+<StoryHeading of={StatusLabelStories.Basic} hidden></StoryHeading>
+<Banner label={'Variants'} section={STATUS_LABEL_DOC_CONFIG.section} color={STATUS_LABEL_DOC_CONFIG.color} />
+<BannerTabs of={StatusLabelStories} tabs={getStatusLabelTabs('variants')} />
+
+{/* STORIES */}
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={StatusLabelStories.Basic}></StoryHeading>
+
+A fully round label with an optional leading `icon` and the status text. Without a `color` it renders `grey`.
+
+<CanvasWithCodePen of={StatusLabelStories.Basic} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={StatusLabelStories.ColorsApps}></StoryHeading>
+
+The app colors `grey`, `info`, `success`, `warning` and `danger` use a light tint with dark text. Pair each with an icon, so the state does not rely on color alone.
+
+<CanvasWithCodePen of={StatusLabelStories.ColorsApps} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={StatusLabelStories.ColorsWebsite}></StoryHeading>
+
+The website colors are `purple`, `red`, `yellow` and `green` in a `-light` and a `-dark` tone, plus `primary-dark`. Use them for highlights such as "Bestseller".
+
+<CanvasWithCodePen of={StatusLabelStories.ColorsWebsite} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={StatusLabelStories.Sizes}></StoryHeading>
+
+`xs`, `sm` and `base` (default). There is no `lg` size.
+
+<CanvasWithCodePen of={StatusLabelStories.Sizes} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={StatusLabelStories.IconOnly}></StoryHeading>
+
+An icon-only status label is a circle. It needs the `label` prop, which screen readers read instead of the text.
+
+<CanvasWithCodePen of={StatusLabelStories.IconOnly} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={StatusLabelStories.BadgeSlot}></StoryHeading>
+
+The `badge` slot pins one icon-only `ds-badge` to the top-right corner. Use `sm` on a `base` label and `xs` on an `sm` label. A dot badge is not allowed here.
+
+<CanvasWithCodePen of={StatusLabelStories.BadgeSlot} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={StatusLabelStories.Truncated}></StoryHeading>
+
+Text never wraps. When it does not fit, it ends with an ellipsis, the label becomes focusable and a tooltip shows the full text on hover and focus.
+
+<CanvasWithCodePen of={StatusLabelStories.Truncated} />
+
+<Footer />

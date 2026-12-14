@@ -5,6 +5,7 @@ export const CARD_IMAGE_TEASERS = ['wide-left', 'wide-center', 'wide-right'] as 
 export const CARD_ACTIONS_ALIGNMENTS = ['right', 'center', 'left'] as const
 export const CARD_FOOTER_POSITIONS = ['right', 'center', 'left'] as const
 export const CARD_HEADER_DIRECTIONS = ['row', 'column'] as const
+export const CARD_LABEL_POSITIONS = ['left', 'center', 'right'] as const
 export const CARD_SPACES = ['sm', 'lg'] as const
 export const CARD_COLORS = [
   'primary',
@@ -27,5 +28,6 @@ export type CardFooterPosition = (typeof CARD_FOOTER_POSITIONS)[number]
 export type CardHeaderDirection = (typeof CARD_HEADER_DIRECTIONS)[number]
 export type CardButtonElementType = ButtonElementType
 export type CardButtonTarget = ButtonTarget
+export type CardLabelPosition = (typeof CARD_LABEL_POSITIONS)[number]
 export type CardSpace = (typeof CARD_SPACES)[number]
 export type CardColor = (typeof CARD_COLORS)[number]

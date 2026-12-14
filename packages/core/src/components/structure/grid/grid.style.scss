@@ -226,6 +226,8 @@
     &.mobile\:is-offset-three-fifths {
       @include ltr-property('margin', 60%, false);
     }
+    // TODO(#457): remove the deprecated mobile-offset-four-fifths selector in 1.0.0
+    &.mobile\:is-offset-four-fifths,
     &.mobile\-offset-four-fifths {
       @include ltr-property('margin', 80%, false);
     }
