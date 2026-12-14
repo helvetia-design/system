@@ -119,7 +119,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   readonly disabled: boolean = false
 
   /**
-   * If `true` the component gets a invalid red style.
+   * If `true` the component gets a invalid red style. On dark backgrounds, combine it with `inverted` for a danger color readable there.
    */
   @Prop()
   @Type('boolean')

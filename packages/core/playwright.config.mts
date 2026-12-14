@@ -97,6 +97,8 @@ export default defineConfig({
       threshold: 0.1,
     },
   },
+  /* Split shards by test, not file, so they balance. */
+  fullyParallel: true,
   forbidOnly: profile.forbidOnly,
   maxFailures: 0,
   /* Test retries help catch flaky tests on CI */

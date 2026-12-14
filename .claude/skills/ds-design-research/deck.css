@@ -2,7 +2,7 @@
    Copy to project/deck.css of the new deck, then:
    KEEP   the deck frame: :root tokens, section, h1-h3, p, .eyebrow, .lead, .bg, .panel,
           .card, .pairs (cover), .opts/.opt/.crit/.dots/.verdict/.badge (comparison),
-          .ax* (a11y grid), .tiers, .kp (key points).
+          .ax* (a11y grid), .tiers, .kp (key points), .risks.
    SWAP   the component blocks (toast, snackbar, notification, hint) for the component in
           scope; they show how a ds-* component is redrawn with token values.
    ADD    new rules under your own class prefix: short names here (.warn, .card, .ic, .x, .b, .t)
@@ -1033,6 +1033,16 @@ p {
 .kp .card p {
   font-size: 24px;
   line-height: 1.45;
+}
+/* risks and revisit trigger, under the breaking-change cards */
+.risks {
+  margin-top: 24px;
+  font-size: 24px;
+  line-height: 1.4;
+}
+.risks b {
+  font-family: 'Baloise Create Text Bold', Arial, sans-serif;
+  font-weight: 400;
 }
 
 /* a11y contrast grid */

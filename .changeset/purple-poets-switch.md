@@ -1,8 +1,6 @@
 ---
-'@helvetia-design/core': patch
+'@helvetia-design/core': minor
 ---
 
-**accordion-list**: The panel of each row no longer has `role="region"`, so screen readers list fewer landmarks. Tests that query `getByRole('region')` for a row's content must change.
-**accordion-list**: The documented marker values, parts and default slot now match what the row renders.
-**accordion/accordion-list**: A disabled accordion or row now shows greyed-out text and marker and no longer reacts to hover or press styling.
-**accordion**: In button mode, a disabled accordion now looks disabled.
+**accordion-list**: ⚠️ Row panels no longer have `role="region"`; update tests that find a row's content with `getByRole('region')`.
+**accordion**: Disabled accordions and accordion-list rows look disabled, also in button mode, and ignore hover and press.

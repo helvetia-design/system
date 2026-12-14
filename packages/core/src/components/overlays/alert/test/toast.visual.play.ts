@@ -1,7 +1,7 @@
 import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
 
 const TAG = 'toast'
-const VARIANTS = ['basic', 'variants', 'colors']
+const VARIANTS = ['basic', 'variants', 'colors', 'inverted-surface']
 
 const image = screenshot(TAG)
 

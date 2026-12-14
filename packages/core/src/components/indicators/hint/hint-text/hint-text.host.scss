@@ -1,0 +1,18 @@
+@use '../../../../reset';
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+
+// Links in the body sit on ds-hint's dark surface. --_hint-color-link is inherited from ds-hint.
+:host {
+  display: contents;
+}
+
+::slotted(a) {
+  color: var(--_hint-color-link);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+::slotted(a:focus-visible) {
+  @include focus-inverted-shadow;
+  outline: none;
+}
