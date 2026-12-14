@@ -1,5 +1,5 @@
 ---
-'@helvetia-design/tokens': minor
+'@helvetia-design/core': minor
 ---
 
-**radio**: Add `--ds-radio-tile-hint-reserve`, the space a radio tile keeps free at its inline end for its hint.
+**tokens**: New `--ds-radio-tile-hint-reserve` token sets the space a radio tile keeps free for its hint.

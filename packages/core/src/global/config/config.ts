@@ -171,7 +171,7 @@ export class Config {
   attach(observer: DsConfigObserver): void {
     const isExist = this._observers.includes(observer)
     if (isExist) {
-      return console.log('Subject: Observer has been attached already.')
+      return
     }
 
     this._observers.push(observer)
@@ -181,7 +181,7 @@ export class Config {
   detach(observer: DsConfigObserver): void {
     const observerIndex = this._observers.indexOf(observer)
     if (observerIndex === -1) {
-      return console.log('Subject: Nonexistent observer.')
+      return
     }
 
     this._observers.splice(observerIndex, 1)
@@ -190,7 +190,7 @@ export class Config {
   attachComponent(observer: DsConfigObserver): void {
     const isExist = this._componentObservers.includes(observer)
     if (isExist) {
-      return console.log('Subject: Observer has been attached already.')
+      return
     }
 
     this._componentObservers.push(observer)
@@ -200,7 +200,7 @@ export class Config {
   detachComponent(observer: DsConfigObserver): void {
     const observerIndex = this._componentObservers.indexOf(observer)
     if (observerIndex === -1) {
-      return console.log('Subject: Nonexistent observer.')
+      return
     }
 
     this._componentObservers.splice(observerIndex, 1)

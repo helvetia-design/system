@@ -14,6 +14,8 @@ import {
 } from '@utils'
 import { AlertComponent } from '../alert-container.interfaces'
 import { createAlertId } from '../alert-id'
+import { alertState } from '../alert-state'
+import { i18nDsAlertState } from '../alert-state.i18n'
 import { getAlertIconName, getAlertSvg } from '../alert-icon'
 import {
   SNACKBAR_COLORS,
@@ -286,6 +288,8 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
     const iconName = getAlertIconName(this.icon, this.color)
     const svgContent = getAlertSvg(this.svg)
+    const state = alertState(this.color)
+    const stateWord = this.color === undefined ? '' : state && i18nDsAlertState[this.language][state]
     const { showNotification, headingSeparator } = i18nDsSnackbar[this.language]
     const showNotificationLabel = hasValue(this.heading)
       ? `${showNotification}${headingSeparator}${this.heading}`
@@ -307,29 +311,37 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
         {/* Mobile                                */}
         {/* --------------------------------------*/}
         {this.isMobile && !this.mobileOpenState && (
-          <ds-button
+          <button
             id="mobile-button"
-            color={this.color}
-            square={true}
-            icon={iconName}
-            a11yLabel={showNotificationLabel}
+            type="button"
+            aria-label={stateWord ? `${stateWord}: ${showNotificationLabel}` : showNotificationLabel}
             onClick={this.expand}
-          ></ds-button>
+          >
+            {svgContent ? (
+              <ds-brand-icon svg={svgContent} size="sm" aria-hidden="true"></ds-brand-icon>
+            ) : (
+              <ds-icon name={iconName} aria-hidden="true"></ds-icon>
+            )}
+          </button>
         )}
         {/* --------------------------------------*/}
         {/* Icon                                  */}
         {/* --------------------------------------*/}
-        {!svgContent && <ds-icon part="icon" id="icon" name={iconName} color={this.color} size={'md'}></ds-icon>}
+        {!svgContent && <ds-icon part="icon" id="icon" name={iconName} size={'md'}></ds-icon>}
         {svgContent && <ds-brand-icon id="icon" part="icon" svg={svgContent} size={'sm'}></ds-brand-icon>}
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
         <div part="content" id="content" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">
-          {this.heading && <Heading part="heading">{this.heading}</Heading>}
-          <span part="message">
-            {this.message}
-            <slot></slot>
-          </span>
+          {/* children appear only after load so the live region is announced when they are inserted */}
+          {this.didLoad && stateWord && <span class="sr-only">{stateWord}: </span>}
+          {this.didLoad && this.heading && <Heading part="heading">{this.heading}</Heading>}
+          {this.didLoad && (
+            <span part="message">
+              {this.message}
+              <slot></slot>
+            </span>
+          )}
         </div>
         {/* --------------------------------------*/}
         {/* Action Button                         */}

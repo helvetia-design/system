@@ -1,4 +1,5 @@
-import { arrow, autoUpdate, flip, offset, shift } from '@floating-ui/dom'
+import { arrow, autoUpdate, flip, hide, limitShift, offset, shift } from '@floating-ui/dom'
+import { cornerRadius, tetherOffset } from '../popup-tether'
 import {
   Component,
   Element,
@@ -503,12 +504,19 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     const { middlewareData } = await positionFloating(trigger, this.panelEl, {
       placement: this.placement,
       middleware: [
-        dsBrowser.hasWindow && !window.frameElement ? shift() : undefined,
-        flip(),
+        // floating-ui order: offset → flip → shift → arrow → hide
         offset(this.offset),
-        this.arrow && this.arrowEl ? arrow({ element: this.arrowEl }) : undefined,
+        flip(),
+        // limitShift keeps the panel tethered to the trigger, so it never slides away from its arrow
+        dsBrowser.hasWindow && !window.frameElement
+          ? shift({ limiter: limitShift({ offset: tetherOffset(this.panelEl, this.arrowEl) }) })
+          : undefined,
+        this.arrow && this.arrowEl ? arrow({ element: this.arrowEl, padding: cornerRadius(this.panelEl) }) : undefined,
+        hide(),
       ],
     })
+    // trigger scrolled out of view or clipped: hide the panel instead of leaving it floating alone
+    this.panelEl.style.visibility = middlewareData.hide?.referenceHidden ? 'hidden' : ''
 
     if (this.arrow && this.arrowEl && middlewareData.arrow) {
       const { x: ax, y: ay } = middlewareData.arrow

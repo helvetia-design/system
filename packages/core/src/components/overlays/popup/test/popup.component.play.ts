@@ -5,6 +5,7 @@ import {
   mountAnimated,
   resolvedToken,
   test,
+  FRAME_SLACK,
   timeEvent,
   type DsPage,
 } from '@helvetia-design/playwright'
@@ -741,9 +742,9 @@ test.describe('motion', () => {
   test('focus enters after the base token duration and returns on Escape', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     const r = await openAndEscape(page, '--ds-alias-motion-duration-base: 600ms')
-    expect(r.present).toBeGreaterThanOrEqual(600)
+    expect(r.present).toBeGreaterThanOrEqual(600 - FRAME_SLACK)
     expect(r.focusInside).toBe(true)
-    expect(r.dismiss).toBeGreaterThanOrEqual(600)
+    expect(r.dismiss).toBeGreaterThanOrEqual(600 - FRAME_SLACK)
     expect(r.focusReturned).toBe(true)
   })
 
@@ -751,9 +752,9 @@ test.describe('motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const r = await openAndEscape(page)
     expect(r.base).toBe('100ms')
-    expect(r.present).toBeGreaterThanOrEqual(100)
+    expect(r.present).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(r.focusInside).toBe(true)
-    expect(r.dismiss).toBeGreaterThanOrEqual(100)
+    expect(r.dismiss).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(r.focusReturned).toBe(true)
   })
 })

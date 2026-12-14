@@ -1,6 +1,7 @@
 ---
 name: ds-test-screenshots
-description: Post the /update-screenshots bot command as a PR comment to re-baseline visual regression snapshots for one or more components. User-invoked only — never trigger this proactively.
+description: Post the /update-screenshots bot command as a PR comment to re-baseline visual regression snapshots for one or more components. User-invoked only.
+disable-model-invocation: true
 ---
 
 # ds-test-screenshots

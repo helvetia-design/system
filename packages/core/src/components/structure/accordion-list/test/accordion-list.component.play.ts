@@ -1,4 +1,13 @@
-import { DsAccordion, DsAccordionList, DsList, E2ELocator, expect, test } from '@helvetia-design/playwright'
+import {
+  DsAccordion,
+  DsAccordionList,
+  DsList,
+  E2ELocator,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  test,
+} from '@helvetia-design/playwright'
 
 const row = (group = '', open = false) => `
   <ds-accordion-list ${group ? `group="${group}"` : ''} ${open ? 'open' : ''}>
@@ -387,4 +396,26 @@ test.describe('component', () => {
       await expect(rowAt(page, 0).marker).toHaveClass(/has-marker-plus/)
     })
   })
+})
+
+test.describe('inverted surface', () => {
+  const PROPS = ['color', '--_accordion-list-color-border-base', '--mod-accordion-focus']
+  const CASES: [string, string, string][] = [
+    [
+      'base',
+      `<ds-accordion-list id="auto"><ds-accordion label="A">B</ds-accordion></ds-accordion-list>`,
+      `<ds-accordion-list id="ref" inverted><ds-accordion label="A">B</ds-accordion></ds-accordion-list>`,
+    ],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+  }
 })

@@ -138,6 +138,10 @@ const TEXT_SHADOW_PATHS = new Set([
   '🔗 Alias.🔤 Text.Shadow.Elevated',
   '🧩 Component.Heading.Shadow',
   '🧩 Component.Text.Shadow',
+  // filter: drop-shadow() has no spread term either
+  '🌐 Global.🗂️ Elevation.DropShadow.4',
+  '🔗 Alias.🌓 Shadow.Drop.Elevated',
+  '🧩 Component.Hint.Shadow',
 ])
 
 const isTextShadowPath = (path: string[] | undefined): boolean =>

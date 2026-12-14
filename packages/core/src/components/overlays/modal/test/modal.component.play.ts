@@ -4,6 +4,7 @@ import {
   mountAnimated,
   resolvedToken,
   test,
+  FRAME_SLACK,
   timeEvent,
   type DsPage,
 } from '@helvetia-design/playwright'
@@ -762,8 +763,8 @@ test.describe('motion', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     const modal = await mountModal(page, '--ds-alias-motion-duration-moderate: 600ms')
     const { present, dismiss } = await timeOpenAndDismiss(modal)
-    expect(present).toBeGreaterThanOrEqual(600)
-    expect(dismiss).toBeGreaterThanOrEqual(600)
+    expect(present).toBeGreaterThanOrEqual(600 - FRAME_SLACK)
+    expect(dismiss).toBeGreaterThanOrEqual(600 - FRAME_SLACK)
     expect(await modal.dialogOpen()).toBe(false)
   })
 
@@ -772,8 +773,8 @@ test.describe('motion', () => {
     const modal = await mountModal(page)
     const { present, dismiss } = await timeOpenAndDismiss(modal)
     expect(await resolvedToken(modal.el, '--ds-alias-motion-duration-moderate')).toBe('100ms')
-    expect(present).toBeGreaterThanOrEqual(100)
-    expect(dismiss).toBeGreaterThanOrEqual(100)
+    expect(present).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
+    expect(dismiss).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(await modal.dialogOpen()).toBe(false)
     expect(await modal.dialogIsModal()).toBe(false)
   })

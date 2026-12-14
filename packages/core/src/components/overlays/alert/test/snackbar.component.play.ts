@@ -33,6 +33,14 @@ test.describe('component', () => {
 
     expect(spy).toHaveReceivedEventTimes(1)
   })
+
+  test('should size the action and close buttons to their content from tablet up', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 600 })
+    const group = (await page.locator('ds-snackbar #action').boundingBox())!
+    const close = (await page.locator('ds-snackbar #action ds-close').boundingBox())!
+
+    expect(close.width).toBeLessThan(group.width / 2)
+  })
 })
 
 test.describe('timed snackbar', () => {
@@ -120,7 +128,7 @@ test.describe('mobile', () => {
     await page.mount(`<ds-snackbar heading="My Snackbar" closable>Content</ds-snackbar>`)
     const component = new DsSnackbar(page.locator('ds-snackbar'))
 
-    await component.expandButton.locator('button').focus()
+    await component.expandButton.focus()
     await page.keyboard.press('Enter')
 
     await expect(component.expandButton).toHaveCount(0)
@@ -143,6 +151,48 @@ test.describe('mobile', () => {
     await page.mount(`<ds-root language="fr"><ds-snackbar heading="My Snackbar">Content</ds-snackbar></ds-root>`)
 
     await expect(page.getByRole('button', { name: 'Afficher la notification : My Snackbar' })).toBeVisible()
+  })
+
+  test('should render the collapsed button as a square tile with the mobile button tokens', async ({ page }) => {
+    await page.mount(`<ds-snackbar heading="My Snackbar" color="warning">Content</ds-snackbar>`)
+    const px = (name: string) =>
+      page.evaluate(n => {
+        const probe = document.createElement('span')
+        probe.style.width = `var(--ds-snackbar-${n})`
+        document.body.append(probe)
+        const w = parseFloat(getComputedStyle(probe).width)
+        probe.remove()
+        return w
+      }, name)
+    const box = (await page.locator('ds-snackbar').boundingBox())!
+    const icon = (await page.locator('ds-snackbar #mobile-button ds-icon').boundingBox())!
+
+    expect(box.width).toBe(await px('mobile-button-size'))
+    expect(box.height).toBe(box.width)
+    expect(icon.width).toBe(await px('mobile-button-icon-size'))
+    expect(icon.y + icon.height / 2).toBe(box.y + box.height / 2)
+  })
+
+  test('should shrink the brand icon to fit the square collapsed button', async ({ page }) => {
+    await page.mount(
+      `<ds-snackbar heading="H" svg='<svg viewBox="0 0 8 8"><path d="M0 0h8v8z"/></svg>'>M</ds-snackbar>`,
+    )
+    const tile = (await page.locator('ds-snackbar').boundingBox())!
+    const icon = (await page.locator('ds-snackbar #mobile-button ds-brand-icon').boundingBox())!
+
+    expect(tile.height).toBe(tile.width)
+    expect(icon.height).toBeLessThan(tile.height)
+    expect(icon.width).toBe(icon.height)
+    expect(icon.width).toBe(
+      await page.evaluate(() => {
+        const probe = document.createElement('span')
+        probe.style.width = 'var(--ds-snackbar-mobile-button-brand-icon-size)'
+        document.body.append(probe)
+        const w = parseFloat(getComputedStyle(probe).width)
+        probe.remove()
+        return w
+      }),
+    )
   })
 
   test('should expose the message to assistive technology while collapsed', async ({ page }) => {
@@ -259,5 +309,41 @@ test.describe('icon', () => {
     expect(svg).not.toContain('onload')
     expect(svg).not.toContain('<script')
     expect(await page.evaluate(() => (window as any).__pwned)).toBeUndefined()
+  })
+})
+
+test.describe('state icon', () => {
+  const ICONS = { info: 'info-circle', success: 'check-circle', warning: 'alert-triangle', danger: 'alert-octagon' }
+  for (const [color, icon] of Object.entries(ICONS)) {
+    test(`should render ${icon} for color ${color}`, async ({ page }) => {
+      await page.mount(`<ds-snackbar heading="H" color="${color}">Message</ds-snackbar>`)
+
+      await expect(page.locator('ds-snackbar #icon')).toHaveAttribute('name', icon)
+    })
+  }
+
+  test('should render a brand icon for the svg prop', async ({ page }) => {
+    await page.mount(
+      `<ds-snackbar heading="H" color="info" svg='<svg viewBox="0 0 8 8"><path d="M0 0h8v8z"/></svg>'>M</ds-snackbar>`,
+    )
+
+    await expect(page.locator('ds-snackbar ds-brand-icon#icon')).toHaveCount(1)
+    await expect(page.locator('ds-snackbar ds-icon#icon')).toHaveCount(0)
+  })
+})
+
+test.describe('state word', () => {
+  test('should name the collapsed mobile button with the state word first', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.mount(`<ds-snackbar heading="Gespeichert" color="success">Content</ds-snackbar>`)
+
+    await expect(page.getByRole('button', { name: 'Erfolg: Benachrichtigung anzeigen: Gespeichert' })).toBeVisible()
+  })
+
+  test('should fall back to the word plus the localised text without heading', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.mount(`<ds-root language="en"><ds-snackbar color="warning">Content</ds-snackbar></ds-root>`)
+
+    await expect(page.getByRole('button', { name: 'Warning: Show notification' })).toBeVisible()
   })
 })

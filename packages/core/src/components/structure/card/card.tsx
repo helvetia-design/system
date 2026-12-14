@@ -76,7 +76,8 @@ export class Card implements DsComponentInterface {
   readonly imageTeaser?: CardImageTeaser = undefined
 
   /**
-   * If `true` the card background color becomes blue.
+   * If `true` the card background color becomes blue, like `color="primary"`.
+   * DS components inside switch to their inverted look by themselves.
    */
   @Prop()
   @Type('boolean')

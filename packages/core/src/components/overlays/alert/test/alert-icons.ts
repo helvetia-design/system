@@ -1,9 +1,9 @@
 export const COLOR_ICONS = [
-  ['primary', 'bell'],
-  ['info', 'information'],
-  ['success', 'check'],
-  ['warning', 'alert'],
-  ['danger', 'alert'],
+  ['primary', 'info-circle'],
+  ['info', 'info-circle'],
+  ['success', 'check-circle'],
+  ['warning', 'alert-triangle'],
+  ['danger', 'alert-octagon'],
 ] as const
 
 export const UNSAFE_SVG =
