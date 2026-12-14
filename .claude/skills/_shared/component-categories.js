@@ -25,4 +25,16 @@ function resolveComponentPath(repoRoot, componentName) {
   return undefined
 }
 
-module.exports = { CATEGORIES, resolveComponentPath }
+/** A sub-component folder inside a family (`tab` in `navigation/tabs/tab/`), or undefined. */
+function resolveSubComponentPath(repoRoot, componentName) {
+  for (const parent of familyParents(repoRoot)) {
+    for (const family of fs.readdirSync(parent.dir, { withFileTypes: true })) {
+      if (!family.isDirectory()) continue
+      const candidate = path.join(parent.dir, family.name, componentName)
+      if (fs.existsSync(path.join(candidate, `${componentName}.tsx`))) return candidate
+    }
+  }
+  return undefined
+}
+
+module.exports = { CATEGORIES, resolveComponentPath, resolveSubComponentPath }

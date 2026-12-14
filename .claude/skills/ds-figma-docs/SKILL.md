@@ -1,12 +1,17 @@
 ---
 name: ds-figma-docs
-description: Build a component's Figma doc frame — 👉 Copy me (always), 📐 Anatomy (labeled @part diagram), 📏 Measurements (measured on the dev server, token-bound). Run after ds-figma-review, sections in this order.
+description: Build a component's Figma doc frame — 👉 Copy me (always), 📐 Anatomy (labeled @part diagram), 📏 Measurements (from the triage ds-figma-map recorded, token-bound). Run after ds-figma-review, sections in this order.
 ---
 
 # ds-figma-docs
 
 The three sections of the documentation frame, in order. Each keeps its own checkpoint line in
 `<name>.figma.md`; stop for the human at each.
+
+**Isolated run:** dispatched by `ds-figma` (`figma docs`, after `figma review`), this skill has
+no human to ask. Every stop follows `ds-figma-build/SKILL.md` → "Isolated run": the checkpoint
+line stays, the "Confirm" steps below go on, and the playbook gate **approve the Figma sections**
+approves all three.
 
 ## Copy me
 
@@ -28,15 +33,16 @@ After `ds-figma-review` returns `pass`, before Anatomy.
 without it has an empty bordered placeholder where the one thing a designer actually drags out
 should be.
 
-### Phase 1: Find the placeholder
+### Find the placeholder
 
 Fill the existing `Section` whose `Title` is `kind=copy-me` (`Default` variant) in the cloned
 frame's `body` › `Documentation` column. **Do not create a new `Section`.**
 
 No `kind=copy-me` placeholder ⇒ hard stop and ask. The Variations section directly below it was
-filled in Phase 3 — leave it where it is.
+filled by `ds-figma-build`'s fan-out (`PHASE-3-BUILD-SET.md` → "Variations") — leave it where
+it is.
 
-### Phase 2: Insert the instance
+### Insert the instance
 
 One `variant.createInstance()` of the finished component set's **default variant**, inserted
 directly into the `Preview`'s slot — no further nesting.
@@ -54,7 +60,7 @@ For a **family**, this is the **owner's** default variant only, slots keeping th
 fill. Sub-components get no Copy me of their own
 ([`conventions/families.md`](../ds-figma-build/conventions/families.md) §2).
 
-### Phase 3: Confirm
+### Confirm
 
 Iterate with the human in Figma before moving on — same discipline as every other section.
 
@@ -91,12 +97,12 @@ styling surface — a consumer can target each one. So:
 - **A component with no `@part` tags has no anatomy.** Delete the template's Anatomy placeholder
   rather than leaving an empty bordered box, and say you did.
 
-### Phase 1: Structure
+### Structure
 
 `Section` `Flat`, with one nested `Default` `Preview` inside the outer slot holding both the
 diagram and the legend. Never resize the `Preview` itself — it hugs its content.
 
-### Phase 2: Diagram
+### Diagram
 
 A default-variant **instance** (never a detached copy) with numbered callouts pointing at each
 part. Point at what the part actually is: if `part="label"` is the text node, the callout lands
@@ -108,9 +114,9 @@ see. State which variant you chose and why.
 
 A part with no visible boundary of its own (a header row, a content region — `ds-steps`,
 `ds-accordion`) gets a purple dashed `outline-<letter>` on its box, so it's clear what the marker
-labels. Details in Phase 7, step 2.
+labels. Details in `PHASE-7-DOCUMENT-ANATOMY.md`, step 2.
 
-### Phase 3: Legend
+### Legend
 
 One entry per part: the number, the `part` name exactly as it appears in the tag, and one line
 saying what it is and whether it is always present or conditional.
@@ -119,7 +125,7 @@ Copy each description verbatim from the `@part` JSDoc — Storybook's `Component
 that, so both surfaces say the same thing. Do not reword it here; a description that needs
 changing is a code finding for the build step.
 
-### Phase 4: Confirm
+### Confirm
 
 Stop and let the human approve the Anatomy section in Figma before moving on.
 
@@ -155,30 +161,15 @@ changes.
 Developers already get every exact value from Dev Mode and the tokens. The reader here is a
 **designer**, so limits and behavior matter more than exhaustive numbers.
 
-### Phase 1: Measure
+### Read the triage
 
-**Numbers come from the browser; groups come from the SCSS.**
+**No new measurement and no new triage.** `ds-figma-map` measured the rendered component once and
+the triage was confirmed there; it is in `<name>.figma.md` → `measurements:` (value, group, token,
+proposal per row). Draw exactly the rows with `show: drawn` or `table`. A row with no token behind
+a shown value is a `ds-tokens-manage` handoff. A `measurements:` block that is missing or has a
+row without a value is a blocker for `ds-figma-map`, not something to measure here.
 
-The dev server is the playbook's (`pnpm start:test`, port 4000): never start or stop it; none
-running → `BLOCKED`. Measure the rendered component — computed styles and box
-model — so derived and inherited values are exact. Read the SCSS only to decide _why_ a value
-exists, which is what assigns its group (fixed / inner spacing / limit / behavior / derived).
-
-Never transcribe a number from the SCSS as if it were the rendered value; a token can be
-overridden up the cascade and `rem` resolves against the root.
-
-### Phase 2: Triage
-
-Classify every measured value into exactly one group and apply that group's default proposal.
-Only the rows the convention marks "ask" go to the human — don't re-litigate the defaults.
-
-Then **stop and get the triage confirmed** before drawing anything. Drawing is the expensive
-part; agreeing the list is cheap.
-
-Match every value kept back to the token it came from. A shown value with no token behind it is
-a `ds-tokens-manage` handoff.
-
-### Phase 3: Build
+### Build
 
 `Section` `Flat` with up to three stacked nested `Default` `Preview`s — drawing, sizes table,
 behavior. The template placeholder already holds a worked example (`drawn-spec`, `sizes-table`,
@@ -191,12 +182,21 @@ behavior. The template placeholder already holds a worked example (`drawn-spec`,
 - **Behavior card** — content-driven components only (what happens when content grows, wraps,
   truncates, or hits a limit).
 
-### Phase 4: Confirm
+### Confirm
 
 Stop and let the human approve the Measurements section in Figma.
 
 Once approved, the component is in Figma: set its **Figma** cell in `docs/component-status.md`
-to ✅ for every family member that has a row. Change no other cell or row.
+to ✅ for every family member that has a row. Change no other cell or row. **An isolated run does
+not write it** — nobody has approved yet. Name the write in the hand-back (file, rows, ✅) as the
+main session's job after the gate **approve the Figma sections**.
+
+### Re-check the drawings
+
+Once Anatomy and Measurements exist, re-run `PHASE-4-VALIDATE.md` check 6f (drawings still fit
+their instances), which the review marked `n/a` before the drawings existed. Write the result into
+`<name>.figma-validation.md`; a `fail` is repaired in place on the drawing, at most 2 rounds, then
+reported.
 
 ### Deliver
 
@@ -205,4 +205,6 @@ to ✅ for every family member that has a row. Change no other cell or row.
 - Values measured but **not** shown, with the group that excluded them — so the next run doesn't
   re-litigate the triage
 - Handoffs: any shown value with no token behind it
-- The `docs/component-status.md` row(s) set to Figma ✅
+- The `docs/component-status.md` row(s) set to Figma ✅ — or, in an isolated run, that write
+  named for the main session after the gate
+- The 6f result in `<name>.figma-validation.md`

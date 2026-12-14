@@ -71,8 +71,11 @@ describe('ds-slider', () => {
       expect(snapToStep(0.3, 0, 1, '0.1')).toBe(0.3)
     })
 
-    test('does not snap beyond max when the last step does not reach it', () => {
-      expect(snapToStep(10, 0, 10, '4')).toBe(8)
+    test('allows max when it is not on the step grid, like noUiSlider', () => {
+      expect(snapToStep(10, 0, 10, '4')).toBe(10)
+      expect(snapToStep(9, 0, 10, '4')).toBe(8)
+      expect(snapToStep(25, 0, 10, '4')).toBe(10)
+      expect(snapToStep(0, 0, 10, '4')).toBe(0)
     })
 
     test('leaves the value untouched in continuous mode or for an invalid step', () => {
@@ -88,7 +91,7 @@ describe('ds-slider', () => {
 
     test('counts steps with the precision of a fractional min', () => {
       expect(snapToStep(3, 0.5, 10, '1')).toBe(3.5)
-      expect(snapToStep(55, 1.25, 38.64, '0.1')).toBe(38.55)
+      expect(snapToStep(38.55, 1.25, 38.64, '0.1')).toBe(38.55)
     })
 
     test('handles min > max and negative min', () => {
@@ -116,7 +119,7 @@ describe('ds-slider', () => {
 
   describe('normalizeValue', () => {
     test('clamps, then snaps', () => {
-      expect(normalizeValue(150, 0, 100, '7')).toBe(98)
+      expect(normalizeValue(150, 0, 100, '7')).toBe(100)
       expect(normalizeValue(-5, 3, 100, '10')).toBe(3)
       expect(normalizeValue(7.3, 0, 100, '1')).toBe(7)
     })

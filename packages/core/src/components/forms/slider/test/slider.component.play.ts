@@ -1,4 +1,4 @@
-import { DsSlider, expect, getFormEntries, test } from '@helvetia-design/playwright'
+import { DsPage, DsSlider, expect, getFormEntries, isFormValid, mountInForm, test } from '@helvetia-design/playwright'
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -235,6 +235,23 @@ test.describe('out-of-range or off-step value assigned at runtime', () => {
     await expect(slider.el).toHaveAttribute('value', '7')
     expect(await getFormEntries(page)).toEqual([['s', '7']])
   })
+
+  test('snaps an off-step initial value so the first form value and reset baseline are on-grid', async ({ page }) => {
+    await page.mount(
+      `<form><ds-slider name="s" label="Label" min="0" max="100" step="1" value="7.3"></ds-slider><button type="reset" data-testid="reset">Reset</button></form>`,
+    )
+    const slider = new DsSlider(page.locator('ds-slider'))
+
+    await expect(slider.el).toHaveJSProperty('value', 7)
+    expect(await getFormEntries(page)).toEqual([['s', '7']])
+
+    await slider.fill('90')
+    await page.getByTestId('reset').click()
+    await page.waitForChanges()
+
+    await expect(slider.el).toHaveJSProperty('value', 7)
+    expect(await getFormEntries(page)).toEqual([['s', '7']])
+  })
 })
 
 test.describe('min, max or step changed at runtime', () => {
@@ -416,5 +433,16 @@ test.describe('moved in the DOM', () => {
 
     expect(changeSpy).toHaveReceivedEventTimes(1)
     await expect(slider.handle).not.toHaveAttribute('aria-valuenow', '20.0')
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-slider name="field" label="Label" ${attrs}></ds-slider>`, { disabledFieldset })
+
+  test('should keep the form valid when required, because a slider is never empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(true)
   })
 })
