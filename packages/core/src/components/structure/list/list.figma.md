@@ -38,7 +38,7 @@
 > **08.12.2026 (human-requested, Figma — previews only):** the label must always show in the Variations previews. On
 > the preview instances `show description` (`…6560:9290`), `show icon` (`…6560:9297`) and `show content` (`…6560:9304`)
 > `show label` is now on as well. Each caption follows the `show label · <prop>` convention of the label-size entries
-> (`PHASE-3-BUILD.md` → Variations): `show label · show description`, `show label · show icon`, `show label · show content`.
+> (`PHASE-3-BUILD-SET.md` → Variations): `show label · show description`, `show label · show icon`, `show label · show content`.
 > The sample fills (`IconFile`, content text) are kept. `show label`, `all on` and `label size h1…h5` are unchanged. Row
 > heights read back: 61 / 56 / 64. Component defaults unchanged (no edit to the `Item` set). The `all on` preview had a
 > stale render (content line clipped at the bottom; geometry was correct). Toggling `show description` off and on

@@ -29,6 +29,7 @@
     "ds-audit-sweep": "name-only",
     "ds-ci-triage": "name-only",
     "ds-deprecate": "name-only",
+    "ds-design-research": "name-only",
     "ds-feature": "name-only",
     "ds-figma": "name-only",
     "ds-fix": "name-only",

@@ -80,9 +80,19 @@ Read the whole branch, not only uncommitted work — playbooks commit after each
 
 ```bash
 git status --short
-git diff main...HEAD
-git diff HEAD
+git diff --stat main...HEAD
+git diff --stat HEAD
 ```
+
+Never read the full diff — on a real branch it runs to hundreds of KB. Read only the lines that decide the changeset, from the fork point (committed and uncommitted):
+
+```bash
+base=$(git merge-base main HEAD)
+git diff -U0 $base -- packages/core/src/components.d.ts packages/tokens/tokens/*.json | grep -E '^[-+][^-+]'
+git diff -U0 $base -- <changed component .tsx/.scss> | grep -E '^[-+][^-+]' | grep -E '@Prop|@Event|@Method|@slot|@part|<slot|part=|^[-+]\s*--[a-z0-9-]+:'
+```
+
+Read more of a file only where those lines leave the change unclear.
 
 **Check for breaking changes first.** Do not trust the PR's intent; look at the diff. Removed or renamed public surface is breaking:
 

@@ -161,7 +161,7 @@ tokens:
       figmaVariable: '🧩 Component/Tag/Size/<Base|SM|MD|LG>/Label/Typo/*',
       resolved: true,
     } # FontFamily · FontSize · FontWeight · LineHeight · LetterSpacing · TextDecoration · TextTransform; base/md/lg 16/24 bold, sm 14/21 regular (measured)
-  # Text literals by design (PHASE-3-BUILD.md → "Text property bindings"): FontFamily / FontSize / FontWeight(fontStyle) are bound; LineHeight (150%), LetterSpacing (0), TextDecoration (NONE) and TextTransform (ORIGINAL) are STRING variables Figma can't bind → applied as the resolved literal, equal to the variable value (checked 01.12.2026).
+  # Text literals by design (PHASE-3-BUILD-DEFAULT.md → "Text property bindings"): FontFamily / FontSize / FontWeight(fontStyle) are bound; LineHeight (150%), LetterSpacing (0), TextDecoration (NONE) and TextTransform (ORIGINAL) are STRING variables Figma can't bind → applied as the resolved literal, equal to the variable value (checked 01.12.2026).
   # colors — text and background per option
   - { cssVar: --ds-tag-default-color-text, figmaVariable: '🧩 Component/Tag/Default/Color/Text', resolved: true } # color unset = base
   - {

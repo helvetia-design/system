@@ -9,7 +9,7 @@ declare const requestAnimationFrame: any
 // Reads the live config directly off `window` instead of importing `useDsConfig` from '@global',
 // which would pull in a module cycle that isn't resolved yet when this file's exports are called
 // eagerly at other modules' top level (e.g. breakpoints.subject.ts -> window-resize.listener.ts).
-const getDsConfig = (): DsConfig | undefined => {
+export const getDsConfig = (): DsConfig | undefined => {
   const win = window as any
   return win && win.DesignSystem && win.DesignSystem.config
 }
@@ -48,24 +48,24 @@ export const rLCP = (callback: () => void, timeout = 3000) => {
 }
 
 export const rOnLoad = (callback: () => void, timeout = 32) => {
-  let called = false
-
-  const callOnce = () => {
-    if (!called) {
-      called = true
-      callback()
-    }
+  if (!dsBrowser.hasWindow) {
+    setTimeout(callback, 32)
+    return
   }
-
-  if (dsBrowser.hasWindow) {
-    const timer = setTimeout(callOnce, timeout)
-    window.addEventListener('load', () => {
-      clearTimeout(timer)
-      callOnce()
-    })
-  } else {
-    setTimeout(callOnce, 32)
+  if (document.readyState === 'complete') {
+    setTimeout(callback, timeout)
+    return
   }
+  let timer: ReturnType<typeof setTimeout> | undefined = undefined
+  const onLoad = () => {
+    clearTimeout(timer)
+    callback()
+  }
+  timer = setTimeout(() => {
+    window.removeEventListener('load', onLoad)
+    callback()
+  }, timeout)
+  window.addEventListener('load', onLoad, { once: true })
 }
 
 export const rIC = (callback: () => void, timeout = 5000) => {
