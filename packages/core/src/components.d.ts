@@ -1603,8 +1603,8 @@ export namespace Components {
          */
         "invalidText": string;
         /**
-          * The label of the file upload, displayed in the drop zone area.
-          * @default 'Choose or drop a file...'
+          * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
+          * @default ''
          */
         "label": string;
         /**
@@ -3311,7 +3311,7 @@ export namespace Components {
      */
     interface DsSnackbar {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action": string;
@@ -3367,12 +3367,12 @@ export namespace Components {
          */
         "headingLevel": HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon": string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
           * @default ''
          */
         "message": string;
@@ -3943,7 +3943,7 @@ export namespace Components {
      */
     interface DsToast {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action": string;
@@ -4002,12 +4002,12 @@ export namespace Components {
          */
         "headingLevel": HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon": string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
          */
         "message": string;
         /**
@@ -7284,8 +7284,8 @@ declare namespace LocalJSX {
          */
         "invalidText"?: string;
         /**
-          * The label of the file upload, displayed in the drop zone area.
-          * @default 'Choose or drop a file...'
+          * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
+          * @default ''
          */
         "label"?: string;
         /**
@@ -9154,7 +9154,7 @@ declare namespace LocalJSX {
      */
     interface DsSnackbar {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action"?: string;
@@ -9205,12 +9205,12 @@ declare namespace LocalJSX {
          */
         "headingLevel"?: HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon"?: string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
           * @default ''
          */
         "message"?: string;
@@ -9824,7 +9824,7 @@ declare namespace LocalJSX {
      */
     interface DsToast {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action"?: string;
@@ -9878,12 +9878,12 @@ declare namespace LocalJSX {
          */
         "headingLevel"?: HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon"?: string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
          */
         "message": string;
         /**

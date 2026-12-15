@@ -1,9 +1,10 @@
 import { Element, Component, Method, h, Host, Prop, Event, EventEmitter, State } from '@stencil/core'
-import { stopEventBubbling, raf, sanitizeSvg, Logger, type LogInstance, hasValue, OneOf, Required, Type } from '@utils'
+import { stopEventBubbling, raf, Logger, type LogInstance, hasValue, OneOf, Required, Type } from '@utils'
 import { AlertComponent } from '../alert-container.interfaces'
 import { createAlertId } from '../alert-id'
-import { alertState, alertStateIcon } from '../alert-state'
+import { alertState } from '../alert-state'
 import { i18nDsAlertState } from '../alert-state.i18n'
+import { getAlertIconName, getAlertSvg } from '../alert-icon'
 import {
   DsComponentInterface,
   DsConfigObserver,
@@ -18,9 +19,8 @@ import {
   ToastColor,
   ToastDuration,
   TOAST_COLORS,
-  TOAST_TARGETS,
 } from './toast.interfaces'
-import { ButtonTarget } from '../../../actions/button/button.interfaces'
+import { BUTTON_TARGETS, ButtonTarget } from '../../../actions/button/button.interfaces'
 import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { pauseHandlers } from '../alert-pause-handlers'
@@ -93,7 +93,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly heading!: string
 
   /**
-   * Defines the message of the notification as html content
+   * Defines the message of the notification as plain text.
    */
   @Prop()
   @Required()
@@ -101,7 +101,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly message!: string
 
   /**
-   * Defines the icon of the notification.
+   * Defines the icon of the notification, if not provided it will be derived from the color property.
    */
   @Prop()
   @Type('string')
@@ -115,7 +115,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly svg: string = ''
 
   /**
-   * Defines the icon of the notification, if not provided it will be derived from the color property
+   * Label of the action button.
    */
   @Prop()
   @Type('string')
@@ -132,7 +132,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
    * Specifies where to open the linked document.
    */
   @Prop()
-  @OneOf(TOAST_TARGETS)
+  @OneOf(BUTTON_TARGETS)
   readonly actionTarget: ButtonTarget = '_blank'
 
   /**
@@ -244,15 +244,6 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
    * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = () => {
-    if (hasValue(this.svg)) {
-      return sanitizeSvg(this.svg)
-    }
-    return undefined
-  }
-
-  private generateIconName = () => (hasValue(this.icon) ? this.icon : alertStateIcon(this.color))
-
   /** Danger and actionable toasts never auto-close, so they always offer a close button. */
   private get isClosable() {
     return this.closable || this.color === 'danger' || hasValue(this.action)
@@ -275,10 +266,10 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
 
   render() {
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
-    const iconName = this.generateIconName()
+    const iconName = getAlertIconName(this.icon, this.color)
     const state = alertState(this.color)
     const stateWord = this.color === undefined ? '' : state && i18nDsAlertState[this.language][state]
-    const svgContent = this.generateSvgContent()
+    const svgContent = getAlertSvg(this.svg)
 
     const hasDuration = this.duration !== undefined && this.duration !== 'infinite' && this.duration > 0
     const hasProgressBar = this.visible && this.didLoad && hasDuration

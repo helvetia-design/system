@@ -5,7 +5,6 @@ import {
   ListenToBreakpoints,
   dsBreakpoints,
   stopEventBubbling,
-  sanitizeSvg,
   raf,
   Logger,
   type LogInstance,
@@ -15,8 +14,9 @@ import {
 } from '@utils'
 import { AlertComponent } from '../alert-container.interfaces'
 import { createAlertId } from '../alert-id'
-import { alertState, alertStateIcon } from '../alert-state'
+import { alertState } from '../alert-state'
 import { i18nDsAlertState } from '../alert-state.i18n'
+import { getAlertIconName, getAlertSvg } from '../alert-icon'
 import {
   SNACKBAR_COLORS,
   SnackbarActionClickDetail,
@@ -70,6 +70,8 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   @State() didLoad = false
   @State() language: DsLanguage = defaultConfig.language
 
+  private focusContentOnRender = false
+
   /**
    * PUBLIC PROPERTY API
    * ─────────────────────────────────────────────────────
@@ -105,14 +107,14 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   readonly heading: string = ''
 
   /**
-   * Defines the message of the notification as html content
+   * Defines the message of the notification as plain text.
    */
   @Prop()
   @Type('string')
   readonly message: string = ''
 
   /**
-   * Defines the icon of the notification.
+   * Defines the icon of the notification, if not provided it will be derived from the color property.
    */
   @Prop()
   @Type('string')
@@ -126,7 +128,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   readonly svg: string = ''
 
   /**
-   * Defines the icon of the notification, if not provided it will be derived from the color property
+   * Label of the action button.
    */
   @Prop()
   @Type('string')
@@ -155,7 +157,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
 
   /**
    * @internal
-   * The id of the toast, used for internal handling, if not provided a random id will be generated
+   * The id of the snackbar, used for internal handling, if not provided a random id will be generated
    */
   @Prop()
   @Type('string')
@@ -219,6 +221,13 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
     })
   }
 
+  componentDidRender(): void {
+    if (this.focusContentOnRender) {
+      this.focusContentOnRender = false
+      this.el.shadowRoot?.getElementById('content')?.focus()
+    }
+  }
+
   /**
    * PUBLIC LISTENERS
    * ─────────────────────────────────────────────────────
@@ -253,19 +262,14 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   }
 
   /**
-   * PRIVATE METHODS
+   * EVENT HANDLERS
    * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = () => {
-    if (hasValue(this.svg) && this.svg.length > 0) {
-      return sanitizeSvg(this.svg)
-    }
-    return undefined
+  private expand = () => {
+    this.focusContentOnRender = true
+    this.mobileOpenState = true
   }
-
-  private generateIconName = () =>
-    hasValue(this.icon) && this.icon.length > 0 ? this.icon : alertStateIcon(this.color)
 
   private pause = () => {
     this.dsDidPause.emit()
@@ -282,11 +286,14 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
 
   render() {
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
-    const iconName = this.generateIconName()
-    const svgContent = this.generateSvgContent()
+    const iconName = getAlertIconName(this.icon, this.color)
+    const svgContent = getAlertSvg(this.svg)
     const state = alertState(this.color)
     const stateWord = this.color === undefined ? '' : state && i18nDsAlertState[this.language][state]
-    const mobileLabel = this.heading || i18nDsSnackbar[this.language].showNotification
+    const { showNotification, headingSeparator } = i18nDsSnackbar[this.language]
+    const showNotificationLabel = hasValue(this.heading)
+      ? `${showNotification}${headingSeparator}${this.heading}`
+      : showNotification
 
     return (
       <Host
@@ -307,8 +314,8 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
           <button
             id="mobile-button"
             type="button"
-            aria-label={stateWord ? `${stateWord}: ${mobileLabel}` : mobileLabel}
-            onClick={() => (this.mobileOpenState = true)}
+            aria-label={stateWord ? `${stateWord}: ${showNotificationLabel}` : showNotificationLabel}
+            onClick={this.expand}
           >
             {svgContent ? (
               <ds-brand-icon svg={svgContent} size="sm" aria-hidden="true"></ds-brand-icon>
@@ -320,12 +327,12 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
         {/* --------------------------------------*/}
         {/* Icon                                  */}
         {/* --------------------------------------*/}
-        {iconName && !svgContent && <ds-icon part="icon" id="icon" name={iconName} size={'md'}></ds-icon>}
+        {!svgContent && <ds-icon part="icon" id="icon" name={iconName} size={'md'}></ds-icon>}
         {svgContent && <ds-brand-icon id="icon" part="icon" svg={svgContent} size={'sm'}></ds-brand-icon>}
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
-        <div part="content" id="content" role="status" aria-live="polite" aria-atomic="true">
+        <div part="content" id="content" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">
           {/* children appear only after load so the live region is announced when they are inserted */}
           {this.didLoad && stateWord && <span class="sr-only">{stateWord}: </span>}
           {this.didLoad && this.heading && <Heading part="heading">{this.heading}</Heading>}

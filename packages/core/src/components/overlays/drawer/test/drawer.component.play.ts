@@ -8,6 +8,7 @@ import {
   timeEvent,
   type DsPage,
 } from '@helvetia-design/playwright'
+import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
   test('should render ds-drawer closed by default', async ({ page }) => {
@@ -301,6 +302,23 @@ test.describe('accessible name', () => {
     expect(await page.evaluate(() => document.querySelector('ds-drawer')!.shadowRoot!.activeElement)).toBeNull()
   })
 
+  test('should return focus to a ds-button opener on Escape', async ({ page }) => {
+    await page.mount(`
+      <ds-button onclick="document.querySelector('ds-drawer').present()">Open</ds-button>
+      <ds-drawer label="Drawer"><button>Inside</button></ds-drawer>
+    `)
+    const ds = new DsDrawer(page.locator('ds-drawer'))
+    const opener = page.getByRole('button', { name: 'Open' })
+    await opener.focus()
+    await page.keyboard.press('Enter')
+    await ds.assertToBeOpen()
+
+    await page.keyboard.press('Escape')
+
+    await ds.assertToBeClosed()
+    await expect(opener).toBeFocused()
+  })
+
   test('should name the dialog before it receives focus', async ({ page }) => {
     await page.mount(`
       <ds-drawer>
@@ -410,6 +428,27 @@ test.describe('--drawer-p', () => {
     await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
     await expect(page.locator('ds-drawer .ds-container')).toHaveCSS('padding-left', '64px')
   })
+})
+
+describeTransitionFailure({
+  tag: 'drawer',
+  markup: `<ds-drawer label="Drawer"><p>Content</p></ds-drawer>`,
+  cause: 'showModal throws',
+  breakOpen: page =>
+    page.evaluate(() => {
+      const drawer = document.querySelector('ds-drawer') as any
+      drawer.shadowRoot.querySelector('dialog').showModal = () => {
+        throw new Error('showModal failed')
+      }
+    }),
+})
+
+describeAnimatedDismiss({
+  tag: 'drawer',
+  markup: `<ds-drawer label="Drawer" open><p>Content</p></ds-drawer>`,
+  PageObject: DsDrawer,
+  nativeDialog: true,
+  step: 'moderate',
 })
 
 // Did* events wait for the effective motion token, including the reduced-motion switch in the token CSS.

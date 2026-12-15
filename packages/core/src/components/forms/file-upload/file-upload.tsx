@@ -122,11 +122,11 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   }
 
   /**
-   * The label of the file upload, displayed in the drop zone area.
+   * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
    */
   @Prop()
   @Type('string')
-  readonly label: string = 'Choose or drop a file...'
+  readonly label: string = ''
 
   /**
    * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
@@ -526,7 +526,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
         color={this.color}
         disabled={this.isDisabled}
         invalid={isInvalid}
-        label={this.label}
+        label={this.label || i18nDsFileUpload[this.language].label}
         description={this.description}
         invalidText={this.invalidText}
         hasInvalidTextSlot={this.hasInvalidTextSlotContent}
@@ -547,7 +547,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
         >
           {/* Accessible live region for drag state */}
           <span id="drop-zone-status" role="status" aria-live="polite">
-            {this.isDragOver ? 'Drop files here' : ''}
+            {this.isDragOver ? i18nDsFileUpload[this.language].dragOverStatus : ''}
           </span>
 
           {/* Hidden file input */}
