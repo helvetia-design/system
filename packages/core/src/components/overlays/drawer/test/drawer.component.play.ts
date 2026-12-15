@@ -302,6 +302,23 @@ test.describe('accessible name', () => {
     expect(await page.evaluate(() => document.querySelector('ds-drawer')!.shadowRoot!.activeElement)).toBeNull()
   })
 
+  test('should return focus to a ds-button opener on Escape', async ({ page }) => {
+    await page.mount(`
+      <ds-button onclick="document.querySelector('ds-drawer').present()">Open</ds-button>
+      <ds-drawer label="Drawer"><button>Inside</button></ds-drawer>
+    `)
+    const ds = new DsDrawer(page.locator('ds-drawer'))
+    const opener = page.getByRole('button', { name: 'Open' })
+    await opener.focus()
+    await page.keyboard.press('Enter')
+    await ds.assertToBeOpen()
+
+    await page.keyboard.press('Escape')
+
+    await ds.assertToBeClosed()
+    await expect(opener).toBeFocused()
+  })
+
   test('should name the dialog before it receives focus', async ({ page }) => {
     await page.mount(`
       <ds-drawer>
