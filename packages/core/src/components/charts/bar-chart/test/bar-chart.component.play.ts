@@ -128,7 +128,7 @@ test.describe('axes and labels', () => {
     const lines = await chart.gridLines.count()
     expect(lines).toBeGreaterThan(1)
     const first = chart.gridLines.first()
-    await expect(first).toHaveAttribute('y1', await first.getAttribute('y2'))
+    expect(await first.evaluate(el => el.getAttribute('y1') === el.getAttribute('y2'))).toBe(true)
   })
 
   test('grid lines run upright for horizontal bars', async ({ page }) => {
@@ -137,7 +137,7 @@ test.describe('axes and labels', () => {
 
     const first = chart.gridLines.first()
     await expect(first).toBeAttached()
-    await expect(first).toHaveAttribute('x1', await first.getAttribute('x2'))
+    expect(await first.evaluate(el => el.getAttribute('x1') === el.getAttribute('x2'))).toBe(true)
   })
 
   test('x-axis, y-axis and show-grid-lines hide their parts', async ({ page }) => {

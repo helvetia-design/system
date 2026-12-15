@@ -59,6 +59,13 @@ describe('serializeJsonProps', () => {
     },
   )
 
+  test.each(['data', 'view', 'scheme', 'customColors', 'activeEntries'])(
+    'serializes the %s prop of ds-bar-chart',
+    name => {
+      expect(serializeJsonProps('ds-bar-chart', { [name]: [1] })[name]).toBe('[1]')
+    },
+  )
+
   test('leaves null and undefined props as they are', () => {
     expect(serializeJsonProps('ds-line-chart', { data: null, referenceLines: undefined })).toEqual({
       data: null,
