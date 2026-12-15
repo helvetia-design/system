@@ -95,8 +95,9 @@ Read, in this order:
    in many files and prints "Ambiguous".
 4. `docs/adr/` for decisions that already bind this area.
 5. **External references** — which one answers which question, and how to cite one:
-   [REFERENCE.md](REFERENCE.md) → External references. Read it for a new component or a
-   capability with no precedent in this repo; skip it for a delta on a shipped one.
+   [REFERENCE.md](REFERENCE.md) → External references. Look up the counterpart in Angular
+   Material, Ionic, Swiss Post and Porsche for every plan, scoped to what the plan changes; the
+   result is the plan's `## References` table.
 
 Establish:
 
@@ -198,7 +199,8 @@ The file must contain:
 
 1. Requirements summary, and open questions — each with a recommended answer, ordered so
    nothing depends on a question further down the list
-2. Context and references — with file paths
+2. Context — with file paths — and `## References`: one row per external reference
+   (REFERENCE.md → In the plan)
 3. Technical decisions
 4. Component specification (API, slots, tokens, responsive, accessibility)
 5. Files to create or modify

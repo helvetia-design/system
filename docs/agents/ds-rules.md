@@ -276,6 +276,8 @@ not a separate record. `docs/plans/` itself stays tracked for cross-component pr
 
 Angular Material answers _what it must do_ — interface, features, a11y, never visuals (ADR 0040);
 shadcn/ui answers _what it looks like_; Swiss Post, Porsche and Ionic answer _how_ (Stencil
-mechanics, a11y contracts, SSR, wrappers — never their look).
+mechanics, a11y contracts, SSR, wrappers — never their look); Ionic also answers how it behaves
+on touch. Every plan carries a `## References` table, a Stencil-mechanism fix names what the
+three do.
 Popups open as a bottom drawer on touch viewports (ADR 0041). Precedence and take/never-take
 lists: `ds-component-plan` → REFERENCE.md → External references.
