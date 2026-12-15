@@ -237,7 +237,7 @@ test('script.run starts only catalog scripts in a terminal, then focuses and sto
     await assert.rejects(worker.request('script.run', { id: 'rm -rf /' }))
     assert.deepEqual(await worker.request('script.run', { id: 'docs' }), { running: { docs: 't3' } })
     assert.deepEqual(host.callsOf('terminal.create'), [
-      { workspaceId: 'w1', title: 'Storybook', command: 'pnpm run docs' },
+      { workspaceId: 'w1', title: 'Storybook', command: 'node scripts/playbook-board/serve.mjs pnpm run docs' },
     ])
     assert.deepEqual(await worker.request('script.focus', { id: 'docs' }), { focused: true })
     assert.deepEqual(await worker.request('script.stop', { id: 'docs' }), { running: {} })
@@ -284,7 +284,7 @@ test('setup.status reports versions, tools and plugins; synced plugins count as 
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
     const { version, checks } = await worker.request('setup.status')
-    assert.equal(version, '0.4.0')
+    assert.equal(version, '0.5.1')
     const state = Object.fromEntries(checks.map(c => [c.id, c.state]))
     assert.equal(state.node, 'ok')
     assert.equal(state.pnpm, 'missing')
