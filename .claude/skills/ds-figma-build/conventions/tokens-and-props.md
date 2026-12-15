@@ -29,7 +29,7 @@ variable collection of the component file.
   variable is a hard stop: list it and ask the user to add it through the repo and the token
   sync (stop and list, user decision 17.11.2026).
 - A remote alias resolves with `variable.resolveForConsumer(node)`; use it to read a value
-  (unbound text values, see `../PHASE-3-BUILD.md` → "Text property bindings"; paint colors).
+  (unbound text values, see `../PHASE-3-BUILD-DEFAULT.md` → "Text property bindings"; paint colors).
 - **No visual attribute is ever assumed — every value on every Figma node needs an explicit,
   resolved design token, even if the component's own SCSS never sets that attribute at all.** An
   inherited attribute (e.g. `color`/`font-size` on a text part that relies on Shadow DOM
@@ -43,11 +43,11 @@ variable collection of the component file.
   an inherited-context binding, not a literal one. (From: `ds-spinner`'s label part.)
 - **Responsive (device-mode) token bindings are a formal part of this skill** — detection lives in
   `PHASE-1-ANALYZE.md` step 5a, the `device:` field in `../examples/mapping-file-format.md`, and the
-  routing-variable create-or-reuse mechanism in `PHASE-3-BUILD.md` step 3. Known standing risk:
-  the routing variables this mechanism creates are hand-built, not emitted by `scripts/figma-sync`
-  — if the underlying per-breakpoint variables are ever renamed/removed, the alias targets go
-  stale with no automatic fix. `ds-icon` is a known, not-yet-fixed gap (a real `@include tablet`
-  override predates this formalization) — revisit in a dedicated run, not opportunistically.
+  binding to the routing variable `<path>/Device` in `../PHASE-3-BUILD-DEFAULT.md` → "Responsive
+  bindings". The routing variable comes from the token sync (`scripts/figma-sync`, run by
+  `ds-figma-tokens-sync`), never from this skill; a missing one is the stop-and-list case above.
+  `ds-icon` is a known, not-yet-fixed gap (a real `@include tablet` override predates this
+  formalization) — revisit in a dedicated run, not opportunistically.
 
 ## Verifying a claimed value or behavior before trusting it
 

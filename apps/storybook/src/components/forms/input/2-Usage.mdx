@@ -18,11 +18,11 @@ import { INPUT_DOC_CONFIG, getInputTabs } from './input.doc-config'
 
 ## When NOT to Use
 
-- For multi-line text — use textarea component instead
-- For selecting from predefined options — use select, radio, or checkbox
-- For yes/no questions — use checkbox or toggle
-- For date/time selection — use date/time inputs or picker components
-- For collecting large amounts of text
+- For multi-line or long text — use `ds-textarea`
+- For numbers with steps or limits — use `ds-number-input`
+- For choosing from predefined options — use `ds-select`, `ds-radio-group` or `ds-segment`
+- For yes/no questions — use `ds-checkbox` or `ds-toggle`
+- For picking a date — use `ds-datepicker`
 
 ## Do's and Don'ts
 
@@ -100,6 +100,43 @@ Show validation feedback in real-time as users type. Provide clear error message
         </>
       ),
       description: 'Unclear what the error is',
+    },
+  ]}
+/>
+
+### Errors: invalid, not color
+
+`color="danger"` and `invalid` look the same, but only `invalid` tells assistive technology the value is wrong and shows the alert icon with the message.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Mark errors with invalid',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-input
+          label="Postcode"
+          value="80A"
+          invalid
+          invalid-text="Enter a 4-digit Swiss postcode."
+        ></ds-input>
+      ),
+      description: 'Announced as invalid, with the alert icon and message',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Use the danger color for an error',
+      contentIsLeftAligned: true,
+      content: (
+        <ds-input
+          label="Postcode"
+          value="80A"
+          color="danger"
+          description="Enter a 4-digit Swiss postcode."
+        ></ds-input>
+      ),
+      description: 'Looks like an error but is not announced as one',
     },
   ]}
 />

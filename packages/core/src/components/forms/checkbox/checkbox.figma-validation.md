@@ -28,7 +28,7 @@ and `CheckboxTile` (7121:1216, 168 variants, stack 7114:586). `ds-checkbox-group
 | CheckboxTile | **reactions**                                                                  | **fail**            | 0                                                                           | 144      |
 | CheckboxTile | paint bindings / numeric bindings                                              | pass                | 0 unbound, 0 local / 0                                                      | same     |
 
-- **Reactions (real fail, repaired):** the hover / press prototype reactions of `PHASE-3-BUILD.md` → "Interactions" were not wired in Phase 3. Phase 5, see Repair log.
+- **Reactions (real fail, repaired):** the hover / press prototype reactions of `PHASE-3-BUILD-SET.md` → "Interactions" were not wired in Phase 3. Phase 5, see Repair log.
 - **`CheckboxTile` combinations (script limit, not a defect):** the script expects the full cross of the set's axes (60 rows × 7 columns = 420). The set is sparse on purpose
   (signed off at the Phase 2 gate 01.12.2026: `tile color` only with `checked`, `hide trigger` only with label position `right`, 24 rows × 7 columns = 168). Checked by hand under 3c.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Phase 4 check: prints the `use_figma` code that checks the built component set(s).
-//   node .claude/skills/ds-figma-build/scripts/figma-check-set.mjs <component> > /tmp/check.js
+//   node .claude/skills/ds-figma-build/scripts/figma-check-set.mjs <component> [--readable] > /tmp/check.js
 // Then pass the printed code, unchanged, as `use_figma`'s `code` (file key: figma.config.json →
 // componentLibraryFileKey). It returns { rows }; paste them into the validation file as they are.
 //
@@ -9,7 +9,7 @@
 //
 // SPEC comes from the mapping file only where the mapping is the decision (sets, axes, options,
 // component states, text props). Rules come from the skill, never from the mapping: text defaults
-// are checked against the naming rule, reactions against PHASE-3-BUILD.md → Interactions, and focus
+// are checked against the naming rule, reactions against PHASE-3-BUILD-SET.md → Interactions, and focus
 // is never a state.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -26,7 +26,7 @@ const componentsRoot = path.join(REPO_ROOT, 'packages/core/src/components')
 const [category, family] = path.relative(componentsRoot, componentDir).split(path.sep)
 const familyDir = path.join(componentsRoot, category, family)
 
-// PHASE-3-BUILD.md → Interactions (the rule, not the mapping).
+// PHASE-3-BUILD-SET.md → Interactions (the rule, not the mapping).
 const REACTIONS = [
   { from: 'default', trigger: 'ON_HOVER', to: 'hover' },
   { from: 'default', trigger: 'ON_PRESS', to: 'active' },
@@ -98,4 +98,15 @@ if (!members.length) {
 
 const SPEC = { figmaPage, members, missingMappings }
 const body = fs.readFileSync(new URL('./figma-check-set.figma.js', import.meta.url), 'utf8')
-process.stdout.write(`const SPEC = ${JSON.stringify(SPEC, null, 2)}\n\n${body}`)
+if (process.argv.includes('--readable')) {
+  process.stdout.write(`const SPEC = ${JSON.stringify(SPEC, null, 2)}\n\n${body}`)
+} else {
+  // Every byte of this output passes through the model as `use_figma`'s `code`, so drop comment
+  // lines, blank lines and indentation. Line breaks stay: the body relies on them (ASI).
+  const minified = body
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line && !line.startsWith('//'))
+    .join('\n')
+  process.stdout.write(`const SPEC = ${JSON.stringify(SPEC)}\n${minified}\n`)
+}

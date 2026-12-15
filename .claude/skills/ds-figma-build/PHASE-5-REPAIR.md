@@ -11,7 +11,7 @@ Fix every check marked `fail` in `<name>.figma-validation.md` directly in Figma,
 ## References
 
 - The Figma page **`🗂️ Template / Category`** in the library file — the only source of page and
-  documentation-frame styling (see [Category pages](PHASE-3-BUILD.md#category-pages)). This skill
+  documentation-frame styling (see [`conventions/documentation-frame.md`](conventions/documentation-frame.md)). This skill
   holds no layout, spacing, colour or font values for it.
 
 ## Instructions
@@ -26,26 +26,33 @@ for the whole family. The retry limit counts family iterations.
    are re-checked in the next validation run.
 3. **Plan the smallest fix per node** — group the `fail` entries by node so multiple failures on
    one node are fixed in a single pass — taking the correct value from the Phase 3 source of truth:
-   `PHASE-3-BUILD.md` → "Documentation frame header" for the header, the template for
+   `conventions/documentation-frame.md` → "Documentation frame header" for the header, the template for
    layout/dividers/labels, `<name>.figma.md` for props/variants, the visual test snapshot for a snapshot mismatch
    (Phase 4 step 6), and the Phase 1 variable names (imported from Foundation by key) and
    component keys for tokens and nested components.
 4. **Apply each fix with `use_figma`** as an in-place edit of the existing node, except to clone
    missing template parts (e.g. dividers) from `🗂️ Template / Category`. Read the node back after
    each fix to confirm it applied.
-5. **Re-run [`PHASE-4-VALIDATE.md`](PHASE-4-VALIDATE.md)** in full (all checks, not only the fixed
-   ones).
+5. **Re-run [`PHASE-4-VALIDATE.md`](PHASE-4-VALIDATE.md) for the failed rows plus the script
+   rows**: both step 0 scripts in full (they are cheap and catch a fix that broke a neighbour),
+   every check that was `fail` or `not verified`, and every check on a node this repair touched.
+   Carry the other results over from the last report unchanged, so the report still lists every
+   check. The last iteration before a hand-off — or a repair that moved, added or resized nodes
+   across the set — re-runs Phase 4 in full.
 
 ## Rules
 
 - MUST fix only checks marked `fail`; leave nodes that passed untouched.
 - MUST reuse existing components and variables.
-- MUST NOT delete and rebuild nodes or regenerate the component.
+- MUST NOT delete and rebuild nodes or regenerate the component. **Exception:**
+  `ds-figma-review` → "Drift mode" deletes the variants of an option or prop that code removed
+  or marked `@deprecated`, and re-lays out the grid. That exception holds only there.
 - A failed variation is usually a bug in the component set (gap, alignment, a missing token on the
   hidden layer): fix it on the **master variant**, never on the Variations instance, and never
   override an instance property to make the check pass.
 - MUST NOT modify the confirmed mapping file `<name>.figma.md` to make validation pass — if a fix requires it,
-  stop and request approval.
+  stop and request approval (an isolated run: end the dispatch and return it as the blocker). The
+  drift-mode exception above updates the removed option's rows through `ds-figma-map`'s rules.
 
 ## Output
 

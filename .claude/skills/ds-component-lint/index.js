@@ -6,9 +6,9 @@ async function main() {
   const args = process.argv.slice(2)
 
   if (args.length === 0) {
-    console.log('Usage: ds-component-lint <component-name> [--fix]')
-    console.log('Example: ds-component-lint button')
-    console.log('         ds-component-lint button --fix')
+    console.log('Usage: node .claude/skills/ds-component-lint/index.js <component-name> [--fix]')
+    console.log('Example: node .claude/skills/ds-component-lint/index.js button')
+    console.log('         node .claude/skills/ds-component-lint/index.js button --fix')
     process.exit(1)
   }
 

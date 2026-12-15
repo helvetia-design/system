@@ -44,7 +44,7 @@ corepack enable
 pnpm install --frozen-lockfile
 
 # Start development
-pnpm start                # Core components dev server (http://localhost:3333)
+pnpm start                # Core components dev server (http://localhost:4000)
 pnpm run docs             # Storybook documentation (http://localhost:6006)
 ```
 
@@ -58,7 +58,7 @@ The dev servers support hot reloading — changes to components and styles are r
 pnpm start
 ```
 
-Starts the Stencil dev server at http://localhost:3333. Useful for:
+Starts the Stencil dev server at http://localhost:4000. Useful for:
 
 - Testing components in isolation
 - Checking Shadow DOM and style encapsulation
@@ -150,6 +150,8 @@ pnpm lint && pnpm format && pnpm spell
 ## Claude Code Skills
 
 This repository includes **Claude Code skills** — specialized AI-powered tools for component development — and playbooks that run them in order.
+
+Setup (plugins, graphify CLI): see [Claude Code Setup](../CONTRIBUTING.md#claude-code-setup) in `CONTRIBUTING.md`.
 
 For the playbooks (`/ds-new`, `/ds-fix`, `/ds-feature`, …) see the Playbooks section of the root `CLAUDE.md`; for the rules every run holds to, see [agents/ds-rules.md](agents/ds-rules.md). How to test the published consumer installer (`npx @helvetia-design/skills add`) is in [packages/skills/CONTEXT.md](../packages/skills/CONTEXT.md#testing).
 
@@ -269,7 +271,7 @@ node --version   # Should be >=24 <25
 
 ### Port already in use
 
-Dev servers use ports 3333 (core) and 6006 (docs). If busy, either:
+Dev servers use ports 4000 (core, `DS_PORT` overrides) and 6006 (docs). If busy, either:
 
 - Kill the process using the port
 - Check `.storybook/main.ts` and `stencil.config.ts` for port config

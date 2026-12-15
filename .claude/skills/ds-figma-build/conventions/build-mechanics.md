@@ -184,7 +184,7 @@ imported.width)`, then move **all** `imported.children` (via `findAll`, not `fin
 
 ## Text properties
 
-How to bind a `TEXT` component property (`../PHASE-3-BUILD.md` → "Text properties"). Not yet
+How to bind a `TEXT` component property (`../PHASE-3-BUILD-SET.md` → "Text properties"). Not yet
 proven on a real run: confirm each point on the first build and update this section.
 
 - **The key comes back suffixed** — `addComponentProperty('label', 'TEXT', 'Label')` returns

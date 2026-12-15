@@ -6,13 +6,14 @@ description: Research a design issue, a component, a section, page or whole webs
 # ds-design-research
 
 Turn one design problem into a slide deck the team can decide on. You research and propose;
-you change no component, token or docs file. The only tracked file you write is the ADR of
-step 8.
+you change no component, token or docs file. The only tracked files you write are the ADR of
+step 8 and `LESSONS.md` (step 9).
 
 Input: a component (`toast`) or an issue ("alerts blend into brand pages"), optionally a GitHub
 issue or screenshots. If the problem fits in no single sentence, ask once, then go.
 Pick a kebab `<slug>` for the topic: the component name, or the issue when it spans several
-(`alerts`).
+(`alerts`). When the research hands over to a build (step 10), the slug is the component name:
+`ds-feature` and `ds-new` look for `<component>-research.md`.
 
 When the subject is a section of a page, a page or a whole website ("the hero on helvetia.de",
 "redesign the claims page"), **read [`PAGES.md`](PAGES.md) too**: it says what each step below
@@ -268,7 +269,7 @@ Only when the user says yes. The research file is the input, the proposal the st
      to the research file under "Fix decisions" (cause, smallest change, red test) instead.
 3. Set the ADR to `Status: Accepted` only if the user confirms the grilled decision.
 4. End with one line, so the build starts in a fresh session without the research chat:
-   "Plan saved at `<path>`. Run `/clear`, then `<playbook> <slug>`." `<path>` is the plan file,
+   "Plan saved at `<path>`. Run `/clear`, then `/<playbook> <slug>`." `<path>` is the plan file,
    or the research file for `ds-fix`; `<playbook>` is `ds-fix` (bug in a shipped component),
    `ds-feature` (shipped component, additive) or `ds-new` (new component or breaking change).
 
@@ -291,4 +292,4 @@ Standard mode:
 - Every slide rendered and seen after its last change
 - Deck published, research file written, ADR written as `Proposed`, `LESSONS.md` updated or nothing learned
 - Step 10 only ran on a yes; its plan sits in `docs/plans/`
-- Nothing else outside `docs/plans/` and the one ADR changed
+- Nothing else outside `docs/plans/`, the one ADR and `LESSONS.md` changed

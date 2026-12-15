@@ -1,7 +1,7 @@
 # brand-button → Figma mapping
 
 > **Status:** built, confirmed by dev (07.12.2026); awaiting UX designer sign-off; Measurements drawn and reviewed (see Notes → Open items). Code: `brand-button.tsx`, `brand-button.style.scss`, `brand-button.host.scss` (forwards the
-> `.ds-button` stylesheet). Token check: `brand-button.token-check.md`. Validation:
+> `.ds-button` stylesheet). Token check: `docs/plans/components/brand-button.token-check.md`. Validation:
 > `brand-button.figma-validation.md`.
 
 ```yaml
@@ -142,7 +142,7 @@ nested:
     figmaComponentKey: 8c6b86b1d794f09808f16b3759bf486e6a1b83b8 # Spinner (logo)
     note: 'loading=true only, in the icon position; rescaled to 80 / 176, not bound to BrandButton/Spinner/Size/* (a width/height binding resets the HUG instance to its 64 master size; FIXED + binding sizes the box but not the inner logo); logo fill → Button/Color/Disabled/Base/Text.'
 
-variations: [] # no show boolean in the set — the Variations section is intentionally absent (placeholder deleted, PHASE-3-BUILD.md → Variations step 2)
+variations: [] # no show boolean in the set — the Variations section is intentionally absent (placeholder deleted, PHASE-3-BUILD-SET.md → Variations step 2)
 
 tokens: # variableId from Base.tokens.json (css-token-lookup.mjs); libraryKey = DS - Foundation key (variableSetKey b563ad0f… = Design Tokens). All ids prefixed VariableID:.
   - {

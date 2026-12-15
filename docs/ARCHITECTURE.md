@@ -107,15 +107,16 @@ for the full test file set.
 
 ## Component Class Organization
 
-Every component must implement `ComponentInterface` and `Loggable`:
+Every component implements `DsComponentInterface` (from `@global`; it extends `ComponentInterface`
+and `Loggable`):
 
 ```ts
 import { Loggable, Logger, type LogInstance } from '@utils'
 
-export class Button implements ComponentInterface, Loggable {
+export class Button implements DsComponentInterface {
   log!: LogInstance
 
-  @Logger('ds-button')
+  @Logger('button')
   createLogger(log: LogInstance) {
     this.log = log
   }

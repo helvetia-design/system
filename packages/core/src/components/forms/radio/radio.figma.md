@@ -754,7 +754,7 @@ tokens: # ids from css-token-lookup.mjs (03.12.2026); libraryKey = DS - Foundati
       binds: 'label letterSpacing (Radio/Label/Typo letterSpacing references it; PHASE-3 rule — the STRING …/Typo/LetterSpacing is not used)',
       resolved: true,
     }
-  # Unbindable text fields — resolved from the token, applied as literals (PHASE-3-BUILD.md table): lineHeight 150% (…/Typo/LineHeight STRING), textDecoration NONE, textCase ORIGINAL
+  # Unbindable text fields — resolved from the token, applied as literals (PHASE-3-BUILD-DEFAULT.md table): lineHeight 150% (…/Typo/LineHeight STRING), textDecoration NONE, textCase ORIGINAL
   # Untokenized on purpose (ds-token-check: intentional): unchecked input fill `transparent` and resting tile fill `inherit` → no fill in Figma
   # Responsive: Radio/Label/Typo/FontSize aliases 📱 Device/🔤 Text/Size/Base (13:783), M 16 · T 16 · D 16 — the Component variable is bound, no device: entry needed
 

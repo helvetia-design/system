@@ -7,13 +7,13 @@ import {
   visualBaseline,
 } from '@helvetia-design/playwright'
 import { renderToString } from '@helvetia-design/core/hydrate'
-import { TAG, VARIANTS } from './tag.variants'
+import { HOST_VARIANTS, TAG } from './tag.variants'
 
 const baseline = visualBaseline(TAG)
 const PAGE_URL = `/components/indicators/${TAG}/test/${TAG}.visual.html`
 
 test.describe('ssr', () => {
-  VARIANTS.forEach(variant => {
+  HOST_VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
       const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
       const el = page.getByTestId(variant)

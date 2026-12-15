@@ -15,7 +15,7 @@ The `## Steps` list is also the status board.
 
 `node scripts/playbook-board/board.mjs start ds-recreate <kebab-slug>` prints the steps. Then
 start the dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port
-4000); it stays up for the whole run.
+4000, `DS_PORT` overrides); it stays up for the whole run.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
 
@@ -46,12 +46,12 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
   No code, no changeset, no Figma.
 - **route — hand over** (the new `start` replaces this board):
 
-  | Rung                                       | Playbook     | Then                                        |
-  | ------------------------------------------ | ------------ | ------------------------------------------- |
-  | 2 variant: enum value or class, file named | `ds-feature` | `set 1-4 skipped`, start at **implement**   |
-  | 2 variant: new prop, event or slot         | `ds-feature` | skip **grill** only ("brief from recreate") |
-  | 3 HTML+CSS pattern (`packages/styles`)     | `ds-feature` | skip **grill** only ("brief from recreate") |
-  | 4 new web component                        | `ds-new`     | skip **grill** only ("brief from recreate") |
+  | Rung                                       | Playbook     | Then                                         |
+  | ------------------------------------------ | ------------ | -------------------------------------------- |
+  | 2 variant: enum value or class, file named | `ds-feature` | `set phase:Plan skipped`, then **implement** |
+  | 2 variant: new prop, event or slot         | `ds-feature` | skip **grill** only ("brief from recreate")  |
+  | 3 HTML+CSS pattern (`packages/styles`)     | `ds-feature` | skip **grill** only ("brief from recreate")  |
+  | 4 new web component                        | `ds-new`     | skip **grill** only ("brief from recreate")  |
 
 - **A composite runs its delta first**: rung 1 + a rung-2 delta goes to `ds-feature`, and the
   recipe page is written in that playbook's **stories** step — one docs pass over the same

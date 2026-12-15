@@ -10,6 +10,11 @@
 - **`review:`** → dispatch the `reviewer` agent with the component, the paths, the skill and the
   findings file — nothing about what you did or why. Parallel items go out in one message.
   Verify each finding before acting on it.
+- **`isolate:`** → dispatch `general-purpose` with `model: "sonnet"`: the session default for
+  subagents is the smallest model, too small for a Figma build or a scout. Its hand-back may end
+  with `## Open questions` (a subagent cannot ask the human): show them at the next gate.
+- **Preflight**: `start` refuses a checkout without `node_modules` and prints a `preflight:` line
+  when the dev-server port is taken. Do what the line says before the first step.
 - **Do not end the turn between steps**: one status line, then the next step. The board's `Stop`
   hook blocks the end of a turn until a gate. To ask the human mid-step:
   `board.mjs set <label> human "<question>"`, then stop; after the answer, `set <label> working`.

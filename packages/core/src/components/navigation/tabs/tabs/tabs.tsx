@@ -140,6 +140,10 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
     this.getTabs().forEach(tab => tab.setAttribute('slot', 'tab'))
   }
 
+  componentWillRender() {
+    this.ensureValidValue()
+  }
+
   componentDidLoad() {
     this.setup()
     this.initCarousel()
@@ -214,12 +218,18 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
 
     if (!isNav) linkItemsToPanels(tabs, panels, 'ds-tab', () => tabIds++)
 
-    if (!isNav && !this.value) {
-      const first = tabs[0]
-      if (first) this.value = first.name
-    }
-
+    this.ensureValidValue()
     this.updateChildren()
+  }
+
+  private ensureValidValue() {
+    if (this.isNavigation()) return
+    const tabs = this.getTabs()
+    if (!tabs.length) return
+    if (tabs.some(t => t.name === this.value)) return
+    const hadValue = !!this.value
+    this.value = tabs[0].name
+    if (hadValue) this.dsChange.emit({ value: this.value })
   }
 
   private updateChildren() {
