@@ -85,7 +85,7 @@ test('every playbook skill in the repo parses', () => {
       return false
     }
   })
-  assert.equal(playbooks.length, 13, playbooks.join())
+  assert.equal(playbooks.length, 14, playbooks.join())
   for (const p of playbooks) {
     assert.ok(parsePlaybook(readFileSync(join(skills, p, 'SKILL.md'), 'utf8')).length > 3, p)
     assert.ok(PLAYBOOK_ICONS[p], `${p} has an icon`)

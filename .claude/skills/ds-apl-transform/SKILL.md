@@ -1,0 +1,57 @@
+---
+name: ds-apl-transform
+description: Use when an App Pattern Library (APL) component moves into the DS and its Jira ticket needs the plan. Map every APL input to exists, new or out of scope, decide, then rewrite the ticket; nothing is built.
+argument-hint: <apl demo page url or component> [jira key]
+allowed-tools: Bash(cat:*)
+---
+
+# ds-apl-transform
+
+Run this playbook in the main session for: $ARGUMENTS. **Nothing is built**: the run ends with
+the Jira ticket holding the approved plan. To build it, run `ds-feature` with the ticket. The
+`## Steps` list is also the status board.
+
+## Run it
+
+`node scripts/playbook-board/board.mjs start ds-apl-transform <apl-slug>` prints the steps. No dev
+server.
+
+!`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
+
+## Steps
+
+### Plan
+
+1. gap — `ds-apl-gap`
+2. gate: decide every row and the names of the new API
+3. ticket draft
+4. gate: approve the ticket draft
+
+### Ship
+
+5. update the ticket
+
+## Notes
+
+- **Read the ticket first.** With a Jira key, read it before **gap** (`getJiraIssue`,
+  `view: "evidence"`): its description holds the APL link, related tickets and extra asks, and
+  every one of them becomes a row or a reference.
+- **Gate decide every row**: `mattpocock-skills:grilling`, scoped to the draft's rows. Put each
+  proposed status to the human; rows that stand or fall together share one question. Ask about
+  every 🆕 name. Settled answers go straight into the draft.
+- **ticket draft**: update `docs/plans/components/<name>-apl-gap.md` with the decisions, in the
+  format of `.claude/skills/ds-apl-gap/TICKET.md`. Show it in full, then ask: replace the
+  description or add a comment, and are follow-up tickets wanted (default: none, the rows stay
+  out of scope).
+- **Gate approve the ticket draft**: nothing goes to Jira before this approval. Jira is outward
+  facing; a description you replace is gone.
+- **update the ticket** with the Atlassian MCP. Get the `cloudId` once
+  (`getAccessibleAtlassianResources`). Edit by field **id**, not by name: the site shows German
+  field names and rejects `description` as a name.
+  - Description: `editJiraIssue` with `fields: [{ id: "description", value: <draft> }]`. Carry
+    over every link the old description held, under **References**.
+  - Title and labels: `{ id: "summary" }` and `{ id: "labels" }`, as TICKET.md says.
+  - Related tickets: `createJiraIssueLink` (`executeWrite`), `linkType: "Relates"`.
+  - No ticket yet: `createJiraIssue` in `GROUPTEHDS`, issue type Story.
+  - Follow-up tickets only when the human asked for them at the draft.
+- Report the ticket URL and what changed in it. The draft file stays unstaged.
