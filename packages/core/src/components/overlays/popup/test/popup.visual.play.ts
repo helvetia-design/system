@@ -1,4 +1,4 @@
-import { DsPopup, expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { DsPopup, expect, expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
 
 const TAG = 'popup'
 
@@ -32,4 +32,22 @@ test.describe('host', () => {
       await popup.assertToBeClosed()
     })
   })
+})
+
+// Own page: the host suite screenshots the whole body, so new sections there would change every baseline.
+test.describe('arrow', () => {
+  test.beforeEach('Setup', async ({ page }) => {
+    await page.setupVisualTest(`/components/overlays/${TAG}/test/${TAG}-arrow.visual.html`)
+  })
+
+  for (const placement of ['bottom', 'top', 'right', 'left']) {
+    test(`arrow-${placement}`, async ({ page }) => {
+      const section = page.getByTestId(`arrow-${placement}`)
+      await section.getByRole('button').first().click()
+      const popup = new DsPopup(page.locator(`ds-popup#popup-arrow-${placement}`))
+      await popup.assertToBeOpen()
+      await expect(popup.panel).toHaveAttribute('data-placement', placement)
+      await expectScreenshot(section, image(`arrow-${placement}`))
+    })
+  }
 })

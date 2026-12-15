@@ -22,7 +22,7 @@ import { POPUP_DOC_CONFIG, getPopupTabs } from './popup.doc-config'
 
 <StoryHeading of={PopupStories.Popup}></StoryHeading>
 
-The basic popup with a declarative trigger using the `data-popup` attribute. The popup opens when the trigger is clicked and can be closed with the close button or by pressing Escape.
+The basic popup with a declarative trigger using the `data-popup` attribute. Clicking the trigger opens the popup, clicking it again closes it. Set `closable` to add a close button and let users close it with Escape.
 
 <CanvasWithCodePen of={PopupStories.Popup} overflowVisible={true} />
 
@@ -30,7 +30,7 @@ The basic popup with a declarative trigger using the `data-popup` attribute. The
 
 <StoryHeading of={PopupStories.PlacementTop}></StoryHeading>
 
-Control where the popup appears relative to the trigger using the `placement` prop. This variant opens above the trigger.
+Control where the popup appears relative to the trigger using the `placement` prop. The default is `bottom`; this variant opens above the trigger. If there is no room on the chosen side, the popup flips to the opposite one.
 
 <CanvasWithCodePen of={PopupStories.PlacementTop} overflowVisible={true} />
 
@@ -38,7 +38,7 @@ Control where the popup appears relative to the trigger using the `placement` pr
 
 <StoryHeading of={PopupStories.PlacementRight}></StoryHeading>
 
-The default placement opens to the right of the trigger. This works well when there's sufficient horizontal space available.
+Opens to the right of the trigger. This works well when there's enough horizontal space.
 
 <CanvasWithCodePen of={PopupStories.PlacementRight} overflowVisible={true} />
 
@@ -46,9 +46,17 @@ The default placement opens to the right of the trigger. This works well when th
 
 <StoryHeading of={PopupStories.PlacementLeft}></StoryHeading>
 
-The popup can open to the left of the trigger, useful in right-to-left layouts or when right-side space is constrained.
+Opens to the left of the trigger, for example when the trigger sits at the right edge of the page.
 
 <CanvasWithCodePen of={PopupStories.PlacementLeft} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={PopupStories.Arrow}></StoryHeading>
+
+Set `arrow` to point from the popup to its trigger, for example when several triggers sit close together. The distance to the trigger comes from the `--ds-popup-offset` token. Use the `offset` prop to change it for a single popup, in pixels.
+
+<CanvasWithCodePen of={PopupStories.Arrow} overflowVisible={true} />
 
 {/* ------------------------------------------------------ */}
 
@@ -62,7 +70,7 @@ When `backdropDismiss` is enabled, users can close the popup by clicking outside
 
 <StoryHeading of={PopupStories.BackdropOverlay}></StoryHeading>
 
-Render a full-screen overlay behind the popup with the `backdrop` prop. Combines visual separation and backdrop dismiss for clearer modal-like behavior without blocking page interaction.
+Render a full-screen overlay behind the popup with the `backdrop` prop. While the popup is open, the overlay blocks clicks on the page and focus stays inside the popup. Add `backdropDismiss` so a click on the overlay closes it.
 
 <CanvasWithCodePen of={PopupStories.BackdropOverlay} overflowVisible={true} />
 
@@ -70,7 +78,7 @@ Render a full-screen overlay behind the popup with the `backdrop` prop. Combines
 
 <StoryHeading of={PopupStories.RoleListbox}></StoryHeading>
 
-Use `panel-role="listbox"` when the popup contains selectable options. This provides proper ARIA semantics for screen readers and enables keyboard navigation within lists.
+Use `panel-role="listbox"` when the popup contains selectable options. It sets the role that screen readers announce. The popup does not add arrow-key navigation, so handle those keys in your list.
 
 <CanvasWithCodePen of={PopupStories.RoleListbox} overflowVisible={true} />
 
