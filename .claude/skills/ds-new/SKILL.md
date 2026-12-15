@@ -1,6 +1,6 @@
 ---
 name: ds-new
-description: Use for a new ds-* component, or a breaking change that cannot be deprecated first. Grill, plan, gate, build test-first, visual gate, review, Figma plan, docs, ship, Figma issue for `ds-figma`.
+description: Use for a new ds-* component, or a breaking change that cannot be deprecated first. Grill, plan, gate, build test-first, visual gate, review, docs, ship.
 argument-hint: <component name or issue/spec #>
 allowed-tools: Bash(cat:*)
 ---
@@ -41,7 +41,7 @@ the brief wins where they differ.
 
 ### Review
 
-12. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual` ∥ figma plan — `ds-figma-plan`
+12. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual`
 13. repair — `ds-component-modify`
 14. a11y verify — `ds-a11y-verify`
 15. docs — `ds-docs-component` ∥ migration guide — `ds-docs-guides` · if: breaking change
@@ -50,7 +50,7 @@ the brief wins where they differ.
 ### Ship
 
 17. changeset — `ds-github-changeset`
-18. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue ∥ figma issue — `ds-github-issue` · if: no `<name>.figma.md` ∥ figma check — `ds-figma-check` · if: `<name>.figma.md` exists
+18. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
 19. gate: approve the run and its drafts, then post
 
 ## Notes
@@ -77,4 +77,4 @@ the brief wins where they differ.
 - **changeset** is the run's only one (minor, every package touched); the PR draft reads it.
 - **Gate approve the run**: show the changes since the last commit and the drafts under
   `docs/plans/github/`. Approved: commit, post; no PR or issue yet → `gh pr create --body-file …`.
-- **figma plan**, **migration guide**, **figma issue**: [REFERENCE.md](REFERENCE.md) → Feature complete.
+- **migration guide**: [REFERENCE.md](REFERENCE.md) → Feature complete.

@@ -24,6 +24,17 @@
   since the last commit with the `git-commit` skill: only this run's files, one logical change
   per commit, the message a plain sentence like `git log` shows (no `feat:` / `fix:` prefix).
   Nothing changed → no commit. Never before the approval, never a push.
+- **Figma is a run of its own.** A code playbook never plans, builds or files an issue for
+  Figma. When the last gate of a run that changed a component's code is approved, look once and
+  end the report with the result:
+  - no `<name>.figma.md` in the family → "not in Figma yet";
+  - else `node .claude/skills/ds-figma-build/scripts/check-mapping-coverage.mjs <name> --drift`
+    → the failing rows, plus what the script cannot see and the diff changed (a slot, a
+    Component token, a deprecated or removed enum value or `@part`). Nothing → say nothing.
+
+  With a result, add a fenced `/ds-figma ds-<name>` to paste into a new session once the PR is merged: it
+  builds the component, or asks per change whether it goes into Figma and adds those.
+
 - **Context checkpoint**: when `start` or `next` prints `context …k at a checkpoint`, end the
   turn and tell the human `/clear`, then `/<playbook> resume <component>`.
 - Notes name steps by label (**repair**, gate **approve drafts**), never by number.
