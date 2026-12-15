@@ -5,7 +5,7 @@
 /**
  * @prop --menu-item-color: Text color of the item.
  * @prop --menu-item-background: Background color of the item.
- * @prop --menu-item-background-hover: Background color of the item on hover.
+ * @prop --menu-item-background-hover: Background color of the highlighted item, under the mouse or focused by keyboard.
  * @prop --menu-item-background-active: Background color of the item while pressed.
  * @prop --menu-item-disabled-color: Text color of a disabled item.
  * @prop --menu-item-disabled-background: Background color of a disabled item.
@@ -57,25 +57,24 @@
   cursor: pointer;
   transition: background-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 
-  @include hover {
-    &:hover {
-      background: var(--_menu-item-background-hover);
-    }
+  // ds-menu moves focus to the item under the mouse, so focus is the single highlight for mouse
+  // and keyboard alike. A separate :hover paint would let two rows look active at once.
+  &:focus,
+  &.is-submenu-open {
+    outline: none;
+    background: var(--_menu-item-background-hover);
   }
 
   &:active {
     background: var(--_menu-item-background-active);
   }
 
-  // Inset ring: a menu row sits flush inside the panel padding, so an outer ring would bleed out.
-  &:focus-visible {
-    outline: none;
-    @include focus-inset-shadow();
-  }
-
-  // An open submenu keeps its parent item highlighted while the pointer is inside it.
-  &.is-submenu-open {
-    background: var(--_menu-item-background-hover);
+  // Forced colors drop the background, so the focused row needs an outline there.
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }
 
@@ -108,13 +107,12 @@
   color: var(--_menu-item-disabled-color);
   cursor: default;
 
-  @include hover {
-    &:hover {
-      background: var(--_menu-item-disabled-background);
-    }
-  }
-
   &:active {
     background: var(--_menu-item-disabled-background);
+  }
+
+  // A disabled item still takes focus, so it still needs the highlight to show where focus is.
+  &:focus {
+    background: var(--_menu-item-background-hover);
   }
 }

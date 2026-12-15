@@ -64,6 +64,8 @@ const TEXT_ENTRY_TRIGGERS = 'input:not([type=button],[type=submit],[type=reset],
 export class Menu implements DsComponentInterface {
   private currentTrigger: HTMLElement | undefined = undefined
   private hoverTimer: ReturnType<typeof setTimeout> | undefined = undefined
+  private lastPointerX: number | undefined = undefined
+  private lastPointerY: number | undefined = undefined
   private pendingFocus: MenuFocusTarget = 'first'
   private popupEl: HTMLDsPopupElement | undefined
   private typeahead = ''
@@ -269,6 +271,22 @@ export class Menu implements DsComponentInterface {
     this.items.forEach(other => other !== item && void other.closeSubmenu())
     if (!item.hasSubmenu) return
     this.hoverTimer = setTimeout(() => void item.openSubmenu('none'), SUBMENU_HOVER_DELAY_MS)
+  }
+
+  // Focus is the only highlight, so the item under a moving mouse takes focus and arrow keys
+  // continue from there. Events with unchanged coordinates are dropped: browsers fire them when
+  // keyboard navigation scrolls a new item under a resting cursor, and they must not steal focus.
+  @Listen('pointermove')
+  listenToPointerMove(ev: PointerEvent): void {
+    if (!this.open || ev.pointerType !== 'mouse') return
+    const moved = ev.clientX !== this.lastPointerX || ev.clientY !== this.lastPointerY
+    this.lastPointerX = ev.clientX
+    this.lastPointerY = ev.clientY
+    if (!moved) return
+
+    const item = (ev.target as globalThis.Element | null)?.closest<HTMLDsMenuItemElement>('ds-menu-item')
+    if (!item || item.parentElement !== this.el || item.matches(':focus-within')) return
+    void item.setFocus()
   }
 
   @Listen('dsMenuItemSelect')

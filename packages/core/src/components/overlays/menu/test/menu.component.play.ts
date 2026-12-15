@@ -459,6 +459,91 @@ test.describe('keyboard navigation', () => {
   })
 })
 
+test.describe('pointer and keyboard highlight', () => {
+  const itemStyle = (item: ReturnType<DsMenu['item']>) =>
+    item.evaluate(el => {
+      const style = getComputedStyle(el.shadowRoot!.querySelector('[part="item"]')!)
+      return { background: style.backgroundColor, shadow: style.boxShadow }
+    })
+
+  test('the focused item is highlighted with a background, without a focus ring', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await page.keyboard.press('ArrowDown')
+
+    await expect(menu.item('Item B')).toBeFocused()
+    await expect.poll(() => itemStyle(menu.item('Item B'))).toMatchObject({ shadow: 'none' })
+    const focused = await itemStyle(menu.item('Item B'))
+    const idle = await itemStyle(menu.item('Item A'))
+    expect(focused.background).not.toBe(idle.background)
+  })
+
+  test('moving the mouse onto an item focuses it', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await page.keyboard.press('ArrowDown')
+    await expect(menu.item('Item B')).toBeFocused()
+
+    await menu.item('Item C').hover()
+
+    await expect(menu.item('Item C')).toBeFocused()
+  })
+
+  test('arrow keys continue from the item under the mouse', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await menu.item('Item B').hover()
+    await page.keyboard.press('ArrowDown')
+
+    await expect(menu.item('Item C')).toBeFocused()
+  })
+
+  test('only the focused item is highlighted while the mouse rests on another', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await menu.item('Item C').hover()
+    await expect(menu.item('Item C')).toBeFocused()
+
+    await page.keyboard.press('ArrowUp')
+
+    await expect(menu.item('Item B')).toBeFocused()
+    // Polls both rows together: Item A is still fading out from having focus on open.
+    const backgrounds = async () =>
+      Promise.all(['Item A', 'Item B', 'Item C'].map(async name => (await itemStyle(menu.item(name))).background))
+    await expect
+      .poll(async () => {
+        const [a, b, c] = await backgrounds()
+        return c === a && b !== a
+      })
+      .toBe(true)
+  })
+
+  test('keyboard navigation that scrolls the list under a resting mouse keeps focus', async ({ page }) => {
+    const longItems = Array.from({ length: 30 }, (_, i) => `<ds-menu-item>Item ${i + 1}</ds-menu-item>`).join('')
+    await page.setViewportSize({ width: 320, height: 480 })
+    await page.mount(`
+      <button id="trigger" data-menu="menu">Open</button>
+      <ds-menu id="menu" label="Long">${longItems}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').click()
+    await menu.assertToBeOpen()
+    await menu.item(/^Item 3$/).hover()
+    await expect(menu.item(/^Item 3$/)).toBeFocused()
+
+    await page.keyboard.press('End')
+    await page.waitForTimeout(200)
+
+    await expect(menu.item(/^Item 30$/)).toBeFocused()
+  })
+})
+
 test.describe('long content', () => {
   const LONG_ITEMS = Array.from({ length: 30 }, (_, i) => `<ds-menu-item>Item ${i + 1}</ds-menu-item>`).join('')
 
