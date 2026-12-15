@@ -678,6 +678,23 @@ test.describe('component', () => {
     await expect(page.locator('#name')).toBeFocused()
     expect(await page.evaluate(() => document.querySelector('ds-modal')!.shadowRoot!.activeElement)).toBeNull()
   })
+
+  test('should return focus to a ds-button opener on Escape', async ({ page }) => {
+    await page.mount(`
+      <ds-button onclick="document.querySelector('ds-modal').present()">Open</ds-button>
+      <ds-modal label="Dialog"><ds-modal-body><button>Inside</button></ds-modal-body></ds-modal>
+    `)
+    const ds = new DsModal(page.locator('ds-modal'))
+    const opener = page.getByRole('button', { name: 'Open' })
+    await opener.focus()
+    await page.keyboard.press('Enter')
+    await ds.assertToBeOpen()
+
+    await page.keyboard.press('Escape')
+
+    await ds.assertToBeClosed()
+    await expect(opener).toBeFocused()
+  })
 })
 
 test.describe('moved in the DOM', () => {
