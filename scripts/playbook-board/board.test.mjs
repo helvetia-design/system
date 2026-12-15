@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   applyHook,
   newerHalf,
@@ -22,8 +23,9 @@ import {
   usageOf,
 } from './board.mjs'
 
-const cli = new URL('./board.mjs', import.meta.url).pathname
-const repo = new URL('../../', import.meta.url).pathname
+// fileURLToPath, not URL.pathname: on Windows pathname is '/C:/…', which Node reads as 'C:\C:\…'
+const cli = fileURLToPath(new URL('./board.mjs', import.meta.url))
+const repo = fileURLToPath(new URL('../../', import.meta.url))
 
 const playbook = [
   '---',
