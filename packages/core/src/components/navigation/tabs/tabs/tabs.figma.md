@@ -12,23 +12,24 @@ and `ds-tab-panel` (`../tab-panel/tab-panel.figma.md`). Build order (default dis
 ```yaml
 sets: # filled in by ds-figma-build; default set first
   - name: Tabs # code default: color=default, fullwidth=false, vertical=false, verticalColSize=one-third (no effect while horizontal)
-    figmaComponentKey: null
-    figmaMasterNodeId: null
-    defaultVariantNodeId: '8837:3950' # COMPONENT 'color=default, fullwidth=false, vertical=false, vertical col size=one third' in review 8836:4561, 600 wide (fixed stand-in for the block width, like Steps)
-  - name: TabsInverted
-    figmaComponentKey: null
-    figmaMasterNodeId: null
-  - name: TabsNavigation # gate Q1: different HTML (<nav>, no tablist, no panels)
-    figmaComponentKey: null
-    figmaMasterNodeId: null
-  - name: TabsNavigationInverted
-    figmaComponentKey: null
-    figmaMasterNodeId: null
+    figmaComponentKey: 75ee95f7eefe8c227e642d30698c9f82e091ef59
+    figmaMasterNodeId: '8857:9500' # 120 variants
+    defaultVariantNodeId: '8837:3950' # 600 wide (fixed stand-in for the block width, like Steps); first layer of the set
+    axes: [color, fullwidth, vertical, vertical col size]
+  - name: TabsInverted # 120 variants; code overrides every colour with the inverted palette, so the 5 colour options render alike (plan count kept)
+    figmaComponentKey: ad17f669066be46a07a49f2d925c0f1429885d88
+    figmaMasterNodeId: '8857:9501'
+  - name: TabsNavigation # gate Q1: different HTML (<nav>, no tablist, no panels); 120 variants
+    figmaComponentKey: fd5eeaef7febef82fd8edada4db77c3137a3b179
+    figmaMasterNodeId: '8857:9502'
+  - name: TabsNavigationInverted # 120 variants
+    figmaComponentKey: 2e9e54a5827cb9a2b1c75a6b63d3050e9fc527e4
+    figmaMasterNodeId: '8857:9503'
 figmaPage: Core / Navigation # page 6354:1379
 figmaDocFrameNodeId: '8836:405' # "Tabs Documentation" (Sets frame 8836:415; template stacks Primary 8836:416 / Inverted 8836:487 hidden for the fan-out), appended last to Documentation Frames 6354:1382 after Steps Documentation, cloned from template 2758:160 on 14.12.2026; header set: status=review, v0.2.0, 14.12.2026, 3 hyperlinks. Appended last to Documentation Frames
-copyMe: null
-anatomySectionNodeId: null
-measurementsSectionNodeId: null
+copyMe: '8836:409' # Copy me section; instance 8873:8527 of the default variant 8837:3950, width FILL (behavior.width fill), no property overridden
+anatomySectionNodeId: '8836:411'
+measurementsSectionNodeId: '8836:412'
 header:
   lead: 'Tabs coordinates ds-tab and ds-tab-panel children into an accessible tabbed interface, supporting panels and navigation variants.' # read from the tabs.tsx JSDoc lead at build time
   links:
@@ -38,26 +39,31 @@ header:
 checkpoints:
   mapping: done # 14.12.2026 — every CSS var has a variable id and a published DS - Foundation key except the 3 badge tokens (2 deferred by gate decision, mix is a STRING); triage has no unresolved "ask" rows (see ## Open questions)
   defaultVariant: built # 14.12.2026 — default variants of TabPanel (8836:4564), Tab selected=false (8837:3923), Tab selected=true (8837:3932) and Tabs (8837:3950) in the review frame https://www.figma.com/design/NzMFv5HwO14Mmro8bWyvlO?node-id=8836-4561 — waiting for the playbook gate approve the default variant. Every value bound; lineHeight / textDecoration / textTransform are literals (STRING variables cannot be bound); the 3 badge tokens stay unbound (deferred / STRING). Not fanned out.
+  build: done # 14.12.2026 — full sets built in https://www.figma.com/design/NzMFv5HwO14Mmro8bWyvlO?node-id=8836-405 (Sets 8836:415, Tabs Documentation): Tabs 8857:9500, TabsInverted 8857:9501, TabsNavigation 8857:9502, TabsNavigationInverted 8857:9503 (120 each), Tab 8842:4006, TabInverted 8844:4087 (24 each), TabNavigation 8844:4088, TabNavigationInverted 8844:4089 (4 each), TabPanel 8836:4564 (single component). Labeled grids, dividers, hover/press reactions on Tab and TabInverted and the Variations section (8836:410) done. Waiting for the playbook gate approve the Figma sections, then figma review. Open: badge ring tokens unbound (deferred), badge tint note (STRING). 14.12.2026 repair pass (gate decision: scroll buttons): `show scroll buttons` BOOLEAN (default false) added to all four sets (Tabs `show scroll buttons#8880:0`, TabsInverted `#8881:0`, TabsNavigation `#8881:121`, TabsNavigationInverted `#8881:242`); in the 60 horizontal variants of each set the `tablist` is wrapped in `tablist-outer` (prev `scroll-button` · `tablist` · next `scroll-button`, plus an absolute `scroll-fade`); vertical variants untouched; variant counts unchanged (120 each).
+  copyMe: done # 14.12.2026 - section 8836:409, instance 8873:8527 of the default variant (color=default, fullwidth=false, vertical=false, vertical col size=one third), width FILL, no property overridden. Isolated run: approval is the playbook gate approve the Figma sections.
+  anatomy: done # 14.12.2026 - section 8836:411, one Tabs instance; markers A indicator (underline of Tab 1), B Tab (outline on Tab 2), C tablist, D Tab panel (purple dashed outlines on B, C, D); E scroll-button is legend-only (conditional, not drawn). Legend text verbatim from the @part JSDoc and the class JSDoc of ds-tab / ds-tab-panel. Awaiting gate approve the Figma sections. 14.12.2026 repair pass: the diagram instance now has `show scroll buttons=true`; E gets `marker-E` (dot x 596, leader 46) and a purple dashed `outline-E` on the next button (588,66, 40x42); the instance shift moved marker-A, marker-B and outline-B by +44 and outline-C to the narrower tablist (x 72, 512 wide). Legend unchanged.
+  measurements: done # 14.12.2026 - section 8836:412: drawing (one Tabs instance 240 wide, rows 1-5, 8, 9), sizes table (9 rows, one Tabs column; rows 6 and 7 vertical gap are table-only), behavior card (Fill, scrolls on overflow). Vertical gap bound to the token 24px, not the 16px code render. Awaiting gate approve the Figma sections.
 
-anatomy: # @part tags match part= in render(): tablist tabs.tsx:356, indicator :368, scroll-button :385/:396. Text = JSDoc verbatim
+anatomy: # @part tags match part= in render(): tablist tabs.tsx:356, indicator :368, scroll-button :385/:396. Text = JSDoc verbatim. Letters follow the drawing left to right (14.12.2026)
   - letter: A
-    part: tablist
-    description: 'The tablist container.'
-  - letter: B
     part: indicator
     description: 'The animated line under the selected tab.'
-  - letter: C
-    part: scroll-button
-    description: 'The carousel scroll buttons, shown when the tabs overflow.'
-  - letter: D
+  - letter: B
     subComponent: ds-tab
     part: Tab (ds-tab)
     description: 'Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.'
-  - letter: E
+  - letter: C
+    part: tablist
+    description: 'The tablist container.'
+  - letter: D
     subComponent: ds-tab-panel
     part: Tab panel (ds-tab-panel)
     description: 'Tab Panel displays the content area associated with a ds-tab, visible when its controlling tab is selected.'
-# Letters are provisional: PHASE 7 re-letters them left to right on the drawing. Conditional parts: scroll-button (horizontal overflow only), panels (panels sets only).
+  - letter: E
+    part: scroll-button
+    marker: true # conditional (horizontal overflow only); drawn on the next button of an instance with show scroll buttons=true (14.12.2026)
+    description: 'The carousel scroll buttons, shown when the tabs overflow.'
+# Letters re-lettered by PHASE 7. Conditional parts: scroll-button (horizontal overflow only), panels (panels sets only).
 
 props:
   - {
@@ -101,6 +107,21 @@ props:
       figmaPropertyType: top-level-split,
       note: 'not a prop: derived from children (no ds-tab-panel → <nav> mode). TabsNavigation / TabsNavigationInverted, gate Q1',
     }
+  - {
+      name: '[scroll buttons]',
+      type: derived,
+      figmaProperty: show scroll buttons,
+      figmaPropertyType: boolean,
+      default: false,
+      figmaPropertyKeys:
+        {
+          Tabs: 'show scroll buttons#8880:0',
+          TabsInverted: 'show scroll buttons#8881:0',
+          TabsNavigation: 'show scroll buttons#8881:121',
+          TabsNavigationInverted: 'show scroll buttons#8881:242',
+        },
+      note: 'not a prop: the carousel buttons render when the horizontal tablist overflows (has-overflow). Drives visible of both `scroll-button` layers and `scroll-fade` (horizontal variants only; no effect on vertical=true, code renders no buttons there). Depicts overflow to the right: prev at Scroll/Btn/Opacity/Inactive, next opaque. Gate decision 14.12.2026, no new variant axis',
+    }
   - { name: label, type: string, figmaPropertyType: excluded, note: 'aria-label of the nav / tablist, not rendered' }
   - {
       name: value,
@@ -118,21 +139,20 @@ nested:
       childMappingFile: ../tab/tab.figma.md,
       subComponent: true,
       relation: contained,
-      figmaComponentKey: null,
-    } # Tab; TabsInverted → TabInverted, TabsNavigation → TabNavigation, TabsNavigationInverted → TabNavigationInverted
+      figmaComponentKey: 1ccdba17dc43e046ae3a6d67ae690a8f373e699d,
+    } # Tab (key of the Tab set; TabInverted b1398ae653e57d7bcc2ebe0ffc14c76867be5b9b, TabNavigation d03d2409b332ec7ca449c99dc14f45d6ee792061, TabNavigationInverted a8faf9ef4a4065c2158d3c18204d573d740c0295); TabsInverted → TabInverted, TabsNavigation → TabNavigation, TabsNavigationInverted → TabNavigationInverted
   - {
       childTag: ds-tab-panel,
       childMappingFile: ../tab-panel/tab-panel.figma.md,
       subComponent: true,
       relation: contained,
-      figmaComponentKey: null,
+      figmaComponentKey: b646eaf51fecd11e63f445a0729f46367fea8e51,
     }
   - {
       childTag: ds-icon,
       childMappingFile: ../../../media/icon/icon.figma.md,
-      relation: 'fixed glyphs inside the carousel scroll buttons (caret-left / caret-right); only drawn on overflow, not part of the default variant',
-      figmaComponent: Icon,
-      figmaComponentKey: d04070c1ade27f4f45c16b6f93329ab3325eb206,
+      relation: 'fixed glyphs nested directly in the carousel scroll buttons (IconCaretLeft / IconCaretRight, not the Icon wrapper set; width/height bound to Component/Icon/Size/SM, fill to Scroll/Btn/Color/Base/Text or the Inverted variant; no instance swap exposed; repaired by figma review 15.12.2026); shown with show scroll buttons=true, hidden in the default variant. The glyph draws 14px where the code ds-icon sm draws 12.25px inside its padding: convention kept, as on Badge (human, 15.12.2026)',
+      figmaComponent: 'IconCaretLeft / IconCaretRight',
     }
   - {
       childTag: ds-badge,
@@ -148,25 +168,25 @@ slots: # one per code @slot that takes sub-component instances
     part: tablist
     preferred: [Tab] # TabsInverted → TabInverted, TabsNavigation → TabNavigation, TabsNavigationInverted → TabNavigationInverted
     defaultFill: '3 × Tab, labels Tab 1 / Tab 2 / Tab 3, #1 selected=true, the others selected=false; instances pre-set to the variant (inverted, vertical, fullwidth, color)'
-    figmaPropertyKey: null
+    figmaPropertyKey: 'tabs (suffix differs per set: Tabs tabs#8857:0, TabsInverted tabs#8857:2, TabsNavigation tabs#8857:4, TabsNavigationInverted tabs#8857:5)'
   - codeSlot: ''
     figmaSlot: tab panels # panels sets only; TabsNavigation* have no panels slot
     preferred: [TabPanel]
     defaultFill: '1 × TabPanel (the selected one)'
-    figmaPropertyKey: null
+    figmaPropertyKey: 'tab panels (Tabs tab panels#8857:1, TabsInverted tab panels#8857:3)'
 
-propertyOrder: # render order; filled per set at the fan-out
-  Tabs: [tabs, tab panels]
-  TabsInverted: [tabs, tab panels]
-  TabsNavigation: [tabs]
-  TabsNavigationInverted: [tabs]
+propertyOrder: # render order; filled per set at the fan-out. `show scroll buttons` renders first (the prev button precedes the tablist) but was created last in the repair pass (14.12.2026); the API cannot reorder, so the human dragged it to the top in all four sets (confirmed in the properties panel 15.12.2026). componentPropertyDefinitions still lists creation order, so this order cannot be read back through the API
+  Tabs: [show scroll buttons, tabs, tab panels]
+  TabsInverted: [show scroll buttons, tabs, tab panels]
+  TabsNavigation: [show scroll buttons, tabs]
+  TabsNavigationInverted: [show scroll buttons, tabs]
 
 variations: # no show boolean on any owner set; Tab / TabNavigation `show badge` entries live in tab.figma.md
-  figmaSectionNodeId: null
+  figmaSectionNodeId: '8836:410'
   sets: []
 
 figmaStructure:
-  Tabs: "COMPONENT Tabs (default variant): vertical auto-layout, FIXED 600 wide (block width in code; same stand-in as Steps), HUG height. `tablist`: horizontal auto-layout, item spacing Tabs/Gap, padding-bottom Tabs/Border/Width, bottom-only INSIDE stroke = the track (Border/Default colour + width). Inside it the `tabs` slot (3 × Tab). `tab panels` slot (1 × TabPanel) below. The selected underline is the Tab's own `underline` layer (see tab.figma.md), the Figma stand-in for the code `indicator` part."
+  Tabs: "COMPONENT Tabs (default variant): vertical auto-layout, FIXED 600 wide (block width in code; same stand-in as Steps), HUG height. `tablist`: horizontal auto-layout, item spacing Tabs/Gap, padding-bottom Tabs/Border/Width, bottom-only INSIDE stroke = the track (Border/Default colour + width). Inside it the `tabs` slot (3 × Tab). `tab panels` slot (1 × TabPanel) below. The selected underline is the Tab's own `underline` layer (see tab.figma.md), the Figma stand-in for the code `indicator` part. Horizontal variants (repair pass 14.12.2026): the `tablist` sits in `tablist-outer` (horizontal auto-layout, FILL wide, item spacing Scroll/Btn/Margin) between two `scroll-button` frames (width Scroll/Btn/Size, stretch tall, radius Scroll/Btn/Radius, fixed IconCaretLeft / IconCaretRight glyph, size Icon/Size/SM, filled with Scroll/Btn/Color/Base/Text; prev opacity Scroll/Btn/Opacity/Inactive) and an absolute `scroll-fade` (right side, 44 from the right edge, Size wide, gradient). The visible of these three layers is the `show scroll buttons` property. Inverted sets bind the Scroll/Btn/Inverted/* and Scroll/Fade/Inverted/* variables."
 
 tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundation `Design Tokens` (variableSetKey b563ad0f28e332283dfe9f2cd63bb13bcc7cc7a0), read via teamLibrary. Border tokens (BorderColor / BorderWidth / BorderStyle) carry one id and key per part. All published except the three badge tokens.
   - {
@@ -209,6 +229,36 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       resolved: true,
       bind: false,
       note: 'motion alias, not in Base.tokens.json; CSS transitions only, no Figma representation (gate Q10)',
+    }
+  - {
+      cssVar: null,
+      figmaVariable: null,
+      variableId: null,
+      libraryKey: null,
+      resolved: true,
+      bind: false,
+      literal: '(variant root).width=600',
+      note: 'block-width stand-in: ds-tabs is display:block (full container width) in code; Figma has no container, so every Tabs* variant root is FIXED 600 wide, same stand-in as ds-steps (gate approved 14.12.2026)',
+    }
+  - {
+      cssVar: null,
+      figmaVariable: null,
+      variableId: null,
+      libraryKey: null,
+      resolved: true,
+      bind: false,
+      literal: 'tablist.width=200 / 300 / 150 / 450 / 400 (vertical col size one third / half / one quarter / three quarters / two thirds; full = FILL)',
+      note: 'col-size fraction of the 600 root; code sets #tablist width 33.3333% / 50% / 25% / 75% / 66.6667% / 100%, marked ds-token-check: intentional in tabs.host.scss (layout ratios, identical in every brand)',
+    }
+  - {
+      cssVar: null,
+      figmaVariable: null,
+      variableId: null,
+      libraryKey: null,
+      resolved: true,
+      bind: false,
+      literal: 'scroll-button.height=42 (and a stale 14 on a hidden prev button)',
+      note: 'the button stretches to the tablist height in code (align-items: stretch); the hidden layer keeps a stale height, every instance resolves to 42 (figma review 15.12.2026)',
     }
   - {
       cssVar: --ds-tab-panel-padding-x,
@@ -647,6 +697,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3018',
       libraryKey: ac11835ac63bea64b8f90fd71d0260386c2b8a8f,
       resolved: true,
+      binds: 'recorded, not bound: the active state of the scroll button is not drawn',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-color-active-text,
@@ -654,6 +705,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3017',
       libraryKey: e6871030e1a66f3362a33b1fec8af43f03ae8bd5,
       resolved: true,
+      binds: 'recorded, not bound: the active state of the scroll button is not drawn',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-color-base-text,
@@ -661,6 +713,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3014',
       libraryKey: 414f9d969eeb4c1565d0dcb9839e815ba5ee6369,
       resolved: true,
+      binds: '`scroll-button` caret glyph fill (color), both buttons (Tabs, TabsNavigation)',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-color-hover-background,
@@ -668,6 +721,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3016',
       libraryKey: 6f500028bd64608ad972ec0ce10827b8a29190c4,
       resolved: true,
+      binds: 'recorded, not bound: the hover state of the scroll button is not drawn',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-color-hover-text,
@@ -675,6 +729,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3015',
       libraryKey: d22d0d394a3a0da3f4e56b7b3b7acce1b5cd8616,
       resolved: true,
+      binds: 'recorded, not bound: the hover state of the scroll button is not drawn',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-inverted-color-active-background,
@@ -682,6 +737,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3023',
       libraryKey: 5a19bb1dae70d0d879794bce959b85a059e5985c,
       resolved: true,
+      binds: 'recorded, not bound: the active state of the scroll button is not drawn',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-inverted-color-active-text,
@@ -689,6 +745,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3022',
       libraryKey: 29f446832a4ae04086bfcef984f06f61598dd55e,
       resolved: true,
+      binds: 'recorded, not bound: the active state of the scroll button is not drawn',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-inverted-color-base-text,
@@ -696,6 +753,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3019',
       libraryKey: 0cf91e1c4e0260b21ca1d9c1913bbaff20dd1334,
       resolved: true,
+      binds: '`scroll-button` caret glyph fill (color), both buttons (TabsInverted, TabsNavigationInverted)',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-inverted-color-hover-background,
@@ -703,6 +761,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3021',
       libraryKey: 4b9e12306fc83c7e783945c1ef7a51e3c5e3ef57,
       resolved: true,
+      binds: 'recorded, not bound: the hover state of the scroll button is not drawn',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-inverted-color-hover-text,
@@ -710,6 +769,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3020',
       libraryKey: bf8a03431e6a1c1868a1db5c016729d50f89840a,
       resolved: true,
+      binds: 'recorded, not bound: the hover state of the scroll button is not drawn',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-margin,
@@ -717,6 +777,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3011',
       libraryKey: a0d2755d438e3c59f09e661bea068e7f0c297e98,
       resolved: true,
+      binds: '`tablist-outer` item spacing (gap between a button and the tablist)',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-opacity-inactive,
@@ -724,6 +785,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3013',
       libraryKey: f6aeaf7a51e088951b013b0073fafa64b8612a81,
       resolved: true,
+      binds: 'prev `scroll-button` opacity (cannot scroll left in the depicted overflow-right state)',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-radius,
@@ -731,6 +793,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3012',
       libraryKey: 40131dcb21b4032a3f4e7955b0997bb2bb34468f,
       resolved: true,
+      binds: '`scroll-button` corner radius (all four corners)',
     }
   - {
       cssVar: --ds-tabs-scroll-btn-size,
@@ -738,6 +801,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3010',
       libraryKey: 030a141cba3b7d7e54136a788ee0bc4716d2db36,
       resolved: true,
+      binds: '`scroll-button` width and `scroll-fade` width',
     }
   - {
       cssVar: --ds-tabs-scroll-fade-background,
@@ -745,6 +809,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3008',
       libraryKey: cf15dc6bad28845a2c51553e14fa7f477ce17093,
       resolved: true,
+      binds: '`scroll-fade` gradient opaque stop (stop colour bound; the transparent end stop is an unbound alpha-0 literal, no token for transparent)',
     }
   - {
       cssVar: --ds-tabs-scroll-fade-inverted-background,
@@ -752,6 +817,7 @@ tokens: # ids from css-token-lookup.mjs (14.12.2026); libraryKey = DS - Foundati
       variableId: 'VariableID:13:3009',
       libraryKey: 59d692156982f873df09dd525296775412304f14,
       resolved: true,
+      binds: '`scroll-fade` gradient opaque stop in the inverted sets (same note)',
     }
   - {
       cssVar: --ds-tabs-tab-badge-color-background-mix,
@@ -1060,6 +1126,16 @@ completeness: # every node the default build needs, each attribute → its token
       radius: Indicator/Radius,
     }
   - { node: 'tab panel (TabPanel)', 'padding X': TabPanel/PaddingX, 'padding Y': TabPanel/PaddingY }
+  - {
+      node: 'tablist-outer, scroll-button, scroll-fade (horizontal variants, show scroll buttons)',
+      'outer item spacing': Tabs/Scroll/Btn/Margin,
+      'button width': Tabs/Scroll/Btn/Size,
+      'button radius': Tabs/Scroll/Btn/Radius,
+      'prev button opacity': Tabs/Scroll/Btn/Opacity/Inactive,
+      'caret fill': 'Tabs/Scroll/Btn/Color/Base/Text (inverted: Scroll/Btn/Inverted/Color/Base/Text)',
+      'fade width': Tabs/Scroll/Btn/Size,
+      'fade gradient': 'Tabs/Scroll/Fade/Background (inverted: Scroll/Fade/Inverted/Background)',
+    }
 
 measurements: # measured 14.12.2026 on the dev server (localhost:4000, tabs.visual.html `basic` and `vertical`, Chrome 1200 and 375 wide). Every px matches its token.
   options: [] # no size axis
@@ -1205,7 +1281,7 @@ measurements: # measured 14.12.2026 on the dev server (localhost:4000, tabs.visu
         kind: size,
         group: fixed,
         show: skip,
-        reason: 'conditional part: only on horizontal overflow, not in the default instance',
+        reason: 'conditional part: only on horizontal overflow, not in the default instance (drawn in the sets behind show scroll buttons since 14.12.2026, off by default; triage kept)',
         source: 'tabs.host.scss:225',
         values: { default: { px: 40, token: 🧩 Component/Tabs/Scroll/Btn/Size } },
       }
@@ -1230,15 +1306,25 @@ measurements: # measured 14.12.2026 on the dev server (localhost:4000, tabs.visu
         values: { default: { px: 4, token: 🧩 Component/Tabs/Scroll/Btn/Radius } },
       }
     - {
-        property: Gap (tablist to panel,
-        vertical),
+        property: Vertical gap (tablist to panel),
         set: Tabs,
         kind: spacing,
         group: context-dependent,
         show: table,
-        reason: 'only on vertical=true, not in the default set (gate Q9: one separate row, mobile is its own token, no responsive cell). Desktop and mobile both measure 16px; tokens Tabs/Vertical/Gap and Tabs/Vertical/GapMobile',
+        reason: 'only on vertical=true, not in the default set (gate Q9). Figma binds the token Tabs/Vertical/Gap = 24px (intended value); the code render shows 16px at every width because of a token-build defect (GapMobile overrides Gap), tracked for a separate fix. Not drawn',
         source: 'tabs.host.scss:408',
-        values: { default: { px: 16, token: 🧩 Component/Tabs/Vertical/Gap } },
+        values: { default: { px: 24, token: 🧩 Component/Tabs/Vertical/Gap } },
+      }
+    - {
+        property: Vertical gap,
+        mobile (tablist to panel),
+        set: Tabs,
+        kind: spacing,
+        group: context-dependent,
+        show: table,
+        reason: 'gate Q9: its own row, no responsive cell. Not drawn (vertical only)',
+        source: 'tabs.host.scss:408',
+        values: { default: { px: 16, token: 🧩 Component/Tabs/Vertical/GapMobile } },
       }
     - {
         property: Margin,
@@ -1278,9 +1364,11 @@ The default taken is in brackets; each is for a later gate.
   `selected=true`" but the `Tab` code default is `selected=false`. [Default: the `review` frame also holds
   `Tab · selected=true` (all other axes at default) next to the default variant, so the `Tabs` default instance
   can show the first tab selected. Both fold into the full set at the fan-out.]
-- **Scroll buttons are not in the default variant.** They exist only on horizontal overflow (carousel).
-  [Default: not drawn; `Tabs` fan-out decides whether a `carousel` look is drawn. The three `Scroll/Btn/*` tokens are
-  recorded above.]
+- **Scroll buttons (resolved 14.12.2026, gate decision).** Drawn behind the BOOLEAN `show scroll buttons` (default
+  false) in the horizontal variants of all four sets; not in the default look. Open: the property was created after
+  `tabs` / `tab panels`, so the panel lists it last while the target `propertyOrder` has it first (the API cannot
+  reorder; the human drags it). The hover and active scroll-button colour tokens stay recorded, not bound (states not
+  drawn). The fade's transparent end stop is an unbound alpha-0 literal.
 - **Badge ring tokens stay unbound.** `--ds-tabs-tab-badge-dot-ring-color` and `--ds-tabs-tab-badge-dot-ring-size`
   have no Figma variable yet (gate decision, option A: pushed by the CI sync after merge). The badge slot is empty by
   default, so no default fill binds them. [Default: the inverted dot-badge ring override stays unbound and is noted

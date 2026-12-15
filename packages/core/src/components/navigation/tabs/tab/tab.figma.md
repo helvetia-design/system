@@ -10,24 +10,24 @@ measurements and anatomy live in the owner's file.
 owner: ../tabs/tabs.figma.md
 sets: # filled in by ds-figma-build; default set first
   - name: Tab # panels sets; code default selected=false, fullwidth=false, vertical=false, state=default
-    figmaComponentKey: null
-    figmaMasterNodeId: null
+    figmaComponentKey: 1ccdba17dc43e046ae3a6d67ae690a8f373e699d
+    figmaMasterNodeId: '8842:4006' # 24 variants; selected=true default 8837:3932 folded in
     defaultVariantNodeId: '8837:3923' # selected=false, review 8836:4561; the review frame also holds selected=true 8837:3932 (first tab of the Tabs default)
     axes: [selected, fullwidth, vertical, state]
-  - name: TabInverted # inverted mirror of the owner's split
-    figmaComponentKey: null
-    figmaMasterNodeId: null
+  - name: TabInverted # inverted mirror of the owner's split; 24 variants
+    figmaComponentKey: b1398ae653e57d7bcc2ebe0ffc14c76867be5b9b
+    figmaMasterNodeId: '8844:4087'
     axes: [selected, fullwidth, vertical, state]
   - name: TabNavigation # gate Q1 / Q5: different HTML (<div class="link"> + slotted <a>), no state axis
-    figmaComponentKey: null
-    figmaMasterNodeId: null
+    figmaComponentKey: d03d2409b332ec7ca449c99dc14f45d6ee792061
+    figmaMasterNodeId: '8844:4088'
     axes: [selected, vertical]
   - name: TabNavigationInverted
-    figmaComponentKey: null
-    figmaMasterNodeId: null
+    figmaComponentKey: a8faf9ef4a4065c2158d3c18204d573d740c0295
+    figmaMasterNodeId: '8844:4089'
     axes: [selected, vertical]
 figmaPage: Core / Navigation
-figmaDocFrameNodeId: null # = the owner's "Tabs Documentation" frame
+figmaDocFrameNodeId: '8836:405' # = the owner's "Tabs Documentation" frame
 
 props:
   - {
@@ -114,8 +114,8 @@ slots:
     content: open
     preferred: [Badge] # ds-badge set, key in the owner's nested: list
     defaultFill: empty
-    figmaPropertyKey: null
-    showPropertyKey: null
+    figmaPropertyKey: 'badge (Tab badge#8842:26, TabInverted badge#8844:50, TabNavigation badge#8844:85, TabNavigationInverted badge#8844:100)'
+    showPropertyKey: 'show badge (Tab show badge#8842:1, TabInverted #8844:25, TabNavigation #8844:80, TabNavigationInverted #8844:95)'
 
 propertyOrder:
   all: [label, show badge, badge] # Tab, TabInverted, TabNavigation, TabNavigationInverted
@@ -123,17 +123,17 @@ propertyOrder:
 variations:
   sets:
     - set: Tab
-      previewNodeId: null
+      previewNodeId: 'I8836:410;2192:7515;2192:5066;8836:561'
       entries:
-        - { caption: 'show badge', props: { show badge: true }, snapshot: badge, nodeId: null } # tabs.visual.html `badge`
+        - { caption: 'show badge', props: { show badge: true }, snapshot: badge, nodeId: '8863:8693' } # tabs.visual.html `badge`
     - set: TabInverted
-      previewNodeId: null
+      previewNodeId: '8863:8633'
       entries:
-        - { caption: 'show badge', props: { show badge: true }, snapshot: badge-inverted, nodeId: null } # TabInverted is listed here, though the default set rule says never ...Inverted: the inverted badge ring is its only Inverted-specific look
+        - { caption: 'show badge', props: { show badge: true }, snapshot: badge-inverted, nodeId: '8863:8698' } # TabInverted is listed here, though the default set rule says never ...Inverted: the inverted badge ring is its only Inverted-specific look
     - set: TabNavigation
-      previewNodeId: null
+      previewNodeId: '8863:8663'
       entries:
-        - { caption: 'show badge', props: { show badge: true }, snapshot: missing, nodeId: null }
+        - { caption: 'show badge', props: { show badge: true }, snapshot: missing, nodeId: '8863:8703' }
 
 figmaStructure:
   Tab: 'COMPONENT Tab (default variant selected=false): horizontal auto-layout, HUG, padding X/Y Tab/PaddingX / PaddingY, min height Tab/MinHeight, item spacing Tab/Gap, items centered. Children: `label` (TEXT, Typo/* of Unselected or Selected, fill Color/Text/Base), `underline` (RECTANGLE, absolute, bottom edge, LEFT_RIGHT constraints, fill + height = Indicator/Default/Selected|Unselected/Base, radius Indicator/Radius). selected=true switches label token set and underline token set.'

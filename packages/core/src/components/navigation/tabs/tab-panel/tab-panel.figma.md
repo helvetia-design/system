@@ -8,11 +8,11 @@ ids, library keys and measurements live in the owner's file.
 owner: ../tabs/tabs.figma.md
 sets:
   - name: TabPanel # a single COMPONENT, no set
-    figmaComponentKey: null
-    figmaMasterNodeId: null
+    figmaComponentKey: b646eaf51fecd11e63f445a0729f46367fea8e51
+    figmaMasterNodeId: '8836:4564'
     defaultVariantNodeId: '8836:4564' # review 8836:4561, 600 wide, padding bound, empty SLOT content 8836:4565
 figmaPage: Core / Navigation
-figmaDocFrameNodeId: null # = the owner's "Tabs Documentation" frame
+figmaDocFrameNodeId: '8836:405' # = the owner's "Tabs Documentation" frame
 
 props:
   - {
