@@ -1,11 +1,14 @@
 import {
   DsDatepicker,
+  DsPage,
   MOVEMENT_PROPERTIES,
   expect,
+  expectMinTargetSize,
   recordMotion,
   test,
   waitForMotionEnd,
 } from '@helvetia-design/playwright'
+import type { Locator } from '@playwright/test'
 
 test('basic', async ({ page, a11y }) => {
   await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
@@ -74,5 +77,67 @@ test.describe('motion', () => {
       expect((await motion).some(p => DROPDOWN.includes(p))).toBe(animates)
       await a11y('ds-datepicker')
     })
+  })
+})
+
+/**
+ * TOUCH DRAWER — below 1024 px the calendar opens in a bottom ds-drawer (ADR 0041 / 0046)
+ * ─────────────────────────────────────────────────────
+ */
+test.describe('touch drawer', () => {
+  const mountTouch = async (page: DsPage) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await page.mount(`<ds-datepicker label="Date of birth"></ds-datepicker>`)
+    const date = new DsDatepicker(page.locator('ds-datepicker'))
+    return { date, dialog: date.el.locator('ds-drawer dialog') }
+  }
+  const open = async (date: DsDatepicker, dialog: Locator) => {
+    await date.triggerButton.click()
+    await expect(dialog).toHaveAttribute('open', '')
+    await date.el.locator('.air-datepicker-cell.-day-:not(.-other-month-)').first().waitFor({ state: 'visible' })
+  }
+
+  test('open drawer has no axe violations', async ({ page, a11y }) => {
+    const { date, dialog } = await mountTouch(page)
+    await open(date, dialog)
+    await waitForMotionEnd(page)
+    await a11y('ds-datepicker')
+  })
+
+  test('dialog is named by the field label', async ({ page }) => {
+    const { date, dialog } = await mountTouch(page)
+    await open(date, dialog)
+    await expect(dialog).toHaveAccessibleName('Date of birth')
+  })
+
+  test('Tab never reaches the page behind the open drawer', async ({ page }) => {
+    const { date, dialog } = await mountTouch(page)
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('afterbegin', '<button id="before">before</button>')
+      document.body.insertAdjacentHTML('beforeend', '<button id="after">after</button>')
+    })
+    await date.triggerButton.click()
+    await expect(dialog).toHaveAttribute('open', '')
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab')
+      await expect(page.locator('#before')).not.toBeFocused()
+      await expect(page.locator('#after')).not.toBeFocused()
+    }
+  })
+
+  test('Escape closes the drawer and returns focus to the trigger', async ({ page }) => {
+    const { date, dialog } = await mountTouch(page)
+    await open(date, dialog)
+    await page.keyboard.press('Escape')
+    await expect(dialog).not.toHaveAttribute('open', '')
+    await expect(date.triggerButton).toBeFocused()
+  })
+
+  test('day cells and the close button are large enough to tap', async ({ page }) => {
+    const { date, dialog } = await mountTouch(page)
+    await open(date, dialog)
+    await waitForMotionEnd(page)
+    await expectMinTargetSize(date.el.locator('.air-datepicker-cell.-day-:not(.-other-month-)').first(), 44)
+    await expectMinTargetSize(date.el.locator('ds-drawer ds-close'), 24)
   })
 })

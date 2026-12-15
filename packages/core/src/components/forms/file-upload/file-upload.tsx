@@ -20,6 +20,7 @@ import {
   areArraysEqual,
   OneOf,
   setFormValue,
+  setFormValidity,
   Type,
   watchInvalidTextSlot,
 } from '@utils'
@@ -72,6 +73,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   @State() focused = false
   @State() isDragOver = false
   @State() language: DsLanguage = defaultConfig.language
+  @State() private fieldsetDisabled = false
   @State() region: DsRegion = defaultConfig.region
   @State() hasInvalidTextSlotContent = false
 
@@ -82,6 +84,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   private disconnectInvalidTextSlotWatcher?: () => void
   private initialFiles: File[] = []
+  private committedValue?: File[]
 
   /**
    * PUBLIC PROPERTY API
@@ -98,6 +101,9 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   @Watch('value', { immediate: true })
   valueChanged() {
     const newFiles = this.value || []
+    // An assignment from outside (attribute, property, Angular `writeValue`) is the new reset baseline.
+    // Angular writes `null` before `formResetCallback` runs, so the reset must not restore stale files.
+    if (this.value !== this.committedValue) this.initialFiles = [...newFiles]
     if (!areArraysEqual(this.files, newFiles)) {
       this.files = [...newFiles]
     }
@@ -116,14 +122,14 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   }
 
   /**
-   * The label of the file upload, displayed in the drop zone area.
+   * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
    */
   @Prop()
   @Type('string')
-  readonly label: string = 'Choose or drop a file...'
+  readonly label: string = ''
 
   /**
-   * The text displayed inside the drop zone. Defaults to localized "Drag and drop or choose file(s) to upload".
+   * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
    */
   @Prop()
   @Type('string')
@@ -172,7 +178,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   /**
    * If `true`, the element is not mutable, focusable, or even submitted with the form.
    */
-  @Prop()
+  @Prop({ reflect: true })
   @Type('boolean')
   readonly disabled: boolean = false
 
@@ -287,7 +293,6 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   componentWillLoad() {
     this.valueChanged()
-    this.initialFiles = [...this.files]
     this.syncFormValue()
   }
 
@@ -299,6 +304,20 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   componentDidLoad() {
     this.addDragListeners()
+  }
+
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: !this.files.length,
+      anchor: this.nativeInput,
+    })
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.fieldsetDisabled = disabled
   }
 
   disconnectedCallback() {
@@ -350,6 +369,10 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
    * ------------------------------------------------------
    */
 
+  private get isInteractionBlocked(): boolean {
+    return this.isDisabled || this.readonly || this.loading
+  }
+
   private addDragListeners = () => {
     if (this.dropZoneEl) {
       this.dropZoneEl.addEventListener('dragenter', this.handleDragenter)
@@ -370,7 +393,8 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   private commitFiles(files: File[]) {
     this.files = files
-    this.value = [...files]
+    this.committedValue = [...files]
+    this.value = this.committedValue
   }
 
   private handleFiles = (fileList: FileList) => {
@@ -402,6 +426,10 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     this.updateFileInput()
   }
 
+  private get isDisabled(): boolean {
+    return this.disabled || this.fieldsetDisabled
+  }
+
   private syncFormValue() {
     const formData = new FormData()
     this.files.forEach(file => formData.append(this.name, file))
@@ -421,9 +449,8 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   private handleDragenter = (ev: Event) => {
     stopEventBubbling(ev)
-    if (!this.disabled && !this.readonly && !this.loading) {
-      this.isDragOver = true
-    }
+    if (this.isInteractionBlocked) return
+    this.isDragOver = true
   }
 
   private handleDragover = (ev: Event) => {
@@ -438,24 +465,22 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   private handleDrop = (ev: DragEvent) => {
     stopEventBubbling(ev)
     this.isDragOver = false
-    if (!this.disabled && !this.readonly && !this.loading) {
-      const dataTransfer = ev.dataTransfer
-      if (dataTransfer) {
-        this.handleFiles(dataTransfer.files)
-      }
+    if (this.isInteractionBlocked) return
+    const dataTransfer = ev.dataTransfer
+    if (dataTransfer) {
+      this.handleFiles(dataTransfer.files)
     }
   }
 
   private handleInputChange = (): void => {
-    if (!this.disabled && !this.readonly && !this.loading) {
-      if (this.nativeInput?.files) {
-        this.handleFiles(this.nativeInput.files)
-      }
+    if (this.isInteractionBlocked) return
+    if (this.nativeInput?.files) {
+      this.handleFiles(this.nativeInput.files)
     }
   }
 
   private handleInputClick = (ev: MouseEvent) => {
-    if (this.nativeInput && !this.disabled && !this.readonly && !this.loading) {
+    if (this.nativeInput && !this.isInteractionBlocked) {
       this.nativeInput.value = ''
     }
     this.dsInputClick.emit(ev)
@@ -475,7 +500,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     stopEventBubbling(ev)
 
     if (index >= 0 && index < this.files.length) {
-      const files = this.files
+      const files = [...this.files]
       const removedFiles = files.splice(index, 1)
       this.dsFilesRemoved.emit(removedFiles)
 
@@ -491,7 +516,6 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
    */
 
   render() {
-    const isDisabled = this.disabled || this.readonly || this.loading
     const dropZoneLabel = this.dropZoneLabel || i18nDsFileUpload[this.language].dropZoneLabel
     const selectedFilesLabel = i18nDsFileUpload[this.language].selectedFilesLabel
     const removeFileLabel = i18nDsFileUpload[this.language].removeFileLabel
@@ -500,11 +524,12 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     return (
       <Field
         color={this.color}
-        disabled={this.disabled}
+        disabled={this.isDisabled}
         invalid={isInvalid}
-        label={this.label}
+        label={this.label || i18nDsFileUpload[this.language].label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         inputId={this.fileUploadId}
@@ -516,13 +541,13 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
           class={{
             'file-upload-drop-zone': true,
             'is-dragover': this.isDragOver,
-            'is-disabled': isDisabled,
+            'is-disabled': this.isInteractionBlocked,
           }}
-          onClick={() => !isDisabled && this.nativeInput?.click()}
+          onClick={() => !this.isInteractionBlocked && this.nativeInput?.click()}
         >
           {/* Accessible live region for drag state */}
           <span id="drop-zone-status" role="status" aria-live="polite">
-            {this.isDragOver ? 'Drop files here' : ''}
+            {this.isDragOver ? i18nDsFileUpload[this.language].dragOverStatus : ''}
           </span>
 
           {/* Hidden file input */}
@@ -533,7 +558,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
             type="file"
             name={this.name}
             multiple={this.multiple}
-            disabled={isDisabled}
+            disabled={this.isInteractionBlocked}
             required={this.required}
             accept={this.accept || undefined}
             aria-invalid={isInvalid ? 'true' : 'false'}
@@ -546,9 +571,9 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
           />
 
           {/* Visual drop zone content */}
-          <div id="drop-zone-content" class={{ 'is-disabled': isDisabled }}>
+          <div id="drop-zone-content" class={{ 'is-disabled': this.isInteractionBlocked }}>
             <slot>
-              <div id="drop-zone-placeholder" class={{ 'is-disabled': isDisabled }}>
+              <div id="drop-zone-placeholder" class={{ 'is-disabled': this.isInteractionBlocked }}>
                 {!this.loading && <ds-icon name="upload" size="lg"></ds-icon>}
                 {this.loading && <ds-spinner variation="circle"></ds-spinner>}
                 <span>{dropZoneLabel}</span>
@@ -566,7 +591,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
             aria-label={selectedFilesLabel}
             class={{
               'file-list': true,
-              'is-disabled': isDisabled,
+              'is-disabled': this.isInteractionBlocked,
             }}
           >
             {this.files.map((file, index) => (
@@ -586,7 +611,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
                     color="secondary"
                     title={`${removeFileLabel} ${file.name}`}
                     a11yLabel={`${removeFileLabel} ${file.name}`}
-                    disabled={isDisabled}
+                    disabled={this.isInteractionBlocked}
                     onKeyDown={(ev: KeyboardEvent) => {
                       if (ev.key === 'Delete') {
                         this.handleRemoveFile(ev, index)

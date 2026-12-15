@@ -311,6 +311,10 @@ export class Textarea implements DsComponentInterface, FieldInterface, FormContr
     this.control.componentDidLoad()
   }
 
+  componentDidRender() {
+    this.control.componentDidRender()
+  }
+
   formDisabledCallback(disabled: boolean) {
     this.fieldsetDisabled = disabled
   }
@@ -418,6 +422,7 @@ export class Textarea implements DsComponentInterface, FieldInterface, FormContr
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
       >

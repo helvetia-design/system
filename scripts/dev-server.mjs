@@ -11,6 +11,8 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { nextState, stateFileOf } from './dev-server-state.mjs'
 
+// pnpm is pnpm.cmd on Windows: spawn finds it only through a shell. Arguments are constants.
+const shell = process.platform === 'win32'
 const coreRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../packages/core')
 const stateFile = stateFileOf(coreRoot)
 mkdirSync(dirname(stateFile), { recursive: true })
@@ -26,6 +28,7 @@ save()
 const styles = spawn('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@helvetia-design/styles'], {
   cwd: resolve(coreRoot, '../..'),
   stdio: ['ignore', 'inherit', 'inherit'],
+  shell,
 })
 let child = styles
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal))
@@ -39,6 +42,7 @@ if (stylesCode !== 0) {
 child = spawn('pnpm', ['exec', 'stencil', 'build', '--dev', '--serve', '--watch'], {
   cwd: coreRoot,
   stdio: ['ignore', 'pipe', 'pipe'],
+  shell,
   env: { ...process.env, DS_DEVELOPMENT: 'true', DS_SILENT: 'true', DS_SSR_TESTING: 'true' },
 })
 for (const [stream, out] of [

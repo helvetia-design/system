@@ -1,4 +1,13 @@
-import { DsPage, DsSelect, expect, getFormEntries, test } from '@helvetia-design/playwright'
+import {
+  DsPage,
+  DsSelect,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 import { Locator } from '@playwright/test'
 
 const COUNTRY_OPTIONS = [
@@ -293,6 +302,21 @@ test.describe('searchable', () => {
     await expect(select.el.locator('.ss-list .ss-search')).toHaveText('Aucun résultat')
   })
 
+  test('should translate the clear, remove and listbox names after a language change', async ({ page }) => {
+    await page.mount(`<ds-select label="Country" multiple clearable></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+    await select.selectMultiple(['Switzerland'])
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.language = 'de'))
+    await page.waitForChanges()
+
+    await expect(select.clearButton).toHaveAttribute('aria-label', 'Auswahl löschen')
+    await expect(select.el.locator('.ss-value-delete')).toHaveAttribute('aria-label', 'Entfernen Switzerland')
+    await expect(select.el.locator('.ss-list')).toHaveAttribute('aria-labelledby', 'label')
+    await expect(select.el.locator('.ss-list')).not.toHaveAttribute('aria-label')
+  })
+
   test('should filter options by the typed text', async ({ page }) => {
     await page.mount(`<ds-select label="Country" searchable></ds-select>`)
     const select = new DsSelect(page.locator('ds-select'))
@@ -329,6 +353,53 @@ test.describe('clearable', () => {
 
     expect(changeSpy).toHaveReceivedEventTimes(1)
     expect(changeSpy).toHaveReceivedEventDetail(null)
+  })
+})
+
+test.describe('trigger aria state', () => {
+  test('should describe, and expose invalid and required on the trigger, kept in sync', async ({ page }) => {
+    await page.mount(`<ds-select label="Country" description="Pick one" required></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+    await expect(select.trigger).toHaveAttribute('aria-describedby', 'description')
+    await expect(select.trigger).toHaveAttribute('aria-invalid', 'false')
+    await expect(select.trigger).toHaveAttribute('aria-required', 'true')
+
+    await select.el.evaluate((el: HTMLDsSelectElement) => {
+      el.invalid = true
+      el.required = false
+    })
+    await page.waitForChanges()
+
+    await expect(select.trigger).toHaveAttribute('aria-invalid', 'true')
+    await expect(select.trigger).toHaveAttribute('aria-required', 'false')
+  })
+})
+
+test.describe('closed dropdown in the accessibility tree', () => {
+  for (const state of ['', 'disabled']) {
+    test(`should not expose options while closed (${state || 'enabled'})`, async ({ page }) => {
+      await page.mount(`<ds-select ${state} label="Country"></ds-select>`)
+      const select = new DsSelect(page.locator('ds-select'))
+      await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+      await expect(select.el.getByRole('combobox', { name: 'Country' })).toBeVisible()
+      await expect(select.el.getByRole('option')).toHaveCount(0)
+      await expect(select.el.getByRole('listbox')).toHaveCount(0)
+    })
+  }
+
+  test('should expose options again once opened and hide them after closing', async ({ page }) => {
+    await page.mount(`<ds-select label="Country"></ds-select>`)
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+
+    await select.trigger.click()
+    await expect(select.el.getByRole('option')).toHaveCount(COUNTRY_OPTIONS.length)
+
+    await page.keyboard.press('Escape')
+    await expect(select.el.getByRole('option')).toHaveCount(0)
   })
 })
 
@@ -605,5 +676,82 @@ test.describe('required attribute', () => {
     const select = new DsSelect(page.locator('ds-select'))
 
     await expect(select.el).toHaveJSProperty('required', false)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-select name="field" label="Label" ${attrs}></ds-select>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="it"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should focus its trigger when the form is reported invalid', async ({ page }) => {
+    await mount(page, 'required')
+
+    const focusedClass = await page.evaluate(() => {
+      ;(document.querySelector('form') as HTMLFormElement).reportValidity()
+      return document.querySelector('ds-select')?.shadowRoot?.activeElement?.className
+    })
+
+    expect(focusedClass).toContain('ss-main')
+  })
+
+  test('should follow the selection: invalid, valid, invalid again, and invalid after form.reset()', async ({
+    page,
+  }) => {
+    await mount(page, 'required')
+    const select = new DsSelect(page.locator('ds-select'))
+    await setOptions(page, select.el, COUNTRY_OPTIONS)
+    expect(await isFormValid(page)).toBe(false)
+
+    await select.select('Italy')
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(true)
+
+    await select.el.evaluate((el: HTMLDsSelectElement) => (el.value = null))
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
+
+    await select.select('Italy')
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(true)
+
+    await resetForm(page)
+    await page.waitForChanges()
+    expect(await isFormValid(page)).toBe(false)
   })
 })

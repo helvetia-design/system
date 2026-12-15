@@ -16,11 +16,14 @@ import { defaultConfig, DsComponentInterface, DsConfigState, DsLanguage, DsRegio
 import {
   deserializeBooleanAttribute,
   debounceEvent,
+  DsBreakpointObserver,
+  DsBreakpoints,
   FocusHandler,
   FormControl,
   FormControlInterface,
   inheritAttributes,
   isEscapeKey,
+  ListenToBreakpoints,
   Logger,
   type LogInstance,
   OneOf,
@@ -30,9 +33,8 @@ import {
 } from '@utils'
 import { AttachInternals, HTMLStencilElement } from '@stencil/core/internal'
 import { Field, FieldInterface } from '../input/field.util'
-import { INPUT_AUTOCOMPLETES, InputAutocomplete } from '../input/input.interfaces'
+import { INPUT_AUTOCOMPLETES, INPUT_COLORS, InputAutocomplete } from '../input/input.interfaces'
 import {
-  DATEPICKER_COLORS,
   DatepickerBlurDetail,
   DatepickerChangeDetail,
   DatepickerClickDetail,
@@ -60,12 +62,16 @@ import { ClearButton } from '../input/clear-button.util'
   shadow: true,
   formAssociated: true,
 })
-export class DsDatepicker implements DsComponentInterface, FieldInterface, FormControlInterface<string | null> {
+export class DsDatepicker
+  implements DsComponentInterface, FieldInterface, FormControlInterface<string | null>, DsBreakpointObserver
+{
   private inheritedAttributes: { [k: string]: any } = {}
   private control = new FormControl(this, () => this.isDisabled)
   private focusHandler = new FocusHandler()
   private popupHostEl: HTMLDivElement | undefined
   private triggerEl: HTMLButtonElement | undefined
+  private drawerEl: HTMLDsDrawerElement | undefined
+  private refocusTriggerAfterSwap = false
   private dateMask: DatepickerMask | undefined
   private datePicker: DatepickerController | undefined
   // Tracks which element the current `datePicker` is actually mounted to. Inline mode swaps
@@ -90,6 +96,8 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
   @State() isOpen = false
+  // Touch viewports (< 1024 px) open the calendar in a bottom ds-drawer instead of the anchored popup (ADR 0041).
+  @State() isTouch = false
   @State() hasInvalidTextSlotContent = false
 
   // The native input's display text (e.g. `"01.01.200_"` mid-edit). Deliberately its own state rather
@@ -107,12 +115,20 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
   @Watch('isOpen')
   protected isOpenChanged(open: boolean) {
     if (open) {
-      this.focusHandler.enable({ target: this.popupHostEl, restoreElement: this.triggerEl ?? null })
+      if (this.isTouch) {
+        this.drawerEl?.present()
+      } else {
+        this.focusHandler.enable({ target: this.popupHostEl, restoreElement: this.triggerEl ?? null })
+      }
       this.datePicker?.open()
     } else {
       this.datePicker?.close()
-      this.focusHandler.disable()
-      this.focusHandler.restoreFocus(this.triggerEl)
+      if (this.isTouch) {
+        this.drawerEl?.dismiss()
+      } else {
+        this.focusHandler.disable()
+        this.focusHandler.restoreFocus(this.triggerEl)
+      }
     }
   }
 
@@ -143,7 +159,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     if (!this.updatingFromMask && (this.value || null) !== currentISO) {
       this.dateMask?.syncFromISO(this.value)
       this.datePicker?.syncFromValue(this.value)
-      this.displayValue = isoToDisplay(this.value, getDisplayFormat(this.region))
+      this.displayValue = this.toDisplay(this.value)
       this.control.inputValue = this.value || null
       // Only while not focused: a focused change is exactly what onBlur's dsChange must still catch.
       if (!this.focused) {
@@ -177,7 +193,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
    * Defines the color of the date input. The default value is `primary`.
    */
   @Prop()
-  @OneOf(DATEPICKER_COLORS)
+  @OneOf(INPUT_COLORS)
   readonly color: DatepickerColor = 'primary'
 
   /**
@@ -328,6 +344,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
    * Typed input that resolves to a disallowed date is also rejected.
    */
   @Prop()
+  @Type('function')
   readonly allowedDates: ((dateString: string) => boolean) | undefined = undefined
 
   @Watch('min')
@@ -403,7 +420,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
 
   componentWillLoad() {
     this.inheritedAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title', 'data-hj-allow'])
-    this.displayValue = isoToDisplay(this.value, getDisplayFormat(this.region))
+    this.displayValue = this.toDisplay(this.value)
   }
 
   componentDidLoad() {
@@ -420,14 +437,14 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
   // again from `componentDidRender()` whenever that swap is detected, and from `connectedCallback()`
   // when reconnecting after a DOM move destroyed `datePicker` without changing the host node.
   private mountDatePicker() {
-    if (!this.popupHostEl || !this.el.shadowRoot) return
+    if (!this.popupHostEl) return
     if (this.popupHostEl === this.pickerHostEl && this.datePicker) return
 
     this.datePicker?.destroy()
     this.pickerHostEl = this.popupHostEl
     this.datePicker = new DatepickerController({
       popupHostEl: this.popupHostEl,
-      shadowRoot: this.el.shadowRoot,
+      shadowRoot: this.el.shadowRoot ?? this.el,
       language: this.language,
       region: this.region,
       min: this.min,
@@ -438,15 +455,16 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
       allowedDates: this.allowedDates,
       initialValue: this.value,
       onSelect: iso => {
-        this.updatingFromMask = true
-        this.value = iso
-        this.control.inputValue = iso
-        this.control.committedValue = iso
-        this.dateMask?.syncFromISO(iso)
-        this.displayValue = isoToDisplay(iso, getDisplayFormat(this.region))
-        this.dsChange.emit(iso)
-        if (this.inline) this.dsBlur.emit(new FocusEvent('blur'))
-        this.updatingFromMask = false
+        this.commitValue(
+          iso,
+          () => {
+            this.dateMask?.syncFromISO(iso)
+            this.displayValue = this.toDisplay(iso)
+          },
+          () => {
+            if (this.inline) this.dsBlur.emit(new FocusEvent('blur'))
+          },
+        )
         this.isOpen = false
         this.triggerEl?.focus()
       },
@@ -458,6 +476,11 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
 
   componentDidRender() {
     this.mountDatePicker()
+    this.control.componentDidRender()
+    if (this.refocusTriggerAfterSwap) {
+      this.refocusTriggerAfterSwap = false
+      this.triggerEl?.focus()
+    }
   }
 
   disconnectedCallback() {
@@ -483,7 +506,8 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     this.control.listenOnClick(ev)
 
     // Close popup on outside-click using composedPath for shadow-DOM awareness.
-    if (this.isOpen) {
+    // On touch the drawer owns backdrop and close-button dismissal (handleDrawerDidDismiss).
+    if (this.isOpen && !this.isTouch) {
       const path = ev.composedPath() as EventTarget[]
       const insideCalendar = path.includes(this.popupHostEl ?? this.el)
       if (!insideCalendar) {
@@ -491,6 +515,21 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
           this.isOpen = false
         })
       }
+    }
+  }
+
+  @ListenToBreakpoints()
+  listenToBreakpoint(breakpoints: DsBreakpoints): void {
+    const wasTouch = this.isTouch
+    this.isTouch = breakpoints.touch
+    // the popup moves between the page and a drawer: close it, the picker is rebuilt on the new host
+    if (wasTouch !== this.isTouch) {
+      if (this.isOpen) {
+        // the open drawer or popup is about to be removed with focus inside it: put focus back on the trigger
+        this.refocusTriggerAfterSwap = true
+        if (wasTouch) this.drawerEl?.dismiss()
+      }
+      this.isOpen = false
     }
   }
 
@@ -505,6 +544,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
 
   @Listen('reset', { capture: true, target: 'document' })
   listenToReset(ev: UIEvent) {
+    if (!(ev.target as HTMLElement)?.contains(this.el)) return
     this.control.listenOnReset(ev)
     this.datePicker?.clear({ silent: true })
     // FormControl schedules a setTimeout that writes the raw ISO value into nativeEl,
@@ -512,7 +552,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     // We queue a fix that directly restores the display format to the DOM input.
     setTimeout(() => {
       const nativeEl = this.control.nativeEl as HTMLInputElement | undefined
-      this.displayValue = isoToDisplay(this.value, getDisplayFormat(this.region))
+      this.displayValue = this.toDisplay(this.value)
       if (nativeEl) {
         nativeEl.value = this.displayValue
       }
@@ -534,7 +574,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     this.language = state.language
     this.region = state.region
     this.dateMask?.updateFormat(getDisplayFormat(state.region))
-    this.displayValue = this.dateMask?.getDisplayText() ?? isoToDisplay(this.value, getDisplayFormat(state.region))
+    this.displayValue = this.dateMask?.getDisplayText() ?? this.toDisplay(this.value)
     this.datePicker?.updateLocale(state.language, state.region)
   }
 
@@ -589,6 +629,16 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
     this.isOpen = !this.isOpen
   }
 
+  // Esc, backdrop and × all end here; the dialog is already closing, so only the state and focus are left.
+  private handleDrawerDidPresent = () => {
+    this.datePicker?.focusCalendar()
+  }
+
+  private handleDrawerDidDismiss = () => {
+    this.isOpen = false
+    this.triggerEl?.focus()
+  }
+
   private handleClearClick = () => {
     this.clearValue({ resetMask: true })
   }
@@ -608,17 +658,34 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
    * placeholder flicker.
    */
   private clearValue({ resetMask }: { resetMask: boolean }) {
+    this.commitValue(null, () => {
+      if (resetMask) {
+        this.dateMask?.syncFromISO(null)
+        this.displayValue = ''
+      }
+      this.datePicker?.clear({ silent: true })
+    })
+  }
+
+  /**
+   * Commits a user-chosen date with `updatingFromMask` set, so `valueChanged()` does not resync the mask.
+   */
+  private commitValue(iso: string | null, sync?: () => void, afterEmit?: () => void) {
     this.updatingFromMask = true
-    this.value = null
-    this.control.inputValue = null
-    this.control.committedValue = null
-    if (resetMask) {
-      this.dateMask?.syncFromISO(null)
-      this.displayValue = ''
+    try {
+      this.value = iso
+      this.control.inputValue = iso
+      this.control.committedValue = iso
+      sync?.()
+      this.dsChange.emit(iso)
+      afterEmit?.()
+    } finally {
+      this.updatingFromMask = false
     }
-    this.datePicker?.clear({ silent: true })
-    this.dsChange.emit(null)
-    this.updatingFromMask = false
+  }
+
+  private toDisplay(iso: string | null): string {
+    return isoToDisplay(iso, getDisplayFormat(this.region))
   }
 
   private initMask() {
@@ -641,6 +708,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
         // catches a fully-cleared field, not a partially-edited one — so blur's `setValue(inputValue)`
         // (see `FormControl.onBlur`) would resurrect that stale date instead of committing the clear.
         this.control.inputValue = isoValue
+        this.control.updateValidity()
 
         // Field fully cleared by backspace/DEL rather than the clear button — treat it as a clear too.
         // Gated on `event`, which IMask only supplies for a real keystroke: any of our own internal mask
@@ -662,13 +730,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
           raf(() => this.dateMask?.syncFromISO(null))
           return
         }
-        this.updatingFromMask = true
-        this.value = isoValue
-        this.control.inputValue = isoValue
-        this.control.committedValue = isoValue
-        this.datePicker?.syncFromValue(isoValue)
-        this.dsChange.emit(isoValue)
-        this.updatingFromMask = false
+        this.commitValue(isoValue, () => this.datePicker?.syncFromValue(isoValue))
       },
     })
   }
@@ -699,6 +761,7 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         inputId="input"
@@ -761,17 +824,31 @@ export class DsDatepicker implements DsComponentInterface, FieldInterface, FormC
             {/* ---------------------------------------- */}
             {/* Calendar popup host                      */}
             {/* ---------------------------------------- */}
-            {!this.freeSolo && (
-              <div
-                id="popup"
-                role="dialog"
-                aria-modal="true"
-                aria-label={chooseDateLabel}
-                aria-hidden={this.isOpen ? 'false' : 'true'}
-                inert={this.isOpen ? undefined : true}
-                ref={el => (this.popupHostEl = el as HTMLDivElement)}
-              ></div>
-            )}
+            {!this.freeSolo &&
+              (this.isTouch ? (
+                <ds-drawer
+                  ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
+                  closable
+                  backdropDismiss
+                  label={this.label || chooseDateLabel}
+                  onDsDidPresent={this.handleDrawerDidPresent}
+                  onDsDidDismiss={this.handleDrawerDidDismiss}
+                >
+                  <p class="drawer-title">{this.label || chooseDateLabel}</p>
+                  {/* the drawer's dialog is the dialog: the host carries no role of its own */}
+                  <div id="popup" class="is-touch" ref={el => (this.popupHostEl = el as HTMLDivElement)}></div>
+                </ds-drawer>
+              ) : (
+                <div
+                  id="popup"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={chooseDateLabel}
+                  aria-hidden={this.isOpen ? 'false' : 'true'}
+                  inert={this.isOpen ? undefined : true}
+                  ref={el => (this.popupHostEl = el as HTMLDivElement)}
+                ></div>
+              ))}
           </Fragment>
         )}
       </Field>

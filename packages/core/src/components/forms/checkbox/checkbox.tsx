@@ -22,6 +22,7 @@ import {
   OneOf,
   Required,
   setFormValue,
+  setFormValidity,
   Type,
   isSlottedInteractiveClick,
 } from '@utils'
@@ -106,8 +107,13 @@ export class Checkbox implements DsComponentInterface {
    * submitted with the checkbox's name.
    */
   @Prop()
-  @Type('string')
+  @Type(['string', 'number'])
   readonly value: string | number = 'on'
+
+  @Watch('value')
+  protected valueChanged() {
+    this.updateFormValue()
+  }
 
   /**
    * If `true`, the checkbox is selected.
@@ -120,6 +126,7 @@ export class Checkbox implements DsComponentInterface {
   @Watch('checked')
   protected checkedChanged() {
     this.updateFormValue()
+    this.dsValidityChange.emit()
   }
 
   /**
@@ -128,6 +135,11 @@ export class Checkbox implements DsComponentInterface {
   @Prop({ reflect: true })
   @Type('boolean')
   readonly disabled: boolean = false
+
+  @Watch('disabled')
+  protected disabledChanged() {
+    this.dsValidityChange.emit()
+  }
 
   /**
    * @internal
@@ -224,12 +236,12 @@ export class Checkbox implements DsComponentInterface {
   readonly colsMobile: CheckboxGroupColumns = 1
 
   /**
-   * Emitted when the toggle has focus.
+   * Emitted when the checkbox has focus.
    */
   @Event() dsFocus!: EventEmitter<CheckboxFocusDetail>
 
   /**
-   * Emitted when the toggle loses focus.
+   * Emitted when the checkbox loses focus.
    */
   @Event() dsBlur!: EventEmitter<CheckboxBlurDetail>
 
@@ -237,6 +249,11 @@ export class Checkbox implements DsComponentInterface {
    * Emitted when the value property has changed.
    */
   @Event() dsChange!: EventEmitter<CheckboxChangeDetail>
+
+  /**
+   * @internal Emitted after `checked` or `disabled` changed, so a parent `ds-checkbox-group` refreshes its validity.
+   */
+  @Event() dsValidityChange!: EventEmitter<void>
 
   /**
    * LIFECYCLE
@@ -251,6 +268,16 @@ export class Checkbox implements DsComponentInterface {
   componentWillLoad() {
     this.updateFormValue()
     this.inheritAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
+  }
+
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required && !this.el.closest('ds-checkbox-group'),
+      disabled: this.isDisabled,
+      readonly: this.isReadonly,
+      empty: !this.checked,
+      anchor: this.nativeInput,
+    })
   }
 
   formDisabledCallback(disabled: boolean) {
@@ -328,7 +355,7 @@ export class Checkbox implements DsComponentInterface {
    */
 
   private updateFormValue() {
-    setFormValue(this.internals, this.checked && !this.groupDisabled ? (this.value as string) : null)
+    setFormValue(this.internals, this.checked && !this.groupDisabled ? String(this.value ?? 'on') : null)
   }
 
   private get isDisabled(): boolean {

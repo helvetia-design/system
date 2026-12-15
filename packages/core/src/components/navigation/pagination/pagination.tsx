@@ -39,7 +39,6 @@ import { HTMLStencilElement } from '@stencil/core/internal'
 /**
  * Pagination provides navigation controls for moving between pages of content with customizable size, alignment, and layout.
  *
- * @slot - Optional custom content or labels.
  * @part navigation - The nav landmark wrapping all pagination controls.
  * @part previous - The button that navigates to the previous page.
  * @part next - The button that navigates to the next page.
@@ -182,6 +181,10 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
     this.applyStickyTop()
   }
 
+  componentWillRender() {
+    this.clampValue()
+  }
+
   /**
    * PUBLIC LISTENERS
    * ─────────────────────────────────────────────────────
@@ -213,7 +216,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
    */
   @Method()
   async previous() {
-    if (this.value !== 1) {
+    if (this.value > 1) {
       this.value = this.value - 1
       this.dsChangeEventEmitter.emit(this.value)
     }
@@ -239,6 +242,14 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
     }
   }
 
+  private clampValue() {
+    if (!Number.isFinite(this.totalPages) || this.totalPages < 1 || !Number.isFinite(this.value)) return
+    const clamped = Math.min(Math.max(this.value, 1), this.totalPages)
+    if (clamped === this.value) return
+    this.value = clamped
+    this.dsChangeEventEmitter.emit(clamped)
+  }
+
   private selectPage(pageNumber: number) {
     if (this.disabled || pageNumber === this.value) return
     this.value = pageNumber
@@ -249,7 +260,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
     const controls = generatePaginationControl(this.value, this.totalPages, pageRange)
     return controls.map((control: PaginationControl) => {
       if (control.type === 'page') {
-        return this.renderPageElement(Number(control.label))
+        return this.renderPageElement(Number(control.label), control.active)
       } else {
         return this.renderEllipsisElement()
       }
@@ -266,8 +277,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
     )
   }
 
-  private renderPageElement(pageNumber: number) {
-    const isActive = this.value === pageNumber
+  private renderPageElement(pageNumber: number, isActive: boolean) {
     const pageLabel = i18nControlLabel[this.language].page.replace('{n}', String(pageNumber))
 
     if (hasValue(this.variant)) {
@@ -334,7 +344,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
       .replace('{total}', String(this.totalPages))
 
     const DotsWithText: FunctionalComponent = () => (
-      <span class="dots is-counter">
+      <span class="dots is-counter" role="status">
         <span class="sr-only">{counterText}</span>
         <strong aria-hidden="true">{this.value}</strong>
         <span aria-hidden="true">/</span>
@@ -366,7 +376,8 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
                 'is-ghost': !(this.value < 2),
                 [buttonSize]: true,
               }}
-              disabled={this.value < 2}
+              // aria-disabled, not disabled: the button keeps focus when the bound is reached
+              aria-disabled={this.value < 2 ? 'true' : undefined}
               onClick={() => this.previous()}
             >
               <ds-icon name="caret-left" size="sm" disabled={this.value < 2} />
@@ -392,7 +403,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
                 'is-ghost': true,
                 [buttonSize]: true,
               }}
-              disabled={this.value >= this.totalPages}
+              aria-disabled={this.value >= this.totalPages ? 'true' : undefined}
               onClick={() => this.next()}
             >
               <ds-icon name="caret-right" size="sm" disabled={this.value >= this.totalPages} />

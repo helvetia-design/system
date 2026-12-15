@@ -10,7 +10,7 @@ import { SNACKBAR_DOC_CONFIG, getSnackbarTabs } from './snackbar.doc-config'
 
 <Meta title="Components/Overlays/Snackbar/Accessibility" name="Accessibility" />
 
-<Banner label={'Accessibility'} section={SNACKBAR_DOC_CONFIG.section} color={SNACKBAR_DOC_CONFIG.color} />
+<Banner label={'Accessibility'} section={SNACKBAR_DOC_CONFIG.section} color={SNACKBAR_DOC_CONFIG.color} status={SNACKBAR_DOC_CONFIG.status} />
 
 <BannerTabs of={SnackbarStories} tabs={getSnackbarTabs('accessibility')} />
 
@@ -53,6 +53,10 @@ The live region (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`) si
 ## Heading level
 
 `headingLevel` (default `h2`) sets the heading element so it fits the page outline. It changes semantics only, never the visual size. Use `span` or `p` when the message is not a heading.
+
+## Auto-dismiss
+
+While the pointer is over the snackbar or focus is inside it, the auto-dismiss timer is paused. It resumes when both have left. Only snackbars with a numeric `duration` have a timer, and the default is infinite.
 
 ## References
 

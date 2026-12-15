@@ -13,7 +13,8 @@ never create them. `packages/tokens/dist/` is generated — never edit it.
 ## Input
 
 Either a missing-token request from the build step (unresolved `var(--ds-*)` with its
-value and usage), or a `<family>.token-check.md` report from `ds-tokens-audit`.
+value and usage), or a `docs/plans/components/<family>.token-check.md` report from
+`ds-tokens-audit`.
 
 ## Phase 1: Check it doesn't already exist
 
@@ -56,8 +57,15 @@ component - variant - element - category - property - state
 - No abbreviations — `Background`, not `Bg`.
 - Typography goes in a composite `Typo` token, not standalone leaves.
 
-`naming-rules.js` in `ds-tokens-audit` enforces exactly these. Run the audit after authoring
-rather than checking by eye.
+`naming-rules.js` in `ds-tokens-audit` enforces exactly these. After authoring, check the key you
+touched with it rather than by eye (`<kebab>` and `<Key>` are the component, e.g. `button` /
+`Button`); an empty list passes:
+
+```bash
+node -e "const {checkNamingForKey}=require('./.claude/skills/ds-tokens-audit/naming-rules');const c=require('./packages/tokens/tokens/Base.tokens.json')['🧩 Component'];console.log(checkNamingForKey('<kebab>',c['<Key>']).filter(v=>v.currentCssVar==='--ds-<token-name>'))"
+```
+
+The full audit is the playbook's `review: tokens` step, not this skill's.
 
 **You own the name.** When the engineer proposed one, correct it to the convention and tell
 them what you changed so their SCSS reference can follow.
@@ -74,7 +82,8 @@ colors carry `colorSpace`/`components`/`alpha`/`hex`, not a bare hex string.
 
 ## Phase 5: Modify or deprecate
 
-**Changing a value** is a visual change. Say so, and run the affected visual suites.
+**Changing a value** is a visual change. Say so: a visual change is CI's to report; check the
+look in a browser on the dev server.
 
 **Renaming or removing a token is a breaking change** for any consumer overriding it — treat
 it exactly like a public API change:
@@ -95,8 +104,8 @@ Run "Verify" below. A definition that isn't in the generated CSS doesn't exist y
 
 Report tokens added, renamed or deprecated; which are visual changes; any name you corrected
 from a request; and, for a standalone token change only, the changeset (`ds-github-changeset`) — patch
-for a non-visual fix, minor for new tokens, major for a removal. Inside a workflow run (A/C, or a
-playbook run) write none; the run's ship step covers it.
+for a non-visual fix, minor for new tokens, major for a removal. Inside a playbook run write
+none; the run's ship step covers it.
 
 ## Verify
 
@@ -161,8 +170,8 @@ longer appears under its old name anywhere.
 - `grep -rn 'var(--ds-<old-name>' packages/` — no component still references a renamed or
   removed token.
 - No component references a token that exists in a brand file but not in Base.
-- Run the visual suites for affected components and report the diff. **Never accept a new
-  snapshot** — re-baselining is `ds-test-screenshots`, user-invoked.
+- A visual change is CI's to report; check the look in a browser on the dev server. **Never
+  accept a new snapshot** — re-baselining is `ds-test-screenshots`, user-invoked.
 
 ### Report
 
@@ -170,5 +179,5 @@ longer appears under its old name anywhere.
 - Tokens verified present, per output file
 - Build result, including typography validation
 - Unresolved references, missing variables, or brand/Base mismatches
-- Visual diffs, with the components affected
+- Visual changes, with the components affected and what you saw in the browser
 - What was not verified, and why

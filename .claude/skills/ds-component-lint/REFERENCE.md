@@ -70,6 +70,8 @@ Match the validator to the prop type:
 
 `@OneOf` takes the const array directly (not spread): `@OneOf(BUTTON_SIZES)`.
 
+Array props (`string[]`, `Array<T>`) and function props (`(...) => void`) accept `@Type('array')` and `@Type('function')`.
+
 For a **required** prop (must never be empty), add `@Required()` above the type/enum check. Empty
 values (`undefined`, `null`, `''`, `NaN`) are skipped by every validator except `@Required()`.
 
@@ -84,7 +86,7 @@ readonly name: string = ''
 
 @Prop()
 @OneOf(BUTTON_SIZES)
-readonly size: ButtonSize = ''
+readonly size?: ButtonSize
 
 @Prop({ reflect: true })
 @Required()
@@ -168,7 +170,7 @@ After running `--fix` on a component with this rule, always run `tsc --noEmit` b
 - Validator type mismatch (e.g., `@Type('boolean')` on a string prop)
 - Divider comment formatting incorrect or misplaced
 
-### Warnings (Phase 1 reports but Phase 2 may skip)
+### Warnings (Phase 1 reports, Phase 2 never fixes)
 
 - Complex prop type (union, object) cannot be automatically validated → requires manual review
 - Enum prop missing matching const in `.interfaces.ts` → skips enum validation
@@ -194,12 +196,15 @@ readonly config: SomeObject = {}  // ← Cannot auto-validate
 ```tsx
 @Prop()
 @OneOf(BUTTON_SIZES)
-readonly size: ButtonSize = ''  // ← If BUTTON_SIZES not found in interfaces.ts, warn
+readonly size?: ButtonSize  // ← If BUTTON_SIZES not found in interfaces.ts, warn
 ```
 
 ---
 
 ## Phase 2: Fix Operations
+
+`--fix` applies only the missing-JSDoc placeholder and the empty-string sentinel fix above. The
+script reports the rest under "Not applied, fix by hand"; make these edits yourself:
 
 ### Divider Comments
 
@@ -213,11 +218,7 @@ readonly size: ButtonSize = ''  // ← If BUTTON_SIZES not found in interfaces.t
  */
 ```
 
-**Fix formatting:**
-
-- Correct dash count to ≈53 Unicode dashes
-- Fix spacing/indentation
-- Reorder sections if out of order
+**Fix formatting:** about 53 Unicode dashes, correct indentation, sections in order.
 
 ### Validators
 
@@ -240,12 +241,12 @@ readonly label: string = ''
 // Before
 @Prop()
 @Type('number')  // ← wrong type
-readonly size: ButtonSize = ''
+readonly size?: ButtonSize
 
 // After
 @Prop()
 @OneOf(BUTTON_SIZES)
-readonly size: ButtonSize = ''
+readonly size?: ButtonSize
 ```
 
 ### Imports
@@ -262,18 +263,20 @@ When adding validators:
 
 ### Component Discovery
 
-Given component name (e.g., `button`), scan:
+Given a component name (e.g., `button`), scan:
 
-- `packages/core/src/components/<name>/<name>.tsx` — Main component
-- `packages/core/src/components/<name>/**/*.tsx` — Sub-components (e.g., `carousel/carousel.tsx`, `carousel/carousel-item.tsx`)
+- `packages/core/src/components/<category>/<name>/<name>.tsx` — Main component
+- `packages/core/src/components/<category>/<name>/**/*.tsx` — Sub-components (e.g., `actions/button/button-group/button-group.tsx`)
+
+A name with no `<category>/<name>/` folder is looked up one level deeper, as a sub-component
+folder `<category>/<family>/<name>/` (`tab` → `navigation/tabs/tab/`).
 
 ### Interfaces File
 
 For each `.tsx` file, look for corresponding `.interfaces.ts`:
 
 - `button.tsx` → `button.interfaces.ts`
-- `carousel/carousel.tsx` → `carousel/carousel.interfaces.ts`
-- `carousel/carousel-item.tsx` → `carousel/carousel-item.interfaces.ts`
+- a family can share one file at its root (`navigation/tabs/tabs.interfaces.ts`); enum arrays are searched across every `*.interfaces.ts` in the folder
 
 If missing, warn but continue with non-enum validation.
 
@@ -283,25 +286,28 @@ If missing, warn but continue with non-enum validation.
 
 ### Phase 1 Output (Check)
 
-Report to terminal/Claude with tree structure:
+One block per file, `✗` for an error, `⚠` for a warning:
 
 ```
-component-name/
-├─ component.tsx
-│  ✓ Dividers: Present sections correctly ordered
-│  ✓ Props: All N props have validators
-├─ sub-component.tsx
-│  ⚠ Dividers: PUBLIC METHODS section missing (but @Method() present)
-│  ✗ Props: "size" (ButtonSize) has @Type('string') — type mismatch
+⚠ packages/core/src/components/actions/button/button.tsx
+  ✗ Missing validation decorator (@Type/@OneOf) on prop "hintColor"
+  ✗ Missing divider comment for PUBLIC METHODS
+
+✓ packages/core/src/components/actions/button/button-group/button-group.tsx
+  ✓ All checks passed
 ```
 
 ### Phase 2 Output (Fix)
 
-Summary of changes:
-
 ```
-✓ carousel/carousel-item.tsx
-  • Added PUBLIC LISTENERS divider comment
-  • Fixed validator: "value" now @Type('string')
-  • Added @OneOf(BUTTON_SIZES) to "size" prop
+🔧 Applied Fixes:
+
+✓ packages/core/src/components/actions/button/button.tsx
+  • Changed "size" from = '' to optional (?:)
+
+✋ Not applied, fix by hand:
+
+⚠ packages/core/src/components/actions/button/button.tsx
+  • Add @Type/@OneOf to "hintColor"
+  • Add the PUBLIC METHODS divider
 ```

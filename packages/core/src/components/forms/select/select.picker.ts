@@ -41,6 +41,9 @@ export interface SelectPickerConfig {
   multiple: boolean
   clearable: boolean
   data: (Partial<Option> | Partial<Optgroup>)[]
+  /** Touch viewport: the options live in a ds-drawer, which owns focus, dismissal and (via forwarding) the keys. */
+  touch: boolean
+  onOpenChange: (open: boolean) => void
   onChange: (selected: Option[]) => void
 }
 
@@ -83,6 +86,13 @@ export class SelectPickerController {
     this.trigger?.blur()
   }
 
+  /** Touch: moves focus into the open drawer, to the search field or else the list. */
+  focusInDrawer() {
+    // Focusing the search field would raise the on-screen keyboard over the drawer; the list takes focus and a tap on the field opens it.
+    this.list?.focus()
+    this.mirrorActiveDescendant()
+  }
+
   // Replacing the options re-derives the selection; that is not a user change, so it must not emit dsChange.
   setData(data: (Partial<Option> | Partial<Optgroup>)[]) {
     this.silent = true
@@ -105,12 +115,33 @@ export class SelectPickerController {
     }
   }
 
+  // Mirrors the host's validity state onto the custom trigger (.ss-main), which slim-select owns.
+  syncTriggerAria(state: { invalid: boolean; required: boolean }) {
+    const ssMain = this.trigger
+    if (!ssMain) return
+    ssMain.setAttribute('aria-describedby', 'description')
+    ssMain.setAttribute('aria-invalid', state.invalid ? 'true' : 'false')
+    ssMain.setAttribute('aria-required', state.required ? 'true' : 'false')
+  }
+
   updateSearchTexts(language: DsLanguage) {
-    const { searchPlaceholder, noResults } = i18nDsSelect[language]
+    const { searchPlaceholder, noResults, deselectText, removeText, resultsText, maxValuesMessage } =
+      i18nDsSelect[language]
     if (this.slimSelect) {
-      this.slimSelect.settings.searchPlaceholder = searchPlaceholder
-      this.slimSelect.settings.searchText = noResults
+      Object.assign(this.slimSelect.settings, {
+        searchPlaceholder,
+        searchText: noResults,
+        deselectText,
+        removeText,
+        resultsText,
+        maxValuesMessage,
+      })
     }
+    this.config.shadowRoot.querySelector('.ss-deselect')?.setAttribute('aria-label', deselectText)
+    this.config.shadowRoot.querySelectorAll('.ss-value').forEach(chip => {
+      const text = chip.querySelector('.ss-value-text')?.textContent
+      chip.querySelector('.ss-value-delete')?.setAttribute('aria-label', `${removeText} ${text}`)
+    })
     const searchInput = this.config.shadowRoot.querySelector<HTMLInputElement>('.ss-search input')
     if (searchInput) {
       searchInput.placeholder = searchPlaceholder
@@ -137,6 +168,10 @@ export class SelectPickerController {
     return this.config.shadowRoot.querySelector<HTMLElement>('.ss-main')
   }
 
+  private get list(): HTMLElement | null {
+    return this.config.popupEl.querySelector<HTMLElement>('.ss-list')
+  }
+
   private getHighlightedOption(): HTMLDivElement | null {
     const render = this.slimSelect?.render
     if (!render) return null
@@ -157,6 +192,10 @@ export class SelectPickerController {
         focusSearch: searchable,
         searchPlaceholder: i18nDsSelect[language].searchPlaceholder,
         searchText: i18nDsSelect[language].noResults,
+        deselectText: i18nDsSelect[language].deselectText,
+        removeText: i18nDsSelect[language].removeText,
+        resultsText: i18nDsSelect[language].resultsText,
+        maxValuesMessage: i18nDsSelect[language].maxValuesMessage,
         placeholderText: placeholder || ' ',
         disabled: disabled || readonly,
         closeOnSelect: !multiple,
@@ -169,25 +208,46 @@ export class SelectPickerController {
           if (!this.silent) this.config.onChange(newVal)
           this.fixValueDeleteFocus()
         },
+        beforeOpen: () => {
+          this.setContentExposed(true)
+          this.config.onOpenChange(true)
+        },
         afterOpen: () => this.highlightOnOpen(),
+        afterClose: () => {
+          this.setContentExposed(false)
+          this.config.onOpenChange(false)
+        },
         beforeClose: (info: CloseInfo) => this.allowClose(info),
       },
     })
 
+    this.setContentExposed(false)
     this.connectLabelToTrigger()
     this.fixSearchListener()
     this.fixKeyboardOpen()
     this.fixOptionFocus()
     this.fixTypeAhead()
+    this.fixDrawerKeyboard()
     this.fixHoverHighlight()
     this.fixValueDeleteFocus()
     this.highlightFirstOption()
+  }
+
+  // slim-select only hides the closed dropdown visually, so its listbox and options stay in the accessibility
+  // tree (a disabled select would read out every option on hover). Keep it aria-hidden until opened.
+  private setContentExposed(exposed: boolean) {
+    const content = this.slimSelect?.render.content.main
+    if (!content) return
+    if (exposed) content.removeAttribute('aria-hidden')
+    else content.setAttribute('aria-hidden', 'true')
   }
 
   // Under reduced motion slim-select attaches its outside-click listener during the opening click, whose target
   // shadow DOM retargets to the host. The host records every document click, so the real path is checked here.
   private allowClose(info: CloseInfo): boolean {
     if (info.source !== 'outside' || !this.slimSelect) return true
+    // in the drawer the backdrop and × dismiss it, and the dismissal closes the picker
+    if (this.config.touch) return false
     const path = this.lastDocumentClick?.composedPath() ?? []
     const { main, content } = this.slimSelect.render
     return !path.includes(main.main) && !path.includes(content.main)
@@ -339,6 +399,37 @@ export class SelectPickerController {
     )
   }
 
+  // In the drawer a modal dialog holds focus, so the trigger (where slim-select listens for keys) is inert.
+  // The list takes focus instead, as the listbox, and its keys are handed to the same handlers the trigger uses.
+  // The search field keeps its own key handling.
+  private fixDrawerKeyboard() {
+    if (!this.config.touch) return
+    const list = this.list
+    if (!list) return
+    list.setAttribute('role', 'listbox')
+    list.setAttribute('tabindex', '-1')
+    this.config.popupEl.addEventListener('keydown', ev => this.forwardKey(ev), { signal: this.listeners.signal })
+  }
+
+  private forwardKey(ev: KeyboardEvent) {
+    const trigger = this.trigger
+    if (!trigger || ev.target !== this.list) return
+    if (['ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', ' '].includes(ev.key)) {
+      ev.preventDefault()
+      trigger.onkeydown?.call(trigger, ev)
+    } else {
+      this.handleTypeAhead(ev)
+    }
+    this.mirrorActiveDescendant()
+  }
+
+  // aria-activedescendant belongs on the element that has focus
+  private mirrorActiveDescendant() {
+    if (!this.config.touch) return
+    const id = this.trigger?.getAttribute('aria-activedescendant')
+    if (id) this.list?.setAttribute('aria-activedescendant', id)
+  }
+
   // Non-searchable selects have no way to jump to an option by typing, unlike a native
   // <select> which supports "hidden" keyboard search: typing a letter jumps to the first
   // option starting with it, and repeating the same letter cycles through matches. We
@@ -422,6 +513,18 @@ export class SelectPickerController {
       } else {
         ssMain.setAttribute('aria-labelledby', 'label')
         ssMain.removeAttribute('aria-label')
+      }
+      ssMain.setAttribute('aria-describedby', 'description')
+    }
+
+    const list = this.config.shadowRoot.querySelector<HTMLElement>('.ss-list')
+    if (list) {
+      if (this.config.ariaLabel) {
+        list.setAttribute('aria-label', this.config.ariaLabel)
+        list.removeAttribute('aria-labelledby')
+      } else {
+        list.setAttribute('aria-labelledby', 'label')
+        list.removeAttribute('aria-label')
       }
     }
 

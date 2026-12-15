@@ -107,15 +107,16 @@ for the full test file set.
 
 ## Component Class Organization
 
-Every component must implement `ComponentInterface` and `Loggable`:
+Every component implements `DsComponentInterface` (from `@global`; it extends `ComponentInterface`
+and `Loggable`):
 
 ```ts
 import { Loggable, Logger, type LogInstance } from '@utils'
 
-export class Button implements ComponentInterface, Loggable {
+export class Button implements DsComponentInterface {
   log!: LogInstance
 
-  @Logger('ds-button')
+  @Logger('button')
   createLogger(log: LogInstance) {
     this.log = log
   }
@@ -235,7 +236,7 @@ anatomy for Component-layer tokens.
 Motion tokens (`--ds-alias-motion-duration-*`, `--ds-alias-motion-easing-*`) are Global + Alias only and
 carry their own reduced-motion switch: alias durations from `base` up have a `com.helvetia.reducedMotion`
 extension, and both CSS formatters append a final `@media (prefers-reduced-motion: reduce)` block that
-re-points them to 100ms (see [ADR 0043](adr/0043-reduced-motion-token-switch.md)). Components therefore
+re-points them to 100ms (see [ADR 0053](adr/0053-reduced-motion-token-switch.md)). Components therefore
 never write a media query for durations; they only remove movement with the `reduced-motion` and
 `fade-fallback` mixins, and JS reads the effective value with `motionDurationMs()`.
 
@@ -530,11 +531,11 @@ All workflows live in `.github/workflows/`. Here is what runs automatically:
 
 These commands can be posted as a PR comment to trigger workflows:
 
-| Command               | Effect                                                                                                                                                                                    |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/update-screenshots` | Runs visual regression tests and commits updated snapshots to the PR branch. Use after intentional visual changes.                                                                        |
-| `/snapshot`           | Publishes a snapshot npm version (e.g. `1.2.3-pr123.0`) so you can install and test the PR in a real project before merging.                                                              |
-| `/cib`                | Posted on an **issue** — auto-creates a correctly named branch if the issue has a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …). Other labels such as `ready-for-agent` are skipped. |
+| Command               | Effect                                                                                                                                                                                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/update-screenshots` | Runs visual regression tests and commits updated snapshots to the PR branch. Use after intentional visual changes. Saves only failing screenshots; `/update-screenshots <component> --all` rewrites every screenshot of that component (Playwright `--update-snapshots=all`). |
+| `/snapshot`           | Publishes a snapshot npm version (e.g. `1.2.3-pr123.0`) so you can install and test the PR in a real project before merging.                                                                                                                                                  |
+| `/cib`                | Posted on an **issue** — auto-creates a correctly named branch if the issue has a type label (`✨ feature`, `🐛 bug`, `🔧 chore`, …). Other labels such as `ready-for-agent` are skipped.                                                                                     |
 
 ## Deployment
 

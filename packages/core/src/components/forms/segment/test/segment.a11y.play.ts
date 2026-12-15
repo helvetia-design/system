@@ -1,4 +1,4 @@
-import { test } from '@helvetia-design/playwright'
+import { expect, test } from '@helvetia-design/playwright'
 
 const ITEMS = `
   <ds-segment-item value="apple" label="Apple"></ds-segment-item>
@@ -43,4 +43,46 @@ test('required', async ({ page, a11y }) => {
 test('vertical', async ({ page, a11y }) => {
   await page.mount(`<ds-segment name="fruits" label="Fruits" value="apple" vertical>${ITEMS}</ds-segment>`)
   await a11y('ds-segment')
+})
+
+test.describe('badge', () => {
+  const BADGE_ITEMS = `
+    <ds-segment-item value="inbox" label="Inbox" icon="message" badge="3" badge-label="3 unread"></ds-segment-item>
+    <ds-segment-item value="sent" label="Sent" icon="message" badge="120" badge-label="120 sent"></ds-segment-item>
+  `
+
+  test('axe', async ({ page, a11y }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail" value="inbox">${BADGE_ITEMS}</ds-segment>`)
+    await a11y('ds-segment')
+  })
+
+  test('axe: icon-only', async ({ page, a11y }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail" value="inbox" icon-only>${BADGE_ITEMS}</ds-segment>`)
+    await a11y('ds-segment')
+  })
+
+  test('axe: invalid', async ({ page, a11y }) => {
+    await page.mount(
+      `<ds-segment name="mail" label="Mail" value="inbox" invalid invalid-text="Please select">${BADGE_ITEMS}</ds-segment>`,
+    )
+    await a11y('ds-segment')
+  })
+
+  test('radio name includes the badge label', async ({ page }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail" value="inbox">${BADGE_ITEMS}</ds-segment>`)
+    await expect(page.getByRole('radio', { name: 'Inbox 3 unread' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Sent 120 sent' })).not.toBeChecked()
+  })
+
+  test('icon-only: radio name includes the badge label', async ({ page }) => {
+    await page.mount(`<ds-segment name="mail" label="Mail" value="inbox" icon-only>${BADGE_ITEMS}</ds-segment>`)
+    await expect(page.getByRole('radio', { name: 'Inbox 3 unread' })).toBeChecked()
+  })
+
+  test('without badge-label the number is read', async ({ page }) => {
+    await page.mount(
+      `<ds-segment name="mail" label="Mail" value="inbox"><ds-segment-item value="inbox" label="Inbox" badge="3"></ds-segment-item></ds-segment>`,
+    )
+    await expect(page.getByRole('radio', { name: 'Inbox 3' })).toBeVisible()
+  })
 })

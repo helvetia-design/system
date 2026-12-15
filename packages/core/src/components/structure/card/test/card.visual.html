@@ -35,11 +35,37 @@
           </ds-card>
         </section>
 
+        <!-- Label and badge slots -->
+        <section data-testid="slots">
+          <span>Badge and label slots</span>
+          <div class="ds-stack">
+            <ds-card>
+              <ds-status-label slot="label" color="success" icon="check">Bestseller</ds-status-label>
+              <ds-badge slot="badge" size="sm" value="3" label="3 new"></ds-badge>
+              <ds-card-header><ds-card-title>Label left, badge top-right</ds-card-title></ds-card-header>
+              <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
+            </ds-card>
+            <ds-card label-position="center">
+              <ds-tag slot="label" color="purple-light">Gut zu wissen</ds-tag>
+              <ds-card-header><ds-card-title>Tag label centered</ds-card-title></ds-card-header>
+              <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
+            </ds-card>
+            <ds-card label-position="right">
+              <ds-status-label slot="label" color="red-dark"
+                >Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-status-label
+              >
+              <ds-badge slot="badge" size="sm" icon="bell" label="Alert"></ds-badge>
+              <ds-card-header><ds-card-title>Long label truncates on a narrow card</ds-card-title></ds-card-header>
+              <ds-card-content>Lorem ipsum dolor sit amet.</ds-card-content>
+            </ds-card>
+          </div>
+        </section>
+
         <!-- Tile -->
         <section data-testid="tile">
           <span>Tile</span>
-          <ds-card tile>
-            <ds-tag position="right" color="yellow" size="sm">Discount</ds-tag>
+          <ds-card tile label-position="right">
+            <ds-tag slot="label" color="yellow-dark" size="sm">Discount</ds-tag>
             <ds-card-header>
               <ds-brand-icon
                 tile
@@ -114,6 +140,122 @@
           </ds-card>
           <ds-card color="green-dark">
             <ds-card-header><ds-card-title>Green Dark</ds-card-title></ds-card-header>
+          </ds-card>
+        </section>
+
+        <!-- Inverted surface: slotted DS components follow the primary card, no inverted props -->
+        <section class="flex gap-small flex-direction-column" data-testid="inverted-surface">
+          <span>Inverted surface</span>
+          <ds-card color="primary">
+            <ds-card-header>
+              <ds-card-title>Primary</ds-card-title>
+              <ds-card-subtitle>Subtitle</ds-card-subtitle>
+              <ds-close></ds-close>
+            </ds-card-header>
+            <ds-card-content>
+              <ds-heading level="h5">Heading</ds-heading>
+              <ds-text>Text with <a class="ds-link" href="#x">a link</a>.</ds-text>
+              <ul class="unordered-list">
+                <li>Native list item</li>
+              </ul>
+              <ds-divider></ds-divider>
+              <div class="flex gap-small align-items-center">
+                <ds-icon name="edit"></ds-icon>
+                <ds-tag closable>Tag</ds-tag>
+              </div>
+              <ds-list><ds-item>List item</ds-item></ds-list>
+              <ds-accordion
+                ><div slot="summary">Accordion</div>
+                <div slot="content">Content</div></ds-accordion
+              >
+            </ds-card-content>
+            <ds-card-actions>
+              <ds-button>Primary</ds-button>
+              <ds-button color="secondary">Secondary</ds-button>
+              <ds-button color="tertiary">Tertiary</ds-button>
+              <ds-button color="link">Link</ds-button>
+            </ds-card-actions>
+          </ds-card>
+          <!-- A white card nested in a primary card gets its own colors and the default look -->
+          <ds-card color="primary">
+            <ds-card-header><ds-card-title>Primary</ds-card-title></ds-card-header>
+            <ds-card-content>
+              <ds-card>
+                <ds-card-header><ds-card-title>Nested light card</ds-card-title></ds-card-header>
+                <ds-card-content
+                  ><ds-text>Text with <a class="ds-link" href="#x">a link</a>.</ds-text></ds-card-content
+                >
+                <ds-card-actions>
+                  <ds-button>Primary</ds-button>
+                  <ds-button color="secondary">Secondary</ds-button>
+                </ds-card-actions>
+              </ds-card>
+            </ds-card-content>
+          </ds-card>
+          <!-- A white card resets the flag inside a dark surface -->
+          <ds-notification heading="Dark surface">
+            <ds-card>
+              <ds-card-header><ds-card-title>Light card</ds-card-title></ds-card-header>
+              <ds-card-content
+                ><ds-text>Text with <a class="ds-link" href="#x">a link</a>.</ds-text></ds-card-content
+              >
+              <ds-card-actions>
+                <ds-button>Primary</ds-button>
+                <ds-button color="secondary">Secondary</ds-button>
+              </ds-card-actions>
+            </ds-card>
+          </ds-notification>
+        </section>
+
+        <!-- Colored surface: separators turn primary, explicit divider colors stay -->
+        <section class="flex gap-small flex-direction-column" data-testid="colored-surface">
+          <span>Colored surface</span>
+          <ds-card color="grey">
+            <ds-card-header><ds-card-title>grey</ds-card-title></ds-card-header>
+            <ds-card-content>
+              <ds-divider></ds-divider>
+              <ds-list><ds-item>List item</ds-item><ds-item>List item</ds-item></ds-list>
+              <ds-accordion-list
+                ><div slot="summary">Accordion list</div>
+                <div slot="content">Content</div></ds-accordion-list
+              >
+              <ds-divider color="secondary"></ds-divider>
+            </ds-card-content>
+          </ds-card>
+          <ds-card color="red">
+            <ds-card-header><ds-card-title>red</ds-card-title></ds-card-header>
+            <ds-card-content>
+              <ds-divider></ds-divider>
+              <ds-list><ds-item>List item</ds-item><ds-item>List item</ds-item></ds-list>
+              <ds-accordion-list
+                ><div slot="summary">Accordion list</div>
+                <div slot="content">Content</div></ds-accordion-list
+              >
+              <ds-divider color="secondary"></ds-divider>
+            </ds-card-content>
+          </ds-card>
+          <ds-card color="yellow-dark">
+            <ds-card-header><ds-card-title>yellow-dark</ds-card-title></ds-card-header>
+            <ds-card-content>
+              <ds-divider></ds-divider>
+              <ds-list><ds-item>List item</ds-item><ds-item>List item</ds-item></ds-list>
+              <ds-accordion-list
+                ><div slot="summary">Accordion list</div>
+                <div slot="content">Content</div></ds-accordion-list
+              >
+              <ds-divider color="secondary"></ds-divider>
+            </ds-card-content>
+          </ds-card>
+          <ds-card color="purple">
+            <ds-card-header><ds-card-title>White card inside</ds-card-title></ds-card-header>
+            <ds-card-content>
+              <ds-card>
+                <ds-card-content>
+                  <ds-divider></ds-divider>
+                  <ds-list><ds-item>List item</ds-item></ds-list>
+                </ds-card-content>
+              </ds-card>
+            </ds-card-content>
           </ds-card>
         </section>
 
@@ -193,7 +335,7 @@
           <div class="ds-grid">
             <div class="ds-col is-one-third">
               <ds-card color="purple" fullheight>
-                <ds-tag color="purple-dark" position="left">BESTSELLER</ds-tag>
+                <ds-status-label slot="label" color="purple-dark" size="sm">Bestseller</ds-status-label>
                 <ds-card-content>
                   <div class="ds-stack align-center">
                     <ds-brand-icon
@@ -214,8 +356,8 @@
               </ds-card>
             </div>
             <div class="ds-col is-one-third">
-              <ds-card color="yellow" fullheight>
-                <ds-tag color="yellow-dark" position="center">BESTSELLER</ds-tag>
+              <ds-card color="yellow" fullheight label-position="center">
+                <ds-status-label slot="label" color="yellow-dark" size="sm">Bestseller</ds-status-label>
                 <ds-card-content>
                   <div class="ds-stack align-center">
                     <ds-brand-icon
@@ -235,8 +377,8 @@
               </ds-card>
             </div>
             <div class="ds-col is-one-third">
-              <ds-card color="red" fullheight>
-                <ds-tag color="red-dark" position="right">BESTSELLER</ds-tag>
+              <ds-card color="red" fullheight label-position="right">
+                <ds-status-label slot="label" color="red-dark" size="sm">Bestseller</ds-status-label>
                 <ds-card-content>
                   <div class="ds-stack align-center">
                     <ds-brand-icon

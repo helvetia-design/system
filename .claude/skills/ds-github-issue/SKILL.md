@@ -42,7 +42,7 @@ One finding, one issue. Draft → human gate → post.
    - [ ] <testable outcome>
    ```
 
-   Contributor voice (`docs/agents/ds-rules.md` → GitHub). Every claim traceable to a file, a test or
+   Contributor voice (`docs/agents/ds-rules.md` → Principles by domain, **GitHub**). Every claim traceable to a file, a test or
    the plan — no guesses. Always add `🔍 needs-triage`; add `🤖 ready-for-agent` only via
    `ds-triage`.
 

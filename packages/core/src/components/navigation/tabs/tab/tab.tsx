@@ -7,7 +7,6 @@ import { Logger, type LogInstance, onActivationKey, Required, Type } from '@util
  * Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.
  *
  * @slot - The tab label, or an <a> element in navigation mode.
- * @attachment ds-badge top-right size=sm - Optional small badge in the default slot, centered vertically on the top-right of the label. Only `size="sm"` is positioned.
  */
 @Component({
   tag: 'ds-tab',
@@ -112,7 +111,10 @@ export class Tab implements DsComponentInterface {
     if (this.navigation) {
       return (
         <Host role="none" class={hostClass}>
-          <slot />
+          {/* Scoped SSR matches `::slotted(a)` only below an element carrying the slot scope class, so the slot needs a parent. */}
+          <div class="link">
+            <slot />
+          </div>
         </Host>
       )
     }

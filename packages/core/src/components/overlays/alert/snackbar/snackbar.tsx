@@ -5,7 +5,6 @@ import {
   ListenToBreakpoints,
   dsBreakpoints,
   stopEventBubbling,
-  sanitizeSvg,
   raf,
   Logger,
   type LogInstance,
@@ -15,6 +14,9 @@ import {
 } from '@utils'
 import { AlertComponent } from '../alert-container.interfaces'
 import { createAlertId } from '../alert-id'
+import { alertState } from '../alert-state'
+import { i18nDsAlertState } from '../alert-state.i18n'
+import { getAlertIconName, getAlertSvg } from '../alert-icon'
 import {
   SNACKBAR_COLORS,
   SnackbarActionClickDetail,
@@ -33,6 +35,7 @@ import {
 import { i18nDsSnackbar } from './snackbar.i18n'
 import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
+import { pauseHandlers } from '../alert-pause-handlers'
 
 /**
  * Snackbar displays brief feedback messages at the bottom of the screen with optional action buttons and dismissal control.
@@ -66,6 +69,8 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   @State() mobileOpenState = false
   @State() didLoad = false
   @State() language: DsLanguage = defaultConfig.language
+
+  private focusContentOnRender = false
 
   /**
    * PUBLIC PROPERTY API
@@ -102,14 +107,14 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   readonly heading: string = ''
 
   /**
-   * Defines the message of the notification as html content
+   * Defines the message of the notification as plain text.
    */
   @Prop()
   @Type('string')
   readonly message: string = ''
 
   /**
-   * Defines the icon of the notification.
+   * Defines the icon of the notification, if not provided it will be derived from the color property.
    */
   @Prop()
   @Type('string')
@@ -123,7 +128,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   readonly svg: string = ''
 
   /**
-   * Defines the icon of the notification, if not provided it will be derived from the color property
+   * Label of the action button.
    */
   @Prop()
   @Type('string')
@@ -152,7 +157,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
 
   /**
    * @internal
-   * The id of the toast, used for internal handling, if not provided a random id will be generated
+   * The id of the snackbar, used for internal handling, if not provided a random id will be generated
    */
   @Prop()
   @Type('string')
@@ -193,6 +198,18 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   @Event() dsDidLoad!: EventEmitter<void>
 
   /**
+   * @internal
+   * Emitted when the snackbar got paused, either by mouse enter or by focus.
+   */
+  @Event() dsDidPause!: EventEmitter<void>
+
+  /**
+   * @internal
+   * Emitted when the snackbar got resumed, either by mouse leave or by focus leaving the snackbar.
+   */
+  @Event() dsDidResume!: EventEmitter<void>
+
+  /**
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
@@ -202,6 +219,13 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
       this.didLoad = true
       this.dsDidLoad.emit()
     })
+  }
+
+  componentDidRender(): void {
+    if (this.focusContentOnRender) {
+      this.focusContentOnRender = false
+      this.el.shadowRoot?.getElementById('content')?.focus()
+    }
   }
 
   /**
@@ -238,34 +262,21 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
   }
 
   /**
-   * PRIVATE METHODS
+   * EVENT HANDLERS
    * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = () => {
-    if (hasValue(this.svg) && this.svg.length > 0) {
-      return sanitizeSvg(this.svg)
-    }
-    return undefined
+  private expand = () => {
+    this.focusContentOnRender = true
+    this.mobileOpenState = true
   }
 
-  private generateIconName = () => {
-    if (hasValue(this.icon) && this.icon.length > 0) {
-      return this.icon
-    } else {
-      switch (this.color) {
-        case 'info':
-          return 'information'
-        case 'success':
-          return 'check'
-        case 'warning':
-          return 'alert'
-        case 'danger':
-          return 'alert'
-        default:
-          return 'bell'
-      }
-    }
+  private pause = () => {
+    this.dsDidPause.emit()
+  }
+
+  private resume = () => {
+    this.dsDidResume.emit()
   }
 
   /**
@@ -275,8 +286,14 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
 
   render() {
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
-    const iconName = this.generateIconName()
-    const svgContent = this.generateSvgContent()
+    const iconName = getAlertIconName(this.icon, this.color)
+    const svgContent = getAlertSvg(this.svg)
+    const state = alertState(this.color)
+    const stateWord = this.color === undefined ? '' : state && i18nDsAlertState[this.language][state]
+    const { showNotification, headingSeparator } = i18nDsSnackbar[this.language]
+    const showNotificationLabel = hasValue(this.heading)
+      ? `${showNotification}${headingSeparator}${this.heading}`
+      : showNotification
 
     return (
       <Host
@@ -288,36 +305,43 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
           [`is-mobile-closed`]: this.isMobile && !this.mobileOpenState,
           [`is-${this.color}`]: hasValue(this.color),
         }}
+        {...pauseHandlers(this.el, this.pause, this.resume)}
       >
         {/* --------------------------------------*/}
         {/* Mobile                                */}
         {/* --------------------------------------*/}
         {this.isMobile && !this.mobileOpenState && (
-          <ds-button
+          <button
             id="mobile-button"
-            color={this.color}
-            square={true}
-            icon={iconName}
-            a11yLabel={this.heading || i18nDsSnackbar[this.language].showNotification}
-            onClick={() => (this.mobileOpenState = true)}
-          ></ds-button>
+            type="button"
+            aria-label={stateWord ? `${stateWord}: ${showNotificationLabel}` : showNotificationLabel}
+            onClick={this.expand}
+          >
+            {svgContent ? (
+              <ds-brand-icon svg={svgContent} size="sm" aria-hidden="true"></ds-brand-icon>
+            ) : (
+              <ds-icon name={iconName} aria-hidden="true"></ds-icon>
+            )}
+          </button>
         )}
         {/* --------------------------------------*/}
         {/* Icon                                  */}
         {/* --------------------------------------*/}
-        {iconName && !svgContent && (
-          <ds-icon part="icon" id="icon" name={iconName} color={this.color} size={'md'}></ds-icon>
-        )}
+        {!svgContent && <ds-icon part="icon" id="icon" name={iconName} size={'md'}></ds-icon>}
         {svgContent && <ds-brand-icon id="icon" part="icon" svg={svgContent} size={'sm'}></ds-brand-icon>}
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
-        <div part="content" id="content" role="status" aria-live="polite" aria-atomic="true">
-          {this.heading && <Heading part="heading">{this.heading}</Heading>}
-          <span part="message">
-            {this.message}
-            <slot></slot>
-          </span>
+        <div part="content" id="content" tabindex="-1" role="status" aria-live="polite" aria-atomic="true">
+          {/* children appear only after load so the live region is announced when they are inserted */}
+          {this.didLoad && stateWord && <span class="sr-only">{stateWord}: </span>}
+          {this.didLoad && this.heading && <Heading part="heading">{this.heading}</Heading>}
+          {this.didLoad && (
+            <span part="message">
+              {this.message}
+              <slot></slot>
+            </span>
+          )}
         </div>
         {/* --------------------------------------*/}
         {/* Action Button                         */}

@@ -1,4 +1,4 @@
-import { expect, test } from '@helvetia-design/playwright'
+import { expect, resolvedToken, test, type DsPage, type E2ELocator } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -19,6 +19,124 @@ test.describe('component', () => {
     expect(newId).not.toBe('')
     await expect(container.locator(`#${newId}`)).toHaveCount(1)
     await expect(container.locator('ds-toast')).toHaveCount(1)
+  })
+})
+
+const addAlert = (container: E2ELocator, extra: Record<string, unknown> = {}) =>
+  container.evaluate(
+    (el: HTMLDsAlertContainerElement, alert) =>
+      el.addAlert({ heading: 'H', message: 'M', closable: false, ...alert } as any),
+    extra,
+  )
+
+const mountSnackbar = async (page: DsPage, alert: Record<string, unknown>) => {
+  await page.mount(`<ds-alert-container type="snackbar"></ds-alert-container>`)
+  const container = page.locator('ds-alert-container')
+  const snackbar = container.locator('ds-snackbar')
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 1000))
+  await addAlert(container, alert)
+  await page.clock.runFor(100)
+  await expect(snackbar).toHaveCount(1)
+  return { snackbar }
+}
+
+test.describe('default duration', () => {
+  type Case = { alert: Record<string, unknown>; expected: number | 'infinite' }
+  const TOAST_CASES: Case[] = [
+    { alert: {}, expected: 4000 },
+    { alert: { color: 'info' }, expected: 4000 },
+    { alert: { color: 'warning' }, expected: 5000 },
+    { alert: { color: 'danger' }, expected: 'infinite' },
+    { alert: { duration: 1234, color: 'danger' }, expected: 'infinite' },
+    { alert: { duration: 1234, color: 'info' }, expected: 1234 },
+    { alert: { duration: 'infinite' }, expected: 'infinite' },
+    { alert: { duration: 0 }, expected: 'infinite' },
+  ]
+
+  for (const { alert, expected } of TOAST_CASES) {
+    test(`toast ${JSON.stringify(alert)} resolves to ${expected}`, async ({ page }) => {
+      await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+      const container = page.locator('ds-alert-container')
+
+      await addAlert(container, alert)
+
+      const duration = await container.locator('ds-toast').evaluate((el: HTMLDsToastElement) => el.duration)
+      expect(duration).toBe(expected)
+    })
+  }
+
+  const SNACKBAR_INFINITE: Record<string, unknown>[] = [{}, { color: 'danger' }, { duration: 0 }]
+
+  for (const alert of SNACKBAR_INFINITE) {
+    test(`snackbar ${JSON.stringify(alert)} stays`, async ({ page }) => {
+      const { snackbar } = await mountSnackbar(page, alert)
+
+      await page.clock.runFor(60_000)
+      await expect(snackbar).toHaveCount(1)
+    })
+  }
+
+  test('snackbar {"duration":2500} closes after 2500ms', async ({ page }) => {
+    const { snackbar } = await mountSnackbar(page, { duration: 2500 })
+    // the duration timer starts when the snackbar has loaded, which takes real time, so wait for it before counting fake time
+    await expect(async () => {
+      await page.clock.runFor(16)
+      await expect(snackbar).toHaveClass(/is-visible/, { timeout: 50 })
+    }).toPass()
+
+    await page.clock.runFor(2700)
+    await expect(snackbar).toHaveCount(1)
+
+    await page.clock.runFor(500)
+    await expect(snackbar).toHaveCount(0)
+  })
+})
+
+test.describe('animated', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+    await page.evaluate(() => {
+      ;(window as any).DesignSystem.config.animated = true
+    })
+  })
+
+  test('should show the progress bar for a numeric duration', async ({ page }) => {
+    const container = page.locator('ds-alert-container')
+
+    await addAlert(container, { duration: 5000 })
+
+    await expect(container.locator('ds-toast')).toHaveClass(/has-progress-bar/)
+  })
+
+  test('should not show the progress bar for an infinite duration', async ({ page }) => {
+    const container = page.locator('ds-alert-container')
+
+    await addAlert(container, { duration: 'infinite' })
+
+    await expect(container.locator('ds-toast')).toHaveClass(/is-visible/)
+    await expect(container.locator('ds-toast')).not.toHaveClass(/has-progress-bar/)
+  })
+
+  test('should keep the alert in the DOM until the exit animation ended', async ({ page }) => {
+    const container = page.locator('ds-alert-container')
+    const id = await addAlert(container, { duration: 'infinite' })
+    const toast = container.locator(`#${id}`)
+    await expect(toast).toHaveClass(/is-visible/)
+
+    const duration = parseFloat(await resolvedToken(container, '--ds-alias-motion-duration-moderate'))
+    expect(duration).toBeGreaterThan(50)
+
+    await page.clock.install()
+    await page.clock.pauseAt(new Date(Date.now() + 1000))
+    await container.evaluate((el: HTMLDsAlertContainerElement, alertId) => void el.removeAlert(alertId), id)
+
+    await page.clock.runFor(50)
+    await expect(toast).not.toHaveClass(/is-visible/)
+    await page.clock.runFor(duration - 100)
+    await expect(toast).toHaveCount(1)
+    await page.clock.runFor(100)
+    await expect(toast).toHaveCount(0)
   })
 })
 
@@ -63,5 +181,114 @@ test.describe('motion', () => {
       expect(result.countdown).toBe('5000ms')
       await expect(container.locator('ds-toast')).toHaveCount(0)
     })
+  })
+})
+
+test.describe('persistence', () => {
+  const add = (page: any, alert: Record<string, unknown>) =>
+    page.locator('ds-alert-container').evaluate((el: HTMLDsAlertContainerElement, a: any) => el.addAlert(a), alert)
+
+  test('should keep danger and actionable toasts past the duration and dismiss plain ones', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+    const container = page.locator('ds-alert-container')
+
+    const danger = await add(page, { heading: 'D', message: 'danger', color: 'danger', duration: 300 })
+    const action = await add(page, { heading: 'A', message: 'action', color: 'info', action: 'Undo', duration: 300 })
+    const plain = await add(page, { heading: 'P', message: 'plain', color: 'info', duration: 300 })
+
+    await page.waitForTimeout(1000) // well past duration + removal
+    await expect(container.locator(`#${plain}`)).toHaveCount(0)
+    await expect(container.locator(`#${danger}`)).toHaveCount(1)
+    await expect(container.locator(`#${action}`)).toHaveCount(1)
+    await expect(container.locator(`#${danger}`)).not.toHaveClass(/has-progress-bar/)
+    await expect(container.locator(`#${action}`)).not.toHaveClass(/has-progress-bar/)
+  })
+})
+
+// toasts never span the page: the wrapper max-width follows the layout container size
+test.describe('container', () => {
+  // max-width of the wrapper vs the token it should resolve to (probe resolves the token in the same host)
+  const widths = (el: HTMLElement, token: string) => {
+    const probe = document.createElement('div')
+    probe.style.maxWidth = `var(${token})`
+    el.shadowRoot!.appendChild(probe)
+    const expected = getComputedStyle(probe).maxWidth
+    probe.remove()
+    return { expected, actual: getComputedStyle(el.shadowRoot!.querySelector('#wrapper')!).maxWidth }
+  }
+
+  const CASES = [
+    { attr: '', token: '--ds-alias-container-width-default' },
+    { attr: 'container="default"', token: '--ds-alias-container-width-default' },
+    { attr: 'container="fluid"', token: '--ds-alias-container-width-fluid' },
+    { attr: 'container="compact"', token: '--ds-alias-container-width-compact' },
+  ]
+
+  CASES.forEach(({ attr, token }) => {
+    test(`toast wrapper max-width follows ${token} for "${attr}"`, async ({ page }) => {
+      await page.setViewportSize({ width: 2000, height: 900 })
+      await page.mount(`<ds-alert-container type="toast" ${attr}></ds-alert-container>`)
+      const { expected, actual } = await page.locator('ds-alert-container').evaluate(widths, token)
+      expect(expected).not.toBe('none')
+      expect(actual).toBe(expected)
+    })
+  })
+
+  const create = (page: any, opts: object) =>
+    page.evaluate(
+      (o: object) =>
+        (window as any).DesignSystem.toastController.create({
+          heading: 'H',
+          message: 'm',
+          closable: true,
+          duration: 'infinite',
+          ...o,
+        }),
+      opts,
+    )
+
+  // polls until the wrapper max-width matches `token` and differs from `other`
+  const pollWidth = (page: any, token: string, other = '--ds-alias-container-width-default') =>
+    expect
+      .poll(async () => {
+        const locator = page.locator('ds-alert-container')
+        const a = await locator.evaluate(widths, token)
+        const b = await locator.evaluate(widths, other)
+        return a.actual === a.expected && b.actual !== b.expected
+      })
+      .toBe(true)
+
+  test('dsToastController.create sets the container size on the shared container', async ({ page }) => {
+    await page.setViewportSize({ width: 2000, height: 900 })
+    await page.mount(`<ds-alert-container id="ds-toast-container" type="toast"></ds-alert-container>`)
+    await create(page, { container: 'compact' })
+    await pollWidth(page, '--ds-alias-container-width-compact')
+  })
+
+  test('dsToastController.create sets the container size when it creates the container', async ({ page }) => {
+    await page.setViewportSize({ width: 2000, height: 900 })
+    await page.mount(`<div></div>`)
+    await expect(page.locator('ds-alert-container')).toHaveCount(0)
+    await create(page, { container: 'compact' })
+    await expect(page.locator('ds-alert-container')).toHaveCount(1)
+    await pollWidth(page, '--ds-alias-container-width-compact')
+  })
+
+  test('dsToastController.create without container keeps the existing size', async ({ page }) => {
+    await page.setViewportSize({ width: 2000, height: 900 })
+    await page.mount(
+      `<ds-alert-container id="ds-toast-container" type="toast" container="compact"></ds-alert-container>`,
+    )
+    await create(page, {})
+    await expect(page.locator('ds-alert-container ds-toast')).toHaveCount(1)
+    await pollWidth(page, '--ds-alias-container-width-compact')
+  })
+
+  test('snackbar ignores container: no ds-container class on the wrapper', async ({ page }) => {
+    await page.mount(`<ds-alert-container type="snackbar" container="fluid"></ds-alert-container>`)
+    const wrapper = page.locator('ds-alert-container #wrapper')
+    await expect(wrapper).toBeAttached()
+    await expect(wrapper).not.toHaveClass(/ds-container/)
   })
 })

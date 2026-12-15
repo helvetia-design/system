@@ -12,6 +12,10 @@ Change an existing component without breaking its consumers.
 - Change request or bug report
 - Acceptance criteria
 - Architecture plan, if the change needed one
+- `## Fix decisions` in `docs/plans/components/<slug>-research.md`, if it exists (written by
+  `ds-design-research` step 10): the grilled cause, smallest change and red test. Treat them as
+  settled; reproduce the red test from them in Phase 1. Say so in your report if the code
+  contradicts one.
 
 ## Phase 1: Analyze
 
@@ -35,24 +39,14 @@ Change an existing component without breaking its consumers.
   Run it and watch it fail before you change any source. A test that passes before the fix
   is testing the wrong thing.
 
-- **For a feature addition** (not a bug fix), check the matching
-  [Angular Material](https://material.angular.dev/components/categories) component first (ADR 0040) for interface, behavior, implementation approach and a11y — our
-  consumers migrate from it, so match it where it doesn't break the shipped `ds-*` API; note any
-  difference you keep. Never a visual reference — that's shadcn/ui.
+- **For a feature addition** (not a bug fix), check the external references: Angular Material
+  for interface and a11y, shadcn/ui for the shape, Swiss Post / Porsche / Ionic for a Stencil
+  mechanism with no precedent here — which answers what:
+  [`ds-component-plan` REFERENCE → External references](../ds-component-plan/REFERENCE.md#external-references).
+  The component's own existing API always wins — a new prop must look like it was there from
+  the start; note any Material difference you keep.
 - **Touching a component with a popup?** If it still floats on touch viewports, switch it to a
   bottom `ds-drawer` there (ADR 0041, model `ds-hint`) — or say in your report why not.
-- **For a feature addition**, also check the matching component at
-  [shadcn/ui](https://ui.shadcn.com/docs/components) for visual prior art and API shape — whether
-  the capability is usually a prop or a slot, what it's named, which states come with it.
-  Take the shape only: no React, Radix or Tailwind patterns, no copied source. The
-  component's own existing API always wins — a new prop must look like it was there from the
-  start.
-- **If the feature needs a Stencil mechanism with no precedent here**, check
-  [Swiss Post DS](https://github.com/swisspost/design-system) (nearest peer — a design system
-  on Stencil), [Porsche DS](https://github.com/porsche-design-system/porsche-design-system)
-  (a11y contracts, SSR, wrappers) and [Ionic](https://github.com/ionic-team/ionic-framework)
-  (deep runtime mechanics). The mechanism only, never their design or UX. See `ds-component-implement`
-  Phase 2 for the full scope.
 
 ## Phase 2: Assess
 
@@ -74,20 +68,17 @@ Call the Skill tool with `mattpocock-skills:tdd` and follow it. **Bug fix:** one
 Phase 1 test goes green. **Feature / deprecation:** one cycle per seam in the plan's
 `## Test seams` section — failing test → run, see red → minimal code → run, see green → next
 seam. Never all tests first; no test at an unlisted seam; no refactoring inside the loop.
-Conventions: [`ds-test-visual/REFERENCE.md`](../ds-test-visual/REFERENCE.md); add PO
-locators only as a test needs them.
+Conventions: [`ds-test-visual/REFERENCE.md`](../ds-test-visual/REFERENCE.md) — read only its
+sections "Component Tests", "Page Object" and "Unit Tests"; add PO locators only as a test
+needs them.
 
-**Touch seams** (from the plan's `## Touch`) are ordinary cycles: tag the test `@touch`
-(`test('opens on tap', { tag: '@touch' }, …)`), drive it with `tap()` from the Page Object —
-it then runs only in the `⚙️ Component / 👆 Touch` project (Pixel 5, `hasTouch`). Emulation
-only; say so in the report. A change to tap, hover or gesture behavior
-always gets a touch seam.
+**Touch seams**: as in
+[`ds-component-implement` → TDD cycles](../ds-component-implement/SKILL.md#tdd-cycles).
 
 - Make the smallest sufficient change.
 - Reuse the patterns the component already uses — match its style even where you'd differ.
-- **Read tokens, never create them.** `packages/tokens/` is written only through `ds-tokens-manage`. If the
-  change needs a token that doesn't exist, reference the name it should have, hardcode
-  nothing, and report it as a blocking handoff.
+- A missing token: `docs/agents/ds-rules.md` → "Tokens only through `ds-tokens-manage`";
+  report it as a blocking handoff.
 - Preserve backward compatibility; deprecate before removing
   (`docs/ARCHITECTURE.md#deprecation-policy`).
 - The Phase 1 reproduction test is a bug fix's regression coverage — don't add a second one.
@@ -106,9 +97,12 @@ The reproduction test from Phase 1 must now pass, and the component's existing s
 green. `play:component` waits by itself until the dev server has rebuilt your edit; exit code 4
 means the build failed. No server → `BLOCKED`; never start one here. A change to anything visible (SCSS,
 markup, a new state) also gets the screenshot self-critique from
-[`ds-component-implement` → Look at it](../ds-component-implement/SKILL.md#look-at-it); report
-what you saw. The full `ds-component-validate` pass
-is a separate workflow step (the `ds-fix` playbook), not part of this skill — `ds-feature` has none.
+[`ds-component-implement` → Look at it](../ds-component-implement/SKILL.md#look-at-it) before you
+report, not after the human sees it; report what you saw and fixed. A touch or drawer change: every
+open state at 375 and 320 px (long list, long label, searchable, multiple, other views). An input
+inside a drawer or sheet: open it on the iOS simulator (`orca emulator attach <udid>`,
+`xcrun simctl openurl <udid> <dev-server url>`) and check the on-screen keyboard leaves it usable.
+The full `ds-component-validate` pass is the playbook's validate step, not part of this skill.
 
 ## Phase 5: Deliver
 
@@ -136,7 +130,7 @@ Work through review findings on a component.
 ### Input
 
 - Review findings — a review report, PR comments, an a11y audit's findings, or a
-  `<family>.token-check.md` report
+  `docs/plans/components/<family>.token-check.md` report
 - Original requirements
 - Approved architecture plan
 

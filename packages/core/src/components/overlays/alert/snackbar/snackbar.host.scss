@@ -1,3 +1,4 @@
+@use '../../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../../vars' as vars;
 @use '../../../../typography' as typo;
@@ -9,11 +10,16 @@
  * These variables can be used in the component styles below and later on be overridden in themes.
  *
  * @prop --snackbar-shadow: Box shadow of the snackbar.
+ * @prop --snackbar-mobile-button-size: Width and height of the collapsed mobile button.
+ * @prop --snackbar-mobile-button-icon-size: Icon size inside the collapsed mobile button.
+ * @prop --snackbar-mobile-button-brand-icon-size: Brand icon size inside the collapsed mobile button.
+ * @prop --snackbar-color-focus: Focus ring color of the collapsed mobile button.
  * @prop --snackbar-radius: Border radius of the snackbar.
  * @prop --snackbar-bg: Background color of the snackbar.
  * @prop --snackbar-border: Border of the snackbar.
  * @prop --snackbar-color: Text color inside the snackbar.
- * @prop --snackbar-icon-color: Color of the snackbar icon.
+ * @prop --snackbar-icon-color: State color of the snackbar icon and left accent bar.
+ * @prop --snackbar-accent-width: Width of the left accent bar.
  * @prop --snackbar-heading-font-family: Font family of the snackbar heading.
  * @prop --snackbar-heading-font-size: Font size of the snackbar heading.
  * @prop --snackbar-heading-font-weight: Font weight of the snackbar heading.
@@ -37,6 +43,10 @@
 :host {
   @include vars.base(snackbar);
   @include vars.local(snackbar-shadow, var(--ds-snackbar-shadow));
+  @include vars.local(snackbar-color-focus, var(--ds-snackbar-color-focus));
+  @include vars.local(snackbar-mobile-button-size, var(--ds-snackbar-mobile-button-size));
+  @include vars.local(snackbar-mobile-button-icon-size, var(--ds-snackbar-mobile-button-icon-size));
+  @include vars.local(snackbar-mobile-button-brand-icon-size, var(--ds-snackbar-mobile-button-brand-icon-size));
   @include vars.local(snackbar-radius, var(--ds-snackbar-radius));
   @include vars.local(snackbar-bg, var(--ds-snackbar-primary-color-background));
   @include vars.local(snackbar-border, var(--ds-snackbar-primary-border));
@@ -44,7 +54,8 @@
 
   @include typo.local(snackbar-heading, 'snackbar-heading');
   @include vars.local(snackbar-heading-color, var(--ds-snackbar-primary-color-heading));
-  @include vars.local(snackbar-icon-color, var(--_snackbar-heading-color));
+  @include vars.local(snackbar-icon-color, var(--ds-snackbar-primary-color-accent));
+  @include vars.local(snackbar-accent-width, var(--ds-snackbar-accent-width));
 
   @include typo.local(snackbar-content, 'snackbar-body');
   @include vars.local(snackbar-content-color, var(--ds-snackbar-primary-color-body));
@@ -87,6 +98,8 @@
   box-shadow: var(--_snackbar-shadow);
 
   padding: var(--_snackbar-p);
+  // room for the accent bar (::after) inside the grey frame
+  padding-left: calc(var(--_snackbar-p) + var(--_snackbar-accent-width));
 
   column-gap: calc(var(--_snackbar-gap) * 4);
   row-gap: var(--_snackbar-gap);
@@ -98,7 +111,11 @@
   #icon {
     grid-area: icon;
     align-self: flex-start;
-    --icon-color: var(--_snackbar-heading-color);
+    --icon-color: var(--_snackbar-icon-color);
+
+    &:focus-visible {
+      @include focus-shadow(var(--_snackbar-color-focus));
+    }
   }
 
   //
@@ -110,6 +127,10 @@
     grid-area: content;
     display: flex;
     flex-direction: column;
+
+    .sr-only {
+      @include sr-only;
+    }
 
     //
     // Heading
@@ -139,6 +160,15 @@
   #action {
     grid-area: action;
     align-self: center;
+
+    // mobile: the action and the close button share the row 50/50; tablet up they fit their content
+    @include mobile {
+      ds-button,
+      ds-close {
+        flex: 1 1 0;
+        --button-width: 100%;
+      }
+    }
 
     ds-close,
     ds-button,
@@ -186,6 +216,21 @@
 }
 
 //
+// Accent Bar
+// --------------------------------
+// Left bar in the state color inside the grey frame: outer corners follow the frame's inner curve, inner ones stay square
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--_snackbar-accent-width);
+  background: var(--_snackbar-icon-color);
+  $inner-radius: calc(var(--_snackbar-radius) - var(--ds-alias-border-width-base));
+  border-radius: $inner-radius 0 0 $inner-radius;
+  pointer-events: none;
+}
+
+//
 // Grid Layout
 // --------------------------------
 :host {
@@ -209,11 +254,45 @@
 
 :host(.is-mobile-closed) {
   display: block;
-  max-width: fit-content;
+  // square tile like a button: border included in the size, no padding
+  box-sizing: border-box;
+  flex: none; // flex: 1 would squash the tile in a flex column
+  width: var(--_snackbar-mobile-button-size);
+  height: var(--_snackbar-mobile-button-size);
+  padding: 0;
+  border: var(--_snackbar-border); // no accent on the square tile, the icon carries the state
 
-  --mod-snackbar-p: 0;
-  --mod-snackbar-bg: transparent;
-  --mod-snackbar-width: fit-content;
+  &::after {
+    display: none;
+  }
+
+  // grey-1 tile in every state; the state shape in its dark state color carries the state
+  #mobile-button {
+    display: flex; // inline-flex sits on the host's text baseline and drops 2px
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+    --icon-color: var(--_snackbar-icon-color);
+
+    ds-icon {
+      --icon-size: var(--_snackbar-mobile-button-icon-size);
+      --icon-inner-size: var(--_snackbar-mobile-button-icon-size);
+    }
+
+    // brand icon shrinks so it fits the square tile
+    ds-brand-icon {
+      --brand-icon-size: var(--_snackbar-mobile-button-brand-icon-size);
+      --brand-icon-inner-size: var(--_snackbar-mobile-button-brand-icon-size);
+      --brand-icon-inner-mt: 0;
+    }
+  }
 
   #icon,
   #action {
@@ -223,6 +302,21 @@
   #content {
     @include sr-only;
   }
+}
+
+// tile reacts like a tertiary ds-button (same grey-1 base)
+@include hover {
+  :host(.is-mobile-closed:hover) {
+    background: var(--ds-button-color-tertiary-hover-background);
+    border: var(--ds-button-color-tertiary-hover-border);
+  }
+}
+
+:host(.is-mobile-closed:active) {
+  background: var(--ds-button-color-tertiary-active-background);
+  border: var(--ds-button-color-tertiary-active-border);
+  // ds-token-check: intentional — same press nudge as ds-button
+  translate: 0 0.5px;
 }
 
 //
@@ -255,6 +349,21 @@ $colors: ('info', 'success', 'warning', 'danger');
     --mod-snackbar-border: var(--ds-snackbar-#{$color}-border);
     --mod-snackbar-bg: var(--ds-snackbar-#{$color}-color-background);
     --mod-snackbar-heading-color: var(--ds-snackbar-#{$color}-color-heading);
+    --mod-snackbar-icon-color: var(--ds-snackbar-#{$color}-color-accent);
     --mod-snackbar-content-color: var(--ds-snackbar-#{$color}-color-body);
+  }
+}
+
+//
+// Forced colors
+// --------------------------------
+@media (forced-colors: active) {
+  :host {
+    // ds-token-check: intentional — system color keyword, the surface background is dropped in forced colors
+    border: 1px solid CanvasText;
+  }
+
+  :host::after {
+    display: none;
   }
 }

@@ -1,6 +1,7 @@
 ---
 name: ds-test-screenshots
-description: Post the /update-screenshots bot command as a PR comment to re-baseline visual regression snapshots for one or more components. User-invoked only — never trigger this proactively.
+description: Post the /update-screenshots bot command as a PR comment to re-baseline visual regression snapshots for one or more components. User-invoked only.
+disable-model-invocation: true
 ---
 
 # ds-test-screenshots
@@ -12,7 +13,7 @@ This skill only runs when the user explicitly invokes it (e.g. `/ds-test-screens
 ## Usage
 
 ```
-/ds-test-screenshots <component>[,<component>...]
+/ds-test-screenshots <component>[,<component>...] [--all]
 ```
 
 Examples:
@@ -20,7 +21,10 @@ Examples:
 ```
 /ds-test-screenshots input-slider
 /ds-test-screenshots hint,popup,drawer
+/ds-test-screenshots button --all
 ```
+
+By default the bot saves only screenshots whose test failed. A test passes while fewer than 5% of its pixels differ (`maxDiffPixelRatio`, `packages/core/playwright.config.mts`), so a small but real change (a 2px underline, a bigger icon) never gets a new baseline. `--all` rewrites every screenshot of the named components, pass or fail. Use it only when the user asks for it, and remind them to review the PNG diff: it also commits rendering noise and would save a real regression. The bot rejects `--all` without a component.
 
 With no component given, ask the user which component(s) to update — do not default to updating all components without an explicit ask, since that re-baselines the entire visual suite.
 
@@ -58,14 +62,14 @@ Posting a PR comment is visible to the whole team and triggers a CI run — alwa
 Show:
 
 - PR number/URL from Step 1
-- Comment body: `/update-screenshots <comma-separated component list>`
+- Comment body: `/update-screenshots <comma-separated component list>`, plus ` --all` if the user asked for it
 
 ### Step 4: Post the comment
 
 Once confirmed, post via `gh` (uses the user's own authenticated `gh` credentials, so the comment is attributed to them):
 
 ```bash
-gh pr comment <number> --body "/update-screenshots <component1,component2>"
+gh pr comment <number> --body "/update-screenshots <component1,component2>[ --all]"
 ```
 
 ### Step 5: Report back

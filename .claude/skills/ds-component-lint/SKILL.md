@@ -5,25 +5,35 @@ description: Lint and fix DS components for style-guide compliance — prop vali
 
 # Lint Component
 
-Checks and fixes Helvetia Design System components against the STYLE_GUIDE. Two phases: **Check** (report violations) and **Fix** (auto-correct issues).
+Checks Helvetia Design System components against the STYLE_GUIDE and fixes the mechanical
+subset. Two phases: **Check** (report violations) and **Fix** (`--fix`).
+
+## Review mode
+
+Loaded by the read-only `reviewer` (playbook `review: lint`): never pass `--fix`. Run the check,
+report only, and write the findings to the file the dispatch names.
 
 ## Quick Start
 
 Check a component for violations:
 
 ```bash
-ds-component-lint button
+node .claude/skills/ds-component-lint/index.js button
 ```
 
 Output: Human-readable report of violations (to terminal and Claude context).
 
-Fix violations:
+Fix the auto-correctable subset:
 
 ```bash
-ds-component-lint button --fix
+node .claude/skills/ds-component-lint/index.js button --fix
 ```
 
-Output: Summary of changes written to files.
+Output: the violations, then "Applied Fixes" (written to files) and "Not applied, fix by hand".
+
+The name is a component folder (`button`, `tabs`) or a sub-component folder inside a family
+(`tab`, `button-group`). A family name lints every `.tsx` in the family; a sub-component name
+lints only its own folder.
 
 ## What Gets Checked
 
@@ -41,9 +51,18 @@ misclassified every real component token (`--ds-button-*`) as a global and was r
 
 **Divider Comments**
 
-- Section dividers exist only for sections with content
-- Format: Unicode dashes, correct spacing
-- Sections appear in order: PUBLIC PROPERTY API → LIFECYCLE → PUBLIC LISTENERS → PUBLIC METHODS → EVENT HANDLERS → PRIVATE METHODS → RENDER
+- A divider exists for every section with content: PUBLIC PROPERTY API, PUBLIC LISTENERS,
+  PUBLIC METHODS, EVENT HANDLERS, PRIVATE METHODS, RENDER (LIFECYCLE is not required)
+- Format: JSDoc divider with about 53 Unicode dashes (40–60 pass)
+- The order (PUBLIC PROPERTY API → LIFECYCLE → PUBLIC LISTENERS → PUBLIC METHODS → EVENT
+  HANDLERS → PRIVATE METHODS → RENDER) is STYLE_GUIDE "Section Dividers"; the script does not
+  check it, so read it
+
+**Inverted surface** (SCSS, ADR 0056)
+
+- No bare `.is-inverted` selector: an inverted look goes through `surface.host-inverted` /
+  `surface.inverted`, so it also switches inside a dark surface. `:not(.is-inverted)` is fine;
+  `// ds-surface: explicit-only — <reason>` on or above the line opts out (STYLE_GUIDE "Inverted look").
 
 **Prop Validation**
 
@@ -63,77 +82,46 @@ misclassified every real component token (`--ds-button-*`) as a global and was r
 ### Phase 1: Check (Report)
 
 ```bash
-ds-component-lint button
+node .claude/skills/ds-component-lint/index.js button
 ```
 
-Scans component and sub-components (e.g., `carousel` scans `carousel/carousel.tsx` and `carousel/carousel-item.tsx`). Reports to terminal:
+Scans the component and its sub-components (`button` scans `button/button.tsx` and
+`button/button-group/button-group.tsx`), plus their SCSS for the inverted-surface rule:
 
 ```
-✓ carousel/carousel.tsx
-  ✓ Documentation: All props, events, methods documented
-  ✓ Dividers: Present sections correctly ordered
-  ✓ Props: All 12 props have validators
+⚠ packages/core/src/components/actions/button/button.tsx
+  ✗ Missing validation decorator (@Type/@OneOf) on prop "hintColor"
+  ✗ Missing divider comment for PUBLIC METHODS
 
-⚠ carousel/carousel-item.tsx
-  ⚠ Missing JSDoc documentation for @Prop "disabled"
-  ⚠ Missing JSDoc documentation for @Event "dsChange"
-  ✗ Dividers: PUBLIC LISTENERS section missing (but @Listen() methods present)
-  ✗ Props: "value" (string) has @Type('number') — type mismatch
+✓ packages/core/src/components/actions/button/button-group/button-group.tsx
+  ✓ All checks passed
 ```
 
 ### Phase 2: Fix (Auto-Correct)
 
 ```bash
-ds-component-lint button --fix
+node .claude/skills/ds-component-lint/index.js button --fix
 ```
 
-Auto-corrects issues:
+`--fix` writes exactly these changes:
 
-- ✅ Adds missing JSDoc comments for `@Prop`, `@Event`, and `@Method` decorators
-- ✅ Adds/fixes divider comments with correct formatting
-- ✅ Adds missing `@Type`/`@OneOf` decorators (matches types via `.interfaces.ts`)
-- ✅ Rewrites `x: T = ''` → `x?: T` for optional `@OneOf` props, and strips the now-unneeded `''` sentinel out of the matching `CONST_ARRAY` in `.interfaces.ts`
-- ✅ Writes changes to `.tsx` and `.interfaces.ts` files
+- Inserts a placeholder JSDoc (`The <name> property`, …) above a `@Prop`, `@Event` or `@Method`
+  that has none — rewrite the placeholder into a real description
+- Rewrites `x: T = ''` → `x?: T` for an optional `@OneOf` prop, and strips the now-unneeded
+  `''` sentinel out of the matching `CONST_ARRAY` in `.interfaces.ts`
 
-**Not auto-fixed** — flagged as warnings for manual review instead, since these require judgment:
+Everything else is listed under "Not applied, fix by hand": a missing `@Type`/`@OneOf`, a
+missing divider, a missing `@slot`/`@part` description, and a sentinel prop whose declaration
+didn't match the expected pattern. A validator mismatch, a divider format problem and a bare
+`.is-inverted` selector stay in the violation list only.
+
+Also flagged for manual review after a sentinel fix, since these require judgment:
 
 - Render logic in the same `.tsx` that compares the prop against `''` (`|| ''`, `=== ''`, ...)
-- A method/property called directly on the prop (`this.prop.split(...)`) — now that the prop is optional, this needs a type-narrowing guard; `hasValue()` is a plain boolean check, not a TS type guard, so under `strict: true` these become real type errors. **Run `tsc --noEmit` after any `--fix` run that touches a prop's optionality.**
+- A method/property called directly on the prop (`this.prop.split(...)`) — now that the prop is optional, this needs a type-narrowing guard; `hasValue()` is a plain boolean check, not a TS type guard, so under `strict: true` these become real type errors. **Run `pnpm --filter @helvetia-design/core exec tsc --noEmit -p tsconfig.lib.json` after any `--fix` run that touches a prop's optionality.**
 - Storybook `argTypes` defaults (`*.stories.ts` / `*.doc-config.ts`) referencing `''`
 - Playwright page objects (`packages/playwright/src/lib/components/*.po.ts`) referencing `''`
 - Unit tests (`*.spec.ts`) referencing `''`
-
-Reports summary of changes:
-
-```
-✓ carousel/carousel-item.tsx
-  • Added JSDoc for @Prop "disabled"
-  • Added JSDoc for @Event "dsChange"
-  • Added PUBLIC LISTENERS divider comment
-  • Fixed validator: "value" now @Type('string')
-```
-
-## Examples
-
-### Example 1: Button Component
-
-Check button:
-
-```bash
-ds-component-lint button
-```
-
-If button is compliant, no violations reported.
-
-### Example 2: Carousel with Sub-Components
-
-Check carousel and carousel-item together:
-
-```bash
-ds-component-lint carousel
-```
-
-Reports violations in both `carousel/carousel.tsx` and `carousel/carousel-item.tsx`.
 
 ## Warnings & Limitations
 
@@ -150,4 +138,4 @@ Reports violations in both `carousel/carousel.tsx` and `carousel/carousel-item.t
 
 ## Related
 
-See [STYLE_GUIDE.md](../../docs/STYLE_GUIDE.md) for component standards.
+See [STYLE_GUIDE.md](../../../docs/STYLE_GUIDE.md) for component standards.

@@ -2,4 +2,4 @@
 '@helvetia-design/core': patch
 ---
 
-**checkbox**: Tile checkboxes no longer show their tile color when invalid or disabled, including on hover and press, so they look the same for every tileColor
+**checkbox**: Invalid or disabled tile checkboxes no longer show their tile color, also on hover and press.

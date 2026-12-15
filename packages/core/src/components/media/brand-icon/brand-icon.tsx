@@ -1,8 +1,8 @@
-import { Component, Element, h, Host, Prop, State } from '@stencil/core'
+import { Build, Component, Element, h, Host, Prop, State } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { sanitizeSvg, fetchSvg, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
+import { SvgSource, copyScopeClasses, Logger, type LogInstance, hasValue, OneOf, Type } from '@utils'
 import { DsComponentInterface } from '@global'
-import { type IconColor, type IconSize, BRAND_ICON_SIZES, BRAND_ICON_COLORS } from './brand-icon.interfaces'
+import { type BrandIconColor, type BrandIconSize, BRAND_ICON_SIZES, BRAND_ICON_COLORS } from './brand-icon.interfaces'
 
 /**
  * BrandIcon displays colored brand illustration icons from an SVG file or inline SVG, with size, color and optional tile background.
@@ -24,7 +24,8 @@ export class BrandIcon implements DsComponentInterface {
 
   @Element() el!: HTMLStencilElement
 
-  private _fetchedSrc = ''
+  private svgSource = new SvgSource()
+  private innerEl?: HTMLElement
 
   @State() svgContent = ''
 
@@ -52,14 +53,14 @@ export class BrandIcon implements DsComponentInterface {
    */
   @Prop({ reflect: true })
   @OneOf(BRAND_ICON_SIZES)
-  readonly size?: IconSize
+  readonly size?: BrandIconSize
 
   /**
    * The color variant of the icon.
    */
   @Prop()
   @OneOf(BRAND_ICON_COLORS)
-  readonly color?: IconColor
+  readonly color?: BrandIconColor
 
   /**
    * If `true` the icon acts as a tile with a background color.
@@ -69,7 +70,7 @@ export class BrandIcon implements DsComponentInterface {
   readonly tile: boolean = false
 
   /**
-   * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+   * If `true` the icon uses the disabled color. It has no effect on interaction.
    */
   @Prop()
   @Type('boolean')
@@ -83,16 +84,29 @@ export class BrandIcon implements DsComponentInterface {
   readonly invalid: boolean = false
 
   /**
+   * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+   */
+  @Prop({ attribute: 'a11y-label' })
+  @Type('string')
+  readonly a11yLabel?: string
+
+  /**
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
 
-  connectedCallback() {
-    this.generateSvgContent()
+  componentWillLoad(): Promise<void> | void {
+    const loaded = this.generateSvgContent()
+    // SSR waits so the markup carries the svg; the browser renders at once (host reserves the size) and swaps it in.
+    if (Build.isServer) return loaded
   }
 
-  async componentWillRender(): Promise<void> {
-    await this.generateSvgContent()
+  componentWillRender() {
+    void this.generateSvgContent()
+  }
+
+  componentDidRender() {
+    copyScopeClasses(this.innerEl) // scoped SSR: the injected svg would miss every rule
   }
 
   /**
@@ -100,19 +114,8 @@ export class BrandIcon implements DsComponentInterface {
    * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = async () => {
-    if (this.src && this.src !== this._fetchedSrc) {
-      this._fetchedSrc = this.src
-      this.svgContent = await fetchSvg(this.src)
-      return
-    }
-
-    if (this.svg) {
-      const sanitized = sanitizeSvg(this.svg)
-      if (sanitized !== this.svgContent) {
-        this.svgContent = sanitized
-      }
-    }
+  private generateSvgContent = () => {
+    return this.svgSource.update(this.src, this.svg, markup => (this.svgContent = markup))
   }
 
   /**
@@ -121,9 +124,14 @@ export class BrandIcon implements DsComponentInterface {
    */
 
   render() {
+    const a11yLabel = this.a11yLabel?.trim()
+    const hasA11yLabel = hasValue(a11yLabel)
+
     return (
       <Host
-        aria-hidden="true"
+        role={hasA11yLabel ? 'img' : undefined}
+        aria-label={hasA11yLabel ? a11yLabel : undefined}
+        aria-hidden={hasA11yLabel ? undefined : 'true'}
         class={{
           [`is-${this.color}`]: hasValue(this.color),
           [`is-${this.size}`]: hasValue(this.size),
@@ -132,7 +140,7 @@ export class BrandIcon implements DsComponentInterface {
           'is-invalid': this.invalid,
         }}
       >
-        <div id="inner" part="inner" innerHTML={this.svgContent}></div>
+        <div id="inner" part="inner" innerHTML={this.svgContent} ref={el => (this.innerEl = el)}></div>
       </Host>
     )
   }

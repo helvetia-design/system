@@ -1,4 +1,14 @@
-import { DsCounter, DsPhoneInput, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsPage,
+  DsCounter,
+  DsPhoneInput,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('value assigned after load', () => {
   test('should render a value that is assigned after the component has loaded', async ({ page }) => {
@@ -327,6 +337,28 @@ test.describe('country picker', () => {
   })
 })
 
+test.describe('country filter combobox semantics', () => {
+  test('should expose the filter as a combobox that owns the active option', async ({ page }) => {
+    await page.mount(`<ds-phone-input label="Phone number" countries="CH,DE,FR" initial-country="CH"></ds-phone-input>`)
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+
+    await expect(phone.filter).toHaveAttribute('role', 'combobox')
+    await expect(phone.filter).toHaveAttribute('aria-expanded', 'false')
+    await expect(phone.filter).toHaveAttribute('aria-autocomplete', 'list')
+    await expect(phone.filter).toHaveAttribute('aria-controls', 'country-list')
+
+    await phone.trigger.click()
+    await phone.assertOpen()
+    await expect(phone.filter).toHaveAttribute('aria-expanded', 'true')
+    await phone.filter.press('ArrowDown')
+    await expect(phone.filter).toHaveAttribute('aria-activedescendant', /.+/)
+    const activeId = await phone.filter.getAttribute('aria-activedescendant')
+    await expect(phone.el.locator(`[id="${activeId}"]`)).toHaveAttribute('role', 'option')
+    await expect(phone.listbox).not.toHaveAttribute('tabindex')
+    await expect(phone.listbox).not.toHaveAttribute('aria-activedescendant')
+  })
+})
+
 test.describe('paste', () => {
   test('should switch country from a pasted international number without dsCountryChange', async ({ page }) => {
     await page.mount(`<ds-phone-input label="Phone number" countries="CH,DE,FR" initial-country="CH"></ds-phone-input>`)
@@ -509,5 +541,69 @@ test.describe('required attribute', () => {
 
     await expect(phoneInput.el).toHaveJSProperty('required', false)
     await expect(phoneInput.nativeInput).toHaveJSProperty('required', false)
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-phone-input name="field" label="Label" initial-country="CH" ${attrs}></ds-phone-input>`, {
+      disabledFieldset,
+    })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="+41791234567"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become valid while typing, before blur', async ({ page }) => {
+    await mount(page, 'required')
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+
+    await phone.type('791234567')
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid again when the typed number is cleared before blur', async ({ page }) => {
+    await mount(page, 'required')
+    const phone = new DsPhoneInput(page.locator('ds-phone-input'))
+
+    await phone.fill('791234567')
+    await phone.fill('')
+    await page.waitForChanges()
+
+    expect(await isFormValid(page)).toBe(false)
   })
 })

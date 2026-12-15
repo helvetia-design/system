@@ -158,6 +158,41 @@
       </section>
 
       <!-- Invalid -->
+      <section data-testid="badge">
+        <span>Badge (follows segment text color at 20%)</span>
+        <ds-segment name="badge-1" value="inbox" label="Mail">
+          <ds-segment-item value="inbox" label="Inbox" badge="3" badge-label="3 unread"></ds-segment-item>
+          <ds-segment-item value="sent" label="Sent" badge="12" badge-label="12 sent"></ds-segment-item>
+          <ds-segment-item value="drafts" label="Drafts"></ds-segment-item>
+        </ds-segment>
+        <ds-segment name="badge-2" value="inbox" label="Icon only" icon-only>
+          <ds-segment-item
+            value="inbox"
+            label="Inbox"
+            icon="message"
+            badge="3"
+            badge-label="3 unread"
+          ></ds-segment-item>
+          <ds-segment-item
+            value="sent"
+            label="Sent"
+            icon="message"
+            badge="120"
+            badge-label="120 sent"
+          ></ds-segment-item>
+        </ds-segment>
+        <ds-segment
+          name="badge-3"
+          value="inbox"
+          label="Invalid with badge"
+          invalid
+          invalid-text="Please select a folder"
+        >
+          <ds-segment-item value="inbox" label="Inbox" badge="3" badge-label="3 unread"></ds-segment-item>
+          <ds-segment-item value="sent" label="Sent" badge="12" badge-label="12 sent"></ds-segment-item>
+        </ds-segment>
+      </section>
+
       <section data-testid="invalid">
         <span>Invalid</span>
         <ds-segment

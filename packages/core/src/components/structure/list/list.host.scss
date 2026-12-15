@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use '../accordion/inverted' as accordion-inverted;
 
 /**
@@ -27,19 +28,20 @@
   * Cascades the inverted color scheme to descendant ds-item and ds-accordion-list elements via inherited
   * CSS custom properties, so items don't each need their own `inverted` prop set.
   */
+// ds-surface: explicit-only — inside a dark surface the items and rows switch through their own twins
 :host(.is-inverted) {
   --mod-list-item-color: var(--ds-list-item-inverted-color-text-base);
   --mod-list-item-color-hover: var(--ds-list-item-inverted-color-text-hover);
   --mod-list-item-color-active: var(--ds-list-item-inverted-color-text-active);
   --mod-list-item-color-disabled: var(--ds-list-item-inverted-color-text-disabled);
-  --mod-list-item-border-color-base: var(--ds-list-item-inverted-color-border-base);
+  --mod-list-item-border-color: var(--ds-list-item-inverted-color-border-base);
   --mod-list-item-border-color-hover: var(--ds-list-item-inverted-color-border-hover);
   --mod-list-item-border-color-active: var(--ds-list-item-inverted-color-border-active);
   --mod-list-item-background-hover: var(--ds-list-item-inverted-background-hover);
   --mod-list-item-background-active: var(--ds-list-item-inverted-background-active);
   --mod-list-item-focus: var(--ds-alias-interaction-focus-color-inverted);
 
-  // Intentional cascade: ds-list inverts slotted ds-accordion-list rows (ADR 0042).
+  // Intentional cascade: ds-list inverts slotted ds-accordion-list rows (ADR 0052).
   @include accordion-inverted.inverted;
 }
 
@@ -53,7 +55,7 @@
   --mod-list-item-min-height: var(--ds-list-item-size-lg-min-height);
   --mod-list-item-py: var(--ds-list-item-size-lg-padding-y);
 
-  // Intentional cascade: ds-list sizes slotted ds-accordion-list rows (ADR 0042).
+  // Intentional cascade: ds-list sizes slotted ds-accordion-list rows (ADR 0052).
   --mod-accordion-list-size-min-height: var(--ds-accordion-list-size-lg-min-height);
   --mod-accordion-list-size-padding-y: var(--ds-accordion-list-size-lg-padding-y);
 }

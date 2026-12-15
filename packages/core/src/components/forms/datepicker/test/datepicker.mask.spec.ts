@@ -1,5 +1,11 @@
 import { describe, test, expect, afterEach } from 'vitest'
-import { createDatepickerMask, DatepickerMask, isoToDisplay } from '../datepicker.mask'
+import { createDatepickerMask, DatepickerMask, DateDisplayFormat, isoToDisplay } from '../datepicker.mask'
+
+function typeInto(inputEl: HTMLInputElement, text: string) {
+  inputEl.value = text
+  inputEl.setSelectionRange(text.length, text.length)
+  inputEl.dispatchEvent(new Event('input', { bubbles: true }))
+}
 
 describe('dsDate', () => {
   describe('isoToDisplay', () => {
@@ -21,12 +27,12 @@ describe('dsDate', () => {
       inputEl?.remove()
     })
 
-    function setup() {
+    function setup(format: DateDisplayFormat = 'dd.MM.yyyy') {
       inputEl = document.createElement('input')
       document.body.appendChild(inputEl)
       mask = createDatepickerMask({
         inputEl,
-        format: 'dd.MM.yyyy',
+        format,
         initialValue: null,
         onAccept: () => {},
         onComplete: () => {},
@@ -50,10 +56,9 @@ describe('dsDate', () => {
       setup()
       // IMask's own round-trip validation (format(parse(str)) === str) rejects this,
       // even though our custom `parse` performs no calendar validation itself.
-      ;(mask as any).mask.value = '30.02.2026'
+      typeInto(inputEl, '30.02.2026')
 
-      expect((mask as any).mask.typedValue).toBeNull()
-      expect((mask as any).getISO()).toBeNull()
+      expect(mask.getISO()).toBeNull()
     })
 
     test('does not fire onComplete for a calendar-invalid date', () => {
@@ -68,9 +73,94 @@ describe('dsDate', () => {
         onComplete: iso => completed.push(iso),
       })
 
-      ;(mask as any).mask.value = '30.02.2026'
+      typeInto(inputEl, '30.02.2026')
 
       expect(completed).toEqual([])
+    })
+
+    describe('divider key', () => {
+      function pressDivider(value: string, key = '.') {
+        inputEl.value = value
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }))
+        inputEl.setSelectionRange(value.length, value.length)
+        const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        inputEl.dispatchEvent(ev)
+        return ev
+      }
+
+      describe.each([
+        { format: 'dd.MM.yyyy' as const, d: '.' },
+        { format: 'dd/MM/yyyy' as const, d: '/' },
+      ])('$format', ({ format, d }) => {
+        test('pads a single-digit day and moves the caret behind the divider', () => {
+          setup(format)
+
+          const ev = pressDivider('3', d)
+
+          expect(ev.defaultPrevented).toBe(true)
+          expect(inputEl.value).toBe(`03${d}`)
+          expect(inputEl.selectionStart).toBe(3)
+        })
+
+        test('pads a single-digit month and moves the caret behind the divider', () => {
+          setup(format)
+
+          const ev = pressDivider(`03${d}1`, d)
+
+          expect(ev.defaultPrevented).toBe(true)
+          expect(inputEl.value).toBe(`03${d}01${d}`)
+          expect(inputEl.selectionStart).toBe(6)
+        })
+      })
+
+      test('leaves the value alone for a key that is not the divider', () => {
+        setup()
+
+        const ev = pressDivider('3', ',')
+
+        expect(ev.defaultPrevented).toBe(false)
+        expect(inputEl.value).toBe('3')
+      })
+
+      test('leaves a complete day alone when the divider is typed', () => {
+        setup()
+
+        const ev = pressDivider('13')
+
+        expect(ev.defaultPrevented).toBe(false)
+        expect(inputEl.value).toBe('13')
+      })
+    })
+
+    describe('clearIfIncomplete', () => {
+      test('clears a partial date', () => {
+        setup()
+        inputEl.value = '13.07.'
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }))
+
+        mask.clearIfIncomplete()
+
+        expect(inputEl.value).toBe('')
+      })
+
+      test('keeps a complete date', () => {
+        setup()
+        mask.syncFromISO('2026-07-13')
+
+        mask.clearIfIncomplete()
+
+        expect(inputEl.value).toBe('13.07.2026')
+      })
+
+      test('expands a short year instead of clearing it', () => {
+        setup()
+        inputEl.value = '13.07.26'
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }))
+
+        mask.clearIfIncomplete()
+
+        expect(inputEl.value).toBe('13.07.2026')
+      })
     })
 
     describe('onComplete', () => {
@@ -111,13 +201,13 @@ describe('dsDate', () => {
 
       test('fires once for a typed complete date', () => {
         setupWithInitialValue(null)
-        ;(mask as any).mask.value = '01.01.2024'
+        typeInto(inputEl, '01.01.2024')
         expect(completed).toEqual(['2024-01-01'])
       })
 
       test('fires once when a short date is expanded', () => {
         setupWithInitialValue(null)
-        ;(mask as any).mask.value = '01.01.24'
+        typeInto(inputEl, '01.01.24')
         expect(mask.expandShortInput()).toBe(true)
         expect(completed).toEqual(['2024-01-01'])
       })
@@ -162,6 +252,26 @@ describe('dsDate', () => {
 
       expect(mask.expandShortInput()).toBe(true)
       expect(inputEl.value).toBe('01.01.1976')
+    })
+
+    test.each([
+      ['01.01.49', '01.01.2049'],
+      ['01.01.50', '01.01.1950'],
+      ['01.01.00', '01.01.2000'],
+    ])('expandShortInput expands %s at the year pivot to %s', (input, expected) => {
+      setup()
+      inputEl.value = input
+
+      expect(mask.expandShortInput()).toBe(true)
+      expect(inputEl.value).toBe(expected)
+    })
+
+    test.each(['31.02.26', '01.01.202'])('expandShortInput rejects %s and leaves the input untouched', input => {
+      setup()
+      inputEl.value = input
+
+      expect(mask.expandShortInput()).toBe(false)
+      expect(inputEl.value).toBe(input)
     })
 
     test('expandShortInput leaves a full four-digit year untouched', () => {

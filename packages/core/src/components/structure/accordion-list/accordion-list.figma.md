@@ -168,6 +168,9 @@ slots:
     figmaPropertyKey: { AccordionList: 'content#8421:161', AccordionListInverted: 'content#8421:483' }
     visibleProperty: { AccordionList: 'show content#8689:322', AccordionListInverted: 'show content#8689:805' }
 
+propertyOrder: # render order, panel top → bottom; same in every set (ds-figma-build → Property order). Human reorders by hand in the panel (14.12.2026)
+  all: [summary, show text, text, show content, content]
+
 device:
   responsiveBindings:
     - cssVar: --ds-accordion-list-nested-indent
