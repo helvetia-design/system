@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks'
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 import {
   Banner,
   BannerTabs,
@@ -98,43 +98,47 @@ The `ux-ng-bar-chart` component wraps the ngx-charts bar charts. `ds-bar-chart` 
 
 The table lists each wrapper input and its counterpart. Rows marked "not supported" have no counterpart in `ds-bar-chart`.
 
-| Angular input | `ds-bar-chart` | Notes |
+<Markdown>
+  {`
+| Angular input | \`ds-bar-chart\` | Notes |
 | --- | --- | --- |
-| `results` | `data` | Same `{ name, value }` items. Property or JSON attribute. |
-| `view` | `view` | Attribute form `view="[400,240]"`. |
-| `orientation` (two components) | `orientation` | `vertical` (default) or `horizontal`. |
-| `scheme` | `scheme` | Takes `{ domain: [...] }` only. Named schemes such as `vivid` are not supported. |
-| `customColors` | `customColors` | List of `{ name, value }`, JSON string, or function (JavaScript only). |
-| `legend` | `legend` | Default `false`. |
-| `legendTitle` | `legendTitle` | Default is the translated "Legend". An empty string hides the title. |
-| `legendPosition` | `legendPosition` | Default `below`. The pattern library demo sets `right`. |
-| `xAxis` | `xAxis` | Default `true`. |
-| `yAxis` | `yAxis` | Default `true`. |
-| `showXAxisLabel` | not supported | The label shows when `xAxisLabel` is set and the x axis is shown. |
-| `xAxisLabel` | `xAxisLabel` | Names the bottom axis in both orientations. |
-| `showYAxisLabel` | not supported | The label shows when `yAxisLabel` is set and the y axis is shown. |
-| `yAxisLabel` | `yAxisLabel` | Names the left axis in both orientations. |
-| `showGridLines` | `showGridLines` | Default `true`. Needs the value axis shown. |
-| `showDataLabel` | `showDataLabel` | Default `false`. |
-| `dataLabelFormatting` | `dataLabelFormatting` | JavaScript property only. |
-| `roundDomains` | `roundDomains` | Boolean, default `true`. Rounds the value axis. |
-| `yScaleMax` | `scaleMax` | Upper bound of the value axis, in both orientations. |
-| `xScaleMax` | `scaleMax` | The same prop. For horizontal bars the value axis is the x axis. |
-| `autoScale` | not supported | The value axis always includes zero. `scaleMax` sets its end. |
-| `trimXAxisTicks` | `trimXAxisTicks` | Default `true`. |
-| `trimYAxisTicks` | `trimYAxisTicks` | Default `true`. |
-| `maxXAxisTickLength` | `maxXAxisTickLength` | Default `16`. |
-| `maxYAxisTickLength` | `maxYAxisTickLength` | Default `16`. |
-| `rotateXAxisTicks` | `rotateXAxisTicks` | Default `true`. Rotates the labels by 30 degrees when they overlap. |
-| `wrapTicks` | `wrapTicks` | Default `false`. Wraps the labels onto two lines when they overlap. |
-| `xAxisTickFormatting` | `xAxisTickFormatting` | JavaScript property only. |
-| `yAxisTickFormatting` | `yAxisTickFormatting` | JavaScript property only. |
-| `animations` | `animations` | Default `true`. Off on the server and under reduced motion. |
-| `tooltipDisabled` | `tooltipDisabled` | Default `false`. |
-| `activeEntries` | `activeEntries` | List of `{ name }`, or JSON string. |
-| `select` (output) | `dsSelect` | Detail `{ source: 'bar', name, value }` or `{ source: 'legend', name }`. |
-| `activate` (output) | `dsActivate` | Detail `{ value, entries }`. |
-| `deactivate` (output) | `dsDeactivate` | Detail `{ value, entries }`. |
+| \`results\` | \`data\` | Same \`{ name, value }\` items. Property or JSON attribute. |
+| \`view\` | \`view\` | Attribute form \`view="[400,240]"\`. |
+| \`orientation\` (two components) | \`orientation\` | \`vertical\` (default) or \`horizontal\`. |
+| \`scheme\` | \`scheme\` | Takes \`{ domain: [...] }\` only. Named schemes such as \`vivid\` are not supported. |
+| \`customColors\` | \`customColors\` | List of \`{ name, value }\`, JSON string, or function (JavaScript only). |
+| \`legend\` | \`legend\` | Default \`false\`. |
+| \`legendTitle\` | \`legendTitle\` | Default is the translated "Legend". An empty string hides the title. |
+| \`legendPosition\` | \`legendPosition\` | Default \`below\`. The pattern library demo sets \`right\`. |
+| \`xAxis\` | \`xAxis\` | Default \`true\`. |
+| \`yAxis\` | \`yAxis\` | Default \`true\`. |
+| \`showXAxisLabel\` | not supported | The label shows when \`xAxisLabel\` is set and the x axis is shown. |
+| \`xAxisLabel\` | \`xAxisLabel\` | Names the bottom axis in both orientations. |
+| \`showYAxisLabel\` | not supported | The label shows when \`yAxisLabel\` is set and the y axis is shown. |
+| \`yAxisLabel\` | \`yAxisLabel\` | Names the left axis in both orientations. |
+| \`showGridLines\` | \`showGridLines\` | Default \`true\`. Needs the value axis shown. |
+| \`showDataLabel\` | \`showDataLabel\` | Default \`false\`. |
+| \`dataLabelFormatting\` | \`dataLabelFormatting\` | JavaScript property only. |
+| \`roundDomains\` | \`roundDomains\` | Boolean, default \`true\`. Rounds the value axis. |
+| \`yScaleMax\` | \`scaleMax\` | Upper bound of the value axis, in both orientations. |
+| \`xScaleMax\` | \`scaleMax\` | The same prop. For horizontal bars the value axis is the x axis. |
+| \`autoScale\` | not supported | The value axis always includes zero. \`scaleMax\` sets its end. |
+| \`trimXAxisTicks\` | \`trimXAxisTicks\` | Default \`true\`. |
+| \`trimYAxisTicks\` | \`trimYAxisTicks\` | Default \`true\`. |
+| \`maxXAxisTickLength\` | \`maxXAxisTickLength\` | Default \`16\`. |
+| \`maxYAxisTickLength\` | \`maxYAxisTickLength\` | Default \`16\`. |
+| \`rotateXAxisTicks\` | \`rotateXAxisTicks\` | Default \`true\`. Rotates the labels by 30 degrees when they overlap. |
+| \`wrapTicks\` | \`wrapTicks\` | Default \`false\`. Wraps the labels onto two lines when they overlap. |
+| \`xAxisTickFormatting\` | \`xAxisTickFormatting\` | JavaScript property only. |
+| \`yAxisTickFormatting\` | \`yAxisTickFormatting\` | JavaScript property only. |
+| \`animations\` | \`animations\` | Default \`true\`. Off on the server and under reduced motion. |
+| \`tooltipDisabled\` | \`tooltipDisabled\` | Default \`false\`. |
+| \`activeEntries\` | \`activeEntries\` | List of \`{ name }\`, or JSON string. |
+| \`select\` (output) | \`dsSelect\` | Detail \`{ source: 'bar', name, value }\` or \`{ source: 'legend', name }\`. |
+| \`activate\` (output) | \`dsActivate\` | Detail \`{ value, entries }\`. |
+| \`deactivate\` (output) | \`dsDeactivate\` | Detail \`{ value, entries }\`. |
+`}
+</Markdown>
 
 The `ds-bar-chart` props with no wrapper input are `heading`, `headingLevel`, `subheading`, `showDataTable` and `tooltipFormatting`.
 

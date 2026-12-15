@@ -535,6 +535,30 @@ test.describe('component', () => {
     await dsPopup.assertToBeClosed()
     await expect(page.getByRole('button', { name: 'Open' })).toBeFocused()
   })
+
+  // The trigger is usually a ds-button, whose native control sits in its shadow root: focus must
+  // still come back to it, so Enter reopens the popup.
+  for (const attrs of ['closable', 'closable trap-focus', 'closable backdrop']) {
+    test(`should return focus to a ds-button trigger on Escape (${attrs})`, async ({ page }) => {
+      await page.mount(`
+        <ds-button data-popup="popup">Open</ds-button>
+        <ds-popup id="popup" label="Popup" ${attrs}><button>Inside</button></ds-popup>
+      `)
+      const dsPopup = new DsPopup(page.locator('ds-popup'))
+      const trigger = page.getByRole('button', { name: 'Open' })
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      await dsPopup.assertToBeOpen()
+      await expect(page.getByRole('button', { name: 'Inside' })).toBeFocused()
+
+      await page.keyboard.press('Escape')
+
+      await dsPopup.assertToBeClosed()
+      await expect(trigger).toBeFocused()
+      await page.keyboard.press('Enter')
+      await dsPopup.assertToBeOpen()
+    })
+  }
 })
 
 test.describe('accessible name', () => {

@@ -36,6 +36,9 @@ Try to break it. One finding per hit:
 - A11y gaps: no keyboard map for an interactive part, no touch alternative, contrast unclaimed
   for a new color.
 - Scope the brief excluded, or a breaking change not called one.
+- `## References` missing, or a row for Angular Material, Ionic, Swiss Post or Porsche that is
+  empty or has no link (`none` is an answer; blank is not). A `## Touch` section that names no
+  Ionic counterpart for an overlay, gesture or on-screen-keyboard case.
 - A new feature built on a `@deprecated` member, value or token: it belongs on the replacement.
 
 ## Pass 3: Readiness

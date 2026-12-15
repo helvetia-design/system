@@ -3,13 +3,14 @@
 ## Update run
 
 The component is already in Figma (`<name>.figma.md` has a `figmaComponentKey`) and its code
-moved on. Usually the run closes a `ds-figma-check` issue, which lists the gaps as **build**
-(added prop, value, part, member) and **removal** (`@deprecated`, or gone from code).
+moved on. Get the gaps first with `ds-figma-check`: **build** (added prop, value, part, member)
+and **removal** (`@deprecated`, or gone from code). No gap → say so and stop; there is nothing
+to build.
 
-Without an issue, get the gaps first:
-`node .claude/skills/ds-figma-build/scripts/check-mapping-coverage.mjs <name> --drift`, plus the
-hand checks of `ds-figma-check` → "The script cannot see everything". No gap → say so and stop;
-there is nothing to build.
+**The human picks what goes into Figma.** Before **plan**, show the gap list and ask per gap:
+into Figma, or not. Not every prop belongs there (a `disabled` state does, a `name` does not).
+A declined **build** gap gets an `excluded` row in `<name>.figma.md` (`ds-figma-map`), so the
+check stops reporting it; a declined **removal** stays red. The run goes on with the rest.
 
 The steps are the same list. What changes on an existing set:
 

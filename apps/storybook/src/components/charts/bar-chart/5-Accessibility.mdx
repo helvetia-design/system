@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks'
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 import {
   A11yGuidelines,
   Banner,
@@ -35,6 +35,8 @@ A visually hidden summary describes the chart through `aria-describedby`. It giv
 
 The bars form one ARIA `grid` inside the chart: one row, one cell per bar. The grid is a single Tab stop, and the arrow keys move inside it.
 
+<Markdown>
+  {`
 | Key | Action |
 | --- | --- |
 | Tab | Moves into the chart onto the last focused bar, and out again |
@@ -42,8 +44,10 @@ The bars form one ARIA `grid` inside the chart: one row, one cell per bar. The g
 | Left, Right, Up, Down | Previous or next bar. All four arrow keys work for both orientations |
 | Home, End | First or last bar |
 | PageUp, PageDown | Ten bars back or forward |
-| Enter, Space | Selects the bar and emits `dsSelect` |
+| Enter, Space | Selects the bar and emits \`dsSelect\` |
 | Escape | Hides the tooltip and keeps the focus |
+`}
+</Markdown>
 
 The tooltip shows for the focused bar, as for hover. An arrow key shows it again after Escape. The focus ring is a ring around the bar and shows for keyboard focus only.
 

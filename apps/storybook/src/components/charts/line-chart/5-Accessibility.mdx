@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks'
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 import {
   A11yGuidelines,
   Banner,
@@ -35,6 +35,8 @@ A visually hidden summary describes the chart through `aria-describedby`: number
 
 The data points form one ARIA `grid` inside the chart: one row per series, one cell per point. The grid is a single Tab stop, and the arrow keys move inside it.
 
+<Markdown>
+  {`
 | Key | Action |
 | --- | --- |
 | Tab | Moves into the chart, onto the last focused point, and out again |
@@ -43,8 +45,10 @@ The data points form one ARIA `grid` inside the chart: one row per series, one c
 | Home, End | First or last point of the series |
 | Ctrl+Home, Ctrl+End | First point of the first series, last point of the last series |
 | PageUp, PageDown | Ten points back or forward |
-| Enter, Space | Selects the point and emits `dsSelect` |
+| Enter, Space | Selects the point and emits \`dsSelect\` |
 | Escape | Hides the tooltip |
+`}
+</Markdown>
 
 The tooltip shows for the focused point, as for hover. Escape closes it without leaving the chart. The focus ring is a circle around the point and shows for keyboard focus only.
 
