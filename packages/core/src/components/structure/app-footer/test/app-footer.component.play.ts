@@ -79,6 +79,44 @@ test.describe('language selection', () => {
   })
 })
 
+test.describe('landmark labels', () => {
+  const cases = [
+    {
+      language: 'de',
+      social: 'Social-Media-Links',
+      socialNav: 'Social-Media-Navigation',
+      links: 'Links in der Fusszeile',
+      selector: 'Sprache wählen',
+    },
+    {
+      language: 'en',
+      social: 'Social links',
+      socialNav: 'Social navigation',
+      links: 'Footer links',
+      selector: 'Select language',
+    },
+  ] as const
+
+  for (const c of cases) {
+    test(`localises landmark labels for ${c.language}`, async ({ page }) => {
+      await page.mount(`<ds-app-footer></ds-app-footer>`)
+      await applyConfig(page, {
+        language: c.language,
+        region: 'CH',
+        allowedLanguages: ['de', 'en'],
+        legalLinks: { CH: { [c.language]: [{ label: 'Legal', href: '/legal' }] } },
+        socialLinks: { CH: [{ icon: 'linkedin', href: 'https://www.linkedin.com', label: 'LinkedIn' }] },
+      })
+
+      const footer = page.locator('ds-app-footer')
+      await expect(footer.locator('nav.social')).toHaveAttribute('aria-label', c.socialNav)
+      await expect(footer.locator('ul.social-list')).toHaveAttribute('aria-label', c.social)
+      await expect(footer.locator('nav.links')).toHaveAttribute('aria-label', c.links)
+      await expect(footer.locator('label.language-picker')).toHaveAttribute('aria-label', c.selector)
+    })
+  }
+})
+
 test.describe('props', () => {
   test('renders language select by default', async ({ page }) => {
     await page.mount(`<ds-app-footer></ds-app-footer>`)

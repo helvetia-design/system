@@ -6,17 +6,25 @@ import {
   ComponentLead,
   ComponentPublicMethods,
   Footer,
+  WarningQuote,
 } from '../../../../.storybook/blocks'
 import * as SnackbarStories from './snackbar.stories'
 import { SNACKBAR_DOC_CONFIG, getSnackbarTabs } from './snackbar.doc-config'
 
 <Meta title="Components/Overlays/Snackbar/Snackbar" name="Snackbar" />
 
-<Banner label={'Snackbar'} section={SNACKBAR_DOC_CONFIG.section} color={SNACKBAR_DOC_CONFIG.color} />
+<Banner label={'Snackbar'} section={SNACKBAR_DOC_CONFIG.section} color={SNACKBAR_DOC_CONFIG.color} status={SNACKBAR_DOC_CONFIG.status} />
 
 <BannerTabs of={SnackbarStories} tabs={getSnackbarTabs('overview')} />
 
 <ComponentLead component="snackbar" />
+
+<WarningQuote>
+  **Work in progress.** Design and UX are still analyzing whether the snackbar stays in the design system. On the old
+  Baloise website it served as a tool for promotions and secondary highlights, and we are researching how to use such a
+  component. For notifications, use the [Toast](/?path=/docs/components-overlays-toast-toast--toast) or, directly on the
+  page, the [Notification](/?path=/docs/components-indicators-notification-notification--notification).
+</WarningQuote>
 
 Snackbars are usually not placed in markup directly, but presented imperatively from the `snackbarController`
 (available as `window.DesignSystem.snackbarController`, or via `dsSnackbarController` when importing

@@ -299,20 +299,20 @@ export const OrderedList = Story({
   ...withRender(
     ({ ...args }) => `
         <ds-list ${props(args, 'ds-list')}>
-          <ds-item variant="link" href="https://www.helvetia-baloise.com/" target="_blank" label="Item 1" description="This is a description for item">
-            <ds-badge color="success" size="lg" slot="icon" icon="check"></ds-badge>
+          <ds-item variant="link" href="https://www.helvetia-baloise.com/" target="_blank" label="Personal data" description="Completed">
+            <ds-badge color="done" slot="icon" label="Step 1, completed"></ds-badge>
           </ds-item>
 
-          <ds-item label="Item 2" description="This is a description for item">
-            <ds-badge color="info" size="lg" slot="icon">2</ds-badge>
+          <ds-item label="Coverage" description="Current step">
+            <ds-badge color="primary" slot="icon" value="2"></ds-badge>
           </ds-item>
 
-          <ds-item label="Item 3" description="This is a description for item">
-            <ds-badge color="info" size="lg" slot="icon" icon="document"></ds-badge>
+          <ds-item label="Payment" description="Open">
+            <ds-badge color="disabled" slot="icon" value="3"></ds-badge>
           </ds-item>
 
-          <ds-item label="Item 4" description="This is a description for item" disabled>
-            <ds-badge color="disabled" size="lg" slot="icon">4</ds-badge>
+          <ds-item label="Confirmation" description="Not available yet" disabled>
+            <ds-badge color="disabled" slot="icon" value="4"></ds-badge>
           </ds-item>
         </ds-list>
   `,

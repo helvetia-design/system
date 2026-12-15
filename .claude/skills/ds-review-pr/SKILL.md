@@ -12,8 +12,11 @@ nothing here is applied. The `## Steps` list is also the status board.
 
 ## Run it
 
-`node scripts/playbook-board/board.mjs start ds-review-pr pr-<N>` prints the steps. Then start the dev server once, in the background with `timeout: 7200000`: `pnpm start:test`
-(port 4000) in the PR worktree; it stays up for the whole run. `review:` dispatches carry the PR worktree path, the
+`node scripts/playbook-board/board.mjs start ds-review-pr pr-<N>` prints the steps. A dev server
+only when classify finds validate applies: in the PR worktree run `pnpm install --frozen-lockfile
+&& pnpm --filter @helvetia-design/playwright build` (a fresh worktree has no `node_modules` and no
+`packages/playwright/dist`; `start:test` builds tokens, assets and styles itself), then
+`pnpm start:test` once, in the background with `timeout: 7200000` (port 4000, `DS_PORT` overrides). `review:` dispatches carry the PR worktree path, the
 changed files and the skill — never the PR description's claims.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
@@ -46,4 +49,4 @@ changed files and the skill — never the PR description's claims.
   against the diff first; drop the invalid ones with the reason.
   Then it drafts the comment under `docs/plans/github/`.
 - **post**: `gh pr review <N> --comment --body-file <draft>`. Never approve, request changes
-  or merge on the human's behalf. Then remove the PR worktree.
+  or merge on the human's behalf. Then stop the dev server, if any, and remove the PR worktree.

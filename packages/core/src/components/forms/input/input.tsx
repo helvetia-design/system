@@ -151,14 +151,14 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
   readonly color: InputColor = 'primary'
 
   /**
-   * Shows a loading indicator at the end of the input and replaces the end slot content.
+   * Shows a loading indicator at the end of the input, after the end slot content.
    */
   @Prop()
   @Type('boolean')
   readonly loading: boolean = false
 
   /**
-   * If `true` the component gets a invalid style.
+   * If `true` the component gets an invalid style.
    */
   @Prop()
   @Type('boolean')
@@ -414,6 +414,10 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
     this.control.componentDidLoad()
   }
 
+  componentDidRender() {
+    this.control.componentDidRender()
+  }
+
   formDisabledCallback(disabled: boolean) {
     this.fieldsetDisabled = disabled
   }
@@ -559,6 +563,7 @@ export class Input implements DsComponentInterface, FieldInterface, FormControlI
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
       >

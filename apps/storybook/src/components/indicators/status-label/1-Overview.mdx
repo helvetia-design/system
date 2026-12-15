@@ -1,0 +1,27 @@
+import { Controls, Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  ComponentLead,
+  ComponentPublicMethods,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as StatusLabelStories from './status-label.stories'
+import { STATUS_LABEL_DOC_CONFIG, getStatusLabelTabs } from './status-label.doc-config'
+
+<Meta title="Components/Indicators/Status-label/Status-label" name="Status-label" />
+
+<Banner label={'Status label'} section={STATUS_LABEL_DOC_CONFIG.section} color={STATUS_LABEL_DOC_CONFIG.color} />
+
+<BannerTabs of={StatusLabelStories} tabs={getStatusLabelTabs('overview')} />
+
+<ComponentLead component="status-label" />
+
+<CanvasWithCodePen of={StatusLabelStories.Basic} sourceState="shown" />
+
+<Controls of={StatusLabelStories.Basic} />
+
+<ComponentPublicMethods component="status-label" />
+
+<Footer />

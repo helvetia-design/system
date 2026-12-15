@@ -38,7 +38,7 @@ Edit each finding yourself, using the mapping below. Read the whole element when
 
 | old (`bal-label`) | new (`ds-label`) | handling |
 | --- | --- | --- |
-| `htmlFor` | `htmlFor` | Copy as-is, including bindings. |
+| `htmlFor` | none | Drop it: `ds-label` renders its `<label>` in the shadow root, so `for` cannot reach the control. For a native control write `<label class="ds-label" for="<id>">` instead of `ds-label`. For a `ds-*` form control move the text into its `label` prop. Report each case. |
 | `htmlId` | `htmlId` | Copy as-is, including bindings. |
 | `required` | `required` | Copy as-is, including `required="false"` and `required={false}`. The default is still `true`. |
 | `noWrap` | `noWrap` | Copy as-is, including bindings. |

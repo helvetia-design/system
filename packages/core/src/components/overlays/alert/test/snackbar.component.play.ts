@@ -1,4 +1,5 @@
 import { DsSnackbar, expect, test, type DsPage } from '@helvetia-design/playwright'
+import { COLOR_ICONS, UNSAFE_SVG } from './alert-icons'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -117,10 +118,21 @@ test.describe('mobile', () => {
     await page.setViewportSize({ width: 375, height: 667 })
   })
 
-  test('should name the collapsed button after the heading', async ({ page }) => {
+  test('should name the collapsed button with the action and the heading', async ({ page }) => {
     await page.mount(`<ds-snackbar heading="My Snackbar">Content</ds-snackbar>`)
 
-    await expect(page.getByRole('button', { name: 'My Snackbar' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Benachrichtigung anzeigen: My Snackbar' })).toBeVisible()
+  })
+
+  test('should keep focus inside the snackbar after expanding with the keyboard', async ({ page }) => {
+    await page.mount(`<ds-snackbar heading="My Snackbar" closable>Content</ds-snackbar>`)
+    const component = new DsSnackbar(page.locator('ds-snackbar'))
+
+    await component.expandButton.focus()
+    await page.keyboard.press('Enter')
+
+    await expect(component.expandButton).toHaveCount(0)
+    await expect(component.el.locator('#content')).toBeFocused()
   })
 
   test('should fall back to the localised text without heading', async ({ page }) => {
@@ -133,6 +145,12 @@ test.describe('mobile', () => {
     await page.mount(`<ds-root language="en"><ds-snackbar>Content</ds-snackbar></ds-root>`)
 
     await expect(page.getByRole('button', { name: 'Show notification' })).toBeVisible()
+  })
+
+  test('should separate the action and the heading with the French spacing', async ({ page }) => {
+    await page.mount(`<ds-root language="fr"><ds-snackbar heading="My Snackbar">Content</ds-snackbar></ds-root>`)
+
+    await expect(page.getByRole('button', { name: 'Afficher la notification : My Snackbar' })).toBeVisible()
   })
 
   test('should render the collapsed button as a square tile with the mobile button tokens', async ({ page }) => {
@@ -180,9 +198,9 @@ test.describe('mobile', () => {
   test('should expose the message to assistive technology while collapsed', async ({ page }) => {
     await page.mount(`<ds-snackbar heading="My Snackbar">Collapsed message</ds-snackbar>`)
 
-    await expect(page.getByRole('button', { name: 'My Snackbar' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Benachrichtigung anzeigen: My Snackbar' })).toBeVisible()
     await expect(page.locator('ds-snackbar')).toMatchAriaSnapshot(`
-      - button "My Snackbar"
+      - button /Benachrichtigung anzeigen.+My Snackbar/
       - status:
         - heading "My Snackbar" [level=2]
         - text: Collapsed message
@@ -302,6 +320,37 @@ test.describe('mobile expand', () => {
   })
 })
 
+test.describe('icon', () => {
+  for (const [color, name] of COLOR_ICONS) {
+    test(`should show the ${name} icon for ${color}`, async ({ page }) => {
+      await page.mount(`<ds-snackbar color="${color}" heading="H">Message</ds-snackbar>`)
+
+      await expect(page.locator('ds-snackbar [part="icon"]')).toHaveAttribute('name', name)
+    })
+  }
+
+  test('should prefer the icon prop over the color icon', async ({ page }) => {
+    await page.mount(`<ds-snackbar color="danger" icon="star" heading="H">Message</ds-snackbar>`)
+
+    await expect(page.locator('ds-snackbar [part="icon"]')).toHaveAttribute('name', 'star')
+  })
+
+  test('should sanitise the svg prop', async ({ page }) => {
+    await page.mount(`<ds-snackbar heading="H">Message</ds-snackbar>`)
+    await page.locator('ds-snackbar').evaluate((el: HTMLDsSnackbarElement, svg: string) => {
+      el.svg = svg
+    }, UNSAFE_SVG)
+
+    const icon = page.locator('ds-snackbar ds-brand-icon[part="icon"]')
+    await expect(icon).toHaveCount(1)
+    const svg = await icon.evaluate((el: HTMLDsBrandIconElement) => el.svg)
+    expect(svg).toContain('<path')
+    expect(svg).not.toContain('onload')
+    expect(svg).not.toContain('<script')
+    expect(await page.evaluate(() => (window as any).__pwned)).toBeUndefined()
+  })
+})
+
 test.describe('state icon', () => {
   const ICONS = { info: 'info-circle', success: 'check-circle', warning: 'alert-triangle', danger: 'alert-octagon' }
   for (const [color, icon] of Object.entries(ICONS)) {
@@ -327,7 +376,7 @@ test.describe('state word', () => {
     await page.setViewportSize({ width: 375, height: 667 })
     await page.mount(`<ds-snackbar heading="Gespeichert" color="success">Content</ds-snackbar>`)
 
-    await expect(page.getByRole('button', { name: 'Erfolg: Gespeichert' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Erfolg: Benachrichtigung anzeigen: Gespeichert' })).toBeVisible()
   })
 
   test('should fall back to the word plus the localised text without heading', async ({ page }) => {

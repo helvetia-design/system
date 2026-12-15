@@ -21,6 +21,9 @@
         <ds-input label="Label 1" description="Description 1"></ds-input>
         <ds-input label="Label 2" description="Description 2" placeholder="Placeholder"></ds-input>
         <ds-input label="Label 3" description="Description 3" value="Value"></ds-input>
+        <ds-input label="Label only"></ds-input>
+        <ds-input label="Label only" required="false"></ds-input>
+        <ds-input description="Description only"></ds-input>
       </section>
 
       <!-- Disabled -->
@@ -125,6 +128,16 @@
           <span slot="start" class="ds-tag is-sm">START</span>
           <span slot="end" class="ds-tag is-sm">END</span>
           <span slot="description">Slot description</span>
+        </ds-input>
+        <ds-input placeholder="Placeholder">
+          <ds-icon slot="start" name="search"></ds-icon>
+        </ds-input>
+        <ds-input placeholder="Placeholder">
+          <ds-icon slot="end" name="search"></ds-icon>
+        </ds-input>
+        <ds-input label="Label" description="Description" required="false" placeholder="Placeholder">
+          <ds-icon slot="start" name="search"></ds-icon>
+          <ds-icon slot="end" name="search"></ds-icon>
         </ds-input>
       </section>
 

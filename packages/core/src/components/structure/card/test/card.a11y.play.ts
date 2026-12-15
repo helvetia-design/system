@@ -1,4 +1,4 @@
-import { test } from '@helvetia-design/playwright'
+import { expect, test } from '@helvetia-design/playwright'
 
 test('basic', async ({ page, a11y }) => {
   await page.mount(`
@@ -76,6 +76,46 @@ test.describe('colors', () => {
       </ds-card>`)
       await a11y(`ds-card`)
     })
+  })
+})
+
+test.describe('badge + label slots', () => {
+  const CARD = (attrs = '') => `
+    <ds-card ${attrs}>
+      <ds-badge slot="badge" size="sm" value="3" label="3 new"></ds-badge>
+      <ds-status-label slot="label" color="success" icon="check">Bestseller</ds-status-label>
+      <ds-card-header><ds-card-title>Heading</ds-card-title></ds-card-header>
+      <ds-card-content>Body</ds-card-content>
+    </ds-card>`
+
+  ;(['left', 'center', 'right'] as const).forEach(pos => {
+    test(`axe: label ${pos}`, async ({ page, a11y }) => {
+      await page.mount(CARD(`label-position="${pos}"`))
+      await a11y('ds-card')
+    })
+  })
+
+  test('axe: tag in label slot', async ({ page, a11y }) => {
+    await page.mount(
+      `<ds-card><ds-tag slot="label" color="purple-light">Gut zu wissen</ds-tag><ds-card-content>Body</ds-card-content></ds-card>`,
+    )
+    await a11y('ds-card')
+  })
+
+  test('reading order: label, content, badge (1.3.2)', async ({ page }) => {
+    // Light DOM order differs on purpose; the shadow slots decide the order.
+    await page.mount(CARD())
+    const text = (await page.locator('ds-card').ariaSnapshot()).replace(/\s+/g, ' ')
+
+    expect(text.indexOf('Bestseller')).toBeLessThan(text.indexOf('Heading'))
+    expect(text.indexOf('Heading')).toBeLessThan(text.indexOf('3 new'))
+  })
+
+  test('href: link name stays the title, badge/label not in it', async ({ page, a11y }) => {
+    await page.mount(CARD('href="#x"'))
+
+    await expect(page.getByRole('link')).toHaveAccessibleName('Heading')
+    await a11y('ds-card')
   })
 })
 

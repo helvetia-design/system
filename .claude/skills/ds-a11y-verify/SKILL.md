@@ -20,10 +20,14 @@ pnpm play:component <name> "<test name>" --suite a11y   # a single test
 Capture the actual output. "Tests pass" without it is not evidence. Older components still keep
 their keyboard tests in `.component.play.ts` — add `pnpm play:component <name>` when that is the case.
 
+A suite that already ran green in this run after the last source edit is not run again: cite
+that run's result line and when it ran.
+
 ## Phase 2: Know the automation gap
 
-`packages/playwright/CONTEXT.md#accessibility-testing` explains why: the axe fixture's tag list
-excludes WCAG 2.2, so **2.4.11**, **2.5.7** and **2.5.8** are never automatically checked. Axe
+The axe fixture (`packages/playwright/src/lib/functions/a11y.ts`) is tagged `wcag2a, wcag2aa,
+wcag21a, wcag21aa, wcag22aa`: it checks **2.5.8** target size, but only on the states the tests
+put on screen. Axe has no rule for **2.4.11** or **2.5.7**; those stay manual. Axe
 also never covers, at any version: whether an accessible name is _meaningful_, logical focus
 order, real AT announcements, keyboard operability of custom widgets, or whether an `aria-live`
 update is actually useful.
@@ -40,7 +44,8 @@ For each item, state what you did and what you observed:
   contrast ≥ 3:1.
 - **2.4.11 Focus Not Obscured** — with an overlay or sticky bar open, is the focused element
   still visible?
-- **2.5.8 Target Size** — measure interactive targets; ≥ 24×24px.
+- **2.5.8 Target Size** — measure the targets in states no test reaches, and any target that
+  relies on the spacing exception; ≥ 24×24px.
 - **2.5.7 Dragging** — every drag interaction has a keyboard/click alternative.
 - **Accessible name quality** — not just present, but describes the action. "Button" fails in
   practice while passing axe.

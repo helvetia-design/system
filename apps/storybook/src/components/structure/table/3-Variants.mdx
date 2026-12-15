@@ -102,6 +102,7 @@ import { createBadgeCellRenderer } from '@helvetia-design/ag-grid'
   field: 'openClaims',
   cellRenderer: createBadgeCellRenderer<Policy>({
     color: 'danger',
+    label: params => `${params.value} open claims`,
   }),
 },
 // ...

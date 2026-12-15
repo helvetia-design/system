@@ -10,21 +10,30 @@ Find what is wrong with a component family's tokens. Report it. Change nothing.
 Fixes belong to `ds-tokens-manage` (token definitions) and the build step (structural
 SCSS). This skill never edits `Base.tokens.json` or any component file.
 
+## Review mode
+
+As a `review: tokens` step (the read-only `reviewer`) this skill runs as written: it writes
+only under `docs/plans/components/` (the report and the scan JSON), never builds, never runs a
+command that changes the working tree. Findings go to the file the dispatch names; default
+`docs/plans/components/<family>.token-check.md`.
+
 ## Prerequisites
 
 `packages/tokens/dist/css/base.tokens.css` must exist and be current — `scan.js` checks token
-existence against the compiled CSS, not the JSON source. Run `pnpm tokens` first if
-`Base.tokens.json` changed since the last build.
+existence against the compiled CSS, not the JSON source. The audit never builds. If the file is
+missing, or older than `packages/tokens/tokens/Base.tokens.json`, report `BLOCKED` and name
+`pnpm tokens` as the main session's job.
 
 ## Phase 1: Scan
 
 ```bash
-node .claude/skills/ds-tokens-audit/scan.js <family>   # e.g. tabs; a sub-component name resolves up to its family
+node .claude/skills/ds-tokens-audit/scan.js <family> --summary --out docs/plans/components/<family>.token-scan.json
 ```
 
-Returns JSON: classified `--ds-*` usages per layer, derived `componentKeys`, `naming`
-violations, `propEnums`, the `figmaChecklist` matrix, `hardcodedDeclarations`, and
-`sharedOwnerInventory` for families on a shared namespace (e.g. `form`).
+A sub-component name resolves up to its family. The summary holds the counts, flagged usages,
+naming findings, the Figma checklist rows and the hardcoded declarations; the full JSON (every
+usage) goes to `--out`. Read a slice of it only when a finding needs the detail. Output
+fields: [REFERENCE.md](REFERENCE.md) → Inputs.
 
 The script is mechanical. It answers _which tokens are used and what layer each belongs to_ —
 it does not judge whether a token is the right one. That judgment is yours.
@@ -36,7 +45,7 @@ The scan cannot see everything. Read the family's `.scss` and `.tsx` yourself to
 - Tokens applied through a mixin (`form.mixin.scss`, `input.mixin.scss`) that never appear in
   the family's own files — `referencedInFamilySource: false` does **not** mean unused.
 - States living in the value position rather than a selector (the `disabled`/`loading`
-  limitation noted in [REFERENCE.md](REFERENCE.md#figma-property-checklist)).
+  limitation: [REFERENCE.md](REFERENCE.md) → Figma Property Checklist, "Known limitation").
 - Visual values with no `var()` at all, which the checklist cannot probe for.
 
 ## Suppression marker
@@ -63,19 +72,20 @@ Each finding is one of:
 | **REVIEW**    | Borrows another component's tokens — couples two components that should move apart     |
 | **NAMING**    | Breaks the anatomy convention, or a likely typo in a state word                        |
 
-[REFERENCE.md](REFERENCE.md) carries the full rules for each, the Figma Property Checklist,
-and a worked example report. Do not restate those rules here.
+The full rules for each: [REFERENCE.md](REFERENCE.md) → Rules (and Figma Property Checklist
+for the checklist rows). Do not restate them here.
 
 **Split findings by visual impact — visual (breaking) first, then non-visual.** Whoever fixes
 this needs to know what changes rendering before they need to know what's untidy.
 
 ## Phase 4: Write the report
 
-Write `<family>.token-check.md` using the structure in
-[REFERENCE.md](REFERENCE.md#output). Every finding carries `file:line`, the current value, and
-the Component token that should exist in its place — so `ds-tokens-manage` can act on the
-report without re-deriving it. Reply with the report's path and the finding counts, not the
-findings.
+Check it against [REFERENCE.md](REFERENCE.md) → Validation, then write
+`docs/plans/components/<family>.token-check.md` with the structure in
+[REFERENCE.md](REFERENCE.md) → Output ([example-report.md](example-report.md) shows a full one).
+Every finding carries `file:line`, the current value, and the Component token that should exist
+in its place — so `ds-tokens-manage` can act on the report without re-deriving it. Reply with
+the report's path and the finding counts, not the findings.
 
 ## Done when
 

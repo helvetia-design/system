@@ -10,6 +10,8 @@ import {
 } from '@global'
 import {
   ariaBooleanToString,
+  byTagName,
+  directChildren,
   getSlottedText,
   inheritAttributes,
   Logger,
@@ -50,12 +52,12 @@ import { alertState, alertStateIcon } from '../../overlays/alert/alert-state'
  * @part description - The visually hidden accessible description (rendered when `a11yDescription` is set).
  * @part icon-right - The trailing icon wrapper.
  * @part icon-hint - The state icon of the `ds-hint` describing the `disabledInteractive` button, in the hint's state color.
- * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
  */
 @Component({
   tag: 'ds-button',
   styleUrl: 'button.host.scss',
-  shadow: true,
+  // delegatesFocus: host.focus() reaches the native control, so overlays can return focus to a ds-button trigger
+  shadow: { delegatesFocus: true },
   formAssociated: true,
 })
 export class Button implements DsComponentInterface, DsConfigObserver {
@@ -74,6 +76,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   @State() private fieldsetDisabled = false
   @State() language: DsLanguage = defaultConfig.language
   @State() announcement = ''
+  @State() hasBadge = false
 
   /**
    * PUBLIC PROPERTY API
@@ -331,6 +334,8 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    */
 
   componentWillLoad() {
+    this.hasBadge = this.hasSlottedBadge()
+
     this.inheritAttributes = inheritAttributes(this.el, [
       'title',
       'aria-label',
@@ -395,6 +400,10 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    * EVENT HANDLERS
    * ─────────────────────────────────────────────────────
    */
+
+  private hasSlottedBadge() {
+    return directChildren(this.el, byTagName('DS-BADGE')).length > 0
+  }
 
   private get isDisabled() {
     return this.disabled || this.disabledInteractive || this.fieldsetDisabled
@@ -567,6 +576,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           [`is-square`]: this.square,
           [`has-shadow`]: this.shadow,
           [`has-no-wrap`]: this.noWrap,
+          [`has-badge`]: this.hasBadge,
         }}
       >
         <TagType
@@ -608,7 +618,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
             ''
           )}
           <span part="label">
-            <slot />
+            <slot onSlotchange={() => (this.hasBadge = this.hasSlottedBadge())} />
           </span>
           {hasValue(this.iconRight) && !this.square ? (
             <ds-icon

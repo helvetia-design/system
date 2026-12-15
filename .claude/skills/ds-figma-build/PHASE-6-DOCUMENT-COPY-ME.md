@@ -12,14 +12,14 @@ Build this right after [`PHASE-4-VALIDATE.md`](PHASE-4-VALIDATE.md) returns `pas
 ## Inputs
 
 - The category page, documentation frame, filled header and 2-column body skeleton cloned from the
-  template in [`PHASE-3-BUILD.md`](PHASE-3-BUILD.md).
+  template in [`PHASE-3-BUILD-DEFAULT.md`](PHASE-3-BUILD-DEFAULT.md).
 - The default variant of the finished component set (Phase 3).
 
 ## References
 
 - `conventions/document-sections.md` — read
   this first if you haven't built against it yet this run.
-- `PHASE-3-BUILD.md`'s cloned frame (`body` › `Documentation` / `Component Sets` columns).
+- The frame cloned per `conventions/documentation-frame.md` (`body` › `Documentation` / `Component Sets` columns).
 - `conventions/build-mechanics.md` — build gotchas that apply
   here too (fill-clearing on structural wrapper frames, awaited promises on instance text
   overrides).
@@ -44,7 +44,7 @@ its only visible content.
 For a family, this is the **owner's** default variant only (its slots keep their default fill);
 sub-components get no Copy me (`conventions/families.md` §2).
 
-Iterate on it with the user in Figma before moving on, same discipline as every other section.
+Iterate on it with the user in Figma before moving on, same discipline as every other section. An isolated run follows `SKILL.md` → "Isolated run": write the checkpoint line to `<name>.figma.md` and go on; the playbook gate **approve the Figma sections** approves.
 
 ## Output
 

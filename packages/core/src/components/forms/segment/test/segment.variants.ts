@@ -7,6 +7,7 @@ export const HOST_VARIANTS = [
   'long-content',
   'vertical',
   'disabled',
+  'badge',
   'invalid',
   'invalid-slot',
   'invalid-disabled',
