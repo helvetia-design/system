@@ -65,6 +65,8 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   `ResizeObserver` (`@ListenToResize`). Height is `--line-chart-height`, and it is the height of the
   plot only. Legend, reset button and data table sit outside it. `view` fixes the host width and the plot
   height. The plot width is measured too, so a right legend narrows the plot instead of scaling it.
+  The server cannot measure, so server-rendered output without `view` draws the 600x400 default
+  until hydration. The SSR visual test compares the server markup only for variants with `view`.
 - **Value format.** One value format serves the grid cell names (including range parts), the data
   table and the tooltip: `formatTooltipValue`. `yAxisTickFormatting` shapes the axis ticks only, so
   a tick formatter may abbreviate while the exact value stays available to assistive technology.
