@@ -1,4 +1,4 @@
-import { DsMenu, expect, test } from '@helvetia-design/playwright'
+import { DsMenu, expect, mountAnimated, recordMotion, test } from '@helvetia-design/playwright'
 
 const ITEMS = `
   <ds-menu-item value="a">Item A</ds-menu-item>
@@ -713,5 +713,66 @@ test.describe('nested submenus', () => {
     await page.waitForTimeout(250)
 
     await submenu.assertToBeClosed()
+  })
+})
+
+test.describe('open animation', () => {
+  // Like ds-select and ds-datepicker, the panel unfolds from the edge next to its trigger.
+  const mountMenu = (page: Parameters<typeof mountAnimated>[0], spacer = '') =>
+    mountAnimated(
+      page,
+      `${spacer}<button id="trigger" data-menu="menu">Open</button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`,
+    )
+
+  const openAndRecord = async (page: Parameters<typeof mountAnimated>[0]) => {
+    const motion = recordMotion(page)
+    await page.locator('#trigger').click()
+    return motion
+  }
+
+  test('unfolds and fades in', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await mountMenu(page)
+
+    const motion = await openAndRecord(page)
+
+    expect(motion).toContain('transform')
+    expect(motion).toContain('opacity')
+    await expect(new DsMenu(page.locator('ds-menu')).panel).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
+  })
+
+  test('only fades in under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await mountMenu(page)
+
+    const motion = await openAndRecord(page)
+
+    expect(motion).not.toContain('transform')
+    expect(motion).toContain('opacity')
+  })
+
+  test('unfolds from its top edge below the trigger', async ({ page }) => {
+    await mountMenu(page)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').click()
+    await menu.assertToBeOpen()
+
+    const originY = await menu.panel.evaluate(el => getComputedStyle(el).transformOrigin.split(' ')[1])
+    expect(originY).toBe('0px')
+  })
+
+  test('unfolds from its bottom edge when it flips above the trigger', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 400 })
+    await mountMenu(page, '<div style="height: 360px"></div>')
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').click()
+    await menu.assertToBeOpen()
+
+    const { originY, height } = await menu.panel.evaluate(el => ({
+      originY: getComputedStyle(el).transformOrigin.split(' ')[1],
+      height: `${(el as HTMLElement).offsetHeight}px`,
+    }))
+    expect(originY).toBe(height)
   })
 })

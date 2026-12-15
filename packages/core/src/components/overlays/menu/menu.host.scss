@@ -1,3 +1,4 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 
 /**
@@ -35,4 +36,30 @@
   max-height: var(--popup-available-height, none);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+// Like ds-select and ds-datepicker, the panel unfolds from the edge next to its trigger.
+// ds-popup publishes that edge as --popup-transform-origin; the timing stays ds-popup's, so its
+// focus and dsDidPresent/dsDidDismiss still land when the motion ends.
+ds-popup.is-animated::part(panel) {
+  // ds-token-check: intentional — closed state of the unfold, not a themeable size
+  transform: scaleY(0);
+  transform-origin: var(--popup-transform-origin, top);
+  transition:
+    opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit),
+    visibility var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit),
+    transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit);
+}
+
+ds-popup.is-animated.is-open::part(panel) {
+  transform: scaleY(1);
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
+}
+
+// Reduced motion: no unfold, only ds-popup's short fade.
+@include reduced-motion {
+  ds-popup.is-animated::part(panel),
+  ds-popup.is-animated.is-open::part(panel) {
+    transform: none;
+  }
 }

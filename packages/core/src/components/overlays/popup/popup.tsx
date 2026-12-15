@@ -46,6 +46,19 @@ const openPopups: Popup[] = []
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]):not([tabindex^="-"]),input:not([type=hidden]):not([disabled]):not([tabindex^="-"]),select:not([disabled]):not([tabindex^="-"]),textarea:not([disabled]):not([tabindex^="-"]),a[href]:not([tabindex^="-"]),[tabindex]:not([tabindex^="-"])'
 
+// The panel corner nearest its trigger, after flipping: a composing component scales the panel
+// out of it (via ::part(panel)) so it unfolds from the trigger, like ds-select's dropdown.
+const transformOrigin = (placement: string): string => {
+  const [side, align] = placement.split('-')
+  const along = align === 'start' ? 'start' : align === 'end' ? 'end' : 'center'
+  if (side === 'bottom' || side === 'top') {
+    const x = along === 'start' ? 'left' : along === 'end' ? 'right' : 'center'
+    return `${x} ${side === 'bottom' ? 'top' : 'bottom'}`
+  }
+  const y = along === 'start' ? 'top' : along === 'end' ? 'bottom' : 'center'
+  return `${side === 'right' ? 'left' : 'right'} ${y}`
+}
+
 /**
  * Popup displays anchored overlay content positioned relative to a trigger element.
  * Serves as a primitive for dropdowns, hints, menus, datepickers, and autocompletes.
@@ -503,6 +516,7 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     })
     Object.assign(this.panelEl.style, { left: `${x}px`, top: `${y}px` })
     this.panelEl.dataset['placement'] = placement.split('-')[0]
+    this.panelEl.style.setProperty('--popup-transform-origin', transformOrigin(placement))
 
     if (this.arrow && this.arrowEl && middlewareData.arrow) {
       const { x: ax, y: ay } = middlewareData.arrow
