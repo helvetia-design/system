@@ -36,15 +36,24 @@ const render = async (attributes: string) => {
   return withoutBlocks(withoutBlocks(html ?? '', '<style', '</style>'), '<!--', '-->')
 }
 
+// Without `view` the server renders the 600x400 default; the real width exists only after measure() in the browser.
+const SERVER_SIZED_VARIANTS = ['fixed-size'] as const
+
 test.describe('ssr', () => {
   SSR_VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
       const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
-      const el = page.getByTestId(variant)
 
-      await expectScreenshot(el, baseline(variant))
       await ssr.hydrate()
-      await expectScreenshot(el, baseline(variant))
+      await expectScreenshot(page.getByTestId(variant), baseline(variant))
+    })
+  })
+
+  SERVER_SIZED_VARIANTS.forEach(variant => {
+    test(`${variant} before hydration`, async ({ page }) => {
+      await setupSsrVisualTest(page, PAGE_URL, renderToString)
+
+      await expectScreenshot(page.getByTestId(variant), baseline(variant))
     })
   })
 })
