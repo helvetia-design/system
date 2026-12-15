@@ -11,7 +11,7 @@ import {
 import { toXValue } from '../chart.props'
 import type { ChartDataItem } from '../chart.interfaces'
 
-describe('x scale inference (S3)', () => {
+describe('x scale inference', () => {
   it('infers time when every x is a Date', () => {
     expect(getScaleType([new Date(2024, 0, 1), new Date(2024, 0, 2)])).toBe('time')
   })
@@ -95,13 +95,17 @@ describe('x scale', () => {
     expect(buildXScale('linear', [], 100).domain()).toEqual([0, 1])
   })
 
+  it('keeps a finite domain with xScaleMin and no values', () => {
+    expect(buildXScale('linear', [], 100, { xScaleMin: 5 }).domain()).toEqual([5, 6])
+  })
+
   it('widens to nice ends with roundDomains', () => {
     expect(buildXScale('linear', [0.3, 9.7], 500).domain()).toEqual([0.3, 9.7])
     expect(buildXScale('linear', [0.3, 9.7], 500, { roundDomains: true }).domain()).toEqual([0, 10])
   })
 })
 
-describe('large data (G14)', () => {
+describe('large data', () => {
   const big = Array.from({ length: 300_000 }, (_, index) => index)
 
   it('computes the extent without spreading', () => {

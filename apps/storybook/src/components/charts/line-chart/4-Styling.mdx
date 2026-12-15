@@ -29,7 +29,7 @@ import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config
 
 The default palette has eight colors, taken from the brand chart guide: Blue, Red, Green, Purple, a dark Tangerine, and further tints of Red and Purple. Only colors with at least 3:1 contrast on white are in it, so lines meet WCAG 1.4.11 on a white surface. The tokens are `--ds-chart-color-1` to `--ds-chart-color-8`. When a token is missing, the chart uses a built-in color, so it always renders with eight colors.
 
-Color never carries a series alone. Every series has a marker shape (circle, square, triangle, diamond). Series 1 to 4 have filled markers, series 5 to 8 hollow ones. After eight series the colors repeat with the next dash pattern.
+Color never carries a series alone. Every series has a marker shape (circle, square, triangle, diamond). Series 1 to 4 have filled markers, series 5 to 8 hollow ones. After eight series the colors repeat with the next dash pattern. A `scheme` with fewer colors repeats sooner, and the dash pattern changes at that point.
 
 <CanvasWithCodePen of={LineChartStories.DefaultPalette} sourceState="shown" />
 

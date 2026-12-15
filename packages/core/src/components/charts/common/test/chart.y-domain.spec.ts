@@ -20,7 +20,7 @@ const data: ChartSeries[] = [
   },
 ]
 
-describe('y domain (S4)', () => {
+describe('y domain', () => {
   it('includes 0 without autoScale', () => {
     expect(getYDomain(data, { autoScale: false })).toEqual([0, 30])
   })

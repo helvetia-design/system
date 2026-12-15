@@ -44,6 +44,32 @@ describe('serializeJsonProps', () => {
     })
   })
 
+  test('sets the time scale type when every x value of ds-line-chart is a Date', () => {
+    const dates = [{ name: 'Revenue', series: [{ name: new Date('2026-01-01T00:00:00.000Z'), value: 120 }] }]
+
+    expect(serializeJsonProps('ds-line-chart', { data: dates })['xScaleType']).toBe('time')
+    expect(serializeJsonProps('ds-line-chart', { data: dates, xScaleType: 'auto' })['xScaleType']).toBe('time')
+    expect(serializeJsonProps('ds-line-chart', { data: dates, xScaleType: 'ordinal' })['xScaleType']).toBe('ordinal')
+    expect(serializeJsonProps('ds-line-chart', { data })).not.toHaveProperty('xScaleType')
+  })
+
+  test('leaves the scale type unset for mixed x values and for empty series', () => {
+    const mixed = [
+      {
+        name: 'Revenue',
+        series: [
+          { name: new Date('2026-01-01T00:00:00.000Z'), value: 120 },
+          { name: 'Q2', value: 140 },
+        ],
+      },
+    ]
+
+    expect(serializeJsonProps('ds-line-chart', { data: mixed })).not.toHaveProperty('xScaleType')
+    expect(serializeJsonProps('ds-line-chart', { data: [{ name: 'Revenue', series: [] }] })).not.toHaveProperty(
+      'xScaleType',
+    )
+  })
+
   test('keeps strings and functions as they are', () => {
     const customColors = (name: string) => (name === 'Revenue' ? 'red' : 'blue')
     const props = serializeJsonProps('ds-line-chart', { data: '[]', customColors })

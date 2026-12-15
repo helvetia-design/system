@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildLineChartModel, sameModelInput, type LineChartModelInput } from '../line-chart.model'
-import type { ChartSeries } from '../../common/chart.interfaces'
+import { CHART_CURVES, type ChartSeries } from '../../common/chart.interfaces'
 
 const input = (overrides: Partial<LineChartModelInput> = {}): LineChartModelInput => ({
   width: 600,
@@ -51,6 +51,20 @@ describe('buildLineChartModel', () => {
     const labels: ChartSeries[] = [{ name: 'A', series: [{ name: 'Mon', value: 1 }] }]
     expect(buildLineChartModel(input({ results: labels })).scaleType).toBe('ordinal')
     expect(buildLineChartModel(input({ xScaleType: 'ordinal' })).scaleType).toBe('ordinal')
+  })
+
+  it.each(CHART_CURVES)('builds a model with a range band for curve %s', curve => {
+    const results: ChartSeries[] = [
+      {
+        name: 'A',
+        series: [
+          { name: 1, value: 10, min: 5, max: 15 },
+          { name: 2, value: 30, min: 20, max: 40 },
+          { name: 3, value: 20, min: 10, max: 30 },
+        ],
+      },
+    ]
+    expect(() => buildLineChartModel(input({ results, curve }))).not.toThrow()
   })
 
   it('keeps only the brushed columns when the timeline is on', () => {
@@ -114,6 +128,24 @@ describe('buildLineChartModel', () => {
     expect(model.lookup[1].get('1')?.value).toBe(20)
     expect(model.rows.map(row => row.cells[0].item.value)).toEqual([10, 20])
     expect(model.paths[0].line).not.toBe(model.paths[1].line)
+  })
+
+  it('gives a series that repeats a scheme color another dash', () => {
+    const results: ChartSeries[] = ['A', 'B', 'C'].map(name => ({ name, series: [{ name: 1, value: 10 }] }))
+    const { entries } = buildLineChartModel(input({ results, scheme: { domain: ['#111111', '#222222'] } }))
+
+    expect(entries[2].color).toBe(entries[0].color)
+    expect(entries[2].dashArray).not.toBe(entries[0].dashArray)
+  })
+
+  it('keeps the palette length for the dash cycle when the scheme is not ordinal', () => {
+    const results: ChartSeries[] = ['A', 'B', 'C', 'D'].map(name => ({ name, series: [{ name: 1, value: 10 }] }))
+    const { entries } = buildLineChartModel(
+      input({ results, schemeType: 'linear', scheme: { domain: ['#111111', '#222222'] } }),
+    )
+
+    expect(entries[2].dashArray).toBe(entries[0].dashArray)
+    expect(entries[3].dashArray).not.toBe(entries[0].dashArray)
   })
 
   it('sizes the axis label space by the axis label font size', () => {

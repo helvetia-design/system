@@ -21,8 +21,8 @@ import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config
 ## When NOT to Use
 
 - To compare exact values between categories. Use a table, or the data table of the chart itself
-- For more than eight series. Colors and dash patterns repeat after eight, so lines become hard to tell apart. Split the data into several charts
-- For more than 5000 points in total, for example 5 series of 1000 points. Above that, hover and timeline drag get slow and the development build logs a warning. Aggregate the data first
+- For more than eight series. The colors repeat after eight, so only the dash pattern and the marker tell the lines apart. Split the data into several charts
+- For more than 5000 points in total, for example 5 series of 1000 points. Above that, hover and timeline drag get slow and the chart logs a warning. Aggregate the data first
 - For a single number or a status. Use `ds-badge` or `ds-progress-bar`
 - Without an accessible name. Every chart needs `aria-label`, `aria-labelledby` or `heading`
 
@@ -36,7 +36,7 @@ Open the data table by default (`showDataTable`) when the exact values matter to
 
 ### Series and color
 
-Color alone must not carry the meaning. The chart adds a marker shape to every series and changes the dash pattern after eight series. Keep `markers="always"` (the default) unless the legend names every series; `hover` and `none` hide the shapes that tell the series apart. Keep the default palette unless a brand rule asks for another.
+Color alone must not carry the meaning. The chart adds a marker shape to every series and changes the dash pattern each time the colors repeat, which is after eight series with the default palette. Keep `markers="always"` (the default) unless the legend names every series; `hover` and `none` hide the shapes that tell the series apart. Keep the default palette unless a brand rule asks for another.
 
 <UsageExamples
   items={[
@@ -68,7 +68,7 @@ Color alone must not carry the meaning. The chart adds a marker shape to every s
 
 ### Name
 
-A chart without a name is announced as "Line chart" and logs a warning in development builds.
+A chart without a name is announced as "Line chart" and logs a warning once.
 
 <UsageExamples
   items={[

@@ -23,7 +23,7 @@ import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config
 
 ## Accessible name
 
-The chart is a figure. Name it with `aria-label` or `aria-labelledby` on the `ds-line-chart` element. Without either, `heading` names it. Without any name the figure is called "Line chart" and a development build logs a warning once. The component reads `aria-label` and `aria-labelledby` when it loads and removes them from the host, so set them before the element connects.
+The chart is a figure. Name it with `aria-label` or `aria-labelledby` on the `ds-line-chart` element. Without either, `heading` names it. Without any name the figure is called "Line chart" and the chart logs a warning once. The component reads `aria-label` and `aria-labelledby` when it loads and removes them from the host, so set them before the element connects.
 
 ```html
 <ds-line-chart aria-label="Premium income per line of business in CHF million"></ds-line-chart>
