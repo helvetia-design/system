@@ -5,7 +5,7 @@ import storyPathsMap from '../story-paths.json'
 export const Footer = ({ children }) => {
   const githubEditUrl = useMemo(() => {
     try {
-      // Get the story ID from the URL (e.g., "welcome--documentation" or "foundation-colors--documentation")
+      // Get the story ID from the URL (e.g., "welcome--welcome" or "foundation-colors--colors")
       const params = new URLSearchParams(window.location.search)
       const storyId = params.get('id') || ''
 

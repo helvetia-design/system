@@ -89,11 +89,15 @@ import { BUTTON_DOC_CONFIG, getButtonTabs } from './button.doc-config'
 
 `ds-button` renders a native `<button>`, or an `<a>` when `href` is set.
 
+<Markdown>
+  {`
 | Key | Action |
 | --- | --- |
-| `Tab` / `Shift+Tab` | Moves focus to and from the button. A `disabled` button is skipped. A `loading` button stays focusable. |
-| `Enter` / `Space` | Activates a button: emits `dsClick`, and submits or resets the form for `type="submit"` or `type="reset"`. |
-| `Enter` | Follows a link (`href`). `Space` does not, as with any native link. |
+| \`Tab\` / \`Shift+Tab\` | Moves focus to and from the button. A \`disabled\` button is skipped. A \`loading\` button stays focusable. |
+| \`Enter\` / \`Space\` | Activates a button: emits \`dsClick\`, and submits or resets the form for \`type="submit"\` or \`type="reset"\`. |
+| \`Enter\` | Follows a link (\`href\`). \`Space\` does not, as with any native link. |
+`}
+</Markdown>
 
 While `loading`, `Enter` and `Space` do nothing: no `dsClick` and no form submit.
 

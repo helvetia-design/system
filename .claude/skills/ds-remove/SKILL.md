@@ -37,7 +37,7 @@ it stays up for the whole run.
 
 ### Ship
 
-9. figma check — `ds-figma-check` · if: `<name>.figma.md` exists ∥ changeset — `ds-github-changeset`
+9. changeset — `ds-github-changeset`
 10. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
 11. gate: approve the run and its drafts, then post
 
@@ -58,11 +58,9 @@ it stays up for the whole run.
 - **The reviews are one fan-out**; all findings go to **repair** — one pass.
 - **stories**, after **repair**: the deprecation note becomes a migration note (old → new
   markup) on the page.
-- **Ship is two steps.** The deprecation's Figma issue dropped the value; figma check confirms
-  Figma no longer shows it and nothing else drifted (a gap → issue draft). With it, one
-  changeset file (major; its line names what was removed and what replaces it); then the PR
+- **Ship is two steps.** One changeset file (major; its line names what was removed and what replaces it); then the PR
   draft and, from an issue, the reply.
 - **Gate approve the run**: show what changed since the last commit and the draft paths under
-  `docs/plans/github/`, any Figma issue among them (the changeset is written first; the PR draft
+  `docs/plans/github/` (the changeset is written first; the PR draft
   reads it). After approval, commit, then post; no PR and no issue yet → end with the
   `gh pr create --body-file …` line.

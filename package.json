@@ -43,7 +43,7 @@
     "assets": "turbo run build --filter=@helvetia-design/assets --force",
     "core": "turbo run build --filter=@helvetia-design/core --force",
     "_test": "===================================================== Test & Lint ===============================================",
-    "lint": "turbo run lint && node scripts/check-overrides.mjs",
+    "lint": "turbo run lint && node scripts/check-overrides.mjs && node scripts/check-mdx-tables.mjs",
     "test": "turbo run test",
     "test:figma-sync": "vitest run --config scripts/figma-sync/vitest.config.ts",
     "figma-sync:dry-run": "node --env-file=.env scripts/figma-sync/pull.mjs",
@@ -126,6 +126,7 @@
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,json,md,mdx,scss,css,html,yml,yaml}": "prettier --write --end-of-line lf",
     "packages/core/src/**/*.{ts,tsx}": "cspell --no-progress --no-must-find-files",
-    "apps/storybook/src/**/*.{md,mdx}": "cspell --no-progress --no-must-find-files"
+    "apps/storybook/src/**/*.{md,mdx}": "cspell --no-progress --no-must-find-files",
+    "**/*.mdx": "node scripts/check-mdx-tables.mjs"
   }
 }

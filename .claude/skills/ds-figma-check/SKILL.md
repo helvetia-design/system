@@ -1,15 +1,15 @@
 ---
 name: ds-figma-check
-description: Check, code-side only, whether a component's `<name>.figma.md` still covers its code — props, enum values, @parts, family members — and draft a GitHub issue for every gap. No Figma access, nothing built. Use in a code playbook's Ship step, or when asked whether a component's Figma mapping is up to date.
+description: Check, code-side only, whether a component's `<name>.figma.md` still covers its code — props, enum values, @parts, family members — and list the gaps. No Figma access, nothing built, no issue. Use at the start of a `ds-figma` update run, or when asked whether a component's Figma mapping is up to date.
 ---
 
 # ds-figma-check
 
 Does the Figma mapping file still describe the code? Code is the source and Figma the mirror, so
-a code run never edits Figma: it names the gap, and a later `/ds-figma` run closes it.
+a code run never edits Figma: this check names the gaps, and a `/ds-figma` run closes them.
 
 **Code-side only.** No Figma MCP, no dev server, no edit to `<name>.figma.md`, the Figma file or
-`docs/component-status.md`. The only file written is the issue draft.
+`docs/component-status.md`. It writes nothing.
 
 ## Run
 
@@ -23,7 +23,7 @@ node .claude/skills/ds-figma-build/scripts/check-mapping-coverage.mjs <component
 ```
 
 No `<name>.figma.md` in the family → the component is not in Figma yet: report `not in Figma`
-and stop. `docs/component-status.md` tracks it, and `ds-new` drafted its issue, so none here.
+and stop. `docs/component-status.md` tracks it; `/ds-figma ds-<name>` builds it.
 
 `--drift` prints only what a code change can break, one row each:
 
@@ -40,7 +40,7 @@ and stop. `docs/component-status.md` tracks it, and `ds-new` drafted its issue, 
 | `<tag>: parts in anatomy`   | a `@part` has no anatomy entry                                                                             |
 
 `valid YAML` failing is no Figma work, but the rows read from the broken section are unreliable.
-List it in the issue as **mapping file** (the section and the parser message); `ds-figma-map`
+Report it as **mapping file** (the section and the parser message); `ds-figma-map`
 fixes it in the `/ds-figma` run. Read that section by hand before trusting a `props` or `values`
 row.
 
@@ -55,35 +55,12 @@ Component token in `ds-feature` and `ds-fix`: read the diff, then the mapping ro
 `mapped props exist` also skips `text`, `excluded` and `deprecated` rows: a removed or renamed
 prop that is mapped as a text property (`label`, `heading`) passes, so check those by hand too.
 
-## Sort the gaps
-
-Split every failing item by the run's diff (`git diff main...HEAD` plus the working tree):
-
-- **This run** — the prop, value, part or member appears in the diff. This run made Figma stale.
-- **Already stale** — older drift. It still goes in the issue, under its own heading, so the
-  Figma run closes both at once.
-
-Every row passes → report `figma.md up to date` and stop. No issue.
-
-## Draft the issue
-
-One issue per family, through `ds-github-issue` (duplicate check first: an open
-`Figma component` issue of that component gets the new gaps as a `ds-github-reply` comment instead).
-
-- Template: `chore_report.yml`. Title: `:wrench: chore(<component>): Figma component misses <what>`,
-  the symptom a designer sees (`misses the selected state`, `still shows the removed info color`).
-- Labels: `🔧 chore`, `🎨 design`.
-- Body: the two groups above, one line per gap with the code location (`<name>.tsx:<line>`,
-  `<name>.interfaces.ts:<line>`) and the kind of Figma work — **build**, "needs the Figma part"
-  (added prop, value, part or member), **removal** (`@deprecated` or removed in code) or
-  **mapping file** (broken YAML). Acceptance criteria: the
-  `--drift` run passes, and `ds-figma-review` passes against the live file. End with the
-  command that closes it: `/ds-figma ds-<name>`.
-
-The draft goes to `docs/plans/github/`; the playbook's last gate approves and posts it with the PR.
+Every row passes and the hand checks find nothing → report `figma.md up to date` and stop.
 
 ## Report
 
 - The `--drift` table, or `not in Figma` / `figma.md up to date`
-- The gaps by group, each **build** gap as "`<what>` needs the Figma part", and the issue draft
-  path (or the issue it comments on)
+- One line per gap with the code location (`<name>.tsx:<line>`) and its kind: **build** (added
+  prop, value, part or member), **removal** (`@deprecated` or removed in code) or **mapping
+  file** (broken YAML)
+- The command that closes them: `/ds-figma ds-<name>`
