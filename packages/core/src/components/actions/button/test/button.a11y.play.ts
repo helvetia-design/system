@@ -1,4 +1,4 @@
-import { DsButton, expect, test } from '@helvetia-design/playwright'
+import { DsButton, expect, expectMinTargetSize, test } from '@helvetia-design/playwright'
 
 test('basic', async ({ page, a11y }) => {
   await page.mount(`<ds-button>Button</ds-button>`)
@@ -122,5 +122,69 @@ test.describe('keyboard', () => {
       expect(clickSpy).toHaveReceivedEventTimes(0)
       expect(submitSpy).toHaveReceivedEventTimes(0)
     })
+  })
+})
+
+test.describe('inline badge', () => {
+  const BADGE = '<ds-badge size="sm" value="3" label="3 ungelesene Nachrichten"></ds-badge>'
+  const CASES = [
+    ['primary', ''],
+    ['secondary', 'color="secondary"'],
+    ['tertiary', 'color="tertiary"'],
+    ['ghost', 'color="ghost"'],
+    ['danger', 'color="danger"'],
+    ['disabled', 'disabled'],
+    ['loading', 'loading'],
+  ] as const
+
+  CASES.forEach(([name, attrs]) => {
+    test(`axe: ${name}`, async ({ page, a11y }) => {
+      await page.mount(`<ds-button ${attrs}>Nachrichten${BADGE}</ds-button>`)
+      await a11y('ds-button')
+    })
+  })
+
+  test('axe: danger badge', async ({ page, a11y }) => {
+    await page.mount(
+      `<ds-button>Nachrichten<ds-badge size="sm" color="danger" value="3" label="3 alerts"></ds-badge></ds-button>`,
+    )
+    await a11y('ds-button')
+  })
+
+  ;(['primary', 'secondary', 'ghost'] as const).forEach(color => {
+    test(`axe: inverted ${color}`, async ({ page, a11y }) => {
+      await page.mount(
+        `<div class="s-bg-inverted"><ds-button inverted color="${color}">Nachrichten${BADGE}</ds-button></div>`,
+      )
+      await a11y('ds-button')
+    })
+  })
+
+  test('name starts with the visible label, then the badge label (2.5.3)', async ({ page }) => {
+    await page.mount(`<ds-button>Nachrichten${BADGE}</ds-button>`)
+    await expect(page.getByRole('button')).toHaveAccessibleName('Nachrichten 3 ungelesene Nachrichten')
+  })
+
+  test('badge without label: visible number joins the name', async ({ page }) => {
+    await page.mount(`<ds-button>Nachrichten<ds-badge size="sm" value="150"></ds-badge></ds-button>`)
+    await expect(page.getByRole('button')).toHaveAccessibleName('Nachrichten 99+')
+  })
+
+  test('a11y-label replaces the name (badge excluded, documented)', async ({ page }) => {
+    await page.mount(`<ds-button a-1-1y-label="Nachrichten, 3 neu">Nachrichten${BADGE}</ds-button>`)
+    await expect(page.getByRole('button')).toHaveAccessibleName('Nachrichten, 3 neu')
+  })
+
+  test('badge adds no tab stop', async ({ page }) => {
+    await page.mount(`<ds-button>Nachrichten${BADGE}</ds-button><button>after</button>`)
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: /^Nachrichten/ })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'after' })).toBeFocused()
+  })
+
+  test('host target size unchanged at size sm', async ({ page }) => {
+    await page.mount(`<ds-button size="sm">Nachrichten${BADGE}</ds-button>`)
+    await expectMinTargetSize(page.getByRole('button'))
   })
 })

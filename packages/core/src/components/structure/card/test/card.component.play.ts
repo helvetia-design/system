@@ -196,6 +196,107 @@ test.describe('component', () => {
       await expect(page.getByRole('link', { name: 'Open offer' })).toBeVisible()
     })
 
+    test('should rename the link when the card title text changes', async ({ page }) => {
+      await page.mount(`
+        <ds-card href="/target">
+          <ds-card-title>Old title</ds-card-title>
+        </ds-card>
+      `)
+      await expect(page.getByRole('link', { name: 'Old title' })).toBeVisible()
+
+      await page.locator('ds-card-title').evaluate(el => (el.textContent = 'New title'))
+
+      await expect(page.getByRole('link', { name: 'New title' })).toBeVisible()
+    })
+
+    test('should warn once when the link has no name source', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(`<ds-card href="/target"><ds-card-content>Content</ds-card-content></ds-card>`)
+
+      await expect.poll(() => warnings.length).toBe(1)
+      expect(warnings[0]).toContain('a11yLabel')
+    })
+
+    test('should not warn when the card title names the link', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(`<ds-card href="/target"><ds-card-title>My Title</ds-card-title></ds-card>`)
+      await expect(page.getByRole('link', { name: 'My Title' })).toBeVisible()
+      await page.waitForChanges()
+
+      expect(warnings).toHaveLength(0)
+    })
+
+    test('should not warn when a11yLabel names the link', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(
+        `<ds-card href="/target" a-1-1y-label="Open offer"><ds-card-content>Content</ds-card-content></ds-card>`,
+      )
+      await expect(page.getByRole('link', { name: 'Open offer' })).toBeVisible()
+      await page.waitForChanges()
+
+      expect(warnings).toHaveLength(0)
+    })
+
+    test('should not warn without href', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(`<ds-card><ds-card-content>Content</ds-card-content></ds-card>`)
+      await page.waitForChanges()
+
+      expect(warnings).toHaveLength(0)
+    })
+
+    test('should warn when the card title is blank', async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-card]')) warnings.push(msg.text())
+      })
+
+      await page.mount(`<ds-card href="/target"><ds-card-title>   </ds-card-title></ds-card>`)
+
+      await expect.poll(() => warnings.length).toBe(1)
+    })
+
+    test('should rename the link when a nested title text node changes', async ({ page }) => {
+      await page.mount(`
+        <ds-card href="/target">
+          <ds-card-title><span>Old title</span></ds-card-title>
+        </ds-card>
+      `)
+      await expect(page.getByRole('link', { name: 'Old title' })).toBeVisible()
+
+      await page.locator('ds-card-title span').evaluate(el => ((el.firstChild as Text).data = 'New title'))
+
+      await expect(page.getByRole('link', { name: 'New title' })).toBeVisible()
+    })
+
+    test('should name the link when the title is added after mount', async ({ page }) => {
+      await page.mount(`<ds-card href="/target"><ds-card-content>Content</ds-card-content></ds-card>`)
+
+      await page.locator('ds-card').evaluate(el => {
+        const title = document.createElement('ds-card-title')
+        title.textContent = 'Late title'
+        el.prepend(title)
+      })
+
+      await expect(page.getByRole('link', { name: 'Late title' })).toBeVisible()
+    })
+
     test('should be reachable with the Tab key', async ({ page }) => {
       await page.mount(`
         <ds-card href="/target">
@@ -230,6 +331,43 @@ test.describe('component', () => {
         expect(hit).toBe(selector.toUpperCase())
       }
     })
+  })
+})
+
+test.describe('badge and label slots', () => {
+  // seam 16
+  test('slot="badge" is pinned to the top-right corner', async ({ page }) => {
+    await page.mount(
+      `<ds-card><ds-badge slot="badge" size="sm" value="3" label="3 new"></ds-badge><ds-card-content>Text</ds-card-content></ds-card>`,
+    )
+
+    await new DsCard(page.locator('ds-card')).assertBadgePinnedTopRight(page.locator('ds-badge'))
+  })
+
+  test('a first-child badge in the default slot is no longer positioned', async ({ page }) => {
+    await page.mount(
+      `<ds-card><ds-badge size="sm" value="3" label="3 new"></ds-badge><ds-card-content>Text</ds-card-content></ds-card>`,
+    )
+
+    await new DsCard(page.locator('ds-card')).assertBadgeNotPinned(page.locator('ds-badge'))
+  })
+
+  for (const position of ['left', 'center', 'right'] as const) {
+    test(`slot="label" sits on the top edge at ${position}`, async ({ page }) => {
+      await page.mount(
+        `<div style="width: 400px"><ds-card label-position="${position}"><ds-status-label slot="label" color="success">Bestseller</ds-status-label><ds-card-content>Text</ds-card-content></ds-card></div>`,
+      )
+
+      await new DsCard(page.locator('ds-card')).assertLabelOnTopEdge(page.locator('ds-status-label'), position)
+    })
+  }
+
+  test('slot="label" is left by default', async ({ page }) => {
+    await page.mount(
+      `<div style="width: 400px"><ds-card><ds-tag slot="label">Gut zu wissen</ds-tag><ds-card-content>Text</ds-card-content></ds-card></div>`,
+    )
+
+    await new DsCard(page.locator('ds-card')).assertLabelOnTopEdge(page.locator('ds-tag'), 'left')
   })
 })
 
@@ -323,14 +461,14 @@ test.describe('colored surface', () => {
       page.locator(id).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim(), prop)
 
     await expect.poll(() => read('#divider', '--_divider-color')).toBe(primary)
-    await expect.poll(() => read('#colored-item', '--_list-item-border-color-base')).toBe(primary)
+    await expect.poll(() => read('#colored-item', '--_list-item-border-color')).toBe(primary)
     await expect.poll(() => read('#css-item', '--_list-item-border-color')).toBe(primary)
     await expect.poll(() => read('#row', '--_accordion-list-color-border-base')).toBe(primary)
     // explicit colors and the plain page keep their own
     await expectSameComputedStyle(page.locator('#divider-secondary'), page.locator('#ref-secondary'), [
       '--_divider-color',
     ])
-    await expect.poll(() => read('#plain-item', '--_list-item-border-color-base')).not.toBe(primary)
+    await expect.poll(() => read('#plain-item', '--_list-item-border-color')).not.toBe(primary)
   })
 
   test('should keep the default look in a white card inside a colored card', async ({ page }) => {

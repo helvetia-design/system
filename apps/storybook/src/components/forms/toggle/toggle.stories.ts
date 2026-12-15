@@ -58,6 +58,15 @@ export const DisabledHtml = Story({
 })
 DisabledHtml.storyName = '🌍 Disabled'
 
+export const Readonly = Story({
+  args: {
+    readonly: true,
+    checked: true,
+    slot: 'Receive policy documents by email',
+  },
+})
+Readonly.storyName = '🧩 Readonly'
+
 export const Invalid = Story({
   args: {
     invalid: true,

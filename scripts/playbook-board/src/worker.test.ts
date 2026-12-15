@@ -33,6 +33,7 @@ test('answers every session board of the focused workspace, newest first, and cl
 
   await worker.emit('workspace.changed', { context: null })
   assert.deepEqual(worker.posts.at(-1), { event: 'board.changed', payload: { boards: [] } })
+  assert.ok(worker.posts.some(p => p.event === 'focus.changed'))
   assert.deepEqual(worker.refusals, [])
   await worker.deactivate()
 })
@@ -125,9 +126,9 @@ test('action.launch uses the variant skill and the issue as argument for a PR re
   const { host } = launchSetup()
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
-    await worker.request('action.launch', { action: 'review-pr', variant: 'ci', issue: '#42' })
+    await worker.request('action.launch', { action: 'review-pr', variant: 'rescue', issue: '#42' })
     assert.deepEqual(host.callsOf('agent.launch'), [
-      { workspaceId: 'w1', agent: 'claude', prompt: '/ds-ci-triage #42' },
+      { workspaceId: 'w1', agent: 'claude', prompt: '/ds-rescue-pr #42' },
     ])
   } finally {
     await worker.deactivate()
@@ -200,6 +201,32 @@ test('action.launch takes a new component as free text, such as a URL', async ()
   }
 })
 
+test('script.run posts a GitHub comment on the PR in a terminal, the components whitelisted', async () => {
+  const { host } = launchSetup()
+  const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
+  try {
+    for (const arg of ['; rm -rf /', "button' && x", 'button $(id)', 'Button', 'button\n/snapshot'])
+      await assert.rejects(worker.request('script.run', { id: 'update-screenshots', arg }), arg)
+    await worker.request('script.run', { id: 'snapshot' })
+    await worker.request('script.run', { id: 'preview' })
+    await worker.request('script.run', { id: 'update-screenshots' })
+    await worker.request('script.run', { id: 'update-screenshots', arg: ' button, popup --all ' })
+    await worker.request('script.run', { id: 'update-screenshots', arg: 'ds-button,ds-input-text' })
+    assert.deepEqual(
+      (host.callsOf('terminal.create') as { command: string }[]).map(c => c.command),
+      [
+        "gh pr comment --body '/snapshot'",
+        "gh pr comment --body '/preview'",
+        "gh pr comment --body '/update-screenshots'",
+        "gh pr comment --body '/update-screenshots button, popup --all'",
+        "gh pr comment --body '/update-screenshots button,input-text'",
+      ],
+    )
+  } finally {
+    await worker.deactivate()
+  }
+})
+
 test('script.run starts only catalog scripts in a terminal, then focuses and stops it', async () => {
   const { host } = launchSetup()
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
@@ -257,7 +284,7 @@ test('setup.status reports versions, tools and plugins; synced plugins count as 
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
     const { version, checks } = await worker.request('setup.status')
-    assert.equal(version, '0.3.0')
+    assert.equal(version, '0.4.0')
     const state = Object.fromEntries(checks.map(c => [c.id, c.state]))
     assert.equal(state.node, 'ok')
     assert.equal(state.pnpm, 'missing')
@@ -347,29 +374,20 @@ test('the panel check flags repo changes since install by content hash, even wit
   }
 })
 
-test('script.run starts a skill in a Claude session, with a picked run, and checks its input', async () => {
-  const { host, root } = launchSetup()
-  mkdirSync(join(root, '.playbook', 'boards'), { recursive: true })
-  writeFileSync(join(root, '.playbook', 'boards', 's1.json'), JSON.stringify(board))
+test('script.run starts a skill in a Claude session and checks its input', async () => {
+  const { host } = launchSetup()
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
-    await assert.rejects(worker.request('script.run', { id: 'a11y-audit' })) // component required
-    await assert.rejects(worker.request('script.run', { id: 'a11y-audit', arg: 'ds-card\n/ds-remove ds-card' }))
-    await assert.rejects(worker.request('script.run', { id: 'retro', arg: '4' })) // run required
-    await assert.rejects(worker.request('script.run', { id: 'retro', arg: '4', run: '../secret' }))
-    await assert.rejects(worker.request('script.run', { id: 'retro', arg: '4', run: 'nope' }))
+    await assert.rejects(
+      worker.request('script.run', { id: 'ponytail-audit', arg: 'packages/core\n/ds-remove ds-card' }),
+    )
     assert.deepEqual(host.callsOf('agent.launch'), [])
 
-    await worker.request('script.run', { id: 'a11y-audit', arg: ' ds-card ' })
-    await worker.request('script.run', { id: 'retro', arg: '4', run: 's1' })
-    await worker.request('script.run', { id: 'ci-visual-review' })
+    await worker.request('script.run', { id: 'ponytail-audit', arg: ' packages/core ' })
+    await worker.request('script.run', { id: 'ci-fix' })
     assert.deepEqual(
       (host.callsOf('agent.launch') as { prompt: string }[]).map(c => c.prompt),
-      [
-        '/ds-a11y-audit ds-card',
-        "/ds-retro 4\nRun: session s1, board file .playbook/boards/s1.json. Use it, not this session's board.",
-        '/ds-ci-visual-review',
-      ],
+      ['/ponytail:ponytail-audit packages/core', '/ds-ci-fix'],
     )
     assert.deepEqual(host.callsOf('terminal.create'), [])
   } finally {

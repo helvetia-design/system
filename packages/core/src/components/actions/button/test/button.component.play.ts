@@ -1,5 +1,6 @@
 import { BUTTON_COLORS } from '../button.interfaces'
 import {
+  DsBadge,
   DsButton,
   DsPage,
   expect,
@@ -460,6 +461,43 @@ test.describe('component', () => {
   })
 })
 
+test.describe('label wrapper', () => {
+  test('stays a plain inline span without a badge, so no-wrap ellipsis keeps working', async ({ page }) => {
+    await page.mount(
+      `<div style="width: 120px"><ds-button no-wrap>Kfz-Haftpflichtversicherungsbeitragsrueckerstattung</ds-button></div>`,
+    )
+
+    await expect(page.locator('ds-button [part="label"]')).not.toHaveCSS('display', 'flex')
+  })
+
+  test('becomes a flex row once a badge is slotted', async ({ page }) => {
+    await page.mount(`<ds-button>Inbox<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-button>`)
+
+    await expect(page.locator('ds-button [part="label"]')).toHaveCSS('display', 'flex')
+  })
+})
+
+test.describe('inline badge', () => {
+  // seam 15
+  test('a badge without color sits inline after the label and is tinted', async ({ page }) => {
+    await page.mount(`<ds-button>Inbox<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-button>`)
+    const badge = new DsBadge(page.locator('ds-badge'))
+
+    await badge.assertInlineIn(page.locator('ds-button'))
+    await badge.assertTinted()
+  })
+
+  test('color="danger" keeps the solid badge', async ({ page }) => {
+    await page.mount(
+      `<ds-button>Inbox<ds-badge size="sm" color="danger" value="3" label="3 unread"></ds-badge></ds-button>`,
+    )
+    const badge = new DsBadge(page.locator('ds-badge'))
+
+    await badge.assertInlineIn(page.locator('ds-button'))
+    await badge.assertSolid()
+  })
+})
+
 test.describe('disabledInteractive', () => {
   test('should stay focusable and announce as disabled but not activate', async ({ page }) => {
     await page.mount(`
@@ -527,6 +565,30 @@ test.describe('setFocus', () => {
 
     await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => el.setFocus())
     await expect(page.locator('ds-button button')).toBeFocused()
+  })
+})
+
+// Overlays and focus traps return focus with the native trigger.focus(), so the host must hand it on.
+test.describe('host focus()', () => {
+  test('should focus the native button', async ({ page }) => {
+    await page.mount(`<ds-button>Open</ds-button>`)
+    await page.locator('ds-button').evaluate((el: HTMLElement) => el.focus())
+    await expect(page.locator('ds-button button')).toBeFocused()
+  })
+
+  test('should focus the native link', async ({ page }) => {
+    await page.mount(`<ds-button href="#x">Open</ds-button>`)
+    await page.locator('ds-button').evaluate((el: HTMLElement) => el.focus())
+    await expect(page.locator('ds-button a')).toBeFocused()
+  })
+
+  test('should not take focus when disabled', async ({ page }) => {
+    await page.mount(`<ds-button disabled>Open</ds-button>`)
+    const focused = await page.locator('ds-button').evaluate((el: HTMLElement) => {
+      el.focus()
+      return document.activeElement !== document.body
+    })
+    expect(focused).toBe(false)
   })
 })
 

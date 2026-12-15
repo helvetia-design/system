@@ -18,7 +18,6 @@ vite.config.ts.**.mjs
 .playwright-mcp
 Base.tokens.json.backup
 debug.js
-*.token-check.md
 docs/plans/components/
 docs/plans/github/
 docs/plans/scout/
@@ -160,7 +159,7 @@ docs/superpowers
 # Playbook status board (scripts/playbook-board)
 .playbook
 
-# Downloaded CI Playwright reports (ds-ci-visual-review skill)
+# Downloaded CI Playwright reports (ds-ci-fix skill)
 .ci-reports
 
 # Local clone, not part of the repo

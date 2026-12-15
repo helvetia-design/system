@@ -20,7 +20,7 @@ the measurements triage (6) are presented **once for the whole family** (`conven
 ## References
 
 - [`examples/mapping-file-format.md`](examples/mapping-file-format.md) — mapping-file schema
-- `REFERENCE.md` — Prerequisites section
+- `SKILL.md` → "Prerequisites"
 - `scripts/figma-sync/lib/css-token-lookup.mjs` — local CSS-var → token path resolver
 - `packages/styles/src/scss/mixins/breakpoint.mixin.scss` — full breakpoint mixin set, for detecting responsive bindings
 - `conventions/measurements.md` — groups and rules for the measurements triage (step 6)
@@ -102,14 +102,14 @@ the measurements triage (6) are presented **once for the whole family** (`conven
      `🔗 Alias/🔤 Text/Color/Primary` for color, `📱 Device/🔤 Text/Size/Base/Device` for size (from
      the `Design Responsive Tokens` collection, mode-based), `🔗 Alias/🔤 Text/LetterSpacing/Text`
      for letter-spacing, `🔗 Alias/🔤 Text/TextDecoration/None` for decoration (which of these the
-     Plugin API can bind: `PHASE-3-BUILD.md` → "Text property bindings") — and flag these as inherited-context
+     Plugin API can bind: `PHASE-3-BUILD-DEFAULT.md` → "Text property bindings") — and flag these as inherited-context
      bindings, not literal bindings to something the component's own code sets. Never leave an
      attribute unbound/assumed because the component's SCSS doesn't mention it.
 4. Identify any **nested component** usage (e.g. `<ds-icon>` inside `ds-button`'s render) — an
    independent DS component from another family. For
    each one, read its `<child>.figma.md` and pull the default set's `figmaComponentKey` (first
    entry of `sets:`). If missing,
-   stop per `REFERENCE.md`'s Prerequisites section above. **Sub-components are not nested components
+   stop per `SKILL.md` → "Prerequisites". **Sub-components are not nested components
    here:** record them as `nested:` entries with `subComponent: true` and `relation`, key `null`
    until Phase 3 builds them — never a hard stop. Also record each code `@slot` that takes
    sub-component instances under `slots:` (default fill proposed in Phase 2;
@@ -123,7 +123,7 @@ the measurements triage (6) are presented **once for the whole family** (`conven
    "Icon slots in a parent component"): record the code prop driving it, its color source per variant and state (as `colorSource`,
    `examples/mapping-file-format.md`), whether `ds-brand-icon`
    can fill the same slot, and how code sets its `size` and color.
-   - 4a. **Variations** (`PHASE-3-BUILD.md` → "Variations"). For every render-guarded part
+   - 4a. **Variations** (`PHASE-3-BUILD-SET.md` → "Variations"). For every render-guarded part
      (`hasValue(x) && …`, a `show*` boolean), record its `show <name>` boolean and its
      **dependent axes**: the axes whose CSS only applies while the part exists (e.g.
      `.label-bottom` selectors → `label position`). Only booleans that default to `false` get
@@ -143,13 +143,18 @@ the measurements triage (6) are presented **once for the whole family** (`conven
    resolve it to the matching **token name** — the name is the same in the repo and in the
    Foundation library (`figma.config.json` → `foundationLibraryFileKey`), so it's the link Phase 3
    binds by. Resolve it locally, no Figma call needed for the common case.
+   **Resolved once:** `ds-figma-map` → "Resolve tokens" runs the lookup for every variable in one
+   call and writes `variableId` and `libraryKey` into `<name>.figma.md`'s `tokens:`. Take every
+   value recorded there; look up only the CSS vars the mapping file does not have yet, again in
+   one call.
    - **Resolve with `scripts/figma-sync/lib/css-token-lookup.mjs`** (pure Node, no Figma call):
      ```bash
      node scripts/figma-sync/lib/css-token-lookup.mjs packages/tokens/tokens/Base.tokens.json \
        --var --ds-spinner-circle-primary-background \
        --var --ds-spinner-logo-size-md
      ```
-     Pass every `--ds-*` var found in the component's SCSS as its own `--var`. Each result is
+     Pass every `--ds-*` var found in the component's SCSS as its own `--var`, all in one call
+     (`ds-figma-map` → "Resolve tokens" has the one-liner that collects them). Each result is
      `null` (no token exists under that name — see the hard-stop rule below) or
      `{ path, cssVar, variableId, figmaScopes, type, description }`. The Figma variable name is
      `path` joined with `/` (`🔗 Alias/🔤 Text/Color/Primary`) — write it into `<name>.figma.md`'s
@@ -236,7 +241,9 @@ Tokens` collection has exactly those three. Any other mixin (`desktop-lg`, `desk
      mid-build.
 6. **Measurements triage** — decide which sizes Phase 8's "📏 Measurements" section shows. Rules:
    `conventions/measurements.md`. Numbers come from the browser, groups come from the SCSS.
-   - 6a. **Measure.** The dev server is the playbook's (`pnpm start:test`, port 4000): never
+   **Measured once:** when `<name>.figma.md` already has `measurements:` from `ds-figma-map` →
+   "Measure and triage", use them; measure only an option or part the file does not have.
+   - 6a. **Measure.** The dev server is the playbook's (`pnpm start:test`, port 4000, `DS_PORT` overrides): never
      start or stop it; none running → `BLOCKED`. Open the component's `test/*.visual.html`. For every option of the table axis (one element each; default
      values for every other prop), read the host and every `[part]` in its `shadowRoot`:
      ```js

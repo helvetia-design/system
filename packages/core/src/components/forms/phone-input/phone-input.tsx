@@ -31,6 +31,8 @@ import {
   isEndKey,
   isTabKey,
   setFormValue,
+  setFormValidity,
+  isEmptyValue,
 } from '@utils'
 import { Field, FieldInterface } from '../input/field.util'
 import { INPUT_COLORS, InputColor } from '../input/input.interfaces'
@@ -293,6 +295,14 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   }
 
   componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: isEmptyValue(this.value),
+      anchor: this.inputEl,
+    })
+
     if (this.pendingCaret !== null && this.inputEl) {
       try {
         this.inputEl.setSelectionRange(this.pendingCaret, this.pendingCaret)
@@ -804,6 +814,7 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         inputId="input"

@@ -124,7 +124,7 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
   @include typo.local(select-option, 'select-option-typo');
   @include vars.local(select-option-selected-font-weight, var(--ds-select-option-weight-selected));
   @include typo.local(select-optgroup, 'select-optgroup-typo');
-  @include typo.local(select-tag, 'select-chip-typo');
+  @include typo.local(select-tag, 'tag-size-base-label-typo');
   @include typo.local(drawer-title, 'drawer-title-typo');
   @include vars.local(drawer-title-color, var(--ds-drawer-title-color));
 
@@ -155,8 +155,9 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
   @include vars.local(select-icon-hover-color, var(--ds-select-icon-color-hover));
   @include vars.local(select-icon-active-color, var(--ds-select-icon-color-active));
 
-  @include vars.local(select-tag-background-color, var(--ds-select-chip-color-background));
-  @include vars.local(select-tag-text-color, var(--ds-select-chip-color-text));
+  @include vars.local(select-tag-background-color, var(--ds-tag-grey-color-background));
+  @include vars.local(select-tag-text-color, var(--ds-tag-grey-color-text));
+  @include vars.local(select-tag-hover-background-color, var(--ds-tag-count-grey-color-background));
 
   @include vars.local(select-checkbox-border-color, var(--ds-select-checkbox-color-border-base));
   @include vars.local(select-checkbox-selected-background-color, var(--ds-select-checkbox-color-background-selected));
@@ -291,10 +292,12 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
     // standard disabled-tag look (dark-grey fill, white text) and drop the delete button
     // entirely — there's nothing to remove while the control is disabled.
     .ss-values .ss-value {
-      background-color: var(--ds-select-chip-disabled-color-background);
+      // delete button is gone, so the end padding comes from the chip itself
+      padding-inline-end: var(--ds-tag-size-base-padding-x);
+      background-color: var(--ds-tag-disabled-color-background);
 
       .ss-value-text {
-        color: var(--ds-select-chip-disabled-color-text);
+        color: var(--ds-tag-disabled-color-text);
       }
 
       .ss-value-delete {
@@ -580,16 +583,24 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
     }
   }
 
+  // Same look as ds-tag: fixed height, tag radius, flush close segment at the end
   .ss-main .ss-values .ss-value {
     @include unselectable();
 
-    padding-block: var(--ds-select-chip-size-sm-padding-y);
-    padding-inline: var(--ds-select-chip-size-sm-padding-x);
-    border-radius: var(--ds-select-chip-radius);
+    box-sizing: border-box;
+    align-items: stretch;
+    gap: var(--ds-tag-size-base-gap);
+    height: var(--ds-tag-size-base-height);
+    padding: 0;
+    padding-inline-start: var(--ds-tag-size-base-padding-x);
+    border-radius: var(--ds-tag-size-base-radius);
+    overflow: hidden;
 
     background-color: var(--_select-tag-background-color);
 
     .ss-value-text {
+      display: flex;
+      align-items: center;
       color: var(--_select-tag-text-color);
       @include typo.apply(select-tag);
       padding: 0;
@@ -598,12 +609,19 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
     .ss-value-delete {
       @include close-mx.style('&');
 
-      --close-size-icon: 20px;
+      --close-size-icon: var(--ds-tag-size-base-close-icon);
+      --close-p: 0px;
       --close-color-focus: var(--_select-focus-ring-color);
+      --close-color-background: transparent; // ds-token-check: intentional
+      --close-color-background-hover: var(--_select-tag-hover-background-color);
+      --close-color-background-active: var(--_select-tag-hover-background-color);
 
-      margin: 0 calc(-1 * var(--ds-select-chip-delete-margin-end)) 0 var(--ds-select-chip-delete-margin-start);
-      padding: 0;
-      box-sizing: border-box;
+      box-sizing: content-box;
+      align-self: stretch;
+      height: auto;
+      margin: 0;
+      padding: 0 var(--ds-tag-count-padding-x);
+      border-radius: var(--ds-tag-size-base-radius);
 
       svg {
         display: none;
