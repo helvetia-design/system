@@ -49,14 +49,6 @@ const TEXT_ENTRY_TRIGGERS = 'input:not([type=button],[type=submit],[type=reset],
 /**
  * Menu displays a list of actions in an overlay anchored to a trigger element.
  *
- * Trigger wiring:
- *   Declarative  — add `data-menu="<id>"` to any trigger element and set the matching `id` on the menu.
- *   Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.
- *
- * A nested `<ds-menu slot="submenu">` inside a `ds-menu-item` becomes a submenu that opens to the side.
- *
- * On touch viewports (< 1024 px) the menu opens in a bottom ds-drawer instead (ADR 0041).
- *
  * @slot - The menu items: `ds-menu-item` elements, optionally separated by `ds-divider`.
  * @part menu - The floating menu panel.
  */

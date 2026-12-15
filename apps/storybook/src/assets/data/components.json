@@ -44745,9 +44745,9 @@
     {
       "fileName": "menu.tsx",
       "tag": "ds-menu",
-      "overview": "Menu displays a list of actions in an overlay anchored to a trigger element.\n\nTrigger wiring:\n  Declarative  — add `data-menu=\"<id>\"` to any trigger element and set the matching `id` on the menu.\n  Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.\n\nA nested `<ds-menu slot=\"submenu\">` inside a `ds-menu-item` becomes a submenu that opens to the side.\n\nOn touch viewports (< 1024 px) the menu opens in a bottom ds-drawer instead (ADR 0041).",
+      "overview": "Menu displays a list of actions in an overlay anchored to a trigger element.",
       "usage": {},
-      "docs": "Menu displays a list of actions in an overlay anchored to a trigger element.\n\nTrigger wiring:\n  Declarative  — add `data-menu=\"<id>\"` to any trigger element and set the matching `id` on the menu.\n  Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.\n\nA nested `<ds-menu slot=\"submenu\">` inside a `ds-menu-item` becomes a submenu that opens to the side.\n\nOn touch viewports (< 1024 px) the menu opens in a bottom ds-drawer instead (ADR 0041).",
+      "docs": "Menu displays a list of actions in an overlay anchored to a trigger element.",
       "docsTags": [
         {
           "name": "slot",
