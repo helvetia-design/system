@@ -70,3 +70,13 @@ test.describe('a11y — open', () => {
     await a11y('ds-menu')
   })
 })
+
+test.describe('a11y — touch drawer', () => {
+  test('open', async ({ page, a11y }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await page.mount(BASIC)
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await page.locator('ds-menu ds-drawer dialog[open]').waitFor()
+    await a11y('ds-menu')
+  })
+})

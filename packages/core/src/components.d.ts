@@ -2144,6 +2144,7 @@ export namespace Components {
      *   Declarative  — add `data-menu="<id>"` to any trigger element and set the matching `id` on the menu.
      *   Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.
      * A nested `<ds-menu slot="submenu">` inside a `ds-menu-item` becomes a submenu that opens to the side.
+     * On touch viewports (< 1024 px) the menu opens in a bottom ds-drawer instead (ADR 0041).
      */
     interface DsMenu {
         /**
@@ -5002,6 +5003,7 @@ declare global {
      *   Declarative  — add `data-menu="<id>"` to any trigger element and set the matching `id` on the menu.
      *   Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.
      * A nested `<ds-menu slot="submenu">` inside a `ds-menu-item` becomes a submenu that opens to the side.
+     * On touch viewports (< 1024 px) the menu opens in a bottom ds-drawer instead (ADR 0041).
      */
     interface HTMLDsMenuElement extends Components.DsMenu, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsMenuElementEventMap>(type: K, listener: (this: HTMLDsMenuElement, ev: DsMenuCustomEvent<HTMLDsMenuElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -7979,6 +7981,7 @@ declare namespace LocalJSX {
      *   Declarative  — add `data-menu="<id>"` to any trigger element and set the matching `id` on the menu.
      *   Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.
      * A nested `<ds-menu slot="submenu">` inside a `ds-menu-item` becomes a submenu that opens to the side.
+     * On touch viewports (< 1024 px) the menu opens in a bottom ds-drawer instead (ADR 0041).
      */
     interface DsMenu {
         /**
@@ -11337,6 +11340,7 @@ declare module "@stencil/core" {
              *   Declarative  — add `data-menu="<id>"` to any trigger element and set the matching `id` on the menu.
              *   Programmatic — set the `trigger` property to an HTMLElement; call `present()` / `dismiss()`.
              * A nested `<ds-menu slot="submenu">` inside a `ds-menu-item` becomes a submenu that opens to the side.
+             * On touch viewports (< 1024 px) the menu opens in a bottom ds-drawer instead (ADR 0041).
              */
             "ds-menu": LocalJSX.IntrinsicElements["ds-menu"] & JSXBase.HTMLAttributes<HTMLDsMenuElement>;
             /**

@@ -577,7 +577,7 @@ test.describe('pointer and keyboard highlight', () => {
 
   test('keyboard navigation that scrolls the list under a resting mouse keeps focus', async ({ page }) => {
     const longItems = Array.from({ length: 30 }, (_, i) => `<ds-menu-item>Item ${i + 1}</ds-menu-item>`).join('')
-    await page.setViewportSize({ width: 320, height: 480 })
+    await page.setViewportSize({ width: 1280, height: 480 })
     await page.mount(`
       <button id="trigger" data-menu="menu">Open</button>
       <ds-menu id="menu" label="Long">${longItems}</ds-menu>
@@ -599,7 +599,7 @@ test.describe('long content', () => {
   const LONG_ITEMS = Array.from({ length: 30 }, (_, i) => `<ds-menu-item>Item ${i + 1}</ds-menu-item>`).join('')
 
   test('a menu taller than the viewport stays inside it', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 480 })
+    await page.setViewportSize({ width: 1280, height: 480 })
     await page.mount(`
       <button id="trigger" data-menu="menu">Open</button>
       <ds-menu id="menu" label="Long">${LONG_ITEMS}</ds-menu>
@@ -618,7 +618,7 @@ test.describe('long content', () => {
   })
 
   test('the last item of a long menu can be reached with the keyboard', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 480 })
+    await page.setViewportSize({ width: 1280, height: 480 })
     await page.mount(`
       <button id="trigger" data-menu="menu">Open</button>
       <ds-menu id="menu" label="Long">${LONG_ITEMS}</ds-menu>
@@ -811,7 +811,7 @@ test.describe('open animation', () => {
   })
 
   test('unfolds from its bottom edge when it flips above the trigger', async ({ page }) => {
-    await page.setViewportSize({ width: 600, height: 400 })
+    await page.setViewportSize({ width: 1280, height: 400 })
     await mountMenu(page, '<div style="height: 360px"></div>')
     const menu = new DsMenu(page.locator('ds-menu'))
     await page.locator('#trigger').click()

@@ -1,9 +1,11 @@
-import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, Watch } from '@stencil/core'
+import { Component, Element, Event, EventEmitter, h, Host, Listen, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
 import {
   byTagName,
   directChildren,
+  DsBreakpoints,
+  ListenToBreakpoints,
   Logger,
   type LogInstance,
   OneOf,
@@ -53,6 +55,8 @@ const TEXT_ENTRY_TRIGGERS = 'input:not([type=button],[type=submit],[type=reset],
  *
  * A nested `<ds-menu slot="submenu">` inside a `ds-menu-item` becomes a submenu that opens to the side.
  *
+ * On touch viewports (< 1024 px) the menu opens in a bottom ds-drawer instead (ADR 0041).
+ *
  * @slot - The menu items: `ds-menu-item` elements, optionally separated by `ds-divider`.
  * @part menu - The floating menu panel.
  */
@@ -68,6 +72,7 @@ export class Menu implements DsComponentInterface {
   private lastPointerY: number | undefined = undefined
   private pendingFocus: MenuFocusTarget = 'first'
   private popupEl: HTMLDsPopupElement | undefined
+  private drawerEl: HTMLDsDrawerElement | undefined
   private typeahead = ''
   private typeaheadTimer: ReturnType<typeof setTimeout> | undefined = undefined
 
@@ -79,6 +84,8 @@ export class Menu implements DsComponentInterface {
   }
 
   @Element() el!: HTMLStencilElement
+
+  @State() isTouch = false
 
   /**
    * PUBLIC PROPERTY API
@@ -174,6 +181,13 @@ export class Menu implements DsComponentInterface {
    * PUBLIC LISTENERS
    * ─────────────────────────────────────────────────────
    */
+
+  @ListenToBreakpoints()
+  listenToBreakpoint(breakpoints: DsBreakpoints): void {
+    const wasTouch = this.isTouch
+    this.isTouch = breakpoints.touch
+    if (wasTouch !== this.isTouch) this.open = false
+  }
 
   @Listen('click', { target: 'document' })
   listenToDocumentClick(ev: MouseEvent): void {
@@ -386,6 +400,22 @@ export class Menu implements DsComponentInterface {
 
   private wireTrigger(): void {
     if (this.popupEl) this.popupEl.trigger = this.resolvedTrigger
+    if (this.isTouch) this.setTriggerExpanded(this.open)
+  }
+
+  // ds-popup keeps the trigger's aria in sync; ds-drawer has no trigger, so the menu does it.
+  private setTriggerExpanded(expanded: boolean): void {
+    const trigger = this.resolvedTrigger
+    if (!trigger) return
+    trigger.setAttribute('aria-haspopup', 'dialog')
+    trigger.setAttribute('aria-expanded', String(expanded))
+  }
+
+  // ds-drawer events carry no detail: re-emit them as the menu's own, with the trigger.
+  private relayDrawerEvent(ev: CustomEvent, emitter: EventEmitter<MenuPresentDetail>, expanded?: boolean): void {
+    ev.stopPropagation()
+    if (expanded !== undefined) this.setTriggerExpanded(expanded)
+    emitter.emit({ trigger: this.resolvedTrigger })
   }
 
   /** A slotted ds-divider separates groups of items and is announced as such. */
@@ -396,13 +426,13 @@ export class Menu implements DsComponentInterface {
   }
 
   private runPresent(): void {
-    void this.popupEl?.present()
+    void (this.isTouch ? this.drawerEl : this.popupEl)?.present()
   }
 
   private runDismiss(): void {
     clearTimeout(this.hoverTimer)
     this.items.forEach(item => void item.closeSubmenu())
-    void this.popupEl?.dismiss()
+    void (this.isTouch ? this.drawerEl : this.popupEl)?.dismiss()
   }
 
   private moveFocus(delta: number): void {
@@ -435,19 +465,36 @@ export class Menu implements DsComponentInterface {
   render() {
     return (
       <Host>
-        <ds-popup
-          ref={el => (this.popupEl = el as HTMLDsPopupElement)}
-          backdropDismiss={!this.submenu}
-          exportparts="panel: menu"
-          label={this.label}
-          offset={this.submenu ? 0 : this.offset}
-          panelRole="menu"
-          placement={this.submenu ? 'right-start' : this.placement}
-        >
-          <div class="list">
-            <slot />
-          </div>
-        </ds-popup>
+        {this.isTouch ? (
+          <ds-drawer
+            ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
+            closable={false}
+            backdropDismiss
+            label={this.label}
+            onDsWillPresent={ev => this.relayDrawerEvent(ev, this.dsWillPresent, true)}
+            onDsDidPresent={ev => this.relayDrawerEvent(ev, this.dsDidPresent)}
+            onDsWillDismiss={ev => this.relayDrawerEvent(ev, this.dsWillDismiss, false)}
+            onDsDidDismiss={ev => this.relayDrawerEvent(ev, this.dsDidDismiss)}
+          >
+            <div class="list" role="menu" aria-label={this.label || undefined}>
+              <slot />
+            </div>
+          </ds-drawer>
+        ) : (
+          <ds-popup
+            ref={el => (this.popupEl = el as HTMLDsPopupElement)}
+            backdropDismiss={!this.submenu}
+            exportparts="panel: menu"
+            label={this.label}
+            offset={this.submenu ? 0 : this.offset}
+            panelRole="menu"
+            placement={this.submenu ? 'right-start' : this.placement}
+          >
+            <div class="list">
+              <slot />
+            </div>
+          </ds-popup>
+        )}
       </Host>
     )
   }
