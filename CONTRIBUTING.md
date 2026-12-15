@@ -175,7 +175,7 @@ A playbook run shows its progress live in the Design System panel in Orca's righ
 
 ```bash
 pnpm orca:install   # installs and approves this checkout's copy; also runs on `pnpm install`
-orca plugin open playbook-board
+orca plugin open local.playbook-board
 ```
 
 Orca keeps one `local.playbook-board` slot for all worktrees: the last install wins. When the plugin changes, or the panel disappears, run `pnpm orca:install` again. For local plugin work, use `orca plugin dev load` (see [scripts/playbook-board/README.md](scripts/playbook-board/README.md)).
