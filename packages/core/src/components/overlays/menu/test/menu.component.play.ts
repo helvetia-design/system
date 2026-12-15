@@ -440,6 +440,26 @@ test.describe('keyboard navigation', () => {
     await menu.assertToBeOpen()
   })
 
+  test('a ds-button trigger announces the open state and turns its caret', async ({ page }) => {
+    await page.mount(`
+      <ds-button icon-right="caret-down" data-menu="menu">Save</ds-button>
+      <ds-menu id="menu" label="Save options">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    const caret = page.locator('ds-button ds-icon[part="icon-right"]')
+    await expect(page.getByRole('button', { name: 'Save', expanded: false })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Save' }).click()
+    await menu.assertToBeOpen()
+    await expect(page.getByRole('button', { name: 'Save', expanded: true })).toBeVisible()
+    await expect(caret).toHaveClass(/turn-caret-down/)
+
+    await page.keyboard.press('Escape')
+    await menu.assertToBeClosed()
+    await expect(page.getByRole('button', { name: 'Save', expanded: false })).toBeVisible()
+    await expect(caret).not.toHaveClass(/turn-caret-down/)
+  })
+
   test('selecting an item with Enter closes the menu and returns focus to the trigger', async ({ page }) => {
     await page.mount(`
       <button id="trigger" data-menu="menu">Open</button>

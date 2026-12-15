@@ -77,6 +77,9 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   @State() language: DsLanguage = defaultConfig.language
   @State() announcement = ''
   @State() hasBadge = false
+  @State() private expanded: boolean | undefined = undefined
+
+  private expandedObserver?: MutationObserver
 
   /**
    * PUBLIC PROPERTY API
@@ -333,6 +336,18 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  connectedCallback() {
+    this.updateExpanded()
+    if (typeof MutationObserver === 'undefined') return
+    this.expandedObserver = new MutationObserver(() => this.updateExpanded())
+    this.expandedObserver.observe(this.el, { attributes: true, attributeFilter: ['aria-expanded'] })
+  }
+
+  disconnectedCallback() {
+    this.expandedObserver?.disconnect()
+    this.expandedObserver = undefined
+  }
+
   componentWillLoad() {
     this.hasBadge = this.hasSlottedBadge()
 
@@ -430,6 +445,16 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       this.inheritAttributes['aria-label'] ||
       (text ? undefined : this.a11yTitle || this.inheritAttributes['title'])
     )
+  }
+
+  private updateExpanded() {
+    const value = this.el.getAttribute('aria-expanded')
+    this.expanded = value === null ? undefined : value === 'true'
+  }
+
+  // Only carets turn with aria-expanded: a plus would turn into an "×".
+  private iconTurns(name: string): boolean {
+    return this.iconTurn || (!!this.expanded && name.startsWith('caret-'))
   }
 
   // a square button has no text, so without a name it is announced as just "button"
@@ -558,6 +583,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       'aria-controls': this.a11yControls || this.inheritAttributes['aria-controls'],
       'aria-current': this.a11yCurrent || undefined,
       'aria-haspopup': this.a11yHaspopup || this.inheritAttributes['aria-haspopup'],
+      'aria-expanded': this.expanded === undefined ? undefined : String(this.expanded),
       'aria-describedby': this.a11yDescription ? 'description' : undefined,
     }
 
@@ -611,7 +637,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
               part="icon"
               name={this.icon}
               size={size}
-              turn={this.iconTurn}
+              turn={this.iconTurns(this.icon)}
               inverted={this.isIconInverted}
             />
           ) : (
@@ -626,7 +652,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
               part="icon-right"
               name={this.iconRight}
               size={size}
-              turn={this.iconTurn}
+              turn={this.iconTurns(this.iconRight)}
               inverted={this.isIconInverted}
             />
           ) : (

@@ -16,7 +16,7 @@ const meta: Meta<Args> = {
   },
   ...withRender(
     ({ ...args }) => `
-<ds-button data-menu="menu-story">Save</ds-button>
+<ds-button icon-right="caret-down" data-menu="menu-story">Save</ds-button>
 <ds-menu id="menu-story" label="Save options" ${props(args, tag)}>
   <ds-menu-item value="close">Save and close</ds-menu-item>
   <ds-menu-item value="new">Save and add new item</ds-menu-item>
@@ -32,7 +32,7 @@ export const Menu = Story({
   args: {},
   ...withRender(
     ({ ...args }) => `
-<ds-button data-menu="menu-story">Save</ds-button>
+<ds-button icon-right="caret-down" data-menu="menu-story">Save</ds-button>
 <ds-menu id="menu-story" label="Save options" ${props(args, tag)}>
   <ds-menu-item value="close">Save and close</ds-menu-item>
   <ds-menu-item value="new">Save and add new item</ds-menu-item>
@@ -45,7 +45,7 @@ export const RichContent = Story({
   args: { label: 'Edit actions' },
   ...withRender(
     ({ label, ...args }) => `
-<ds-button data-menu="menu-rich">Edit</ds-button>
+<ds-button icon-right="caret-down" data-menu="menu-rich">Edit</ds-button>
 <ds-menu id="menu-rich" label="${label}" ${props(args, tag)}>
   <ds-menu-item value="copy">
     <ds-icon name="copy" size="sm" slot="start"></ds-icon>
@@ -71,7 +71,7 @@ export const Links = Story({
   args: { label: 'Navigation' },
   ...withRender(
     ({ label, ...args }) => `
-<ds-button data-menu="menu-links">Go to</ds-button>
+<ds-button icon-right="caret-down" data-menu="menu-links">Go to</ds-button>
 <ds-menu id="menu-links" label="${label}" ${props(args, tag)}>
   <ds-menu-item href="https://www.helvetia.com" target="_blank">helvetia.com</ds-menu-item>
   <ds-menu-item href="#anchor">This page</ds-menu-item>
@@ -84,7 +84,7 @@ export const Submenu = Story({
   args: { label: 'Insert' },
   ...withRender(
     ({ label, ...args }) => `
-<ds-button data-menu="menu-tree">Insert</ds-button>
+<ds-button icon-right="caret-down" data-menu="menu-tree">Insert</ds-button>
 <ds-menu id="menu-tree" label="${label}" ${props(args, tag)}>
   <ds-menu-item value="text">Text block</ds-menu-item>
   <ds-menu-item>
@@ -105,7 +105,7 @@ export const PlacementBottomEnd = Story({
   args: { placement: 'bottom-end' },
   ...withRender(
     ({ ...args }) => `
-<ds-button data-menu="menu-bottom-end">bottom-end</ds-button>
+<ds-button icon-right="caret-down" data-menu="menu-bottom-end">bottom-end</ds-button>
 <ds-menu id="menu-bottom-end" label="bottom-end" ${props(args, tag)}>
   <ds-menu-item value="a">Item A</ds-menu-item>
   <ds-menu-item value="b">Item B</ds-menu-item>
@@ -118,7 +118,7 @@ export const PlacementTopStart = Story({
   args: { placement: 'top-start' },
   ...withRender(
     ({ ...args }) => `
-<ds-button data-menu="menu-top-start">top-start</ds-button>
+<ds-button icon-right="caret-down" data-menu="menu-top-start">top-start</ds-button>
 <ds-menu id="menu-top-start" label="top-start" ${props(args, tag)}>
   <ds-menu-item value="a">Item A</ds-menu-item>
   <ds-menu-item value="b">Item B</ds-menu-item>
@@ -131,7 +131,7 @@ export const PlacementRightStart = Story({
   args: { placement: 'right-start' },
   ...withRender(
     ({ ...args }) => `
-<ds-button data-menu="menu-right-start">right-start</ds-button>
+<ds-button icon-right="caret-down" data-menu="menu-right-start">right-start</ds-button>
 <ds-menu id="menu-right-start" label="right-start" ${props(args, tag)}>
   <ds-menu-item value="a">Item A</ds-menu-item>
   <ds-menu-item value="b">Item B</ds-menu-item>

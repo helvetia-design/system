@@ -743,3 +743,44 @@ test.describe('form data', () => {
     })
   })
 })
+
+test.describe('expanded trigger', () => {
+  test('should pass aria-expanded on to the native button', async ({ page }) => {
+    await page.mount(`<ds-button>Open</ds-button>`)
+    const host = page.locator('ds-button')
+    const native = page.locator('ds-button button')
+    await expect(native).not.toHaveAttribute('aria-expanded')
+
+    await host.evaluate(el => el.setAttribute('aria-expanded', 'true'))
+    await expect(page.getByRole('button', { name: 'Open', expanded: true })).toBeVisible()
+
+    await host.evaluate(el => el.setAttribute('aria-expanded', 'false'))
+    await expect(page.getByRole('button', { name: 'Open', expanded: false })).toBeVisible()
+
+    await host.evaluate(el => el.removeAttribute('aria-expanded'))
+    await expect(native).not.toHaveAttribute('aria-expanded')
+  })
+
+  test('should turn a caret icon while expanded', async ({ page }) => {
+    await page.mount(`<ds-button icon-right="caret-down">Open</ds-button>`)
+    const host = page.locator('ds-button')
+    const icon = page.locator('ds-button ds-icon[part="icon-right"]')
+    await expect(icon).not.toHaveClass(/turn-caret-down/)
+
+    await host.evaluate(el => el.setAttribute('aria-expanded', 'true'))
+    await expect(icon).toHaveClass(/turn-caret-down/)
+
+    await host.evaluate(el => el.setAttribute('aria-expanded', 'false'))
+    await expect(icon).not.toHaveClass(/turn-caret-down/)
+  })
+
+  test('should not turn a non-caret icon while expanded', async ({ page }) => {
+    await page.mount(`<ds-button icon="plus" aria-expanded="true">Add</ds-button>`)
+    await expect(page.locator('ds-button ds-icon[part="icon"]')).not.toHaveClass(/turn-plus/)
+  })
+
+  test('should still turn any icon with iconTurn', async ({ page }) => {
+    await page.mount(`<ds-button icon="plus" icon-turn>Add</ds-button>`)
+    await expect(page.locator('ds-button ds-icon[part="icon"]')).toHaveClass(/turn-plus/)
+  })
+})
