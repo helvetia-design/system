@@ -41,7 +41,7 @@
   },
   "dependencies": {
     "@helvetia-design/core": "0.2.0",
-    "@stencil/react-output-target": "1.8.1"
+    "@stencil/react-output-target": "1.8.2"
   },
   "devDependencies": {
     "@types/react": "19.3.3",

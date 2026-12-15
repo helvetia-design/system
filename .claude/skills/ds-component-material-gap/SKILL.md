@@ -13,7 +13,7 @@ This skill edits no component, token or docs file. Building belongs to `ds-compo
 `ds-component-modify`.
 
 Input: the component (`badge`) and a scope. The reference is always Angular Material; find its
-equivalent (`MatBadge`). Material has none → say so and stop; in a playbook, skip the step.
+equivalent (`MatBadge`) — see Find the equivalent.
 
 | Scope            | When                                    | Covers                                          |
 | ---------------- | --------------------------------------- | ----------------------------------------------- |
@@ -23,6 +23,25 @@ equivalent (`MatBadge`). Material has none → say so and stop; in a playbook, s
 
 Scope `feature` with a `<name>-material-gap.md` already there: reuse it, read Material's pages
 again only for the rows `<what>` touches, and update those rows.
+
+## Find the equivalent
+
+Look through Material's catalogue (`https://material.angular.dev/components/categories`, and the
+CDK for behavior without a look: overlay, a11y, drag-drop, listbox) for what covers the same use
+case. The name alone does not decide it: `ds-notification` is `MatSnackBar`, `ds-tag` is
+`MatChip`, and one of ours may span two of theirs (`MatSelect` and `MatAutocomplete`).
+
+- **One clear match** (same use case, same kind of element) → name it in the reply and go on.
+- **Not certain** — several candidates, a partial overlap, or a match by name only → ask the
+  human before reading further. List each candidate with a link and one line on what it covers
+  and what it does not, name the one you would take, and offer "none of these". In a playbook:
+  `board.mjs set material human "<question>"`, then stop; go on with the answer. A comparison
+  against the wrong component is worse than none.
+- **No candidate**, or the human says none → say so and stop. Write no report; the migration
+  docs say there is no Material counterpart.
+
+The answer goes to the report's `Source:` line (`equivalent: <MatX>, confirmed by the human`) and,
+when a brief exists, to its `## Gate decisions` → `### Material`.
 
 ## Phase 1: Read our side
 

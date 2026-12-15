@@ -1,6 +1,6 @@
 ---
 name: ds-figma
-description: Use to push a shipped ds-* component into the Figma library, to close a ds-figma-check issue, or to resume a paused Figma run. Plan, tokens and variables, gated default variant, isolated build, guidelines.
+description: Use to push a shipped ds-* component into the Figma library, to bring one that is already there up to date with its code, or to resume a paused Figma run. Plan, tokens and variables, gated default variant, isolated build, guidelines.
 argument-hint: <ds-component>
 allowed-tools: Bash(cat:*)
 ---
@@ -68,11 +68,11 @@ decisions restated. Figma runs pass 100k context; that is why they leave the ses
 - **The gates after an isolate step** show the hand-back's `## Open questions` with the defaults
   the subagent took. After the last gate, set the component's Figma cell in
   `docs/component-status.md` as the hand-back names it. An open `Figma component` issue of the
-  component (`ds-new`'s or a `ds-figma-check` one, first run or update run): draft the closing
+  component: draft the closing
   comment with `ds-github-reply`, post it with `gh issue close <N>` on the human's OK.
 - **guidelines and stories**: write the guidance and place it in the same pass. Part
   descriptions come from the `@part` JSDoc; Figma's legend and `ComponentParts` both copy it.
 - **Figma MCP not authorized** → stop and say so; never skip silently.
-- **Update run** — the component is already in Figma and its code moved on, usually a
-  `ds-figma-check` issue: the same steps on the existing set, each narrowed to the gaps. What
+- **Update run** — the component is already in Figma and its code moved on: the same steps on
+  the existing set, each narrowed to the gaps the human wants in Figma. What
   every step does then, and the dispatch words: [REFERENCE.md](REFERENCE.md) → Update run.

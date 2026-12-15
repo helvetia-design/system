@@ -1,0 +1,23 @@
+diff --git a/dist/manager/runtime.js b/dist/manager/runtime.js
+index 7ba934369e6b45fd9f7431111de173b7f87420ef..0001a77bf46e37fbb691321b579416d1396d2936 100644
+--- a/dist/manager/runtime.js
++++ b/dist/manager/runtime.js
+@@ -21928,7 +21928,8 @@ function getPath(item, ref) {
+   let parent = item.type !== "root" && item.parent ? ref.index[item.parent] : null;
+   return parent ? [...getPath(parent, ref), parent.name] : ref.id === DEFAULT_REF_ID ? [] : [ref.title || ref.id];
+ }
+-var searchItem = (item, ref) => ({ ...item, refId: ref.id, path: getPath(item, ref) });
++// Helvetia patch: a docs page still called "Documentation" (docs.defaultName) is found and shown under its page name
++var searchItem = (item, ref) => ({ ...item, refId: ref.id, path: getPath(item, ref), ...item.type === "docs" && item.name === "Documentation" && item.parent && ref.index[item.parent] ? { name: ref.index[item.parent].name } : {} });
+ function cycle2(array, index, delta) {
+   let next = index + delta % array.length;
+   return next < 0 && (next = array.length + next), next >= array.length && (next -= array.length), next;
+@@ -26498,7 +26499,7 @@ var { document: document7 } = scope, DEFAULT_MAX_SEARCH_RESULTS = 50, options =
+       let fuse = makeFuse();
+       if (!input)
+         return [];
+-      let results = [], resultIds = /* @__PURE__ */ new Set(), allMatches = fuse.search(input).filter(({ item }) => item.type === "component" || item.type === "docs" || item.type === "story"), docsParentIds = /* @__PURE__ */ new Set();
++      let results = [], resultIds = /* @__PURE__ */ new Set(), allMatches = fuse.search(input).filter(({ item }) => item.type === "docs" || (item.type === "component" || item.type === "story") && item.path[0] !== "Components"), docsParentIds = /* @__PURE__ */ new Set();
+       allMatches.forEach(({ item }) => {
+         item.type === "docs" && item.parent && docsParentIds.add(item.parent);
+       });

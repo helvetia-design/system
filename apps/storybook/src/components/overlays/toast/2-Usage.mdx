@@ -1,4 +1,4 @@
-import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks'
 import {
   AngularFramework,
   Banner,
@@ -146,11 +146,15 @@ top of the page, within the layout container width. It is the loudest of the thr
 - Give brief feedback that doesn't block the page. Toasts stay a few seconds and pause on hover and focus.
 - Report errors with `color="danger"`. Danger toasts never auto-dismiss; they stay until the user closes them.
 
+<Markdown>
+  {`
 | Alert        | Job                                                      | Triggered by                                 | Stays                                   |
 | ------------ | -------------------------------------------------------- | -------------------------------------------- | --------------------------------------- |
 | **Toast**    | Answer to something the user just did                    | The system, after an action                  | A few seconds; errors until closed      |
 | **Snackbar** | General news or a promotion, not linked to the action    | Helvetia: a campaign, season, service update | Until the user acts on it or closes it  |
 | **Hint**     | Help before an action, like a tooltip with richer content | The user, hovering or tapping an icon        | While open; closes when the user moves on |
+`}
+</Markdown>
 
 ## When NOT to Use
 
