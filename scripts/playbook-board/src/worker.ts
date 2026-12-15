@@ -449,7 +449,8 @@ export default function activate(orca: OrcaWorkerApi): void {
     const page = join(dir, 'graphify-out', 'graph.html')
     if (!existsSync(page)) throw new Error('No graph page yet: run Update graph first.')
     // No plugin API for Orca's browser, so the CLI opens it; both arguments are quoted paths, never panel input.
-    const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
+    // cmd.exe on Windows only reads double quotes; a Windows path cannot contain one.
+    const q = (s: string) => (process.platform === 'win32' ? `"${s}"` : `'${s.replace(/'/g, `'\\''`)}'`)
     const out = await setupShell.run(
       `orca tab create --url ${q(pathToFileURL(page).href)} --worktree ${q(`path:${dir}`)} --focus --json`,
       dir,

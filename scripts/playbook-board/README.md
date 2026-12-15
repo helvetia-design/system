@@ -63,7 +63,9 @@ green when done.
   - **Tools** lists what you run around a playbook, in six groups (Run, Review, GitHub, Build, Audit, Check;
     the list is `SCRIPTS` in `src/actions.ts`). A shell entry (dev server, Storybook, Toky, the
     builds, and Check: lint, unit tests, format check and spell check in one run) starts its
-    fixed command in a new terminal of the focused workspace. A skill entry (Fix CI, the
+    fixed command in a new terminal of the focused workspace. Dev server, Storybook and Toky run through
+    `serve.mjs`: it keeps the system browser shut (`BROWSER=none`, `DS_SILENT=true`) and opens the
+    server's URL in an Orca browser tab of the worktree, split to the right (`orca tab create --split right`), once the server prints it. A skill entry (Fix CI, the
     Ponytail audit, Material gap) starts `/<skill> <input>` in a new Claude
     session. A GitHub entry (Snapshot, Preview, Update screenshots) posts its workflow's PR comment
     on the current branch's PR with `gh pr comment`, after a second click; Update screenshots

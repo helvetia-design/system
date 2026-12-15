@@ -96,8 +96,7 @@ build step or `ds-tokens-manage`. Report it; do not "fix" Figma to match a bug.
 ## Drift mode
 
 The dispatch says `drift`: the **figma review** of a `ds-figma` update run (`ds-figma/REFERENCE.md`
-→ Update run). The code of a component already in Figma changed; `ds-fix`, `ds-feature`,
-`ds-deprecate` or `ds-remove` drafted the `ds-figma-check` issue, since code playbooks never touch
+→ Update run). The code of a component already in Figma changed, and code playbooks never touch
 Figma. Run [Read both sides](#read-both-sides) and [Check](#check),
 then classify every finding by what changed in code, and handle each class as below — not with
 the plain [Repair](#repair) loop.
@@ -110,7 +109,7 @@ the plain [Repair](#repair) loop.
 | Anything else                                       | The normal [Repair](#repair) loop                                                                                                                                           |
 
 **Removing needs the human's approval.** A deleted variant breaks every instance designers placed,
-and the value may still ship in code. The `ds-figma-check` issue and the plan list the removals;
+and the value may still ship in code. The plan lists the removals;
 `ds-figma`'s grouping gate approves them, and only then does the review dispatch say
 `removals approved: <the list>`. Without those words it only reports, and it deletes nothing that
 is not in the list. With them it deletes what is listed — the variants of an option, or for a

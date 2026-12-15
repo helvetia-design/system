@@ -82,6 +82,8 @@ import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 
 Inside the template literal, escape backticks (`` \` ``) and `${`.
 
+`pnpm lint` and the pre-commit hook fail on a raw table (`scripts/check-mdx-tables.mjs`); `node scripts/check-mdx-tables.mjs --fix` wraps it.
+
 ### Design Token Showcase
 
 Components include a `<TokenOverview>` block that reads from the token JSON and renders:
