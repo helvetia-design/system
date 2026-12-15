@@ -24,11 +24,13 @@ export const LINE_CHART_CURVES = CHART_CURVES
 export const LINE_CHART_SCALE_TYPES = CHART_SCALE_TYPES
 export const LINE_CHART_SCHEME_TYPES = CHART_SCHEME_TYPES
 export const LINE_CHART_LEGEND_POSITIONS = CHART_LEGEND_POSITIONS
+export const LINE_CHART_MARKERS = ['always', 'hover', 'none'] as const
 
 export type LineChartCurve = ChartCurve
 export type LineChartScaleType = ChartScaleType
 export type LineChartSchemeType = ChartSchemeType
 export type LineChartLegendPosition = ChartLegendPosition
+export type LineChartMarkers = (typeof LINE_CHART_MARKERS)[number]
 export type LineChartXValue = ChartXValue
 export type LineChartDataItem = ChartDataItem
 export type LineChartSeries = ChartSeries

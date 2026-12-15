@@ -26404,6 +26404,13 @@
           "$description": "Fill opacity of the min/max range band."
         }
       },
+      "Highlight": {
+        "Opacity": {
+          "$type": "number",
+          "$value": "{🔗 Alias.🌫️ Opacity.Subtle}",
+          "$description": "Opacity of the fading area under the highlighted series. Decorative: the thicker line carries the highlight."
+        }
+      },
       "Marker": {
         "Size": {
           "$type": "dimension",

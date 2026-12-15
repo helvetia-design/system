@@ -36,7 +36,7 @@ Open the data table by default (`showDataTable`) when the exact values matter to
 
 ### Series and color
 
-Color alone must not carry the meaning. The chart adds a marker shape to every series and changes the dash pattern after eight series. Keep the default palette unless a brand rule asks for another.
+Color alone must not carry the meaning. The chart adds a marker shape to every series and changes the dash pattern after eight series. Keep `markers="always"` (the default) unless the legend names every series; `hover` and `none` hide the shapes that tell the series apart. Keep the default palette unless a brand rule asks for another.
 
 <UsageExamples
   items={[

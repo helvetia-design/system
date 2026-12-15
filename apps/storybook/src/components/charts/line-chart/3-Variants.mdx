@@ -68,6 +68,14 @@ Points with `min` and `max` draw a band around the series. `rangeFillOpacity` ch
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={LineChartStories.MarkersOnHover}></StoryHeading>
+
+`markers="hover"` draws the markers only at the hovered or focused x position. `markers="none"` draws none at all. Both leave color as the only difference between up to eight series, so keep the legend visible.
+
+<CanvasWithCodePen of={LineChartStories.MarkersOnHover} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={LineChartStories.TooltipFormatters}></StoryHeading>
 
 `tooltipFormatting` formats the tooltip of a single point. `seriesTooltipFormatting` formats the tooltip that lists all series at one x position. Both are JavaScript properties and return plain text. A line break (`\n`) starts a new line. The point formatter also feeds the accessible name of each data point. `tooltipDisabled` turns the tooltip and the crosshair off.

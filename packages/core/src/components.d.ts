@@ -34,7 +34,7 @@ import { HintColor } from "./components/indicators/hint/hint.interfaces";
 import { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
 import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 import { LabelSize } from "./components/forms/label/label.interfaces";
-import { LineChartCurve, LineChartLegendPosition, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
+import { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
 import { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
@@ -87,7 +87,7 @@ export { HintColor } from "./components/indicators/hint/hint.interfaces";
 export { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
 export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 export { LabelSize } from "./components/forms/label/label.interfaces";
-export { LineChartCurve, LineChartLegendPosition, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
+export { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
 export { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
@@ -2117,6 +2117,11 @@ export namespace Components {
           * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
          */
         "legendTitle"?: string;
+        /**
+          * When the point markers show: on every point (`always`), only at the hovered or focused x position (`hover`), or never (`none`). With `hover` and `none`, up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+          * @default 'always'
+         */
+        "markers": LineChartMarkers;
         /**
           * Maximum length of an x tick label when trimmed.
           * @default 16
@@ -7941,6 +7946,11 @@ declare namespace LocalJSX {
          */
         "legendTitle"?: string;
         /**
+          * When the point markers show: on every point (`always`), only at the hovered or focused x position (`hover`), or never (`none`). With `hover` and `none`, up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+          * @default 'always'
+         */
+        "markers"?: LineChartMarkers;
+        /**
           * Maximum length of an x tick label when trimmed.
           * @default 16
          */
@@ -10704,6 +10714,7 @@ declare namespace LocalJSX {
         "tooltipDisabled": boolean;
         "activeEntries": ChartActiveEntry[] | string;
         "curve": LineChartCurve;
+        "markers": LineChartMarkers;
         "referenceLines": ChartReferenceLine[] | string;
         "showRefLabels": boolean;
         "rangeFillOpacity": number;

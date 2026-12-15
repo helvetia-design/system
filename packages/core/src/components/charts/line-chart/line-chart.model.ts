@@ -111,7 +111,7 @@ export interface Model {
   lookup: Map<string | number, ChartDataItem>[]
   yScale: (value: number) => number
   /** Line and range paths, indexed like `results`. */
-  paths: { line: string; range?: string }[]
+  paths: { line: string; range?: string; highlight: string }[]
   /** Present for `schemeType` linear and quantile: the color follows the y value. */
   valueColor?: {
     /** Undefined when all values are equal, so there is nothing to spread. */
@@ -438,9 +438,16 @@ export const buildLineChartModel = (input: LineChartModelInput): Model => {
     .y0(item => yScale(item.min as number))
     .y1(item => yScale(item.max as number))
     .curve(toAreaCurveFactory(input.curve))
+  const highlightGenerator = area<ChartDataItem>()
+    .defined(hasValue)
+    .x(item => xPosition(item.name))
+    .y0(plotHeight)
+    .y1(item => yScale(item.value as number))
+    .curve(toAreaCurveFactory(input.curve))
   const paths = results.map(result => ({
     line: pathGenerator(result.series) ?? '',
     range: result.series.some(hasRange) ? (areaGenerator(result.series) ?? '') : undefined,
+    highlight: highlightGenerator(result.series) ?? '',
   }))
 
   return {

@@ -19,6 +19,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-line-width, var(--ds-chart-line-width));
   @include vars.local(#{$name}-inactive-opacity, var(--ds-chart-inactive-opacity));
   @include vars.local(#{$name}-range-opacity, var(--ds-chart-range-opacity));
+  @include vars.local(#{$name}-highlight-opacity, var(--ds-chart-highlight-opacity));
   @include vars.local(#{$name}-marker-size, var(--ds-chart-marker-size));
   @include vars.local(#{$name}-guide-line-width, var(--ds-chart-guide-line-width));
   @include vars.local(#{$name}-grid-line-color, var(--ds-chart-grid-line-color));
@@ -215,6 +216,12 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
 
   #{$root}__series.is-active #{$root}__line {
     stroke-width: calc(var(--_#{$name}-line-width) * 2);
+  }
+
+  #{$root}__highlight {
+    stroke: none;
+    opacity: var(--_#{$name}-highlight-opacity);
+    pointer-events: none;
   }
 
   #{$root}__range {
@@ -626,7 +633,8 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
       fill: GrayText;
     }
 
-    #{$root}__range {
+    #{$root}__range,
+    #{$root}__highlight {
       fill: none;
     }
 

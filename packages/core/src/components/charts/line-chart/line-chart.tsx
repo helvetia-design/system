@@ -74,10 +74,12 @@ import type {
 import {
   LINE_CHART_CURVES,
   LINE_CHART_LEGEND_POSITIONS,
+  LINE_CHART_MARKERS,
   LINE_CHART_SCALE_TYPES,
   LINE_CHART_SCHEME_TYPES,
   type LineChartCurve,
   type LineChartLegendPosition,
+  type LineChartMarkers,
   type LineChartScaleType,
   type LineChartSchemeType,
   type LineChartSeries,
@@ -624,6 +626,13 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   @Prop()
   @OneOf(LINE_CHART_CURVES)
   readonly curve: LineChartCurve = 'linear'
+
+  /**
+   * When the point markers show: on every point (`always`), only at the hovered or focused x position (`hover`), or never (`none`). With `hover` and `none`, up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+   */
+  @Prop()
+  @OneOf(LINE_CHART_MARKERS)
+  readonly markers: LineChartMarkers = 'always'
 
   /**
    * Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.
@@ -1625,6 +1634,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
    */
 
   private renderMarkers(model: Model) {
+    if (this.markers !== 'always') return null
     let spacing = Infinity
     for (let index = 1; index < model.columns.length; index++) {
       spacing = Math.min(spacing, model.columns[index].x - model.columns[index - 1].x)
@@ -1659,20 +1669,21 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     return (
       <g key="hover" class="ds-line-chart__hover" aria-hidden="true">
         <line class="ds-line-chart__crosshair" x1={column.x} x2={column.x} y1={0} y2={model.plotHeight} />
-        {model.results.map((result, index) => {
-          const item = model.lookup[index]?.get(column.key)
-          if (!hasValue(item)) return null
-          const entry = model.entries[index]
-          return (
-            <path
-              class={{ 'ds-line-chart__hover-marker': true, 'is-filled': entry.markerFilled }}
-              data-series={result.name}
-              d={getMarkerPath(entry.marker, this.markerSize)}
-              transform={`translate(${column.x},${model.yScale(item.value)})`}
-              style={this.getMarkerStyle(model, entry, item.value)}
-            />
-          )
-        })}
+        {this.markers !== 'none' &&
+          model.results.map((result, index) => {
+            const item = model.lookup[index]?.get(column.key)
+            if (!hasValue(item)) return null
+            const entry = model.entries[index]
+            return (
+              <path
+                class={{ 'ds-line-chart__hover-marker': true, 'is-filled': entry.markerFilled }}
+                data-series={result.name}
+                d={getMarkerPath(entry.marker, this.markerSize)}
+                transform={`translate(${column.x},${model.yScale(item.value)})`}
+                style={this.getMarkerStyle(model, entry, item.value)}
+              />
+            )
+          })}
       </g>
     )
   }
@@ -1899,6 +1910,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                 <defs>
                   {model.valueColor?.gradientId && (
                     <linearGradient
+                      key="value-gradient"
                       id={model.valueColor.gradientId}
                       class="ds-line-chart__value-gradient"
                       gradientUnits="userSpaceOnUse"
@@ -1912,7 +1924,23 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                       ))}
                     </linearGradient>
                   )}
-                  <clipPath id={`${this.tooltipId}-clip`}>
+                  {model.results.map(
+                    (result, index) =>
+                      this.isActive(result.name) && (
+                        <linearGradient
+                          key={`highlight-${index}`}
+                          id={`${this.tooltipId}-highlight-${index}`}
+                          x1={0}
+                          x2={0}
+                          y1={0}
+                          y2={1}
+                        >
+                          <stop offset={0} style={{ stopColor: model.entries[index].color, stopOpacity: '1' }} />
+                          <stop offset={1} style={{ stopColor: model.entries[index].color, stopOpacity: '0' }} />
+                        </linearGradient>
+                      ),
+                  )}
+                  <clipPath key="clip" id={`${this.tooltipId}-clip`}>
                     <rect
                       x={-1}
                       y={-POINT_RADIUS}
@@ -1961,8 +1989,17 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                           'is-inactive': this.isInactive(result.name),
                         }}
                       >
+                        {this.isActive(result.name) && (
+                          <path
+                            key="highlight"
+                            class="ds-line-chart__highlight"
+                            d={model.paths[index].highlight}
+                            fill={`url(#${this.tooltipId}-highlight-${index})`}
+                          />
+                        )}
                         {model.paths[index].range !== undefined && (
                           <path
+                            key="range"
                             data-series={result.name}
                             class="ds-line-chart__range"
                             d={model.paths[index].range}
@@ -1975,6 +2012,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                           />
                         )}
                         <path
+                          key="line"
                           data-series={result.name}
                           class="ds-line-chart__line"
                           d={model.paths[index].line}
