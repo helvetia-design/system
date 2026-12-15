@@ -20,5 +20,5 @@ export interface NotificationCustomEvent<T> extends CustomEvent<T> {
   target: HTMLDsNotificationElement
 }
 
-export type NotificationCloseClickDetail = MouseEvent
+export type NotificationCloseClickDetail = void
 export type NotificationCloseClick = NotificationCustomEvent<NotificationCloseClickDetail>

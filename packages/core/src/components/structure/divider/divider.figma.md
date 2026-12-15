@@ -12,11 +12,7 @@ figmaPage: Core / Structure
 figmaDocFrameNodeId: '6231:427'
 
 anatomySectionNodeId: '6618:566' # diagram: default variant (320 wide); section re-cloned from the template 23.11.2026 (old one had group markers)
-anatomy:
-  - letter: A
-    part: divider
-    description: 'The divider line element.'
-    note: 'No part="divider" in render() — the host itself is the line. Mismatch accepted by the user (18.11.2026), see TODO.md.'
+anatomy: [] # no @part: the host itself is the line (@part divider removed from JSDoc, issue #453). Figma anatomy section 6618:566 still shows a divider label, to be removed.
 
 props:
   - name: layout
@@ -255,7 +251,7 @@ Count: 2 sets × (2 × 2 × 3 × 10) = 2 × 120 = **240** ≤ 500.
 ## Unresolved
 
 - Dash pattern `[8, 8]` hardcoded.
-- `@part divider` has no matching `part=` attribute (accepted).
+- Figma 📐 Anatomy section (6618:566) still labels a `divider` part (letter A) from before `@part divider` was removed from code (#453). Not verified or edited in Figma; remove the label and legend entry or drop the section.
 - Phases 6–8 confirmed 23.11.2026: done.
 - Phase 3 approved 23.11.2026 (240 variants, 2 sets); `space` dropped and restored the same day (user decision).
 - **Paused 18.11.2026 in Phase 3**: only the default variant exists (6231:1063, page `Core / Structure`,

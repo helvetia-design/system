@@ -6,14 +6,14 @@ Run 4 (`space` restored, user decision 23.11.2026), 23.11.2026. File `NzMFv5HwO1
 
 `check-mapping-coverage.mjs divider` (run 2):
 
-| check                        | verdict | found              | expected           |
-| ---------------------------- | ------- | ------------------ | ------------------ |
-| family members               | pass    | 1 owner, 0 sub     | 1 owner            |
-| ds-divider: mapping file     | pass    | exists             | divider.figma.md   |
-| ds-divider: valid YAML       | pass    | all sections parse | all sections parse |
-| ds-divider: props            | pass    | 5 / 5              | 5 / 5              |
-| ds-divider: parts in anatomy | pass    | 1 / 1              | 1 / 1              |
-| ds-divider: no focus state   | pass    | no state axis      | no `focus`         |
+| check                        | verdict | found                  | expected           |
+| ---------------------------- | ------- | ---------------------- | ------------------ |
+| family members               | pass    | 1 owner, 0 sub         | 1 owner            |
+| ds-divider: mapping file     | pass    | exists                 | divider.figma.md   |
+| ds-divider: valid YAML       | pass    | all sections parse     | all sections parse |
+| ds-divider: props            | pass    | 5 / 5                  | 5 / 5              |
+| ds-divider: parts in anatomy | pass    | 0 / 0 (no @part, #453) | 0 / 0              |
+| ds-divider: no focus state   | pass    | no state axis          | no `focus`         |
 
 `figma-check-set.mjs divider` (same rows for `Divider` and `DividerInverted`):
 

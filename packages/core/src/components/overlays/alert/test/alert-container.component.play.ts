@@ -371,3 +371,31 @@ test.describe('container', () => {
     await expect(wrapper).not.toHaveClass(/ds-container/)
   })
 })
+
+test.describe('deprecation warnings', () => {
+  const collectWarnings = (page: DsPage) => {
+    const warnings: string[] = []
+    page.on('console', message => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+    return warnings
+  }
+
+  test('should warn once about animated, also for the initial attribute', async ({ page }) => {
+    const warnings = collectWarnings(page)
+    await page.mount(`<ds-alert-container type="toast" animated></ds-alert-container>`)
+    await page.locator('ds-alert-container').evaluate((el: HTMLDsAlertContainerElement) => (el.animated = false))
+    await page.waitForChanges()
+
+    const animatedWarnings = warnings.filter(text => text.includes('[ds-alert-container] `animated` is deprecated'))
+    expect(animatedWarnings).toHaveLength(1)
+    expect(animatedWarnings[0]).toContain('Removed in 1.0.0.')
+  })
+
+  test('should not warn without deprecated props', async ({ page }) => {
+    const warnings = collectWarnings(page)
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+
+    expect(warnings.filter(text => text.includes('deprecated'))).toEqual([])
+  })
+})

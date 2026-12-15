@@ -256,7 +256,7 @@ export namespace Components {
          */
         "addAlert": (alert: Alert) => Promise<string>;
         /**
-          * If `true`, alerts animate in and out.
+          * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
           * @default false
          */
         "animated": boolean;
@@ -1755,7 +1755,7 @@ export namespace Components {
          */
         "a11yLabel"?: string;
         /**
-          * The theme type of the button.
+          * The color of the icon.
          */
         "color"?: IconColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -5804,7 +5804,7 @@ declare namespace LocalJSX {
      */
     interface DsAlertContainer {
         /**
-          * If `true`, alerts animate in and out.
+          * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
           * @default false
          */
         "animated"?: boolean;
@@ -7423,7 +7423,7 @@ declare namespace LocalJSX {
          */
         "a11yLabel"?: string;
         /**
-          * The theme type of the button.
+          * The color of the icon.
          */
         "color"?: IconColor;
         /**
