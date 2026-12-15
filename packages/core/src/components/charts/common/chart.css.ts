@@ -17,7 +17,9 @@ export const resolvePx = (el: Element | undefined, prop: string, fallback: numbe
 export const resolveColor = (el: Element | undefined, color: string): string => {
   if (!el || !Build.isBrowser || !color.startsWith('var(')) return color
   const probe = document.createElement('span')
-  probe.style.cssText = `position:absolute;visibility:hidden;color:${color};`
+  probe.style.cssText = 'position:absolute;visibility:hidden;'
+  // setProperty takes one declaration value, so a consumer color cannot add declarations.
+  probe.style.setProperty('color', color)
   // The host has no slot, so a light DOM probe is outside the flat tree and gets no computed color.
   const parent = el.shadowRoot ?? el
   parent.appendChild(probe)
