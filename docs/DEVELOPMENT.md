@@ -147,6 +147,19 @@ Always run these before pushing:
 pnpm lint && pnpm format && pnpm spell
 ```
 
+### Component Status Overview
+
+`docs/component-status.md` lists every `ds-*` component with its Figma, Material gap and CMS status.
+To read it as a filterable, sortable page:
+
+```bash
+pnpm component-status             # Rebuild docs/component-status.html and open it in the browser
+pnpm component-status --no-open   # Rebuild only
+```
+
+The HTML file is generated on every run and git-ignored. The Markdown file stays the only source. The
+script stops with an error if a table row no longer matches the expected format.
+
 ## Claude Code Skills
 
 This repository includes **Claude Code skills** — specialized AI-powered tools for component development — and playbooks that run them in order.
