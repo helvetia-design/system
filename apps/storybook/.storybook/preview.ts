@@ -135,6 +135,8 @@ const preview: Preview = {
             'Overview',
             'Actions',
             ['Overview'],
+            'Charts',
+            ['Overview'],
             'Forms',
             ['Overview'],
             'Indicators',

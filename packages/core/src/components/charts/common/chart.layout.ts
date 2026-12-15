@@ -1,0 +1,49 @@
+export interface ChartMargin {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
+export interface ChartLayoutInput {
+  width: number
+  height: number
+  margin: ChartMargin
+  /** Width of the y tick labels plus their padding, 0 without a y axis. */
+  yAxisWidth: number
+  /** Height of the y axis label column (its font height), 0 without a label. */
+  yLabelWidth: number
+  /** Height of the x tick labels plus their padding, 0 without an x axis. */
+  xAxisHeight: number
+  /** Height of the x axis label row, 0 without a label. */
+  xLabelHeight: number
+  /** Height of the timeline including its padding, 0 without a timeline. */
+  timelineBlock: number
+}
+
+export interface ChartLayout {
+  plotLeft: number
+  plotTop: number
+  plotWidth: number
+  plotHeight: number
+  /** Top of the timeline relative to the plot origin. */
+  timelineTop: number
+}
+
+export const TIMELINE_PADDING = 10
+
+export const computeLayout = (input: ChartLayoutInput): ChartLayout => {
+  const { width, height, margin } = input
+  const plotLeft = margin.left + input.yLabelWidth + input.yAxisWidth
+  const plotTop = margin.top
+  const plotWidth = Math.max(0, width - plotLeft - margin.right)
+  const bottomReserve = input.xAxisHeight + input.xLabelHeight + input.timelineBlock
+  const plotHeight = Math.max(0, height - plotTop - margin.bottom - bottomReserve)
+  return {
+    plotLeft,
+    plotTop,
+    plotWidth,
+    plotHeight,
+    timelineTop: plotHeight + input.xAxisHeight + input.xLabelHeight + (input.timelineBlock ? TIMELINE_PADDING : 0),
+  }
+}

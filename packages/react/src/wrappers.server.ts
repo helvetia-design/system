@@ -45,6 +45,7 @@ export {
   DsPhoneInput,
   DsItem,
   DsLabel,
+  DsLineChart,
   DsList,
   DsLogo,
   DsModalBody,
