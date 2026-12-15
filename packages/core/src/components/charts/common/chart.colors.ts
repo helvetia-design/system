@@ -75,10 +75,11 @@ export const createColorScale = (
   domain: (string | number)[],
   colors: readonly string[],
 ): ((value: string | number) => string) => {
+  if (colors.length < 2) return () => colors[0] ?? ''
   if (schemeType === 'linear') {
     const numbers = domain.map(Number)
     const [min, max] = numberExtent(numbers) ?? [0, 0]
-    const step = colors.length > 1 ? (max - min) / (colors.length - 1) : 0
+    const step = (max - min) / (colors.length - 1)
     const scale = scaleLinear<string>()
       .domain(colors.map((_, i) => min + i * step))
       .range([...colors])

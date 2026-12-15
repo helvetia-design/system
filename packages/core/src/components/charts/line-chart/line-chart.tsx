@@ -45,7 +45,7 @@ import { XAxis, YAxis } from '../common/chart-axis'
 import type { ChartSwatchSize } from '../common/chart-swatch'
 import { getMarkerExtent, getMarkerPath } from '../common/chart.markers'
 import { resolveColor, resolvePx } from '../common/chart.css'
-import { getSummaryTemplate, i18nChart } from '../common/chart.i18n'
+import { fillTemplate, getSummaryTemplate, i18nChart } from '../common/chart.i18n'
 import { ChartLegend, type ChartLegendEntry } from '../common/chart-legend'
 import {
   ChartTimeline,
@@ -54,7 +54,6 @@ import {
   type TimelineHandle,
   type TimelineSelection,
 } from '../common/chart-timeline'
-import { fillTemplate } from '../common/chart.i18n'
 import { ChartTooltip, positionTooltip, type ChartTooltipContent } from '../common/chart-tooltip'
 import type {
   ChartActivateDetail,
@@ -118,6 +117,9 @@ const PAGE_STEP = 10
 const LIVE_DELAY = 500
 const POINT_BUDGET = 5000
 const PALETTE = Array.from({ length: CHART_DEFAULT_COLORS.length }, (_, i) => `var(--_line-chart-color-${i + 1})`)
+
+const sameXBound = (a?: ChartXValue, b?: ChartXValue): boolean =>
+  a === b || (a instanceof Date && b instanceof Date && a.getTime() === b.getTime())
 
 interface FocusCell {
   rowIndex: number
@@ -279,14 +281,27 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Watch('timeline')
   timelineChanged() {
-    this.brush = undefined
-    this.clearHover()
+    this.clearBrushAndHover()
   }
 
   @Watch('xScaleType')
   xScaleTypeChanged() {
-    this.brush = undefined
-    this.clearHover()
+    this.clearBrushAndHover()
+  }
+
+  @Watch('xScaleMin')
+  xScaleMinChanged(next?: ChartXValue, previous?: ChartXValue) {
+    if (!sameXBound(next, previous)) this.clearBrushAndHover()
+  }
+
+  @Watch('xScaleMax')
+  xScaleMaxChanged(next?: ChartXValue, previous?: ChartXValue) {
+    if (!sameXBound(next, previous)) this.clearBrushAndHover()
+  }
+
+  @Watch('roundDomains')
+  roundDomainsChanged() {
+    this.clearBrushAndHover()
   }
 
   @Watch('data')
@@ -294,7 +309,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     this.restoreFocus = !!this.el.shadowRoot?.activeElement?.matches?.('[role="gridcell"]')
     this.brush = undefined
     this.clearHover()
-    this.parsedResults = parseJsonProp<ChartSeries[]>(this.data, 'data', [], message => this.log(message), isSeriesList)
+    this.parsedResults = parseJsonProp<ChartSeries[]>(this.data, 'data', [], this.logMessage, isSeriesList)
     const names = this.parsedResults.map(result => result.name)
     const duplicates = [...new Set(names.filter((name, index) => names.indexOf(name) !== index))]
     if (duplicates.length > 0) {
@@ -322,7 +337,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.view,
       'view',
       undefined,
-      message => this.log(message),
+      this.logMessage,
       isViewTuple,
     )
     this.remeasure = true
@@ -518,7 +533,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.xAxisTicks,
       'xAxisTicks',
       undefined,
-      message => this.log(message),
+      this.logMessage,
       isXTickList,
     )
   }
@@ -535,7 +550,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.yAxisTicks,
       'yAxisTicks',
       undefined,
-      message => this.log(message),
+      this.logMessage,
       isNumberList,
     )
   }
@@ -552,7 +567,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.scheme,
       'scheme',
       undefined,
-      message => this.log(message),
+      this.logMessage,
       isColorScheme,
     )
   }
@@ -576,7 +591,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.customColors,
       'customColors',
       undefined,
-      message => this.log(message),
+      this.logMessage,
       value => typeof value === 'function' || isCustomColorList(value),
     )
   }
@@ -603,7 +618,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   readonly tooltipDisabled: boolean = false
 
   /**
-   * Series to highlight from outside, as a list or a JSON string. Hovering a legend entry replaces it until the prop changes again.
+   * Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.
    */
   @Prop()
   readonly activeEntries: ChartActiveEntry[] | string = []
@@ -614,7 +629,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.activeEntries,
       'activeEntries',
       [],
-      message => this.log(message),
+      this.logMessage,
       isActiveEntryList,
     )
     this.active = this.parsedActiveEntries
@@ -646,7 +661,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.referenceLines,
       'referenceLines',
       [],
-      message => this.log(message),
+      this.logMessage,
       isReferenceLineList,
     )
   }
@@ -1084,6 +1099,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     this.setPointerActive(undefined)
   }
 
+  private clearBrushAndHover() {
+    this.brush = undefined
+    this.clearHover()
+  }
+
   /** Highlights the series under the pointer, without dropping a highlight from keyboard focus or `activeEntries`. */
   private setPointerActive(index: number | undefined) {
     const name = index === undefined ? undefined : this.model?.entries[index]?.name
@@ -1505,12 +1525,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       ? this.tryFormat('tooltipFormatting', this.tooltipFormatting, context)
       : undefined
     if (custom !== undefined) return custom.replace(/\s*\n\s*/g, ', ')
-    const range = hasRange(cell.item)
-      ? `, ${fillTemplate(i18nChart[this.language].range, {
-          min: this.formatValue(cell.item.min as number),
-          max: this.formatValue(cell.item.max as number),
-        })}`
-      : ''
+    const range = hasRange(cell.item) ? `, ${this.formatRange(cell.item.min as number, cell.item.max as number)}` : ''
     return `${row.series}, ${formattedName}, ${this.formatValue(cell.item.value as number)}${range}`
   }
 
@@ -1522,6 +1537,10 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   /** The exact value text of the cell names, the data table and the tooltip. */
   private formatValue(value: number): string {
     return formatTooltipValue(value, this.locale)
+  }
+
+  private formatRange(min: number, max: number): string {
+    return fillTemplate(i18nChart[this.language].range, { min: this.formatValue(min), max: this.formatValue(max) })
   }
 
   private getSummary(model: Model): string {
@@ -1590,9 +1609,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     })
     const toRow = ({ entry, context }: (typeof items)[number]) => {
       const range =
-        context.min !== undefined && context.max !== undefined
-          ? ` (${this.formatValue(context.min)} – ${this.formatValue(context.max)})`
-          : ''
+        context.min !== undefined && context.max !== undefined ? ` (${this.formatRange(context.min, context.max)})` : ''
       return {
         series: entry.name,
         color: entry.color,
@@ -1762,11 +1779,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       if (!hasValue(item)) return strings.noValue
       const value = this.formatValue(item.value)
       if (!hasRange(item)) return value
-      const range = fillTemplate(strings.range, {
-        min: this.formatValue(item.min as number),
-        max: this.formatValue(item.max as number),
-      })
-      return `${value} (${range})`
+      return `${value} (${this.formatRange(item.min as number, item.max as number)})`
     }
     return (
       <div class="ds-line-chart__table-block">
@@ -2087,7 +2100,9 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
               entries={model.entries}
               swatch={this.swatch}
               onActivate={name => this.activateEntry({ name })}
-              onDeactivate={name => this.deactivateEntry({ name })}
+              onDeactivate={name => {
+                if (!this.isHeldElsewhere(name)) this.deactivateEntry({ name })
+              }}
               onSelect={series => this.dsSelectEventEmitter.emit({ source: 'legend', series })}
             />
           )}

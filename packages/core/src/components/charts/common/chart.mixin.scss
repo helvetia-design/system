@@ -471,7 +471,8 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     display: inline;
   }
 
-  #{$root}__reset {
+  #{$root}__reset,
+  #{$root}__table-toggle {
     @include typo.apply(#{$name}-legend);
     align-self: flex-start;
     box-sizing: border-box;
@@ -527,22 +528,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
    * Data table
    * --------------------------------
    */
-
-  #{$root}__table-toggle {
-    @include typo.apply(#{$name}-legend);
-    align-self: flex-start;
-    box-sizing: border-box;
-    min-width: var(--_#{$name}-target-size);
-    min-height: var(--_#{$name}-target-size);
-    padding-block: var(--_#{$name}-button-padding-y);
-    padding-inline: var(--_#{$name}-button-padding-x);
-    color: var(--_#{$name}-legend-color);
-    background: none;
-    border: var(--_#{$name}-button-border-width) solid var(--_#{$name}-button-border-color);
-    border-radius: var(--_#{$name}-button-radius);
-    cursor: pointer;
-    touch-action: manipulation;
-  }
 
   #{$root}__table-wrap {
     overflow-x: auto;

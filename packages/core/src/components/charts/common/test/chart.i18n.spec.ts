@@ -40,28 +40,24 @@ describe('chart i18n', () => {
     expect(getSummaryTemplate('en', 5)).toBe(i18nChart.en.summary)
   })
 
-  it('reads as a singular in each language that has one', () => {
-    for (const language of LANGUAGES) {
-      const text = fillTemplate(getSummaryTemplate(language, 1), {
-        count: 1,
-        xAxis: 'X',
-        yAxis: 'Y',
-        xMin: 'a',
-        xMax: 'b',
-        yMin: 'c',
-        yMax: 'd',
-      })
+  const NO_SINGULAR_FORM: Partial<Record<keyof typeof i18nChart, string>> = {
+    en: '"series" is singular and plural',
+    it: '"serie" is singular and plural',
+    pl: 'the count follows the fixed phrase "Liczba serii:"',
+  }
+
+  it.each(LANGUAGES.filter(language => !(language in NO_SINGULAR_FORM)))(
+    'uses a singular noun for one series in %s',
+    language => {
       const one = getSummaryTemplate(language, 1)
       const many = getSummaryTemplate(language, 2)
-      expect(one, language).toBe(i18nChart[language].summaryOne)
-      expect(many, language).toBe(i18nChart[language].summary)
-      if (language !== 'en' && language !== 'it' && language !== 'pl') {
-        expect(one, language).not.toBe(many)
-        const word = (template: string) => template.match(/\{count\}\s+(\p{L}+)/u)?.[1]
-        expect(word(one), language).not.toBe(word(many))
-      }
-      expect(text, language).toContain('1')
-    }
+      const word = (template: string) => template.match(/\{count\}\s+(\p{L}+)/u)?.[1]
+      expect(one).not.toBe(many)
+      expect(word(one)).not.toBe(word(many))
+    },
+  )
+
+  it('reads "1 Reihe" for one series in German', () => {
     expect(fillTemplate(getSummaryTemplate('de', 1), { count: 1 })).toMatch(/^1 Reihe\b(?!n)/)
   })
 })

@@ -1,7 +1,7 @@
 # Charts
 
 Chart components (`ds-line-chart` today, Area, Pie and Donut later). The decision to build on D3
-modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3-modules-with-stencil-svg.md).
+modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3-modules-with-stencil-svg.md).
 
 ## Structure
 
@@ -28,9 +28,10 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   address a name, so such series share color, highlight and events. A change of `data` with a
   duplicate name logs a warning.
 - **Series style.** Every series has a color, a marker shape and a dash pattern
-  (`getSeriesStyle`). The marker changes per series, the color cycles at eight, the dash changes
-  per cycle of eight. Custom colors replace the color only. `markers` (`always` by default, `hover`,
-  `none`) only decides where markers are drawn; the legend and tooltip swatches always show them.
+  (`getSeriesStyle`). The marker changes per series. The color cycles at eight, or at the length
+  of an ordinal `scheme`, and the dash changes each time the colors repeat. Custom colors replace
+  the color only. `markers` (`always` by default, `hover`, `none`) only decides where markers are
+  drawn; the legend and tooltip swatches always show them.
 - **Colors.** The palette is `--_line-chart-color-1` to `-8`, with built-in fallbacks in
   `CHART_DEFAULT_COLORS`. `schemeType` `linear` and `quantile` map the y value domain to
   `scheme.domain` (or the resolved palette). The line is one userSpaceOnUse gradient
@@ -78,7 +79,7 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
 
 - The figure is named by `aria-label` or `aria-labelledby` on the host. Both are read once in
   `componentWillLoad` and removed from the host. Without either, `heading` names the figure and no
-  warning fires. Without a name the figure says "Line chart" and a development build warns once.
+  warning fires. Without a name the figure says "Line chart" and the chart warns once.
 - `heading` (element set by `headingLevel`, default `h2`) and `subheading` render in a header above
   the figure, outside it. Their typography and color come from `--ds-chart-heading-*` and
   `--ds-chart-subheading-*`.
@@ -103,7 +104,7 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   and a halo rect (`__focus-ring`, `__focus-ring-halo`) around the handle, because the focus color
   does not contrast with the handle itself. Forced colors use `Highlight` for the ring and `Canvas`
   for the halo.
-- The data table sits behind a "Show data table" toggle and is closed by default, so it is not in
+- The data table sits behind a "Data table" toggle and is closed by default, so it is not in
   server-rendered output. `showDataTable` opens it from the start, also in server-rendered output.
 - Legend entries, reset and the table toggle are at least 24 px. Data point hit areas are 24 px
   circles. The timeline thumbs have 24 px hit areas.
@@ -114,8 +115,7 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   the next resize. No core component observes theme changes. `spinner.tsx` documents the same limit.
 - Tested budget: 5000 points in total (5 series of 1000). Measured 2026-12-10 in Chrome: first render
   about 100 ms, hover and timeline drag within two frames. At 5 series of 5000 points a drag frame
-  takes about 170 ms, because every grid cell re-renders. The dev build warns above the budget.
+  takes about 170 ms, because every grid cell re-renders. The chart warns above the budget.
   Thinning grid cells would change which points a keyboard user reaches, so it is not done.
 - `ssr.mjs` does not list `ds-line-chart` yet. It comes with the SSR branch.
-- The `--ds-chart-*` tokens belong to the token-engineer. Variables without a token resolve to the
-  built-in fallbacks (colors) or to nothing.
+- A brand file without `--ds-chart-color-*` gets the built-in colors (`CHART_DEFAULT_COLORS`).

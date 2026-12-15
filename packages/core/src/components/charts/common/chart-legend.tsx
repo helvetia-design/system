@@ -41,7 +41,9 @@ export const ChartLegend: FunctionalComponent<ChartLegendProps> = ({
             data-series={entry.name}
             title={entry.name}
             onMouseEnter={() => onActivate(entry.name)}
-            onMouseLeave={() => onDeactivate(entry.name)}
+            onMouseLeave={(event: MouseEvent) => {
+              if (!(event.currentTarget as HTMLElement).matches(':focus-visible')) onDeactivate(entry.name)
+            }}
             onFocus={() => onActivate(entry.name)}
             onBlur={() => onDeactivate(entry.name)}
             onClick={() => onSelect(entry.name)}

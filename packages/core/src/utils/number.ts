@@ -3,6 +3,7 @@
 // which would pull in a module cycle (see the same workaround in ./helpers.ts).
 const DEFAULT_LOCALE = 'de-CH'
 
+// fr-CH uses non-standard number formatting, so numbers fall back to the default locale.
 export const toNumberLocale = (locale: string): string => (locale === 'fr-CH' ? DEFAULT_LOCALE : locale)
 
 const getDsConfig = (): { locale?: string } | undefined => {

@@ -443,7 +443,7 @@ Form-associated controls report `valueMissing` through `setFormValidity` (`src/u
 - **Accessibility first** — WCAG 2.2 AA compliance is mandatory
 - **Responsive by default** — Components must work 320px–2560px
 - **Immutable props** — All @Prop() use `readonly`
-- **Few external dependencies** — Keep bundle size minimal; ADR 0001 treats this as a soft constraint and ADR 0046 adds the D3 modules for charts
+- **Few external dependencies** — Keep bundle size minimal; ADR 0001 treats this as a soft constraint and ADR 0057 adds the D3 modules for charts
 
 ## Testing Requirements
 

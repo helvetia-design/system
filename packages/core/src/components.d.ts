@@ -2097,7 +2097,7 @@ export namespace Components {
      */
     interface DsLineChart {
         /**
-          * Series to highlight from outside, as a list or a JSON string. Hovering a legend entry replaces it until the prop changes again.
+          * Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.
           * @default []
          */
         "activeEntries": ChartActiveEntry[] | string;
@@ -8024,7 +8024,7 @@ declare namespace LocalJSX {
      */
     interface DsLineChart {
         /**
-          * Series to highlight from outside, as a list or a JSON string. Hovering a legend entry replaces it until the prop changes again.
+          * Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.
           * @default []
          */
         "activeEntries"?: ChartActiveEntry[] | string;

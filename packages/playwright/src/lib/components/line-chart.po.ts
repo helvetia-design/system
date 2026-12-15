@@ -35,6 +35,7 @@ export class DsLineChart extends PageObject {
   readonly table: Locator
   readonly tableRegion: Locator
   readonly timelineHits: Locator
+  readonly timelineTrack: Locator
   readonly liveRegion: Locator
 
   constructor(el: E2ELocator) {
@@ -71,6 +72,7 @@ export class DsLineChart extends PageObject {
     this.table = el.locator('table.ds-line-chart__table')
     this.tableRegion = el.locator('.ds-line-chart__table-wrap')
     this.timelineHits = el.locator('.ds-line-chart__timeline-hit')
+    this.timelineTrack = el.locator('.ds-line-chart__timeline-track')
     this.liveRegion = el.locator('[role="status"]')
   }
 
@@ -86,7 +88,7 @@ export class DsLineChart extends PageObject {
   /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */
   async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) {
     const page = this.el.page()
-    const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())!
+    const track = (await this.timelineTrack.boundingBox())!
     const thumb = (await this.timelineHandle(handle).boundingBox())!
     const y = thumb.y + thumb.height / 2
     await page.mouse.move(thumb.x + thumb.width / 2, y)
@@ -97,7 +99,7 @@ export class DsLineChart extends PageObject {
 
   /** Taps the timeline track at a fraction (0 to 1) of its width. */
   async tapTimelineAt(fraction: number) {
-    const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())!
+    const track = (await this.timelineTrack.boundingBox())!
     await this.el.page().touchscreen.tap(track.x + track.width * fraction, track.y + track.height / 2)
   }
 
@@ -113,7 +115,7 @@ export class DsLineChart extends PageObject {
 
   /** Clicks the timeline track at a fraction (0 to 1) of its width. */
   async clickTimelineAt(fraction: number) {
-    const track = (await this.el.locator('.ds-line-chart__timeline-track').boundingBox())!
+    const track = (await this.timelineTrack.boundingBox())!
     await this.el.page().mouse.click(track.x + track.width * fraction, track.y + track.height / 2)
   }
 

@@ -11,6 +11,22 @@ const systemColor = (page: Page, keyword: string) =>
     return color
   }, keyword)
 
+const english = (page: Page) =>
+  page.evaluate(() => {
+    ;(window as any).DesignSystem.config.language = 'en'
+  })
+
+const enableChartLogger = (page: Page) =>
+  page.evaluate(() => {
+    ;(window as any).DesignSystem.config.logger = {
+      components: ['line-chart'],
+      custom: true,
+      lifecycle: false,
+      render: false,
+      event: false,
+    }
+  })
+
 const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
 
@@ -83,9 +99,7 @@ test.describe('legend', () => {
     const chart = new DsLineChart(page.locator('ds-line-chart'))
 
     await expect(chart.legendItems).toHaveCount(2)
-    await page.evaluate(() => {
-      ;(window as any).DesignSystem.config.language = 'en'
-    })
+    await english(page)
     await expect(chart.legendTitle).toHaveText('Legend')
     await expect(chart.legendList).toHaveAttribute('aria-label', 'Legend')
     await page.evaluate(() => {
@@ -210,6 +224,23 @@ test.describe('legend events', () => {
     expect(deactivate).toHaveReceivedEventTimes(1)
   })
 
+  test('a keyboard-focused series stays active when the pointer leaves it', async ({ page }) => {
+    await page.mount(mountTwoSeries('legend'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const deactivate = await chart.el.spyOnEvent('dsDeactivate')
+
+    await chart.legendItem('Revenue').focus()
+    await chart.legendItem('Revenue').hover()
+    await page.mouse.move(0, 0)
+
+    expect(deactivate).toHaveReceivedEventTimes(0)
+    await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
+
+    await chart.legendItem('Revenue').blur()
+    expect(deactivate).toHaveReceivedEventTimes(1)
+    await expect(chart.seriesGroup('Costs')).not.toHaveClass(/is-inactive/)
+  })
+
   test('click emits dsSelect with the series', async ({ page }) => {
     await page.mount(mountTwoSeries('legend'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
@@ -226,9 +257,7 @@ test.describe('series tooltip', () => {
   test('pointer move shows the crosshair and every series at the nearest x', async ({ page }) => {
     await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    await page.evaluate(() => {
-      ;(window as any).DesignSystem.config.language = 'en'
-    })
+    await english(page)
 
     await chart.hoverAt(0.5, 0.1)
 
@@ -395,7 +424,7 @@ test.describe('timeline', () => {
       `<ds-line-chart timeline style="--line-chart-height: 400px; --line-chart-timeline-height: 96px" data='${JSON.stringify(TWO_SERIES)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const track = chart.el.locator('.ds-line-chart__timeline-track')
+    const track = chart.timelineTrack
     await expect(track).toHaveCount(1)
     await expect.poll(async () => (await track.boundingBox())!.height).toBeGreaterThan(95)
   })
@@ -664,15 +693,7 @@ test.describe('data', () => {
 
     await page.mount(`<ds-line-chart view="[600,400]"></ds-line-chart>`)
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    await page.evaluate(() => {
-      ;(window as any).DesignSystem.config.logger = {
-        components: ['line-chart'],
-        custom: true,
-        lifecycle: false,
-        render: false,
-        event: false,
-      }
-    })
+    await enableChartLogger(page)
     await chart.el.evaluate((el: HTMLDsLineChartElement) => {
       el.data = 'not json'
     })
@@ -938,11 +959,6 @@ test.describe('axes', () => {
     await expect(chart.xTickTexts.first()).not.toHaveAttribute('transform', /rotate/)
   })
 })
-
-const english = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => {
-    ;(window as any).DesignSystem.config.language = 'en'
-  })
 
 test.describe('accessible name and summary', () => {
   test('the figure takes its name from aria-label on the host', async ({ page }) => {
@@ -1323,15 +1339,7 @@ test.describe('focus ring', () => {
       return Boolean(line.compareDocumentPosition(ring) & Node.DOCUMENT_POSITION_FOLLOWING)
     })
     expect(order).toBe(true)
-    const highlight = await page.evaluate(() => {
-      const probe = document.createElement('span')
-      probe.style.color = 'Highlight'
-      document.body.appendChild(probe)
-      const color = getComputedStyle(probe).color
-      probe.remove()
-      return color
-    })
-    await expect(chart.focusRing).toHaveCSS('stroke', highlight)
+    await expect(chart.focusRing).toHaveCSS('stroke', await systemColor(page, 'Highlight'))
   })
 })
 
@@ -1724,7 +1732,7 @@ test.describe('interaction and data handling', () => {
   test('dragging a handle keeps the grab offset', async ({ page }) => {
     await page.mount(mountTwoSeries('timeline'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const track = (await chart.el.locator('.ds-line-chart__timeline-track').boundingBox())!
+    const track = (await chart.timelineTrack.boundingBox())!
     const thumb = (await chart.timelineHandle('start').boundingBox())!
     const y = thumb.y + thumb.height / 2
     const startX = thumb.x + thumb.width / 2
@@ -1826,12 +1834,46 @@ test.describe('interaction and data handling', () => {
       el.xScaleType = 'linear'
     })
     await expect(chart.resetZoom).toHaveCount(0)
+    await chart.dragTimelineHandle('start', 0.4)
+    await expect(chart.resetZoom).toBeVisible()
+    await chart.el.evaluate((el: HTMLDsLineChartElement) => {
+      el.xScaleMax = 10
+    })
+    await expect(chart.resetZoom).toHaveCount(0)
     await chart.hoverAt(0.5, 0.5)
     await expect(chart.tooltip).toBeVisible()
     await chart.el.evaluate((el: HTMLDsLineChartElement) => {
       el.data = [{ name: 'Other', series: [{ name: 1, value: 1 }] }]
     })
     await expect(chart.tooltip).toBeHidden()
+  })
+
+  test('an equal Date for xScaleMax keeps the brush', async ({ page }) => {
+    const data = [
+      {
+        name: 'A',
+        series: [
+          { name: '2024-01-01', value: 1 },
+          { name: '2024-02-01', value: 3 },
+          { name: '2024-03-01', value: 2 },
+        ],
+      },
+    ]
+    await page.mount(
+      `<ds-line-chart view="[600,400]" timeline x-scale-type="time" data='${JSON.stringify(data)}'></ds-line-chart>`,
+    )
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const setEqualBound = () =>
+      chart.el.evaluate(async (el: HTMLDsLineChartElement) => {
+        el.xScaleMax = new Date(2024, 5, 1)
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      })
+
+    await setEqualBound()
+    await chart.dragTimelineHandle('start', 0.4)
+    await expect(chart.resetZoom).toBeVisible()
+    await setEqualBound()
+    await expect(chart.resetZoom).toBeVisible()
   })
 
   test('the tooltip of a focused cell follows page scroll', async ({ page }) => {
@@ -2348,15 +2390,7 @@ test.describe('series with the same name', () => {
     await page.mount(`<ds-line-chart view="[600,400]" aria-label="Chart" show-data-table></ds-line-chart>`)
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await english(page)
-    await page.evaluate(() => {
-      ;(window as any).DesignSystem.config.logger = {
-        components: ['line-chart'],
-        custom: true,
-        lifecycle: false,
-        render: false,
-        event: false,
-      }
-    })
+    await enableChartLogger(page)
     await chart.el.evaluate((el: HTMLDsLineChartElement, data) => (el.data = data), DUPLICATE_NAMES)
 
     await expect(chart.grid).toHaveAttribute('aria-rowcount', '2')
@@ -2472,6 +2506,24 @@ test.describe('pointer events', () => {
     expect(deactivate.length).toBe(0)
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-active/)
   })
+
+  test('a series in activeEntries stays active after the pointer or the focus leaves its legend entry', async ({
+    page,
+  }) => {
+    await page.mount(mountTwoSeries(`legend active-entries='[{"name":"Costs"}]'`))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const deactivate = await chart.el.spyOnEvent('dsDeactivate')
+
+    await chart.legendItem('Revenue').hover()
+    await chart.legendItem('Costs').hover()
+    await expect(chart.seriesGroup('Revenue')).not.toHaveClass(/is-active/)
+    await page.mouse.move(0, 0)
+    await chart.legendItem('Costs').focus()
+    await chart.legendItem('Costs').blur()
+
+    expect(deactivate.length).toBe(1)
+    await expect(chart.seriesGroup('Costs')).toHaveClass(/is-active/)
+  })
 })
 
 test.describe('recalculation', () => {
@@ -2557,7 +2609,7 @@ test.describe('timeline height with view', () => {
   test('--line-chart-timeline-height applies when view is set', async ({ page }) => {
     await page.mount(mountTwoSeries('timeline', '--line-chart-timeline-height: 96px'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const track = chart.el.locator('.ds-line-chart__timeline-track')
+    const track = chart.timelineTrack
 
     await expect(track).toHaveCount(1)
     await expect.poll(async () => (await track.boundingBox())!.height).toBeGreaterThanOrEqual(96)

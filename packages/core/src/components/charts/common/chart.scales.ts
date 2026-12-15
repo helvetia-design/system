@@ -94,7 +94,7 @@ export const buildXScale = (
   const numbers = values.map(Number)
   const extent = numberExtent(numbers)
   const min = options.xScaleMin !== undefined ? Number(options.xScaleMin) : (extent?.[0] ?? Infinity)
-  const max = options.xScaleMax !== undefined ? Number(options.xScaleMax) : (extent?.[1] ?? -Infinity)
+  const max = options.xScaleMax !== undefined ? Number(options.xScaleMax) : (extent?.[1] ?? min + 1)
   const domain: [number, number] = numbers.length || options.xScaleMin !== undefined ? [min, max] : [0, 1]
   const scale = scaleType === 'time' ? scaleTime<number>().domain(domain) : scaleLinear<number>().domain(domain)
   scale.range([0, width])
