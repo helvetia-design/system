@@ -219,6 +219,10 @@ export class MenuItem implements DsComponentInterface {
           <span class="end">
             <slot name="end" />
             {this.hasSubmenu && <ds-icon name="caret-right" size="sm" aria-hidden="true" />}
+            {/* only new-tab links get an icon: caret-right, which ds-list-item uses for links, marks a submenu here */}
+            {this.href && this.target === '_blank' && !this.hasSubmenu && (
+              <ds-icon name="link" size="sm" aria-hidden="true" />
+            )}
           </span>
         </Tag>
         <slot name="submenu" onSlotchange={this.handleSubmenuSlotChange} />

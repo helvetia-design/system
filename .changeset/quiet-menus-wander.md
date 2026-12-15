@@ -3,7 +3,7 @@
 ---
 
 **menu**: New `ds-menu` and `ds-menu-item` components open a dropdown menu from any button, link or element (`trigger` prop or `data-menu="<menu id>"`), with nested submenus.
-**menu**: Menus support full keyboard navigation, link items, disabled items and dividers, and long menus scroll instead of running off the screen. Closing a menu with Escape or by choosing an item puts focus back on its trigger.
+**menu**: Menus support full keyboard navigation, link items, disabled items and dividers, and long menus scroll instead of running off the screen. Closing a menu with Escape or by choosing an item puts focus back on its trigger. Link items that open in a new tab show a link icon.
 **menu**: On phones and tablets (below 1024 px) menus open as a sheet from the bottom of the screen, like `ds-select`.
 **menu**: Menus unfold from their trigger when they open, like `ds-select` and `ds-datepicker`, and only fade when the user prefers reduced motion.
 **menu**: Mouse and keyboard share one highlight, like in `ds-select`: pointing at an item highlights it, and the arrow keys continue from there.

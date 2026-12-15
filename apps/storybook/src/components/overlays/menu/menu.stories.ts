@@ -74,6 +74,7 @@ export const Links = Story({
 <ds-button icon-right="caret-down" data-menu="menu-links">Go to</ds-button>
 <ds-menu id="menu-links" label="${label}" ${props(args, tag)}>
   <ds-menu-item href="https://www.helvetia.com" target="_blank">helvetia.com</ds-menu-item>
+  <ds-menu-item href="#settings">Settings</ds-menu-item>
   <ds-menu-item href="#anchor">This page</ds-menu-item>
 </ds-menu>`,
   ),

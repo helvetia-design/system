@@ -644,6 +644,37 @@ test.describe('items as links', () => {
     await expect(link).toHaveAttribute('href', 'https://example.com')
     await expect(link).toHaveAttribute('target', '_blank')
   })
+
+  test('only a link opening a new tab shows a link icon', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item id="internal" href="/settings">Settings</ds-menu-item>
+        <ds-menu-item id="external" href="https://example.com" target="_blank">Example</ds-menu-item>
+        <ds-menu-item id="action" value="save">Save</ds-menu-item>
+      </ds-menu>
+    `)
+    const endIcon = (id: string) => page.locator(`#${id} .end ds-icon`)
+    await expect(endIcon('internal')).toHaveCount(0)
+    await expect(endIcon('external')).toHaveAttribute('name', 'link')
+    await expect(endIcon('external').locator('svg')).toBeAttached()
+    await expect(endIcon('action')).toHaveCount(0)
+  })
+
+  test('link items fit the panel without scrolling sideways', async ({ page }) => {
+    await page.mount(`
+      <button id="trigger" data-menu="menu">Open</button>
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item href="https://example.com" target="_blank">Example</ds-menu-item>
+        <ds-menu-item href="/settings">Settings</ds-menu-item>
+      </ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').click()
+    await menu.assertToBeOpen()
+
+    const list = page.locator('ds-menu .list')
+    await expect.poll(() => list.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
+  })
 })
 
 test.describe('nested submenus', () => {
