@@ -28114,6 +28114,16 @@
           ]
         }
       },
+      "Offset": {
+        "$type": "dimension",
+        "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
+        "$description": "Distance between the trigger element and the popup panel.",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
       "Arrow": {
         "Size": {
           "$type": "dimension",
