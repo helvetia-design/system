@@ -78,8 +78,9 @@ test.describe('open and close', () => {
 
   test('closes when the backdrop is tapped', async ({ page }) => {
     const { menu, dialog, trigger } = await mountTouch(page)
+    const present = await page.locator('ds-menu').spyOnEvent('dsDidPresent')
     await trigger.click()
-    await expect(dialog).toHaveAttribute('open', '')
+    await expect.poll(() => present.length).toBe(1)
 
     await page.mouse.click(10, 10)
 
