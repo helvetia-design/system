@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { scaleLinear, scalePoint } from 'd3-scale'
-import { getTickCount, getTickStep, getTickValues, getYAxisWidth, layoutXTicks } from '../chart.ticks'
+import { fitAxisLabel, getTickCount, getTickStep, getTickValues, getYAxisWidth, layoutXTicks } from '../chart.ticks'
 import { formatNumberTick } from '../chart.format'
 
 const measure = (text: string) => text.length * 6
@@ -70,5 +70,25 @@ describe('tick step for uneven ticks (G5)', () => {
     expect(getTickStep([0, 500, 1000])).toBe(500)
     expect(getTickStep([0, 0.5, 1])).toBe(0.5)
     expect(getTickStep([])).toBe(1)
+  })
+})
+
+describe('fitAxisLabel', () => {
+  it('keeps a label that fits into 90% of the axis', () => {
+    expect(fitAxisLabel('Revenue', 100, measure)).toBe('Revenue')
+    expect(fitAxisLabel(undefined, 100, measure)).toBeUndefined()
+    expect(fitAxisLabel('', 100, measure)).toBe('')
+  })
+
+  it('shortens a label in proportion to the space', () => {
+    expect(fitAxisLabel('Revenue in francs', 60, measure)).toBe('Revenue…')
+  })
+
+  it('scales the measured width by the font size ratio', () => {
+    expect(fitAxisLabel('Revenue', 50, measure, 2)).toBe('Re…')
+  })
+
+  it('keeps the label when there is no space to fit into', () => {
+    expect(fitAxisLabel('Revenue', 0, measure)).toBe('Revenue')
   })
 })

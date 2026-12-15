@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  createTryFormat,
   createXLabelFormatter,
   createYLabelFormatter,
   formatNumberTick,
@@ -139,5 +140,26 @@ describe('formatter cache', () => {
       formatTooltipDate(new Date(2024, 0, 15, 9, 5), 'en-GB', false),
     )
     expect(formatTooltipValue(1234.5678, 'en-US')).toBe('1,234.568')
+  })
+})
+
+describe('createTryFormat', () => {
+  it('returns the formatter result as a string, and an empty string for null', () => {
+    const tryFormat = createTryFormat(() => undefined)
+    expect(tryFormat('f', (value: number) => value * 2, 4)).toBe('8')
+    expect(tryFormat('f', () => null, 4)).toBe('')
+  })
+
+  it('returns undefined when the formatter throws and logs once per label', () => {
+    const log = vi.fn()
+    const tryFormat = createTryFormat(log)
+    const failing = () => {
+      throw new Error('boom')
+    }
+    expect(tryFormat('tooltipFormatting', failing, 1)).toBeUndefined()
+    expect(tryFormat('tooltipFormatting', failing, 2)).toBeUndefined()
+    expect(tryFormat('yAxisTickFormatting', failing, 3)).toBeUndefined()
+    expect(log).toHaveBeenCalledTimes(2)
+    expect(log.mock.calls[0][0]).toContain('"tooltipFormatting" threw')
   })
 })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildLineChartModel, sameModelInput, type LineChartModelInput } from '../line-chart.model'
+import { buildLineChartModel, type LineChartModelInput } from '../line-chart.model'
+import { sameInput } from '../../common/chart.model'
 import type { ChartSeries } from '../../common/chart.interfaces'
 
 const input = (overrides: Partial<LineChartModelInput> = {}): LineChartModelInput => ({
@@ -134,12 +135,12 @@ describe('buildLineChartModel', () => {
   })
 })
 
-describe('sameModelInput', () => {
+describe('sameInput', () => {
   it('matches equal inputs and catches any changed key', () => {
     const base = input()
-    expect(sameModelInput(base, { ...base })).toBe(true)
-    expect(sameModelInput(undefined, base)).toBe(false)
-    expect(sameModelInput(base, { ...base, metricsVersion: 1 })).toBe(false)
-    expect(sameModelInput(base, { ...base, results: [...base.results] })).toBe(false)
+    expect(sameInput(base, { ...base })).toBe(true)
+    expect(sameInput(undefined, base)).toBe(false)
+    expect(sameInput(base, { ...base, metricsVersion: 1 })).toBe(false)
+    expect(sameInput(base, { ...base, results: [...base.results] })).toBe(false)
   })
 })
