@@ -1,0 +1,658 @@
+<title>Component Status</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+/>
+<style>
+  /* Layout: sticky filter bar over one sortable table; progress strip first, rows scanned by status dots. */
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --fg: #14181f;
+    --muted: #5a6573;
+    --line: #dde2e9;
+    --line-soft: #eceff4;
+    --accent: #2b59d6;
+    --accent-soft: #e5ecfc;
+    --ok: #17803f;
+    --ok-soft: #dff3e6;
+    --partial: #a86a05;
+    --partial-soft: #fbefd3;
+    --open: #9aa4b1;
+    --bar: #c5cfe0;
+    --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --bg: #0f1218;
+      --surface: #171b23;
+      --fg: #e8ebf0;
+      --muted: #98a2b1;
+      --line: #2a303b;
+      --line-soft: #202630;
+      --accent: #7c9cff;
+      --accent-soft: #1f2a4a;
+      --ok: #4fc183;
+      --ok-soft: #14301f;
+      --partial: #e0a94a;
+      --partial-soft: #36290f;
+      --open: #5d6674;
+      --bar: #3a4560;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme='dark'] {
+    --bg: #0f1218;
+    --surface: #171b23;
+    --fg: #e8ebf0;
+    --muted: #98a2b1;
+    --line: #2a303b;
+    --line-soft: #202630;
+    --accent: #7c9cff;
+    --accent-soft: #1f2a4a;
+    --ok: #4fc183;
+    --ok-soft: #14301f;
+    --partial: #e0a94a;
+    --partial-soft: #36290f;
+    --open: #5d6674;
+    --bar: #3a4560;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.45;
+    padding-block: 24px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .sub {
+    margin: 4px 0 0;
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  .sub code,
+  .legend code {
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .progress {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .pcard {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .pcard .lbl {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .pcard .val {
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .pcard .val small {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .track {
+    height: 6px;
+    background: var(--line-soft);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    background: var(--ok);
+    border-radius: 3px;
+  }
+
+  .controls {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    background: var(--bg);
+    padding-block: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--bg);
+  }
+  .controls input[type='search'],
+  .controls select {
+    font: inherit;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 7px 10px;
+    min-width: 0;
+  }
+  .controls input[type='search'] {
+    flex: 1 1 180px;
+    max-width: 280px;
+  }
+  .controls select {
+    flex: 0 1 auto;
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .seg button {
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 7px 11px;
+    cursor: pointer;
+    border-right: 1px solid var(--line);
+  }
+  .seg button:last-child {
+    border-right: 0;
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tablewrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 980px;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 9px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  tbody tr:hover {
+    background: var(--bg);
+  }
+  thead th {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+  thead th button {
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+  thead th[aria-sort='ascending'] button,
+  thead th[aria-sort='descending'] button {
+    color: var(--fg);
+  }
+  thead th[aria-sort='ascending'] button::after {
+    content: '\2191';
+  }
+  thead th[aria-sort='descending'] button::after {
+    content: '\2193';
+  }
+  td.num,
+  th.num {
+    text-align: right;
+  }
+  .name {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .name .note {
+    font-family: var(--font);
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .poc {
+    display: inline-block;
+    margin-left: 6px;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 4px;
+    padding: 1px 5px;
+    vertical-align: 1px;
+  }
+  .lvl {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 360px;
+  }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--line-soft);
+    border-radius: 4px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+  .none {
+    color: var(--open);
+  }
+  .st {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .st::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid var(--open);
+  }
+  .st.done {
+    color: var(--ok);
+  }
+  .st.done::before {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+  .st.partial {
+    color: var(--partial);
+  }
+  .st.partial::before {
+    background: linear-gradient(90deg, var(--partial) 50%, transparent 50%);
+    border-color: var(--partial);
+  }
+  .st.open {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+  .meter .b {
+    width: 56px;
+    height: 6px;
+    background: var(--line-soft);
+    border-radius: 3px;
+    overflow: hidden;
+    flex: none;
+  }
+  .meter .b i {
+    display: block;
+    height: 100%;
+    background: var(--bar);
+    border-radius: 3px;
+  }
+  .meter .t {
+    min-width: 3.2ch;
+    text-align: right;
+  }
+  .cms {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .cms::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .cms.css {
+    color: var(--ok);
+  }
+  .cms.scoped {
+    color: var(--accent);
+  }
+  .cms.shadow {
+    color: var(--partial);
+  }
+  .cms span {
+    color: var(--fg);
+  }
+  .empty {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  details.legend {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--muted);
+  }
+  details.legend summary {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--fg);
+  }
+  details.legend dl {
+    margin: 10px 0 0;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 14px;
+  }
+  details.legend dt {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  details.legend dd {
+    margin: 0;
+    min-width: 0;
+  }
+  @media (max-width: 560px) {
+    details.legend dl {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    details.legend dd {
+      margin-bottom: 8px;
+    }
+    .count {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    tbody tr {
+      transition: background 0.1s;
+    }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Component Status</h1>
+    <p class="sub">
+      All <code>ds-*</code> components with Figma, Material gap and CMS status, CSS size and web usage. Source:
+      <code>docs/component-status.md</code>, measured <span id="measured"></span>. Built <span id="built"></span>.
+    </p>
+  </header>
+
+  <section class="progress" id="progress" aria-label="Progress"></section>
+
+  <div class="controls" role="search">
+    <input type="search" id="q" placeholder="Search component" aria-label="Search component" />
+    <select id="cat" aria-label="Category"></select>
+    <select id="figma" aria-label="Figma status">
+      <option value="">Figma: all</option>
+      <option value="done">Figma: done</option>
+      <option value="partial">Figma: partial</option>
+      <option value="open">Figma: open</option>
+    </select>
+    <select id="cmsmode" aria-label="CMS mode">
+      <option value="">CMS: all</option>
+      <option value="css">CSS-first</option>
+      <option value="scoped">Scoped</option>
+      <option value="shadow">Shadow DOM</option>
+    </select>
+    <div class="seg" role="group" aria-label="Group" id="scope">
+      <button type="button" data-v="" aria-pressed="true">All</button>
+      <button type="button" data-v="web" aria-pressed="false">Website / PoC</button>
+      <button type="button" data-v="other" aria-pressed="false">Other</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="pocOnly" /> PoC only</label>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr id="head"></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No component matches the filters.</div>
+  </div>
+
+  <details class="legend">
+    <summary>Legend</summary>
+    <dl>
+      <dt>Level</dt>
+      <dd>
+        Nesting depth. Level 0 renders no other <code>ds-*</code> component, level n nests components up to level
+        n&minus;1.
+      </dd>
+      <dt>PoC</dt>
+      <dd>In the upcoming CMS proof of concept.</dd>
+      <dt>Figma</dt>
+      <dd>In the Figma Components library; the <code>figma</code> playbook finished.</dd>
+      <dt>Material + App Gap</dt>
+      <dd>Gap analysis against Angular Material and the Figma App Pattern Library, both done.</dd>
+      <dt>CMS</dt>
+      <dd>The component works on CMS pages in the mode of the CMS column.</dd>
+      <dt>CSS KB</dt>
+      <dd>
+        Minified CSS of the family. Web components: all <code>.host.css</code> in <code>dist/collection</code>, each
+        including the 0.5 KB shadow-root reset. CSS-only: the compiled <code>.style.scss</code>.
+      </dd>
+      <dt>Web usage</dt>
+      <dd>
+        Average instances per page on baloise.be and helvetia.de (20 pages). <code>&lt;1</code> means used on fewer than
+        one page on average; &ndash; means not used.
+      </dd>
+      <dt>CSS-first</dt>
+      <dd>Has a <code>.style.scss</code>, usable as <code>&lt;tag class="ds-*"&gt;</code> without JavaScript.</dd>
+      <dt>Scoped</dt>
+      <dd>Scoped SSR via <code>ssrSerializeShadowRoot</code>.</dd>
+      <dt>Shadow DOM</dt>
+      <dd>Stays declarative shadow DOM (complex, uses a library internally, or under 5 uses per page).</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+  const DATA = /*DATA*/;
+  const MEASURED = /*MEASURED*/;
+  const BUILT = /*BUILT*/;
+  const CMS_LABEL = { css: "CSS-first", scoped: "Scoped", shadow: "Shadow DOM" };
+  const COLS = [
+    { k: "name", t: "Component" }, { k: "level", t: "Level" }, { k: "category", t: "Category" }, { k: null, t: "Nested" },
+    { k: "figma", t: "Figma" }, { k: "material", t: "Material + App Gap" }, { k: "cmsDone", t: "CMS" },
+    { k: "css", t: "CSS KB", cls: "num" }, { k: "usage", t: "Web usage", cls: "num" }, { k: "mode", t: "CMS mode" }
+  ];
+  const STATE_RANK = { done: 2, partial: 1, open: 0 };
+  const state = { q: "", cat: "", figma: "", mode: "", scope: "", poc: false, sort: null, dir: 1 };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const maxCss = Math.max(...DATA.map((d) => d.css || 0));
+  const maxUse = Math.max(...DATA.map((d) => d.usage > 0 ? d.usage : 0));
+
+  $("measured").textContent = MEASURED;
+  $("built").textContent = BUILT;
+
+  // progress
+  (function () {
+    const n = DATA.length;
+    const items = [
+      ["In Figma", DATA.filter((d) => d.figma === "done").length],
+      ["Material + App Gap", DATA.filter((d) => d.material === "done").length],
+      ["CMS verified", DATA.filter((d) => d.cmsDone === "done").length],
+      ["In the PoC", DATA.filter((d) => d.poc).length]
+    ];
+    $("progress").innerHTML = items.map(([l, v]) =>
+      `<div class="pcard"><div class="lbl">${l}</div><div class="val">${v} <small>of ${n}</small></div><div class="track"><i style="width:${(v / n * 100).toFixed(1)}%"></i></div></div>`).join("");
+  })();
+
+  // controls
+  const cats = [...new Set(DATA.map((d) => d.category))].sort();
+  $("cat").innerHTML = `<option value="">Category: all</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("q").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
+  $("cat").addEventListener("change", (e) => { state.cat = e.target.value; render(); });
+  $("figma").addEventListener("change", (e) => { state.figma = e.target.value; render(); });
+  $("cmsmode").addEventListener("change", (e) => { state.mode = e.target.value; render(); });
+  $("pocOnly").addEventListener("change", (e) => { state.poc = e.target.checked; render(); });
+  $("scope").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.scope = b.dataset.v;
+    [...$("scope").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+
+  // head
+  $("head").innerHTML = COLS.map((c, i) => c.k
+    ? `<th class="${c.cls || ""}" data-i="${i}" aria-sort="none"><button type="button">${esc(c.t)}</button></th>`
+    : `<th>${esc(c.t)}</th>`).join("");
+  $("head").addEventListener("click", (e) => {
+    const th = e.target.closest("th[data-i]"); if (!th) return;
+    const k = COLS[th.dataset.i].k;
+    if (state.sort === k) { if (state.dir === 1) state.dir = -1; else { state.sort = null; state.dir = 1; } }
+    else { state.sort = k; state.dir = (k === "usage" || k === "css") ? -1 : 1; }
+    render();
+  });
+
+  function sortVal(d, k) {
+    if (k === "figma" || k === "material" || k === "cmsDone") return STATE_RANK[d[k]];
+    if (k === "usage") return d.usage;
+    if (k === "css") return d.css == null ? -1 : d.css;
+    return d[k];
+  }
+
+  function cell(s) { const l = { done: "Done", partial: "Partial", open: "Open" }[s]; return `<span class="st ${s}">${l}</span>`; }
+  function meter(v, max, text, scale) {
+    if (v == null || v < 0) return `<span class="none">&ndash;</span>`;
+    const w = Math.max(2, (scale === "sqrt" ? Math.sqrt(v / max) : v / max) * 100);
+    return `<span class="meter"><span class="b"><i style="width:${w.toFixed(1)}%"></i></span><span class="t">${esc(text)}</span></span>`;
+  }
+
+  function render() {
+    let rows = DATA.filter((d) =>
+      (!state.q || d.name.toLowerCase().includes(state.q) || (d.note || "").toLowerCase().includes(state.q)) &&
+      (!state.cat || d.category === state.cat) &&
+      (!state.figma || d.figma === state.figma) &&
+      (!state.mode || d.mode === state.mode) &&
+      (!state.scope || d.scope === state.scope) &&
+      (!state.poc || d.poc));
+    if (state.sort) {
+      const k = state.sort;
+      rows = rows.map((d, i) => [d, i]).sort((a, b) => {
+        const x = sortVal(a[0], k), y = sortVal(b[0], k);
+        const c = typeof x === "string" ? x.localeCompare(y) : x - y;
+        return c * state.dir || a[1] - b[1];
+      }).map((p) => p[0]);
+    }
+    [...$("head").children].forEach((th) => {
+      const c = COLS[th.dataset.i];
+      if (c) th.setAttribute("aria-sort", c.k === state.sort ? (state.dir === 1 ? "ascending" : "descending") : "none");
+    });
+    $("rows").innerHTML = rows.map((d) => `<tr>
+      <td class="name">${esc(d.name)}${d.note ? ` <span class="note">${esc(d.note)}</span>` : ""}${d.poc ? `<span class="poc" title="In the upcoming CMS PoC">PoC</span>` : ""}</td>
+      <td class="lvl">${d.level}</td>
+      <td>${esc(d.category)}</td>
+      <td>${d.nested.length ? `<div class="chips">${d.nested.map((n) => `<span class="chip">${esc(n)}</span>`).join("")}</div>` : `<span class="none">&ndash;</span>`}</td>
+      <td>${cell(d.figma)}</td>
+      <td>${cell(d.material)}</td>
+      <td>${cell(d.cmsDone)}</td>
+      <td class="num">${meter(d.css, maxCss, d.css == null ? "" : d.css.toFixed(1))}</td>
+      <td class="num">${meter(d.usage < 0 ? null : d.usage, maxUse, d.usageText, "sqrt")}</td>
+      <td><span class="cms ${d.mode}"><span>${CMS_LABEL[d.mode]}</span></span></td>
+    </tr>`).join("");
+    $("empty").hidden = rows.length > 0;
+    $("count").textContent = `${rows.length} of ${DATA.length} components`;
+  }
+  render();
+</script>
