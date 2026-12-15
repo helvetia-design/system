@@ -83,7 +83,7 @@ An accordion `ds-item` becomes a `ds-accordion-list` row. The old item showed `i
 | `inverted`, `size="lg"` | `inverted`, `size="lg"` | Copy as-is onto the row. An explicit `size` on the row wins over the `ds-list` size. |
 | `dsAccordionToggle` / `dsAccordionOpened` / `dsAccordionClosed` | `dsToggle` / `dsOpened` / `dsClosed` | Rename in every form: `(dsAccordionToggle)` becomes `(dsToggle)`, `onDsAccordionToggle` becomes `onDsToggle`, `addEventListener('dsAccordionToggle', ...)` becomes `'dsToggle'`. Move the listener to the row. The detail is the same toggle detail. |
 | `slot="accordion-content"` | `slot="content"` | See Shape. |
-| `ds-item::part(accordion)` | `ds-accordion-list::part(accordion)` | The row has the parts `accordion`, `header`, `summary` and `content`. |
+| `ds-item::part(accordion)` | `ds-accordion-list` (the element itself) | The row has no `accordion` part. Its parts are `header`, `summary`, `marker` and `content`. Drop `::part(accordion)` and style the element. |
 | `ds-item::part(accordion-content)` | `ds-accordion-list::part(content)` | Rename. |
 | `--ds-list-item-accordion-padding-y` | _(removed)_ | The token is gone and has no replacement. Delete the declaration and report it. |
 | `ds-list` `variant="accordion"` / `"nested-accordion"` | _(removed)_ | The variants are gone, see Shape for the rows. |
