@@ -29,7 +29,7 @@
   <body>
     <main class="ds-container">
       <section data-testid="basic">
-        <span>Basic, vertical bars with axes and grid</span>
+        <span>Basic, vertical bars with axes</span>
         <div class="chart-cell">
           <ds-bar-chart
             aria-label="Population by country"
@@ -111,10 +111,11 @@
       </section>
 
       <section data-testid="axis-labels">
-        <span>Axis labels</span>
+        <span>Axis labels and grid lines</span>
         <div class="chart-cell chart-cell--half">
           <ds-bar-chart
             aria-label="Population by country"
+            show-grid-lines
             x-axis-label="Country"
             y-axis-label="Population in millions"
             data='[{"name": "Germany", "value": 83}, {"name": "USA", "value": 311}, {"name": "France", "value": 65}]'

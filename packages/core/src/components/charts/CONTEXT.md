@@ -96,8 +96,9 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   sets the end, `roundDomains` rounds it to a tick. Negative values grow to the other side of the
   zero line.
 - **Band scale.** `buildBandScale` takes a count, not names, so two bars with one name keep their
-  own band. `--bar-chart-bar-gap` is the gap, `--bar-chart-bar-max-size` caps the thickness, and
-  the bars stay centered in their band.
+  own band. `--bar-chart-bar-gap` is the gap. The bars fill their band, as in the pattern library.
+  `--bar-chart-bar-max-size` is unset by default; a consumer sets it to cap the thickness, and the
+  bars then stay centered in their band.
 - **Bar shape.** `getBarPath` rounds only the value end with `--bar-chart-bar-radius`.
 - **Colors.** One palette color per bar, in data order. `scheme` replaces the palette,
   `customColors` wins for its name. Color is never the only cue, because the category name is on
@@ -157,6 +158,6 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   takes about 170 ms, because every grid cell re-renders. The chart warns above the budget.
   Thinning grid cells would change which points a keyboard user reaches, so it is not done.
 - `ssr.mjs` does not list `ds-line-chart` or `ds-bar-chart` yet. It comes with the SSR branch.
-- Bar chart: data labels of negative bars can overlap the category labels. `Chart.Bar.MaxSize`
-  (64 px) and `Chart.Bar.Radius` (4 px, the pattern library draws 5 px) wait for a design decision.
+- Bar chart: data labels of negative bars can overlap the category labels. `Chart.Bar.Radius`
+  is 4 px, the pattern library draws 5 px, and no radius token has that value.
 - A brand file without `--ds-chart-color-*` gets the built-in colors (`CHART_DEFAULT_COLORS`).

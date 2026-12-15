@@ -120,7 +120,7 @@ test.describe('rendering', () => {
 
 test.describe('axes and labels', () => {
   test('shows category names on the x axis, values and grid lines on the y axis', async ({ page }) => {
-    await page.mount(mount('x-axis-label="Country" y-axis-label="Population"'))
+    await page.mount(mount('show-grid-lines x-axis-label="Country" y-axis-label="Population"'))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
 
     await expect(chart.xTickTexts).toHaveText(['Germany', 'USA', 'France'])
@@ -132,7 +132,7 @@ test.describe('axes and labels', () => {
   })
 
   test('grid lines run upright for horizontal bars', async ({ page }) => {
-    await page.mount(mount('orientation="horizontal"'))
+    await page.mount(mount('show-grid-lines orientation="horizontal"'))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
 
     const first = chart.gridLines.first()
@@ -141,7 +141,7 @@ test.describe('axes and labels', () => {
   })
 
   test('x-axis, y-axis and show-grid-lines hide their parts', async ({ page }) => {
-    await page.mount(mount('x-axis="false" y-axis="false"'))
+    await page.mount(mount('show-grid-lines x-axis="false" y-axis="false"'))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
 
     await expect(chart.xAxisGroup).toHaveCount(0)
@@ -149,8 +149,8 @@ test.describe('axes and labels', () => {
     await expect(chart.gridLines).toHaveCount(0)
   })
 
-  test('show-grid-lines false keeps the ticks and drops the lines', async ({ page }) => {
-    await page.mount(mount('show-grid-lines="false"'))
+  test('draws no grid lines by default and keeps the ticks', async ({ page }) => {
+    await page.mount(mount(''))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
 
     await expect(chart.yTickTexts.first()).toBeVisible()
@@ -516,6 +516,14 @@ test.describe('size', () => {
     )
     const fluid = new DsBarChart(page.locator('ds-bar-chart'))
     await expect.poll(async () => (await fluid.plot.boundingBox())!.height).toBeCloseTo(300, 0)
+  })
+
+  test('the bars fill their band by default', async ({ page }) => {
+    await page.mount(mount('', ITEMS, '--bar-chart-bar-gap: 8px'))
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+    const germany = await box(chart, 'Germany')
+    const usa = await box(chart, 'USA')
+    expect(usa.x - (germany.x + germany.width)).toBeCloseTo(8, 0)
   })
 
   test('caps the bar thickness at --bar-chart-bar-max-size', async ({ page }) => {

@@ -2074,16 +2074,6 @@
               "ALL_SCOPES"
             ]
           }
-        },
-        "Bar": {
-          "$type": "dimension",
-          "$value": "{🌐 Global.📏 Dimension.Size.64}",
-          "$description": "Maximum thickness of a bar in a bar chart, so few bars do not fill the whole plot (64px).",
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
         }
       },
       "Marker": {
@@ -27486,11 +27476,6 @@
           "$type": "dimension",
           "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
           "$description": "Gap between two bars."
-        },
-        "MaxSize": {
-          "$type": "dimension",
-          "$value": "{🔗 Alias.📏 Size.Chart.Bar}",
-          "$description": "Maximum thickness of a bar."
         }
       },
       "GuideLine": {

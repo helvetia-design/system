@@ -463,7 +463,7 @@ export namespace Components {
         "rotateXAxisTicks": boolean;
         /**
           * Rounds the value axis to nice values, so it ends on a round tick at or above the largest value.
-          * @default true
+          * @default false
          */
         "roundDomains": boolean;
         /**
@@ -486,7 +486,7 @@ export namespace Components {
         "showDataTable": boolean;
         /**
           * Draws grid lines at the ticks of the value axis. They need that axis to be shown.
-          * @default true
+          * @default false
          */
         "showGridLines": boolean;
         /**
@@ -6449,7 +6449,7 @@ declare namespace LocalJSX {
         "rotateXAxisTicks"?: boolean;
         /**
           * Rounds the value axis to nice values, so it ends on a round tick at or above the largest value.
-          * @default true
+          * @default false
          */
         "roundDomains"?: boolean;
         /**
@@ -6472,7 +6472,7 @@ declare namespace LocalJSX {
         "showDataTable"?: boolean;
         /**
           * Draws grid lines at the ticks of the value axis. They need that axis to be shown.
-          * @default true
+          * @default false
          */
         "showGridLines"?: boolean;
         /**

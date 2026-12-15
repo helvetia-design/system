@@ -18,7 +18,7 @@
  * @prop --bar-chart-color-8: Eighth categorical bar color.
  * @prop --bar-chart-bar-radius: Corner radius at the value end of a bar.
  * @prop --bar-chart-bar-gap: Gap between two bars.
- * @prop --bar-chart-bar-max-size: Maximum thickness of a bar.
+ * @prop --bar-chart-bar-max-size: Maximum thickness of a bar. Unset by default, so the bars fill their band.
  * @prop --bar-chart-active-line-width: Width of the outline around a highlighted bar.
  * @prop --bar-chart-inactive-opacity: Opacity of bars that are not highlighted while another one is.
  * @prop --bar-chart-grid-line-color: Color of the grid lines.
@@ -124,7 +124,6 @@
   @include chart.chart-vars(bar-chart);
   @include vars.local(bar-chart-bar-radius, var(--ds-chart-bar-radius));
   @include vars.local(bar-chart-bar-gap, var(--ds-chart-bar-gap));
-  @include vars.local(bar-chart-bar-max-size, var(--ds-chart-bar-max-size));
   @include vars.local(bar-chart-active-line-width, var(--ds-chart-line-width));
   @include vars.local(bar-chart-focus-halo, var(--ds-chart-focus-halo-color));
 }
@@ -161,6 +160,7 @@ $root: '.ds-bar-chart';
 
 #{$root}__hit {
   fill: transparent;
+  cursor: pointer;
 }
 
 #{$root}__swatch {
@@ -169,6 +169,7 @@ $root: '.ds-bar-chart';
 
 #{$root}__swatch-box {
   fill: var(--_c);
+  rx: var(--ds-alias-radius-xs);
 }
 
 #{$root}__focus-ring-halo {

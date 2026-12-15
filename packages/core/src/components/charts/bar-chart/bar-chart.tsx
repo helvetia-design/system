@@ -82,7 +82,7 @@ const RING_OFFSET = 3
 const MIN_CELL_SIZE = 2
 const BAR_RADIUS_FALLBACK = 4
 const BAR_GAP_FALLBACK = 8
-const BAR_MAX_SIZE_FALLBACK = 64
+const BAR_MAX_SIZE_FALLBACK = Infinity
 
 interface Hover {
   index: number
@@ -322,7 +322,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
    */
   @Prop()
   @Type('boolean')
-  readonly showGridLines: boolean = true
+  readonly showGridLines: boolean = false
 
   /**
    * Shows the value at the end of each bar.
@@ -342,7 +342,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
    */
   @Prop()
   @Type('boolean')
-  readonly roundDomains: boolean = true
+  readonly roundDomains: boolean = false
 
   /**
    * Upper bound of the value axis. Bars with a larger value end at the edge of the plot.
@@ -769,7 +769,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
     this.metrics = read.metrics
     const radius = resolveLength(this.el, '--_bar-chart-bar-radius', BAR_RADIUS_FALLBACK)
     const gap = resolveLength(this.el, '--_bar-chart-bar-gap', BAR_GAP_FALLBACK)
-    const maxSize = resolveLength(this.el, '--_bar-chart-bar-max-size', BAR_MAX_SIZE_FALLBACK)
+    const maxSize = resolveLength(this.el, '--bar-chart-bar-max-size', BAR_MAX_SIZE_FALLBACK)
     if (radius !== this.barRadius || gap !== this.barGap || maxSize !== this.barMaxSize) {
       this.barRadius = radius
       this.barGap = gap

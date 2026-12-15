@@ -131,10 +131,10 @@ export const AxisLabels = Story({
 })
 AxisLabels.storyName = '🧩 Axis labels'
 
-export const WithoutGridLines = Story({
-  args: { showGridLines: false },
+export const GridLines = Story({
+  args: { showGridLines: true },
 })
-WithoutGridLines.storyName = '🧩 Without grid lines'
+GridLines.storyName = '🧩 Grid lines'
 
 export const WithoutAxes = Story({
   args: {

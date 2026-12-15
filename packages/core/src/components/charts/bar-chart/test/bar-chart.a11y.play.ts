@@ -82,7 +82,7 @@ test.describe('semantics and ARIA', () => {
     const describedBy = await chart.figure.evaluate(el => el.getAttribute('aria-describedby'))
     expect(describedBy).toBeTruthy()
     await expect(chart.summary).toHaveText(
-      '3 bars. Y axis (Millions) from 0 to 350. Data table available below the chart.',
+      '3 bars. Y axis (Millions) from 0 to 311. Data table available below the chart.',
     )
     await expect(chart.el.locator(`[id="${describedBy}"]`)).toHaveText(/3 bars/)
   })

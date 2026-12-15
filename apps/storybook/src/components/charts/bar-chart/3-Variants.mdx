@@ -22,7 +22,7 @@ import { BAR_CHART_DOC_CONFIG, getBarChartTabs } from './bar-chart.doc-config'
 
 <StoryHeading of={BarChartStories.Basic}></StoryHeading>
 
-Vertical bars with the categories on the x axis, the value axis on the left, grid lines and both axes.
+Vertical bars with the categories on the x axis, the value axis on the left and both axes. The bars fill their band, and the value axis ends at the largest value.
 
 <CanvasWithCodePen of={BarChartStories.Basic} sourceState="shown" />
 
@@ -76,11 +76,11 @@ A set `xAxisLabel` or `yAxisLabel` shows when its axis is on. The x axis label n
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={BarChartStories.WithoutGridLines}></StoryHeading>
+<StoryHeading of={BarChartStories.GridLines}></StoryHeading>
 
-`showGridLines="false"` removes the grid lines and keeps the tick labels. Grid lines need the value axis to be shown.
+`showGridLines` draws a grid line at every tick of the value axis. Grid lines need the value axis to be shown.
 
-<CanvasWithCodePen of={BarChartStories.WithoutGridLines} sourceState="shown" />
+<CanvasWithCodePen of={BarChartStories.GridLines} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
