@@ -568,6 +568,30 @@ test.describe('setFocus', () => {
   })
 })
 
+// Overlays and focus traps return focus with the native trigger.focus(), so the host must hand it on.
+test.describe('host focus()', () => {
+  test('should focus the native button', async ({ page }) => {
+    await page.mount(`<ds-button>Open</ds-button>`)
+    await page.locator('ds-button').evaluate((el: HTMLElement) => el.focus())
+    await expect(page.locator('ds-button button')).toBeFocused()
+  })
+
+  test('should focus the native link', async ({ page }) => {
+    await page.mount(`<ds-button href="#x">Open</ds-button>`)
+    await page.locator('ds-button').evaluate((el: HTMLElement) => el.focus())
+    await expect(page.locator('ds-button a')).toBeFocused()
+  })
+
+  test('should not take focus when disabled', async ({ page }) => {
+    await page.mount(`<ds-button disabled>Open</ds-button>`)
+    const focused = await page.locator('ds-button').evaluate((el: HTMLElement) => {
+      el.focus()
+      return document.activeElement !== document.body
+    })
+    expect(focused).toBe(false)
+  })
+})
+
 test.describe('a11yDescription', () => {
   test('should expose the text as the inner button description and clear it', async ({ page }) => {
     await page.mount(`<ds-button>Save</ds-button>`)
