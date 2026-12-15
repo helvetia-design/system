@@ -2,6 +2,8 @@
 
 Package: `packages/react`
 
+Kind: architecture
+
 Date: 2026-07-21
 
 ## Status

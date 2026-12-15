@@ -1,3 +1,4 @@
+@use '../../../reset';
 @use './text.style' with (
   $use-host: true
 );

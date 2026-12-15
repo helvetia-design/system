@@ -8,7 +8,7 @@
 > Plan: `docs/plans/components/heading-plan.md` · gate: `docs/plans/components/heading-brief.md`.
 
 ```yaml
-sets: # filled in by ds-figma-component-set — default set first
+sets: # filled in by ds-figma-build — default set first
   - name: Heading
     figmaComponentKey: 655f536123119d4a3f753ac5edb3b861684b98e3
     figmaMasterNodeId: '7751:127'
@@ -169,7 +169,7 @@ measurements: # TRIAGE — proposed, NOT yet confirmed by the human. Measured 03
 
 - **Shadow (ask before fan-out):** code renders 3 text-shadow layers; Foundation has variables for layer 1 only
   (`0 0 4px #000 15%`). Options: (a) one DROP_SHADOW bound to `Heading/Shadow/*` — lossy, visually much
-  weaker than code; (b) layer 1 bound + layers 2–3 hardcoded — breaks "never hardcode"; (c) token-engineer adds
+  weaker than code; (b) layer 1 bound + layers 2–3 hardcoded — breaks "never hardcode"; (c) `ds-tokens-manage` adds
   per-layer variables first. Does not block the default variant (shadow=false).
 - Behavior probe: `0px` wrapper wraps per character (no min width); `no-wrap` in 160px → scrollWidth 756 >
   160, ellipsis → truncates.

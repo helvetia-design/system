@@ -1,5 +1,5 @@
 import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
-import { TAG, VARIANTS } from './card.variants'
+import { HOST_VARIANTS, TAG, VARIANTS } from './card.variants'
 
 const image = screenshot(TAG)
 
@@ -21,7 +21,7 @@ test.describe('host', () => {
     await page.setupVisualTest(`/components/structure/${TAG}/test/${TAG}.visual.html`)
   })
 
-  VARIANTS.filter(variant => variant !== 'html-tags').forEach(variant => {
+  HOST_VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
       const el = page.getByTestId(variant)
       await expectScreenshot(el, image(variant))

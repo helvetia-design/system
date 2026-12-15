@@ -1,5 +1,7 @@
+@use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
+@use '../../../surface';
 @use '../../../typography' as typo;
 
 /**
@@ -10,10 +12,9 @@
  *
  * @prop --spinner-logo-size: Size of the spinner logo variant.
  * @prop --spinner-circle-size: Size of the spinner circle.
- * @prop --spinner-circle-thickness: Border width of the spinner circle.
- * @prop --spinner-circle-background-color: Background color of the circle border.
- * @prop --spinner-circle-progress-color: Progress/animation color of the circle border.
- * @prop --spinner-circle-border-style: Border style of the circle border. Has no effect since the circle is an svg ring.
+ * @prop --spinner-circle-thickness: Stroke width of the spinner circle.
+ * @prop --spinner-circle-background-color: Color of the circle track.
+ * @prop --spinner-circle-progress-color: Color of the circle progress arc.
  * @prop --spinner-label-gap: Gap between the spinner animation and its label (right position).
  * @prop --spinner-label-gap-bottom: Gap between the spinner animation and its label (bottom position).
  * @prop --spinner-label-font-family: Font family of the visible label.
@@ -24,7 +25,7 @@
  * @prop --spinner-label-text-decoration: Text decoration of the visible label.
  * @prop --spinner-label-text-transform: Text transform of the visible label.
  * @prop --spinner-label-color-text: Text color of the visible label.
- * @prop --spinner-logo-color: Overrides the animated logo's fill color (read via JS, not CSS cascade — see spinner.tsx getColor()).
+ * @prop --spinner-logo-color: Overrides the animated logo's fill color (read via JS from the cascade — see spinner.tsx getColor()).
  * @prop --spinner-animation-duration: Duration of the spinner animation.
  * @prop --spinner-animation-easing: Easing function of the spinner animation.
  */
@@ -37,11 +38,15 @@
   @include vars.local(spinner-circle-thickness, var(--ds-spinner-circle-thickness-md));
   @include vars.local(spinner-circle-background-color, var(--ds-spinner-circle-primary-background));
   @include vars.local(spinner-circle-progress-color, var(--ds-spinner-circle-primary-progress));
-  @include vars.local(spinner-circle-border-style, var(--ds-spinner-circle-border-style));
+  // ds-token-check: intentional — loop period, outside the motion scale (motion-brief)
+  @include vars.local(spinner-animation-duration, 1.6s);
+  @include vars.local(spinner-animation-easing, var(--ds-alias-motion-easing-linear));
   @include vars.local(spinner-label-gap, var(--ds-spinner-label-gap));
   @include vars.local(spinner-label-gap-bottom, var(--ds-spinner-label-gap-bottom));
   @include typo.local(spinner-label, 'spinner-label-typo');
   @include vars.local(spinner-label-color-text, var(--ds-spinner-label-color-primary));
+  // read by getColor() in JS, so the surface twin reaches the logo too
+  @include vars.local(spinner-logo-color, var(--ds-spinner-logo-color-primary));
 }
 
 /**
@@ -122,11 +127,21 @@
     // ds-token-check: intentional — system color, no token layer
     stroke: CanvasText;
   }
+
+  // the lottie logo keeps its brand fill otherwise, which can vanish on a dark high-contrast theme
+  :host(:not(.is-circle)) #inner svg {
+    forced-color-adjust: none;
+  }
+
+  :host(:not(.is-circle)) #inner svg path {
+    // ds-token-check: intentional — system color, no token layer
+    fill: CanvasText;
+  }
 }
 
-:host(.is-animated) #inner {
-  // ds-token-check: intentional — loop period, outside the motion scale (motion-brief)
-  animation: spinner 1.6s var(--ds-alias-motion-easing-linear) infinite;
+// circle only: the logo is animated by lottie
+:host(.is-animated.is-circle) #inner {
+  animation: spinner var(--_spinner-animation-duration) var(--_spinner-animation-easing) infinite;
 
   // slowed, not stopped, so it still reads as loading (WCAG 2.3.3); logo variant is slowed in spinner.tsx
   @include reduced-motion {
@@ -147,7 +162,8 @@
   --mod-spinner-circle-thickness: var(--ds-spinner-circle-thickness-sm);
 }
 
-:host(.is-inverted) {
+@include surface.host-inverted {
+  --mod-spinner-logo-color: var(--ds-spinner-logo-color-inverted);
   --mod-spinner-circle-background-color: var(--ds-spinner-circle-inverted-background);
   --mod-spinner-circle-progress-color: var(--ds-spinner-circle-inverted-progress);
   --mod-spinner-label-color-text: var(--ds-spinner-label-color-inverted);

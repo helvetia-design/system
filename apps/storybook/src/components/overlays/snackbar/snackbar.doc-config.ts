@@ -1,6 +1,7 @@
 export const SNACKBAR_DOC_CONFIG = {
   section: 'Components / Snackbar',
   color: 'yellow' as const,
+  status: 'Work in progress',
   tabs: [
     { label: 'Overview', storyId: 'components-overlays-snackbar-snackbar--snackbar' },
     { label: 'Usage', storyId: 'components-overlays-snackbar-usage--usage' },

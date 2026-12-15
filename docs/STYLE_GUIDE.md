@@ -30,7 +30,7 @@ import { DsConfigState } from '@global'
 
 ```ts
 @Component({ tag: 'ds-button', shadow: true })
-export class Button implements ComponentInterface, Loggable {}
+export class Button implements DsComponentInterface {}
 ```
 
 ### Props
@@ -87,6 +87,32 @@ Use CSS classes, never attribute selectors:
 // ✅ Do
 :host(.is-primary) { ... }
 ```
+
+#### Inverted look
+
+An `inverted` look must also switch on by itself inside a dark surface (toast, hint panel, dark
+notification), so it is never a bare `.is-inverted` selector. Write it once through
+`src/surface.scss` ([ADR 0056](adr/0056-inverted-follows-the-surface.md)):
+
+```scss
+@use '../../../surface';
+
+// ❌ Don't — only reacts to the prop
+:host(.is-inverted) { --mod-x-color: var(--ds-x-color-inverted); }
+
+// ✅ Do — prop and dark surface; $state carries what explicit inverted excludes
+@include surface.host-inverted(':not(.is-disabled)') { --mod-x-color: var(--ds-x-color-inverted); }
+.ds-x { @include surface.inverted(':not(.is-disabled)') { … } } // hybrid / CSS-only class
+```
+
+- Place the call where the explicit rule was, **after** the color and disabled rules it must beat.
+- A component that **paints a dark background** for its content sets `@include surface.dark;`.
+- A component that **paints an opaque light fill** inside a dark surface (a white button, a tag)
+  sets `@include surface.light;` for its own content.
+- A rule that only _mentions_ inverted but is no inverted look opts out with
+  `// ds-surface: explicit-only — <reason>`. `ds-component-lint` flags every other bare selector.
+- Test it: a parity test (`expectSameComputedStyle` from `@helvetia-design/playwright`) shows the
+  component inside `<div style="--ds-surface-inverted: true">` equals `<ds-x inverted>`.
 
 ### Typography
 
@@ -375,6 +401,7 @@ export class Checkbox implements DsComponentInterface {
 - `formAssociated: true` also enables the native form-reset lifecycle (`formResetCallback`).
 - Reflect `disabled` (`@Prop({ reflect: true })`), implement `formDisabledCallback(disabled)` into a private `fieldsetDisabled` state, and use an `isDisabled` getter everywhere instead of `disabled`. Only the reflected attribute or a disabled `<fieldset>` keeps the browser from submitting the value.
 - Stencil reads any present boolean attribute on a form-associated component as `true`, so `required="false"` would stay required. Give such boolean props an `@AttrDeserialize('<prop>')` method named `deserialize<Prop>` that returns `deserializeBooleanAttribute(value)` from `@utils`.
+- Report `required` through `setFormValidity(internals, { required, disabled, readonly, empty, anchor })` from `@utils`, called in `componentDidRender()`. Disabled and readonly controls are exempt. `anchor` is the native element the browser focuses on `reportValidity()`. A child in a group (`ds-radio` in `ds-radio-group`, `ds-checkbox` in `ds-checkbox-group`) does not report; the group does.
 
 ### Section Dividers
 

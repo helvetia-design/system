@@ -1,4 +1,13 @@
-import { DsInput, DsPage, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsInput,
+  DsPage,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should fire dsInput on fill', async ({ page }) => {
@@ -65,6 +74,64 @@ test.describe('component', () => {
     await input.blur()
 
     expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('allowed-key-press', () => {
+  test('should block keys outside the pattern and keep typing digits and Backspace working', async ({ page }) => {
+    await page.mount(`<ds-input label="Label" allowed-key-press="[0-9]"></ds-input>`)
+    const input = new DsInput(page.locator('ds-input'))
+
+    await input.nativeInput.focus()
+    await page.keyboard.press('a')
+    await input.assertValue('')
+
+    await page.keyboard.type('123')
+    await input.assertValue('123')
+
+    await page.keyboard.press('Backspace')
+    await input.assertValue('12')
+  })
+})
+
+test.describe('suffix', () => {
+  test('should show the suffix after blur and the plain value while focused', async ({ page }) => {
+    await page.mount(`<ds-input label="Label" suffix="CHF" value="10"></ds-input>`)
+    const input = new DsInput(page.locator('ds-input'))
+
+    await input.assertValue('10 CHF')
+
+    await input.nativeInput.focus()
+    await input.assertValue('10')
+
+    await input.blur()
+    await input.assertValue('10 CHF')
+  })
+})
+
+test.describe('debounce', () => {
+  test('should emit dsChange no earlier than the debounce delay after blur', async ({ page }) => {
+    await page.mount(`<ds-input label="Label" debounce="200"></ds-input>`)
+    const input = new DsInput(page.locator('ds-input'))
+    const changeSpy = await input.el.spyOnEvent('dsChange')
+    await input.el.evaluate(el => {
+      const w = window as unknown as { changeAt: number[] }
+      w.changeAt = []
+      el.addEventListener('dsChange', () => w.changeAt.push(performance.now()))
+    })
+
+    await input.fill('hello')
+    const blurAt = await input.nativeInput.evaluate(el => {
+      const at = performance.now()
+      el.blur()
+      return at
+    })
+
+    await expect.poll(() => changeSpy.length).toBe(1)
+    const changeAt = await page.evaluate(() => (window as unknown as { changeAt: number[] }).changeAt)
+    expect(changeAt).toHaveLength(1)
+    expect(changeAt[0]! - blurAt).toBeGreaterThanOrEqual(190)
+    expect(changeSpy).toHaveReceivedEventDetail('hello')
   })
 })
 
@@ -304,5 +371,85 @@ test.describe('native form', () => {
 
       expect(await fileEntries(page)).toEqual([['docs', '']])
     })
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-input name="field" label="Label" ${attrs}></ds-input>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="Steve"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become valid while typing, before the value is committed on blur', async ({ page }) => {
+    await mount(page, 'required')
+    const input = new DsInput(page.locator('ds-input'))
+
+    await input.fill('abc')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid again when the typed text is cleared before blur', async ({ page }) => {
+    await mount(page, 'required value="abc"')
+    const input = new DsInput(page.locator('ds-input'))
+
+    await input.fill('')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should focus its native input when the form is reported invalid', async ({ page }) => {
+    await mount(page, 'required')
+
+    const focused = await page.evaluate(() => {
+      ;(document.querySelector('form') as HTMLFormElement).reportValidity()
+      return document.querySelector('ds-input')?.shadowRoot?.activeElement?.tagName
+    })
+
+    expect(focused).toBe('INPUT')
+  })
+
+  test('should become invalid again after form.reset() while focused with typed text', async ({ page }) => {
+    await mount(page, 'required')
+    const input = new DsInput(page.locator('ds-input'))
+
+    await input.fill('abc')
+    await resetForm(page)
+
+    await expect.poll(() => isFormValid(page)).toBe(false)
   })
 })

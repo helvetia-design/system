@@ -56,6 +56,21 @@ export class CarouselItem implements DsComponentInterface {
   readonly index: number = 0
 
   /**
+   * Set by ds-carousel. Total number of items.
+   * @internal
+   */
+  @Prop({ mutable: true })
+  @Type('number')
+  readonly count: number = 0
+
+  /**
+   * Set by ds-carousel. Translated texts for the slide role description and label.
+   * @internal
+   */
+  @Prop({ mutable: true })
+  readonly i18nSlide: { slide: string; slideOf: string } = { slide: 'Slide', slideOf: 'of' }
+
+  /**
    * Unique identifier for this item, matched by the parent ds-carousel `value` prop.
    */
   @Prop({ reflect: true })
@@ -160,7 +175,16 @@ export class CarouselItem implements DsComponentInterface {
     }
 
     return (
-      <Host class={hostClass} aria-label={`Slide ${this.index}`}>
+      <Host
+        class={hostClass}
+        role="group"
+        aria-roledescription={this.i18nSlide.slide}
+        aria-label={
+          this.count > 0
+            ? `${this.index} ${this.i18nSlide.slideOf} ${this.count}`
+            : `${this.i18nSlide.slide} ${this.index}`
+        }
+      >
         {this.src ? <img src={this.src} alt={this.alt ?? ''} draggable={false} /> : <slot />}
       </Host>
     )

@@ -23,12 +23,12 @@ import { LABEL_DOC_CONFIG, getLabelTabs } from './label.doc-config'
 - Indicate required or optional form fields with clear visual indicators
 - Display form field status (valid, invalid, disabled)
 - Provide context and instructions for form inputs
-- Associate labels with inputs using the `htmlFor` attribute
+- Label a native control in your own markup with `<label class="ds-label" for="…">`. A `ds-*` form control gets its label through its own `label` prop
 
 ## When NOT to Use
 
 - Do not use labels for decorative text or non-form content — use the Text component instead
-- Do not omit `htmlFor` attribute — always associate labels with input fields
+- Do not use `<ds-label htmlFor="…">` to label a control next to it. Its native `<label>` sits in the shadow root, so `for` cannot find the control's id
 - Do not use multiple labels for the same input field
 - For form field instructions or helper text — consider using separate helper text components
 
@@ -46,8 +46,8 @@ Use the `required` prop to automatically display required/optional indicators. S
       contentIsLeftAligned: true,
       content: (
         <>
-          <ds-label htmlFor="required-input" required="true">Email address</ds-label>
-          <ds-label htmlFor="optional-input" required="false" className="mt-base">Company</ds-label>
+          <ds-label required="true">Email address</ds-label>
+          <ds-label required="false" className="mt-base">Company</ds-label>
         </>
       ),
       description: 'Users understand which fields are required before interaction',
@@ -58,7 +58,7 @@ Use the `required` prop to automatically display required/optional indicators. S
       contentIsLeftAligned: true,
       content: (
         <>
-          <ds-label htmlFor="input">Email</ds-label>
+          <ds-label>Email</ds-label>
         </>
       ),
       description: 'Users must discover requirements through validation',

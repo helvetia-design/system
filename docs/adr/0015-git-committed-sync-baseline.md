@@ -2,6 +2,8 @@
 
 Package: `packages/tokens`
 
+Kind: architecture
+
 Date: 2026-07-24
 
 ## Status

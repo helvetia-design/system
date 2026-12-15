@@ -1,6 +1,6 @@
-export const DATEPICKER_COLORS = ['primary', 'danger', 'success', 'warning'] as const
+import type { InputColor } from '../input/input.interfaces'
 
-export type DatepickerColor = (typeof DATEPICKER_COLORS)[number]
+export type DatepickerColor = InputColor
 
 export interface DatepickerCustomEvent<T> extends CustomEvent<T> {
   detail: T

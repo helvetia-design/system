@@ -1,4 +1,5 @@
-import { arrow, autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom'
+import { arrow, autoUpdate, flip, hide, limitShift, offset, shift, size } from '@floating-ui/dom'
+import { cornerRadius, tetherOffset } from '../popup-tether'
 import {
   Component,
   Element,
@@ -26,6 +27,8 @@ import {
   OneOf,
   Type,
   resolveDialogName,
+  queueTransition,
+  positionFloating,
 } from '@utils'
 import {
   POPUP_PLACEMENTS,
@@ -71,6 +74,7 @@ const transformOrigin = (placement: string): string => {
  * @part panel    - The floating panel container.
  * @part backdrop - The optional full-screen backdrop overlay.
  * @part close    - The optional close button (visible when closable).
+ * @part arrow    - The arrow indicator (when arrow is true).
  */
 @Component({
   tag: 'ds-popup',
@@ -125,14 +129,8 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
 
   @Watch('trigger')
   triggerChanged(newTrigger: HTMLElement | undefined, oldTrigger: HTMLElement | undefined) {
-    if (oldTrigger) {
-      oldTrigger.removeAttribute('aria-haspopup')
-      oldTrigger.removeAttribute('aria-expanded')
-    }
-    if (newTrigger) {
-      newTrigger.setAttribute('aria-haspopup', this.panelRole)
-      newTrigger.setAttribute('aria-expanded', 'false')
-    }
+    if (oldTrigger) this.clearTriggerAria(oldTrigger)
+    if (newTrigger) this.setTriggerAria(newTrigger, false)
   }
 
   /**
@@ -232,15 +230,15 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
   connectedCallback(): void {
     this.registerGroup()
     // Reconnecting after a DOM move: componentDidLoad only runs once, but disconnectedCallback cleared the trigger state.
-    if (this.didLoad) this.restoreTriggerState()
+    if (!this.didLoad) return
+    this.restoreTriggerState()
+    // An open that was cut short by a disconnect resumes on reconnect.
+    if (this.open && !this.isOpen) this.runPresent()
   }
 
   componentDidLoad(): void {
     this.didLoad = true
-    if (this.trigger) {
-      this.trigger.setAttribute('aria-haspopup', this.panelRole)
-      this.trigger.setAttribute('aria-expanded', 'false')
-    }
+    if (this.trigger) this.setTriggerAria(this.trigger, false)
     this.wireDeclarativeTriggers()
     if (this.open) {
       this.runPresent()
@@ -252,8 +250,7 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     this.cleanupPositioner?.()
     this.focusHandler.disconnect()
     for (const trigger of new Set([this.trigger, this.currentTrigger, ...this.declarativeTriggers])) {
-      trigger?.removeAttribute('aria-haspopup')
-      trigger?.removeAttribute('aria-expanded')
+      if (trigger) this.clearTriggerAria(trigger)
     }
     this.unregisterGroup()
   }
@@ -269,7 +266,7 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     if (this.el.id) {
       const closest = (ev.target as HTMLElement).closest<HTMLElement>('[data-popup]')
       if (closest && this.isDeclarativeTrigger(closest)) {
-        this.currentTrigger = closest
+        if (!this.open) this.currentTrigger = closest
         await this.toggle()
         return
       }
@@ -362,25 +359,28 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
   }
 
   private wireDeclarativeTriggers(): void {
-    this.declarativeTriggers.forEach(trigger => {
-      trigger.setAttribute('aria-haspopup', this.panelRole)
-      trigger.setAttribute('aria-expanded', 'false')
-    })
+    this.declarativeTriggers.forEach(trigger => this.setTriggerAria(trigger, false))
+  }
+
+  private setTriggerAria(trigger: HTMLElement, expanded: boolean): void {
+    trigger.setAttribute('aria-haspopup', this.panelRole)
+    trigger.setAttribute('aria-expanded', String(expanded))
+  }
+
+  private clearTriggerAria(trigger: HTMLElement): void {
+    trigger.removeAttribute('aria-haspopup')
+    trigger.removeAttribute('aria-expanded')
   }
 
   private restoreTriggerState(): void {
     this.wireDeclarativeTriggers()
-    if (this.trigger) {
-      this.trigger.setAttribute('aria-haspopup', this.panelRole)
-      this.trigger.setAttribute('aria-expanded', 'false')
-    }
+    if (this.trigger) this.setTriggerAria(this.trigger, false)
     if (!this.isOpen) return
 
     if (!openPopups.includes(this)) openPopups.push(this)
     const trigger = this.currentTrigger ?? this.trigger
     if (trigger) {
-      trigger.setAttribute('aria-haspopup', this.panelRole)
-      trigger.setAttribute('aria-expanded', 'true')
+      this.setTriggerAria(trigger, true)
       this.startPositioner(trigger)
     }
     if (this.shouldTrapFocus) this.enableFocusTrap(trigger)
@@ -418,12 +418,19 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     return false
   }
 
+  private handleTransitionError = (error: unknown): void => {
+    this.log('transition failed', error)
+    const trigger = this.currentTrigger ?? this.trigger
+    if (!this.isOpen && trigger) this.setTriggerAria(trigger, false)
+    this.open = this.isOpen
+  }
+
   private runPresent(): void {
-    this.transitionQueue = this.transitionQueue.then(() => this.doPresent()).catch(() => undefined)
+    this.transitionQueue = queueTransition(this.transitionQueue, () => this.doPresent(), this.handleTransitionError)
   }
 
   private runDismiss(): void {
-    this.transitionQueue = this.transitionQueue.then(() => this.doDismiss()).catch(() => undefined)
+    this.transitionQueue = queueTransition(this.transitionQueue, () => this.doDismiss(), this.handleTransitionError)
   }
 
   private async doPresent(): Promise<void> {
@@ -431,6 +438,7 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     const trigger = this.currentTrigger ?? this.trigger
 
     await this.dismissGroupSiblings()
+    if (!this.el.isConnected) return
     this.dsWillPresent.emit({ trigger })
 
     if (this.panelRole === 'dialog') {
@@ -440,10 +448,13 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     }
 
     if (trigger) {
-      trigger.setAttribute('aria-haspopup', this.panelRole)
-      trigger.setAttribute('aria-expanded', 'true')
+      this.setTriggerAria(trigger, true)
       // Compute initial position while panel is still invisible so there is no flash.
       await this.updatePosition(trigger)
+      if (!this.el.isConnected) {
+        this.clearTriggerAria(trigger)
+        return
+      }
       this.startPositioner(trigger)
     }
 
@@ -452,7 +463,9 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
 
     // The panel stays visibility:hidden until the is-open class renders, and hidden elements cannot take focus.
     await new Promise<void>(resolve => writeTask(() => resolve()))
+    if (!this.el.isConnected) return
     if (this.animated) await wait(motionDurationMs(this.el, 'base'))
+    if (!this.el.isConnected) return
 
     if (this.shouldTrapFocus) this.enableFocusTrap(trigger)
     this.focusPanel()
@@ -501,21 +514,25 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
 
   private async updatePosition(trigger: HTMLElement): Promise<void> {
     if (!this.panelEl) return
-    const { x, y, placement, middlewareData } = await computePosition(trigger, this.panelEl, {
+    const { middlewareData, placement } = await positionFloating(trigger, this.panelEl, {
       placement: this.placement,
-      strategy: 'fixed',
       middleware: [
-        dsBrowser.hasWindow && !window.frameElement ? shift() : undefined,
-        flip(),
+        // floating-ui order: offset → flip → shift → size → arrow → hide
         offset(this.offset),
+        flip(),
+        // limitShift keeps the panel tethered to the trigger, so it never slides away from its arrow
+        dsBrowser.hasWindow && !window.frameElement
+          ? shift({ limiter: limitShift({ offset: tetherOffset(this.panelEl, this.arrowEl) }) })
+          : undefined,
         size({
           apply: ({ availableHeight, elements }) => this.exposeAvailableHeight(elements.floating, availableHeight),
         }),
-        this.arrow && this.arrowEl ? arrow({ element: this.arrowEl }) : undefined,
-      ].filter(Boolean) as NonNullable<Parameters<typeof computePosition>[2]>['middleware'],
+        this.arrow && this.arrowEl ? arrow({ element: this.arrowEl, padding: cornerRadius(this.panelEl) }) : undefined,
+        hide(),
+      ],
     })
-    Object.assign(this.panelEl.style, { left: `${x}px`, top: `${y}px` })
-    this.panelEl.dataset['placement'] = placement.split('-')[0]
+    // trigger scrolled out of view or clipped: hide the panel instead of leaving it floating alone
+    this.panelEl.style.visibility = middlewareData.hide?.referenceHidden ? 'hidden' : ''
     this.panelEl.style.setProperty('--popup-transform-origin', transformOrigin(placement))
 
     if (this.arrow && this.arrowEl && middlewareData.arrow) {

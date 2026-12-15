@@ -69,4 +69,124 @@ Keep list items concise but descriptive. Use consistent formatting across items.
   ]}
 />
 
+### Linked list
+
+Use `variant="link"` when every row leads somewhere. A row with `href` is a real link; without it, the row is not navigable.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Link rows that name their destination',
+      content: (
+        <ds-list>
+          <ds-item variant="link" label="Claims form" description="Report damage online" href="https://www.helvetia-baloise.com/" target="_blank"></ds-item>
+          <ds-item variant="link" action-icon="link-external" label="Policy conditions" description="Opens the insurer's website" href="https://www.helvetia-baloise.com/" target="_blank"></ds-item>
+        </ds-list>
+      ),
+      description: 'The label says where the link goes; the external icon warns that it leaves the page',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Link rows that trigger an action',
+      content: (
+        <ds-list>
+          <ds-item variant="link" label="Download policy" description="PDF - 98KB" href="https://www.helvetia-baloise.com/"></ds-item>
+          <ds-item variant="link" label="Click here" href="https://www.helvetia-baloise.com/"></ds-item>
+        </ds-list>
+      ),
+      description: 'A file is not a destination: use a download list. "Click here" says nothing out of context',
+    },
+  ]}
+/>
+
+### Download list
+
+Use `variant="button"` with `action-icon="download"` for files. Put the file type in the description and a matching `ds-icon` in the `icon` slot.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: File name with type and size',
+      content: (
+        <ds-list>
+          <ds-item variant="button" action-icon="download" label="Policy certificate" description="PDF - 98KB">
+            <ds-icon name="file" slot="icon"></ds-icon>
+          </ds-item>
+          <ds-item variant="button" action-icon="download" label="Damage photo" description="PNG - 140KB">
+            <ds-icon name="picture" slot="icon"></ds-icon>
+          </ds-item>
+        </ds-list>
+      ),
+      description: 'Readers see what they get and how large it is before they download',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Download rows without file information',
+      content: (
+        <ds-list>
+          <ds-item variant="button" action-icon="download" label="Document 1"></ds-item>
+          <ds-item variant="button" action-icon="download" label="Document 2"></ds-item>
+        </ds-list>
+      ),
+      description: 'Nothing tells the files apart, and type and size are unknown',
+    },
+  ]}
+/>
+
+### Ordered list: `ds-list ordered` or native `ol.ordered-list`
+
+The ordered `ds-list` with a `ds-badge` in each item's `icon` slot is for steps that carry status or detail: done, current, blocked. The `ordered` prop has no visual effect on its own, so the numbers come from the badges. For plain numbered text, use the native `ol.ordered-list`; it numbers itself with CSS counters. In Figma these are `ListOrdered` and `OrderedList`.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Badges show the status of each step',
+      content: (
+        <ds-list ordered>
+          <ds-item label="Report the claim" description="Completed on 3 March">
+            <ds-badge color="success" size="lg" slot="icon" icon="check"></ds-badge>
+          </ds-item>
+          <ds-item label="Upload photos" description="Required to assess the damage">
+            <ds-badge color="info" size="lg" slot="icon">2</ds-badge>
+          </ds-item>
+          <ds-item label="Receive payout" description="Available after the assessment" disabled>
+            <ds-badge color="disabled" size="lg" slot="icon">3</ds-badge>
+          </ds-item>
+        </ds-list>
+      ),
+      description: 'Each step has its own state and description, which a counter cannot show',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Badges on plain numbered text',
+      content: (
+        <ds-list ordered>
+          <ds-item label="Mix flour and sugar">
+            <ds-badge color="info" size="lg" slot="icon">1</ds-badge>
+          </ds-item>
+          <ds-item label="Stir in the eggs">
+            <ds-badge color="info" size="lg" slot="icon">2</ds-badge>
+          </ds-item>
+        </ds-list>
+      ),
+      description: 'Hand-numbered rows with no state: use the native ordered list and let CSS number it',
+    },
+    {
+      type: 'correct',
+      title: 'Correct: Native ordered list for plain steps',
+      content: (
+        <ol className="ordered-list">
+          <li>Switch off the engine.</li>
+          <li>Note the license plates involved.</li>
+          <li>Photograph the damage.</li>
+        </ol>
+      ),
+      description: 'Numbers stay correct when steps are added or removed',
+    },
+  ]}
+/>
+
 <Footer />

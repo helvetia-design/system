@@ -64,7 +64,8 @@ import {
 @Component({
   tag: 'ds-brand-button',
   styleUrl: 'brand-button.host.scss',
-  shadow: true,
+  // delegatesFocus: host.focus() reaches the native control, so overlays can return focus to a ds-brand-button trigger
+  shadow: { delegatesFocus: true },
   formAssociated: true,
 })
 export class BrandButton implements DsComponentInterface, DsConfigObserver {

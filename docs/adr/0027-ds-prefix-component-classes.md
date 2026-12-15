@@ -2,6 +2,8 @@
 
 Package: `packages/core`, `packages/css`, `apps/storybook`
 
+Kind: design
+
 Date: 2026-09-07
 
 ## Status

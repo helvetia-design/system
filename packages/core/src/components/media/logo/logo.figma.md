@@ -208,7 +208,7 @@ measurements: # confirmed (relayed by coordinator, 24.11.2026)
 
 ### Responsive height — resolved (24.11.2026)
 
-The three `Device` variables were synced by the token-engineer and published in DS - Foundation.
+The three `Device` variables were synced with `ds-figma-tokens-sync` and published in DS - Foundation.
 Imported here by key (ids in this consuming file differ from the source ids above — match by name,
 import by key). Their Tablet mode aliases the `/Tablet` token (equal to Mobile in value).
 

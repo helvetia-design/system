@@ -78,7 +78,7 @@ Alert color variants — `info`, `success`, `warning`, and `danger` — are used
 
 <StoryHeading of={ButtonStories.SquareButtons}></StoryHeading>
 
-Square buttons contain only an icon. Always add `aria-label` to describe the action. Use square buttons for grid/toolbar contexts.
+Square buttons contain only an icon, set with the `icon` prop (`iconRight` is not rendered). Always name them with `a11yLabel`, or with `a11yTitle` to also show a tooltip. Use square buttons for grid/toolbar contexts.
 
 <CanvasTabs htmlOf={ButtonStories.SquareButtonsHtml} of={ButtonStories.SquareButtons} />
 
@@ -127,5 +127,13 @@ The `.link` class styles an `<a>` element as an inline text link. Use the invert
 An `<a>` element styled as a button using the `.button.is-link` class. Use when the action navigates rather than submits.
 
 <CanvasWithCodePen of={ButtonStories.LinkButton} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ButtonStories.WithBadge}></StoryHeading>
+
+A `ds-badge` in the default slot sits inline after the label. Put it after the label text in the markup, because the markup order is the reading order and the badge becomes part of the button name. tinted with the button's text color, so it works on every button color including inverted, alert, disabled and loading. `color="danger"` keeps the solid red. Set `size="sm"` and a `label`, and write the count into `a11y-label` if you use one, because it replaces the button's name.
+
+<CanvasWithCodePen of={ButtonStories.WithBadge} />
 
 <Footer />

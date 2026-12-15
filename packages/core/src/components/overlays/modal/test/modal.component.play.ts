@@ -4,9 +4,11 @@ import {
   mountAnimated,
   resolvedToken,
   test,
+  FRAME_SLACK,
   timeEvent,
   type DsPage,
 } from '@helvetia-design/playwright'
+import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
   test('should render ds-modal with sub-components', async ({ page }) => {
@@ -472,6 +474,111 @@ test.describe('component', () => {
     await expect(page.locator('test-modal-removal')).toHaveCount(0)
   })
 
+  test.describe('dismiss() without id', () => {
+    const modalByName = (page: DsPage, name: string) =>
+      new DsModal(page.locator('ds-modal', { has: page.locator(`dialog[aria-label="${name}"]`) }))
+    const dismiss = (page: DsPage) => page.evaluate(() => (window as any).DesignSystem.modalController.dismiss())
+    const createTwo = async (page: DsPage) => {
+      await page.mount(`<div></div>`)
+      await page.evaluate(async () => {
+        const controller = (window as any).DesignSystem.modalController
+        await controller.create({ label: 'First' })
+        await controller.create({ label: 'Second' })
+      })
+      const first = modalByName(page, 'First')
+      const second = modalByName(page, 'Second')
+      await first.assertToBeOpen()
+      await second.assertToBeOpen()
+      return { first, second }
+    }
+
+    test('closes the topmost modal', async ({ page }) => {
+      const { first, second } = await createTwo(page)
+
+      await dismiss(page)
+
+      await second.assertToBeClosed()
+      await first.assertToBeOpen()
+    })
+
+    test('closes Second, then First, when called twice', async ({ page }) => {
+      const { first, second } = await createTwo(page)
+
+      await dismiss(page)
+      await second.assertToBeClosed()
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+    })
+
+    test('closes the remaining modal after the topmost was closed by id', async ({ page }) => {
+      await page.mount(`<div></div>`)
+      await page.evaluate(async () => {
+        const controller = (window as any).DesignSystem.modalController
+        await controller.create({ label: 'First' })
+        const second = await controller.create({ label: 'Second' })
+        second.id = 'second-modal'
+      })
+      const first = modalByName(page, 'First')
+      const second = modalByName(page, 'Second')
+      await page.evaluate(() => (window as any).DesignSystem.modalController.dismiss('second-modal'))
+      await second.assertToBeClosed()
+
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+    })
+
+    test('closes the remaining modal after the topmost was closed with open=false', async ({ page }) => {
+      const { first, second } = await createTwo(page)
+      await second.el.evaluate((el: HTMLDsModalElement) => (el.open = false))
+      await second.assertToBeClosed()
+
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+    })
+
+    test('follows document order for declarative open modals', async ({ page }) => {
+      await page.mount(
+        `<ds-modal open label="First"><ds-modal-body>1</ds-modal-body></ds-modal><ds-modal open label="Second"><ds-modal-body>2</ds-modal-body></ds-modal>`,
+      )
+      const first = modalByName(page, 'First')
+      const second = modalByName(page, 'Second')
+      // `open` is a plain attribute, so assertToBeOpen passes before hydration; the stack only knows hydrated modals.
+      await expect(first.el).toHaveClass(/is-open/)
+      await expect(second.el).toHaveClass(/is-open/)
+
+      await dismiss(page)
+
+      await second.assertToBeClosed()
+      await first.assertToBeOpen()
+    })
+
+    test('closes the modal below when the topmost is removed from the DOM', async ({ page }) => {
+      const { first } = await createTwo(page)
+      await page.evaluate(() => document.querySelector('ds-modal:last-of-type')!.remove())
+
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+    })
+
+    test('keeps a re-attached open modal in the stack', async ({ page }) => {
+      const { first, second } = await createTwo(page)
+      await page.evaluate(() => {
+        const el = document.querySelector('ds-modal:first-of-type')!
+        el.remove()
+        document.body.appendChild(el)
+      })
+
+      await dismiss(page)
+
+      await first.assertToBeClosed()
+      await second.assertToBeOpen()
+    })
+  })
+
   test('ModalController.create() ignores bubbled dsDidDismiss events of overlays nested in the content', async ({
     page,
   }) => {
@@ -571,6 +678,23 @@ test.describe('component', () => {
     await expect(page.locator('#name')).toBeFocused()
     expect(await page.evaluate(() => document.querySelector('ds-modal')!.shadowRoot!.activeElement)).toBeNull()
   })
+
+  test('should return focus to a ds-button opener on Escape', async ({ page }) => {
+    await page.mount(`
+      <ds-button onclick="document.querySelector('ds-modal').present()">Open</ds-button>
+      <ds-modal label="Dialog"><ds-modal-body><button>Inside</button></ds-modal-body></ds-modal>
+    `)
+    const ds = new DsModal(page.locator('ds-modal'))
+    const opener = page.getByRole('button', { name: 'Open' })
+    await opener.focus()
+    await page.keyboard.press('Enter')
+    await ds.assertToBeOpen()
+
+    await page.keyboard.press('Escape')
+
+    await ds.assertToBeClosed()
+    await expect(opener).toBeFocused()
+  })
 })
 
 test.describe('moved in the DOM', () => {
@@ -616,6 +740,27 @@ test.describe('moved in the DOM', () => {
   })
 })
 
+describeTransitionFailure({
+  tag: 'modal',
+  markup: `<ds-modal label="Dialog"><ds-modal-header>Title</ds-modal-header><ds-modal-body>Body</ds-modal-body></ds-modal>`,
+  cause: 'showModal throws',
+  breakOpen: page =>
+    page.evaluate(() => {
+      const modal = document.querySelector('ds-modal') as any
+      modal.shadowRoot.querySelector('dialog').showModal = () => {
+        throw new Error('showModal failed')
+      }
+    }),
+})
+
+describeAnimatedDismiss({
+  tag: 'modal',
+  markup: `<ds-modal label="Dialog" open><ds-modal-header>Title</ds-modal-header><ds-modal-body>Body</ds-modal-body></ds-modal>`,
+  PageObject: DsModal,
+  nativeDialog: true,
+  step: 'moderate',
+})
+
 // Did* events wait for the effective motion token, including the reduced-motion switch in the token CSS.
 // Wall-clock upper bounds are flaky under parallel load, so: a long override proves the token is read,
 // and under reduce the resolved token proves the cap.
@@ -635,8 +780,8 @@ test.describe('motion', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     const modal = await mountModal(page, '--ds-alias-motion-duration-moderate: 600ms')
     const { present, dismiss } = await timeOpenAndDismiss(modal)
-    expect(present).toBeGreaterThanOrEqual(600)
-    expect(dismiss).toBeGreaterThanOrEqual(600)
+    expect(present).toBeGreaterThanOrEqual(600 - FRAME_SLACK)
+    expect(dismiss).toBeGreaterThanOrEqual(600 - FRAME_SLACK)
     expect(await modal.dialogOpen()).toBe(false)
   })
 
@@ -645,8 +790,8 @@ test.describe('motion', () => {
     const modal = await mountModal(page)
     const { present, dismiss } = await timeOpenAndDismiss(modal)
     expect(await resolvedToken(modal.el, '--ds-alias-motion-duration-moderate')).toBe('100ms')
-    expect(present).toBeGreaterThanOrEqual(100)
-    expect(dismiss).toBeGreaterThanOrEqual(100)
+    expect(present).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
+    expect(dismiss).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(await modal.dialogOpen()).toBe(false)
     expect(await modal.dialogIsModal()).toBe(false)
   })

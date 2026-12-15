@@ -1,19 +1,29 @@
 import { Element, Component, Method, h, Host, Prop, Event, EventEmitter, State } from '@stencil/core'
-import { stopEventBubbling, raf, sanitizeSvg, Logger, type LogInstance, hasValue, OneOf, Required, Type } from '@utils'
+import { stopEventBubbling, raf, Logger, type LogInstance, hasValue, OneOf, Required, Type } from '@utils'
 import { AlertComponent } from '../alert-container.interfaces'
 import { createAlertId } from '../alert-id'
-import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
+import { alertState } from '../alert-state'
+import { i18nDsAlertState } from '../alert-state.i18n'
+import { getAlertIconName, getAlertSvg } from '../alert-icon'
+import {
+  DsComponentInterface,
+  DsConfigObserver,
+  DsConfigState,
+  ListenToConfig,
+  defaultConfig,
+  type DsLanguage,
+} from '@global'
 import {
   ToastActionClickDetail,
   ToastCloseClickDetail,
   ToastColor,
   ToastDuration,
   TOAST_COLORS,
-  TOAST_TARGETS,
 } from './toast.interfaces'
-import { ButtonTarget } from '../../../actions/button/button.interfaces'
+import { BUTTON_TARGETS, ButtonTarget } from '../../../actions/button/button.interfaces'
 import { HEADING_TAGS, HeadingTag } from '../../../structure/heading/heading.interfaces'
 import { HTMLStencilElement } from '@stencil/core/internal'
+import { pauseHandlers } from '../alert-pause-handlers'
 
 /**
  * Toast displays temporary notification messages that appear at the top of the page and auto-dismiss with optional action buttons and close control.
@@ -45,6 +55,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   @State() animated = false
   @State() didLoad = false
   @State() didPause = false
+  @State() language: DsLanguage = defaultConfig.language
 
   /**
    * PUBLIC PROPERTY API
@@ -82,7 +93,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly heading!: string
 
   /**
-   * Defines the message of the notification as html content
+   * Defines the message of the notification as plain text.
    */
   @Prop()
   @Required()
@@ -90,7 +101,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly message!: string
 
   /**
-   * Defines the icon of the notification.
+   * Defines the icon of the notification, if not provided it will be derived from the color property.
    */
   @Prop()
   @Type('string')
@@ -104,7 +115,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   readonly svg: string = ''
 
   /**
-   * Defines the icon of the notification, if not provided it will be derived from the color property
+   * Label of the action button.
    */
   @Prop()
   @Type('string')
@@ -121,7 +132,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
    * Specifies where to open the linked document.
    */
   @Prop()
-  @OneOf(TOAST_TARGETS)
+  @OneOf(BUTTON_TARGETS)
   readonly actionTarget: ButtonTarget = '_blank'
 
   /**
@@ -225,6 +236,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
   @ListenToConfig()
   async configChanged(state: DsConfigState): Promise<void> {
     this.animated = state.animated
+    this.language = state.language
   }
 
   /**
@@ -232,30 +244,9 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
    * ─────────────────────────────────────────────────────
    */
 
-  private generateSvgContent = () => {
-    if (hasValue(this.svg)) {
-      return sanitizeSvg(this.svg)
-    }
-    return undefined
-  }
-
-  private generateIconName = () => {
-    if (hasValue(this.icon)) {
-      return this.icon
-    } else {
-      switch (this.color) {
-        case 'info':
-          return 'information'
-        case 'success':
-          return 'check'
-        case 'warning':
-          return 'alert'
-        case 'danger':
-          return 'alert'
-        default:
-          return 'bell'
-      }
-    }
+  /** Danger and actionable toasts never auto-close, so they always offer a close button. */
+  private get isClosable() {
+    return this.closable || this.color === 'danger' || hasValue(this.action)
   }
 
   private pause = () => {
@@ -275,8 +266,10 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
 
   render() {
     const Heading = HEADING_TAGS.includes(this.headingLevel) ? this.headingLevel : 'h2'
-    const iconName = this.generateIconName()
-    const svgContent = this.generateSvgContent()
+    const iconName = getAlertIconName(this.icon, this.color)
+    const state = alertState(this.color)
+    const stateWord = this.color === undefined ? '' : state && i18nDsAlertState[this.language][state]
+    const svgContent = getAlertSvg(this.svg)
 
     const hasDuration = this.duration !== undefined && this.duration !== 'infinite' && this.duration > 0
     const hasProgressBar = this.visible && this.didLoad && hasDuration
@@ -294,37 +287,31 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
           [`is-paused`]: this.didPause,
           [`is-visible`]: this.visible,
           [`has-progress-bar`]: hasProgressBar && this.animated,
-          [`is-closable`]: this.closable,
+          [`is-closable`]: this.isClosable,
           [`is-action`]: hasValue(this.action),
           [`is-${this.color}`]: this.color !== undefined,
         }}
         style={durationVariable}
-        onMouseEnter={this.pause}
-        onMouseLeave={() => {
-          if (!this.el.matches(':focus-within')) this.resume()
-        }}
-        onFocusin={this.pause}
-        onFocusout={(ev: FocusEvent) => {
-          const focusStaysInside = ev.relatedTarget instanceof Node && this.el.contains(ev.relatedTarget)
-          if (!focusStaysInside && !this.el.matches(':hover')) this.resume()
-        }}
+        {...pauseHandlers(this.el, this.pause, this.resume)}
       >
         {/* --------------------------------------*/}
         {/* Icon                                  */}
         {/* --------------------------------------*/}
-        {!hasValue(svgContent) && (
-          <ds-icon id="icon" part="icon" name={iconName} color={this.color} size="md"></ds-icon>
-        )}
+        {!hasValue(svgContent) && <ds-icon id="icon" part="icon" name={iconName} size="md"></ds-icon>}
         {hasValue(svgContent) && <ds-icon id="icon" part="icon" svg={svgContent}></ds-icon>}
         {/* --------------------------------------*/}
         {/* Heading + Message                     */}
         {/* --------------------------------------*/}
-        <div part="content" id="content" role="alert" aria-live="assertive" aria-atomic="true">
-          {this.heading && <Heading part="heading">{this.heading}</Heading>}
-          <span part="message">
-            {this.message}
-            <slot></slot>
-          </span>
+        <div part="content" id="content" role={this.color === 'danger' ? 'alert' : 'status'} aria-atomic="true">
+          {/* children appear only after load so the live region is announced when they are inserted */}
+          {this.didLoad && stateWord && <span class="sr-only">{stateWord}: </span>}
+          {this.didLoad && this.heading && <Heading part="heading">{this.heading}</Heading>}
+          {this.didLoad && (
+            <span part="message">
+              {this.message}
+              <slot></slot>
+            </span>
+          )}
         </div>
         {/* --------------------------------------*/}
         {/* Action Button                         */}
@@ -333,6 +320,7 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
           <ds-button
             id="action"
             color="primary"
+            inverted
             size="sm"
             part="button"
             icon={this.actionIcon}
@@ -350,9 +338,10 @@ export class Toast implements DsComponentInterface, AlertComponent, DsConfigObse
         {/* --------------------------------------*/}
         {/* Close Button                          */}
         {/* --------------------------------------*/}
-        {this.closable && (
+        {this.isClosable && (
           <ds-close
             part="close"
+            inverted
             onClick={ev => {
               stopEventBubbling(ev)
               this.close()

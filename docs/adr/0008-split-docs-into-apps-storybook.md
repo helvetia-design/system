@@ -2,6 +2,8 @@
 
 Package: `apps/storybook`
 
+Kind: architecture
+
 `docs/` used to mix two unrelated things: the Storybook app (`.storybook/`, `src/`, `public/`, `dist/`, `package.json`) and internal-only engineering documentation (`adr/`, `agents/`, `plans/`, `security/`, `CONTEXT.md`). We split them: the app moves to `apps/storybook` as a normal workspace package named `storybook`, added via a new `apps/*` glob in `pnpm-workspace.yaml`. `docs/` stays at its current path but becomes a plain (non-package) folder holding only `adr/`, `agents/`, `plans/`, `security/`, and `CONTEXT.md` no longer applies there — `CONTEXT.md` moves with the app to `apps/storybook/CONTEXT.md`.
 
 We kept `docs/` at its existing path (rather than renaming to something like `docs-internal/`) to avoid rewriting every ADR/agent-doc cross-reference, and kept the root `pnpm docs` / `pnpm docs:preview` script names unchanged so the Storybook launch command developers already know keeps working — only the underlying paths change.

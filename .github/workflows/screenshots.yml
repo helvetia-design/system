@@ -8,12 +8,15 @@ name: 📸 Screenshots
 #   /update-screenshots hint,popup   - Update multiple components (comma-separated)
 #   /update-screenshots hint, popup, drawer - Spaces are trimmed automatically
 #   /update-screenshots colors       - Update single foundation test (colors)
+#   /update-screenshots button --all - Rewrite every screenshot of button, not just failing ones
+#                                      (needs a component; catches changes under the 5% diff threshold)
 #
 # The workflow:
 # 1. Extracts component names from the comment
 # 2. Splits comma-separated names and trims whitespace
 # 3. Generates Playwright testMatch patterns for each component
-# 4. Runs visual tests across Desktop Chrome and Mobile Chrome (untrusted PR code, read-only token)
+# 4. Runs visual tests across Desktop Chrome and Mobile Chrome, then the SSR tests (untrusted PR code,
+#    read-only token). SSR output is kept only for -ssr-static baselines, never for visual ones
 # 5. Commits updated screenshots to the branch (separate job, no PR code executed)
 
 on:
@@ -49,6 +52,7 @@ jobs:
       repo: ${{ steps.branch.outputs.repo }}
       command: ${{ steps.command.outputs.result }}
       specs: ${{ steps.specs.outputs.result }}
+      mode: ${{ steps.command.outputs.mode }}
     steps:
       - name: Get Action URL
         id: action
@@ -61,45 +65,62 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           result-encoding: string
+          # Outputs: result = component list ('all' = every component), mode = 'changed' | 'all'
+          # (Playwright --update-snapshots value), error = reason to reject the command.
           script: |
             const comment = context.payload.comment.body.trim();
             const regex = /\/update-screenshots(?:\s+(.*))?/;
-            if (regex.test(comment)) {
-              const match = comment.match(regex);
-              const imageName = match[1] ? match[1].trim() : '';
-              if(imageName !== ''){
-                return imageName
+            core.setOutput('mode', 'changed');
+            if (!regex.test(comment)) return 'none';
+            const match = comment.match(regex);
+            const args = (match[1] ?? '').split(/[\s,]+/).filter(Boolean);
+            const rewriteAll = args.includes('--all');
+            const components = args.filter(a => a !== '--all');
+            if (rewriteAll) {
+              if (components.length === 0) {
+                core.setOutput('error', '`--all` needs at least one component, e.g. `/update-screenshots button --all`. It would otherwise rewrite every screenshot of the suite.');
+                return 'none';
               }
-              return 'all'
+              core.setOutput('mode', 'all');
             }
-            return 'none'
+            return components.length > 0 ? components.join(',') : 'all';
 
       - name: Filter specs
         uses: actions/github-script@v9
         id: specs
+        env:
+          COMMAND: ${{ steps.command.outputs.result }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           result-encoding: string
           script: |
-            const comment = context.payload.comment.body.trim();
-            const regex = /\/update-screenshots(?:\s+(.*))?/;
-            if (regex.test(comment)) {
-              const match = comment.match(regex);
-              const imageName = match[1] ? match[1].trim() : '';
-              if(imageName !== ''){
-                return imageName.split(',').map(v => `${v}`);
-              }
-              return 'all'
-            }
-            return 'none'
+            const command = process.env.COMMAND;
+            return command === 'all' || command === 'none' ? command : command.split(',');
 
       - name: Get results
         env:
           COMMAND: ${{ steps.command.outputs.result }}
           SPECS: ${{ steps.specs.outputs.result }}
+          MODE: ${{ steps.command.outputs.mode }}
         run: |
           echo "$COMMAND"
           echo "$SPECS"
+          echo "$MODE"
+
+      - name: Reject invalid command
+        if: steps.command.outputs.error != ''
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🚫 Update Screenshots not started**
+
+            ${{ steps.command.outputs.error }}
+
+      - name: Stop on invalid command
+        if: steps.command.outputs.error != ''
+        run: exit 1
 
       - name: Get Branch Name
         id: branch
@@ -119,7 +140,7 @@ jobs:
           body: |
             **📸 Update Screenshots in Progress...**
 
-            Specs: `${{ steps.command.outputs.result }}`
+            Specs: `${{ steps.command.outputs.result }}` · Mode: `${{ steps.command.outputs.mode }}`
 
             [Check out the action on GitHub ↗︎](${{ steps.action.outputs.url }})
 
@@ -217,23 +238,27 @@ jobs:
           const ssrMatch = components.map(comp => comp === 'all' ? '**/*.ssr.play.ts' : 'src/components/**/' + comp + '.ssr.play.ts')
           const ssrProject = baseConfig.projects!.find(p => p.name === '🧬 SSR')!
 
-          console.log('testMatch', testMatch)
+          // SUITE=visual runs the visual projects, SUITE=ssr the SSR project (separate steps, see the run steps).
+          const SUITE = process.env.SUITE ?? 'visual'
+
+          console.log('suite', SUITE, 'testMatch', SUITE === 'ssr' ? ssrMatch : testMatch)
 
           export default defineConfig({
             ...baseConfig,
-            projects: [
-              {
-                name: '🖼️ Visual / 💻 Desktop Chrome',
-                testMatch,
-                use: { ...devices['Desktop Chrome'] },
-              },
-              {
-                name: '🖼️ Visual / 📱 Mobile Chrome',
-                testMatch,
-                use: { ...devices['Pixel 5'] },
-              },
-              { ...ssrProject, testMatch: ssrMatch },
-            ],
+            projects: SUITE === 'ssr'
+              ? [{ ...ssrProject, testMatch: ssrMatch }]
+              : [
+                  {
+                    name: '🖼️ Visual / 💻 Desktop Chrome',
+                    testMatch,
+                    use: { ...devices['Desktop Chrome'] },
+                  },
+                  {
+                    name: '🖼️ Visual / 📱 Mobile Chrome',
+                    testMatch,
+                    use: { ...devices['Pixel 5'] },
+                  },
+                ],
           })
           TS
 
@@ -243,18 +268,39 @@ jobs:
           sed -n '1,160p' packages/core/playwright.visual.config.mts
           echo "---- end preview ----"
 
-      - name: Run Playwright tests
+      - name: Run visual tests
         working-directory: packages/core
         # Comment text reaches the config via env only, never via shell/source interpolation.
         env:
           TAG: ${{ needs.assembleInformation.outputs.command }}
-        run: pnpm exec playwright test --config=playwright.visual.config.mts --update-snapshots
+          UPDATE_MODE: ${{ needs.assembleInformation.outputs.mode }}
+          SUITE: visual
+        run: pnpm exec playwright test --config=playwright.visual.config.mts --update-snapshots="$UPDATE_MODE"
 
+      # The SSR tests compare against the desktop visual baselines (ADR 0039), so an update run would
+      # write server / hydrated renders into them. Visual baselines must only come from the browser
+      # render: stage the visual results first, run SSR (it compares against the fresh baselines), then
+      # drop everything SSR wrote into a visual baseline folder. Only the SSR tests' own -ssr-static
+      # baselines (<tag>.ssr.play.ts-snapshots/) are kept.
+      - name: Run SSR tests
+        working-directory: packages/core
+        env:
+          TAG: ${{ needs.assembleInformation.outputs.command }}
+          UPDATE_MODE: ${{ needs.assembleInformation.outputs.mode }}
+          SUITE: ssr
+        run: |
+          git add -A -- src
+          pnpm exec playwright test --config=playwright.visual.config.mts --update-snapshots="$UPDATE_MODE" --pass-with-no-tests
+          git restore -- ':(glob)src/**/*.visual.play.ts-snapshots/**'
+          git clean -fq -- ':(glob)src/**/*.visual.play.ts-snapshots/**'
+
+      # Staged (visual run) and unstaged / untracked (SSR run) PNGs that differ from the PR head.
       - name: Collect changed screenshots
         id: collect
         run: |
           mkdir -p "$RUNNER_TEMP/screenshots"
-          git ls-files -z --modified --others --exclude-standard -- 'packages/core/src/*.png' \
+          { git diff -z --name-only --diff-filter=AM HEAD -- 'packages/core/src/*.png'
+            git ls-files -z --others --exclude-standard -- 'packages/core/src/*.png'; } \
             | xargs -0 -r cp --parents -t "$RUNNER_TEMP/screenshots"
           if [ -n "$(ls -A "$RUNNER_TEMP/screenshots")" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
@@ -327,7 +373,7 @@ jobs:
           add: packages/core/src
           author_name: Helvetia Design System
           author_email: design-system@helvetia.ch
-          message: 'chore: update screenshots for ${{ needs.assembleInformation.outputs.command }}'
+          message: 'chore: update screenshots for ${{ needs.assembleInformation.outputs.command }} (${{ needs.assembleInformation.outputs.mode }})'
 
       - name: Create comment
         if: success()
@@ -338,7 +384,7 @@ jobs:
           body: |
             **📸 Update Screenshots finished!**
 
-            Specs: `${{ needs.assembleInformation.outputs.command }}`
+            Specs: `${{ needs.assembleInformation.outputs.command }}` · Mode: `${{ needs.assembleInformation.outputs.mode }}`
 
             [Check out the action on GitHub ↗︎](${{ needs.assembleInformation.outputs.action }})
 
@@ -351,6 +397,6 @@ jobs:
           body: |
             **🚨 Update Screenshots Failed!**
 
-            Specs: `${{ needs.assembleInformation.outputs.command }}`
+            Specs: `${{ needs.assembleInformation.outputs.command }}` · Mode: `${{ needs.assembleInformation.outputs.mode }}`
 
             [Check out the action on GitHub ↗︎](${{ needs.assembleInformation.outputs.action }})

@@ -1,4 +1,11 @@
-import { DsAccordion, expect, mountAnimated, test } from '@helvetia-design/playwright'
+import {
+  DsAccordion,
+  expect,
+  expectDifferentComputedStyle,
+  expectSameComputedStyle,
+  mountAnimated,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should render ds-accordion', async ({ page }) => {
@@ -281,4 +288,74 @@ test.describe('component', () => {
     expect(await text(disabled)).not.toBe(await text(enabled))
     expect(await marker(disabled)).not.toBe(await marker(enabled))
   })
+
+  test('should paint the disabled summary and marker in the grey disabled color', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion disabled><span slot="summary">Title</span><span slot="content">Content</span></ds-accordion>
+    `)
+    const disabled = new DsAccordion(page.locator('ds-accordion'))
+
+    expect(await disabled.summary.evaluate(el => getComputedStyle(el).color)).toBe('rgb(116, 116, 116)')
+    expect(await disabled.marker.evaluate(resolvedIconColor)).toBe('rgb(116, 116, 116)')
+  })
+
+  test('should keep the inverted disabled summary color', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion inverted disabled><span slot="summary">Title</span><span slot="content">Content</span></ds-accordion>
+    `)
+    const disabled = new DsAccordion(page.locator('ds-accordion'))
+
+    expect(await disabled.summary.evaluate(el => getComputedStyle(el).color)).toBe('rgb(101, 110, 168)')
+  })
+})
+
+// Resolves the `--icon-color` custom property to a computed rgb() string.
+const resolvedIconColor = (el: Element) => {
+  const probe = document.createElement('span')
+  probe.style.color = getComputedStyle(el).getPropertyValue('--icon-color').trim()
+  document.body.append(probe)
+  const color = getComputedStyle(probe).color
+  probe.remove()
+  return color
+}
+
+test.describe('inverted surface', () => {
+  const PROPS = ['color', '--mod-accordion-summary-color', '--mod-accordion-marker-color', '--mod-accordion-focus']
+  const CASES: [string, string, string][] = [
+    [
+      'base',
+      `<ds-accordion id="auto" label="A">B</ds-accordion>`,
+      `<ds-accordion id="ref" label="A" inverted>B</ds-accordion>`,
+    ],
+  ]
+
+  for (const [name, auto, ref] of CASES) {
+    test(`should look as inverted inside a dark surface: ${name}`, async ({ page }) => {
+      await page.mount(
+        `<div style="--ds-surface: inverted">${auto}</div>${ref}<div id="plain-box">${auto.replace('id="auto"', 'id="plain"')}</div>`,
+      )
+
+      await expectSameComputedStyle(page.locator('#auto'), page.locator('#ref'), PROPS)
+      await expectDifferentComputedStyle(page.locator('#plain'), page.locator('#ref'), PROPS)
+    })
+  }
+})
+
+test('should look as inverted inside a dark surface in button mode', async ({ page }) => {
+  const BUTTON = [
+    '--_button-color-text',
+    '--_button-color-background',
+    '--_button-color-border',
+    '--_button-focus-shadow',
+  ]
+  await page.mount(`
+    <div style="--ds-surface: inverted">
+      <ds-accordion id="auto" button><div slot="summary">A</div><div slot="content">B</div></ds-accordion>
+    </div>
+    <ds-accordion id="ref" button inverted><div slot="summary">A</div><div slot="content">B</div></ds-accordion>
+    <ds-accordion id="plain" button><div slot="summary">A</div><div slot="content">B</div></ds-accordion>
+  `)
+
+  await expectSameComputedStyle(page.locator('#auto #summary'), page.locator('#ref #summary'), BUTTON)
+  await expectDifferentComputedStyle(page.locator('#plain #summary'), page.locator('#ref #summary'), BUTTON)
 })

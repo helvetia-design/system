@@ -12,11 +12,12 @@ import localeSv from 'air-datepicker/locale/sv'
 import type { DsLanguage, DsRegion } from '@global'
 import { i18nDsDatepicker } from './datepicker.i18n'
 import { getDisplayFormat, isoToNativeDate, nativeDateToISO } from './datepicker.mask'
-import { raf } from '@utils'
+import { copyScopeClasses, raf } from '@utils'
 
 export interface DatepickerConfig {
   popupHostEl: HTMLDivElement
-  shadowRoot: ShadowRoot
+  /** The host element itself with scoped SSR, which has no shadow root. */
+  shadowRoot: ShadowRoot | HTMLElement
   language: DsLanguage
   region: DsRegion
   min: string | undefined
@@ -30,14 +31,14 @@ export interface DatepickerConfig {
   onClose: () => void
 }
 
-// All comparisons below rely on `iso`, `min` and `max` being zero-padded
-// YYYY-MM-DD strings (as produced by nativeDateToISO / documented on the
-// `min`/`max` props) — fixed-width ISO dates compare correctly as plain
-// strings, so no Date objects need to be constructed here. `ISO_DATE_PATTERN`
-// guards `min`/`max`, which are consumer-supplied props that may be malformed.
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-
-const isIsoDate = (value: string | undefined): value is string => value !== undefined && ISO_DATE_PATTERN.test(value)
+// `min`/`max` are consumer-supplied and may be any string Luxon parses (datetime, "2024-06").
+// They are normalized to zero-padded YYYY-MM-DD, which compares correctly as a plain string.
+// Unparsable values are ignored.
+const normalizeIsoDate = (value: string | undefined): string | undefined => {
+  if (!value) return undefined
+  const date = isoToNativeDate(value)
+  return date ? nativeDateToISO(date) : undefined
+}
 
 export function checkIsWithinRange(
   iso: string,
@@ -49,10 +50,16 @@ export function checkIsWithinRange(
 ): boolean {
   if (minYear !== undefined && iso < `${String(minYear).padStart(4, '0')}-01-01`) return false
   if (maxYear !== undefined && iso > `${String(maxYear).padStart(4, '0')}-12-31`) return false
-  if (minYear === undefined && isIsoDate(min) && iso < min) return false
-  if (maxYear === undefined && isIsoDate(max) && iso > max) return false
+  const minIso = normalizeIsoDate(min)
+  const maxIso = normalizeIsoDate(max)
+  if (minYear === undefined && minIso && iso < minIso) return false
+  if (maxYear === undefined && maxIso && iso > maxIso) return false
   if (allowedDates && !allowedDates(iso)) return false
   return true
+}
+
+function createDayLabelFormat(language: DsLanguage): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 function setMonthOffsetClamped(target: Date, from: Date, delta: number) {
@@ -74,9 +81,11 @@ export class DatepickerController {
   private gridObserver: MutationObserver | undefined
   private navObserver: MutationObserver | undefined
   private config: DatepickerConfig
+  private dayLabelFormat: Intl.DateTimeFormat
 
   constructor(config: DatepickerConfig) {
     this.config = config
+    this.dayLabelFormat = createDayLabelFormat(config.language)
     this.init()
   }
 
@@ -93,6 +102,11 @@ export class DatepickerController {
 
   close() {
     this.config.shadowRoot.removeEventListener('keydown', this.handleTab as EventListener, true)
+  }
+
+  /** Touch: the drawer takes focus when it has finished opening, so move it onto the active day afterwards. */
+  focusCalendar() {
+    this.enhanceAccessibility(true)
   }
 
   syncFromValue(value: string | null) {
@@ -115,6 +129,7 @@ export class DatepickerController {
 
   updateLocale(language: DsLanguage, region: DsRegion) {
     this.config = { ...this.config, language, region }
+    this.dayLabelFormat = createDayLabelFormat(language)
     this.airDatepicker?.update({
       locale: this.getLocale(),
       dateFormat: getDisplayFormat(region),
@@ -225,14 +240,12 @@ export class DatepickerController {
       },
       onRenderCell: ({ date, cellType }) => {
         if (cellType !== 'day') return {}
-        const label = new Intl.DateTimeFormat(this.config.language, {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        }).format(date)
+        const label = this.dayLabelFormat.format(date)
         const disabled = this.config.allowedDates ? !this.config.allowedDates(nativeDateToISO(date)) : false
-        return { attrs: { 'aria-label': label }, disabled }
+        return {
+          attrs: disabled ? { 'aria-label': label, 'aria-disabled': 'true' } : { 'aria-label': label },
+          disabled,
+        }
       },
     })
 
@@ -242,6 +255,7 @@ export class DatepickerController {
     this.syncFromValue(this.config.initialValue)
     this.setupGridObserver()
     this.setupNavObserver()
+    copyScopeClasses(popupHostEl) // scoped SSR: air-datepicker's own markup would miss every rule
   }
 
   private enhanceAccessibility(focusOnDate = true) {
@@ -263,6 +277,11 @@ export class DatepickerController {
       c.setAttribute('aria-selected', c.classList.contains('-selected-') ? 'true' : 'false')
       if (c.classList.contains('-current-')) {
         c.setAttribute('aria-current', 'date')
+      }
+      if (c.classList.contains('-disabled-')) {
+        c.setAttribute('aria-disabled', 'true')
+      } else {
+        c.removeAttribute('aria-disabled')
       }
     })
 
@@ -523,7 +542,7 @@ export class DatepickerController {
 
   private renderWithoutStealingFocus(render: () => void) {
     const grid = this.config.popupHostEl.querySelector('.air-datepicker-body--cells')
-    if (grid?.contains(this.config.shadowRoot.activeElement)) {
+    if (grid?.contains((this.config.shadowRoot.getRootNode() as Document | ShadowRoot).activeElement)) {
       this.pendingKeyboardTarget = this.startDate
     } else {
       this.skipFocusOnNextRender = true
@@ -631,13 +650,13 @@ export class DatepickerController {
 
   private getMinDate(): Date | undefined {
     if (this.config.minYear !== undefined) return new Date(this.config.minYear, 0, 1)
-    if (isIsoDate(this.config.min)) return isoToNativeDate(this.config.min) ?? undefined
+    if (this.config.min) return isoToNativeDate(this.config.min) ?? undefined
     return undefined
   }
 
   private getMaxDate(): Date | undefined {
     if (this.config.maxYear !== undefined) return new Date(this.config.maxYear, 11, 31)
-    if (isIsoDate(this.config.max)) return isoToNativeDate(this.config.max) ?? undefined
+    if (this.config.max) return isoToNativeDate(this.config.max) ?? undefined
     return undefined
   }
 }
