@@ -20,8 +20,8 @@ import { MENU_DOC_CONFIG, getMenuTabs } from './menu.doc-config'
   items={[
     {
       type: 'do',
-      title: 'Give the menu a label',
-      content: <p style={{ margin: '0.5rem 0 0 0' }}>Set the `label` prop so screen reader users hear what the menu is for when it opens, especially when the trigger's own text doesn't make it obvious.</p>,
+      title: 'Name the menu after its trigger',
+      content: <p style={{ margin: '0.5rem 0 0 0' }}>A menu takes its accessible name from its trigger's `aria-label` or text, and a submenu from its item. Set the `label` prop only when that name doesn't say what the menu is for.</p>,
     },
     {
       type: 'do',

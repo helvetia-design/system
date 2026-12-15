@@ -2365,7 +2365,7 @@ export namespace Components {
          */
         "dismiss": () => Promise<void>;
         /**
-          * Accessible label for the menu (sets aria-label on the panel element).
+          * Accessible label for the menu. Defaults to the trigger's `aria-label` or text, and for a submenu to the text of its item.
           * @default ''
          */
         "label": string;
@@ -8436,7 +8436,7 @@ declare namespace LocalJSX {
      */
     interface DsMenu {
         /**
-          * Accessible label for the menu (sets aria-label on the panel element).
+          * Accessible label for the menu. Defaults to the trigger's `aria-label` or text, and for a submenu to the text of its item.
           * @default ''
          */
         "label"?: string;

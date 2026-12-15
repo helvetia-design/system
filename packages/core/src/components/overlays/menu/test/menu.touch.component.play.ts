@@ -38,6 +38,17 @@ test.describe('open and close', () => {
     await expect(page.getByRole('menuitem', { name: 'Item A' })).toBeVisible()
   })
 
+  test('without a label the drawer and the menu are named after the trigger', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await page.mount(`
+      <ds-button data-menu="menu">Save</ds-button>
+      <ds-menu id="menu">${ITEMS}</ds-menu>
+    `)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByRole('dialog', { name: 'Save' })).toBeVisible()
+    await expect(page.getByRole('menu', { name: 'Save' })).toBeVisible()
+  })
+
   test('marks the trigger expanded and turns its caret while open', async ({ page }) => {
     const { trigger } = await mountTouch(page)
     const caret = page.locator('ds-button ds-icon[part="icon-right"]')

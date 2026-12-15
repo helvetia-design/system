@@ -46,7 +46,7 @@ Give a `ds-button` trigger a caret with `icon-right="caret-down"`. It turns whil
       content: (
         <div>
           <a href="#" onClick={e => e.preventDefault()}>Account</a>
-          <ds-menu label="Account">
+          <ds-menu>
             <ds-menu-item value="profile">Profile</ds-menu-item>
             <ds-menu-item value="logout">Log out</ds-menu-item>
           </ds-menu>
@@ -58,7 +58,7 @@ Give a `ds-button` trigger a caret with `icon-right="caret-down"`. It turns whil
       type: 'incorrect',
       title: 'Incorrect: No trigger wired',
       content: (
-        <ds-menu label="Orphaned menu">
+        <ds-menu>
           <ds-menu-item value="a">Item A</ds-menu-item>
         </ds-menu>
       ),
@@ -79,7 +79,7 @@ Only nest a `ds-menu` in the `submenu` slot when the sub-destinations genuinely 
       content: (
         <ds-menu-item>
           Insert Media
-          <ds-menu slot="submenu" label="Insert media">
+          <ds-menu slot="submenu">
             <ds-menu-item value="image">Image</ds-menu-item>
             <ds-menu-item value="video">Video</ds-menu-item>
           </ds-menu>
@@ -93,7 +93,7 @@ Only nest a `ds-menu` in the `submenu` slot when the sub-destinations genuinely 
       content: (
         <ds-menu-item>
           More
-          <ds-menu slot="submenu" label="More">
+          <ds-menu slot="submenu">
             <ds-menu-item value="logout">Log out</ds-menu-item>
             <ds-menu-item value="settings">Settings</ds-menu-item>
           </ds-menu>

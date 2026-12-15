@@ -35,6 +35,52 @@ test.describe('initial state', () => {
   })
 })
 
+test.describe('accessible name', () => {
+  test('without a label the menu is named after its trigger', async ({ page }) => {
+    await page.mount(`
+      <ds-button icon-right="caret-down" data-menu="menu">Save</ds-button>
+      <ds-menu id="menu">${ITEMS}</ds-menu>
+    `)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByRole('menu', { name: 'Save' })).toBeVisible()
+  })
+
+  test('the trigger aria-label wins over its text', async ({ page }) => {
+    await page.mount(`
+      <ds-button icon="menu-dots" aria-label="More actions" data-menu="menu"></ds-button>
+      <ds-menu id="menu">${ITEMS}</ds-menu>
+    `)
+    await page.getByRole('button', { name: 'More actions' }).click()
+    await expect(page.getByRole('menu', { name: 'More actions' })).toBeVisible()
+  })
+
+  test('a label overrides the name taken from the trigger', async ({ page }) => {
+    await page.mount(`
+      <ds-button data-menu="menu">Save</ds-button>
+      <ds-menu id="menu" label="Save options">${ITEMS}</ds-menu>
+    `)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByRole('menu', { name: 'Save options' })).toBeVisible()
+  })
+
+  test('a submenu without a label is named after its item', async ({ page }) => {
+    await page.mount(`
+      <ds-button data-menu="menu">Insert</ds-button>
+      <ds-menu id="menu">
+        <ds-menu-item>
+          Media
+          <ds-menu slot="submenu">
+            <ds-menu-item value="image">Image</ds-menu-item>
+          </ds-menu>
+        </ds-menu-item>
+      </ds-menu>
+    `)
+    await page.getByRole('button', { name: 'Insert' }).click()
+    await page.getByRole('menuitem', { name: 'Media' }).click()
+    await expect(page.getByRole('menu', { name: 'Media', exact: true })).toBeVisible()
+  })
+})
+
 test.describe('programmatic API', () => {
   test('present() opens and focuses the first item', async ({ page }) => {
     await page.mount(`<ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>`)

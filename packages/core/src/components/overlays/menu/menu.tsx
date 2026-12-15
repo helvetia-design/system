@@ -11,6 +11,7 @@ import {
   OneOf,
   Type,
   dsBrowser,
+  getSlottedText,
   isArrowDownKey,
   isArrowLeftKey,
   isArrowRightKey,
@@ -114,7 +115,8 @@ export class Menu implements DsComponentInterface {
   readonly placement: MenuPlacement = 'bottom-start'
 
   /**
-   * Accessible label for the menu (sets aria-label on the panel element).
+   * Accessible label for the menu. Defaults to the trigger's `aria-label` or text, and for a
+   * submenu to the text of its item.
    */
   @Prop()
   @Type('string')
@@ -370,6 +372,18 @@ export class Menu implements DsComponentInterface {
     return triggers.find(el => el.getAttribute('data-menu') === this.el.id)
   }
 
+  // The panel sits in ds-popup's shadow root, where aria-labelledby cannot reach the trigger.
+  private get accessibleName(): string {
+    if (this.label) return this.label
+    const trigger = this.submenu ? this.el.parentElement : this.resolvedTrigger
+    if (!trigger) return ''
+    // ds-button moves aria-label from the host to its inner control.
+    const ariaLabel =
+      trigger.getAttribute('aria-label') ??
+      trigger.shadowRoot?.querySelector('button[aria-label], a[aria-label]')?.getAttribute('aria-label')
+    return ariaLabel?.trim() || getSlottedText(trigger, this.el).trim()
+  }
+
   /** A keydown or click on an item of a nested submenu belongs to that submenu, not to this menu. */
   private owns(target: EventTarget | null): boolean {
     const el = target as globalThis.Element | null
@@ -451,6 +465,7 @@ export class Menu implements DsComponentInterface {
    */
 
   render() {
+    const name = this.accessibleName
     return (
       <Host>
         {this.isTouch ? (
@@ -458,13 +473,13 @@ export class Menu implements DsComponentInterface {
             ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
             closable={false}
             backdropDismiss
-            label={this.label}
+            label={name}
             onDsWillPresent={ev => this.relayDrawerEvent(ev, this.dsWillPresent, true)}
             onDsDidPresent={ev => this.relayDrawerEvent(ev, this.dsDidPresent)}
             onDsWillDismiss={ev => this.relayDrawerEvent(ev, this.dsWillDismiss, false)}
             onDsDidDismiss={ev => this.relayDrawerEvent(ev, this.dsDidDismiss)}
           >
-            <div class="list" role="menu" aria-label={this.label || undefined}>
+            <div class="list" role="menu" aria-label={name || undefined}>
               <slot />
             </div>
           </ds-drawer>
@@ -473,7 +488,7 @@ export class Menu implements DsComponentInterface {
             ref={el => (this.popupEl = el as HTMLDsPopupElement)}
             backdropDismiss={!this.submenu}
             exportparts="panel: menu"
-            label={this.label}
+            label={name}
             offset={this.submenu ? 0 : TRIGGER_GAP_PX}
             panelRole="menu"
             placement={this.submenu ? 'right-start' : this.placement}

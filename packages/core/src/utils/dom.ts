@@ -60,16 +60,21 @@ export const hasDefaultSlotContent = (el: Element): boolean =>
       : node.nodeType === Node.ELEMENT_NODE && !(node as Element).hasAttribute('slot'),
   )
 
-// light-DOM text without aria-hidden/hidden subtrees; not a full accessible-name computation
-export const getSlottedText = (node: Node): string =>
+// light-DOM text without aria-hidden/hidden subtrees and `exclude`; not a full accessible-name computation
+export const getSlottedText = (node: Node, exclude?: Node): string =>
   Array.from(node.childNodes)
     .map(child => {
       if (child.nodeType === Node.TEXT_NODE) return child.textContent ?? ''
       const el = child as Element
-      if (el.nodeType !== Node.ELEMENT_NODE || el.getAttribute('aria-hidden') === 'true' || el.hasAttribute('hidden')) {
+      if (
+        el === exclude ||
+        el.nodeType !== Node.ELEMENT_NODE ||
+        el.getAttribute('aria-hidden') === 'true' ||
+        el.hasAttribute('hidden')
+      ) {
         return ''
       }
-      return getSlottedText(el)
+      return getSlottedText(el, exclude)
     })
     .join('')
     .replace(/\s+/g, ' ')
