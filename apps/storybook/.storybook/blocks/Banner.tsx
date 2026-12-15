@@ -8,7 +8,7 @@ import { navigate } from '@storybook/addon-links'
 // // import PuzzleYellow from '../../src/assets/images/home/puzzle-yellow.svg'
 // import PuzzleYellow from '../../src/assets/images/home/logo-yellow.svg'
 
-export const Banner = ({ of, children, color, label, section, _puzzle, _tabs }): React.ReactElement => {
+export const Banner = ({ of, children, color, label, section, status, _puzzle, _tabs }): React.ReactElement => {
   let title = label
   let subtitle = section
   let isDeprecated = false
@@ -55,6 +55,7 @@ export const Banner = ({ of, children, color, label, section, _puzzle, _tabs }):
             <span className="ds-text text-lg mb-none">{subtitle}</span>
             <h1 className={`ds-title text-4xl ${text} flex align-items-center gap-sm`}>
               {isDeprecated ? <ds-icon color="warning" name="alert-triangle" inline size="lg"></ds-icon> : ''} {title}
+              {status ? <ds-status-label color="warning">{status}</ds-status-label> : ''}
             </h1>
             {children}
           </div>

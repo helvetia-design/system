@@ -1,5 +1,6 @@
 import { describe, test, expect, afterEach, vi } from 'vitest'
 import { checkIsWithinRange, DatepickerController } from '../datepicker.picker'
+import { nativeDateToISO as nativeIso } from '../datepicker.mask'
 
 describe('dsDate', () => {
   describe('checkIsWithinRange', () => {
@@ -13,8 +14,51 @@ describe('dsDate', () => {
       expect(checkIsWithinRange('2019-12-31', '2024-06-15', undefined, 2020, undefined, undefined)).toBe(false)
     })
 
-    test('ignores a malformed min or max', () => {
-      expect(checkIsWithinRange('2000-01-01', '2024-06', '2024-07', undefined, undefined, undefined)).toBe(true)
+    test('ignores an unparsable min or max', () => {
+      expect(checkIsWithinRange('2000-01-01', 'garbage', 'nope', undefined, undefined, undefined)).toBe(true)
+    })
+
+    test('accepts a partial ISO date as min or max', () => {
+      expect(checkIsWithinRange('2000-01-01', '2024-06', '2024-07', undefined, undefined, undefined)).toBe(false)
+      expect(checkIsWithinRange('2024-06-15', '2024-06', '2024-07', undefined, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2024-07-02', '2024-06', '2024-07', undefined, undefined, undefined)).toBe(false)
+    })
+
+    test('accepts an ISO datetime as min or max', () => {
+      const min = '2026-12-07T10:00:00'
+      const max = '2026-12-20T10:00:00'
+      expect(checkIsWithinRange('2026-12-06', min, max, undefined, undefined, undefined)).toBe(false)
+      expect(checkIsWithinRange('2026-12-07', min, max, undefined, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2026-12-20', min, max, undefined, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2026-12-21', min, max, undefined, undefined, undefined)).toBe(false)
+    })
+
+    test('minYear accepts its first day and rejects the day before', () => {
+      expect(checkIsWithinRange('2020-01-01', undefined, undefined, 2020, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2019-12-31', undefined, undefined, 2020, undefined, undefined)).toBe(false)
+    })
+
+    test('maxYear accepts its last day and rejects the day after', () => {
+      expect(checkIsWithinRange('2030-12-31', undefined, undefined, undefined, 2030, undefined)).toBe(true)
+      expect(checkIsWithinRange('2031-01-01', undefined, undefined, undefined, 2030, undefined)).toBe(false)
+    })
+
+    test('accepts a date equal to min and to max and rejects one outside', () => {
+      expect(checkIsWithinRange('2024-06-15', '2024-06-15', '2024-06-20', undefined, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2024-06-20', '2024-06-15', '2024-06-20', undefined, undefined, undefined)).toBe(true)
+      expect(checkIsWithinRange('2024-06-14', '2024-06-15', '2024-06-20', undefined, undefined, undefined)).toBe(false)
+      expect(checkIsWithinRange('2024-06-21', '2024-06-15', '2024-06-20', undefined, undefined, undefined)).toBe(false)
+    })
+
+    test('defers to allowedDates', () => {
+      expect(checkIsWithinRange('2024-06-15', undefined, undefined, undefined, undefined, () => false)).toBe(false)
+      expect(checkIsWithinRange('2024-06-15', undefined, undefined, undefined, undefined, () => true)).toBe(true)
+    })
+
+    test('passes the checked date to allowedDates', () => {
+      const allowed = (iso: string) => iso !== '2024-06-15'
+      expect(checkIsWithinRange('2024-06-15', undefined, undefined, undefined, undefined, allowed)).toBe(false)
+      expect(checkIsWithinRange('2024-06-16', undefined, undefined, undefined, undefined, allowed)).toBe(true)
     })
 
     test('maxYear takes precedence over max', () => {
@@ -197,10 +241,16 @@ describe('dsDate', () => {
     })
 
     // Bug: https://github.com/helvetia-design/system/issues/381
-    test('a malformed min or max is ignored by the calendar', () => {
-      const { airDatepicker } = setup(null, undefined, { min: '2024-06', max: '2024-07' })
+    test('an unparsable min or max is ignored by the calendar', () => {
+      const { airDatepicker } = setup(null, undefined, { min: 'garbage', max: 'nope' })
       expect(airDatepicker().opts.minDate).toBeFalsy()
       expect(airDatepicker().opts.maxDate).toBeFalsy()
+    })
+
+    test('an ISO datetime min or max is applied by the calendar', () => {
+      const { airDatepicker } = setup(null, undefined, { min: '2026-12-07T10:00:00', max: '2026-12-20T10:00:00' })
+      expect(nativeIso(airDatepicker().opts.minDate as Date)).toBe('2026-12-07')
+      expect(nativeIso(airDatepicker().opts.maxDate as Date)).toBe('2026-12-20')
     })
 
     // Bug: https://github.com/helvetia-design/system/issues/381

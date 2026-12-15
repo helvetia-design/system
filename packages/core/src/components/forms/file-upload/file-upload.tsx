@@ -20,6 +20,7 @@ import {
   areArraysEqual,
   OneOf,
   setFormValue,
+  setFormValidity,
   Type,
   watchInvalidTextSlot,
 } from '@utils'
@@ -72,6 +73,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   @State() focused = false
   @State() isDragOver = false
   @State() language: DsLanguage = defaultConfig.language
+  @State() private fieldsetDisabled = false
   @State() region: DsRegion = defaultConfig.region
   @State() hasInvalidTextSlotContent = false
 
@@ -82,6 +84,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   private disconnectInvalidTextSlotWatcher?: () => void
   private initialFiles: File[] = []
+  private committedValue?: File[]
 
   /**
    * PUBLIC PROPERTY API
@@ -98,6 +101,9 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   @Watch('value', { immediate: true })
   valueChanged() {
     const newFiles = this.value || []
+    // An assignment from outside (attribute, property, Angular `writeValue`) is the new reset baseline.
+    // Angular writes `null` before `formResetCallback` runs, so the reset must not restore stale files.
+    if (this.value !== this.committedValue) this.initialFiles = [...newFiles]
     if (!areArraysEqual(this.files, newFiles)) {
       this.files = [...newFiles]
     }
@@ -116,11 +122,11 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
   }
 
   /**
-   * The label of the file upload, displayed in the drop zone area.
+   * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
    */
   @Prop()
   @Type('string')
-  readonly label: string = 'Choose or drop a file...'
+  readonly label: string = ''
 
   /**
    * The text displayed inside the drop zone. Defaults to localized "Drop files or browse".
@@ -287,7 +293,6 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   componentWillLoad() {
     this.valueChanged()
-    this.initialFiles = [...this.files]
     this.syncFormValue()
   }
 
@@ -299,6 +304,20 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   componentDidLoad() {
     this.addDragListeners()
+  }
+
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: !this.files.length,
+      anchor: this.nativeInput,
+    })
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.fieldsetDisabled = disabled
   }
 
   disconnectedCallback() {
@@ -351,7 +370,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
    */
 
   private get isInteractionBlocked(): boolean {
-    return this.disabled || this.readonly || this.loading
+    return this.isDisabled || this.readonly || this.loading
   }
 
   private addDragListeners = () => {
@@ -374,7 +393,8 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
 
   private commitFiles(files: File[]) {
     this.files = files
-    this.value = [...files]
+    this.committedValue = [...files]
+    this.value = this.committedValue
   }
 
   private handleFiles = (fileList: FileList) => {
@@ -404,6 +424,10 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     }
 
     this.updateFileInput()
+  }
+
+  private get isDisabled(): boolean {
+    return this.disabled || this.fieldsetDisabled
   }
 
   private syncFormValue() {
@@ -500,11 +524,12 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
     return (
       <Field
         color={this.color}
-        disabled={this.disabled}
+        disabled={this.isDisabled}
         invalid={isInvalid}
-        label={this.label}
+        label={this.label || i18nDsFileUpload[this.language].label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         inputId={this.fileUploadId}
@@ -522,7 +547,7 @@ export class FileUpload implements DsComponentInterface, FieldInterface {
         >
           {/* Accessible live region for drag state */}
           <span id="drop-zone-status" role="status" aria-live="polite">
-            {this.isDragOver ? 'Drop files here' : ''}
+            {this.isDragOver ? i18nDsFileUpload[this.language].dragOverStatus : ''}
           </span>
 
           {/* Hidden file input */}

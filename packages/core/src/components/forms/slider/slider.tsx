@@ -307,7 +307,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
 
   connectedCallback() {
     this.debounceChanged()
-    this.value = clampValue(resolveInitialValue(this.value, this.min), this.min, this.max)
+    this.value = normalizeValue(resolveInitialValue(this.value, this.min), this.min, this.max, this.step)
     this.initialValue = this.value
     this.syncFormValue(this.value)
     this.disconnectInvalidTextSlotWatcher = watchInvalidTextSlot(this.el, hasContent => {
@@ -465,7 +465,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
   private setValue(newValue: number) {
     if (this.value === newValue) return
     this.value = newValue
-    this.dsChange.emit(newValue)
+    this.dsChange.emit(this.value)
   }
 
   private syncFormValue(value: number) {
@@ -490,6 +490,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         cssClasses={{

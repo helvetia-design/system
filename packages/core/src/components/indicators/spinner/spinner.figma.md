@@ -264,7 +264,7 @@ tokens: # ids re-resolved from Base.tokens.json (css-token-lookup.mjs) and libra
       libraryKey: null,
       resolved: true,
       bind: false,
-    } # STRING — applied as a literal (1.5), PHASE-3-BUILD.md exception; not bound → no key needed
+    } # STRING — applied as a literal (1.5), PHASE-3-BUILD-DEFAULT.md exception; not bound → no key needed
   - {
       cssVar: --ds-spinner-label-typo-letter-spacing,
       figmaVariable: 🧩 Component/Spinner/Label/Typo/LetterSpacing,

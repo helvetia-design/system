@@ -1,5 +1,5 @@
 ---
-'@helvetia-design/core': minor
+'@helvetia-design/core': major
 ---
 
 **list**: ⚠️ The accordion use case of `ds-list` and `ds-item` is removed: `variant="accordion"`, the `accordion*` props, the `dsAccordion*` events and the `accordion-content` slot; use `ds-accordion-list` rows.

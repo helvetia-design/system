@@ -44,13 +44,11 @@ export class Notification implements DsComponentInterface, DsConfigObserver {
 
   @Element() el!: HTMLStencilElement
 
-  @State() didLoad = false
-
   @State() hasBrandIcon = false
 
-  @State() language: DsLanguage = defaultConfig.language
+  @State() didLoad = false
 
-  private timer!: NodeJS.Timeout
+  @State() language: DsLanguage = defaultConfig.language
 
   /**
    * PUBLIC PROPERTY API

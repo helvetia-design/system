@@ -9,6 +9,7 @@ import {
   removeOpenModal,
   ScrollHandler,
   Type,
+  queueTransition,
 } from '@utils'
 import { DsComponentInterface, DsConfigObserver, DsConfigState, ListenToConfig } from '@global'
 import { ModalPresentDetail, ModalDismissDetail } from './modal.interfaces'
@@ -218,14 +219,23 @@ export class Modal implements DsComponentInterface, DsConfigObserver {
     return ev.clientX < rect.left || ev.clientX > rect.right || ev.clientY < rect.top || ev.clientY > rect.bottom
   }
 
+  private handleTransitionError = (error: unknown): void => {
+    this.log('transition failed', error)
+    this.open = !!this.dialogEl?.open
+  }
+
   private runOpen(): void {
     pushOpenModal(this.el as HTMLDsModalElement)
-    this.transitionQueue = this.transitionQueue.then(() => this.doOpen()).catch(() => undefined)
+    this.transitionQueue = queueTransition(this.transitionQueue, () => this.doOpen(), this.handleTransitionError)
   }
 
   private runClose(data: unknown, role: string | undefined): Promise<void> {
     removeOpenModal(this.el as HTMLDsModalElement)
-    this.transitionQueue = this.transitionQueue.then(() => this.doClose(data, role)).catch(() => undefined)
+    this.transitionQueue = queueTransition(
+      this.transitionQueue,
+      () => this.doClose(data, role),
+      this.handleTransitionError,
+    )
     return this.transitionQueue
   }
 

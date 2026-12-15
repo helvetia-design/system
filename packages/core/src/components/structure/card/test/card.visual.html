@@ -35,11 +35,37 @@
           </ds-card>
         </section>
 
+        <!-- Label and badge slots -->
+        <section data-testid="slots">
+          <span>Badge and label slots</span>
+          <div class="ds-stack">
+            <ds-card>
+              <ds-status-label slot="label" color="success" icon="check">Bestseller</ds-status-label>
+              <ds-badge slot="badge" size="sm" value="3" label="3 new"></ds-badge>
+              <ds-card-header><ds-card-title>Label left, badge top-right</ds-card-title></ds-card-header>
+              <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
+            </ds-card>
+            <ds-card label-position="center">
+              <ds-tag slot="label" color="purple-light">Gut zu wissen</ds-tag>
+              <ds-card-header><ds-card-title>Tag label centered</ds-card-title></ds-card-header>
+              <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
+            </ds-card>
+            <ds-card label-position="right">
+              <ds-status-label slot="label" color="red-dark"
+                >Kfz-Haftpflichtversicherungsbeitragsrückerstattung</ds-status-label
+              >
+              <ds-badge slot="badge" size="sm" icon="bell" label="Alert"></ds-badge>
+              <ds-card-header><ds-card-title>Long label truncates on a narrow card</ds-card-title></ds-card-header>
+              <ds-card-content>Lorem ipsum dolor sit amet.</ds-card-content>
+            </ds-card>
+          </div>
+        </section>
+
         <!-- Tile -->
         <section data-testid="tile">
           <span>Tile</span>
-          <ds-card tile>
-            <ds-tag position="right" color="yellow" size="sm">Discount</ds-tag>
+          <ds-card tile label-position="right">
+            <ds-tag slot="label" color="yellow-dark" size="sm">Discount</ds-tag>
             <ds-card-header>
               <ds-brand-icon
                 tile
@@ -309,7 +335,7 @@
           <div class="ds-grid">
             <div class="ds-col is-one-third">
               <ds-card color="purple" fullheight>
-                <ds-tag color="purple-dark" position="left">BESTSELLER</ds-tag>
+                <ds-status-label slot="label" color="purple-dark" size="sm">Bestseller</ds-status-label>
                 <ds-card-content>
                   <div class="ds-stack align-center">
                     <ds-brand-icon
@@ -330,8 +356,8 @@
               </ds-card>
             </div>
             <div class="ds-col is-one-third">
-              <ds-card color="yellow" fullheight>
-                <ds-tag color="yellow-dark" position="center">BESTSELLER</ds-tag>
+              <ds-card color="yellow" fullheight label-position="center">
+                <ds-status-label slot="label" color="yellow-dark" size="sm">Bestseller</ds-status-label>
                 <ds-card-content>
                   <div class="ds-stack align-center">
                     <ds-brand-icon
@@ -351,8 +377,8 @@
               </ds-card>
             </div>
             <div class="ds-col is-one-third">
-              <ds-card color="red" fullheight>
-                <ds-tag color="red-dark" position="right">BESTSELLER</ds-tag>
+              <ds-card color="red" fullheight label-position="right">
+                <ds-status-label slot="label" color="red-dark" size="sm">Bestseller</ds-status-label>
                 <ds-card-content>
                   <div class="ds-stack align-center">
                     <ds-brand-icon

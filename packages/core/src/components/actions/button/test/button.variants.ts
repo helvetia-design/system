@@ -3,7 +3,6 @@ export const TAG = 'button'
 export const VARIANTS = [
   'basic',
   'shadow',
-  'badge',
   'link',
   'colors',
   'inverted',
@@ -22,4 +21,9 @@ export const VARIANTS = [
 ]
 
 // host-only: no section in button.style.html
-export const HOST_VARIANTS = VARIANTS.filter(variant => variant !== 'html-tags')
+export const HOST_VARIANTS = [
+  'basic',
+  'shadow',
+  'badge',
+  ...VARIANTS.slice(2).filter(variant => variant !== 'html-tags'),
+]

@@ -26,6 +26,8 @@ import {
   raf,
   watchInvalidTextSlot,
   setFormValue,
+  setFormValidity,
+  isEmptyValue,
 } from '@utils'
 import { AttachInternals, HTMLStencilElement } from '@stencil/core/internal'
 import { defaultConfig, DsConfigState, DsLanguage, DsRegion, ListenToConfig } from '@global'
@@ -313,6 +315,13 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
       this.mountPicker()
     }
     this.picker?.syncTriggerAria({ invalid: this.invalid || this.hasInvalidTextSlotContent, required: this.required })
+    setFormValidity(this.internals, {
+      required: this.required,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: isEmptyValue(this.value),
+      anchor: this.el.shadowRoot?.querySelector<HTMLElement>('.ss-main') ?? undefined,
+    })
     if (this.refocusTriggerAfterSwap) {
       this.refocusTriggerAfterSwap = false
       this.picker?.focus()
@@ -631,6 +640,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         inputId={this.selectId}
