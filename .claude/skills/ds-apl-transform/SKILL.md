@@ -1,7 +1,7 @@
 ---
 name: ds-apl-transform
 description: Use when an App Pattern Library (APL) component moves into the DS and its Jira ticket needs the plan. Map every APL input to exists, new or out of scope, decide, then rewrite the ticket; nothing is built.
-argument-hint: <apl demo page url or component> [jira key]
+argument-hint: <apl demo page url or component> [jira key] [hint: ds components that cover it]
 allowed-tools: Bash(cat:*)
 ---
 
@@ -35,20 +35,21 @@ server.
 
 ## Notes
 
-- **find the ticket**: with a Jira key, `board.mjs set 1-2 skipped "key given"` and go to
-  **gap**. Without one,
-  search `GROUPTEHDS` with `searchJiraIssuesUsingJql`:
-  `project = GROUPTEHDS AND (text ~ "\"<apl-url>\"" OR summary ~ "<apl-name>")`. The full-text
-  index tokenizes URLs, so the name match is the safer one.
+- **find the ticket**: with a Jira key, `board.mjs set 1-2 skipped "key given"`. Without one,
+  `searchJiraIssuesUsingJql`: `project = GROUPTEHDS AND (text ~ "\"<apl-url>\"" OR summary ~
+"<apl-name>")`. The full-text index tokenizes URLs, so the name match is the safer one.
 - **Gate which ticket**: list every hit (key, title, status, URL), even a single one, and ask
   which to use, or create a new one. Never pick a hit on your own: a wrong one gets its
   description rewritten.
+- **Hints** in the launch notes ("pill variant → ds-segmented-control") go to **gap**, which
+  checks them and finds the rest: one APL component can map to several DS components.
 - **Read the ticket first.** With a Jira key, read it before **gap** (`getJiraIssue`,
   `view: "evidence"`): its description holds the APL link, related tickets and extra asks, and
   every one of them becomes a row or a reference.
-- **Gate decide every row**: `mattpocock-skills:grilling`, scoped to the draft's rows. Put each
-  proposed status to the human; rows that stand or fall together share one question. Ask about
-  every 🆕 name. Settled answers go straight into the draft.
+- **Gate decide every row**: `mattpocock-skills:grilling`, scoped to the draft's rows. Ask
+  first which DS component covers which APL variant, when more than one does or a hint did not
+  hold. Put each proposed status to the human; rows that stand or fall together share one
+  question. Ask about every 🆕 name. Settled answers go straight into the draft.
 - **ticket draft**: update `docs/plans/components/<name>-apl-gap.md` with the decisions, in the
   format of `.claude/skills/ds-apl-gap/TICKET.md`. Show it in full, then ask: replace the
   description or add a comment, and are follow-up tickets wanted (default: none, the rows stay
