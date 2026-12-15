@@ -21,8 +21,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             {' · '}
             <a href="/chart">Chart RSC</a>
             {' · '}
-            <a href="/chart-client">Chart client SSR</a>
-            {' · '}
             <a href="/chart-csr">Chart CSR</a>
           </nav>
           {children}
