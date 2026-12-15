@@ -1,6 +1,6 @@
 import { renderToString } from '@helvetia-design/core/hydrate'
 import { expect, expectScreenshot, setupSsrVisualTest, test, visualBaseline } from '@helvetia-design/playwright'
-import { SSR_VARIANTS, TAG } from './line-chart.variants'
+import { HOST_VARIANTS, TAG } from './line-chart.variants'
 
 const baseline = visualBaseline(TAG)
 const PAGE_URL = `/components/charts/${TAG}/test/${TAG}.visual.html`
@@ -49,7 +49,7 @@ const render = async (attributes: string) => {
 }
 
 test.describe('ssr', () => {
-  SSR_VARIANTS.forEach(variant => {
+  HOST_VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
       const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
       const el = page.getByTestId(variant)

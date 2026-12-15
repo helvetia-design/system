@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   isActiveEntryList,
+  isColorScheme,
+  isCustomColorList,
   isNumberList,
   isReferenceLineList,
   isSeriesList,
@@ -12,7 +14,7 @@ import {
 
 const SERIES = [{ name: 'A', series: [{ name: 1, value: 2 }] }]
 
-describe('shape validation (G2)', () => {
+describe('shape validation', () => {
   it('accepts a well-formed series list as value and as JSON', () => {
     expect(parseJsonProp(SERIES, 'data', [], undefined, isSeriesList)).toEqual(SERIES)
     expect(parseJsonProp(JSON.stringify(SERIES), 'data', [], undefined, isSeriesList)).toEqual(SERIES)
@@ -64,6 +66,11 @@ describe('shape validation (G2)', () => {
     expect(isNumberList([1, 'a'])).toBe(false)
     expect(isViewTuple([600, 400])).toBe(true)
     expect(isViewTuple([600])).toBe(false)
+    expect(isColorScheme({ domain: ['#fff'] })).toBe(true)
+    expect(isColorScheme({ domain: [1] })).toBe(false)
+    expect(isColorScheme({})).toBe(false)
+    expect(isCustomColorList([{ name: 'a', value: '#fff' }])).toBe(true)
+    expect(isCustomColorList([{ name: 'a' }])).toBe(false)
   })
 })
 

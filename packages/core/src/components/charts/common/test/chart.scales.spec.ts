@@ -10,9 +10,10 @@ import {
   sortSeriesByX,
 } from '../chart.scales'
 import { toXValue } from '../chart.props'
+import { clampSelection, panSelection } from '../chart-timeline'
 import type { ChartDataItem } from '../chart.interfaces'
 
-describe('x scale inference (S3)', () => {
+describe('x scale inference', () => {
   it('infers time when every x is a Date', () => {
     expect(getScaleType([new Date(2024, 0, 1), new Date(2024, 0, 2)])).toBe('time')
   })
@@ -96,13 +97,17 @@ describe('x scale', () => {
     expect(buildXScale('linear', [], 100).domain()).toEqual([0, 1])
   })
 
+  it('keeps a finite domain with xScaleMin and no values', () => {
+    expect(buildXScale('linear', [], 100, { xScaleMin: 5 }).domain()).toEqual([5, 6])
+  })
+
   it('widens to nice ends with roundDomains', () => {
     expect(buildXScale('linear', [0.3, 9.7], 500).domain()).toEqual([0.3, 9.7])
     expect(buildXScale('linear', [0.3, 9.7], 500, { roundDomains: true }).domain()).toEqual([0, 10])
   })
 })
 
-describe('large data (G14)', () => {
+describe('large data', () => {
   const big = Array.from({ length: 300_000 }, (_, index) => index)
 
   it('computes the extent without spreading', () => {
@@ -144,5 +149,25 @@ describe('buildBandScale', () => {
   it('returns an empty scale without bands or space', () => {
     expect(buildBandScale(0, 300, 8).band).toBe(0)
     expect(buildBandScale(3, 0, 8).start(2)).toBe(0)
+  })
+})
+
+describe('timeline selection', () => {
+  it('moves one handle and stops it at the bound', () => {
+    expect(clampSelection([2, 8], 'start', 4, [0, 10])).toEqual([4, 8])
+    expect(clampSelection([2, 8], 'start', -5, [0, 10])).toEqual([0, 8])
+    expect(clampSelection([2, 8], 'end', 6, [0, 10])).toEqual([2, 6])
+    expect(clampSelection([2, 8], 'end', 15, [0, 10])).toEqual([2, 10])
+  })
+
+  it('never lets a handle cross the other one', () => {
+    expect(clampSelection([2, 8], 'start', 9, [0, 10])).toEqual([8, 8])
+    expect(clampSelection([2, 8], 'end', 1, [0, 10])).toEqual([2, 2])
+  })
+
+  it('pans both edges and keeps the width at the bounds', () => {
+    expect(panSelection([2, 5], 3, [0, 10])).toEqual([5, 8])
+    expect(panSelection([2, 5], 20, [0, 10])).toEqual([7, 10])
+    expect(panSelection([2, 5], -20, [0, 10])).toEqual([0, 3])
   })
 })

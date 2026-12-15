@@ -7,7 +7,7 @@ const measure = (text: string) => text.length * 6
 
 const base = { spacing: 60, rotate: true, wrap: false, trim: true, maxLength: 16, measure }
 
-describe('tick layout (S8)', () => {
+describe('tick layout', () => {
   it('trims labels at maxXAxisTickLength only when trimming is on', () => {
     const long = '12345678901234567890'
     expect(layoutXTicks([long], { ...base, spacing: 500 }).labels[0]).toBe('123456789012345…')
@@ -55,7 +55,7 @@ describe('tick layout (S8)', () => {
   })
 })
 
-describe('tick step for uneven ticks (G5)', () => {
+describe('tick step for uneven ticks', () => {
   it('uses the decimals of every tick, so 2.5 does not show as 3', () => {
     const ticks = [0, 1, 2.5, 10]
     expect(ticks.map(tick => formatNumberTick(tick, getTickStep(ticks), 'en-US'))).toEqual([

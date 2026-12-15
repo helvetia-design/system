@@ -12,7 +12,7 @@ import {
 
 const BRAND_GUIDE_COLORS = ['#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d', '#9f52cc', '#ff596f']
 
-describe('built-in fallback colors (visual gate item 16)', () => {
+describe('built-in fallback colors', () => {
   it('follow the brand guide order in TypeScript', () => {
     expect([...CHART_DEFAULT_COLORS]).toEqual(BRAND_GUIDE_COLORS)
   })
@@ -29,7 +29,7 @@ describe('built-in fallback colors (visual gate item 16)', () => {
 
 const palette = Array.from({ length: 8 }, (_, i) => `var(--c${i + 1})`)
 
-describe('series style (S6)', () => {
+describe('series style', () => {
   it('gives series 1 to 8 a unique marker shape and fill pair', () => {
     const pairs = Array.from({ length: 8 }, (_, i) => {
       const style = getSeriesStyle(i)
@@ -58,7 +58,7 @@ describe('series style (S6)', () => {
   })
 })
 
-describe('series color (S6)', () => {
+describe('series color', () => {
   it('uses the palette by index and wraps', () => {
     expect(getSeriesColor('a', 0, { palette })).toBe('var(--c1)')
     expect(getSeriesColor('a', 9, { palette })).toBe('var(--c2)')
@@ -82,11 +82,16 @@ describe('series color (S6)', () => {
   })
 })
 
-describe('color scales (S6)', () => {
+describe('color scales', () => {
   it('interpolates a linear scale between the colors', () => {
     const scale = createColorScale('linear', [0, 10], ['#000000', '#ffffff'])
     expect(scale(0)).toBe('rgb(0, 0, 0)')
     expect(scale(10)).toBe('rgb(255, 255, 255)')
+  })
+
+  it('returns the only color of a one-color scheme', () => {
+    expect(createColorScale('linear', [0, 10], ['#123456'])(5)).toBe('#123456')
+    expect(createColorScale('quantile', [0, 10], ['#123456'])(5)).toBe('#123456')
   })
 
   it('buckets a quantile scale', () => {

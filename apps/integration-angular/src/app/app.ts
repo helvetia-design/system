@@ -5,7 +5,6 @@ import { CheckboxGroupDemo } from './checkbox-group-demo/checkbox-group-demo'
 import { CounterDemo } from './counter-demo/counter-demo'
 import { DatepickerDemo } from './datepicker-demo/datepicker-demo'
 import { FileUploadDemo } from './file-upload-demo/file-upload-demo'
-import { LineChartDemo } from './line-chart-demo/line-chart-demo'
 import { InputDemo } from './input-demo/input-demo'
 import { PhoneInputDemo } from './phone-input-demo/phone-input-demo'
 import { SliderDemo } from './slider-demo/slider-demo'
@@ -38,7 +37,6 @@ import { AlertServicesDemo } from './services-demo/alert-services-demo'
     ToggleDemo,
     ModalDemo,
     AlertServicesDemo,
-    LineChartDemo,
   ],
   templateUrl: './app.html',
 })

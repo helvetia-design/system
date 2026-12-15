@@ -381,13 +381,15 @@ export const buildLineChartModel = (input: LineChartModelInput): Model => {
         return valueColor.colorAt(maxValue ?? valueColor.domain[0])
       })
     : input.palette
+  const ordinalScheme = input.schemeType === 'ordinal' ? input.scheme : undefined
+  const colorCount = ordinalScheme?.domain?.length || input.palette.length
   const entries: ChartLegendEntry[] = results.map((result, index) => {
-    const style = getSeriesStyle(index, input.palette.length)
+    const style = getSeriesStyle(index, colorCount)
     return {
       name: result.name,
       color: getSeriesColor(result.name, index, {
         palette,
-        scheme: input.schemeType === 'ordinal' ? input.scheme : undefined,
+        scheme: ordinalScheme,
         customColors: input.customColors,
       }),
       marker: style.marker,

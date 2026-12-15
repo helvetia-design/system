@@ -688,11 +688,14 @@ test.describe('keyboard', () => {
       await expect(end).toHaveAttribute('aria-valuenow', '1')
       await page.keyboard.press('ArrowLeft')
       await expect(end).toHaveAttribute('aria-valuenow', '1')
+      await page.keyboard.press('End')
+      await expect(end).toHaveAttribute('aria-valuenow', '25')
+      await page.keyboard.press('ArrowLeft')
+      await page.keyboard.press('ArrowLeft')
+      await expect(end).toHaveAttribute('aria-valuenow', '23')
       await start.focus()
       await page.keyboard.press('End')
-      const startNow = Number(await start.evaluate(el => el.getAttribute('aria-valuenow')))
-      const endNow = Number(await end.evaluate(el => el.getAttribute('aria-valuenow')))
-      expect(startNow).toBeLessThanOrEqual(endNow)
+      await expect(start).toHaveAttribute('aria-valuenow', '23')
     })
 
     test('Tab order is start thumb, end thumb, reset', async ({ page }) => {
@@ -878,6 +881,22 @@ test.describe('focus visibility', () => {
       const result = await indicator(locator)
       expect(result.shadow !== 'none' || result.outline, 'html control has a focus indicator').toBe(true)
     }
+    for (const handle of ['start', 'end'] as const) {
+      const thumb = chart.timelineHandle(handle)
+      await thumb.focus()
+      await page.keyboard.press('Shift+Tab')
+      await thumb.focus()
+      const ring = thumb.locator('.ds-line-chart__focus-ring')
+      await expect(ring, `the ${handle} thumb shows its focus ring`).toBeVisible()
+      expect((await indicator(ring)).stroke, `the ${handle} thumb ring has a stroke`).not.toBe('none')
+    }
+    await chart.timelineHandle('start').focus()
+    await page.keyboard.press('ArrowRight')
+    await chart.resetZoom.focus()
+    await page.keyboard.press('Shift+Tab')
+    await chart.resetZoom.focus()
+    const reset = await indicator(chart.resetZoom)
+    expect(reset.shadow !== 'none' || reset.outline, 'reset has a focus indicator').toBe(true)
   })
 
   test('forced colors: html controls keep an outline when box-shadow is dropped', async ({ page }) => {
@@ -1020,7 +1039,7 @@ test.describe('target size (2.5.8)', () => {
   })
 })
 
-test.describe('reduced motion (2.2.2, plan section 12)', () => {
+test.describe('reduced motion (2.2.2)', () => {
   test('no running CSS animation with prefers-reduced-motion and animations enabled', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.mount(mount('aria-label="Chart" animations legend'))

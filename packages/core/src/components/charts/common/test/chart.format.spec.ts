@@ -15,7 +15,7 @@ import {
 const intlNumber = (locale: string, digits: number, value: number) =>
   new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
 
-describe('number formatting (S7)', () => {
+describe('number formatting', () => {
   it('formats ticks with the digits the step needs', () => {
     expect(formatNumberTick(1234.5, 0.5, 'en-US')).toBe('1,234.5')
     expect(formatNumberTick(1500, 500, 'en-US')).toBe('1,500')
@@ -43,7 +43,7 @@ describe('number formatting (S7)', () => {
   })
 })
 
-describe('date formatting (S7)', () => {
+describe('date formatting', () => {
   it('picks the format from the boundary level of the tick', () => {
     expect(formatTimeTick(new Date(2024, 0, 1), 'en-US')).toBe('2024')
     expect(formatTimeTick(new Date(2024, 1, 1), 'en-US')).toBe('Feb')
@@ -60,7 +60,7 @@ describe('date formatting (S7)', () => {
   })
 })
 
-describe('label helpers (S7)', () => {
+describe('label helpers', () => {
   it('trims long labels to the maximum length', () => {
     expect(trimLabel('abcdefghijklmnopqrstuvwxyz', 16)).toBe('abcdefghijklmno…')
     expect(trimLabel('short', 16)).toBe('short')

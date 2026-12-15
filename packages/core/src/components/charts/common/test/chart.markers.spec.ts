@@ -8,7 +8,7 @@ const points = (path: string): [number, number][] =>
     Number(match[2]),
   ])
 
-describe('chart markers (gate decision 7)', () => {
+describe('chart markers', () => {
   it('draws a different shape for each marker', () => {
     const paths = CHART_MARKERS.map(marker => getMarkerPath(marker, 8))
     expect(new Set(paths).size).toBe(CHART_MARKERS.length)
