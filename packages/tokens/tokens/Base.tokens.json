@@ -2054,6 +2054,16 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "Bar": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Size.64}",
+          "$description": "Maximum thickness of a bar in a bar chart, so few bars do not fill the whole plot (64px).",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
         }
       },
       "Marker": {
@@ -26415,6 +26425,23 @@
             "$value": "{🔗 Alias.🎨 Surface.White}",
             "$description": "Fill of hollow series markers."
           }
+        }
+      },
+      "Bar": {
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.Base}",
+          "$description": "Corner radius at the value end of a bar."
+        },
+        "Gap": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
+          "$description": "Gap between two bars."
+        },
+        "MaxSize": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Chart.Bar}",
+          "$description": "Maximum thickness of a bar."
         }
       },
       "GuideLine": {
