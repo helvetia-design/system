@@ -5,11 +5,27 @@ Part 2 holds everything an agent needs to build it with `ds-feature`. Write it i
 
 - **Title**: `<APL name> (APL) → ds-<name>: <the change>`, for example
   `Bottom Sheet (APL) → ds-drawer: add heading prop and slot`.
+- **Component links** sit right under the heading, so a reader jumps to both components first.
+  Storybook: `https://helvetia-design.vercel.app/?path=/docs/<id>`, where `<id>` is the
+  component's Overview page in `https://helvetia-design.vercel.app/index.json` (the drawer's is
+  `components-overlays-drawer-drawer--drawer`); check that the id is in the index. Source:
+  `https://github.com/helvetia-design/system/tree/main/packages/core/src/components/<category>/<name>`.
+  Link text stays plain: Jira drops the link around inline code (``[`ds-drawer`](…)``).
+- **Screenshots** sit under the links: a two-column table, the APL example on the left, the DS
+  Basic story on the right, both at 390 px, so the reader sees which component it is before
+  clicking anything. Take them with `scripts/apl-shots.mjs`; `ds-apl-transform` uploads and
+  embeds them (markdown can't hold Jira media, so that write is HTML).
 - **Labels**: `DS` for work in `packages/core`. Drop `Angular` and `DS-Extensions` when nothing is
   built in the Angular extensions.
 
 ```markdown
 # <APL name> (APL) → `ds-<name>` (DS): transformation plan
+
+**Components:** [APL <APL name>](<demo page URL>) · [DS ds-<name> in Storybook](<Storybook docs URL>) · [DS source](<GitHub source folder URL>)
+
+| APL: <APL name> (example "<example title>", mobile) | DS: ds-<name> (Basic story, mobile) |
+| --------------------------------------------------- | ----------------------------------- |
+| ![](apl.png)                                        | ![](ds.png)                         |
 
 ## Part 1: Summary for approval
 

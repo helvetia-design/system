@@ -50,8 +50,18 @@ server.
   field names and rejects `description` as a name.
   - Description: `editJiraIssue` with `fields: [{ id: "description", value: <draft> }]`. Carry
     over every link the old description held, under **References**.
+  - Screenshots: `uploadAttachmentToJiraIssue` (`executeWrite`) per image with its absolute
+    path, run the returned `uploadCommand`, keep `data.id` and the collection; skip phase 2.
+    Then write the description as HTML (`contentFormat: "html"`, guide:
+    `getContentFormatGuide`): the screenshot table holds one `<figure data-type="media-single">`
+    per cell, `data-width="100" data-width-type="percentage"`, `data-link-href` to its page. Read
+    the issue back: a media `data-id` with an empty collection is expected.
   - Title and labels: `{ id: "summary" }` and `{ id: "labels" }`, as TICKET.md says.
   - Related tickets: `createJiraIssueLink` (`executeWrite`), `linkType: "Relates"`.
   - No ticket yet: `createJiraIssue` in `GROUPTEHDS`, issue type Story.
   - Follow-up tickets only when the human asked for them at the draft.
-- Report the ticket URL and what changed in it. The draft file stays unstaged.
+  - Status last: `transitionJiraIssue` with `targetStatus: { name: "Analyzing" }`. The ticket
+    flow is Entwurf (draft) → Analyzing (this run) → Bereit (ready, set by the team when the
+    refinement approves it, never by this run). Analyzing not among the issue's transitions
+    (`listJiraIssueTransitions`): leave the status as it is and report that the workflow lacks it.
+- Report the ticket URL, what changed in it and its status. The draft file stays unstaged.

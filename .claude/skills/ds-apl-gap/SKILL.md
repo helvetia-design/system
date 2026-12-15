@@ -70,7 +70,23 @@ Propose a status for every row. These defaults held in earlier runs:
 Write `docs/plans/components/<name>-apl-gap.md`, in English, with the format of
 [TICKET.md](TICKET.md). Part 1 is for the human: they approve it in under a minute. Part 2 is
 for the agent that builds it. Every claim about the DS carries a `file:line`; every APL row comes
-from Phase 1's output, not from memory.
+from Phase 1's output, not from memory. The links to the APL demo page, the DS Storybook page
+and the DS source go right under the heading, as TICKET.md says.
+
+Take the two screenshots for the header (mobile, 390 px) into
+`docs/plans/components/<name>-apl-shots/`:
+
+```bash
+node .claude/skills/ds-apl-gap/scripts/apl-shots.mjs <demo page url> "<APL trigger text>" \
+  <Storybook story id> "<DS trigger text>" docs/plans/components/<name>-apl-shots
+```
+
+The APL example is the demo page's first one that shows the component typically; the trigger is
+the text of the button that opens it ("Open Bottom Sheet"). The DS side is the Basic story
+(`<category>-<name>-variants--<name>` in `index.json`); its trigger is the story's own button
+("Open Drawer"). `-` skips the click for a component that renders without one. Look at both
+images before the draft uses them: the component must be visible, not hidden behind a cookie
+banner or still mid-animation.
 
 Reply in a few lines: the 🆕 rows, the rows whose status is a proposal the human has not
 confirmed, and the draft path.
