@@ -83,6 +83,13 @@
           <ds-button element-type="reset" color="link">Reset</ds-button>
         </form>
       </section>
+
+      <!-- Readonly: keep last, a section inserted above shifts the sub-pixel crop of the existing baselines -->
+      <section data-testid="readonly">
+        <span>Readonly</span>
+        <ds-toggle name="readonly" value="1" readonly>Unchecked</ds-toggle>
+        <ds-toggle name="readonly" value="2" readonly checked>Checked</ds-toggle>
+      </section>
     </main>
   </body>
 </html>

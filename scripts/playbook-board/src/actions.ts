@@ -101,22 +101,21 @@ export const ACTIONS: Action[] = [
     id: 'review-pr',
     label: 'Review PR',
     icon: 'pr',
-    description: 'Review a PR, resolve its conflicts, or fix its CI.',
+    description: 'Review a PR or resolve its conflicts.',
     variants: [
       { id: 'review', label: 'Review', skill: 'ds-review-pr' },
       { id: 'rescue', label: 'Rescue (conflicts)', skill: 'ds-rescue-pr' },
-      { id: 'ci', label: 'Fix CI', skill: 'ds-ci-triage' },
     ],
     fields: ['issue', 'notes'],
     required: ['issue'],
     arg: 'issue',
   },
   {
-    id: 'audit-sweep',
-    label: 'Audit sweep',
+    id: 'audit-component',
+    label: 'Audit component',
     icon: 'shield',
-    description: 'Audit components for a11y, tokens, lint, polish and docs.',
-    skill: 'ds-audit-sweep',
+    description: 'Check components against the DS guidelines: a11y, tokens, lint, polish and docs.',
+    skill: 'ds-audit-component',
     fields: ['name', 'notes'],
     required: [],
     arg: 'name',
@@ -131,15 +130,15 @@ export type Script = {
   label: string
   icon: string
   description: string
-  group: 'Run' | 'Review' | 'Build' | 'Audit' | 'Check'
+  group: 'Run' | 'Review' | 'GitHub' | 'Build' | 'Audit' | 'Check'
   /** Shell command run in a new terminal. Fixed here: the panel never sends a command. */
   command?: string
   /** Claude skill or command started in a new session as `/<skill> <arg>`. */
   skill?: string
-  /** The skill's argument field. */
+  /** PR comment that triggers a workflow, posted on the current branch's PR as `<comment> <arg>`. */
+  comment?: string
+  /** The skill's or comment's argument field. */
   arg?: { label: string; placeholder: string; required?: boolean }
-  /** The skill works on one past run (a board): the row shows a picker. */
-  run?: { required?: boolean }
 }
 
 export const SCRIPTS: Script[] = [
@@ -157,7 +156,7 @@ export const SCRIPTS: Script[] = [
     command: 'pnpm run docs',
     icon: 'book',
     group: 'Run',
-    description: 'Build core and serve the docs on port 6006.',
+    description: 'Build core and serve the docs on the first free port from 6006.',
   },
   {
     id: 'toky',
@@ -168,23 +167,38 @@ export const SCRIPTS: Script[] = [
     description: 'Run Toky, the token change app, locally.',
   },
   {
-    id: 'ci-visual-review',
-    label: 'CI visual review',
-    skill: 'ds-ci-visual-review',
-    icon: 'eye',
+    id: 'ci-fix',
+    label: 'Fix CI',
+    skill: 'ds-ci-fix',
+    icon: 'hammer',
     group: 'Review',
-    description: 'Walk the failing visual tests of the latest CI run: approve the new screenshot or fix the component.',
-    arg: { label: 'PR number (empty: current branch)', placeholder: '571' },
+    description:
+      "Fix the current PR's failing CI: lists every failure with its fix, fixes the branch's own, walks the visual diffs.",
   },
   {
-    id: 'retro',
-    label: 'Retro',
-    skill: 'ds-retro',
-    icon: 'history',
-    group: 'Review',
-    description: 'Learn from a past run: time and tokens of one step, with the edits that would speed it up.',
-    arg: { label: 'Step', placeholder: '4 or 11.2', required: true },
-    run: { required: true },
+    id: 'snapshot',
+    label: 'Snapshot',
+    comment: '/snapshot',
+    icon: 'pr',
+    group: 'GitHub',
+    description: "Publish a snapshot release of the current branch's PR to npm.",
+  },
+  {
+    id: 'preview',
+    label: 'Preview',
+    comment: '/preview',
+    icon: 'pr',
+    group: 'GitHub',
+    description: "Deploy a Storybook preview of the current branch's PR (owners and members only).",
+  },
+  {
+    id: 'update-screenshots',
+    label: 'Update screenshots',
+    comment: '/update-screenshots',
+    icon: 'pr',
+    group: 'GitHub',
+    description: "Let CI rewrite the visual baselines of the current branch's PR and commit them.",
+    arg: { label: 'Components without ds- (empty: all)', placeholder: 'button, popup --all' },
   },
   {
     id: 'build',
@@ -211,24 +225,6 @@ export const SCRIPTS: Script[] = [
     description: 'Rebuild the global styles.',
   },
   {
-    id: 'a11y-audit',
-    label: 'Accessibility audit',
-    skill: 'ds-a11y-audit',
-    icon: 'accessibility',
-    group: 'Audit',
-    description: 'Audit a component against WCAG 2.2 AA. Reports only, fixes nothing.',
-    arg: { label: 'Component', placeholder: 'ds-button', required: true },
-  },
-  {
-    id: 'tokens-audit',
-    label: 'Token audit',
-    skill: 'ds-tokens-audit',
-    icon: 'droplet',
-    group: 'Audit',
-    description: 'Find wrong-layer, borrowed, missing and hardcoded tokens. Reports only.',
-    arg: { label: 'Component or family', placeholder: 'ds-button', required: true },
-  },
-  {
     id: 'ponytail-audit',
     label: 'Ponytail audit',
     skill: 'ponytail:ponytail-audit',
@@ -236,6 +232,15 @@ export const SCRIPTS: Script[] = [
     group: 'Audit',
     description: 'Quality audit of the repo: bugs, security holes and what breaks under load.',
     arg: { label: 'Folder or package (empty: whole repo)', placeholder: 'packages/core' },
+  },
+  {
+    id: 'material-gap',
+    label: 'Material gap',
+    skill: 'ds-component-material-gap',
+    icon: 'scan',
+    group: 'Audit',
+    description: 'Compare a component with its Angular Material equivalent: what is missing, with a proposed verdict.',
+    arg: { label: 'Component', placeholder: 'ds-badge', required: true },
   },
   {
     id: 'check',

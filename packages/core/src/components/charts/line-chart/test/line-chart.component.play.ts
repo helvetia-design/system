@@ -1894,6 +1894,39 @@ test.describe('forced colors and highlight', () => {
     expect(await width('Costs')).toBe(base)
   })
 
+  test('legend hover fills the area under the highlighted line with a fading series color', async ({ page }) => {
+    await page.mount(mountTwoSeries('legend'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const highlights = chart.el.locator('.ds-line-chart__highlight')
+    await expect(highlights).toHaveCount(0)
+
+    await chart.legendItem('Revenue').hover()
+    await expect(highlights).toHaveCount(1)
+    await expect(chart.seriesGroup('Revenue').locator('.ds-line-chart__highlight')).toHaveCSS('opacity', '0.3')
+    const stops = await chart.seriesGroup('Revenue').evaluate(group => {
+      const fill = getComputedStyle(group.querySelector('.ds-line-chart__highlight')!).fill
+      const id = fill.match(/#([^"')]+)/)![1]
+      const gradient = group.getRootNode() as ShadowRoot
+      return Array.from(gradient.getElementById(id)!.querySelectorAll('stop')).map(stop => ({
+        color: getComputedStyle(stop).stopColor,
+        opacity: getComputedStyle(stop).stopOpacity,
+      }))
+    })
+    const line = await chart.seriesPath('Revenue').evaluate(el => getComputedStyle(el).stroke)
+    expect(stops.map(stop => stop.color)).toEqual([line, line])
+    expect(stops.map(stop => stop.opacity)).toEqual(['1', '0'])
+
+    await page.mouse.move(0, 0)
+    await expect(highlights).toHaveCount(0)
+  })
+
+  test('in forced colors the highlight area is not filled', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(mountTwoSeries(`active-entries='[{"name":"Costs"}]'`))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.el.locator('.ds-line-chart__highlight')).toHaveCSS('fill', 'none')
+  })
+
   test('activeEntries and keyboard focus use the same thicker line', async ({ page }) => {
     await page.mount(mountTwoSeries(`aria-label="Chart" active-entries='[{"name":"Costs"}]'`))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
@@ -2183,6 +2216,42 @@ test.describe('scale types, curve and language', () => {
     await expect.poll(path).not.toBe(linear)
     await chart.el.evaluate((el: HTMLDsLineChartElement) => (el.curve = 'monotone-x'))
     await expect.poll(path).toMatch(/C/)
+  })
+
+  test('markers="hover" draws markers only at the hovered x position', async ({ page }) => {
+    await page.mount(mountTwoSeries('aria-label="Chart" markers="hover"'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.markers('Revenue')).toHaveCount(0)
+    await expect(chart.markers('Costs')).toHaveCount(0)
+
+    await chart.hoverAt(0.5, 0.1)
+
+    await expect(chart.tooltip).toBeVisible()
+    await expect(chart.hoverMarkers).toHaveCount(2)
+    await page.mouse.move(0, 0)
+    await expect(chart.hoverMarkers).toHaveCount(0)
+  })
+
+  test('markers="none" draws no markers, also on hover', async ({ page }) => {
+    await page.mount(mountTwoSeries('aria-label="Chart" markers="none"'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.markers('Revenue')).toHaveCount(0)
+
+    await chart.hoverAt(0.5, 0.1)
+
+    await expect(chart.tooltip).toBeVisible()
+    await expect(chart.crosshair).toHaveCount(1)
+    await expect(chart.hoverMarkers).toHaveCount(0)
+  })
+
+  test('switching markers back to always draws every marker again', async ({ page }) => {
+    await page.mount(mountTwoSeries('aria-label="Chart" markers="none"'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.markers('Revenue')).toHaveCount(0)
+
+    await chart.el.evaluate((el: HTMLDsLineChartElement) => (el.markers = 'always'))
+
+    await expect(chart.markers('Revenue')).toHaveCount(3)
   })
 
   test('de-CH sets the number text in ticks, cell names and tooltip', async ({ page }) => {

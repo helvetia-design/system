@@ -24,7 +24,7 @@ const meta: Meta<Args> = {
         <ds-checkbox id="checkbox1"></ds-checkbox>
       </td>
       <td>Tony Stark</td>
-      <td><span class="ds-tag is-success is-sm">Ready</span></td>
+      <td><ds-status-label color="success" size="sm">Ready</ds-status-label></td>
       <td class="has-buttons">
         <ds-button color="tertiary" size="sm" icon="edit" square="true" outlined="true"></ds-button>
         <ds-button color="tertiary" size="sm" icon="trash" square="true" outlined="true"></ds-button>
@@ -35,7 +35,7 @@ const meta: Meta<Args> = {
         <ds-checkbox id="checkbox2"></ds-checkbox>
       </td>
       <td>Steve Rogers</td>
-      <td><span class="ds-tag is-danger is-sm">Injured</span></td>
+      <td><ds-status-label color="danger" size="sm">Injured</ds-status-label></td>
       <td class="has-buttons">
         <ds-button color="tertiary" size="sm" icon="edit" square="true" outlined="true"></ds-button>
         <ds-button color="tertiary" size="sm" icon="trash" square="true" outlined="true"></ds-button>
@@ -46,7 +46,7 @@ const meta: Meta<Args> = {
         <ds-checkbox id="checkbox3"></ds-checkbox>
       </td>
       <td>Peter Parker</td>
-      <td><span class="ds-tag is-info is-sm">In School</span></td>
+      <td><ds-status-label color="info" size="sm">In School</ds-status-label></td>
       <td class="has-buttons">
         <ds-button color="tertiary" size="sm" icon="edit" square="true" outlined="true"></ds-button>
         <ds-button color="tertiary" size="sm" icon="trash" square="true" outlined="true"></ds-button>

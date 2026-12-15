@@ -60,7 +60,7 @@ A function that returns an empty string leaves the series on its palette color. 
 
 ### Highlight
 
-An active series draws a thicker line. The other series keep their full opacity, because `--line-chart-inactive-opacity` is 1 by default. You may lower it. Then you are responsible for the contrast of the dimmed lines. Against a white surface they need at least 3:1 (WCAG 1.4.11), and several default colors have little room above that.
+An active series draws a thicker line and a light area under it, which fades from the series color to transparent. `--line-chart-highlight-opacity` sets how strong the area is. The other series keep their full opacity, because `--line-chart-inactive-opacity` is 1 by default. You may lower it. Then you are responsible for the contrast of the dimmed lines. Against a white surface they need at least 3:1 (WCAG 1.4.11), and several default colors have little room above that.
 
 ## Lines and text
 

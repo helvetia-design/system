@@ -375,3 +375,14 @@ export const NativeLink = Story({
   ),
 })
 NativeLink.storyName = '🌍 Native Link'
+
+export const WithBadge = Story({
+  ...withRender(
+    () => `<div class="ds-stack as-row" style="flex-wrap: wrap">
+  <ds-button>Inbox<ds-badge size="sm" value="3" label="3 unread messages"></ds-badge></ds-button>
+  <ds-button color="secondary">Inbox<ds-badge size="sm" value="3" label="3 unread messages"></ds-badge></ds-button>
+  <ds-button>Alerts<ds-badge size="sm" color="danger" value="3" label="3 open alerts"></ds-badge></ds-button>
+</div>`,
+  ),
+})
+WithBadge.storyName = '🧩 With Badge'

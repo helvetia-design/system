@@ -11,18 +11,18 @@ import { AccordionListSize } from "./components/structure/accordion-list/accordi
 import { Alert, AlertComponent, AlertContainerSize, AlertType } from "./components/overlays/alert/alert-container.interfaces";
 import { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 import { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
-import { BadgeColor, BadgePosition, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+import { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
 import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
 import { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartTickFormatter, BarChartTooltipContext } from "./components/charts/bar-chart/bar-chart.interfaces";
 import { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 import { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
-import { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.interfaces";
+import { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
 import { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
-import { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
+import { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardLabelPosition, CardSpace } from "./components/structure/card/card.interfaces";
 import { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 import { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 import { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
-import { CloseButtonSize, CloseSize } from "./components/actions/close/close.interfaces";
+import { CloseAction, CloseButtonSize, CloseSize } from "./components/actions/close/close.interfaces";
 import { StackAlignment, StackDirection, StackLayout, StackPadding, StackSpace } from "./components/structure/stack/stack.interfaces";
 import { ContentAlignment, ContentSpace, ContentTextAlignment } from "./components/structure/content/content.interfaces";
 import { CounterBlurDetail, CounterChangeDetail, CounterDecreaseDetail, CounterFocusDetail, CounterIncreaseDetail, CounterInputDetail } from "./components/forms/counter/counter.interfaces";
@@ -32,10 +32,10 @@ import { DrawerContainer, DrawerDismissDetail, DrawerPresentDetail } from "./com
 import { FileUploadBlurDetail, FileUploadChangeDetail, FileUploadFilesAddedDetail, FileUploadFilesRemovedDetail, FileUploadFocusDetail, FileUploadInputClickDetail, FileUploadRejectedFileDetail } from "./components/forms/file-upload/file-upload.interfaces";
 import { PopupDismissDetail, PopupPlacement, PopupPresentDetail, PopupRole } from "./components/overlays/popup/popup.interfaces";
 import { HintColor } from "./components/indicators/hint/hint.interfaces";
-import { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
+import { IconColor, IconSize } from "./components/media/icon/icon.interfaces";
 import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 import { LabelSize } from "./components/forms/label/label.interfaces";
-import { LineChartCurve, LineChartLegendPosition, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
+import { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
 import { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
@@ -52,9 +52,10 @@ import { SheetContainerSize } from "./components/overlays/sheet/sheet.interfaces
 import { SliderBlurDetail, SliderBrandColor, SliderChangeDetail, SliderClickDetail, SliderFocusDetail, SliderInputDetail } from "./components/forms/slider/slider.interfaces";
 import { SnackbarActionClickDetail, SnackbarCloseClickDetail, SnackbarColor } from "./components/overlays/alert/snackbar/snackbar.interfaces";
 import { SpinnerLabelPosition, SpinnerSize, SpinnerVariation } from "./components/indicators/spinner/spinner.interfaces";
+import { StatusLabelColor, StatusLabelSize } from "./components/indicators/status-label/status-label.interfaces";
 import { StepsChangeDetail, StepsColor } from "./components/navigation/steps/steps.interfaces";
 import { TabsChangeDetail, TabsColor, TabsVerticalColSize } from "./components/navigation/tabs/tabs.interfaces";
-import { TagCloseClickDetail, TagColor, TagPlacement, TagSize } from "./components/indicators/tag/tag.interfaces";
+import { TagChangeDetail, TagCloseClickDetail, TagColor, TagSize } from "./components/indicators/tag/tag.interfaces";
 import { TextAlign, TextColor, TextSize, TextSpace } from "./components/structure/text/text.interfaces";
 import { TextareaBlurDetail, TextareaChangeDetail, TextareaClickDetail, TextareaFocusDetail, TextareaInputDetail, TextareaInputMode, TextareaKeyPressDetail, TextareaWrap } from "./components/forms/textarea/textarea.interfaces";
 import { ToastActionClickDetail, ToastCloseClickDetail, ToastColor, ToastDuration } from "./components/overlays/alert/toast/toast.interfaces";
@@ -65,18 +66,18 @@ export { AccordionListSize } from "./components/structure/accordion-list/accordi
 export { Alert, AlertComponent, AlertContainerSize, AlertType } from "./components/overlays/alert/alert-container.interfaces";
 export { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 export { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
-export { BadgeColor, BadgePosition, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+export { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
 export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
 export { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartTickFormatter, BarChartTooltipContext } from "./components/charts/bar-chart/bar-chart.interfaces";
 export { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 export { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
-export { IconColor, IconSize } from "./components/media/brand-icon/brand-icon.interfaces";
+export { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
 export { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
-export { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardSpace } from "./components/structure/card/card.interfaces";
+export { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardLabelPosition, CardSpace } from "./components/structure/card/card.interfaces";
 export { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 export { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 export { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
-export { CloseButtonSize, CloseSize } from "./components/actions/close/close.interfaces";
+export { CloseAction, CloseButtonSize, CloseSize } from "./components/actions/close/close.interfaces";
 export { StackAlignment, StackDirection, StackLayout, StackPadding, StackSpace } from "./components/structure/stack/stack.interfaces";
 export { ContentAlignment, ContentSpace, ContentTextAlignment } from "./components/structure/content/content.interfaces";
 export { CounterBlurDetail, CounterChangeDetail, CounterDecreaseDetail, CounterFocusDetail, CounterIncreaseDetail, CounterInputDetail } from "./components/forms/counter/counter.interfaces";
@@ -86,10 +87,10 @@ export { DrawerContainer, DrawerDismissDetail, DrawerPresentDetail } from "./com
 export { FileUploadBlurDetail, FileUploadChangeDetail, FileUploadFilesAddedDetail, FileUploadFilesRemovedDetail, FileUploadFocusDetail, FileUploadInputClickDetail, FileUploadRejectedFileDetail } from "./components/forms/file-upload/file-upload.interfaces";
 export { PopupDismissDetail, PopupPlacement, PopupPresentDetail, PopupRole } from "./components/overlays/popup/popup.interfaces";
 export { HintColor } from "./components/indicators/hint/hint.interfaces";
-export { IconColor as IconColor1, IconSize as IconSize1 } from "./components/media/icon/icon.interfaces";
+export { IconColor, IconSize } from "./components/media/icon/icon.interfaces";
 export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 export { LabelSize } from "./components/forms/label/label.interfaces";
-export { LineChartCurve, LineChartLegendPosition, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
+export { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
 export { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
@@ -106,9 +107,10 @@ export { SheetContainerSize } from "./components/overlays/sheet/sheet.interfaces
 export { SliderBlurDetail, SliderBrandColor, SliderChangeDetail, SliderClickDetail, SliderFocusDetail, SliderInputDetail } from "./components/forms/slider/slider.interfaces";
 export { SnackbarActionClickDetail, SnackbarCloseClickDetail, SnackbarColor } from "./components/overlays/alert/snackbar/snackbar.interfaces";
 export { SpinnerLabelPosition, SpinnerSize, SpinnerVariation } from "./components/indicators/spinner/spinner.interfaces";
+export { StatusLabelColor, StatusLabelSize } from "./components/indicators/status-label/status-label.interfaces";
 export { StepsChangeDetail, StepsColor } from "./components/navigation/steps/steps.interfaces";
 export { TabsChangeDetail, TabsColor, TabsVerticalColSize } from "./components/navigation/tabs/tabs.interfaces";
-export { TagCloseClickDetail, TagColor, TagPlacement, TagSize } from "./components/indicators/tag/tag.interfaces";
+export { TagChangeDetail, TagCloseClickDetail, TagColor, TagSize } from "./components/indicators/tag/tag.interfaces";
 export { TextAlign, TextColor, TextSize, TextSpace } from "./components/structure/text/text.interfaces";
 export { TextareaBlurDetail, TextareaChangeDetail, TextareaClickDetail, TextareaFocusDetail, TextareaInputDetail, TextareaInputMode, TextareaKeyPressDetail, TextareaWrap } from "./components/forms/textarea/textarea.interfaces";
 export { ToastActionClickDetail, ToastCloseClickDetail, ToastColor, ToastDuration } from "./components/overlays/alert/toast/toast.interfaces";
@@ -349,31 +351,42 @@ export namespace Components {
         "toggleSidebar": () => Promise<void>;
     }
     /**
-     * Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.
+     * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
      */
     interface DsBadge {
         /**
-          * Define the color for the badge.
+          * Define the color for the badge. `danger` is the default; `done` renders a check (list step).
          */
         "color"?: BadgeColor;
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Name of the icon to show. If an icon is present, text should be hidden.
+          * Name of the icon to show. Shown at every size.
           * @default ''
          */
         "icon": string;
         /**
-          * Defines where the badge is positioned relative to its host, e.g. the top right corner of a card.
+          * Visually hidden accessible text, e.g. "3 unread messages". Reads the real number when it is capped by `max`.
+          * @default ''
          */
-        "position"?: BadgePosition;
+        "label": string;
         /**
-          * If `true` the badge animates with a pulsing effect to draw attention to it.
+          * Highest number shown. A larger number is shown as `${max}+` (99+).
+          * @default 99
+         */
+        "max": number;
+        /**
+          * If `true` the badge pulses a few times (max 5 seconds, never with reduced motion) to draw attention to it.
           * @default false
          */
         "pulse": boolean;
         /**
-          * Define the size of badge. Small is recommended for tabs.
+          * Define the size of badge. xs 20 / sm 24 / base 32 (default, also the ordered-list step) / lg 48.
          */
         "size"?: BadgeSize;
+        /**
+          * The number (or short text) to show. Without `value` and `icon` the badge renders as a dot. Not validated by a decorator: no `@Type` accepts `number | string`; the badge shows whatever it is given.
+         */
+        "value"?: number | string;
     }
     /**
      * Bar chart compares the values of categories as bars, upright or lying.
@@ -618,11 +631,15 @@ export namespace Components {
      */
     interface DsBrandIcon {
         /**
+          * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+         */
+        "a11yLabel"?: string;
+        /**
           * The color variant of the icon.
          */
-        "color"?: IconColor;
+        "color"?: BrandIconColor;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the icon uses the disabled color. It has no effect on interaction.
           * @default false
          */
         "disabled": boolean;
@@ -634,7 +651,7 @@ export namespace Components {
         /**
           * Defines the size of the icon.
          */
-        "size"?: IconSize;
+        "size"?: BrandIconSize;
         /**
           * URL of an SVG file to fetch and display.
           * @default ''
@@ -653,7 +670,6 @@ export namespace Components {
     }
     /**
      * Button provides a clickable element for triggering actions, submitting forms, or navigating — supporting text, icons, or both.
-     * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
      */
     interface DsButton {
         /**
@@ -830,10 +846,8 @@ export namespace Components {
     }
     /**
      * Card groups related content together in a contained, visually distinct container with optional header and footer.
-     * @attachment ds-badge top-right - Optional badge as the first child of the default slot, centered on the card's top-right corner.
-     * @attachment ds-tag top-left position=left - Optional tag as the first child of the default slot, centered on the card's top edge, aligned left.
-     * @attachment ds-tag top-center position=center - Optional tag as the first child of the default slot, centered on the card's top edge.
-     * @attachment ds-tag top-right position=right - Optional tag as the first child of the default slot, centered on the card's top edge, aligned right.
+     * @attachment ds-badge top-right - Optional badge in the `badge` slot, centered on the card's top-right corner.
+     * @attachment ds-status-label top-edge - Optional status label or tag in the `label` slot, centered on the card's top edge.
      */
     interface DsCard {
         /**
@@ -884,6 +898,11 @@ export namespace Components {
           * @default false
          */
         "inverted": boolean;
+        /**
+          * Where the `label` slot sits on the card's top edge.
+          * @default 'left'
+         */
+        "labelPosition": CardLabelPosition;
         /**
           * Specifies the relationship of the target object to the link object. The value is a space-separated list of [link types](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types).
           * @default ''
@@ -1253,6 +1272,11 @@ export namespace Components {
      */
     interface DsClose {
         /**
+          * What the control does. Picks the accessible name: `close` (default) or `remove`.
+          * @default 'close'
+         */
+        "action": CloseAction;
+        /**
           * If `true` the close component will be rendered as a button element. This is useful when you want to use the close component outside of a notification or alert, for example as a standalone button.
           * @default false
          */
@@ -1285,6 +1309,11 @@ export namespace Components {
           * Define the size of badge. Small is recommended for tabs.
          */
         "size"?: CloseSize;
+        /**
+          * What the action applies to, appended to the accessible name (e.g. "Remove Auto").
+          * @default ''
+         */
+        "subject": string;
     }
     /**
      * Content arranges content with flexible layout, alignment, and spacing options for structural layouts.
@@ -1728,8 +1757,8 @@ export namespace Components {
          */
         "invalidText": string;
         /**
-          * The label of the file upload, displayed in the drop zone area.
-          * @default 'Choose or drop a file...'
+          * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
+          * @default ''
          */
         "label": string;
         /**
@@ -1889,12 +1918,16 @@ export namespace Components {
      */
     interface DsIcon {
         /**
+          * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+         */
+        "a11yLabel"?: string;
+        /**
           * The theme type of the button.
          */
-        "color"?: IconColor1;
+        "color"?: IconColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the icon uses the disabled color. It has no effect on interaction.
           * @default false
          */
         "disabled": boolean;
@@ -1926,7 +1959,7 @@ export namespace Components {
         /**
           * Defines the size of the icon.
          */
-        "size"?: IconSize1;
+        "size"?: IconSize;
         /**
           * URL of an SVG file to fetch and display.
           * @default ''
@@ -2012,7 +2045,7 @@ export namespace Components {
          */
         "inputmode"?: InputInputMode;
         /**
-          * If `true` the component gets a invalid style.
+          * If `true` the component gets an invalid style.
           * @default false
          */
         "invalid": boolean;
@@ -2027,7 +2060,7 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the input, after the end slot content.
           * @default false
          */
         "loading": boolean;
@@ -2187,7 +2220,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * The value of the for attribute must be a single id for a labeled form-related element in the same document as the <label> element. So, any given label element can be associated with only one form control.
+          * Sets `for` on the native `<label>` inside the shadow root. It cannot reach a control outside `ds-label`, so label a native control with `<label class="ds-label" for="…">` and a `ds-*` form control with its `label` prop.
           * @default ''
          */
         "htmlFor": string;
@@ -2280,6 +2313,11 @@ export namespace Components {
           * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
          */
         "legendTitle"?: string;
+        /**
+          * When the point markers show: on every point (`always`), only at the hovered or focused x position (`hover`), or never (`none`). With `hover` and `none`, up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+          * @default 'always'
+         */
+        "markers": LineChartMarkers;
         /**
           * Maximum length of an x tick label when trimmed.
           * @default 16
@@ -3325,6 +3363,15 @@ export namespace Components {
      */
     interface DsSegmentItem {
         /**
+          * Number shown in a small badge after the label. The badge follows the segment text color.
+         */
+        "badge"?: number;
+        /**
+          * Accessible text of the badge (e.g. "3 unread"). Becomes part of the item's name.
+          * @default ''
+         */
+        "badgeLabel": string;
+        /**
           * Description text to display in the segment item.
           * @default ''
          */
@@ -3621,7 +3668,7 @@ export namespace Components {
      */
     interface DsSnackbar {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action": string;
@@ -3677,12 +3724,12 @@ export namespace Components {
          */
         "headingLevel": HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon": string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
           * @default ''
          */
         "message": string;
@@ -3782,6 +3829,32 @@ export namespace Components {
           * @default false
          */
         "useWrap": boolean;
+    }
+    /**
+     * Status label answers "what state?": one per item, never clickable and not a live region.
+     * Use `ds-tag` for categories and `ds-badge` for counts.
+     * @attachment ds-badge top-right - Optional icon-only badge in the `badge` slot, centered on the top-right corner.
+     */
+    interface DsStatusLabel {
+        /**
+          * The color of the status label. Apps: grey, info, success, warning, danger. Website: purple, red, yellow, green (light/dark) and primary-dark.
+         */
+        "color"?: StatusLabelColor;
+        /**
+          * Name of the icon shown before the text, in the text color.
+          * @default ''
+         */
+        "icon": string;
+        /**
+          * Accessible text for an icon-only status label (visually hidden).
+          * @default ''
+         */
+        "label": string;
+        "listenToResize": () => Promise<void>;
+        /**
+          * The size of the status label.
+         */
+        "size"?: StatusLabelSize;
     }
     /**
      * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
@@ -3894,7 +3967,6 @@ export namespace Components {
     }
     /**
      * Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.
-     * @attachment ds-badge top-right size=sm - Optional small badge in the default slot, centered vertically on the top-right of the label. Only `size="sm"` is positioned.
      */
     interface DsTab {
         /**
@@ -3981,30 +4053,52 @@ export namespace Components {
         "verticalColSize": TabsVerticalColSize;
     }
     /**
-     * Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.
+     * Tag answers "what is it?": a category, a removable choice, a filter toggle or a box label. Often several.
+     * Use `ds-status-label` for a state and `ds-badge` for a count.
      */
     interface DsTag {
         /**
-          * If `true` the tag shows a close button.
+          * If `true`, a remove button (✕) is shown on the right. Only on base; ignored on sm, lg, `selectable` and `count` tags.
           * @default false
          */
         "closable": boolean;
         /**
-          * The theme type of the tag.
+          * The color of the tag. Defaults to `grey`.
          */
         "color"?: TagColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * The number shown in a flush segment at the right end of the tag.
+         */
+        "count"?: number;
+        /**
+          * Accessible text for the count (e.g. "12 vehicles"), read instead of the bare number. Without it the number is read after the text ("Auto 12").
+          * @default ''
+         */
+        "countLabel": string;
+        /**
+          * If `true`, the tag is not interactive and has no remove button.
           * @default false
          */
         "disabled": boolean;
         /**
-          * Choosing left or center the tag is aligned to that side in the ds-card.
+          * Name of the icon shown left of the text.
+          * @default ''
          */
-        "position"?: TagPlacement;
+        "icon": string;
+        "listenToResize": () => Promise<void>;
         /**
-          * The size of the tag element
+          * If `true`, the tag is a toggle button (`aria-pressed`) that flips `selected` on click.
+          * @default false
+         */
+        "selectable": boolean;
+        /**
+          * If `true`, the selectable tag is selected (blue with a check). Updated on user activation.
+          * @default false
+         */
+        "selected": boolean;
+        /**
+          * The size of the tag element. `md` is a deprecated alias of `base`.
          */
         "size"?: TagSize;
     }
@@ -4206,7 +4300,7 @@ export namespace Components {
      */
     interface DsToast {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action": string;
@@ -4265,12 +4359,12 @@ export namespace Components {
          */
         "headingLevel": HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon": string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
          */
         "message": string;
         /**
@@ -4333,7 +4427,7 @@ export namespace Components {
          */
         "name": string;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly toggle stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly": boolean;
@@ -4676,7 +4770,7 @@ declare global {
         new (): HTMLDsAppNavbarElement;
     };
     /**
-     * Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.
+     * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
      */
     interface HTMLDsBadgeElement extends Components.DsBadge, HTMLStencilElement {
     }
@@ -4748,7 +4842,6 @@ declare global {
     }
     /**
      * Button provides a clickable element for triggering actions, submitting forms, or navigating — supporting text, icons, or both.
-     * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
      */
     interface HTMLDsButtonElement extends Components.DsButton, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsButtonElementEventMap>(type: K, listener: (this: HTMLDsButtonElement, ev: DsButtonCustomEvent<HTMLDsButtonElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4775,10 +4868,8 @@ declare global {
     };
     /**
      * Card groups related content together in a contained, visually distinct container with optional header and footer.
-     * @attachment ds-badge top-right - Optional badge as the first child of the default slot, centered on the card's top-right corner.
-     * @attachment ds-tag top-left position=left - Optional tag as the first child of the default slot, centered on the card's top edge, aligned left.
-     * @attachment ds-tag top-center position=center - Optional tag as the first child of the default slot, centered on the card's top edge.
-     * @attachment ds-tag top-right position=right - Optional tag as the first child of the default slot, centered on the card's top edge, aligned right.
+     * @attachment ds-badge top-right - Optional badge in the `badge` slot, centered on the card's top-right corner.
+     * @attachment ds-status-label top-edge - Optional status label or tag in the `label` slot, centered on the card's top edge.
      */
     interface HTMLDsCardElement extends Components.DsCard, HTMLStencilElement {
     }
@@ -4875,6 +4966,7 @@ declare global {
         "dsFocus": CheckboxFocusDetail;
         "dsBlur": CheckboxBlurDetail;
         "dsChange": CheckboxChangeDetail;
+        "dsValidityChange": void;
     }
     /**
      * Checkbox renders a checkbox form control for selecting multiple options from a group with optional label and help text.
@@ -5652,6 +5744,17 @@ declare global {
         prototype: HTMLDsStackElement;
         new (): HTMLDsStackElement;
     };
+    /**
+     * Status label answers "what state?": one per item, never clickable and not a live region.
+     * Use `ds-tag` for categories and `ds-badge` for counts.
+     * @attachment ds-badge top-right - Optional icon-only badge in the `badge` slot, centered on the top-right corner.
+     */
+    interface HTMLDsStatusLabelElement extends Components.DsStatusLabel, HTMLStencilElement {
+    }
+    var HTMLDsStatusLabelElement: {
+        prototype: HTMLDsStatusLabelElement;
+        new (): HTMLDsStatusLabelElement;
+    };
     interface HTMLDsStepElementEventMap {
         "dsStepSelect": { name: string };
     }
@@ -5712,7 +5815,6 @@ declare global {
     }
     /**
      * Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.
-     * @attachment ds-badge top-right size=sm - Optional small badge in the default slot, centered vertically on the top-right of the label. Only `size="sm"` is positioned.
      */
     interface HTMLDsTabElement extends Components.DsTab, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsTabElementEventMap>(type: K, listener: (this: HTMLDsTabElement, ev: DsTabCustomEvent<HTMLDsTabElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5759,9 +5861,11 @@ declare global {
     };
     interface HTMLDsTagElementEventMap {
         "dsCloseClick": TagCloseClickDetail;
+        "dsChange": TagChangeDetail;
     }
     /**
-     * Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.
+     * Tag answers "what is it?": a category, a removable choice, a filter toggle or a box label. Often several.
+     * Use `ds-status-label` for a state and `ds-badge` for a count.
      */
     interface HTMLDsTagElement extends Components.DsTag, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsTagElementEventMap>(type: K, listener: (this: HTMLDsTagElement, ev: DsTagCustomEvent<HTMLDsTagElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5954,6 +6058,7 @@ declare global {
         "ds-snackbar": HTMLDsSnackbarElement;
         "ds-spinner": HTMLDsSpinnerElement;
         "ds-stack": HTMLDsStackElement;
+        "ds-status-label": HTMLDsStatusLabelElement;
         "ds-step": HTMLDsStepElement;
         "ds-step-panel": HTMLDsStepPanelElement;
         "ds-steps": HTMLDsStepsElement;
@@ -6222,31 +6327,41 @@ declare namespace LocalJSX {
         "open"?: boolean;
     }
     /**
-     * Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.
+     * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
      */
     interface DsBadge {
         /**
-          * Define the color for the badge.
+          * Define the color for the badge. `danger` is the default; `done` renders a check (list step).
          */
         "color"?: BadgeColor;
         /**
-          * Name of the icon to show. If an icon is present, text should be hidden.
+          * Name of the icon to show. Shown at every size.
           * @default ''
          */
         "icon"?: string;
         /**
-          * Defines where the badge is positioned relative to its host, e.g. the top right corner of a card.
+          * Visually hidden accessible text, e.g. "3 unread messages". Reads the real number when it is capped by `max`.
+          * @default ''
          */
-        "position"?: BadgePosition;
+        "label"?: string;
         /**
-          * If `true` the badge animates with a pulsing effect to draw attention to it.
+          * Highest number shown. A larger number is shown as `${max}+` (99+).
+          * @default 99
+         */
+        "max"?: number;
+        /**
+          * If `true` the badge pulses a few times (max 5 seconds, never with reduced motion) to draw attention to it.
           * @default false
          */
         "pulse"?: boolean;
         /**
-          * Define the size of badge. Small is recommended for tabs.
+          * Define the size of badge. xs 20 / sm 24 / base 32 (default, also the ordered-list step) / lg 48.
          */
         "size"?: BadgeSize;
+        /**
+          * The number (or short text) to show. Without `value` and `icon` the badge renders as a dot. Not validated by a decorator: no `@Type` accepts `number | string`; the badge shows whatever it is given.
+         */
+        "value"?: number | string;
     }
     /**
      * Bar chart compares the values of categories as bars, upright or lying.
@@ -6522,11 +6637,15 @@ declare namespace LocalJSX {
      */
     interface DsBrandIcon {
         /**
+          * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+         */
+        "a11yLabel"?: string;
+        /**
           * The color variant of the icon.
          */
-        "color"?: IconColor;
+        "color"?: BrandIconColor;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the icon uses the disabled color. It has no effect on interaction.
           * @default false
          */
         "disabled"?: boolean;
@@ -6538,7 +6657,7 @@ declare namespace LocalJSX {
         /**
           * Defines the size of the icon.
          */
-        "size"?: IconSize;
+        "size"?: BrandIconSize;
         /**
           * URL of an SVG file to fetch and display.
           * @default ''
@@ -6557,7 +6676,6 @@ declare namespace LocalJSX {
     }
     /**
      * Button provides a clickable element for triggering actions, submitting forms, or navigating — supporting text, icons, or both.
-     * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
      */
     interface DsButton {
         /**
@@ -6753,10 +6871,8 @@ declare namespace LocalJSX {
     }
     /**
      * Card groups related content together in a contained, visually distinct container with optional header and footer.
-     * @attachment ds-badge top-right - Optional badge as the first child of the default slot, centered on the card's top-right corner.
-     * @attachment ds-tag top-left position=left - Optional tag as the first child of the default slot, centered on the card's top edge, aligned left.
-     * @attachment ds-tag top-center position=center - Optional tag as the first child of the default slot, centered on the card's top edge.
-     * @attachment ds-tag top-right position=right - Optional tag as the first child of the default slot, centered on the card's top edge, aligned right.
+     * @attachment ds-badge top-right - Optional badge in the `badge` slot, centered on the card's top-right corner.
+     * @attachment ds-status-label top-edge - Optional status label or tag in the `label` slot, centered on the card's top edge.
      */
     interface DsCard {
         /**
@@ -6807,6 +6923,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "inverted"?: boolean;
+        /**
+          * Where the `label` slot sits on the card's top edge.
+          * @default 'left'
+         */
+        "labelPosition"?: CardLabelPosition;
         /**
           * Specifies the relationship of the target object to the link object. The value is a space-separated list of [link types](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types).
           * @default ''
@@ -7059,6 +7180,7 @@ declare namespace LocalJSX {
           * Emitted when the checkbox has focus.
          */
         "onDsFocus"?: (event: DsCheckboxCustomEvent<CheckboxFocusDetail>) => void;
+        "onDsValidityChange"?: (event: DsCheckboxCustomEvent<void>) => void;
         /**
           * If `true` the element can not mutated, meaning the user can not edit the control.
           * @default false
@@ -7214,6 +7336,11 @@ declare namespace LocalJSX {
      */
     interface DsClose {
         /**
+          * What the control does. Picks the accessible name: `close` (default) or `remove`.
+          * @default 'close'
+         */
+        "action"?: CloseAction;
+        /**
           * If `true` the close component will be rendered as a button element. This is useful when you want to use the close component outside of a notification or alert, for example as a standalone button.
           * @default false
          */
@@ -7245,6 +7372,11 @@ declare namespace LocalJSX {
           * Define the size of badge. Small is recommended for tabs.
          */
         "size"?: CloseSize;
+        /**
+          * What the action applies to, appended to the accessible name (e.g. "Remove Auto").
+          * @default ''
+         */
+        "subject"?: string;
     }
     /**
      * Content arranges content with flexible layout, alignment, and spacing options for structural layouts.
@@ -7724,8 +7856,8 @@ declare namespace LocalJSX {
          */
         "invalidText"?: string;
         /**
-          * The label of the file upload, displayed in the drop zone area.
-          * @default 'Choose or drop a file...'
+          * The label of the file upload, displayed in the drop zone area. Defaults to a localized "Choose or drop a file...".
+          * @default ''
          */
         "label"?: string;
         /**
@@ -7896,11 +8028,15 @@ declare namespace LocalJSX {
      */
     interface DsIcon {
         /**
+          * Accessible label for an icon that carries meaning. When set, the icon is exposed as an image with this name. When empty, the icon is hidden from assistive technology.
+         */
+        "a11yLabel"?: string;
+        /**
           * The theme type of the button.
          */
-        "color"?: IconColor1;
+        "color"?: IconColor;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * If `true` the icon uses the disabled color. It has no effect on interaction.
           * @default false
          */
         "disabled"?: boolean;
@@ -7932,7 +8068,7 @@ declare namespace LocalJSX {
         /**
           * Defines the size of the icon.
          */
-        "size"?: IconSize1;
+        "size"?: IconSize;
         /**
           * URL of an SVG file to fetch and display.
           * @default ''
@@ -8017,7 +8153,7 @@ declare namespace LocalJSX {
          */
         "inputmode"?: InputInputMode;
         /**
-          * If `true` the component gets a invalid style.
+          * If `true` the component gets an invalid style.
           * @default false
          */
         "invalid"?: boolean;
@@ -8032,7 +8168,7 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Shows a loading indicator at the end of the input and replaces the end slot content.
+          * Shows a loading indicator at the end of the input, after the end slot content.
           * @default false
          */
         "loading"?: boolean;
@@ -8211,7 +8347,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * The value of the for attribute must be a single id for a labeled form-related element in the same document as the <label> element. So, any given label element can be associated with only one form control.
+          * Sets `for` on the native `<label>` inside the shadow root. It cannot reach a control outside `ds-label`, so label a native control with `<label class="ds-label" for="…">` and a `ds-*` form control with its `label` prop.
           * @default ''
          */
         "htmlFor"?: string;
@@ -8303,6 +8439,11 @@ declare namespace LocalJSX {
           * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
          */
         "legendTitle"?: string;
+        /**
+          * When the point markers show: on every point (`always`), only at the hovered or focused x position (`hover`), or never (`none`). With `hover` and `none`, up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+          * @default 'always'
+         */
+        "markers"?: LineChartMarkers;
         /**
           * Maximum length of an x tick label when trimmed.
           * @default 16
@@ -9464,6 +9605,15 @@ declare namespace LocalJSX {
      */
     interface DsSegmentItem {
         /**
+          * Number shown in a small badge after the label. The badge follows the segment text color.
+         */
+        "badge"?: number;
+        /**
+          * Accessible text of the badge (e.g. "3 unread"). Becomes part of the item's name.
+          * @default ''
+         */
+        "badgeLabel"?: string;
+        /**
           * Description text to display in the segment item.
           * @default ''
          */
@@ -9790,7 +9940,7 @@ declare namespace LocalJSX {
      */
     interface DsSnackbar {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action"?: string;
@@ -9841,12 +9991,12 @@ declare namespace LocalJSX {
          */
         "headingLevel"?: HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon"?: string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
           * @default ''
          */
         "message"?: string;
@@ -9956,6 +10106,31 @@ declare namespace LocalJSX {
           * @default false
          */
         "useWrap"?: boolean;
+    }
+    /**
+     * Status label answers "what state?": one per item, never clickable and not a live region.
+     * Use `ds-tag` for categories and `ds-badge` for counts.
+     * @attachment ds-badge top-right - Optional icon-only badge in the `badge` slot, centered on the top-right corner.
+     */
+    interface DsStatusLabel {
+        /**
+          * The color of the status label. Apps: grey, info, success, warning, danger. Website: purple, red, yellow, green (light/dark) and primary-dark.
+         */
+        "color"?: StatusLabelColor;
+        /**
+          * Name of the icon shown before the text, in the text color.
+          * @default ''
+         */
+        "icon"?: string;
+        /**
+          * Accessible text for an icon-only status label (visually hidden).
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * The size of the status label.
+         */
+        "size"?: StatusLabelSize;
     }
     /**
      * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
@@ -10074,7 +10249,6 @@ declare namespace LocalJSX {
     }
     /**
      * Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.
-     * @attachment ds-badge top-right size=sm - Optional small badge in the default slot, centered vertically on the top-right of the label. Only `size="sm"` is positioned.
      */
     interface DsTab {
         /**
@@ -10168,33 +10342,58 @@ declare namespace LocalJSX {
         "verticalColSize"?: TabsVerticalColSize;
     }
     /**
-     * Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.
+     * Tag answers "what is it?": a category, a removable choice, a filter toggle or a box label. Often several.
+     * Use `ds-status-label` for a state and `ds-badge` for a count.
      */
     interface DsTag {
         /**
-          * If `true` the tag shows a close button.
+          * If `true`, a remove button (✕) is shown on the right. Only on base; ignored on sm, lg, `selectable` and `count` tags.
           * @default false
          */
         "closable"?: boolean;
         /**
-          * The theme type of the tag.
+          * The color of the tag. Defaults to `grey`.
          */
         "color"?: TagColor;
         /**
-          * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
+          * The number shown in a flush segment at the right end of the tag.
+         */
+        "count"?: number;
+        /**
+          * Accessible text for the count (e.g. "12 vehicles"), read instead of the bare number. Without it the number is read after the text ("Auto 12").
+          * @default ''
+         */
+        "countLabel"?: string;
+        /**
+          * If `true`, the tag is not interactive and has no remove button.
           * @default false
          */
         "disabled"?: boolean;
         /**
-          * Emitted when the close button of the tag is clicked.
+          * Name of the icon shown left of the text.
+          * @default ''
+         */
+        "icon"?: string;
+        /**
+          * Emitted when the user toggles a `selectable` tag. The detail is the new `selected` value.
+         */
+        "onDsChange"?: (event: DsTagCustomEvent<TagChangeDetail>) => void;
+        /**
+          * Emitted when the remove button got clicked.
          */
         "onDsCloseClick"?: (event: DsTagCustomEvent<TagCloseClickDetail>) => void;
         /**
-          * Choosing left or center the tag is aligned to that side in the ds-card.
+          * If `true`, the tag is a toggle button (`aria-pressed`) that flips `selected` on click.
+          * @default false
          */
-        "position"?: TagPlacement;
+        "selectable"?: boolean;
         /**
-          * The size of the tag element
+          * If `true`, the selectable tag is selected (blue with a check). Updated on user activation.
+          * @default false
+         */
+        "selected"?: boolean;
+        /**
+          * The size of the tag element. `md` is a deprecated alias of `base`.
          */
         "size"?: TagSize;
     }
@@ -10411,7 +10610,7 @@ declare namespace LocalJSX {
      */
     interface DsToast {
         /**
-          * Defines the icon of the notification, if not provided it will be derived from the color property
+          * Label of the action button.
           * @default ''
          */
         "action"?: string;
@@ -10465,12 +10664,12 @@ declare namespace LocalJSX {
          */
         "headingLevel"?: HeadingTag;
         /**
-          * Defines the icon of the notification.
+          * Defines the icon of the notification, if not provided it will be derived from the color property.
           * @default ''
          */
         "icon"?: string;
         /**
-          * Defines the message of the notification as html content
+          * Defines the message of the notification as plain text.
          */
         "message": string;
         /**
@@ -10560,7 +10759,7 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsToggleCustomEvent<ToggleFocusDetail>) => void;
         /**
-          * If `true` the element can not mutated, meaning the user can not edit the control.
+          * If `true` the element can not mutated, meaning the user can not edit the control. A readonly toggle stays focusable and is still submitted with the form.
           * @default false
          */
         "readonly"?: boolean;
@@ -10675,10 +10874,12 @@ declare namespace LocalJSX {
         "container": AppNavbarContainer;
     }
     interface DsBadgeAttributes {
+        "value": string;
+        "max": number;
+        "label": string;
         "icon": string;
         "size": BadgeSize;
         "color": BadgeColor;
-        "position": BadgePosition;
         "pulse": boolean;
     }
     interface DsBarChartAttributes {
@@ -10731,11 +10932,12 @@ declare namespace LocalJSX {
     interface DsBrandIconAttributes {
         "svg": string;
         "src": string;
-        "size": IconSize;
-        "color": IconColor;
+        "size": BrandIconSize;
+        "color": BrandIconColor;
         "tile": boolean;
         "disabled": boolean;
         "invalid": boolean;
+        "a11yLabel": string;
     }
     interface DsButtonAttributes {
         "color": ButtonColor;
@@ -10785,6 +10987,7 @@ declare namespace LocalJSX {
         "fullheight": boolean;
         "align": CardAlignment;
         "space": CardSpace;
+        "labelPosition": CardLabelPosition;
         "color": CardColor;
         "href": string;
         "target": ButtonTarget;
@@ -10868,6 +11071,8 @@ declare namespace LocalJSX {
     }
     interface DsCloseAttributes {
         "size": CloseSize;
+        "action": CloseAction;
+        "subject": string;
         "inverted": boolean;
         "disabled": boolean;
         "button": boolean;
@@ -11001,6 +11206,7 @@ declare namespace LocalJSX {
         "shadow": boolean;
         "disabled": boolean;
         "invalid": boolean;
+        "a11yLabel": string;
     }
     interface DsInputAttributes {
         "value": string | null;
@@ -11098,6 +11304,7 @@ declare namespace LocalJSX {
         "tooltipDisabled": boolean;
         "activeEntries": ChartActiveEntry[] | string;
         "curve": LineChartCurve;
+        "markers": LineChartMarkers;
         "referenceLines": ChartReferenceLine[] | string;
         "showRefLabels": boolean;
         "rangeFillOpacity": number;
@@ -11274,6 +11481,8 @@ declare namespace LocalJSX {
         "wide": boolean;
     }
     interface DsSegmentItemAttributes {
+        "badge": number;
+        "badgeLabel": string;
         "description": string;
         "icon": string;
         "label": string;
@@ -11366,6 +11575,12 @@ declare namespace LocalJSX {
         "spaceRow": StackSpace;
         "useWrap": boolean;
     }
+    interface DsStatusLabelAttributes {
+        "color": StatusLabelColor;
+        "size": StatusLabelSize;
+        "icon": string;
+        "label": string;
+    }
     interface DsStepAttributes {
         "activeIndex": number;
         "disabled": boolean;
@@ -11414,8 +11629,12 @@ declare namespace LocalJSX {
     interface DsTagAttributes {
         "closable": boolean;
         "color": TagColor;
+        "count": number;
+        "countLabel": string;
         "disabled": boolean;
-        "position": TagPlacement;
+        "icon": string;
+        "selectable": boolean;
+        "selected": boolean;
         "size": TagSize;
     }
     interface DsTextAttributes {
@@ -11565,6 +11784,7 @@ declare namespace LocalJSX {
         "ds-snackbar": Omit<DsSnackbar, keyof DsSnackbarAttributes> & { [K in keyof DsSnackbar & keyof DsSnackbarAttributes]?: DsSnackbar[K] } & { [K in keyof DsSnackbar & keyof DsSnackbarAttributes as `attr:${K}`]?: DsSnackbarAttributes[K] } & { [K in keyof DsSnackbar & keyof DsSnackbarAttributes as `prop:${K}`]?: DsSnackbar[K] };
         "ds-spinner": Omit<DsSpinner, keyof DsSpinnerAttributes> & { [K in keyof DsSpinner & keyof DsSpinnerAttributes]?: DsSpinner[K] } & { [K in keyof DsSpinner & keyof DsSpinnerAttributes as `attr:${K}`]?: DsSpinnerAttributes[K] } & { [K in keyof DsSpinner & keyof DsSpinnerAttributes as `prop:${K}`]?: DsSpinner[K] };
         "ds-stack": Omit<DsStack, keyof DsStackAttributes> & { [K in keyof DsStack & keyof DsStackAttributes]?: DsStack[K] } & { [K in keyof DsStack & keyof DsStackAttributes as `attr:${K}`]?: DsStackAttributes[K] } & { [K in keyof DsStack & keyof DsStackAttributes as `prop:${K}`]?: DsStack[K] };
+        "ds-status-label": Omit<DsStatusLabel, keyof DsStatusLabelAttributes> & { [K in keyof DsStatusLabel & keyof DsStatusLabelAttributes]?: DsStatusLabel[K] } & { [K in keyof DsStatusLabel & keyof DsStatusLabelAttributes as `attr:${K}`]?: DsStatusLabelAttributes[K] } & { [K in keyof DsStatusLabel & keyof DsStatusLabelAttributes as `prop:${K}`]?: DsStatusLabel[K] };
         "ds-step": Omit<DsStep, keyof DsStepAttributes> & { [K in keyof DsStep & keyof DsStepAttributes]?: DsStep[K] } & { [K in keyof DsStep & keyof DsStepAttributes as `attr:${K}`]?: DsStepAttributes[K] } & { [K in keyof DsStep & keyof DsStepAttributes as `prop:${K}`]?: DsStep[K] } & OneOf<"name", DsStep["name"], DsStepAttributes["name"]>;
         "ds-step-panel": Omit<DsStepPanel, keyof DsStepPanelAttributes> & { [K in keyof DsStepPanel & keyof DsStepPanelAttributes]?: DsStepPanel[K] } & { [K in keyof DsStepPanel & keyof DsStepPanelAttributes as `attr:${K}`]?: DsStepPanelAttributes[K] } & { [K in keyof DsStepPanel & keyof DsStepPanelAttributes as `prop:${K}`]?: DsStepPanel[K] } & OneOf<"for", DsStepPanel["for"], DsStepPanelAttributes["for"]>;
         "ds-steps": Omit<DsSteps, keyof DsStepsAttributes> & { [K in keyof DsSteps & keyof DsStepsAttributes]?: DsSteps[K] } & { [K in keyof DsSteps & keyof DsStepsAttributes as `attr:${K}`]?: DsStepsAttributes[K] } & { [K in keyof DsSteps & keyof DsStepsAttributes as `prop:${K}`]?: DsSteps[K] };
@@ -11614,7 +11834,7 @@ declare module "@stencil/core" {
              */
             "ds-app-navbar": LocalJSX.IntrinsicElements["ds-app-navbar"] & JSXBase.HTMLAttributes<HTMLDsAppNavbarElement>;
             /**
-             * Badge displays a small indicator or counter on a child component to highlight notifications, counts, or status information.
+             * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
              */
             "ds-badge": LocalJSX.IntrinsicElements["ds-badge"] & JSXBase.HTMLAttributes<HTMLDsBadgeElement>;
             /**
@@ -11632,7 +11852,6 @@ declare module "@stencil/core" {
             "ds-brand-icon": LocalJSX.IntrinsicElements["ds-brand-icon"] & JSXBase.HTMLAttributes<HTMLDsBrandIconElement>;
             /**
              * Button provides a clickable element for triggering actions, submitting forms, or navigating — supporting text, icons, or both.
-             * @attachment ds-badge top-right - Optional badge in the default slot, pinned just outside the button's top-right corner.
              */
             "ds-button": LocalJSX.IntrinsicElements["ds-button"] & JSXBase.HTMLAttributes<HTMLDsButtonElement>;
             /**
@@ -11641,10 +11860,8 @@ declare module "@stencil/core" {
             "ds-button-group": LocalJSX.IntrinsicElements["ds-button-group"] & JSXBase.HTMLAttributes<HTMLDsButtonGroupElement>;
             /**
              * Card groups related content together in a contained, visually distinct container with optional header and footer.
-             * @attachment ds-badge top-right - Optional badge as the first child of the default slot, centered on the card's top-right corner.
-             * @attachment ds-tag top-left position=left - Optional tag as the first child of the default slot, centered on the card's top edge, aligned left.
-             * @attachment ds-tag top-center position=center - Optional tag as the first child of the default slot, centered on the card's top edge.
-             * @attachment ds-tag top-right position=right - Optional tag as the first child of the default slot, centered on the card's top edge, aligned right.
+             * @attachment ds-badge top-right - Optional badge in the `badge` slot, centered on the card's top-right corner.
+             * @attachment ds-status-label top-edge - Optional status label or tag in the `label` slot, centered on the card's top edge.
              */
             "ds-card": LocalJSX.IntrinsicElements["ds-card"] & JSXBase.HTMLAttributes<HTMLDsCardElement>;
             /**
@@ -11896,6 +12113,12 @@ declare module "@stencil/core" {
              */
             "ds-stack": LocalJSX.IntrinsicElements["ds-stack"] & JSXBase.HTMLAttributes<HTMLDsStackElement>;
             /**
+             * Status label answers "what state?": one per item, never clickable and not a live region.
+             * Use `ds-tag` for categories and `ds-badge` for counts.
+             * @attachment ds-badge top-right - Optional icon-only badge in the `badge` slot, centered on the top-right corner.
+             */
+            "ds-status-label": LocalJSX.IntrinsicElements["ds-status-label"] & JSXBase.HTMLAttributes<HTMLDsStatusLabelElement>;
+            /**
              * Step is one item in a ds-steps list: a circle with the step number or a status mark, an optional label, and the connector line to the next step.
              * In navigation mode the slotted `<a>` is the label and the only tap target, so it stays visible on mobile. Set `aria-current="step"
              * on the link of the current page: ds-steps reads it to mark the active step. A disabled step gets `aria-disabled` and `tabindex=-1` on
@@ -11915,7 +12138,6 @@ declare module "@stencil/core" {
             "ds-steps": LocalJSX.IntrinsicElements["ds-steps"] & JSXBase.HTMLAttributes<HTMLDsStepsElement>;
             /**
              * Tab renders a single tab button inside a ds-tabs group, supporting both the panels and navigation variants.
-             * @attachment ds-badge top-right size=sm - Optional small badge in the default slot, centered vertically on the top-right of the label. Only `size="sm"` is positioned.
              */
             "ds-tab": LocalJSX.IntrinsicElements["ds-tab"] & JSXBase.HTMLAttributes<HTMLDsTabElement>;
             /**
@@ -11927,7 +12149,8 @@ declare module "@stencil/core" {
              */
             "ds-tabs": LocalJSX.IntrinsicElements["ds-tabs"] & JSXBase.HTMLAttributes<HTMLDsTabsElement>;
             /**
-             * Tag renders a compact label element for categorizing, filtering, or marking content with optional close button.
+             * Tag answers "what is it?": a category, a removable choice, a filter toggle or a box label. Often several.
+             * Use `ds-status-label` for a state and `ds-badge` for a count.
              */
             "ds-tag": LocalJSX.IntrinsicElements["ds-tag"] & JSXBase.HTMLAttributes<HTMLDsTagElement>;
             /**

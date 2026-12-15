@@ -28,8 +28,8 @@ context bloat, parallel fresh contexts or conflicting instructions.
 ## Decision
 
 - **A playbook is a skill.** One per request type: `ds-new`, `ds-fix`, `ds-feature`, `ds-figma`,
-  `ds-deprecate`, `ds-remove`, `ds-recreate`, `ds-spec`, `ds-triage`, `ds-review-pr`, `ds-rescue-pr`, `ds-ci-triage`,
-  `ds-audit-sweep`. The skill folder is the slash command. Its `## Steps` list names `ds-*` skills
+  `ds-deprecate`, `ds-remove`, `ds-recreate`, `ds-spec`, `ds-triage`, `ds-review-pr`, `ds-rescue-pr`, `ds-ci-fix`,
+  `ds-audit-component`. The skill folder is the slash command. Its `## Steps` list names `ds-*` skills
   in order and is the single source for both the model and the status board. `CLAUDE.md` keeps
   only the routing table.
 - **The main session executes.** Every step runs in the session, loading its skill. Domain

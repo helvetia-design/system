@@ -13,7 +13,7 @@ holds the how. The `## Steps` list is also the status board.
 ## Run it
 
 `node scripts/playbook-board/board.mjs start ds-fix ds-<name>` prints the steps. Then start the
-dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000); it
+dev server once, in the background with `timeout: 7200000`: `pnpm start:test` (port 4000, `DS_PORT` overrides); it
 stays up for the whole run.
 
 !`cat "${CLAUDE_PROJECT_DIR}/docs/agents/playbook-run.md"`
@@ -33,8 +33,9 @@ stays up for the whole run.
 
 ### Ship
 
-6. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset` ∥ pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-7. gate: approve drafts, then post · if: a PR or issue exists to post to
+6. figma check — `ds-figma-check` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset`
+7. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
+8. gate: approve the run and its drafts, then post
 
 ## Notes
 
@@ -55,10 +56,11 @@ stays up for the whole run.
   touches (`ds-component-modify` → Phase 4) and fix what you see.
 - **New `visual.html` section** → `ds-test-visual` to regenerate `.variants.ts`; no visual test
   runs locally (CI only). Form value/event change → `ds-component-wrappers`.
-- **The ship step is one fan-out.** Figma drift: `<name>.figma.md` next to a changed `.tsx`, and
-  a prop, enum value, slot, `@part`, Component token or `visual.html` changed; behavior-only
-  fixes skip it. Dispatch `general-purpose` with the description `figma drift <name>`. Figma MCP
-  not authorized → name the drift as open in the final report. Plus one changeset file, the PR
-  draft and, from an issue, the reply draft.
-- **Gate approve drafts**: show the draft paths under `docs/plans/github/`. After approval, post.
-  No PR and no issue yet → skipped: end the run with the `gh pr create --body-file …` line.
+- **Ship is two steps.** Figma check: `<name>.figma.md` next to a changed `.tsx`, and a prop,
+  enum value, slot, `@part`, Component token or `visual.html` changed; behavior-only fixes skip
+  it. Code-side only, no Figma access; a gap becomes an issue draft that a later `/ds-figma` run
+  closes. With it, one changeset file; then the PR draft (it reads the changeset) and, from an
+  issue, the reply draft.
+- **Gate approve the run**: show what changed since the last commit and the draft paths under
+  `docs/plans/github/`, the Figma issue among them. After approval, commit, then post; no PR and
+  no issue yet → end with the `gh pr create --body-file …` line.

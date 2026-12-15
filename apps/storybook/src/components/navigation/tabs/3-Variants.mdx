@@ -54,7 +54,7 @@ When `fullwidth` is set, tab buttons stretch to fill the available width equally
 
 <StoryHeading of={TabsStories.Badge}></StoryHeading>
 
-A `ds-badge` can be placed inside `ds-tab` to surface counts or status indicators alongside the label.
+A `ds-badge` placed in a `ds-tab` after the label text (the markup order is the reading order) shows a count inline. Use `size="sm"` and give it a `label`. `color="danger"` keeps the solid red, any other badge follows the tab's text color. For a state use `ds-status-label` instead.
 
 <CanvasWithCodePen of={TabsStories.Badge} />
 

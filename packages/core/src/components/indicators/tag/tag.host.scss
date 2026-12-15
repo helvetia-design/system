@@ -21,9 +21,15 @@
  * @prop --tag-text-transform: Text transform of the tag text.
  * @prop --tag-radius: Border radius of the tag.
  * @prop --tag-px: Horizontal padding of the tag.
- * @prop --tag-py: Vertical padding of the tag.
+ * @prop --tag-px-end: End padding of the tag (0 with a count).
+ * @prop --tag-count-bg: Background color of the count segment.
+ * @prop --tag-count-color: Text color of the count segment.
+ * @prop --tag-height: Height of the tag.
  * @prop --tag-gap: Gap between icon and text.
  * @prop --tag-icon-size: Size of the icon in the tag.
+ * @prop --tag-close-icon-size: Size of the icon in the remove button.
+ * @prop --tag-count-px: Horizontal padding of the count segment and the remove button.
+ * @prop --tag-focus-color: Color of the keyboard focus ring.
  */
 
 :host {

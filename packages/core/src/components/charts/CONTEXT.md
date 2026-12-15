@@ -37,13 +37,16 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   duplicate name logs a warning.
 - **Series style.** Every series has a color, a marker shape and a dash pattern
   (`getSeriesStyle`). The marker changes per series, the color cycles at eight, the dash changes
-  per cycle of eight. Custom colors replace the color only.
+  per cycle of eight. Custom colors replace the color only. `markers` (`always` by default, `hover`,
+  `none`) only decides where markers are drawn; the legend and tooltip swatches always show them.
 - **Colors.** The palette is `--_line-chart-color-1` to `-8`, with built-in fallbacks in
   `CHART_DEFAULT_COLORS`. `schemeType` `linear` and `quantile` map the y value domain to
   `scheme.domain` (or the resolved palette). The line is one userSpaceOnUse gradient
   (`getValueColorStops`), markers use the color of their own value, and the legend and tooltip use
   the color of the series maximum. A custom color keeps a solid line.
-- **Highlight.** The active series doubles its line width. The inactive opacity token
+- **Highlight.** The active series doubles its line width and fills the area down to the plot
+  bottom with its color, fading to transparent (`--line-chart-highlight-opacity`, like the
+  ngx-charts line highlight). The area is decorative and has no fill in forced colors. The inactive opacity token
   `--line-chart-inactive-opacity` is `Opacity.Full` on purpose, so the highlight is the thicker
   line and nothing dims. A consumer may lower it. Then the consumer owns the contrast of the dimmed
   lines (WCAG 1.4.11, 3:1 on the chart background).

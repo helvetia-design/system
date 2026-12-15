@@ -79,7 +79,7 @@ system rather than an app, Angular/React wrapper generation, versioning and the 
 flow, Storybook documentation structure, and its accessibility approach to composite widgets.
 
 **Never read it for design.** It carries Swiss Post's brand, visual language and UX
-decisions, which are not ours. Take the plan stepure, never the look or the interaction
+decisions, which are not ours. Take the structure, never the look or the interaction
 choices.
 
 #### Porsche Design System — a11y, SSR and docs on Stencil
@@ -104,8 +104,7 @@ mechanics). Where an external reference disagrees with anything above it, the hi
 and the external one is not mentioned again. Consistency with the components that already ship beats
 consistency with another library.
 
-**Popups:** a component with a popup plans a bottom `ds-drawer` on touch viewports and the
-anchored popup on desktop — ADR 0041, model `ds-hint`.
+**Popups:** `docs/agents/ds-rules.md` → External references (ADR 0041, model `ds-hint`).
 
 Cite any of them as a **reference**, never as a justification on its own. "shadcn does X" and
 "Ionic does Y" are not reasons; "X, because this component needs a loading state and

@@ -164,6 +164,11 @@ export const RangeBand = Story({
 })
 RangeBand.storyName = '🧩 Range band'
 
+export const MarkersOnHover = Story({
+  args: { markers: 'hover' },
+})
+MarkersOnHover.storyName = '🧩 Markers on hover'
+
 export const TooltipFormatters = Story({
   args: {
     ariaLabel: 'Premium income per line of business in CHF million',

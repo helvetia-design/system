@@ -102,7 +102,7 @@ Close with the rules checked clean and what reading cannot settle (actual wrappi
 forced-colors rendering) — say it needs a rendered check rather than guessing.
 
 Write the report to the findings file the caller names (default
-`docs/plans/components/<component>-review-ds-ui-polish-audit.md`) and reply with its path and the count per
+`docs/plans/components/<component>-review-ds-component-polish-audit.md`) and reply with its path and the count per
 severity — not the findings themselves.
 
 ## Updating the rules

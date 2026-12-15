@@ -69,6 +69,7 @@ export {
   DsSlider,
   DsSpinner,
   DsStack,
+  DsStatusLabel,
   DsStep,
   DsStepPanel,
   DsSteps,

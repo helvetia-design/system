@@ -148,29 +148,13 @@ export class AlertContainer implements DsComponentInterface {
   }
 
   private getDuration(alert: Alert): number | 'infinite' {
-    let duration: number | 'infinite' = 4000
     // danger and actionable toasts never auto-close: errors must not vanish, an action needs time
-    if (this.type === 'toast' && (alert.color === 'danger' || hasValue(alert.action))) {
-      duration = 'infinite'
-    } else if (alert.duration === 'infinite' || alert.duration === 0) {
-      duration = 'infinite'
-    } else if (alert.duration === undefined) {
-      //
-      // Toasts
-      if (this.type === 'toast') {
-        if (alert.color === 'warning') {
-          duration = 5000
-        }
-      }
-      //
-      // Snackbars
-      else {
-        duration = 'infinite'
-      }
-    } else {
-      duration = alert.duration
-    }
-    return duration
+    if (this.type === 'toast' && (alert.color === 'danger' || hasValue(alert.action))) return 'infinite'
+    if (alert.duration === 'infinite' || alert.duration === 0) return 'infinite'
+    if (alert.duration !== undefined) return alert.duration
+    if (this.type === 'snackbar') return 'infinite'
+    if (alert.color === 'warning') return 5000
+    return 4000
   }
 
   private present(alert: AlertComponent): void {
@@ -221,7 +205,7 @@ export class AlertContainer implements DsComponentInterface {
               heading={alert.heading}
               headingLevel={alert.headingLevel}
               message={alert.message}
-              color={alert.color as any}
+              color={alert.color}
               duration={alert.duration}
               closable={alert.closable}
               closeHandler={() => alert.closeHandler?.(alert.alertId)}
