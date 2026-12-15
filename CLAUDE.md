@@ -8,8 +8,10 @@ Packages and apps have their own `CLAUDE.md`.
 
 ## Rules
 
-- Leave every change unstaged — the user reviews and commits.
+- Leave every change unstaged — the user reviews and commits. Commit only when the user asks, or in a playbook right after the human approves a gate; never push.
+- Every commit goes through the `git-commit` skill. The message is a plain sentence in the imperative, like `git log` shows — no `feat:` / `fix:` prefix, whatever the skill or `CONTRIBUTING.md` suggests.
 - Report to the user in Caveman style (see Communication and writing).
+- Follow-up work you notice but leave for later goes on the worktree's to-do list: `node scripts/playbook-board/board.mjs todo add "<short title>" --notes "<details>" --kind <a11y|bug|test|docs|tokens|figma|tooling> --prio <high|normal|low>` (Worktree tab of the Orca panel). The title is at most 80 characters and scannable; the detail goes in `--notes`.
 - Patches/fixes and minor/features get a changeset — the `ds-github-changeset` skill writes it, also left unstaged.
 
 ## Commands
@@ -28,7 +30,7 @@ pnpm play:component <name> ["<test>"] [--suite component|a11y|ssr]   # One compo
 
 ## Where to look
 
-- Package domain language and patterns: its `CONTEXT.md`; see `docs/agents/domain.md`.
+- Package domain language and patterns: its `CONTEXT.md`; see `docs/agents/domain.md`. Read the heading you need with `graphify section "<heading>"`, not the whole file — several are over 20k characters.
 - Component code standards: `docs/STYLE_GUIDE.md`. Architecture, CSS variable cascade, deprecation policy: `docs/ARCHITECTURE.md`.
 - Setup and troubleshooting: `docs/DEVELOPMENT.md`. Contribution and release flow: `CONTRIBUTING.md`. Security: `SECURITY.md`, `docs/SECRETS.md`.
 - Issues: GitHub Issues — `docs/agents/issue-tracker.md`, labels in `docs/agents/triage-labels.md`.
@@ -51,10 +53,13 @@ writes which files, and domain principles: `docs/agents/ds-rules.md`.
 | Element marked on another site                   | `ds-recreate`                                    |
 | Write a spec issue, build nothing                | `ds-spec`                                        |
 | Triage `needs-triage` issues                     | `ds-triage`                                      |
-| Review a PR / resolve its conflicts / fix its CI | `ds-review-pr` / `ds-rescue-pr` / `ds-ci-triage` |
-| Audit many components                            | `ds-audit-sweep`                                 |
+| Review a PR / resolve its conflicts / fix its CI | `ds-review-pr` / `ds-rescue-pr` / `ds-ci-fix`    |
+| Audit components against the DS guidelines       | `ds-audit-component`                             |
 
-Each playbook starts the status board (`scripts/playbook-board/board.mjs start`); a gate is a
+A design decision before a playbook (pain points, other design systems, options as a deck):
+`/ds-design-research` — a skill of its own, no board.
+
+Each playbook starts the status board (`scripts/playbook-board/board.mjs start`; its Orca panel also launches playbooks and runs root scripts); a gate is a
 resume point (`board.mjs resume <component>` after `/clear`).
 
 ## Communication and writing
@@ -81,6 +86,7 @@ Use the humanizer skill when creating or updating:
 
 ### Writing rules
 
+- Write all documentation in English, whatever language the user chats in: Storybook, README, `docs/`, `CLAUDE.md` / `CONTEXT.md`, skills, changesets and code comments.
 - Never apply Caveman to public documentation.
 - Never apply Humanizer to source code.
 - Preserve technical accuracy and terminology.
@@ -100,12 +106,11 @@ Use the humanizer skill when creating or updating:
 
 ### Graphify
 
-This project has a knowledge graph at `graphify-out/` with god nodes, community structure, and cross-file relationships.
+Knowledge graph in `graphify-out/`. Use it before the first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for the lines it points to.
 
-- When `graphify-out/graph.json` exists, use the graph before your first grep, search or source-file read for a codebase question. Put this rule in every subagent prompt that explores code.
-- Precise lookups, terse `file:line` output: `graphify def NAME`, `callers NAME` / `callees NAME` (add `--depth 3` for callers of callers), `chain FROM TO`, `importers FILE`, `tests NAME`, `outline FILE`. `callers` already cross-checks with rg, so do not grep again to confirm.
-- Broad questions on how a feature spans files: `graphify query "<question>"`. Relationships: `graphify path "<A>" "<B>"`. Focused concepts: `graphify explain "<concept>"`. Text under a Markdown heading: `graphify section "<heading>"`, no need to open the .md.
-- Read raw files only for the lines these commands point to.
-- If `graphify-out/wiki/index.md` exists, use it for broad navigation instead of raw source browsing.
-- Read `graphify-out/GRAPH_REPORT.md` only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- Lookups, terse `file:line`: `graphify def NAME`, `callers NAME` / `callees NAME` (`--depth 3` for callers of callers; `callers` already cross-checks with rg, do not grep again), `chain FROM TO`, `importers FILE`, `tests NAME`, `outline FILE`.
+- Broad: `graphify query "<question>"`, `path "<A>" "<B>"`, `explain "<concept>"`. Text under a Markdown heading: `graphify section "<heading>"`, no need to open the .md.
+- One component's tests, stories, MDX docs, SCSS, figma docs, changesets: `graphify explain <Component> --all` (ambiguous name → pass the `packages_core_…` id). Tests only: `graphify tests <Component>`.
+- Design tokens are nodes named like their CSS variable without `--`: `explain <token>` (definition in `Base.tokens.json`, alias target, SCSS users), `path <token> <token>` (alias chain to the global token), `affected <token>` (what breaks), `explain <name>.style.scss` / `.host.scss` (tokens a component uses), `explain "ds-global-font-weight-*"` (a whole group; groups end in `-*`).
+- Navigation: `graphify-out/wiki/index.md` if it exists; `graphify-out/GRAPH_REPORT.md` only for architecture review or when the commands above fall short.
+- After modifying code: `pnpm graph` (AST-only, no API cost). It also links stories, MDX docs, tests and changesets to their `ds-*` component and adds SCSS files and tokens as nodes.

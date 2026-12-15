@@ -20,11 +20,17 @@ late, one gap report at a time (`ds-component-material-gap`).
 
 ## Decision
 
-- When a component is created, fixed or extended, the matching Angular Material component is
+- When a component is created or extended, the matching Angular Material component is
   checked as the **technical reference**: the interface (inputs/outputs, values, states, methods),
   the feature set, behavior and implementation approach, and the accessibility it provides. Goal:
   feature-complete against Material so migration is cheap. Stay as close to it as our conventions
   allow.
+- Bug fixes are out of scope: `ds-fix` does not check Material.
+- What Material offers is a **proposal, never a requirement**. `ds-component-material-gap` lists
+  its features and examples; the human gives each one a verdict before planning: `adopt` (built
+  in this run), `later` (a to-do) or `never` (a row in the component's migration table that
+  names what to use instead). An adopted example is rebuilt as a `visual.html` section and a
+  story, so the use case can be migrated as shown.
 - Material is **never a visual reference**. Look, spacing, density and motion come from our tokens,
   with shadcn/ui (and the other listed references) as visual prior art.
 - Material alignment is **additive**: it never breaks or deprecates a shipped `ds-*` API. Where the
@@ -44,4 +50,8 @@ late, one gap report at a time (`ds-component-material-gap`).
 
 - `ds-component-plan`, `ds-component-modify` and `ds-component-implement` list Angular Material as
   a reference; plans name the Material counterpart and any deliberate difference.
+- `ds-new` and `ds-feature` start with a `material` step (`ds-component-material-gap`); its
+  verdicts are settled in the grill and recorded in the brief under `## Gate decisions`.
+- The component's `2-Usage.mdx` carries a "Migrating from Angular Material" table, because the
+  gap report under `docs/plans/components/` is gitignored.
 - Components with no Material counterpart skip the check.

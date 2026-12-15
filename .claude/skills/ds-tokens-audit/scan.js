@@ -167,7 +167,7 @@ function extractUsages(file, dsRoot) {
 function classify(token, familyKebab, siblingNames, allComponentNames, definedTokens, sharedOwners = []) {
   if (!definedTokens.has(token)) return 'missing'
   if (token.startsWith('--ds-global-')) return 'global'
-  // Motion aliases are cross-cutting by design (ADR 0043): no Component motion tokens exist.
+  // Motion aliases are cross-cutting by design (ADR 0053): no Component motion tokens exist.
   if (token.startsWith('--ds-alias-motion-')) return 'alias-motion'
   if (token.startsWith('--ds-alias-')) return 'alias'
   if (token.startsWith('--ds-device-')) return 'device'
@@ -708,8 +708,63 @@ function scan(componentName) {
   }
 }
 
+const OWN_LAYERS = new Set(['component-own', 'component-shared'])
+const SEGMENT_ORDER_SAMPLE = 5
+
+// Counts, findings and one line per checklist row; the per-usage detail stays in the full JSON.
+function summarize(result, outFile) {
+  const at = x => `${x.file}:${x.line}`
+  const layerCounts = {}
+  for (const usage of result.usages) layerCounts[usage.layer] = (layerCounts[usage.layer] || 0) + 1
+
+  return {
+    full: outFile || null,
+    category: result.category,
+    familyKebab: result.familyKebab,
+    familyDir: result.familyDir,
+    sharedOwners: result.sharedOwners,
+    files: result.files,
+    componentKeys: result.componentKeys,
+    layerCounts,
+    flaggedUsages: result.usages.filter(u => !OWN_LAYERS.has(u.layer)).map(u => `${at(u)} ${u.layer} ${u.token}`),
+    naming: result.naming.map(({ key, violations }) => {
+      const counts = {}
+      for (const v of violations) counts[v.type] = (counts[v.type] || 0) + 1
+      const line = v => `${v.type} ${v.currentCssVar} → ${v.proposedCssVar}`
+      const order = violations.filter(v => v.type === 'segment-order')
+      return {
+        key,
+        counts,
+        violations: violations.filter(v => v.type !== 'segment-order').map(line),
+        segmentOrderSample: order.slice(0, SEGMENT_ORDER_SAMPLE).map(line),
+      }
+    }),
+    propEnums: Object.fromEntries(
+      Object.entries(result.propEnums).map(([name, p]) => [name, p.kind === 'enum' ? p.values : p.kind]),
+    ),
+    figmaChecklist: result.figmaChecklist.map(row => {
+      const label = `${row.category}/${row.suffix}`
+      if (row.notFoundAnywhere) return `${label}: notFoundAnywhere`
+      const missing = row.cells.filter(c => !c.found).map(c => c.token)
+      const crossed = row.dimension ? ` by ${row.dimension} × [${row.states.join(', ')}]` : ''
+      return `${label}${crossed}: ${row.cells.length - missing.length}/${row.cells.length}${missing.length ? ` missing ${missing.join(', ')}` : ''}`
+    }),
+    sharedOwnerInventory: result.sharedOwnerInventory.map(({ owner, byCategory }) => ({
+      owner,
+      byCategory: Object.fromEntries(
+        Object.entries(byCategory).map(([category, tokens]) => [
+          category,
+          `${tokens.length} tokens, ${tokens.filter(t => !t.referencedInFamilySource).length} not in family source`,
+        ]),
+      ),
+    })),
+    hardcodedDeclarations: result.hardcodedDeclarations.map(d => `${at(d)} ${d.category} ${d.property}: ${d.value}`),
+  }
+}
+
 module.exports = {
   scan,
+  summarize,
   findFamilyDir,
   findDSRoot,
   parseFamilyProps,
@@ -720,14 +775,24 @@ module.exports = {
 }
 
 if (require.main === module) {
-  const componentName = process.argv[2]
-  if (!componentName) {
-    console.log('Usage: node scan.js <component-name>')
+  const args = process.argv.slice(2)
+  const outIndex = args.indexOf('--out')
+  const outFile = outIndex === -1 ? null : args[outIndex + 1]
+  const componentName = args.find((a, i) => !a.startsWith('--') && (outIndex === -1 || i !== outIndex + 1))
+  if (!componentName || (outIndex !== -1 && !outFile)) {
+    console.log('Usage: node scan.js <component-name> [--summary] [--out <file>]')
+    console.log('  --summary     print counts, findings and checklist rows instead of the full JSON')
+    console.log('  --out <file>  write the full JSON to <file>')
     process.exit(1)
   }
   try {
     const result = scan(componentName)
-    console.log(JSON.stringify(result, null, 2))
+    if (outFile) {
+      fs.mkdirSync(path.dirname(path.resolve(outFile)), { recursive: true })
+      fs.writeFileSync(outFile, JSON.stringify(result, null, 2) + '\n')
+    }
+    const printed = args.includes('--summary') ? summarize(result, outFile) : result
+    console.log(JSON.stringify(printed, null, 2))
   } catch (error) {
     console.error('Error:', error.message)
     process.exit(1)

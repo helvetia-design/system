@@ -236,15 +236,15 @@ An independent DS component, with its own component folder, that another compone
 _Avoid_: child component, inner component
 
 **Attachment**:
-An optional nested component that its host positions out of flow on the host's own box, e.g. `ds-badge` on the top-right corner of `ds-button`, `ds-tab` or `ds-card`. Optional means it can be present or absent — slotted by the consumer, or rendered by the host behind a prop. The host owns the placement; the attachment owns only its own look. Declared on the host with an `@attachment` JSDoc tag. A nested component that is always present at a fixed place is not an attachment.
-_Avoid_: anchor, overlay, positioned slot, badge slot
+An optional nested component that its host positions out of flow on the host's own box, e.g. `ds-badge` on the top-right corner of `ds-card` or `ds-status-label`, or a `ds-status-label` / `ds-tag` on the top edge of `ds-card`. A `ds-badge` in `ds-button` or `ds-tab` is not an attachment: it sits inline after the label, in the flow. Optional means it can be present or absent — slotted by the consumer, or rendered by the host behind a prop. The host owns the placement; the attachment owns only its own look. Declared on the host with an `@attachment` JSDoc tag. A nested component that is always present at a fixed place is not an attachment.
+_Avoid_: anchor, overlay, positioned slot
 
 **Inverted**:
 A component shown on a dark surface. It is a state of the surface, not a color: it combines with any color the component offers, and every color has its own inverted look (see [ADR-0038](../../docs/adr/0038-inverted-is-not-a-color.md)). Inside an **Inverted surface** a component takes its inverted look by itself; the `inverted` prop stays for anywhere else.
 _Avoid_: white, dark mode, inverted color
 
 **Surface**:
-What a component paints behind its content, as seen by the DS components placed inside: **default** (white), **inverted** (dark) or **colored**. The nearest surface wins, so a white card inside a dark one is default again. Set through `--ds-surface` and the mixins in `src/surface.scss`; internal until the follow-up PR adds the remaining resets (see [ADR-0045](../../docs/adr/0045-inverted-follows-the-surface.md)).
+What a component paints behind its content, as seen by the DS components placed inside: **default** (white), **inverted** (dark) or **colored**. The nearest surface wins, so a white card inside a dark one is default again. Set through `--ds-surface` and the mixins in `src/surface.scss`; internal until the follow-up PR adds the remaining resets (see [ADR 0056](../../docs/adr/0056-inverted-follows-the-surface.md)).
 _Avoid_: theme, mode, background
 
 **Inverted surface**:
@@ -256,7 +256,7 @@ A fill in a color other than white or primary, with primary text on top: the car
 _Avoid_: brand surface, tinted surface
 
 **List row**:
-An expandable row: `ds-accordion-list`, used standalone as stacked siblings. A nested row goes straight into the parent's `content` slot and is indented by `--ds-accordion-list-nested-indent`; plain content is not. It is its own component, not a `ds-accordion` mode; both share behavior and styles through `accordion/accordion.utils.tsx` and `accordion/accordion.mixin.scss`, and a `group` name works across both tags. Wrapping rows in `ds-list > li` is optional: it adds list semantics and cascades `size="lg"` and `inverted` to all rows (the row's own `size="lg"` and `inverted` props also work and win; nested rows inherit the parent row's size), through `--mod-accordion-list-*` and `--mod-accordion-*` custom properties (see [ADR-0042](../../docs/adr/0042-list-accordion-rows-are-ds-accordion-list.md)). `ds-item` has no accordion variant. Only a nested `ds-list` inside a row needs `<section slot="content">` around it, because the HTML `li` start-tag rule would otherwise let the first nested `<li>` close the outer `<li>`.
+An expandable row: `ds-accordion-list`, used standalone as stacked siblings. A nested row goes straight into the parent's `content` slot and is indented by `--ds-accordion-list-nested-indent`; plain content is not. It is its own component, not a `ds-accordion` mode; both share behavior and styles through `accordion/accordion.utils.tsx` and `accordion/accordion.mixin.scss`, and a `group` name works across both tags. Wrapping rows in `ds-list > li` is optional: it adds list semantics and cascades `size="lg"` and `inverted` to all rows (the row's own `size="lg"` and `inverted` props also work and win; nested rows inherit the parent row's size), through `--mod-accordion-list-*` and `--mod-accordion-*` custom properties (see [ADR-0052](../../docs/adr/0052-list-accordion-rows-are-ds-accordion-list.md)). `ds-item` has no accordion variant. Only a nested `ds-list` inside a row needs `<section slot="content">` around it, because the HTML `li` start-tag rule would otherwise let the first nested `<li>` close the outer `<li>`.
 _Avoid_: accordion item, `ds-item variant="accordion"`, `ds-accordion list`
 
 ### Usage-Category Taxonomy
@@ -277,7 +277,7 @@ folder listing, Storybook sidebar, docs. There are seven categories:
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `actions`    | brand-button, button, close, link                                                                                                                       |
 | `forms`      | checkbox, counter, datepicker, file-upload, form, input, label, number-input, phone-input, radio, segment, select, slider, textarea, time-input, toggle |
-| `indicators` | badge, hint, notification, progress-bar, spinner, tag                                                                                                   |
+| `indicators` | badge, hint, notification, progress-bar, spinner, status-label, tag                                                                                     |
 | `media`      | brand-icon, icon, logo, picture, shape                                                                                                                  |
 | `navigation` | app-navbar, pagination, steps, tabs                                                                                                                     |
 | `overlays`   | alert, drawer, modal, popup, sheet, tooltip                                                                                                             |
@@ -429,6 +429,10 @@ and [ADR-0043](../../docs/adr/0043-framework-apps-use-shadow-dom.md).
 `packages/core/src/global/token-preview.ts` (wired into the `globalScript`, `src/global/global.ts`, so it's bundled into every `www` page — playground.html and every `*.visual.html`) listens for `postMessage` from an embedding parent window and applies token changes live via `document.documentElement.style.setProperty`/`removeProperty`. It is a no-op unless the page is actually embedded in an iframe (`window.parent` is a distinct window). That also covers Node hydrate, where Stencil's `window.parent` is `null` and a `postMessage` would throw. It never activates during normal component consumption or Playwright visual-regression runs. No origin allowlist yet — MVP is localhost-only (toky ↔ core dev-server); see [`docs/plans/toky-live-token-preview-plan.md`](../../docs/plans/toky-live-token-preview-plan.md) for the message contract and the deferred "deployed / other DS websites" phase where real origin validation is planned.
 
 `stencil.config.ts`'s existing `buildStart` hook (the one that already generates `docs/tags.json`) also globs every `*.visual.html` under `src/{blocks,templates,foundation,components}` and writes `docs/visual-pages.json`, copied into `www/visual-pages.json` by the `www` output target's `copy` config. This is the manifest Toky's Live Preview page picker fetches to list selectable pages — `blocks`/`templates` don't exist as directories yet, so they currently contribute nothing, but the glob picks them up automatically once they do.
+
+### Native form validity
+
+Form-associated controls report `valueMissing` through `setFormValidity` (`src/utils/form-control.ts`), so an empty `required` control blocks submit and `reportValidity()` focuses its native element. The message comes from `form-control.i18n.ts` in the configured language. `required` defaults to `true` on many controls, so consumers set `required="false"` where empty is valid. Disabled (including via a disabled fieldset) and readonly controls are exempt. Counter and slider are never empty and never report. A group (`ds-radio-group`, `ds-checkbox-group`) reports for its children and is exempt when all children are disabled. Checkbox, radio and toggle read the language at render time and do not refresh on a runtime language change until the next render.
 
 ## Key Constraints
 

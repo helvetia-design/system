@@ -4,7 +4,7 @@ Relevant to Phase 3's "Labeled component set" section specifically.
 
 ## Option and axis ordering
 
-Single source of truth — `PHASE-2-PROPOSE.md` (grid sketch), `PHASE-3-BUILD.md` (build) and
+Single source of truth — `PHASE-2-PROPOSE.md` (grid sketch), `PHASE-3-BUILD-SET.md` (build) and
 `PHASE-4-VALIDATE.md` (check) all follow it. Two **hard rules**, in priority order — rule A wins
 when they conflict.
 
@@ -44,7 +44,7 @@ top (row axes), largest/last at the right or bottom**:
   this is a required check, not an optional judgment call — skipped twice already (`ds-spinner`,
   then `ds-logo`), both caught by the user after shipping unlabeled. The full structure (Row
   Labels, Column Labels, Grid overlay, sizing rules) is specified in
-  `PHASE-3-BUILD.md`'s "Labeled component set" section — read it before building this section,
+  `PHASE-3-BUILD-SET.md`'s "Labeled component set" section — read it before building this section,
   don't rebuild from memory of a prior run.
 - **Build the Grid overlay as plain `x`/`y` children of a `layoutMode: 'NONE'` wrapper frame
   around the `COMPONENT_SET`, not as an `ABSOLUTE`-positioned child of an auto-layout parent.**
@@ -76,7 +76,8 @@ COMPONENT node` when set on a variant child, and auto-assignment never populates
   manually copy the first, successfully-converted set's real final child `x`/`y` positions onto
   the stuck set's matching-named children (same variant property names → same relative position),
   then set the stuck set's `layoutMode` back to `'NONE'` and `resize()` to match. Treat native
-  `GRID` conversion as "try it, don't fight it if it doesn't take."
+  `GRID` conversion as "try it, don't fight it if it doesn't take": at most 2 retries, then the
+  fallback, and note it in `<name>.figma.md`.
 - **A rotated `LINE` node (`resize()` to its length, then `rotation = ±90`) can silently fail to
   render inside an absolute-positioned overlay frame, even when its `absoluteTransform` is
   independently verified mathematically correct.** Suspected cause: clip-testing or render-bounds
@@ -96,9 +97,11 @@ COMPONENT node` when set on a variant child, and auto-assignment never populates
 
 ## Screenshot reliability for this section
 
-- **`get_screenshot` targeting a nested frame/table node (not the page itself) unreliably
-  composites cross-branch overlapping content — prefer the page's own `nodeId` for any
-  multi-subtree overlay checkpoint.** Even page-level screenshots aren't 100% reliable for very
+- **`get_screenshot` targeting a nested frame/table node unreliably composites cross-branch
+  overlapping content — for a multi-subtree overlay checkpoint, screenshot the nearest single
+  node that contains every overlapping subtree (e.g. the stack's `Column + Box`), never the whole
+  page.** Still one node per screenshot, only when the visual is the question
+  (`docs/agents/ds-rules.md` → Figma). Even an ancestor screenshot isn't 100% reliable for very
   complex composites. If a screenshot shows unexpectedly missing content after exhaustive
   position/data verification, suspect the tool before assuming a real file defect — but note the
   caveat in `<name>.figma.md` rather than silently trusting either outcome.
@@ -116,4 +119,5 @@ COMPONENT node` when set on a variant child, and auto-assignment never populates
   `width`/`height` or clipping-ancestor bounds don't match where content visually should be, that's
   the structural bug above — fix the geometry. If every property checks out and nothing geometric
   explains the gap, wait a few tool-calls' worth of time (not a `sleep`) and re-screenshot the
-  exact same node before changing anything.
+  exact same node before changing anything — at most 2 re-screenshots. Still blank → report it as
+  a suspected render issue in `<name>.figma.md`, with the structural evidence, and go on.

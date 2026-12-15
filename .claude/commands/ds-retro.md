@@ -3,7 +3,12 @@ description: Retro of one playbook step — speed and token usage
 argument-hint: <step>[.<item>] from the Playbook board, e.g. 4 or 11.2
 ---
 
-Run a retrospective on step $ARGUMENTS of this session's playbook run. Report only: change no file.
+Run a retrospective on step $ARGUMENTS of a playbook run. Report only: change no
+file but the report.
+
+Run it in a fresh session (`/clear` first, or a new one): the retro reads the run from disk, not
+from memory, and must not carry the run's context. The board then belongs to the old session:
+find it by component in `.playbook/boards/*.json` and use its file name wherever `$CLAUDE_CODE_SESSION_ID` appears below.
 
 1. Read Matt Pocock's retro skill and follow its steps, categories and reference:
    `ls -d ~/.claude/plugins/cache/*/mattpocock-skills/*/skills/engineering/retro/SKILL.md | sort -V | tail -1`.
@@ -24,3 +29,5 @@ Run a retrospective on step $ARGUMENTS of this session's playbook run. Report on
 5. Answer with candidates ordered by impact on time and tokens. Each names the file to change (the
    playbook skill in `.claude/skills/<playbook>/`, a `ds-*` skill, `.claude/agents/reviewer.md`, or a
    check/script) and the concrete edit. End with the step's time and tokens.
+6. Write the answer to `docs/plans/retro-<playbook>-<component>.md` as well, so the human can
+   `/clear` and have a fresh session implement it from the file.

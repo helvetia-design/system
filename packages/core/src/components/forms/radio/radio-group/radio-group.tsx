@@ -25,6 +25,9 @@ import {
   watchInvalidTextSlot,
   setFormValue,
   warnDeprecatedColsTablet,
+  setFormValidity,
+  isEmptyValue,
+  shallowReady,
   isSlottedInteractiveClick,
 } from '@utils'
 import { Field, FieldInterface } from '../../input/field.util'
@@ -314,6 +317,10 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
     this.handleSlotChange()
   }
 
+  componentDidRender() {
+    this.updateValidity()
+  }
+
   formDisabledCallback(disabled: boolean) {
     this.fieldsetDisabled = disabled
   }
@@ -463,9 +470,11 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
     this.setRadioChecked()
   }
 
-  private handleSlotChange = () => {
+  private handleSlotChange = async () => {
     this.passDownAttributes()
     this.handleValueChange()
+    await Promise.all(this.getRadios().map(radio => shallowReady(radio)))
+    this.updateValidity()
   }
 
   private handleClick = (ev: Event) => {
@@ -490,6 +499,17 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
    * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
+
+  private updateValidity() {
+    const firstEnabled = this.getRadios().find(radio => !isRadioDisabled(radio))
+    setFormValidity(this.internals, {
+      required: this.required && !!firstEnabled,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: isEmptyValue(this.value),
+      anchor: firstEnabled?.shadowRoot?.querySelector('input') ?? undefined,
+    })
+  }
 
   private updateFormValue() {
     setFormValue(this.internals, this.value ?? null)
@@ -576,6 +596,7 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         cssClasses={{

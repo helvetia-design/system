@@ -197,7 +197,7 @@ The Measurements `Section` (`Flat`) holds up to three nested `Default` `Preview`
    caption (`Min content`) and only its own markers. Never one instance per table-axis option —
    the table compares options; the only exception is an option that changes the structure (other
    parts or layout), not just values. A part built as two text nodes
-   (`../PHASE-3-BUILD.md` → "Text properties") is measured and marked on the node visible in
+   (`../PHASE-3-BUILD-SET.md` → "Text properties") is measured and marked on the node visible in
    the main instance.
 2. **Sizes table** — rows = properties, columns = the table-axis options with the code default
    first, like the component set (`base · sm · md · lg`). Each cell shows the px value only;

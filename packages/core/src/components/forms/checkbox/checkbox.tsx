@@ -22,6 +22,7 @@ import {
   OneOf,
   Required,
   setFormValue,
+  setFormValidity,
   Type,
   resolveColsMd,
   warnDeprecatedColsTablet,
@@ -127,6 +128,7 @@ export class Checkbox implements DsComponentInterface {
   @Watch('checked')
   protected checkedChanged() {
     this.updateFormValue()
+    this.dsValidityChange.emit()
   }
 
   /**
@@ -135,6 +137,11 @@ export class Checkbox implements DsComponentInterface {
   @Prop({ reflect: true })
   @Type('boolean')
   readonly disabled: boolean = false
+
+  @Watch('disabled')
+  protected disabledChanged() {
+    this.dsValidityChange.emit()
+  }
 
   /**
    * @internal
@@ -265,6 +272,11 @@ export class Checkbox implements DsComponentInterface {
   @Event() dsChange!: EventEmitter<CheckboxChangeDetail>
 
   /**
+   * @internal Emitted after `checked` or `disabled` changed, so a parent `ds-checkbox-group` refreshes its validity.
+   */
+  @Event() dsValidityChange!: EventEmitter<void>
+
+  /**
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
@@ -278,6 +290,16 @@ export class Checkbox implements DsComponentInterface {
     if (!this.el.closest('ds-checkbox-group')) warnDeprecatedColsTablet(this.el, 'ds-checkbox', this.colsTablet)
     this.updateFormValue()
     this.inheritAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
+  }
+
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required && !this.el.closest('ds-checkbox-group'),
+      disabled: this.isDisabled,
+      readonly: this.isReadonly,
+      empty: !this.checked,
+      anchor: this.nativeInput,
+    })
   }
 
   formDisabledCallback(disabled: boolean) {

@@ -89,7 +89,7 @@ Then run `/graphify` in Claude Code once.
 - `github@claude-plugins-official` — issue and PR work (`ds-github-*`); the [GitHub CLI](https://cli.github.com) works too.
 - `playwright@claude-plugins-official` — browser checks.
 
-The playbook status board needs [Orca](#orca-plugin-playbook-board).
+The playbook status board needs [Orca](#orca-plugin-playbook-board). Once its Design System panel is installed, the gear at its top right checks everything in this section and installs what is missing.
 
 ## Git Workflow
 
@@ -104,12 +104,12 @@ Use descriptive prefixes for branch names:
 
 ### Commit Messages
 
-Write clear, descriptive commit messages:
+Write a plain sentence in the imperative, as `git log` shows them. No `feat:` / `fix:` prefix:
 
 ```
-feat: add button component with primary and secondary variants
-fix: resolve focus state contrast issue on tag component
-docs: update contribution guidelines
+Add button component with primary and secondary variants
+Resolve focus state contrast issue on tag component
+Update contribution guidelines
 ```
 
 ### Creating a Pull Request
@@ -150,37 +150,35 @@ Post these as a PR comment to trigger automation:
 
 Type these in a Claude Code session in this repo (defined in `.claude/commands/`):
 
-| Command                | Effect                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/dev`                 | Starts the dev server for test runs (`pnpm start:test`, port 4000) in the background.                                                                              |
-| `/docs`                | Starts Storybook (`pnpm run docs`) in the background.                                                                                                              |
-| `/stop`                | Stops the background servers Claude started.                                                                                                                       |
-| `/check`               | Runs lint, format check and spell check; reports failures only.                                                                                                    |
-| `/test <filter>`       | Runs a single Vitest file in core.                                                                                                                                 |
-| `/play <component>`    | Runs one component's Playwright tests in core (`pnpm play:component`).                                                                                             |
-| `/tokens`              | Rebuilds tokens and styles.                                                                                                                                        |
-| `/ds-new <name>`       | Runs the playbook for a new component.                                                                                                                             |
-| `/ds-fix <issue>`      | Runs the playbook for a bug fix.                                                                                                                                   |
-| `/ds-feature <issue>`  | Runs the playbook for an additive change to a shipped component.                                                                                                   |
-| `/ds-figma <name>`     | Runs the playbook for mirroring a component into Figma.                                                                                                            |
-| `/ds-ci-visual-review` | Opens the PR's latest failing CI Playwright report in Orca and walks the visual failures one component at a time: approve the new screenshot or fix the component. |
+| Command               | Effect                                                                                                                                                                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/dev`                | Starts the dev server for test runs (`pnpm start:test`, port 4000) in the background.                                                                                                                                                                                  |
+| `/docs`               | Starts Storybook (`pnpm run docs`) in the background.                                                                                                                                                                                                                  |
+| `/stop`               | Stops the background servers Claude started.                                                                                                                                                                                                                           |
+| `/check`              | Runs lint, format check and spell check; reports failures only.                                                                                                                                                                                                        |
+| `/test <filter>`      | Runs a single Vitest file in core.                                                                                                                                                                                                                                     |
+| `/play <component>`   | Runs one component's Playwright tests in core (`pnpm play:component`).                                                                                                                                                                                                 |
+| `/tokens`             | Rebuilds tokens and styles.                                                                                                                                                                                                                                            |
+| `/ds-new <name>`      | Runs the playbook for a new component.                                                                                                                                                                                                                                 |
+| `/ds-fix <issue>`     | Runs the playbook for a bug fix.                                                                                                                                                                                                                                       |
+| `/ds-feature <issue>` | Runs the playbook for an additive change to a shipped component.                                                                                                                                                                                                       |
+| `/ds-figma <name>`    | Runs the playbook for mirroring a component into Figma.                                                                                                                                                                                                                |
+| `/ds-ci-fix [run]`    | Takes the current PR's latest finished CI run (or the given run), lists every failure with its fix and fixes the ones the branch caused. Visual failures are walked one component at a time in the Playwright report: approve the new screenshot or fix the component. |
 
 Every DS playbook is a skill — the full list is in the Playbooks section of [CLAUDE.md](CLAUDE.md); shared rules in [docs/agents/ds-rules.md](docs/agents/ds-rules.md).
 
-`/ds-ci-visual-review` needs the [GitHub CLI](https://cli.github.com) (`gh auth login`) and Orca — the report opens in Orca's browser.
+`/ds-ci-fix` needs the [GitHub CLI](https://cli.github.com) (`gh auth login`). In Orca the report opens in Orca's browser, elsewhere in the default browser.
 
 ### Orca Plugin: Playbook Board
 
-A playbook run shows its progress live in the 🧱 Playbook panel in Orca's right sidebar, with one card per playbook step. To install it, run this from the repo root:
+A playbook run shows its progress live in the Design System panel in Orca's right sidebar, with one card per playbook step on its Active tab. The Playbooks tab starts a playbook in a new Claude session, and the Scripts tab runs common `package.json` scripts such as the dev server or Storybook. To install it, run this from the repo root:
 
 ```bash
-orca plugin install ./scripts/playbook-board
-# exits with approval_required and prints a fingerprint, then:
-orca plugin install ./scripts/playbook-board --approve <fingerprint>
+pnpm orca:install   # installs and approves this checkout's copy; also runs on `pnpm install`
 orca plugin open playbook-board
 ```
 
-When the plugin changes, run the install again; a new version needs a new fingerprint. For local plugin work, use `orca plugin dev load` (see [scripts/playbook-board/README.md](scripts/playbook-board/README.md)).
+Orca keeps one `local.playbook-board` slot for all worktrees: the last install wins. When the plugin changes, or the panel disappears, run `pnpm orca:install` again. For local plugin work, use `orca plugin dev load` (see [scripts/playbook-board/README.md](scripts/playbook-board/README.md)).
 
 ## Reporting Issues
 

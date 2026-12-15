@@ -276,8 +276,9 @@ $_col-sizes: (
     &.mobile\:is-offset-three-fifths {
       @include ltr-property('margin', 60%, false);
     }
-    &.mobile\-offset-four-fifths, // pre-typo-fix selector, kept so nobody loses it
-    &.mobile\:is-offset-four-fifths {
+    // TODO(#457): remove the deprecated mobile-offset-four-fifths selector in 1.0.0
+    &.mobile\:is-offset-four-fifths,
+    &.mobile\-offset-four-fifths {
       @include ltr-property('margin', 80%, false);
     }
     @for $i from 0 through 12 {

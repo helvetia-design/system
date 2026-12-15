@@ -1,4 +1,13 @@
-import { DsTextarea, DsPage, expect, getFormEntries, resetForm, test } from '@helvetia-design/playwright'
+import {
+  DsTextarea,
+  DsPage,
+  expect,
+  getFormEntries,
+  isFormValid,
+  mountInForm,
+  resetForm,
+  test,
+} from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test('should fire dsInput on fill', async ({ page }) => {
@@ -224,5 +233,64 @@ test.describe('native form', () => {
     await page.waitForChanges()
 
     expect(await getFormEntries(page)).toEqual([['field', 'initial']])
+  })
+})
+
+test.describe('native validation', () => {
+  const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
+    mountInForm(page, `<ds-textarea name="field" label="Label" ${attrs}></ds-textarea>`, { disabledFieldset })
+
+  test('should make the form invalid when required and empty', async ({ page }) => {
+    await mount(page, 'required')
+
+    expect(await isFormValid(page)).toBe(false)
+  })
+
+  test('should keep the form valid when required and filled', async ({ page }) => {
+    await mount(page, 'required value="Steve"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and disabled', async ({ page }) => {
+    await mount(page, 'required disabled')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and inside a disabled fieldset', async ({ page }) => {
+    await mount(page, 'required', true)
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required, empty and readonly', async ({ page }) => {
+    await mount(page, 'required readonly')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should keep the form valid when required="false"', async ({ page }) => {
+    await mount(page, 'required="false"')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become valid while typing, before blur', async ({ page }) => {
+    await mount(page, 'required')
+    const textarea = new DsTextarea(page.locator('ds-textarea'))
+
+    await textarea.fill('abc')
+
+    expect(await isFormValid(page)).toBe(true)
+  })
+
+  test('should become invalid again when the typed text is cleared before blur', async ({ page }) => {
+    await mount(page, 'required value="abc"')
+    const textarea = new DsTextarea(page.locator('ds-textarea'))
+
+    await textarea.fill('')
+
+    expect(await isFormValid(page)).toBe(false)
   })
 })

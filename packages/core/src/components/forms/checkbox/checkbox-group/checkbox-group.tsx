@@ -1,4 +1,5 @@
 import {
+  AttachInternals,
   AttrDeserialize,
   Component,
   Element,
@@ -22,6 +23,7 @@ import {
   isDescendant,
   isOutside,
   stopEventBubbling,
+  setFormValidity,
   areArraysEqual,
   OneOf,
   shallowReady,
@@ -65,11 +67,13 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   }
 
   @Element() el!: HTMLStencilElement
+  @AttachInternals() internals!: ElementInternals
 
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
   @State() private internalValue: any[] = []
   private initialValue: any[] = []
+  private validityQueued = false
   @State() hasInvalidTextSlotContent = false
   @State() private fieldsetDisabled = false
 
@@ -316,6 +320,10 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
     this.handleSlotChange()
   }
 
+  componentDidRender() {
+    this.updateValidity()
+  }
+
   formDisabledCallback(disabled: boolean) {
     this.fieldsetDisabled = disabled
   }
@@ -324,6 +332,14 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
    * PUBLIC LISTENERS
    * ─────────────────────────────────────────────────────
    */
+
+  @Listen('dsValidityChange', { capture: true, target: 'document' })
+  listenToDsValidityChange(ev: UIEvent) {
+    if (isDescendant(this.el, ev.target as HTMLElement)) {
+      stopEventBubbling(ev)
+      this.queueValidityUpdate()
+    }
+  }
 
   @Listen('dsBlur', { capture: true, target: 'document' })
   listenToDsBlur(ev: CustomEvent<FocusEvent>) {
@@ -417,6 +433,7 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
         checkbox.checked = isChecked(checkbox)
       })
     }
+    this.updateValidity()
   }
 
   private handleSlotChange = () => {
@@ -441,6 +458,27 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
     } else {
       return []
     }
+  }
+
+  private queueValidityUpdate() {
+    if (!this.validityQueued) {
+      this.validityQueued = true
+      queueMicrotask(() => {
+        this.validityQueued = false
+        this.updateValidity()
+      })
+    }
+  }
+
+  private updateValidity() {
+    const enabled = this.getCheckboxes().filter(checkbox => !checkbox.disabled)
+    setFormValidity(this.internals, {
+      required: this.required && enabled.length > 0,
+      disabled: this.isDisabled,
+      readonly: this.readonly,
+      empty: !enabled.some(checkbox => checkbox.checked),
+      anchor: enabled[0]?.shadowRoot?.querySelector('input') ?? undefined,
+    })
   }
 
   private get isDisabled(): boolean {
@@ -503,6 +541,7 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         cssClasses={{

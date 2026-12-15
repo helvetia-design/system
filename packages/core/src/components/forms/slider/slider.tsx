@@ -47,7 +47,11 @@ import type { target as NoUiSliderTarget } from 'nouislider'
  * Slider renders a noUiSlider-backed slider with validation and label/description messaging.
  *
  * @slot invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`.
- * @part slider - The noUiSlider target element.
+ * @part inner - The field's outer wrapper element.
+ * @part label - The field's label element.
+ * @part control - The wrapper around the slider.
+ * @part slider - The noUiSlider target element: track, filled connect, handle and value tooltip.
+ * @part description - The description or invalid-text message element below the control.
  */
 @Component({
   tag: 'ds-slider',
@@ -303,7 +307,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
 
   connectedCallback() {
     this.debounceChanged()
-    this.value = clampValue(resolveInitialValue(this.value, this.min), this.min, this.max)
+    this.value = normalizeValue(resolveInitialValue(this.value, this.min), this.min, this.max, this.step)
     this.initialValue = this.value
     this.syncFormValue(this.value)
     this.disconnectInvalidTextSlotWatcher = watchInvalidTextSlot(this.el, hasContent => {
@@ -461,7 +465,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
   private setValue(newValue: number) {
     if (this.value === newValue) return
     this.value = newValue
-    this.dsChange.emit(newValue)
+    this.dsChange.emit(this.value)
   }
 
   private syncFormValue(value: number) {
@@ -486,6 +490,7 @@ export class Slider implements DsComponentInterface, FieldInterface {
         label={this.label}
         description={this.description}
         invalidText={this.invalidText}
+        hasInvalidTextSlot={this.hasInvalidTextSlotContent}
         required={this.required}
         language={this.language}
         cssClasses={{

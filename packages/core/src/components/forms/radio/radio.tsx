@@ -25,6 +25,7 @@ import {
   OneOf,
   Type,
   setFormValue,
+  setFormValidity,
   hasDefaultSlotContent,
   resolveColsMd,
   warnDeprecatedColsTablet,
@@ -278,6 +279,16 @@ export class Radio implements DsComponentInterface {
     if (!this.el.closest('ds-radio-group')) warnDeprecatedColsTablet(this.el, 'ds-radio', this.colsTablet)
     this.updateFormValue()
     this.inheritedAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
+  }
+
+  componentDidRender() {
+    setFormValidity(this.internals, {
+      required: this.required && !this.group,
+      disabled: this.isDisabled,
+      readonly: this.isReadonly,
+      empty: !this.checked,
+      anchor: this.nativeInput,
+    })
   }
 
   disconnectedCallback() {
