@@ -25,3 +25,18 @@ export const resolveColor = (el: Element | undefined, color: string): string => 
   probe.remove()
   return resolved || color
 }
+
+// ds-token-check: intentional — sentinel width that no token resolves to
+const UNSET = 99999
+
+/** Like `resolvePx`, but a property that resolves to `0` yields 0. Only a missing property yields `fallback`. */
+export const resolveLength = (el: Element | undefined, prop: string, fallback: number): number => {
+  if (!el || !Build.isBrowser) return fallback
+  const probe = document.createElement('div')
+  probe.style.cssText = `position:absolute;visibility:hidden;width:var(${prop}, ${UNSET}px);`
+  const parent = el.shadowRoot ?? el
+  parent.appendChild(probe)
+  const width = probe.getBoundingClientRect().width
+  probe.remove()
+  return width === UNSET ? fallback : width
+}

@@ -8,7 +8,7 @@ export class ChartTooltipController {
   private hideTimer?: ReturnType<typeof setTimeout>
   private moveFrame?: number
   private scrollFrame?: number
-  private pendingMove?: { clientX: number; clientY: number }
+  private pendingMove?: { clientX: number; clientY: number; apply: (clientX: number, clientY: number) => void }
 
   constructor(
     private readonly onHide: () => void,
@@ -24,16 +24,16 @@ export class ChartTooltipController {
 
   cancelHide = () => clearTimeout(this.hideTimer)
 
-  /** Calls `apply` with the latest pointer position, at most once per animation frame. */
+  /** Calls the latest `apply` with the latest pointer position, at most once per animation frame. */
   queueMove(clientX: number, clientY: number, apply: (clientX: number, clientY: number) => void) {
     this.cancelHide()
-    this.pendingMove = { clientX, clientY }
+    this.pendingMove = { clientX, clientY, apply }
     if (this.moveFrame !== undefined) return
     this.moveFrame = requestAnimationFrame(() => {
       this.moveFrame = undefined
       const move = this.pendingMove
       this.pendingMove = undefined
-      if (move) apply(move.clientX, move.clientY)
+      if (move) move.apply(move.clientX, move.clientY)
     })
   }
 
