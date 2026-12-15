@@ -49,3 +49,6 @@ allowBuilds:
   unrs-resolver: true
   lmdb: true
   msgpackr-extract: true
+
+patchedDependencies:
+  storybook@10.6.7: patches/storybook@10.6.7.patch

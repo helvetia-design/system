@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks'
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 import { A11yGuidelines, Banner, BannerTabs, Footer } from '../../../../.storybook/blocks'
 import * as PhoneInputStories from './phone-input.stories'
 import { PHONE_INPUT_DOC_CONFIG, getPhoneInputTabs } from './phone-input.doc-config'
@@ -70,17 +70,21 @@ import { PHONE_INPUT_DOC_CONFIG, getPhoneInputTabs } from './phone-input.doc-con
 
 The number field is a native `<input>`. The country trigger is a native `<button>` that opens a listbox with a filter field.
 
+<Markdown>
+  {`
 | Key | Where | Action |
 | --- | --- | --- |
-| `Tab` / `Shift+Tab` | Component | Moves between the country trigger and the number field. Disabled controls are skipped. |
-| `Enter`, `Space`, `ArrowDown` | Country trigger | Opens the country list and moves focus to the filter field. |
-| `Escape` | Country trigger | Closes the list when it is open. |
+| \`Tab\` / \`Shift+Tab\` | Component | Moves between the country trigger and the number field. Disabled controls are skipped. |
+| \`Enter\`, \`Space\`, \`ArrowDown\` | Country trigger | Opens the country list and moves focus to the filter field. |
+| \`Escape\` | Country trigger | Closes the list when it is open. |
 | Characters | Filter field | Filters the countries. |
-| `ArrowDown` / `ArrowUp` | Filter field | Moves the highlighted country down or up, stopping at the first and last entry. |
-| `Home` / `End` | Filter field | Highlights the first or last country in the list. |
-| `Enter` | Filter field | Selects the highlighted country, closes the list and returns focus to the trigger. |
-| `Escape` | Filter field | Closes the list without changing the selection and returns focus to the trigger. |
-| `Tab` | Filter field | Closes the list and moves focus on. |
+| \`ArrowDown\` / \`ArrowUp\` | Filter field | Moves the highlighted country down or up, stopping at the first and last entry. |
+| \`Home\` / \`End\` | Filter field | Highlights the first or last country in the list. |
+| \`Enter\` | Filter field | Selects the highlighted country, closes the list and returns focus to the trigger. |
+| \`Escape\` | Filter field | Closes the list without changing the selection and returns focus to the trigger. |
+| \`Tab\` | Filter field | Closes the list and moves focus on. |
+`}
+</Markdown>
 
 The trigger does nothing while the component is `disabled` or `readonly`.
 
