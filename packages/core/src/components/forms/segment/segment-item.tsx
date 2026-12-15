@@ -28,6 +28,20 @@ export class SegmentItem implements DsComponentInterface {
    */
 
   /**
+   * Number shown in a small badge after the label. The badge follows the segment text color.
+   */
+  @Prop()
+  @Type('number')
+  readonly badge?: number
+
+  /**
+   * Accessible text of the badge (e.g. "3 unread"). Becomes part of the item's name.
+   */
+  @Prop()
+  @Type('string')
+  readonly badgeLabel: string = ''
+
+  /**
    * Description text to display in the segment item.
    */
   @Prop()

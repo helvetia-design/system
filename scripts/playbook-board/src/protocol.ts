@@ -79,7 +79,7 @@ declare module 'orca' {
     'script.list': { output: { scripts: Script[]; running: Record<string, string> } }
     /** Runs a catalog entry: its command in a new terminal, or its skill in a new Claude session (`arg` and
      *  `run` are the skill's inputs); either way the answer maps script id -> terminal. */
-    'script.run': { input: { id: string; arg?: string; run?: string }; output: { running: Record<string, string> } }
+    'script.run': { input: { id: string; arg?: string }; output: { running: Record<string, string> } }
     /** Reveals a running script's terminal. */
     'script.focus': { input: { id: string }; output: { focused: boolean } }
     /** Closes a running script's terminal, stopping it. */
@@ -129,5 +129,7 @@ declare module 'orca' {
     'session.changed': { terminals: Record<string, string>; pending: Pending[] }
     /** Posted when .playbook/worktree.json changes (board.mjs `todo`, or another panel). */
     'worktree.changed': { worktree: Worktree }
+    /** Posted when focus moves to another worktree: every tab that reads the worktree's files or terminals reloads. */
+    'focus.changed': Record<string, never>
   }
 }

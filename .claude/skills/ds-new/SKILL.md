@@ -1,6 +1,6 @@
 ---
 name: ds-new
-description: Use for a new ds-* component, or a breaking change that cannot be deprecated first. Grill, plan, gate, build test-first, visual gate, review, docs, ship.
+description: Use for a new ds-* component, or a breaking change that cannot be deprecated first. Grill, plan, gate, build test-first, visual gate, review, Figma plan, docs, ship, Figma issue for `ds-figma`.
 argument-hint: <component name or issue/spec #>
 allowed-tools: Bash(cat:*)
 ---
@@ -24,33 +24,34 @@ the brief wins where they differ.
 
 ### Plan
 
-1. grill — `mattpocock-skills:grilling`
-2. plan — `ds-component-plan`
-3. a11y plan — `ds-a11y-plan`
-4. review: plan — `ds-component-plan-review`
-5. gate: approve the plan
+1. material — `ds-component-material-gap` · if: Angular Material has a counterpart
+2. grill — `mattpocock-skills:grilling`
+3. plan — `ds-component-plan`
+4. a11y plan — `ds-a11y-plan`
+5. review: plan — `ds-component-plan-review`
+6. gate: approve the plan
 
 ### Build
 
-6. implement (tdd) — `ds-component-implement`
-7. gate: approve test/<name>.visual.html
-8. wrappers — `ds-component-wrappers`
-9. visual tests — `ds-test-visual`
-10. a11y tests — `ds-a11y-test`
+7. implement (tdd) — `ds-component-implement`
+8. gate: approve test/<name>.visual.html
+9. wrappers — `ds-component-wrappers`
+10. visual tests — `ds-test-visual`
+11. a11y tests — `ds-a11y-test`
 
 ### Review
 
-11. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual`
-12. repair — `ds-component-modify`
-13. a11y verify — `ds-a11y-verify`
-14. docs — `ds-docs-component`
-15. validate — `ds-component-validate`
+12. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual` ∥ figma plan — `ds-figma-plan`
+13. repair — `ds-component-modify`
+14. a11y verify — `ds-a11y-verify`
+15. docs — `ds-docs-component` ∥ migration guide — `ds-docs-guides` · if: breaking change
+16. validate — `ds-component-validate`
 
 ### Ship
 
-16. changeset — `ds-github-changeset`
-17. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
-18. gate: approve the run and its drafts, then post
+17. changeset — `ds-github-changeset`
+18. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue ∥ figma issue — `ds-github-issue` · if: no `<name>.figma.md` ∥ figma check — `ds-figma-check` · if: `<name>.figma.md` exists
+19. gate: approve the run and its drafts, then post
 
 ## Notes
 
@@ -63,14 +64,12 @@ the brief wins where they differ.
   plan files are not patched. Out-of-scope findings → `ds-github-issue`, filed on the human's OK.
 - **implement** includes a missing token: `ds-tokens-manage` the moment the SCSS needs it, so the
   fixture renders right at the visual gate. Never an inline value.
-- **Before the visual gate, look at it yourself**: screenshot every state of the fixture
-  (`ds-component-implement` → Look at it), at 375 and 320 px too, and fix what you see. Touch
-  popups and drawers: every open state; an input in a drawer: the on-screen keyboard on the iOS
-  simulator (`orca emulator`).
+- **Before the visual gate, look at it yourself**: screenshot every fixture state
+  (`ds-component-implement` → Look at it), at 375 and 320 px too, and fix what you see. Touch popups
+  and drawers: every open state; an input in a drawer: the iOS simulator keyboard (`orca emulator`).
 - **Gate approve visual.html**: on the run's dev server, open
   `/components/<category>/<name>/test/<name>.visual.html`. A baseline over an unreviewed
-  component bakes the bug in, so no test is written before this. **wrappers** come after it, so
-  they follow the approved API.
+  component bakes the bug in, so no test is written before this. **wrappers** come after it, so they follow the approved API.
 - **visual tests** run nothing locally (CI only); baselines come from `/update-screenshots`.
 - **The reviews are one fan-out, one message, and not optional.** All findings go to **repair**
   — one pass. **a11y verify** or **validate** failing goes back to **repair**.
@@ -78,3 +77,4 @@ the brief wins where they differ.
 - **changeset** is the run's only one (minor, every package touched); the PR draft reads it.
 - **Gate approve the run**: show the changes since the last commit and the drafts under
   `docs/plans/github/`. Approved: commit, post; no PR or issue yet → `gh pr create --body-file …`.
+- **figma plan**, **migration guide**, **figma issue**: [REFERENCE.md](REFERENCE.md) → Feature complete.

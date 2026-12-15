@@ -14,149 +14,175 @@
   </head>
   <body>
     <main class="ds-container">
-      <!-- Basic Style -->
       <section data-testid="basic">
         <span>Basic</span>
-        <ds-badge>1</ds-badge>
-        <ds-badge>99</ds-badge>
-        <ds-badge>Urgent</ds-badge>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge value="1" label="1 unread"></ds-badge>
+          <ds-badge value="99" label="99 unread"></ds-badge>
+          <ds-badge value="New" label="New"></ds-badge>
+          <ds-badge label="Unread"></ds-badge>
+        </div>
       </section>
 
-      <!-- Colors -->
       <section data-testid="colors">
         <span>Colors</span>
-        <div class="ds-stack as-row">
-          <ds-badge>D</ds-badge>
-          <ds-badge color="disabled">G</ds-badge>
-          <ds-badge color="info">S</ds-badge>
-          <ds-badge color="success">S</ds-badge>
-          <ds-badge color="warning">W</ds-badge>
-          <ds-badge color="danger">D</ds-badge>
-        </div>
-        <div class="ds-stack as-row">
-          <ds-badge icon="check"></ds-badge>
-          <ds-badge color="disabled" icon="check"></ds-badge>
-          <ds-badge color="info" icon="check"></ds-badge>
-          <ds-badge color="success" icon="check"></ds-badge>
-          <ds-badge color="warning" icon="check"></ds-badge>
-          <ds-badge color="danger" icon="check"></ds-badge>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge color="danger" value="1" label="danger"></ds-badge>
+          <ds-badge color="info" value="2" label="info"></ds-badge>
+          <ds-badge color="success" value="3" label="success"></ds-badge>
+          <ds-badge color="warning" value="4" label="warning"></ds-badge>
+          <ds-badge color="primary" value="5" label="primary"></ds-badge>
+          <ds-badge color="purple" value="6" label="purple"></ds-badge>
+          <ds-badge color="red" value="7" label="red"></ds-badge>
+          <ds-badge color="yellow" value="8" label="yellow"></ds-badge>
+          <ds-badge color="green" value="9" label="green"></ds-badge>
+          <ds-badge color="light-blue" value="10" label="light-blue"></ds-badge>
+          <ds-badge color="disabled" value="11" label="disabled"></ds-badge>
+          <ds-badge color="invalid" value="12" label="invalid"></ds-badge>
+          <ds-badge color="done" value="13" label="done"></ds-badge>
         </div>
       </section>
 
-      <!-- Sizes -->
+      <section data-testid="colors-icon">
+        <span>Colors icon</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge color="danger" icon="check" label="danger"></ds-badge>
+          <ds-badge color="info" icon="check" label="info"></ds-badge>
+          <ds-badge color="success" icon="check" label="success"></ds-badge>
+          <ds-badge color="warning" icon="check" label="warning"></ds-badge>
+          <ds-badge color="primary" icon="check" label="primary"></ds-badge>
+          <ds-badge color="purple" icon="check" label="purple"></ds-badge>
+          <ds-badge color="red" icon="check" label="red"></ds-badge>
+          <ds-badge color="yellow" icon="check" label="yellow"></ds-badge>
+          <ds-badge color="green" icon="check" label="green"></ds-badge>
+          <ds-badge color="light-blue" icon="check" label="light-blue"></ds-badge>
+          <ds-badge color="disabled" icon="check" label="disabled"></ds-badge>
+          <ds-badge color="invalid" icon="check" label="invalid"></ds-badge>
+          <ds-badge color="done" icon="check" label="done"></ds-badge>
+        </div>
+      </section>
+
       <section data-testid="sizes">
         <span>Sizes</span>
-        <ds-badge size="sm">S</ds-badge>
-        <ds-badge>M</ds-badge>
-        <ds-badge size="lg">L</ds-badge>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge size="xs" value="3" label="xs"></ds-badge>
+          <ds-badge size="sm" value="4" label="sm"></ds-badge>
+          <ds-badge size="base" value="5" label="base"></ds-badge>
+          <ds-badge size="lg" value="6" label="lg"></ds-badge>
+        </div>
       </section>
 
-      <!-- Icon -->
-      <section data-testid="icon">
-        <span>Icon</span>
-        <ds-badge color="success" icon="check"></ds-badge>
-        <ds-badge color="success" icon="check" size="lg"></ds-badge>
-        <ds-badge icon="check" size="lg"></ds-badge>
+      <section data-testid="sizes-icon">
+        <span>Sizes icon</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge size="xs" icon="bell" label="xs"></ds-badge>
+          <ds-badge size="sm" icon="bell" label="sm"></ds-badge>
+          <ds-badge size="base" icon="bell" label="base"></ds-badge>
+          <ds-badge size="lg" icon="bell" label="lg"></ds-badge>
+        </div>
       </section>
 
-      <!-- Attention -->
+      <section data-testid="dot">
+        <span>Dot</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge size="xs" label="Unread"></ds-badge>
+          <ds-badge size="sm" label="Unread"></ds-badge>
+          <ds-badge size="base" label="Unread"></ds-badge>
+          <ds-badge size="lg" label="Unread"></ds-badge>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge size="xs" color="success" label="Online"></ds-badge>
+          <ds-badge size="sm" color="success" label="Online"></ds-badge>
+          <ds-badge size="base" color="success" label="Online"></ds-badge>
+          <ds-badge size="lg" color="success" label="Online"></ds-badge>
+        </div>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge size="base" color="primary" label="New"></ds-badge>
+          <ds-badge size="base" color="info" label="Info"></ds-badge>
+        </div>
+      </section>
+
+      <section data-testid="max">
+        <span>Max</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge value="99" label="99 unread"></ds-badge>
+          <ds-badge value="100" label="100 unread"></ds-badge>
+          <ds-badge value="1250" max="999" label="1250 unread"></ds-badge>
+          <ds-badge value="12" max="9" label="12 unread"></ds-badge>
+        </div>
+      </section>
+
+      <section data-testid="pyramid">
+        <span>Pill</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge size="xs" value="99+" label="many"></ds-badge>
+          <ds-badge size="sm" value="99+" label="many"></ds-badge>
+          <ds-badge size="base" value="99+" label="many"></ds-badge>
+          <ds-badge size="lg" value="99+" label="many"></ds-badge>
+        </div>
+      </section>
+
       <section data-testid="attention">
         <span>Attention</span>
-        <div class="ds-stack as-row">
-          <ds-badge color="danger" pulse>R</ds-badge>
-          <ds-badge color="success" pulse>G</ds-badge>
-          <ds-badge color="warning" pulse>Y</ds-badge>
-          <ds-badge color="info" pulse>P</ds-badge>
-          <ds-badge color="disabled" pulse>G</ds-badge>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge color="danger" pulse label="danger"></ds-badge>
+          <ds-badge color="success" pulse label="success"></ds-badge>
+          <ds-badge color="primary" pulse label="primary"></ds-badge>
+          <ds-badge color="info" pulse label="info"></ds-badge>
         </div>
       </section>
 
-      <!-- List -->
       <section data-testid="list">
-        <span>List</span>
-        <div class="ds-stack gap-sm">
-          <!-- Row -->
-          <div class="ds-stack as-row">
-            <ds-badge color="success" icon="check" size="lg"></ds-badge>
-            <div class="ds-stack-content">
-              <p class="ds-title is-5 has-space-none">Heading</p>
-              <p>Description</p>
-            </div>
-            <ds-icon name="caret-right"></ds-icon>
-          </div>
-          <ds-divider></ds-divider>
-          <!-- Row -->
-          <div class="ds-stack as-row">
-            <ds-badge color="info" size="lg">2</ds-badge>
-            <div class="ds-stack-content">
-              <p class="ds-title is-5 has-space-none">Heading</p>
-              <p>Description</p>
-            </div>
-            <ds-icon name="caret-right"></ds-icon>
-          </div>
-          <ds-divider></ds-divider>
-          <!-- Row -->
-          <div class="ds-stack as-row">
-            <ds-badge color="disabled" size="lg">3</ds-badge>
-            <div class="ds-stack-content">
-              <p class="ds-title is-5 has-space-none">Heading</p>
-              <p>Description</p>
-            </div>
-            <ds-icon name="caret-right"></ds-icon>
-          </div>
-          <ds-divider></ds-divider>
-          <!-- Row -->
-          <div class="ds-stack as-row">
-            <ds-badge color="disabled" icon="document" size="lg"></ds-badge>
-            <div class="ds-stack-content">
-              <p class="ds-title is-5 has-space-none">Heading</p>
-              <p>Description</p>
-            </div>
-            <ds-icon name="caret-right"></ds-icon>
-          </div>
-          <ds-divider></ds-divider>
+        <span>List steps</span>
+        <ds-list ordered>
+          <ds-item><ds-badge slot="icon" color="done" label="Step 1, completed"></ds-badge>Done step</ds-item>
+          <ds-item><ds-badge slot="icon" color="primary" value="2"></ds-badge>Current step</ds-item>
+          <ds-item><ds-badge slot="icon" color="disabled" value="3"></ds-badge>Open step</ds-item>
+          <ds-item
+            ><ds-badge slot="icon" color="invalid" icon="alert-triangle" label="Step 4, invalid"></ds-badge>Invalid
+            step</ds-item
+          >
+        </ds-list>
+      </section>
+
+      <section data-testid="in-button">
+        <span>In button</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-button>Inbox<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-button>
+          <ds-button type="secondary">Inbox<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-button>
+          <ds-button>Inbox<ds-badge size="sm" color="danger" value="3" label="3 unread"></ds-badge></ds-button>
         </div>
       </section>
 
-      <!-- Card Position -->
-      <section data-testid="card-position">
-        <span>Card Position</span>
-        <div class="ds-stack">
-          <ds-card>
-            <ds-badge color="success" icon="check"></ds-badge>
-            <ds-card-header>
-              <ds-card-title>First child</ds-card-title>
-            </ds-card-header>
-            <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
-          </ds-card>
-          <ds-card>
-            <ds-card-header>
-              <ds-badge color="success" icon="check"></ds-badge>
-              <ds-card-title>Nested in header</ds-card-title>
-            </ds-card-header>
-            <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
-          </ds-card>
-        </div>
-      </section>
-
-      <!-- Button Position -->
-      <section data-testid="button-position">
-        <span>Button Position</span>
-        <ds-button>
-          <ds-badge icon="check"></ds-badge>
-          Button
-        </ds-button>
-      </section>
-
-      <!-- Tabs Position -->
-      <section data-testid="tabs-position">
-        <span>Tabs Position</span>
+      <section data-testid="in-tabs">
+        <span>In tabs</span>
         <ds-tabs>
-          <ds-tab name="a">Tab A</ds-tab>
-          <ds-tab name="b"><ds-badge size="sm"></ds-badge>Tab B</ds-tab>
+          <ds-tab name="a">Inbox<ds-badge size="sm" value="3" label="3 unread"></ds-badge></ds-tab>
+          <ds-tab name="b">Alerts<ds-badge size="sm" color="danger" value="12" label="12 alerts"></ds-badge></ds-tab>
           <ds-tab-panel for="a">Content A</ds-tab-panel>
           <ds-tab-panel for="b">Content B</ds-tab-panel>
         </ds-tabs>
+      </section>
+
+      <section data-testid="in-card">
+        <span>In card</span>
+        <div class="ds-stack">
+          <ds-card>
+            <ds-badge slot="badge" size="sm" value="3" label="3 new"></ds-badge>
+            <ds-card-header><ds-card-title>Card with badge</ds-card-title></ds-card-header>
+            <ds-card-content>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</ds-card-content>
+          </ds-card>
+        </div>
+      </section>
+
+      <section data-testid="stress">
+        <span>Stress</span>
+        <div class="ds-stack as-row" style="flex-wrap: wrap">
+          <ds-badge value="1" label="one"></ds-badge>
+          <ds-badge value="99999" max="99" label="many"></ds-badge>
+          <ds-badge value="Kfz-Haftpflichtversicherungsbeitragsrückerstattung" label="long"></ds-badge>
+          <ds-badge size="lg" value="Very long text value" label="long"></ds-badge>
+        </div>
       </section>
     </main>
   </body>

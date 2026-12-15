@@ -96,6 +96,10 @@ From the plan, write into the file:
 - `nested:` — each nested DS component's own Figma component key, read from its
   `<child>.figma.md`. Missing ⇒ hard stop; that family is built first.
 - `slots:` — one per `@slot` that takes sub-component instances
+- `propertyOrder:` — per set, every non-variant property name (text, boolean, instance swap,
+  slot) in render order, each `show <name>` directly before its property
+  (`ds-figma-build` → `PHASE-2-PROPOSE.md` → "Naming"). The build creates properties in this
+  order and the review asks the human to confirm the panel against it.
 - `variations:` — per covered set, each entry's visual-test snapshot case or `missing`
 
 ## Measure and triage
@@ -127,6 +131,7 @@ Before handing off, every one of these or a recorded hard stop:
 - responsive bindings recorded under `device:`
 - every measured value grouped, proposed, and confirmed
 - every nested component key present
+- `propertyOrder:` lists every non-variant property of every set
 
 ## Deliver
 
@@ -136,4 +141,5 @@ Before handing off, every one of these or a recorded hard stop:
 - Confirm the checklist has no unresolved gaps, then hand to `ds-figma-build`
 
 `sets:` and the component keys are filled in later by `ds-figma-build` — leave them
-empty here.
+empty here. In an update run they are already filled: keep `sets:`, every key and node id, and
+every row the plan does not name, exactly as they are.

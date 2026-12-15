@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   applyHook,
   newerHalf,
@@ -22,8 +23,9 @@ import {
   usageOf,
 } from './board.mjs'
 
-const cli = new URL('./board.mjs', import.meta.url).pathname
-const repo = new URL('../../', import.meta.url).pathname
+// fileURLToPath, not URL.pathname: on Windows pathname is '/C:/…', which Node reads as 'C:\C:\…'
+const cli = fileURLToPath(new URL('./board.mjs', import.meta.url))
+const repo = fileURLToPath(new URL('../../', import.meta.url))
 
 const playbook = [
   '---',
@@ -37,7 +39,7 @@ const playbook = [
   '2. fix (red → green) — `ds-component-modify`',
   '3. code review — `mattpocock-skills:code-review`',
   '4. review: tokens — `ds-tokens-audit` ∥ review: coverage — `ds-test-visual`',
-  '5. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists',
+  '5. isolate: figma review — `ds-figma-review` · if: `<name>.figma.md` exists',
   '6. gate: approve drafts, then post',
   '',
   '## Notes',
@@ -66,7 +68,7 @@ test('parses kind, label, skill, condition and parallel items from ## Steps only
         ['review', 'tokens', 'ds-tokens-audit', ''],
         ['review', 'coverage', 'ds-test-visual', ''],
       ],
-      [['isolate', 'figma drift', 'ds-figma-review', '`<name>.figma.md` exists']],
+      [['isolate', 'figma review', 'ds-figma-review', '`<name>.figma.md` exists']],
       [['gate', 'approve drafts, then post', '', '']],
     ],
   )

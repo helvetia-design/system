@@ -4,4 +4,6 @@ export interface SegmentItemInterface<TValue = any> {
   description?: string
   icon?: string
   svg?: string
+  badge?: number
+  badgeLabel?: string
 }

@@ -1,24 +1,44 @@
 #!/usr/bin/env node
 // Phase 1–2 / 4 check: does the mapping file cover the code?
-//   node .claude/skills/ds-figma-build/scripts/check-mapping-coverage.mjs <component>
+//   node .claude/skills/ds-figma-build/scripts/check-mapping-coverage.mjs <component> [--drift]
+// --drift keeps only the rows code changes can break (members, props both ways, enum values, parts) and
+// drops the build-quality rows (focus state, text defaults): ds-figma-check reads it.
 // Reads the code (each member's .tsx: @Prop()s and @part tags) and every member's
 // `<name>.figma.md`, and prints one Markdown table row per check. Exit code 1 if any check fails.
 // It never reads Figma and never judges a mapping decision — only that every prop, part and
 // family member has one.
 import fs from 'node:fs'
 import path from 'node:path'
-import { REPO_ROOT, resolveComponentDir, readMapping, findMembers } from './lib/mapping.mjs'
+import {
+  REPO_ROOT,
+  resolveComponentDir,
+  readMapping,
+  findMembers,
+  goneProps,
+  compareValues,
+  parseSource,
+  resolveEnum,
+} from './lib/mapping.mjs'
 
-const arg = process.argv[2]
+const drift = process.argv.includes('--drift')
+const arg = process.argv.slice(2).find(a => a !== '--drift')
 if (!arg) {
-  console.error('Usage: check-mapping-coverage.mjs <component name | folder | mapping file>')
+  console.error('Usage: check-mapping-coverage.mjs <component name | folder | mapping file> [--drift]')
   process.exit(2)
 }
 
 const rows = []
-const row = (check, verdict, found, expected, details = '') => rows.push({ check, verdict, found, expected, details })
+const buildOnly = /: (no focus state|text default)/
+const row = (check, verdict, found, expected, details = '') =>
+  !(drift && buildOnly.test(check)) && rows.push({ check, verdict, found, expected, details })
 
-const componentDir = resolveComponentDir(arg)
+let componentDir
+try {
+  componentDir = resolveComponentDir(arg)
+} catch (e) {
+  console.error(e.message) // exit 2: nothing was checked (1 means a check failed)
+  process.exit(2)
+}
 const componentsRoot = path.join(REPO_ROOT, 'packages/core/src/components')
 const [category, family] = path.relative(componentsRoot, componentDir).split(path.sep)
 const familyDir = path.join(componentsRoot, category, family)
@@ -65,7 +85,7 @@ for (const member of members) {
     row(`${member.tag}: listed in owner`, listed ? 'pass' : 'fail', listed ? 'yes' : 'no', 'nested: subComponent: true')
   }
 
-  const meta = readSource(member.file)
+  const meta = parseSource(fs.readFileSync(member.file, 'utf8'))
 
   // Every name the mapping file accounts for: props[].name (`a / b` lists several), a grouped
   // entry's `props:` list (e.g. `name: '[excluded]'`), and componentStates keys. Names only in a
@@ -89,6 +109,15 @@ for (const member of members) {
     `${props.length} / ${props.length}`,
     missing.length ? `not in the mapping: ${missing.join(', ')}` : '',
   )
+  // The other way round: a mapped prop that code no longer has (removed, or renamed).
+  const gone = goneProps(map.props, meta.props)
+  row(
+    `${member.tag}: mapped props exist`,
+    gone.length ? 'fail' : 'pass',
+    gone.length ? `${gone.length} gone` : 'all in code',
+    'all in code',
+    gone.length ? `not in code: ${gone.join(', ')}` : '',
+  )
   if (meta.deprecated.length) {
     const stillMapped = meta.deprecated.filter(
       n => covered.has(n) && !['deprecated', 'excluded'].includes(covered.get(n)),
@@ -100,6 +129,32 @@ for (const member of members) {
       `${meta.deprecated.length} / ${meta.deprecated.length}`,
       stillMapped.length ? `still mapped: ${stillMapped.join(', ')} (mark figmaPropertyType: deprecated)` : '',
     )
+  }
+
+  // Every value of an enum prop's `const` array is in its mapping row, and no option outlives code.
+  for (const p of (map.props || []).filter(p => p.type === 'enum' && Array.isArray(p.options))) {
+    for (const name of String(p.name).split(/\s*\/\s*/)) {
+      if (!meta.props.includes(name)) continue // gone from code: the `mapped props exist` row has it
+      const values = resolveEnum(meta.types[name], coreInterfaces())
+      if (!values) {
+        // shortcut: only `(typeof CONST)[number]` types resolve; say so instead of passing silently
+        row(`${member.tag}: \`${name}\` values`, 'skip', 'not resolved', 'an `as const` array', 'check by hand')
+        continue
+      }
+      const { absent, stale } = compareValues(values, p.options, p.figmaOptions)
+      row(
+        `${member.tag}: \`${name}\` values`,
+        absent.length || stale.length ? 'fail' : 'pass',
+        `${values.length - absent.length} / ${values.length}`,
+        `${values.length} / ${values.length}`,
+        [
+          absent.length && `not in the mapping: ${absent.join(', ')}`,
+          stale.length && `not in code: ${stale.join(', ')}`,
+        ]
+          .filter(Boolean)
+          .join('; '),
+      )
+    }
   }
 
   // Every @part has an anatomy entry (the owner's merged list covers a family).
@@ -143,24 +198,20 @@ console.log('| --- | --- | --- | --- | --- |')
 for (const r of rows) console.log(`| ${r.check} | ${r.verdict} | ${r.found} | ${r.expected} | ${r.details} |`)
 process.exit(rows.some(r => r.verdict === 'fail') ? 1 : 0)
 
-/** Public props (`@Prop()` fields), the `@deprecated` ones and `@part` JSDoc tags, straight from the .tsx. */
-function readSource(file) {
-  const text = fs.readFileSync(file, 'utf8')
-  // `@Prop(…)`, then any other decorators, comments and whitespace (same line or the next ones),
-  // then the field: covers both `@Prop() readonly x` on one line and the multi-line form.
-  const args = String.raw`\((?:[^()]|\([^()]*\))*\)`
-  const between = String.raw`(?:\s|@\w+${args}|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*`
-  const field = String.raw`(?:(?:readonly|public|protected|private)\s+)*(\w+)[?!]?\s*[:=;]`
-  // Commented-out props (`// @Prop() dsPopup …` in button.tsx) are not props: drop comments first.
-  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
-  const props = [...code.matchAll(new RegExp(`@Prop${args}${between}${field}`, 'g'))].map(m => m[1])
-  const jsdoc = String.raw`\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*`
-  const deprecated = [...text.matchAll(new RegExp(`${jsdoc}@Prop${args}${between}${field}`, 'g'))]
-    .filter(m => /@deprecated\b/.test(m[1]))
-    .map(m => m[2])
-    .filter(n => props.includes(n))
-  const parts = [...text.matchAll(/@part\s+([\w-]+)/g)].map(m => m[1])
-  return { props, parts, deprecated }
+/** The text of every `.interfaces.ts` / constants / types file under core's src, read once. */
+function coreInterfaces() {
+  if (coreInterfaces.texts) return coreInterfaces.texts
+  const interfaces = (coreInterfaces.texts = [])
+  const walk = dir => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name)
+      if (e.isDirectory()) {
+        if (e.name !== 'node_modules') walk(full)
+      } else if (/\.(interfaces|constants?|types)\.ts$/.test(e.name)) interfaces.push(fs.readFileSync(full, 'utf8'))
+    }
+  }
+  walk(path.join(REPO_ROOT, 'packages/core/src'))
+  return interfaces
 }
 
 function sentenceCase(name) {

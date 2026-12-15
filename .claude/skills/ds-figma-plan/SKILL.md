@@ -143,6 +143,12 @@ The file must contain:
 8. Open questions, each with a recommended answer
 9. Code findings (`file:line`, defect, recommendation), missing visual-test cases included
 
+**Update run** (`ds-figma/REFERENCE.md` → Update run; the component has a `<name>.figma.md` with
+a `figmaComponentKey`): plan the gaps, not the component. 1 and 4 are copied from the mapping
+file. 2, 3, 5 and 6 hold only the rows of the added props, values and parts, plus the new total
+count against the budget. Add a section **Removals**: every variant, property and mapping row
+that goes, for the grouping gate. 7–9 as always.
+
 Mark every statement as a decision (backed by a file you read) or an assumption.
 
 **Not yours:** measuring the rendered component on the dev server and writing the mapping file.
