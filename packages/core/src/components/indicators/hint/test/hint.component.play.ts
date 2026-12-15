@@ -301,7 +301,7 @@ test.describe('dismiss', () => {
       const drawer = page.locator('ds-hint ds-drawer')
       await expect(drawer).toHaveClass(/is-open/)
 
-      await page.locator('ds-hint .hint-close-btn').click()
+      await page.locator('ds-hint ds-close').click()
 
       await dsHint.assertToBeClosed()
       await expect(drawer).not.toHaveClass(/is-open/)
