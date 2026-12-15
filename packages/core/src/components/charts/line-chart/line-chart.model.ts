@@ -23,7 +23,7 @@ import {
 } from '../common/chart.colors'
 import { createXLabelFormatter, type TryFormat } from '../common/chart.format'
 import { getTickCount, getTickStep, getTickValues, layoutXTicks, type TextMeasurer } from '../common/chart.ticks'
-import { computeLayout, TIMELINE_PADDING } from '../common/chart.layout'
+import { CHART_MARGIN, CHART_TICK_GAP, computeLayout, TIMELINE_PADDING } from '../common/chart.layout'
 import { buildValueAxis } from '../common/chart.model'
 import { TICK_MARK } from '../common/chart-axis'
 import type { ChartLegendEntry } from '../common/chart-legend'
@@ -41,9 +41,8 @@ import type {
 } from '../common/chart.interfaces'
 import type { LineChartCurve, LineChartScaleType, LineChartSchemeType } from './line-chart.interfaces'
 
-// ds-token-check: intentional — SVG plot geometry in user units, the same in every brand
-export const MARGIN = { top: 10, right: 20, bottom: 10, left: 20 }
-export const TICK_GAP = 4
+export const MARGIN = CHART_MARGIN
+export const TICK_GAP = CHART_TICK_GAP
 
 export interface ModelItem extends ChartDataItem {
   /** The x value as the consumer passed it, before a time scale parsed it. */
