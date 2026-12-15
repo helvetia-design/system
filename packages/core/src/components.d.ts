@@ -2440,7 +2440,7 @@ export namespace Components {
         "color": InputColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country.
+          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country. Only the picker is restricted: a typed, pasted or programmatic number from another country is kept as `value`. The application validates the country.
           * @default undefined
          */
         "countries": string | string[] | undefined;
@@ -8143,7 +8143,7 @@ declare namespace LocalJSX {
          */
         "color"?: InputColor;
         /**
-          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country.
+          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country. Only the picker is restricted: a typed, pasted or programmatic number from another country is kept as `value`. The application validates the country.
           * @default undefined
          */
         "countries"?: string | string[] | undefined;

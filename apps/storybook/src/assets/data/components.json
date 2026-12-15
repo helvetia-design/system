@@ -50847,7 +50847,7 @@
           "mutable": false,
           "attr": "countries",
           "reflectToAttr": false,
-          "docs": "Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated\nstring or a string array. `undefined` / empty shows every country.",
+          "docs": "Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated\nstring or a string array. `undefined` / empty shows every country.\nOnly the picker is restricted: a typed, pasted or programmatic number from\nanother country is kept as `value`. The application validates the country.",
           "docsTags": [
             {
               "name": "default",
