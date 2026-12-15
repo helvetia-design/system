@@ -2777,10 +2777,10 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Offset in pixels between the trigger element and the popup panel.
-          * @default 8
+          * Offset in pixels between the trigger element and the popup panel. Defaults to the `--ds-popup-offset` token when not set.
+          * @default undefined
          */
-        "offset": number;
+        "offset": number | undefined;
         /**
           * If `true` the popup is open.
           * @default false
@@ -8740,10 +8740,10 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Offset in pixels between the trigger element and the popup panel.
-          * @default 8
+          * Offset in pixels between the trigger element and the popup panel. Defaults to the `--ds-popup-offset` token when not set.
+          * @default undefined
          */
-        "offset"?: number;
+        "offset"?: number | undefined;
         /**
           * Emitted after the popup is fully closed.
          */
@@ -10999,7 +10999,7 @@ declare namespace LocalJSX {
     interface DsPopupAttributes {
         "open": boolean;
         "placement": PopupPlacement;
-        "offset": number;
+        "offset": number | undefined;
         "panelRole": PopupRole;
         "closable": boolean;
         "backdropDismiss": boolean;

@@ -3,6 +3,7 @@ import {
   DsPopup,
   expect,
   mountAnimated,
+  recordMotion,
   resolvedToken,
   test,
   FRAME_SLACK,
@@ -853,5 +854,66 @@ test.describe('group', () => {
 
     await second.assertToBeOpen()
     await first.assertToBeClosed()
+  })
+})
+
+// floating-ui needs a number, so the default is read from the token and converted to px.
+test.describe('offset', () => {
+  const openWith = async (page: DsPage, popupAttrs = '') => {
+    await page.mount(`
+      <div style="padding: 200px">
+        <button id="trigger" data-popup="popup">Open</button>
+        <ds-popup id="popup" label="Popup" placement="bottom" ${popupAttrs}><p>Content</p></ds-popup>
+      </div>
+    `)
+    const popup = new DsPopup(page.locator('ds-popup'))
+    await page.locator('#trigger').click()
+    await popup.assertToBeOpen()
+    return popup
+  }
+
+  const gap = async (page: DsPage, popup: DsPopup) => {
+    const trigger = (await page.locator('#trigger').boundingBox())!
+    const panel = (await popup.panel.boundingBox())!
+    return Math.round(panel.y - (trigger.y + trigger.height))
+  }
+
+  test('should space the panel by the --ds-popup-offset token by default', async ({ page }) => {
+    const popup = await openWith(page, 'style="--ds-popup-offset: 1.5rem"')
+    expect(await gap(page, popup)).toBe(24)
+  })
+
+  test('should keep the default distance of 8px', async ({ page }) => {
+    const popup = await openWith(page)
+    expect(await gap(page, popup)).toBe(8)
+  })
+
+  test('should let an explicit offset win over the token, including 0', async ({ page }) => {
+    const popup = await openWith(page, 'offset="0" style="--ds-popup-offset: 1.5rem"')
+    expect(await gap(page, popup)).toBe(0)
+  })
+})
+
+// The test fixture turns component animation off; mountAnimated turns it on.
+test.describe('backdrop fade', () => {
+  const markup = `<button id="trigger" data-popup="popup">Open</button>
+    <ds-popup id="popup" label="Popup" backdrop closable><p>Content</p></ds-popup>`
+
+  test('should not fade the backdrop when animation is off', async ({ page }) => {
+    await page.mount(markup)
+    await expect(page.locator('ds-popup [part="backdrop"]')).toHaveCSS('transition-duration', '0s')
+  })
+
+  test('should fade the backdrop in and out when animation is on', async ({ page }) => {
+    await mountAnimated(page, markup)
+    const popup = new DsPopup(page.locator('ds-popup'))
+    const opening = recordMotion(page, 600)
+    await page.locator('#trigger').click()
+    await popup.assertToBeOpen()
+    expect(await opening).toContain('opacity')
+    const closing = recordMotion(page, 600)
+    await page.keyboard.press('Escape')
+    await popup.assertToBeClosed()
+    expect(await closing).toContain('opacity')
   })
 })
