@@ -56,7 +56,8 @@ import { alertState, alertStateIcon } from '../../overlays/alert/alert-state'
 @Component({
   tag: 'ds-button',
   styleUrl: 'button.host.scss',
-  shadow: true,
+  // delegatesFocus: host.focus() reaches the native control, so overlays can return focus to a ds-button trigger
+  shadow: { delegatesFocus: true },
   formAssociated: true,
 })
 export class Button implements DsComponentInterface, DsConfigObserver {

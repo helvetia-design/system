@@ -16,6 +16,13 @@ test.describe('component', () => {
     await brandButton.assertToContainText('Label')
   })
 
+  // Overlays and focus traps return focus with the native trigger.focus(), so the host must hand it on.
+  test('host focus() focuses the native button', async ({ page }) => {
+    await page.mount(`<ds-brand-button icon='${SVG}'>Label</ds-brand-button>`)
+    await page.locator('ds-brand-button').evaluate((el: HTMLElement) => el.focus())
+    await expect(page.locator('ds-brand-button button')).toBeFocused()
+  })
+
   for (const color of ['purple', 'red', 'yellow', 'green']) {
     test(`maps color ${color} to the native button and the brand icon`, async ({ page }) => {
       await page.mount(`<ds-brand-button color="${color}" icon='${SVG}'>Label</ds-brand-button>`)
