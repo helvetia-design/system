@@ -115,6 +115,7 @@ const TOOLTIP_HIDE_DELAY = 100
 const PAGE_STEP = 10
 const LIVE_DELAY = 500
 const POINT_BUDGET = 5000
+const BLOCK = 'ds-line-chart'
 const PALETTE = Array.from({ length: CHART_DEFAULT_COLORS.length }, (_, i) => `var(--_line-chart-color-${i + 1})`)
 
 interface FocusCell {
@@ -1818,6 +1819,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     return (
       <g key="timeline" transform={`translate(0,${timeline.top})`}>
         <ChartTimeline
+          block={BLOCK}
           width={model.plotWidth}
           height={timeline.height}
           startX={timeline.toX(start)}
@@ -1924,6 +1926,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                 <g transform={`translate(${model.plotLeft},${model.plotTop})`}>
                   {this.yAxis && (
                     <YAxis
+                      block={BLOCK}
                       ticks={model.yTicks}
                       plotWidth={model.plotWidth}
                       plotHeight={model.plotHeight}
@@ -1935,6 +1938,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
                   )}
                   {this.xAxis && (
                     <XAxis
+                      block={BLOCK}
                       ticks={model.xTicks}
                       angle={model.xAngle}
                       plotWidth={model.plotWidth}
@@ -2044,6 +2048,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
           </div>
           {showLegend && (
             <ChartLegend
+              block={BLOCK}
               title={this.getLegendTitle()}
               label={i18nChart[this.language].legend}
               entries={model.entries}
@@ -2055,6 +2060,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
           )}
           {roving && this.renderDataTable(model, chart.name)}
           <ChartTooltip
+            block={BLOCK}
             id={this.tooltipId}
             hidden={!tooltipContent}
             content={tooltipContent}

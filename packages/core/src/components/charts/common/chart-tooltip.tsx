@@ -20,6 +20,8 @@ export interface ChartTooltipContent {
 }
 
 export interface ChartTooltipProps {
+  /** BEM block of the chart that renders this part, for example `ds-line-chart`. */
+  block: string
   id: string
   hidden: boolean
   content?: ChartTooltipContent
@@ -32,6 +34,7 @@ export interface ChartTooltipProps {
 const renderLines = (text: string) => text.split('\n').map((line, index) => [index > 0 && <br />, line])
 
 export const ChartTooltip: FunctionalComponent<ChartTooltipProps> = ({
+  block,
   id,
   hidden,
   content,
@@ -43,7 +46,7 @@ export const ChartTooltip: FunctionalComponent<ChartTooltipProps> = ({
   <div
     id={id}
     part="tooltip"
-    class="ds-line-chart__tooltip"
+    class={`${block}__tooltip`}
     aria-hidden="true"
     hidden={hidden}
     ref={onRef}
@@ -51,13 +54,14 @@ export const ChartTooltip: FunctionalComponent<ChartTooltipProps> = ({
     onPointerLeave={onPointerLeave}
   >
     {content && content.custom !== undefined ? (
-      <p class="ds-line-chart__tooltip-title">{renderLines(content.custom)}</p>
+      <p class={`${block}__tooltip-title`}>{renderLines(content.custom)}</p>
     ) : (
       content && [
-        <p class="ds-line-chart__tooltip-title">{content.title}</p>,
+        <p class={`${block}__tooltip-title`}>{content.title}</p>,
         content.rows.map(row => (
-          <div class="ds-line-chart__tooltip-row">
+          <div class={`${block}__tooltip-row`}>
             <ChartSwatch
+              block={block}
               size={swatch}
               color={row.color}
               marker={row.marker}
