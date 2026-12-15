@@ -37,6 +37,9 @@ const TYPEAHEAD_RESET_MS = 500
 // ds-token-check: intentional — pointer intent delay, not a motion duration
 const SUBMENU_HOVER_DELAY_MS = 150
 
+// ds-token-check: intentional — gap passed to ds-popup's floating-ui offset, a number not a CSS value
+const TRIGGER_GAP_PX = 4
+
 // Native activation already turns Enter and Space into a click on these triggers, so handling
 // the key as well would open and immediately close the menu again.
 const SELF_ACTIVATING_TRIGGERS =
@@ -109,13 +112,6 @@ export class Menu implements DsComponentInterface {
   @Prop()
   @OneOf(MENU_PLACEMENTS)
   readonly placement: MenuPlacement = 'bottom-start'
-
-  /**
-   * Offset in pixels between the trigger element and the menu panel.
-   */
-  @Prop()
-  @Type('number')
-  readonly offset: number = 4
 
   /**
    * Accessible label for the menu (sets aria-label on the panel element).
@@ -478,7 +474,7 @@ export class Menu implements DsComponentInterface {
             backdropDismiss={!this.submenu}
             exportparts="panel: menu"
             label={this.label}
-            offset={this.submenu ? 0 : this.offset}
+            offset={this.submenu ? 0 : TRIGGER_GAP_PX}
             panelRole="menu"
             placement={this.submenu ? 'right-start' : this.placement}
           >

@@ -2152,11 +2152,6 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Offset in pixels between the trigger element and the menu panel.
-          * @default 4
-         */
-        "offset": number;
-        /**
           * If `true` the menu is open.
           * @default false
          */
@@ -7974,11 +7969,6 @@ declare namespace LocalJSX {
           * @default ''
          */
         "label"?: string;
-        /**
-          * Offset in pixels between the trigger element and the menu panel.
-          * @default 4
-         */
-        "offset"?: number;
         "onDsDidDismiss"?: (event: DsMenuCustomEvent<MenuDismissDetail>) => void;
         "onDsDidPresent"?: (event: DsMenuCustomEvent<MenuPresentDetail>) => void;
         "onDsWillDismiss"?: (event: DsMenuCustomEvent<MenuDismissDetail>) => void;
@@ -10636,7 +10626,6 @@ declare namespace LocalJSX {
     interface DsMenuAttributes {
         "open": boolean;
         "placement": MenuPlacement;
-        "offset": number;
         "label": string;
         "submenu": boolean;
     }
