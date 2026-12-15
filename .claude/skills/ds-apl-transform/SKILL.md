@@ -22,17 +22,27 @@ server.
 
 ### Plan
 
-1. gap — `ds-apl-gap`
-2. gate: decide every row and the names of the new API
-3. ticket draft
-4. gate: approve the ticket draft
+1. find the ticket
+2. gate: which ticket
+3. gap — `ds-apl-gap`
+4. gate: decide every row and the names of the new API
+5. ticket draft
+6. gate: approve the ticket draft
 
 ### Ship
 
-5. update the ticket
+7. update the ticket
 
 ## Notes
 
+- **find the ticket**: with a Jira key, `board.mjs set 1-2 skipped "key given"` and go to
+  **gap**. Without one,
+  search `GROUPTEHDS` with `searchJiraIssuesUsingJql`:
+  `project = GROUPTEHDS AND (text ~ "\"<apl-url>\"" OR summary ~ "<apl-name>")`. The full-text
+  index tokenizes URLs, so the name match is the safer one.
+- **Gate which ticket**: list every hit (key, title, status, URL), even a single one, and ask
+  which to use, or create a new one. Never pick a hit on your own: a wrong one gets its
+  description rewritten.
 - **Read the ticket first.** With a Jira key, read it before **gap** (`getJiraIssue`,
   `view: "evidence"`): its description holds the APL link, related tickets and extra asks, and
   every one of them becomes a row or a reference.
@@ -58,7 +68,7 @@ server.
     the issue back: a media `data-id` with an empty collection is expected.
   - Title and labels: `{ id: "summary" }` and `{ id: "labels" }`, as TICKET.md says.
   - Related tickets: `createJiraIssueLink` (`executeWrite`), `linkType: "Relates"`.
-  - No ticket yet: `createJiraIssue` in `GROUPTEHDS`, issue type Story.
+  - New ticket, chosen at **which ticket**: `createJiraIssue` in `GROUPTEHDS`, issue type Story.
   - Follow-up tickets only when the human asked for them at the draft.
   - Status last: `transitionJiraIssue` with `targetStatus: { name: "Analyzing" }`. The ticket
     flow is Entwurf (draft) → Analyzing (this run) → Bereit (ready, set by the team when the
