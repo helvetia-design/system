@@ -51,6 +51,7 @@ writes which files, and domain principles: `docs/agents/ds-rules.md`.
 | Push a component into Figma, resume a paused one | `ds-figma`                                       |
 | Retire public API (minor) / remove it (major)    | `ds-deprecate` / `ds-remove`                     |
 | Element marked on another site                   | `ds-recreate`                                    |
+| APL component into the DS, plan in Jira ticket   | `ds-apl-transform`                               |
 | Write a spec issue, build nothing                | `ds-spec`                                        |
 | Triage `needs-triage` issues                     | `ds-triage`                                      |
 | Review a PR / resolve its conflicts / fix its CI | `ds-review-pr` / `ds-rescue-pr` / `ds-ci-fix`    |

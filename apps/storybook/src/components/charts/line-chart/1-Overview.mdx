@@ -1,0 +1,83 @@
+import { Controls, Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  ComponentLead,
+  ComponentPublicMethods,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as LineChartStories from './line-chart.stories'
+import { LINE_CHART_DOC_CONFIG, getLineChartTabs } from './line-chart.doc-config'
+
+<Meta title="Components/Charts/Line-chart/Line-chart" name="Line-chart" />
+
+<Banner label={'Line-chart'} section={LINE_CHART_DOC_CONFIG.section} color={LINE_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={LineChartStories} tabs={getLineChartTabs('overview')} />
+
+<ComponentLead component="line-chart" />
+
+<CanvasWithCodePen of={LineChartStories.Basic} sourceState="shown" />
+
+<Controls of={LineChartStories.Basic} />
+
+## Data
+
+`data` is a list of series. Each series has a `name` and a `series` list of points. A point has a `name` (the x value), a `value` (the y value, or `null` for a gap) and optionally `min` and `max` for a range band.
+
+```ts
+const data = [
+  {
+    name: 'Motor',
+    series: [
+      { name: 2020, value: 358 },
+      { name: 2021, value: 372 },
+    ],
+  },
+]
+```
+
+Set `data` as a JavaScript property, or as a JSON string in the attribute. The attribute form works in plain HTML and in server-rendered markup. The same holds for `view`, `scheme`, `customColors`, `activeEntries`, `referenceLines`, `xAxisTicks` and `yAxisTicks`. Invalid JSON renders an empty chart and logs a message.
+
+```html
+<ds-line-chart
+  aria-label="Premium income per year in CHF million"
+  data='[{"name":"Motor","series":[{"name":2020,"value":358},{"name":2021,"value":372}]}]'
+></ds-line-chart>
+```
+
+Function props have no attribute form and are set through JavaScript: `tooltipFormatting`, `seriesTooltipFormatting`, `xAxisTickFormatting`, `yAxisTickFormatting`, and `customColors` when it is a function.
+
+### x scale
+
+`xScaleType` decides how x values are placed.
+
+- `auto` (default) reads the values. Dates are `time`, numbers are `linear`, anything else is `ordinal`.
+- `time` places points on a time axis. Only with `time` are ISO strings such as `"2025-01-31"` read as dates. Without it they stay text.
+- `linear` places numbers on a number axis.
+- `ordinal` spaces points evenly by name and hides the `timeline`.
+
+With `x-scale-type="time"`, a list of ISO dates becomes a time axis.
+
+<CanvasWithCodePen of={LineChartStories.TimeSeries} sourceState="shown" />
+
+### Size
+
+Without `view` the chart fills the width of its container and measures itself when the container resizes. The plot height is `--line-chart-height`. Legend, reset button and data table sit outside that height. `view="[600,400]"` fixes the plot size.
+
+### Time zone
+
+Time ticks, tick labels, timeline labels and the dates in the tooltip and the data table use the time zone of the runtime. Server-rendered output can change after hydration when the server and the browser use different zones. Date-only strings (`YYYY-MM-DD`) stay on the same day. Timestamps can shift.
+
+### Number format
+
+The data table, the accessible name of each data point and the tooltip format a value with the tooltip value format. `yAxisTickFormatting` shapes the axis ticks only, so a tick formatter may abbreviate ("1.2M") while the other places show the exact value.
+
+### Events
+
+`dsSelect` fires when a point or a legend entry is selected. `dsActivate` and `dsDeactivate` fire when a series gets or loses the highlight when the pointer is within the radius of one of its points, when a point has keyboard focus, or when a legend entry is hovered or focused. The Controls table lists them with their detail types.
+
+<ComponentPublicMethods component="line-chart" />
+
+<Footer />

@@ -415,6 +415,28 @@ test.describe('motion', () => {
   })
 })
 
+test.describe('inverted range', () => {
+  test('does not recurse when min is raised above max at runtime', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', m => m.type() === 'error' && errors.push(m.text()))
+    page.on('pageerror', e => errors.push(e.message))
+    await page.mount(`<ds-counter label="Label" min="0" max="10" value="5"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await counter.el.evaluate((el: HTMLDsCounterElement) => {
+      el.min = 20
+    })
+    await page.waitForChanges()
+    await counter.el.evaluate((el: HTMLDsCounterElement) => {
+      el.max = 30
+    })
+    await page.waitForChanges()
+
+    expect(errors).toEqual([])
+    await expect(counter.el).toHaveJSProperty('value', 20)
+  })
+})
+
 test.describe('native validation', () => {
   const mount = (page: DsPage, attrs: string, disabledFieldset = false) =>
     mountInForm(page, `<ds-counter name="field" label="Label" ${attrs}></ds-counter>`, { disabledFieldset })

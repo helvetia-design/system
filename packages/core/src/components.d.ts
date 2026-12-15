@@ -34,6 +34,8 @@ import { HintColor } from "./components/indicators/hint/hint.interfaces";
 import { IconColor, IconSize } from "./components/media/icon/icon.interfaces";
 import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 import { LabelSize } from "./components/forms/label/label.interfaces";
+import { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
+import { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 import { MenuDismissDetail, MenuFocusTarget, MenuItemSelectDetail, MenuPlacement, MenuPresentDetail } from "./components/overlays/menu/menu.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
@@ -87,6 +89,8 @@ export { HintColor } from "./components/indicators/hint/hint.interfaces";
 export { IconColor, IconSize } from "./components/media/icon/icon.interfaces";
 export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 export { LabelSize } from "./components/forms/label/label.interfaces";
+export { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
+export { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 export { MenuDismissDetail, MenuFocusTarget, MenuItemSelectDetail, MenuPlacement, MenuPresentDetail } from "./components/overlays/menu/menu.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
@@ -258,7 +262,7 @@ export namespace Components {
          */
         "addAlert": (alert: Alert) => Promise<string>;
         /**
-          * If `true`, alerts animate in and out.
+          * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
           * @default false
          */
         "animated": boolean;
@@ -1757,7 +1761,7 @@ export namespace Components {
          */
         "a11yLabel"?: string;
         /**
-          * The theme type of the button.
+          * The color of the icon.
          */
         "color"?: IconColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -2088,6 +2092,220 @@ export namespace Components {
           * @default false
          */
         "valid": boolean;
+    }
+    /**
+     * Line chart draws one or more series of values as lines on an x/y plot.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface DsLineChart {
+        /**
+          * Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.
+          * @default []
+         */
+        "activeEntries": ChartActiveEntry[] | string;
+        /**
+          * Reveals the lines with a short animation. Off on the server and under reduced motion.
+          * @default true
+         */
+        "animations": boolean;
+        /**
+          * Fits the y domain to the data instead of including zero.
+          * @default false
+         */
+        "autoScale": boolean;
+        "configChanged": (state: DsConfigState) => Promise<void>;
+        /**
+          * Curve that joins the points. Parameterized d3 curves have no equivalent.
+          * @default 'linear'
+         */
+        "curve": LineChartCurve;
+        /**
+          * Color per series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+         */
+        "customColors"?: ChartCustomColor[] | string | ((name: string) => string);
+        /**
+          * The data as a list of series, or as a JSON string when set through an attribute.
+          * @default []
+         */
+        "data": LineChartSeries[] | string;
+        /**
+          * Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.
+          * @default ''
+         */
+        "heading": string;
+        /**
+          * Defines the heading element. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
+        /**
+          * Shows the legend with one entry per series.
+          * @default false
+         */
+        "legend": boolean;
+        /**
+          * Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.
+          * @default 'below'
+         */
+        "legendPosition": LineChartLegendPosition;
+        /**
+          * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
+         */
+        "legendTitle"?: string;
+        /**
+          * When the point markers show: on every point (`always`), only at the hovered or focused x position (`hover`), or never (`none`). With `hover` and `none`, up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+          * @default 'always'
+         */
+        "markers": LineChartMarkers;
+        /**
+          * Maximum length of an x tick label when trimmed.
+          * @default 16
+         */
+        "maxXAxisTickLength": number;
+        /**
+          * Maximum length of a y tick label when trimmed.
+          * @default 16
+         */
+        "maxYAxisTickLength": number;
+        /**
+          * Opacity of the min/max band of points that carry `min` and `max`. Defaults to the Chart token.
+         */
+        "rangeFillOpacity"?: number;
+        /**
+          * Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.
+         */
+        "referenceLines"?: ChartReferenceLine[] | string;
+        /**
+          * Rotates x tick labels by 30 degrees when they overlap.
+          * @default true
+         */
+        "rotateXAxisTicks": boolean;
+        /**
+          * Rounds the domains to nice values, so an axis ends on a round tick at or above the data maximum. `'y'` rounds only the y axis, `true` rounds both axes and `false` keeps the raw data extent.
+          * @default 'y'
+         */
+        "roundDomains": boolean | 'y';
+        /**
+          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
+         */
+        "scheme"?: ChartColorScheme | string;
+        /**
+          * How the scheme colors map to the series. `ordinal` picks one color per series, `linear` interpolates across the series and `quantile` groups them.
+          * @default 'ordinal'
+         */
+        "schemeType": LineChartSchemeType;
+        /**
+          * Returns plain text for the tooltip that lists every series at one x position. Replaces the default content. JS property only.
+         */
+        "seriesTooltipFormatting"?: (context: ChartSeriesTooltipContext) => string;
+        /**
+          * Renders the data table open from the start. The toggle still opens and closes it.
+          * @default false
+         */
+        "showDataTable": boolean;
+        /**
+          * Draws horizontal grid lines at the y axis ticks.
+          * @default true
+         */
+        "showGridLines": boolean;
+        /**
+          * Shows the name of each reference line next to it.
+          * @default true
+         */
+        "showRefLabels": boolean;
+        /**
+          * Subheading below the heading.
+          * @default ''
+         */
+        "subheading": string;
+        /**
+          * Shows a timeline under the plot to zoom the x range. Hidden for an ordinal x scale.
+          * @default false
+         */
+        "timeline": boolean;
+        /**
+          * Turns the tooltip and the crosshair off.
+          * @default false
+         */
+        "tooltipDisabled": boolean;
+        /**
+          * Returns plain text for the tooltip of a single point. Replaces the default content. JS property only.
+         */
+        "tooltipFormatting"?: (context: ChartPointTooltipContext) => string;
+        /**
+          * Shortens x tick labels to `maxXAxisTickLength` characters.
+          * @default true
+         */
+        "trimXAxisTicks": boolean;
+        /**
+          * Shortens y tick labels to `maxYAxisTickLength` characters.
+          * @default true
+         */
+        "trimYAxisTicks": boolean;
+        /**
+          * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
+         */
+        "view"?: [number, number] | string;
+        /**
+          * Wraps x tick labels onto two lines when they overlap.
+          * @default false
+         */
+        "wrapTicks": boolean;
+        /**
+          * Shows the x axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "xAxis": boolean;
+        /**
+          * Text of the x axis label. Shows when the x axis is shown.
+         */
+        "xAxisLabel"?: string;
+        /**
+          * Formats x tick labels. JS property only.
+         */
+        "xAxisTickFormatting"?: ChartXFormatter;
+        /**
+          * Explicit x ticks as a list or a JSON string.
+         */
+        "xAxisTicks"?: ChartXValue[] | string;
+        /**
+          * Upper bound of the x domain.
+         */
+        "xScaleMax"?: number | string | Date;
+        /**
+          * Lower bound of the x domain.
+         */
+        "xScaleMin"?: number | string | Date;
+        /**
+          * Type of the x scale. `auto` infers it from the values: dates are time, numbers are linear, anything else is ordinal.
+          * @default 'auto'
+         */
+        "xScaleType": LineChartScaleType;
+        /**
+          * Shows the y axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "yAxis": boolean;
+        /**
+          * Text of the y axis label. Shows when the y axis is shown.
+         */
+        "yAxisLabel"?: string;
+        /**
+          * Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.
+         */
+        "yAxisTickFormatting"?: ChartYFormatter;
+        /**
+          * Explicit y ticks as a list or a JSON string.
+         */
+        "yAxisTicks"?: number[] | string;
+        /**
+          * Upper bound of the y domain.
+         */
+        "yScaleMax"?: number;
+        /**
+          * Lower bound of the y domain.
+         */
+        "yScaleMin"?: number;
     }
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
@@ -2525,7 +2743,7 @@ export namespace Components {
         "color": InputColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country.
+          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country. Only the picker is restricted: a typed, pasted or programmatic number from another country is kept as `value`. The application validates the country.
           * @default undefined
          */
         "countries": string | string[] | undefined;
@@ -2644,10 +2862,10 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Offset in pixels between the trigger element and the popup panel.
-          * @default 8
+          * Offset in pixels between the trigger element and the popup panel. Defaults to the `--ds-popup-offset` token when not set.
+          * @default undefined
          */
-        "offset": number;
+        "offset": number | undefined;
         /**
           * If `true` the popup is open.
           * @default false
@@ -4267,6 +4485,10 @@ export interface DsItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsItemElement;
 }
+export interface DsLineChartCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsLineChartElement;
+}
 export interface DsMenuCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsMenuElement;
@@ -4960,6 +5182,29 @@ declare global {
     var HTMLDsLabelElement: {
         prototype: HTMLDsLabelElement;
         new (): HTMLDsLabelElement;
+    };
+    interface HTMLDsLineChartElementEventMap {
+        "dsSelect": ChartSelectDetail;
+        "dsActivate": ChartActivateDetail;
+        "dsDeactivate": ChartActivateDetail;
+    }
+    /**
+     * Line chart draws one or more series of values as lines on an x/y plot.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface HTMLDsLineChartElement extends Components.DsLineChart, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsLineChartElementEventMap>(type: K, listener: (this: HTMLDsLineChartElement, ev: DsLineChartCustomEvent<HTMLDsLineChartElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsLineChartElementEventMap>(type: K, listener: (this: HTMLDsLineChartElement, ev: DsLineChartCustomEvent<HTMLDsLineChartElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsLineChartElement: {
+        prototype: HTMLDsLineChartElement;
+        new (): HTMLDsLineChartElement;
     };
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
@@ -5734,6 +5979,7 @@ declare global {
         "ds-input": HTMLDsInputElement;
         "ds-item": HTMLDsItemElement;
         "ds-label": HTMLDsLabelElement;
+        "ds-line-chart": HTMLDsLineChartElement;
         "ds-list": HTMLDsListElement;
         "ds-logo": HTMLDsLogoElement;
         "ds-menu": HTMLDsMenuElement;
@@ -5944,7 +6190,7 @@ declare namespace LocalJSX {
      */
     interface DsAlertContainer {
         /**
-          * If `true`, alerts animate in and out.
+          * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
           * @default false
          */
         "animated"?: boolean;
@@ -7563,7 +7809,7 @@ declare namespace LocalJSX {
          */
         "a11yLabel"?: string;
         /**
-          * The theme type of the button.
+          * The color of the icon.
          */
         "color"?: IconColor;
         /**
@@ -7911,6 +8157,231 @@ declare namespace LocalJSX {
           * @default false
          */
         "valid"?: boolean;
+    }
+    /**
+     * Line chart draws one or more series of values as lines on an x/y plot.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface DsLineChart {
+        /**
+          * Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.
+          * @default []
+         */
+        "activeEntries"?: ChartActiveEntry[] | string;
+        /**
+          * Reveals the lines with a short animation. Off on the server and under reduced motion.
+          * @default true
+         */
+        "animations"?: boolean;
+        /**
+          * Fits the y domain to the data instead of including zero.
+          * @default false
+         */
+        "autoScale"?: boolean;
+        /**
+          * Curve that joins the points. Parameterized d3 curves have no equivalent.
+          * @default 'linear'
+         */
+        "curve"?: LineChartCurve;
+        /**
+          * Color per series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+         */
+        "customColors"?: ChartCustomColor[] | string | ((name: string) => string);
+        /**
+          * The data as a list of series, or as a JSON string when set through an attribute.
+          * @default []
+         */
+        "data"?: LineChartSeries[] | string;
+        /**
+          * Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.
+          * @default ''
+         */
+        "heading"?: string;
+        /**
+          * Defines the heading element. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
+        /**
+          * Shows the legend with one entry per series.
+          * @default false
+         */
+        "legend"?: boolean;
+        /**
+          * Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.
+          * @default 'below'
+         */
+        "legendPosition"?: LineChartLegendPosition;
+        /**
+          * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
+         */
+        "legendTitle"?: string;
+        /**
+          * When the point markers show: on every point (`always`), only at the hovered or focused x position (`hover`), or never (`none`). With `hover` and `none`, up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+          * @default 'always'
+         */
+        "markers"?: LineChartMarkers;
+        /**
+          * Maximum length of an x tick label when trimmed.
+          * @default 16
+         */
+        "maxXAxisTickLength"?: number;
+        /**
+          * Maximum length of a y tick label when trimmed.
+          * @default 16
+         */
+        "maxYAxisTickLength"?: number;
+        /**
+          * Emits when a series gets highlighted: pointer hover on one of its points, keyboard focus on a point, or hover or focus on its legend entry.
+         */
+        "onDsActivate"?: (event: DsLineChartCustomEvent<ChartActivateDetail>) => void;
+        /**
+          * Emits when the highlight of a series ends.
+         */
+        "onDsDeactivate"?: (event: DsLineChartCustomEvent<ChartActivateDetail>) => void;
+        /**
+          * Emits when a point or a legend entry is selected.
+         */
+        "onDsSelect"?: (event: DsLineChartCustomEvent<ChartSelectDetail>) => void;
+        /**
+          * Opacity of the min/max band of points that carry `min` and `max`. Defaults to the Chart token.
+         */
+        "rangeFillOpacity"?: number;
+        /**
+          * Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.
+         */
+        "referenceLines"?: ChartReferenceLine[] | string;
+        /**
+          * Rotates x tick labels by 30 degrees when they overlap.
+          * @default true
+         */
+        "rotateXAxisTicks"?: boolean;
+        /**
+          * Rounds the domains to nice values, so an axis ends on a round tick at or above the data maximum. `'y'` rounds only the y axis, `true` rounds both axes and `false` keeps the raw data extent.
+          * @default 'y'
+         */
+        "roundDomains"?: boolean | 'y';
+        /**
+          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
+         */
+        "scheme"?: ChartColorScheme | string;
+        /**
+          * How the scheme colors map to the series. `ordinal` picks one color per series, `linear` interpolates across the series and `quantile` groups them.
+          * @default 'ordinal'
+         */
+        "schemeType"?: LineChartSchemeType;
+        /**
+          * Returns plain text for the tooltip that lists every series at one x position. Replaces the default content. JS property only.
+         */
+        "seriesTooltipFormatting"?: (context: ChartSeriesTooltipContext) => string;
+        /**
+          * Renders the data table open from the start. The toggle still opens and closes it.
+          * @default false
+         */
+        "showDataTable"?: boolean;
+        /**
+          * Draws horizontal grid lines at the y axis ticks.
+          * @default true
+         */
+        "showGridLines"?: boolean;
+        /**
+          * Shows the name of each reference line next to it.
+          * @default true
+         */
+        "showRefLabels"?: boolean;
+        /**
+          * Subheading below the heading.
+          * @default ''
+         */
+        "subheading"?: string;
+        /**
+          * Shows a timeline under the plot to zoom the x range. Hidden for an ordinal x scale.
+          * @default false
+         */
+        "timeline"?: boolean;
+        /**
+          * Turns the tooltip and the crosshair off.
+          * @default false
+         */
+        "tooltipDisabled"?: boolean;
+        /**
+          * Returns plain text for the tooltip of a single point. Replaces the default content. JS property only.
+         */
+        "tooltipFormatting"?: (context: ChartPointTooltipContext) => string;
+        /**
+          * Shortens x tick labels to `maxXAxisTickLength` characters.
+          * @default true
+         */
+        "trimXAxisTicks"?: boolean;
+        /**
+          * Shortens y tick labels to `maxYAxisTickLength` characters.
+          * @default true
+         */
+        "trimYAxisTicks"?: boolean;
+        /**
+          * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
+         */
+        "view"?: [number, number] | string;
+        /**
+          * Wraps x tick labels onto two lines when they overlap.
+          * @default false
+         */
+        "wrapTicks"?: boolean;
+        /**
+          * Shows the x axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "xAxis"?: boolean;
+        /**
+          * Text of the x axis label. Shows when the x axis is shown.
+         */
+        "xAxisLabel"?: string;
+        /**
+          * Formats x tick labels. JS property only.
+         */
+        "xAxisTickFormatting"?: ChartXFormatter;
+        /**
+          * Explicit x ticks as a list or a JSON string.
+         */
+        "xAxisTicks"?: ChartXValue[] | string;
+        /**
+          * Upper bound of the x domain.
+         */
+        "xScaleMax"?: number | string | Date;
+        /**
+          * Lower bound of the x domain.
+         */
+        "xScaleMin"?: number | string | Date;
+        /**
+          * Type of the x scale. `auto` infers it from the values: dates are time, numbers are linear, anything else is ordinal.
+          * @default 'auto'
+         */
+        "xScaleType"?: LineChartScaleType;
+        /**
+          * Shows the y axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "yAxis"?: boolean;
+        /**
+          * Text of the y axis label. Shows when the y axis is shown.
+         */
+        "yAxisLabel"?: string;
+        /**
+          * Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.
+         */
+        "yAxisTickFormatting"?: ChartYFormatter;
+        /**
+          * Explicit y ticks as a list or a JSON string.
+         */
+        "yAxisTicks"?: number[] | string;
+        /**
+          * Upper bound of the y domain.
+         */
+        "yScaleMax"?: number;
+        /**
+          * Lower bound of the y domain.
+         */
+        "yScaleMin"?: number;
     }
     /**
      * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
@@ -8353,7 +8824,7 @@ declare namespace LocalJSX {
          */
         "color"?: InputColor;
         /**
-          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country.
+          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country. Only the picker is restricted: a typed, pasted or programmatic number from another country is kept as `value`. The application validates the country.
           * @default undefined
          */
         "countries"?: string | string[] | undefined;
@@ -8479,10 +8950,10 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Offset in pixels between the trigger element and the popup panel.
-          * @default 8
+          * Offset in pixels between the trigger element and the popup panel. Defaults to the `--ds-popup-offset` token when not set.
+          * @default undefined
          */
-        "offset"?: number;
+        "offset"?: number | undefined;
         /**
           * Emitted after the popup is fully closed.
          */
@@ -10611,6 +11082,49 @@ declare namespace LocalJSX {
         "size": LabelSize;
         "valid": boolean;
     }
+    interface DsLineChartAttributes {
+        "heading": string;
+        "headingLevel": HeadingTag;
+        "subheading": string;
+        "data": LineChartSeries[] | string;
+        "view": [number, number] | string;
+        "xScaleType": LineChartScaleType;
+        "legend": boolean;
+        "legendTitle": string;
+        "legendPosition": LineChartLegendPosition;
+        "xAxis": boolean;
+        "yAxis": boolean;
+        "xAxisLabel": string;
+        "yAxisLabel": string;
+        "showDataTable": boolean;
+        "showGridLines": boolean;
+        "autoScale": boolean;
+        "roundDomains": string;
+        "xScaleMin": string;
+        "xScaleMax": string;
+        "yScaleMin": number;
+        "yScaleMax": number;
+        "trimXAxisTicks": boolean;
+        "trimYAxisTicks": boolean;
+        "maxXAxisTickLength": number;
+        "maxYAxisTickLength": number;
+        "rotateXAxisTicks": boolean;
+        "wrapTicks": boolean;
+        "xAxisTicks": ChartXValue[] | string;
+        "yAxisTicks": number[] | string;
+        "scheme": ChartColorScheme | string;
+        "schemeType": LineChartSchemeType;
+        "customColors": ChartCustomColor[] | string | ((name: string) => string);
+        "timeline": boolean;
+        "animations": boolean;
+        "tooltipDisabled": boolean;
+        "activeEntries": ChartActiveEntry[] | string;
+        "curve": LineChartCurve;
+        "markers": LineChartMarkers;
+        "referenceLines": ChartReferenceLine[] | string;
+        "showRefLabels": boolean;
+        "rangeFillOpacity": number;
+    }
     interface DsListAttributes {
         "inverted": boolean;
         "ordered": boolean;
@@ -10708,7 +11222,7 @@ declare namespace LocalJSX {
     interface DsPopupAttributes {
         "open": boolean;
         "placement": PopupPlacement;
-        "offset": number;
+        "offset": number | undefined;
         "panelRole": PopupRole;
         "closable": boolean;
         "backdropDismiss": boolean;
@@ -11072,6 +11586,7 @@ declare namespace LocalJSX {
         "ds-input": Omit<DsInput, keyof DsInputAttributes> & { [K in keyof DsInput & keyof DsInputAttributes]?: DsInput[K] } & { [K in keyof DsInput & keyof DsInputAttributes as `attr:${K}`]?: DsInputAttributes[K] } & { [K in keyof DsInput & keyof DsInputAttributes as `prop:${K}`]?: DsInput[K] };
         "ds-item": Omit<DsItem, keyof DsItemAttributes> & { [K in keyof DsItem & keyof DsItemAttributes]?: DsItem[K] } & { [K in keyof DsItem & keyof DsItemAttributes as `attr:${K}`]?: DsItemAttributes[K] } & { [K in keyof DsItem & keyof DsItemAttributes as `prop:${K}`]?: DsItem[K] };
         "ds-label": Omit<DsLabel, keyof DsLabelAttributes> & { [K in keyof DsLabel & keyof DsLabelAttributes]?: DsLabel[K] } & { [K in keyof DsLabel & keyof DsLabelAttributes as `attr:${K}`]?: DsLabelAttributes[K] } & { [K in keyof DsLabel & keyof DsLabelAttributes as `prop:${K}`]?: DsLabel[K] };
+        "ds-line-chart": Omit<DsLineChart, keyof DsLineChartAttributes> & { [K in keyof DsLineChart & keyof DsLineChartAttributes]?: DsLineChart[K] } & { [K in keyof DsLineChart & keyof DsLineChartAttributes as `attr:${K}`]?: DsLineChartAttributes[K] } & { [K in keyof DsLineChart & keyof DsLineChartAttributes as `prop:${K}`]?: DsLineChart[K] };
         "ds-list": Omit<DsList, keyof DsListAttributes> & { [K in keyof DsList & keyof DsListAttributes]?: DsList[K] } & { [K in keyof DsList & keyof DsListAttributes as `attr:${K}`]?: DsListAttributes[K] } & { [K in keyof DsList & keyof DsListAttributes as `prop:${K}`]?: DsList[K] };
         "ds-logo": Omit<DsLogo, keyof DsLogoAttributes> & { [K in keyof DsLogo & keyof DsLogoAttributes]?: DsLogo[K] } & { [K in keyof DsLogo & keyof DsLogoAttributes as `attr:${K}`]?: DsLogoAttributes[K] } & { [K in keyof DsLogo & keyof DsLogoAttributes as `prop:${K}`]?: DsLogo[K] };
         "ds-menu": Omit<DsMenu, keyof DsMenuAttributes> & { [K in keyof DsMenu & keyof DsMenuAttributes]?: DsMenu[K] } & { [K in keyof DsMenu & keyof DsMenuAttributes as `attr:${K}`]?: DsMenuAttributes[K] } & { [K in keyof DsMenu & keyof DsMenuAttributes as `prop:${K}`]?: DsMenu[K] };
@@ -11298,6 +11813,11 @@ declare module "@stencil/core" {
              * Label renders a semantic HTML label element for form inputs with optional required indicator and customizable styling.
              */
             "ds-label": LocalJSX.IntrinsicElements["ds-label"] & JSXBase.HTMLAttributes<HTMLDsLabelElement>;
+            /**
+             * Line chart draws one or more series of values as lines on an x/y plot.
+             * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+             */
+            "ds-line-chart": LocalJSX.IntrinsicElements["ds-line-chart"] & JSXBase.HTMLAttributes<HTMLDsLineChartElement>;
             /**
              * List renders semantic HTML list elements (ordered or unordered) for grouping related items.
              * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface. Cascades to descendant ds-item and ds-accordion-list elements.

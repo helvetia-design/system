@@ -51,6 +51,10 @@ Give the field a starting country with `initialCountry` so users are not staring
 
 When the product only serves a few markets, pass `countries` so the picker does not list every territory.
 
+`countries` restricts the picker, not the value. A user can still type or paste a number from another country, such as
+`+49 30 123456` with `countries="CH"`, and the field submits it. Check the country in the application and set
+`invalid` when it is not accepted.
+
 <UsageExamples
   items={[
     {

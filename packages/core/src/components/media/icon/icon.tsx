@@ -76,7 +76,7 @@ export class Icon implements DsComponentInterface, DsConfigObserver {
   readonly size?: IconSize
 
   /**
-   * The theme type of the button.
+   * The color of the icon.
    */
   @Prop()
   @OneOf(ICON_COLORS)

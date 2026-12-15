@@ -600,9 +600,99 @@ async function renderDemo(style: DemoStyle, mode: DemoMode, repeat: number): Pro
   return shell(title, html ?? '')
 }
 
+const CHART_DATA = JSON.stringify([
+  {
+    name: 'Revenue',
+    series: [
+      { name: '2026-01-01', value: 120 },
+      { name: '2026-02-01', value: 180 },
+      { name: '2026-03-01', value: 150 },
+      { name: '2026-04-01', value: 210 },
+    ],
+  },
+  {
+    name: 'Costs',
+    series: [
+      { name: '2026-01-01', value: 90 },
+      { name: '2026-02-01', value: 110 },
+      { name: '2026-03-01', value: 100 },
+      { name: '2026-04-01', value: 130 },
+    ],
+  },
+])
+
+const chartSelectionScript = `
+  <script>
+    document.querySelectorAll('ds-line-chart').forEach(chart =>
+      chart.addEventListener('dsSelect', event => {
+        document.querySelector('[data-testid="chart-selection"]').textContent = 'Chart selection: ' + event.detail.series
+      }),
+    )
+  </script>`
+
+const chartDocument = (title: string, body: string) => `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${title}</title>
+    <link rel="stylesheet" href="/assets/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/design-system.min.css" />
+  </head>
+  <body>
+    ${body}
+    <script type="module" src="/assets/design-system/design-system.esm.js"></script>
+    ${chartSelectionScript}
+  </body>
+</html>
+`
+
+const chartFragment = (mode: string) => `
+  <ds-root>
+    <main class="ds-container mt-base">
+      <h1 class="ds-heading">Line chart: ${mode}</h1>
+      <nav><a href="/chart">SSR</a> · <a href="/chart-csr">CSR</a></nav>
+      <p data-testid="chart-selection">Chart selection: none</p>
+      <ds-line-chart
+        data-testid="line-chart"
+        heading="Revenue and costs"
+        subheading="${mode}"
+        data='${CHART_DATA}'
+        legend
+        timeline
+        x-axis-label="Month"
+        y-axis-label="CHF"
+      ></ds-line-chart>
+      <ds-line-chart
+        data-testid="line-chart-fixed"
+        heading="Fixed size, right legend"
+        data='${CHART_DATA}'
+        view="[480, 280]"
+        legend
+        legend-position="right"
+        curve="step"
+        show-data-table
+      ></ds-line-chart>
+    </main>
+  </ds-root>
+`
+
 const app = express()
 
 app.use(compression())
+
+app.get('/chart', async (_req, res) => {
+  const { html } = await renderToString(chartFragment('plain JS, SSR + hydration'), {
+    fullDocument: false,
+    prettyHtml: true,
+    serializeShadowRoot: 'declarative-shadow-dom',
+  })
+  res.type('html').send(chartDocument('Line chart SSR', html ?? ''))
+})
+
+app.get('/chart-csr', (_req, res) => {
+  res.type('html').send(chartDocument('Line chart CSR', chartFragment('plain JS, client only')))
+})
 
 app.get('/', async (_req, res) => {
   res.type('html').send(await renderPage())

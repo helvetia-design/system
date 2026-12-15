@@ -8,6 +8,22 @@ import {
 } from '@helvetia-design/core'
 
 const BRAND_LINK_ID = 'brand-theme-stylesheet'
+const PRELOAD_RELOAD_KEY = 'ds-preload-error-reload'
+
+// Each deploy replaces every hashed chunk, so a tab opened before it gets a 404 on the next lazy
+// story import. Reload the whole page once to pick up the new build; the time check stops a reload
+// loop when a chunk is really broken, and the error page shows instead.
+window.addEventListener('vite:preloadError', event => {
+  const lastReload = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY))
+  if (Date.now() - lastReload < 60_000) return
+  sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()))
+  event.preventDefault()
+  try {
+    window.top!.location.reload()
+  } catch {
+    window.location.reload()
+  }
+})
 
 // The language toolbar (see addons/language.addon.tsx) lets you preview every translation the
 // design system ships, but components reject any language outside `config.allowedLanguages`
@@ -118,6 +134,8 @@ const preview: Preview = {
           [
             'Overview',
             'Actions',
+            ['Overview'],
+            'Charts',
             ['Overview'],
             'Forms',
             ['Overview'],

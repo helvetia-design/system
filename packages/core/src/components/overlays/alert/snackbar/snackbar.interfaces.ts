@@ -8,7 +8,7 @@ export interface SnackbarCustomEvent<T> extends CustomEvent<T> {
   target: HTMLDsSnackbarElement
 }
 
-export type SnackbarCloseClickDetail = MouseEvent
+export type SnackbarCloseClickDetail = void
 export type SnackbarCloseClick = SnackbarCustomEvent<SnackbarCloseClickDetail>
 
 export type SnackbarActionClickDetail = MouseEvent

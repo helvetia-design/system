@@ -26,6 +26,7 @@
     "obsidian@obsidian-skills": false
   },
   "skillOverrides": {
+    "ds-apl-transform": "name-only",
     "ds-audit-component": "name-only",
     "ds-ci-fix": "name-only",
     "ds-deprecate": "name-only",
