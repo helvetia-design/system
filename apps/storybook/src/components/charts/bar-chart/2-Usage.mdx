@@ -1,0 +1,143 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  Footer,
+  UsageExamples,
+} from '../../../../.storybook/blocks'
+import * as BarChartStories from './bar-chart.stories'
+import { BAR_CHART_DOC_CONFIG, getBarChartTabs } from './bar-chart.doc-config'
+
+<Meta title="Components/Charts/Bar-chart/Usage" name="Usage" />
+<Banner label={'Usage'} section={BAR_CHART_DOC_CONFIG.section} color={BAR_CHART_DOC_CONFIG.color} />
+<BannerTabs of={BarChartStories} tabs={getBarChartTabs('usage')} />
+
+## When to Use
+
+- Compare the value of a few categories, such as countries, products or regions
+- Show a ranking when the bars are sorted by value before they reach the chart
+- Show positive and negative results of the same measure side by side
+
+## When NOT to Use
+
+- To show a change over an ordered axis, such as years or months. Use `ds-line-chart`
+- For a share of a whole. Use a table or a chart with one value
+- For more than 50 bars. Above that the bars get too thin and the axis hides labels. Group the data first
+- For a single number or a status. Use `ds-badge` or `ds-progress-bar`
+- Without an accessible name. Every chart needs `aria-label`, `aria-labelledby` or `heading`
+
+## Structure
+
+Give the chart a `heading` that says what it compares, and a `subheading` for the unit or the period. Both axes show by default. Hide one with `x-axis="false"` or `y-axis="false"`. Axis labels (`xAxisLabel`, `yAxisLabel`) show when the axis is on and belong on charts whose unit is not clear from the heading.
+
+The chart draws the bars in the order of `data`. Sort the list before it reaches the chart when the order carries meaning.
+
+Turn on `legend` to list the bars beside the plot. The legend sits below the chart by default, with the title "Legend". Use `legendPosition="right"` for a legend beside the plot, and `legendTitle=""` to hide the title.
+
+Open the data table by default (`showDataTable`) when the exact values matter to the reader.
+
+## Do's and Don'ts
+
+### Color
+
+The bars take the colors of the chart palette in order. Color alone must not carry the meaning of a bar, so name each bar on its axis or in the legend. Keep the default palette unless a brand rule asks for another.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Sorted bars with a heading',
+      content: (
+        <ds-bar-chart
+          heading="Population by country"
+          subheading="In million"
+          data='[{"name":"USA","value":311},{"name":"Germany","value":83},{"name":"France","value":65}]'
+        ></ds-bar-chart>
+      ),
+      description: 'The bars are sorted by value, and the heading names the chart and its unit.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Unsorted bars without a name',
+      content: (
+        <ds-bar-chart data='[{"name":"Germany","value":83},{"name":"France","value":65},{"name":"USA","value":311}]'></ds-bar-chart>
+      ),
+      description: 'The chart has no accessible name and the order of the bars hides the ranking.',
+    },
+  ]}
+/>
+
+### Name
+
+A chart without a name is announced as "Bar chart" and logs a warning once.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Heading that names the chart',
+      content: (
+        <ds-bar-chart
+          heading="Population by country"
+          subheading="In million"
+          data='[{"name":"Germany","value":83},{"name":"USA","value":311},{"name":"France","value":65}]'
+        ></ds-bar-chart>
+      ),
+      description: 'The heading is visible and also names the chart for assistive technology.',
+    },
+  ]}
+/>
+
+### Value axis
+
+The value axis always includes zero. Bars of large values look equal when the difference is small. Show the values with `showDataLabel` or in the data table.
+
+## Coming from the Angular pattern library
+
+The `ux-ng-bar-chart` component wraps the ngx-charts bar charts. `ds-bar-chart` covers the same use cases with one element. Orientation is the `orientation` prop, where ngx-charts and the wrapper use two components (`bar-vertical` and `bar-horizontal`). The data shape `[{ name, value }]` is the same.
+
+The table lists each wrapper input and its counterpart. Rows marked "not supported" have no counterpart in `ds-bar-chart`.
+
+| Angular input | `ds-bar-chart` | Notes |
+| --- | --- | --- |
+| `results` | `data` | Same `{ name, value }` items. Property or JSON attribute. |
+| `view` | `view` | Attribute form `view="[400,240]"`. |
+| `orientation` (two components) | `orientation` | `vertical` (default) or `horizontal`. |
+| `scheme` | `scheme` | Takes `{ domain: [...] }` only. Named schemes such as `vivid` are not supported. |
+| `customColors` | `customColors` | List of `{ name, value }`, JSON string, or function (JavaScript only). |
+| `legend` | `legend` | Default `false`. |
+| `legendTitle` | `legendTitle` | Default is the translated "Legend". An empty string hides the title. |
+| `legendPosition` | `legendPosition` | Default `below`. The pattern library demo sets `right`. |
+| `xAxis` | `xAxis` | Default `true`. |
+| `yAxis` | `yAxis` | Default `true`. |
+| `showXAxisLabel` | not supported | The label shows when `xAxisLabel` is set and the x axis is shown. |
+| `xAxisLabel` | `xAxisLabel` | Names the bottom axis in both orientations. |
+| `showYAxisLabel` | not supported | The label shows when `yAxisLabel` is set and the y axis is shown. |
+| `yAxisLabel` | `yAxisLabel` | Names the left axis in both orientations. |
+| `showGridLines` | `showGridLines` | Default `true`. Needs the value axis shown. |
+| `showDataLabel` | `showDataLabel` | Default `false`. |
+| `dataLabelFormatting` | `dataLabelFormatting` | JavaScript property only. |
+| `roundDomains` | `roundDomains` | Boolean, default `true`. Rounds the value axis. |
+| `yScaleMax` | `scaleMax` | Upper bound of the value axis, in both orientations. |
+| `xScaleMax` | `scaleMax` | The same prop. For horizontal bars the value axis is the x axis. |
+| `autoScale` | not supported | The value axis always includes zero. `scaleMax` sets its end. |
+| `trimXAxisTicks` | `trimXAxisTicks` | Default `true`. |
+| `trimYAxisTicks` | `trimYAxisTicks` | Default `true`. |
+| `maxXAxisTickLength` | `maxXAxisTickLength` | Default `16`. |
+| `maxYAxisTickLength` | `maxYAxisTickLength` | Default `16`. |
+| `rotateXAxisTicks` | `rotateXAxisTicks` | Default `true`. Rotates the labels by 30 degrees when they overlap. |
+| `wrapTicks` | `wrapTicks` | Default `false`. Wraps the labels onto two lines when they overlap. |
+| `xAxisTickFormatting` | `xAxisTickFormatting` | JavaScript property only. |
+| `yAxisTickFormatting` | `yAxisTickFormatting` | JavaScript property only. |
+| `animations` | `animations` | Default `true`. Off on the server and under reduced motion. |
+| `tooltipDisabled` | `tooltipDisabled` | Default `false`. |
+| `activeEntries` | `activeEntries` | List of `{ name }`, or JSON string. |
+| `select` (output) | `dsSelect` | Detail `{ source: 'bar', name, value }` or `{ source: 'legend', name }`. |
+| `activate` (output) | `dsActivate` | Detail `{ value, entries }`. |
+| `deactivate` (output) | `dsDeactivate` | Detail `{ value, entries }`. |
+
+The `ds-bar-chart` props with no wrapper input are `heading`, `headingLevel`, `subheading`, `showDataTable` and `tooltipFormatting`.
+
+The chart uses the DS chart palette for its colors. `scheme` and `customColors` replace the palette. The pattern library demo colors (`#00818f`, `#8861a9`, `#c31622`) are a `scheme` value, not a default of the chart.
+
+<Footer />

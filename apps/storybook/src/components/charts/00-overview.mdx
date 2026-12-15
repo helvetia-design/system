@@ -28,4 +28,17 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
       data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]},{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]}]'
     ></ds-line-chart>
   </GridComponent>
+  <GridComponent
+    scale="0.7"
+    fullwidth
+    label="Bar-chart"
+    component="bar-chart"
+    pageTitle="Components/Charts/Bar-chart"
+  >
+    <ds-bar-chart
+      aria-label="Population by country in million"
+      view="[480,260]"
+      data='[{"name":"Germany","value":83},{"name":"USA","value":311},{"name":"France","value":65}]'
+    ></ds-bar-chart>
+  </GridComponent>
 </GridComponents>

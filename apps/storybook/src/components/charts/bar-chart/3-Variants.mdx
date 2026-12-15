@@ -1,0 +1,173 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  Footer,
+  StoryHeading,
+} from '../../../../.storybook/blocks'
+import * as BarChartStories from './bar-chart.stories'
+import { BAR_CHART_DOC_CONFIG, getBarChartTabs } from './bar-chart.doc-config'
+
+<Meta title="Components/Charts/Bar-chart/Variants/Overview" name="Overview" />
+
+<StoryHeading of={BarChartStories.Basic} hidden></StoryHeading>
+
+<Banner label={'Variants'} section={BAR_CHART_DOC_CONFIG.section} color={BAR_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={BarChartStories} tabs={getBarChartTabs('variants')} />
+
+{/* STORIES */}
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.Basic}></StoryHeading>
+
+Vertical bars with the categories on the x axis, the value axis on the left, grid lines and both axes.
+
+<CanvasWithCodePen of={BarChartStories.Basic} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.Horizontal}></StoryHeading>
+
+`orientation="horizontal"` lays the bars down. The categories sit on the y axis, and the bars grow from the left.
+
+<CanvasWithCodePen of={BarChartStories.Horizontal} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.Heading}></StoryHeading>
+
+`heading` and `subheading` render above the chart. `headingLevel` (default `h2`) sets the element and never the size. Without `aria-label` or `aria-labelledby`, the heading names the chart.
+
+<CanvasWithCodePen of={BarChartStories.Heading} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.LegendRight}></StoryHeading>
+
+`legendPosition="right"` puts the legend beside the plot. Below 30rem host width the legend moves below. `legendTitle` replaces the default title "Legend", and an empty `legendTitle` hides it.
+
+<CanvasWithCodePen of={BarChartStories.LegendRight} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.LegendBelow}></StoryHeading>
+
+`legend` lists one entry per bar, with a square color swatch and the category name. The default position is `below`. Hovering or focusing an entry highlights its bar, and a click selects it.
+
+<CanvasWithCodePen of={BarChartStories.LegendBelow} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.DataLabels}></StoryHeading>
+
+`showDataLabel` prints the value at the end of each bar. `dataLabelFormatting` formats that value and is a JavaScript property.
+
+<CanvasWithCodePen of={BarChartStories.DataLabels} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.AxisLabels}></StoryHeading>
+
+A set `xAxisLabel` or `yAxisLabel` shows when its axis is on. The x axis label names the bottom axis in both orientations, and the y axis label names the left axis.
+
+<CanvasWithCodePen of={BarChartStories.AxisLabels} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.WithoutGridLines}></StoryHeading>
+
+`showGridLines="false"` removes the grid lines and keeps the tick labels. Grid lines need the value axis to be shown.
+
+<CanvasWithCodePen of={BarChartStories.WithoutGridLines} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.WithoutAxes}></StoryHeading>
+
+`xAxis="false"` and `yAxis="false"` hide the axes and their tick labels. The bars and the legend stay.
+
+<CanvasWithCodePen of={BarChartStories.WithoutAxes} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.NegativeValues}></StoryHeading>
+
+A negative value grows from the zero line to the other side of the plot. The value axis always includes zero.
+
+<CanvasWithCodePen of={BarChartStories.NegativeValues} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.ScaleMax}></StoryHeading>
+
+`scaleMax` sets the upper bound of the value axis, in both orientations. Bars with a larger value end at the edge of the plot.
+
+<CanvasWithCodePen of={BarChartStories.ScaleMax} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.CustomScheme}></StoryHeading>
+
+`scheme` with a `domain` list replaces the palette. The bars take the colors in order.
+
+<CanvasWithCodePen of={BarChartStories.CustomScheme} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.CustomColors}></StoryHeading>
+
+`customColors` replaces the color of the named bar only. The other bars keep their palette color.
+
+<CanvasWithCodePen of={BarChartStories.CustomColors} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.ActiveEntries}></StoryHeading>
+
+`activeEntries` highlights the named bars from outside. The other bars get the inactive opacity. Hovering a legend entry replaces the list until the prop changes again.
+
+<CanvasWithCodePen of={BarChartStories.ActiveEntries} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.TooltipFormatting}></StoryHeading>
+
+`tooltipFormatting` replaces the default content of the tooltip. It is a JavaScript property and returns plain text. It also replaces the accessible name of each bar's grid cell. `tooltipDisabled` turns the tooltip off and keeps the highlight.
+
+<CanvasWithCodePen of={BarChartStories.TooltipFormatting} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.DataTable}></StoryHeading>
+
+The data table sits behind a "Data table" button and is closed by default. `showDataTable` opens it from the start, also in server-rendered markup.
+
+<CanvasWithCodePen of={BarChartStories.DataTable} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.FixedSize}></StoryHeading>
+
+`view="[400,240]"` fixes the plot size. Without `view` the chart fills its container.
+
+<CanvasWithCodePen of={BarChartStories.FixedSize} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.LongLabels}></StoryHeading>
+
+`trimXAxisTicks` shortens the x tick labels to `maxXAxisTickLength` characters, and `trimYAxisTicks` does the same for the y tick labels. Both are on by default, and the limit is 16 characters.
+
+<CanvasWithCodePen of={BarChartStories.LongLabels} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.NoData}></StoryHeading>
+
+An empty `data` list renders a chart without bars. The chart has no focusable cell and says that there is no data.
+
+<CanvasWithCodePen of={BarChartStories.NoData} sourceState="shown" />
+
+<Footer />
