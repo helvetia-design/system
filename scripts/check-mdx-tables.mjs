@@ -41,7 +41,9 @@ export const fix = source => {
   if (!tables.length) return source
   const lines = source.split('\n')
   for (const { start, end } of tables.reverse()) {
-    const body = lines.slice(start, end).map(l => l.trimStart().replace(/`/g, '\\`').replace(/\$\{/g, '\\${'))
+    const body = lines
+      .slice(start, end)
+      .map(l => l.trimStart().replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${'))
     lines.splice(start, end - start, '<Markdown>', '  {`', ...body, '`}', '</Markdown>')
   }
   let out = lines.join('\n')
