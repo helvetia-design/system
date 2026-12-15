@@ -1,6 +1,11 @@
-import { isValidElement, type ReactElement } from 'react'
-import { describe, expect, test } from 'vitest'
-import { asOpaqueSsrMarkup, serializeJsonProps } from './ssr-create-component'
+import { createElement, isValidElement, type ReactElement } from 'react'
+import { describe, expect, test, vi } from 'vitest'
+import { asOpaqueSsrMarkup, createComponent, serializeJsonProps } from './ssr-create-component'
+
+vi.mock('@stencil/react-output-target/ssr', () => ({
+  createComponent: (options: { tagName: string }) => (props: Record<string, unknown>) =>
+    createElement(options.tagName, { 'data-props': JSON.stringify(props) }),
+}))
 
 describe('asOpaqueSsrMarkup', () => {
   test('wraps host markup so React does not reconcile declarative shadow DOM', () => {
@@ -20,6 +25,20 @@ describe('asOpaqueSsrMarkup', () => {
     expect(element.props.style).toEqual({ display: 'contents' })
     expect(element.props.dangerouslySetInnerHTML).toEqual({ __html: html })
     expect(element.props.children).toBeUndefined()
+  })
+})
+
+describe('createComponent', () => {
+  test('passes the props to the Stencil component as JSON attributes', async () => {
+    type Options = Parameters<typeof createComponent>[0]
+    const LineChart = createComponent({ tagName: 'ds-line-chart' } as Options)
+
+    const element = (await LineChart({ data: [{ name: 'Revenue', series: [] }] })) as ReactElement<{
+      dangerouslySetInnerHTML: { __html: string }
+    }>
+    const attribute = /data-props="([^"]*)"/.exec(element.props.dangerouslySetInnerHTML.__html)?.[1] ?? ''
+
+    expect(JSON.parse(attribute.replaceAll('&quot;', '"'))).toEqual({ data: '[{"name":"Revenue","series":[]}]' })
   })
 })
 

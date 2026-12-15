@@ -9,6 +9,7 @@ import {
   sortSeriesByX,
 } from '../chart.scales'
 import { toXValue } from '../chart.props'
+import { clampSelection, panSelection } from '../chart-timeline'
 import type { ChartDataItem } from '../chart.interfaces'
 
 describe('x scale inference', () => {
@@ -117,5 +118,25 @@ describe('large data', () => {
     const series = [{ name: 'A', series: big.map(value => ({ name: value, value })) }]
     expect(getYDomain(series, { autoScale: true })).toEqual([0, 299_999])
     expect(buildXScale('linear', big, 100).domain()).toEqual([0, 299_999])
+  })
+})
+
+describe('timeline selection', () => {
+  it('moves one handle and stops it at the bound', () => {
+    expect(clampSelection([2, 8], 'start', 4, [0, 10])).toEqual([4, 8])
+    expect(clampSelection([2, 8], 'start', -5, [0, 10])).toEqual([0, 8])
+    expect(clampSelection([2, 8], 'end', 6, [0, 10])).toEqual([2, 6])
+    expect(clampSelection([2, 8], 'end', 15, [0, 10])).toEqual([2, 10])
+  })
+
+  it('never lets a handle cross the other one', () => {
+    expect(clampSelection([2, 8], 'start', 9, [0, 10])).toEqual([8, 8])
+    expect(clampSelection([2, 8], 'end', 1, [0, 10])).toEqual([2, 2])
+  })
+
+  it('pans both edges and keeps the width at the bounds', () => {
+    expect(panSelection([2, 5], 3, [0, 10])).toEqual([5, 8])
+    expect(panSelection([2, 5], 20, [0, 10])).toEqual([7, 10])
+    expect(panSelection([2, 5], -20, [0, 10])).toEqual([0, 3])
   })
 })

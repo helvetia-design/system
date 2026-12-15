@@ -166,6 +166,38 @@ describe('buildLineChartModel', () => {
   })
 })
 
+describe('value scheme', () => {
+  const scheme = { domain: ['#111111', '#222222'] }
+
+  it('has no gradient and puts every stop at offset 0 when all values are equal', () => {
+    const results: ChartSeries[] = [{ name: 'A', series: [1, 2, 3].map(name => ({ name, value: 5 })) }]
+
+    for (const schemeType of ['linear', 'quantile'] as const) {
+      const { valueColor } = buildLineChartModel(input({ results, schemeType, scheme }))
+
+      expect(valueColor?.gradientId).toBeUndefined()
+      expect(valueColor?.domain).toEqual([5, 5])
+      expect(valueColor?.stops.every(stop => stop.offset === 0)).toBe(true)
+    }
+  })
+
+  it('spreads the stops over the value domain', () => {
+    const { valueColor } = buildLineChartModel(input({ schemeType: 'linear', scheme }))
+
+    expect(valueColor?.gradientId).toBe('gradient')
+    expect(valueColor?.stops).toEqual([
+      { offset: 0, color: '#111111' },
+      { offset: 1, color: '#222222' },
+    ])
+  })
+
+  it('is undefined when no value is finite', () => {
+    const results: ChartSeries[] = [{ name: 'A', series: [1, 2].map(name => ({ name, value: null })) }]
+
+    expect(buildLineChartModel(input({ results, schemeType: 'linear', scheme })).valueColor).toBeUndefined()
+  })
+})
+
 describe('sameModelInput', () => {
   it('matches equal inputs and catches any changed key', () => {
     const base = input()

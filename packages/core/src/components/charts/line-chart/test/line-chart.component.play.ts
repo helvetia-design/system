@@ -424,7 +424,7 @@ test.describe('timeline', () => {
       `<ds-line-chart timeline style="--line-chart-height: 400px; --line-chart-timeline-height: 96px" data='${JSON.stringify(TWO_SERIES)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const track = chart.el.locator('.ds-line-chart__timeline-track')
+    const track = chart.timelineTrack
     await expect(track).toHaveCount(1)
     await expect.poll(async () => (await track.boundingBox())!.height).toBeGreaterThan(95)
   })
@@ -1732,7 +1732,7 @@ test.describe('interaction and data handling', () => {
   test('dragging a handle keeps the grab offset', async ({ page }) => {
     await page.mount(mountTwoSeries('timeline'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const track = (await chart.el.locator('.ds-line-chart__timeline-track').boundingBox())!
+    const track = (await chart.timelineTrack.boundingBox())!
     const thumb = (await chart.timelineHandle('start').boundingBox())!
     const y = thumb.y + thumb.height / 2
     const startX = thumb.x + thumb.width / 2
@@ -2506,6 +2506,24 @@ test.describe('pointer events', () => {
     expect(deactivate.length).toBe(0)
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-active/)
   })
+
+  test('a series in activeEntries stays active after the pointer or the focus leaves its legend entry', async ({
+    page,
+  }) => {
+    await page.mount(mountTwoSeries(`legend active-entries='[{"name":"Costs"}]'`))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    const deactivate = await chart.el.spyOnEvent('dsDeactivate')
+
+    await chart.legendItem('Revenue').hover()
+    await chart.legendItem('Costs').hover()
+    await expect(chart.seriesGroup('Revenue')).not.toHaveClass(/is-active/)
+    await page.mouse.move(0, 0)
+    await chart.legendItem('Costs').focus()
+    await chart.legendItem('Costs').blur()
+
+    expect(deactivate.length).toBe(1)
+    await expect(chart.seriesGroup('Costs')).toHaveClass(/is-active/)
+  })
 })
 
 test.describe('recalculation', () => {
@@ -2591,7 +2609,7 @@ test.describe('timeline height with view', () => {
   test('--line-chart-timeline-height applies when view is set', async ({ page }) => {
     await page.mount(mountTwoSeries('timeline', '--line-chart-timeline-height: 96px'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    const track = chart.el.locator('.ds-line-chart__timeline-track')
+    const track = chart.timelineTrack
 
     await expect(track).toHaveCount(1)
     await expect.poll(async () => (await track.boundingBox())!.height).toBeGreaterThanOrEqual(96)

@@ -45,7 +45,7 @@ import { XAxis, YAxis } from '../common/chart-axis'
 import type { ChartSwatchSize } from '../common/chart-swatch'
 import { getMarkerExtent, getMarkerPath } from '../common/chart.markers'
 import { resolveColor, resolvePx } from '../common/chart.css'
-import { getSummaryTemplate, i18nChart } from '../common/chart.i18n'
+import { fillTemplate, getSummaryTemplate, i18nChart } from '../common/chart.i18n'
 import { ChartLegend, type ChartLegendEntry } from '../common/chart-legend'
 import {
   ChartTimeline,
@@ -54,7 +54,6 @@ import {
   type TimelineHandle,
   type TimelineSelection,
 } from '../common/chart-timeline'
-import { fillTemplate } from '../common/chart.i18n'
 import { ChartTooltip, positionTooltip, type ChartTooltipContent } from '../common/chart-tooltip'
 import type {
   ChartActivateDetail,
@@ -619,7 +618,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   readonly tooltipDisabled: boolean = false
 
   /**
-   * Series to highlight from outside, as a list or a JSON string. Hovering a legend entry replaces it until the prop changes again.
+   * Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.
    */
   @Prop()
   readonly activeEntries: ChartActiveEntry[] | string = []
@@ -2101,7 +2100,9 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
               entries={model.entries}
               swatch={this.swatch}
               onActivate={name => this.activateEntry({ name })}
-              onDeactivate={name => this.deactivateEntry({ name })}
+              onDeactivate={name => {
+                if (!this.isHeldElsewhere(name)) this.deactivateEntry({ name })
+              }}
               onSelect={series => this.dsSelectEventEmitter.emit({ source: 'legend', series })}
             />
           )}
