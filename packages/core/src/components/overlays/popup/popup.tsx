@@ -411,9 +411,13 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
   private isFocusInside(): boolean {
     let active = document.activeElement
     if (!active || active === document.body) return true
-    while (active) {
-      if (this.el.contains(active)) return true
-      active = active.shadowRoot?.activeElement ?? null
+    while (active.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
+    // Walk the rendered tree, not the DOM tree: a composing component (ds-menu) slots its own
+    // children through this popup, so their DOM parent is that component, not this popup.
+    let node: Node | null = active
+    while (node) {
+      if (node === this.el) return true
+      node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null
     }
     return false
   }

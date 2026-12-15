@@ -407,10 +407,6 @@ test.describe('keyboard navigation', () => {
   })
 
   test('Escape closes the menu and returns focus to the trigger', async ({ page }) => {
-    // ds-popup's isFocusInside() uses this.el.contains(active), which can't see focus inside
-    // content ds-menu re-slots through it (real DOM parent is ds-menu, not the inner ds-popup),
-    // so focusWasInside is always false and trigger.focus() never runs. Fix is in ds-popup.
-    test.fixme(true, 'ds-popup does not restore focus to the trigger when composed inside ds-menu (JIRA TBD)')
     await page.mount(`
       <button id="trigger" data-menu="menu">Open</button>
       <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
@@ -420,6 +416,41 @@ test.describe('keyboard navigation', () => {
     await menu.assertToBeOpen()
 
     await page.keyboard.press('Escape')
+
+    await menu.assertToBeClosed()
+    await expect(page.locator('#trigger')).toBeFocused()
+  })
+
+  test('Escape returns focus to a ds-button trigger, so Enter reopens the menu', async ({ page }) => {
+    await page.mount(`
+      <ds-button data-menu="menu">Open</ds-button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    const trigger = page.getByRole('button', { name: 'Open' })
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await menu.assertToBeOpen()
+
+    await page.keyboard.press('Escape')
+
+    await menu.assertToBeClosed()
+    await expect(trigger).toBeFocused()
+    await page.keyboard.press('Enter')
+    await menu.assertToBeOpen()
+  })
+
+  test('selecting an item with Enter closes the menu and returns focus to the trigger', async ({ page }) => {
+    await page.mount(`
+      <button id="trigger" data-menu="menu">Open</button>
+      <ds-menu id="menu" label="Menu">${ITEMS}</ds-menu>
+    `)
+    const menu = new DsMenu(page.locator('ds-menu'))
+    await page.locator('#trigger').focus()
+    await page.keyboard.press('Enter')
+    await expect(menu.item('Item A')).toBeFocused()
+
+    await page.keyboard.press('Enter')
 
     await menu.assertToBeClosed()
     await expect(page.locator('#trigger')).toBeFocused()
@@ -654,9 +685,6 @@ test.describe('nested submenus', () => {
   })
 
   test('ArrowLeft in a submenu closes it and returns focus to the parent item', async ({ page }) => {
-    // Same ds-popup isFocusInside() bug as the root-menu Escape test above, this time on the
-    // submenu's own ds-popup failing to restore focus to the parent item. Fix is in ds-popup.
-    test.fixme(true, 'ds-popup does not restore focus to the trigger when composed inside ds-menu (JIRA TBD)')
     await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
     const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
     await page.evaluate(() => (document.getElementById('menu') as any).present())

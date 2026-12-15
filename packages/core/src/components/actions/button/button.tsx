@@ -366,7 +366,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
-   * Sets focus on the native button or link. Use this method instead of the global `button.focus()`.
+   * Sets focus on the native button or link. Same as calling `focus()` on the host.
    */
   @Method()
   async setFocus(): Promise<void> {
