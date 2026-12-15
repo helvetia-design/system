@@ -454,7 +454,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   readonly tooltipDisabled: boolean = false
 
   /**
-   * Bars to highlight from outside, as a list or a JSON string. Hovering a legend entry replaces it until the prop changes again.
+   * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
    */
   @Prop()
   readonly activeEntries: BarChartActiveEntry[] | string = []
@@ -1189,7 +1189,9 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
               swatch={this.swatch}
               swatchKind="box"
               onActivate={name => this.activateEntry({ name })}
-              onDeactivate={name => this.deactivateEntry({ name })}
+              onDeactivate={name => {
+                if (!this.isHeldElsewhere(name)) this.deactivateEntry({ name })
+              }}
               onSelect={name => this.dsSelectEventEmitter.emit({ source: 'legend', name })}
             />
           )}

@@ -248,6 +248,18 @@ test.describe('colors and legend', () => {
     expect(select).toHaveReceivedEventDetail({ source: 'legend', name: 'France' })
   })
 
+  test('a bar from activeEntries stays active when the pointer leaves its legend entry', async ({ page }) => {
+    await page.mount(mount(`legend active-entries='[{"name":"USA"}]'`))
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+    await expect(chart.bar('USA')).toHaveClass(/is-active/)
+
+    await chart.legendItem('USA').hover()
+    await page.mouse.move(0, 0)
+
+    await expect(chart.bar('USA')).toHaveClass(/is-active/)
+    await expect(chart.bar('Germany')).toHaveClass(/is-inactive/)
+  })
+
   test('active-entries marks bars active and the rest inactive', async ({ page }) => {
     await page.mount(mount(`active-entries='[{"name":"France"}]'`))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))

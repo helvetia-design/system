@@ -109,7 +109,7 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
 - **Accessibility.** The bars are an ARIA `grid` with one row and one `gridcell` per bar. Arrow
   keys move to the next or previous bar in both orientations, Home and End jump, PageUp and
   PageDown move ten bars. The focus ring is two rects (ring and halo) around the bar.
-- **Budget.** A development build warns above 50 bars. The number is an assumption, not a
+- **Budget.** The chart warns above 50 bars. The number is an assumption, not a
   measurement.
 
 ## Accessibility

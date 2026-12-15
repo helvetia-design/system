@@ -394,7 +394,7 @@ export namespace Components {
      */
     interface DsBarChart {
         /**
-          * Bars to highlight from outside, as a list or a JSON string. Hovering a legend entry replaces it until the prop changes again.
+          * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
           * @default []
          */
         "activeEntries": BarChartActiveEntry[] | string;
@@ -6369,7 +6369,7 @@ declare namespace LocalJSX {
      */
     interface DsBarChart {
         /**
-          * Bars to highlight from outside, as a list or a JSON string. Hovering a legend entry replaces it until the prop changes again.
+          * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
           * @default []
          */
         "activeEntries"?: BarChartActiveEntry[] | string;
