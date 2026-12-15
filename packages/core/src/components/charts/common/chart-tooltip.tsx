@@ -1,7 +1,7 @@
 import { computePosition, flip, offset, shift } from '@floating-ui/dom'
 import { FunctionalComponent, h } from '@stencil/core'
 import type { ChartMarker } from './chart.colors'
-import { ChartSwatch, type ChartSwatchSize } from './chart-swatch'
+import { ChartSwatch, type ChartSwatchKind, type ChartSwatchSize } from './chart-swatch'
 
 export interface ChartTooltipRow {
   series: string
@@ -26,6 +26,7 @@ export interface ChartTooltipProps {
   hidden: boolean
   content?: ChartTooltipContent
   swatch: ChartSwatchSize
+  swatchKind?: ChartSwatchKind
   onRef: (el: HTMLDivElement | undefined) => void
   onPointerEnter: () => void
   onPointerLeave: () => void
@@ -39,6 +40,7 @@ export const ChartTooltip: FunctionalComponent<ChartTooltipProps> = ({
   hidden,
   content,
   swatch,
+  swatchKind,
   onRef,
   onPointerEnter,
   onPointerLeave,
@@ -63,6 +65,7 @@ export const ChartTooltip: FunctionalComponent<ChartTooltipProps> = ({
             <ChartSwatch
               block={block}
               size={swatch}
+              kind={swatchKind}
               color={row.color}
               marker={row.marker}
               markerFilled={row.markerFilled}

@@ -19,6 +19,8 @@ export interface XAxisProps {
   plotHeight: number
   tickGap: number
   lineHeight: number
+  /** Draws a vertical grid line at every tick, for a value axis at the bottom. */
+  showGrid?: boolean
   label?: string
   labelY: number
 }
@@ -40,6 +42,10 @@ export const TICK_MARK = 4
 
 export const XAxis: FunctionalComponent<XAxisProps> = props => (
   <g class={`${props.block}__x-axis`} aria-hidden="true">
+    {props.showGrid &&
+      props.ticks.map(tick => (
+        <line class={`${props.block}__grid-line`} x1={tick.x} x2={tick.x} y1={0} y2={props.plotHeight} />
+      ))}
     {props.ticks.map(tick => (
       <g transform={`translate(${tick.x},${props.plotHeight})`}>
         <text

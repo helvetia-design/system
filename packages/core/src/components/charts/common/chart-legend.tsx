@@ -1,6 +1,6 @@
 import { FunctionalComponent, h } from '@stencil/core'
 import type { ChartMarker } from './chart.colors'
-import { ChartSwatch, type ChartSwatchSize } from './chart-swatch'
+import { ChartSwatch, type ChartSwatchKind, type ChartSwatchSize } from './chart-swatch'
 
 export interface ChartLegendEntry {
   name: string
@@ -17,6 +17,7 @@ export interface ChartLegendProps {
   label: string
   entries: ChartLegendEntry[]
   swatch: ChartSwatchSize
+  swatchKind?: ChartSwatchKind
   onActivate: (name: string) => void
   onDeactivate: (name: string) => void
   onSelect: (name: string) => void
@@ -28,6 +29,7 @@ export const ChartLegend: FunctionalComponent<ChartLegendProps> = ({
   label,
   entries,
   swatch,
+  swatchKind,
   onActivate,
   onDeactivate,
   onSelect,
@@ -52,6 +54,7 @@ export const ChartLegend: FunctionalComponent<ChartLegendProps> = ({
             <ChartSwatch
               block={block}
               size={swatch}
+              kind={swatchKind}
               color={entry.color}
               marker={entry.marker}
               markerFilled={entry.markerFilled}
