@@ -58,7 +58,7 @@ describe('scanCssUtils', () => {
 
     expect(result.total).toBe(3)
     expect(moves(result)).toEqual([
-      { file: 'index.html', line: 2, from: 'widescreen:mb-small', to: 'desktop-lg:mb-small', group: 'variant' },
+      { file: 'index.html', line: 2, from: 'widescreen:mb-small', to: 'xl:mb-small', group: 'variant' },
       { file: 'index.html', line: 2, from: 'widescreen-only:flex', to: null, group: 'lost' },
       { file: 'index.html', line: 3, from: 'grid', to: 'ds-grid', group: 'structure' },
       { file: 'index.html', line: 3, from: 'col', to: 'ds-col', group: 'structure' },
@@ -101,8 +101,8 @@ describe('scanCssUtils', () => {
     )
 
     expect(moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))).toEqual([
-      { from: 'widescreen:flex', to: 'desktop-lg:flex', group: 'variant' },
-      { from: 'widescreen:shadow-small', to: 'desktop-lg:shadow', group: 'approximated' },
+      { from: 'widescreen:flex', to: 'xl:flex', group: 'variant' },
+      { from: 'widescreen:shadow-small', to: 'xl:shadow', group: 'approximated' },
       { from: 'hover:border-primary-hovered', to: 'hover:border-primary-hover', group: 'renamed' },
       { from: 'desktop:w-full', to: null, group: 'lost' },
     ])
@@ -225,7 +225,7 @@ describe('acceptance projects', () => {
     )
 
     expect(moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))).toEqual([
-      { from: 'widescreen:mb-small', to: 'desktop-lg:mb-small', group: 'variant' },
+      { from: 'widescreen:mb-small', to: 'xl:mb-small', group: 'variant' },
       { from: 'radius-normal', to: 'radius', group: 'renamed' },
       { from: 'border-primary-hovered', to: 'border-primary-hover', group: 'renamed' },
       { from: 'shadow-small', to: 'shadow', group: 'approximated' },
@@ -237,7 +237,7 @@ describe('acceptance projects', () => {
       root,
       'index.html',
       [
-        '<div class="desktop-lg:mb-small radius border-primary-hover shadow">',
+        '<div class="xl:mb-small radius border-primary-hover shadow">',
         '  <div class="ds-grid is-multiline">',
         '    <span class="is-sr-only">Hidden</span>',
         '  </div>',
@@ -270,11 +270,11 @@ describe('acceptance projects', () => {
     const result = scanCssUtils(root)
 
     expect(moves(result).map(({ file, from, to }) => ({ file, from, to }))).toEqual([
-      { file: 'src/app/app.component.html', from: 'widescreen:flex', to: 'desktop-lg:flex' },
+      { file: 'src/app/app.component.html', from: 'widescreen:flex', to: 'xl:flex' },
       { file: 'src/app/app.component.ts', from: 'radius-large', to: 'radius-lg' },
     ])
 
-    write(root, 'src/app/app.component.html', `<div [ngClass]="{ 'mb-small': cond, 'desktop-lg:flex': wide }"></div>\n`)
+    write(root, 'src/app/app.component.html', `<div [ngClass]="{ 'mb-small': cond, 'xl:flex': wide }"></div>\n`)
     write(
       root,
       'src/app/app.component.ts',

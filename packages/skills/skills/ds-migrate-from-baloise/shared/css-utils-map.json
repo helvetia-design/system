@@ -4,14 +4,15 @@
   },
   "variants": {
     "renamed": {
-      "widescreen": "desktop-lg",
-      "high-definition": "desktop-xl",
-      "fullhd": "desktop-2xl"
+      "tablet": "md",
+      "desktop": "lg",
+      "high-definition": "lg",
+      "widescreen": "xl",
+      "fullhd": "xl"
     },
     "lost": ["widescreen-only", "high-definition-only"],
     "unchanged": [
       "active",
-      "desktop",
       "desktop-2xl",
       "desktop-lg",
       "desktop-only",
@@ -21,14 +22,13 @@
       "lg",
       "md",
       "mobile",
-      "tablet",
       "tablet-only",
       "touch",
       "xl"
     ],
     "identical": [
       {
-        "variants": ["fullhd", "widescreen"],
+        "variants": ["desktop", "fullhd", "tablet", "widescreen"],
         "bases": [
           "is-0",
           "is-1",

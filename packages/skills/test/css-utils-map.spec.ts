@@ -160,7 +160,9 @@ describe('css-utils-map.json', () => {
   })
 
   it('leaves every class that Helvetia ships with the same name unchanged', () => {
-    const changed = baloise.filter(name => helvetia.has(name) && mapToken(name, index) !== null)
+    // A renamed variant (`tablet:`, `desktop:`, ...) still ships as a deprecated twin, but the migration moves it on.
+    const renamed = (name: string) => Object.hasOwn(map.variants.renamed, name.split(':')[0])
+    const changed = baloise.filter(name => helvetia.has(name) && !renamed(name) && mapToken(name, index) !== null)
     expect(changed).toEqual([])
   })
 
