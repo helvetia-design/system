@@ -24,7 +24,7 @@ the brief wins where they differ.
 
 ### Plan
 
-1. material — `ds-component-material-gap` · if: Angular Material has a counterpart
+1. material — `ds-component-material-gap`
 2. grill — `mattpocock-skills:grilling`
 3. plan — `ds-component-plan`
 4. a11y plan — `ds-a11y-plan`
@@ -77,4 +77,4 @@ the brief wins where they differ.
 - **changeset** is the run's only one (minor, every package touched); the PR draft reads it.
 - **Gate approve the run**: show the changes since the last commit and the drafts under
   `docs/plans/github/`. Approved: commit, post; no PR or issue yet → `gh pr create --body-file …`.
-- **migration guide**: [REFERENCE.md](REFERENCE.md) → Feature complete.
+- **material**, **migration guide**: [REFERENCE.md](REFERENCE.md) → Grill, Feature complete.

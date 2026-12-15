@@ -11,6 +11,9 @@ the leftovers check below. Repo facts: look them up, don't ask.
   plan's first line is `Spec: #N`.
 - **Handed over by `ds-design-research`**: if `docs/plans/components/<name>-research.md` and
   `<name>-plan.md` exist, the research file is the brief: skip grill, reuse the plan.
+- **material** always runs: it finds the Angular Material equivalent, asks the human when the
+  match is not certain, and lists every Material feature and example with a proposed verdict
+  (`adopt`, `later`, `never`). No equivalent → the step ends there.
 - **Material verdicts**: every Missing row of `<name>-material-gap.md` is a grill question —
   `ds-component-material-gap` → Verdicts. Other external prior art (shadcn/ui): `ds-component-plan`.
 
