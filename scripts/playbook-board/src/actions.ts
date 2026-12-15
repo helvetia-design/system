@@ -98,6 +98,18 @@ export const ACTIONS: Action[] = [
     required: ['notes'],
   },
   {
+    id: 'apl-transform',
+    label: 'Transform from APL',
+    icon: 'copy',
+    description: 'Map an App Pattern Library component onto the DS and write the plan into its Jira ticket.',
+    skill: 'ds-apl-transform',
+    fields: ['name', 'notes'],
+    required: ['name'],
+    arg: 'name',
+    nameLabel: 'APL demo page or component',
+    namePlaceholder: 'https://www.helvetia.com/corp/app-patternlibrary/theme-demo/bottom-sheet',
+  },
+  {
     id: 'review-pr',
     label: 'Review PR',
     icon: 'pr',
