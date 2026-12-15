@@ -1,6 +1,6 @@
 # Charts
 
-Chart components (`ds-line-chart` today, Area, Pie and Donut later). The decision to build on D3
+Chart components (`ds-line-chart` and `ds-bar-chart` today, Area, Pie and Donut later). The decision to build on D3
 modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3-modules-with-stencil-svg.md).
 
 ## Structure
@@ -10,8 +10,16 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   `chart.ticks`, `chart.layout`, `chart.props`) have Vitest specs in `common/test/`. Functional
   components (`chart-axis`, `chart-legend`, `chart-tooltip`, `chart-timeline`) are tested through
   the chart that uses them. `chart.mixin.scss` holds the shared styles, parameterized by the
-  component name (`@include chart.chart-vars(line-chart)`).
-- `line-chart/` holds the component, its interfaces, host styles and tests.
+  component name. `chart-vars` and `chart-styles` serve every chart, `chart-line-vars` and
+  `chart-line-styles` only the line chart (`@include chart.chart-vars(line-chart)`).
+- Logic every chart needs also lives in `common/`: `chart.name` (accessible name), `chart.active`
+  (active entries), `chart.tooltip-controller` (hide delay, pointer move per frame, anchor
+  following), `chart.metrics` (CSS variables and plot size), `chart.model` (`buildValueAxis`,
+  `sameInput`), `chart.bars` (bar rectangle and path), `chart-header` and `chart-data-table`.
+  Shared functional components take the BEM block as a prop (`block="ds-bar-chart"`).
+- `line-chart/` and `bar-chart/` hold the component, its interfaces, its model, host styles and
+  tests. The model (`line-chart.model.ts`, `bar-chart.model.ts`) is a pure function with a Vitest
+  spec.
 
 ## Patterns
 
@@ -71,6 +79,35 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
 - **Stencil keys.** Sibling `<g>` elements inside the SVG carry `key` props. Without them Stencil
   patches one `<g>` onto another, destroys the focused grid cell and drops keyboard focus.
 
+## Bar chart
+
+- **Data in.** `data` is `[{ name, value }]`, one bar per item, as a property or a JSON string.
+  `isBarItemList` checks the shape. Grouped and stacked bars do not exist.
+- **Orientation.** `orientation` is `vertical` (default) or `horizontal`. It swaps the category
+  axis and the value axis. `xAxis`, `yAxis`, `xAxisLabel` and the tick props keep their screen
+  meaning, so with horizontal bars the x axis is the value axis.
+- **Value axis.** It always includes zero and is clamped. `autoScale` does not exist. `scaleMax`
+  sets the end, `roundDomains` rounds it to a tick. Negative values grow to the other side of the
+  zero line.
+- **Band scale.** `buildBandScale` takes a count, not names, so two bars with one name keep their
+  own band. `--bar-chart-bar-gap` is the gap, `--bar-chart-bar-max-size` caps the thickness, and
+  the bars stay centered in their band.
+- **Bar shape.** `getBarPath` rounds only the value end with `--bar-chart-bar-radius`.
+- **Colors.** One palette color per bar, in data order. `scheme` replaces the palette,
+  `customColors` wins for its name. Color is never the only cue, because the category name is on
+  the axis. Without a category axis and without a legend a development build warns.
+- **Legend.** One entry per bar with a square swatch. It sits below by default.
+- **Highlight.** The active bar gets a stroke in the tick color. Bars outside `activeEntries` are
+  inactive. The stroke exists only on the active bar, because a transparent stroke would enlarge
+  the bounding box of every bar.
+- **Pointer target.** The whole band is the target, at least 24 units wide, so a short bar is as
+  easy to hit as a long one.
+- **Accessibility.** The bars are an ARIA `grid` with one row and one `gridcell` per bar. Arrow
+  keys move to the next or previous bar in both orientations, Home and End jump, PageUp and
+  PageDown move ten bars. The focus ring is two rects (ring and halo) around the bar.
+- **Budget.** A development build warns above 50 bars. The number is an assumption, not a
+  measurement.
+
 ## Accessibility
 
 - The figure is named by `aria-label` or `aria-labelledby` on the host. Both are read once in
@@ -113,6 +150,8 @@ modules and Stencil SVG is [ADR 0046](../../../../../docs/adr/0046-charts-use-d3
   about 100 ms, hover and timeline drag within two frames. At 5 series of 5000 points a drag frame
   takes about 170 ms, because every grid cell re-renders. The dev build warns above the budget.
   Thinning grid cells would change which points a keyboard user reaches, so it is not done.
-- `ssr.mjs` does not list `ds-line-chart` yet. It comes with the SSR branch.
+- `ssr.mjs` does not list `ds-line-chart` or `ds-bar-chart` yet. It comes with the SSR branch.
+- Bar chart: data labels of negative bars can overlap the category labels. `Chart.Bar.MaxSize`
+  (64 px) and `Chart.Bar.Radius` (4 px, the pattern library draws 5 px) wait for a design decision.
 - The `--ds-chart-*` tokens belong to the token-engineer. Variables without a token resolve to the
   built-in fallbacks (colors) or to nothing.
