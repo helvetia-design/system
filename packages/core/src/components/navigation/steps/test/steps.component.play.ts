@@ -268,6 +268,61 @@ test.describe('panels variant — keyboard navigation', () => {
 
     await steps.assertStepSelected('b')
   })
+
+  test('ArrowUp moves to the previous step in vertical mode', async ({ page }) => {
+    await page.mount(`<ds-steps vertical>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await steps.selectStep('b')
+    await page.keyboard.press('ArrowUp')
+
+    await steps.assertStepSelected('a')
+  })
+
+  ;['disabled', 'hidden'].forEach(attr => {
+    test(`ArrowRight skips a ${attr} step`, async ({ page }) => {
+      await page.mount(`
+        <ds-steps>
+          <ds-step name="a" label="Cart"></ds-step>
+          <ds-step name="b" label="Shipping" ${attr}></ds-step>
+          <ds-step name="c" label="Payment"></ds-step>
+          <ds-step-panel for="a">Content A</ds-step-panel>
+          <ds-step-panel for="b">Content B</ds-step-panel>
+          <ds-step-panel for="c">Content C</ds-step-panel>
+        </ds-steps>
+      `)
+      const steps = new DsSteps(page.locator('ds-steps'))
+
+      await steps.selectStep('a')
+      await page.keyboard.press('ArrowRight')
+
+      await steps.assertStepSelected('c')
+      await steps.assertStepNotSelected('b')
+    })
+  })
+
+  test('End and Home ignore disabled edge steps', async ({ page }) => {
+    await page.mount(`
+      <ds-steps value="b">
+        <ds-step name="a" label="Cart" disabled></ds-step>
+        <ds-step name="b" label="Shipping"></ds-step>
+        <ds-step name="c" label="Payment"></ds-step>
+        <ds-step name="d" label="Review" disabled></ds-step>
+        <ds-step-panel for="a">Content A</ds-step-panel>
+        <ds-step-panel for="b">Content B</ds-step-panel>
+        <ds-step-panel for="c">Content C</ds-step-panel>
+        <ds-step-panel for="d">Content D</ds-step-panel>
+      </ds-steps>
+    `)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await steps.selectStep('b')
+    await page.keyboard.press('End')
+    await steps.assertStepSelected('c')
+
+    await page.keyboard.press('Home')
+    await steps.assertStepSelected('b')
+  })
 })
 
 test.describe('navigation variant', () => {
