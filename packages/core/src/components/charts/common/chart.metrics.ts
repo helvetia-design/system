@@ -94,6 +94,18 @@ export const measurePlot = (
   return [width, fixedHeight ?? (Math.round(rect.height) || fallbackHeight)]
 }
 
+/** The measured plot size when it differs from `current`, else `undefined`. */
+export const nextPlotSize = (
+  plotEl: Element | undefined,
+  view: [number, number] | undefined,
+  current: [number, number] | undefined,
+  defaultView: [number, number],
+): [number, number] | undefined => {
+  const size = measurePlot(plotEl, view?.[1], defaultView[1])
+  if (!size || (current?.[0] === size[0] && current?.[1] === size[1])) return undefined
+  return size
+}
+
 /** The size to draw at: the fixed view with the measured width, else the measured size, else the default. */
 export const resolveChartSize = (
   view: [number, number] | undefined,

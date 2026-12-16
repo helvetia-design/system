@@ -67,3 +67,38 @@ export const buildValueAxis = (input: ValueAxisInput): ValueAxis => {
     scale,
   }
 }
+
+const AXIS_INPUT_KEYS = [
+  'xAxis',
+  'yAxis',
+  'xAxisLabel',
+  'yAxisLabel',
+  'roundDomains',
+  'trimXAxisTicks',
+  'trimYAxisTicks',
+  'maxXAxisTickLength',
+  'maxYAxisTickLength',
+  'rotateXAxisTicks',
+  'wrapTicks',
+  'xAxisTickFormatting',
+  'yAxisTickFormatting',
+] as const
+
+export type ChartAxisInputKey = (typeof AXIS_INPUT_KEYS)[number]
+
+/** The axis props every cartesian chart passes to its model, read from the component. */
+export const pickAxisInput = <T extends Partial<Record<ChartAxisInputKey, unknown>>>(
+  source: T,
+): Pick<T, ChartAxisInputKey> =>
+  Object.fromEntries(AXIS_INPUT_KEYS.map(key => [key, source[key]])) as Pick<T, ChartAxisInputKey>
+
+/** The text metrics every cartesian chart passes to its model. */
+export const pickTextMetrics = (metrics: {
+  tickFontSize: number
+  axisLabelFontSize: number
+  measureText: TextMeasurer
+}) => ({
+  tickFontSize: metrics.tickFontSize,
+  axisLabelFontSize: metrics.axisLabelFontSize,
+  measureText: metrics.measureText,
+})

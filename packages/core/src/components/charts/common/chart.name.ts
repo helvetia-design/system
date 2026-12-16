@@ -24,3 +24,27 @@ export const getChartName = (
   if (heading.trim()) return { name: heading.trim(), fallback: false, fromHeading: true }
   return { name: fallbackName, fallback: true, fromHeading: false }
 }
+
+/** `getChartName` for a chart element, with `aria-labelledby` ids looked up in the element's root. */
+export const resolveChartName = (
+  el: HTMLElement,
+  inherited: Record<string, string>,
+  heading: string,
+  fallbackName: string,
+): ChartName => getChartName(inherited, heading, el.getRootNode() as Document | ShadowRoot, fallbackName)
+
+/** The name of an axis for the summary: the translated word, with the axis label in brackets when one is set. */
+export const getAxisName = (word: string, label: string | undefined): string => {
+  const text = label?.trim()
+  return text ? `${word} (${text})` : word
+}
+
+/** Returns a check that warns once per chart in the console when the chart has no accessible name. */
+export const createNameWarning = (tag: string) => {
+  let warned = false
+  return (name: ChartName): void => {
+    if (!name.fallback || warned) return
+    warned = true
+    console.warn(`[${tag}] The chart has no accessible name. Set \`aria-label\` or \`aria-labelledby\`.`)
+  }
+}

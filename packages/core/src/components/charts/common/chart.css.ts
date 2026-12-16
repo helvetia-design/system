@@ -42,3 +42,24 @@ export const resolveLength = (el: Element | undefined, prop: string, fallback: n
   probe.remove()
   return width === UNSET ? fallback : width
 }
+
+export interface ChartColorResolver {
+  resolve: (color: string) => string
+  clear: () => void
+}
+
+/** A `resolveColor` with a cache per color expression. Clear it when the theme or the tokens may have changed. */
+export const createColorResolver = (getEl: () => Element | undefined): ChartColorResolver => {
+  const cache = new Map<string, string>()
+  return {
+    resolve: color => {
+      let resolved = cache.get(color)
+      if (resolved === undefined) {
+        resolved = resolveColor(getEl(), color)
+        cache.set(color, resolved)
+      }
+      return resolved
+    },
+    clear: () => cache.clear(),
+  }
+}
