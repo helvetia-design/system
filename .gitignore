@@ -165,5 +165,8 @@ docs/superpowers
 # Local clone, not part of the repo
 icon-agent
 
+# Browser view of docs/component-status.md (scripts/component-status, `pnpm component-status`)
+docs/component-status.html
+
 # graphify knowledge graph (local, rebuilt by husky hooks)
 graphify-out/

@@ -32,6 +32,7 @@ that example. The country trigger never shows placeholder text.
 <StoryHeading of={PhoneInputStories.RestrictedCountries}></StoryHeading>
 
 `countries` limits the picker to an allow-list of ISO 3166-1 alpha-2 codes (comma-separated string or string array).
+It does not reject a typed or pasted number from another country; the application validates it.
 
 <CanvasWithCodePen of={PhoneInputStories.RestrictedCountries} sourceState="shown" overflowVisible={true} />
 

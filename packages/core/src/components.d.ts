@@ -262,7 +262,7 @@ export namespace Components {
          */
         "addAlert": (alert: Alert) => Promise<string>;
         /**
-          * If `true`, alerts animate in and out.
+          * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
           * @default false
          */
         "animated": boolean;
@@ -1922,7 +1922,7 @@ export namespace Components {
          */
         "a11yLabel"?: string;
         /**
-          * The theme type of the button.
+          * The color of the icon.
          */
         "color"?: IconColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
@@ -2821,7 +2821,7 @@ export namespace Components {
         "color": InputColor;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country.
+          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country. Only the picker is restricted: a typed, pasted or programmatic number from another country is kept as `value`. The application validates the country.
           * @default undefined
          */
         "countries": string | string[] | undefined;
@@ -2940,10 +2940,10 @@ export namespace Components {
          */
         "label": string;
         /**
-          * Offset in pixels between the trigger element and the popup panel.
-          * @default 8
+          * Offset in pixels between the trigger element and the popup panel. Defaults to the `--ds-popup-offset` token when not set.
+          * @default undefined
          */
-        "offset": number;
+        "offset": number | undefined;
         /**
           * If `true` the popup is open.
           * @default false
@@ -6241,7 +6241,7 @@ declare namespace LocalJSX {
      */
     interface DsAlertContainer {
         /**
-          * If `true`, alerts animate in and out.
+          * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
           * @default false
          */
         "animated"?: boolean;
@@ -8032,7 +8032,7 @@ declare namespace LocalJSX {
          */
         "a11yLabel"?: string;
         /**
-          * The theme type of the button.
+          * The color of the icon.
          */
         "color"?: IconColor;
         /**
@@ -8977,7 +8977,7 @@ declare namespace LocalJSX {
          */
         "color"?: InputColor;
         /**
-          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country.
+          * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated string or a string array. `undefined` / empty shows every country. Only the picker is restricted: a typed, pasted or programmatic number from another country is kept as `value`. The application validates the country.
           * @default undefined
          */
         "countries"?: string | string[] | undefined;
@@ -9103,10 +9103,10 @@ declare namespace LocalJSX {
          */
         "label"?: string;
         /**
-          * Offset in pixels between the trigger element and the popup panel.
-          * @default 8
+          * Offset in pixels between the trigger element and the popup panel. Defaults to the `--ds-popup-offset` token when not set.
+          * @default undefined
          */
-        "offset"?: number;
+        "offset"?: number | undefined;
         /**
           * Emitted after the popup is fully closed.
          */
@@ -11393,7 +11393,7 @@ declare namespace LocalJSX {
     interface DsPopupAttributes {
         "open": boolean;
         "placement": PopupPlacement;
-        "offset": number;
+        "offset": number | undefined;
         "panelRole": PopupRole;
         "closable": boolean;
         "backdropDismiss": boolean;

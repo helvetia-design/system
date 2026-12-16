@@ -1,4 +1,4 @@
-import { expect, resolvedToken, test, type DsPage, type E2ELocator } from '@helvetia-design/playwright'
+import { DsToast, expect, resolvedToken, test, type DsPage, type E2ELocator } from '@helvetia-design/playwright'
 
 test.describe('component', () => {
   test.beforeEach('Setup', async ({ page }) => {
@@ -184,6 +184,85 @@ test.describe('motion', () => {
   })
 })
 
+test.describe('queue', () => {
+  test('should ignore an alert with the same color, heading and message', async ({ page }) => {
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+    const container = page.locator('ds-alert-container')
+
+    const ids = await container.evaluate(async (el: HTMLDsAlertContainerElement) => [
+      await el.addAlert({ color: 'info', heading: 'Saved', message: 'm', duration: 'infinite' } as any),
+      await el.addAlert({ color: 'info', heading: 'Saved', message: 'm', duration: 'infinite' } as any),
+    ])
+
+    expect(ids[0]).not.toBe('')
+    expect(ids[1]).toBe('')
+    await expect(container.locator('ds-toast')).toHaveCount(1)
+  })
+
+  test('should add an alert that differs only in its message', async ({ page }) => {
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+    const container = page.locator('ds-alert-container')
+
+    const ids = await container.evaluate(async (el: HTMLDsAlertContainerElement) => [
+      await el.addAlert({ color: 'info', heading: 'Saved', message: 'first', duration: 'infinite' } as any),
+      await el.addAlert({ color: 'info', heading: 'Saved', message: 'second', duration: 'infinite' } as any),
+    ])
+
+    expect(ids[1]).not.toBe('')
+    await expect(container.locator('ds-toast')).toHaveCount(2)
+  })
+
+  test('should show at most five alerts and move the next one up when one is removed', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+    const container = page.locator('ds-alert-container')
+
+    const firstId = await container.evaluate(async (el: HTMLDsAlertContainerElement) => {
+      const ids: string[] = []
+      for (let i = 1; i <= 6; i++) {
+        ids.push(await el.addAlert({ heading: `Alert ${i}`, message: `m${i}`, duration: 'infinite' } as any))
+      }
+      return ids[0]
+    })
+
+    await expect(container.locator('ds-toast')).toHaveCount(5)
+    await expect(container.getByRole('heading', { name: 'Alert 6' })).toHaveCount(0)
+
+    await container.evaluate((el: HTMLDsAlertContainerElement, id) => el.removeAlert(id), firstId)
+
+    await expect(container.locator('ds-toast')).toHaveCount(5)
+    await expect(container.getByRole('heading', { name: 'Alert 6' })).toBeVisible()
+    await expect(container.getByRole('heading', { name: 'Alert 1' })).toHaveCount(0)
+  })
+})
+
+test.describe('pause', () => {
+  test('should hold the dismiss timer while the toast is paused and resume it afterwards', async ({ page }) => {
+    await page.clock.install()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mount(`
+      <ds-alert-container type="toast"></ds-alert-container>
+      <button id="outside">Outside</button>
+    `)
+    const container = page.locator('ds-alert-container')
+    await container.evaluate((el: HTMLDsAlertContainerElement) =>
+      el.addAlert({ heading: 'Saved', message: 'm', duration: 60000 } as any),
+    )
+    const toast = new DsToast(page.locator('ds-alert-container ds-toast'))
+    await expect(toast.el).toHaveClass(/is-visible/)
+
+    await toast.el.hover()
+    await expect(toast.el).toHaveClass(/is-paused/)
+    await page.clock.runFor(61000)
+    await expect(toast.el).toHaveCount(1)
+
+    await page.locator('#outside').hover()
+    await expect(toast.el).not.toHaveClass(/is-paused/)
+    await page.clock.runFor(61000)
+    await expect(toast.el).toHaveCount(0)
+  })
+})
+
 test.describe('persistence', () => {
   const add = (page: any, alert: Record<string, unknown>) =>
     page.locator('ds-alert-container').evaluate((el: HTMLDsAlertContainerElement, a: any) => el.addAlert(a), alert)
@@ -290,5 +369,33 @@ test.describe('container', () => {
     const wrapper = page.locator('ds-alert-container #wrapper')
     await expect(wrapper).toBeAttached()
     await expect(wrapper).not.toHaveClass(/ds-container/)
+  })
+})
+
+test.describe('deprecation warnings', () => {
+  const collectWarnings = (page: DsPage) => {
+    const warnings: string[] = []
+    page.on('console', message => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+    return warnings
+  }
+
+  test('should warn once about animated, also for the initial attribute', async ({ page }) => {
+    const warnings = collectWarnings(page)
+    await page.mount(`<ds-alert-container type="toast" animated></ds-alert-container>`)
+    await page.locator('ds-alert-container').evaluate((el: HTMLDsAlertContainerElement) => (el.animated = false))
+    await page.waitForChanges()
+
+    const animatedWarnings = warnings.filter(text => text.includes('[ds-alert-container] `animated` is deprecated'))
+    expect(animatedWarnings).toHaveLength(1)
+    expect(animatedWarnings[0]).toContain('Removed in 1.0.0.')
+  })
+
+  test('should not warn without deprecated props', async ({ page }) => {
+    const warnings = collectWarnings(page)
+    await page.mount(`<ds-alert-container type="toast"></ds-alert-container>`)
+
+    expect(warnings.filter(text => text.includes('deprecated'))).toEqual([])
   })
 })

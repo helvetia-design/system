@@ -3,6 +3,7 @@ import {
   DsPopup,
   expect,
   mountAnimated,
+  recordMotion,
   resolvedToken,
   test,
   FRAME_SLACK,
@@ -780,5 +781,139 @@ test.describe('motion', () => {
     expect(r.focusInside).toBe(true)
     expect(r.dismiss).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(r.focusReturned).toBe(true)
+  })
+})
+
+test.describe('group', () => {
+  const present = (page: DsPage, id: string) =>
+    page.evaluate(popupId => (document.getElementById(popupId) as HTMLDsPopupElement).present(), id)
+
+  const mountGroup = (page: DsPage, groupFirst = 'g', groupSecond = 'g') =>
+    page.mount(`
+      <div id="target"></div>
+      <ds-popup id="first" label="First" group="${groupFirst}"><p>First</p></ds-popup>
+      <ds-popup id="second" label="Second" group="${groupSecond}"><p>Second</p></ds-popup>
+    `)
+
+  test('should close the open popup of the same group when another one opens', async ({ page }) => {
+    await mountGroup(page)
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeClosed()
+  })
+
+  test('should keep popups of different groups open', async ({ page }) => {
+    await mountGroup(page, 'a', 'b')
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeOpen()
+  })
+
+  test('should no longer dismiss a popup that was removed from the DOM', async ({ page }) => {
+    const errors: Error[] = []
+    page.on('pageerror', error => errors.push(error))
+    await mountGroup(page)
+    const second = new DsPopup(page.locator('#second'))
+    await present(page, 'first')
+    await expect(page.locator('#first')).toHaveClass(/\bis-open\b/)
+
+    await page.evaluate(() => {
+      const first = document.getElementById('first')!
+      ;(window as any).firstDismissCount = 0
+      first.addEventListener('dsWillDismiss', () => (window as any).firstDismissCount++)
+      first.remove()
+    })
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    expect(await page.evaluate(() => (window as any).firstDismissCount)).toBe(0)
+    expect(errors).toEqual([])
+  })
+
+  test('should re-register a popup that was moved in the DOM', async ({ page }) => {
+    await mountGroup(page)
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+    await page.evaluate(() => document.getElementById('target')!.append(document.getElementById('first')!))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeClosed()
+  })
+})
+
+// floating-ui needs a number, so the default is read from the token and converted to px.
+test.describe('offset', () => {
+  const openWith = async (page: DsPage, popupAttrs = '') => {
+    await page.mount(`
+      <div style="padding: 200px">
+        <button id="trigger" data-popup="popup">Open</button>
+        <ds-popup id="popup" label="Popup" placement="bottom" ${popupAttrs}><p>Content</p></ds-popup>
+      </div>
+    `)
+    const popup = new DsPopup(page.locator('ds-popup'))
+    await page.locator('#trigger').click()
+    await popup.assertToBeOpen()
+    return popup
+  }
+
+  const gap = async (page: DsPage, popup: DsPopup) => {
+    const trigger = (await page.locator('#trigger').boundingBox())!
+    const panel = (await popup.panel.boundingBox())!
+    return Math.round(panel.y - (trigger.y + trigger.height))
+  }
+
+  test('should space the panel by the --ds-popup-offset token by default', async ({ page }) => {
+    const popup = await openWith(page, 'style="--ds-popup-offset: 1.5rem"')
+    expect(await gap(page, popup)).toBe(24)
+  })
+
+  test('should keep the default distance of 8px', async ({ page }) => {
+    const popup = await openWith(page)
+    expect(await gap(page, popup)).toBe(8)
+  })
+
+  test('should let an explicit offset win over the token, including 0', async ({ page }) => {
+    const popup = await openWith(page, 'offset="0" style="--ds-popup-offset: 1.5rem"')
+    expect(await gap(page, popup)).toBe(0)
+  })
+})
+
+// The test fixture turns component animation off; mountAnimated turns it on.
+test.describe('backdrop fade', () => {
+  const markup = `<button id="trigger" data-popup="popup">Open</button>
+    <ds-popup id="popup" label="Popup" backdrop closable><p>Content</p></ds-popup>`
+
+  test('should not fade the backdrop when animation is off', async ({ page }) => {
+    await page.mount(markup)
+    await expect(page.locator('ds-popup [part="backdrop"]')).toHaveCSS('transition-duration', '0s')
+  })
+
+  test('should fade the backdrop in and out when animation is on', async ({ page }) => {
+    await mountAnimated(page, markup)
+    const popup = new DsPopup(page.locator('ds-popup'))
+    const opening = recordMotion(page, 600)
+    await page.locator('#trigger').click()
+    await popup.assertToBeOpen()
+    expect(await opening).toContain('opacity')
+    const closing = recordMotion(page, 600)
+    await page.keyboard.press('Escape')
+    await popup.assertToBeClosed()
+    expect(await closing).toContain('opacity')
   })
 })

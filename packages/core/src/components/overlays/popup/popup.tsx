@@ -39,6 +39,9 @@ import {
   type PopupDismissDetail,
 } from './popup.interfaces'
 
+/** SSR/no-DOM fallback, kept in sync with `--ds-popup-offset` (`Alias.Space.Gap.XS`). */
+const DEFAULT_OFFSET = 8
+
 // ─── Group registry ───────────────────────────────────────────────────────────
 // Module-level map so same-group popups can dismiss each other.
 const popupGroups = new Map<string, Set<HTMLDsPopupElement>>()
@@ -71,6 +74,8 @@ const FOCUSABLE_SELECTOR =
 export class Popup implements DsComponentInterface, DsConfigObserver {
   private arrowEl: HTMLDivElement | undefined
   private cleanupPositioner?: () => void
+  /** Token distance in px, read once per open so scroll updates skip the style read. */
+  private tokenOffset?: number
   private currentTrigger: HTMLElement | undefined = undefined
   private didLoad = false
   private focusHandler = new FocusHandler()
@@ -129,10 +134,11 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
 
   /**
    * Offset in pixels between the trigger element and the popup panel.
+   * Defaults to the `--ds-popup-offset` token when not set.
    */
   @Prop()
   @Type('number')
-  readonly offset: number = 8
+  readonly offset: number | undefined = undefined
 
   /**
    * ARIA role applied to the panel and the aria-haspopup value set on the trigger.
@@ -426,6 +432,7 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
 
     await this.dismissGroupSiblings()
     if (!this.el.isConnected) return
+    this.tokenOffset = undefined
     this.dsWillPresent.emit({ trigger })
 
     if (this.panelRole === 'dialog') {
@@ -499,13 +506,33 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
     })
   }
 
+  /** Reads `--_popup-offset` (px or rem) as a number; falls back to `DEFAULT_OFFSET`. */
+  private resolveTokenOffset(): number {
+    try {
+      const value = getComputedStyle(this.el).getPropertyValue('--_popup-offset').trim()
+      const amount = Number.parseFloat(value)
+
+      if (!Number.isNaN(amount)) {
+        if (value.endsWith('rem')) {
+          const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+          return Number.isNaN(rootFontSize) ? DEFAULT_OFFSET : amount * rootFontSize
+        }
+        return amount
+      }
+    } catch {
+      // Ignore errors, e.g. if getComputedStyle is not available
+    }
+
+    return DEFAULT_OFFSET
+  }
+
   private async updatePosition(trigger: HTMLElement): Promise<void> {
     if (!this.panelEl) return
     const { middlewareData } = await positionFloating(trigger, this.panelEl, {
       placement: this.placement,
       middleware: [
         // floating-ui order: offset → flip → shift → arrow → hide
-        offset(this.offset),
+        offset(this.offset ?? (this.tokenOffset ??= this.resolveTokenOffset())),
         flip(),
         // limitShift keeps the panel tethered to the trigger, so it never slides away from its arrow
         dsBrowser.hasWindow && !window.frameElement
