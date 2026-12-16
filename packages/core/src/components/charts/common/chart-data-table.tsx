@@ -1,32 +1,34 @@
 import { h, type FunctionalComponent } from '@stencil/core'
+import type { ChartTableController } from './chart.table-controller'
 
 export interface ChartDataTableRow {
   header: string
   cells: string[]
 }
 
-export interface ChartDataTableProps {
-  /** BEM block of the chart that renders this part, for example `ds-line-chart`. */
-  block: string
-  id: string
-  open: boolean
-  /** True when the table is wider than its wrapper, which then becomes a focusable region. */
-  scrolls: boolean
-  toggleLabel: string
+/** What a chart puts in its data table. */
+export interface ChartDataTableContent {
   caption: string
   /** Header of the first column, above the row headers. */
   cornerHeader: string
   columnHeaders: string[]
-  /** Only read while the table is open. */
-  rows: ChartDataTableRow[]
+  /** Only called while the table is open. */
+  rows: () => ChartDataTableRow[]
   /** Lines listed under the table, for example reference lines. */
   notes?: string[]
-  onToggle: () => void
-  onWrapRef: (el: HTMLDivElement | undefined) => void
+}
+
+export interface ChartDataTableProps extends ChartDataTableContent {
+  /** BEM block of the chart that renders this part, for example `ds-line-chart`. */
+  block: string
+  id: string
+  table: ChartTableController
+  toggleLabel: string
 }
 
 export const ChartDataTable: FunctionalComponent<ChartDataTableProps> = props => {
-  const { block, id, open, scrolls, caption, notes = [] } = props
+  const { block, id, table, caption, notes = [] } = props
+  const { open, scrolls } = table
   return (
     <div class={`${block}__table-block`}>
       <button
@@ -34,7 +36,7 @@ export const ChartDataTable: FunctionalComponent<ChartDataTableProps> = props =>
         class={`${block}__table-toggle`}
         aria-expanded={open ? 'true' : 'false'}
         aria-controls={id}
-        onClick={props.onToggle}
+        onClick={table.toggle}
       >
         {props.toggleLabel}
       </button>
@@ -42,7 +44,7 @@ export const ChartDataTable: FunctionalComponent<ChartDataTableProps> = props =>
         {open && (
           <div
             class={`${block}__table-wrap`}
-            ref={el => props.onWrapRef(el)}
+            ref={el => table.wrapRef(el)}
             tabindex={scrolls ? 0 : undefined}
             role={scrolls ? 'region' : undefined}
             aria-label={scrolls ? caption : undefined}
@@ -58,7 +60,7 @@ export const ChartDataTable: FunctionalComponent<ChartDataTableProps> = props =>
                 </tr>
               </thead>
               <tbody>
-                {props.rows.map(row => (
+                {props.rows().map(row => (
                   <tr>
                     <th scope="row">{row.header}</th>
                     {row.cells.map(cell => (

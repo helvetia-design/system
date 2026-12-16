@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getChartPalette, measurePlot, resolveChartSize } from '../chart.metrics'
+import { getChartPalette, measurePlot, nextPlotSize, resolveChartSize } from '../chart.metrics'
 
 const plot = (width: number, height: number) =>
   ({ getBoundingClientRect: () => ({ width, height }) }) as unknown as Element
@@ -37,5 +37,20 @@ describe('getChartPalette', () => {
     const palette = getChartPalette('bar-chart')
     expect(palette[0]).toBe('var(--_bar-chart-color-1)')
     expect(palette).toHaveLength(8)
+  })
+})
+
+describe('nextPlotSize', () => {
+  it('returns the measured size when it changed', () => {
+    expect(nextPlotSize(plot(600, 300), undefined, [500, 300], [600, 400])).toEqual([600, 300])
+  })
+
+  it('returns undefined when the size is unchanged or not measurable', () => {
+    expect(nextPlotSize(plot(600, 300), undefined, [600, 300], [600, 400])).toBeUndefined()
+    expect(nextPlotSize(plot(0, 300), undefined, undefined, [600, 400])).toBeUndefined()
+  })
+
+  it('keeps the height of a fixed view', () => {
+    expect(nextPlotSize(plot(600, 300), [800, 200], undefined, [600, 400])).toEqual([600, 200])
   })
 })

@@ -15,8 +15,21 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
 - Logic every chart needs also lives in `common/`: `chart.name` (accessible name), `chart.active`
   (active entries), `chart.tooltip-controller` (hide delay, pointer move per frame, anchor
   following), `chart.metrics` (CSS variables and plot size), `chart.model` (`buildValueAxis`,
-  `sameInput`), `chart.bars` (bar rectangle and path), `chart-header` and `chart-data-table`.
-  Shared functional components take the BEM block as a prop (`block="ds-bar-chart"`).
+  `sameInput`, `pickAxisInput`, `pickTextMetrics`), `chart.bars` (bar rectangle and path),
+  `chart-header` and `chart-data-table`. Shared functional components take the BEM block as a prop
+  (`block="ds-bar-chart"`).
+- The frame and the wiring around the plot are shared too, so a new chart is mostly its plot:
+  `chart-frame` (`ChartFrame`: header, figure, summary, hint, legend, data table, tooltip;
+  `ChartPlot`: plot wrapper and SVG), `chart-axes` (both axes), `chart-cell-grid` (the
+  `role="grid"` wrapper), `chart.inputs` (parsers for `view`, `scheme`, `customColors`,
+  `activeEntries`, and the duplicate-name warning), `chart.grid-nav` (`getNextCell`, the next cell
+  for a key over one or several rows), `chart.focus` (tab stop, focus ring, focus restore,
+  `handleGridKey`), `chart.active-controller` (who holds a highlight: pointer, keyboard or
+  `activeEntries`), `chart.table-controller` (data table open and scroll state), `chart.fonts`
+  (font load subscription), `chart.css` (`createColorResolver`) and `chart.name`
+  (`resolveChartName`, `getAxisName`, `createNameWarning`). Props, lifecycle hooks and `@Listen`
+  methods stay on each component: Stencil reads props per component for the docs and the
+  wrappers.
 - `line-chart/` and `bar-chart/` hold the component, its interfaces, its model, host styles and
   tests. The model (`line-chart.model.ts`, `bar-chart.model.ts`) is a pure function with a Vitest
   spec.

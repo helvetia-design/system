@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildValueAxis, sameInput, type ValueAxisInput } from '../chart.model'
+import { buildValueAxis, pickAxisInput, pickTextMetrics, sameInput, type ValueAxisInput } from '../chart.model'
 import { createTryFormat } from '../chart.format'
 
 const measure = (text: string) => text.length * 6
@@ -81,5 +81,25 @@ describe('buildValueAxis', () => {
     expect(scale(100)).toBe(400)
     expect(axis.tickCount).toBe(5)
     expect(axis.width).toBe(0)
+  })
+})
+
+describe('pickAxisInput', () => {
+  it('reads the axis props and nothing else', () => {
+    const source = { xAxis: true, yAxis: false, xAxisLabel: 'X', wrapTicks: true, heading: 'Sales' }
+    const picked = pickAxisInput(source)
+    expect(picked).toMatchObject({ xAxis: true, yAxis: false, xAxisLabel: 'X', wrapTicks: true })
+    expect(picked).not.toHaveProperty('heading')
+  })
+})
+
+describe('pickTextMetrics', () => {
+  it('reads the font sizes and the measurer', () => {
+    const measureText = () => 10
+    expect(pickTextMetrics({ tickFontSize: 12, axisLabelFontSize: 16, measureText })).toEqual({
+      tickFontSize: 12,
+      axisLabelFontSize: 16,
+      measureText,
+    })
   })
 })

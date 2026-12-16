@@ -4,6 +4,7 @@ import {
   Element,
   Event,
   EventEmitter,
+  forceUpdate,
   Host,
   Listen,
   Method,
@@ -26,38 +27,46 @@ import {
   type LogInstance,
   type ResizeObserver,
 } from '@utils'
+import { isNumberList, isReferenceLineList, isSeriesList, isXTickList, parseJsonProp } from '../common/chart.props'
+import { isActive, isInactive } from '../common/chart.active'
+import { ChartActiveController } from '../common/chart.active-controller'
 import {
-  isActiveEntryList,
-  isColorScheme,
-  isCustomColorList,
-  isNumberList,
-  isReferenceLineList,
-  isSeriesList,
-  isViewTuple,
-  isXTickList,
-  parseJsonProp,
-} from '../common/chart.props'
-import { addActive, isActive, isInactive, removeActive } from '../common/chart.active'
+  parseActiveEntries,
+  parseCustomColors,
+  parseScheme,
+  parseView,
+  warnDuplicateNames,
+  type ChartCustomColors,
+} from '../common/chart.inputs'
+import { getNextCell } from '../common/chart.grid-nav'
+import {
+  handleGridKey,
+  hasCellFocus,
+  isFocusVisible,
+  moveTabStop,
+  readGridCell,
+  restoreCellFocus,
+} from '../common/chart.focus'
+import { ChartTableController } from '../common/chart.table-controller'
+import { observeFonts } from '../common/chart.fonts'
 import { createTryFormat, formatTooltipDate, formatTooltipValue, formatTooltipXValue } from '../common/chart.format'
 import { DEFAULT_VIEW } from '../common/chart.layout'
 import {
   DEFAULT_CHART_METRICS,
   getChartPalette,
-  measurePlot,
+  nextPlotSize,
   readChartMetrics,
   resolveChartSize,
   type ChartMetrics,
 } from '../common/chart.metrics'
-import { sameInput } from '../common/chart.model'
-import { getChartName, type ChartName } from '../common/chart.name'
+import { pickAxisInput, pickTextMetrics, sameInput } from '../common/chart.model'
+import { createNameWarning, getAxisName, resolveChartName, type ChartName } from '../common/chart.name'
 import { fitAxisLabel } from '../common/chart.ticks'
 import { ChartTooltipController } from '../common/chart.tooltip-controller'
-import { ChartDataTable, type ChartDataTableRow } from '../common/chart-data-table'
-import { ChartHeader } from '../common/chart-header'
-import { XAxis, YAxis } from '../common/chart-axis'
+import type { ChartDataTableContent } from '../common/chart-data-table'
 import type { ChartSwatchSize } from '../common/chart-swatch'
 import { getMarkerExtent, getMarkerPath } from '../common/chart.markers'
-import { resolveColor, resolvePx } from '../common/chart.css'
+import { createColorResolver, resolvePx } from '../common/chart.css'
 import { fillTemplate, getSummaryTemplate, i18nChart } from '../common/chart.i18n'
 import { ChartLegend, type ChartLegendEntry } from '../common/chart-legend'
 import {
@@ -68,6 +77,9 @@ import {
   type TimelineSelection,
 } from '../common/chart-timeline'
 import { ChartTooltip, positionTooltip, type ChartTooltipContent } from '../common/chart-tooltip'
+import { ChartFrame, ChartPlot } from '../common/chart-frame'
+import { ChartAxes } from '../common/chart-axes'
+import { ChartCellGrid } from '../common/chart-cell-grid'
 import type {
   ChartActivateDetail,
   ChartActiveEntry,
@@ -118,7 +130,6 @@ const TIMELINE_HIT_SIZE = 24
 // ds-token-check: intentional — fallbacks for the server, where a custom property does not resolve
 const MARKER_SIZE_FALLBACK = 8
 const TIMELINE_HEIGHT_FALLBACK = 48
-const PAGE_STEP = 10
 const LIVE_DELAY = 500
 const POINT_BUDGET = 5000
 const NAME = 'line-chart'
@@ -195,17 +206,16 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   private model?: Model
   private inherited: Record<string, string> = {}
   private restoreFocus = false
-  private nameWarned = false
   private remeasure = false
   private modelInput?: LineChartModelInput
-  private pointerActive?: string
-  private keyboardSeries?: string
-  private parsedActiveEntries: ChartActiveEntry[] = []
   private metrics: ChartMetrics = DEFAULT_CHART_METRICS
-  private colorCache = new Map<string, string>()
+  private colors = createColorResolver(() => this.el)
+  private warnName = createNameWarning(BLOCK)
+  private unobserveFonts?: () => void
+  private activeEntryCtl = new ChartActiveController(this)
+  private table = new ChartTableController(() => forceUpdate(this))
   private cellNames = new Map<string, string>()
   private cellNameInputs: unknown[] = []
-  private tableWrapEl?: HTMLDivElement
   private markerSize = MARKER_SIZE_FALLBACK
   private swatch: ChartSwatchSize = {
     width: DEFAULT_CHART_METRICS.swatchWidth,
@@ -234,7 +244,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   @State() parsedXTicks?: ChartXValue[]
   @State() parsedYTicks?: number[]
   @State() parsedScheme?: ChartColorScheme
-  @State() parsedCustomColors?: ChartCustomColor[] | ((name: string) => string)
+  @State() parsedCustomColors?: ChartCustomColors
   @State() hover?: Hover
   @State() measured?: [number, number]
   @State() brush?: TimelineSelection
@@ -242,8 +252,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   @State() focusCell?: FocusCell
   @State() ringVisible = false
   @State() tooltipDismissed = false
-  @State() tableOpen = false
-  @State() tableScrolls = false
   @State() metricsVersion = 0
 
   /**
@@ -305,17 +313,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Watch('data')
   dataChanged() {
-    this.restoreFocus = !!this.el.shadowRoot?.activeElement?.matches?.('[role="gridcell"]')
+    this.restoreFocus = hasCellFocus(this.el.shadowRoot)
     this.brush = undefined
     this.clearHover()
     this.parsedResults = parseJsonProp<ChartSeries[]>(this.data, 'data', [], this.logMessage, isSeriesList)
-    const names = this.parsedResults.map(result => result.name)
-    const duplicates = [...new Set(names.filter((name, index) => names.indexOf(name) !== index))]
-    if (duplicates.length > 0) {
-      this.log(
-        `"data" has more than one series named ${duplicates.map(name => `"${name}"`).join(', ')}. They share color, highlight and events.`,
-      )
-    }
+    warnDuplicateNames(this.parsedResults, 'series', this.logMessage)
     const points = this.parsedResults.reduce((sum, result) => sum + result.series.length, 0)
     if (points > POINT_BUDGET) {
       console.warn(
@@ -332,13 +334,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Watch('view')
   viewChanged() {
-    this.parsedView = parseJsonProp<[number, number] | undefined>(
-      this.view,
-      'view',
-      undefined,
-      this.logMessage,
-      isViewTuple,
-    )
+    this.parsedView = parseView(this.view, this.logMessage)
     this.remeasure = true
   }
 
@@ -417,7 +413,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Watch('showDataTable')
   showDataTableChanged() {
-    this.tableOpen = this.showDataTable
+    this.table.setOpen(this.showDataTable)
   }
 
   /**
@@ -562,13 +558,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Watch('scheme')
   schemeChanged() {
-    this.parsedScheme = parseJsonProp<ChartColorScheme | undefined>(
-      this.scheme,
-      'scheme',
-      undefined,
-      this.logMessage,
-      isColorScheme,
-    )
+    this.parsedScheme = parseScheme(this.scheme, this.logMessage)
   }
 
   /**
@@ -586,13 +576,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Watch('customColors')
   customColorsChanged() {
-    this.parsedCustomColors = parseJsonProp<ChartCustomColor[] | ((name: string) => string) | undefined>(
-      this.customColors,
-      'customColors',
-      undefined,
-      this.logMessage,
-      value => typeof value === 'function' || isCustomColorList(value),
-    )
+    this.parsedCustomColors = parseCustomColors(this.customColors, this.logMessage)
   }
 
   /**
@@ -624,14 +608,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   @Watch('activeEntries')
   activeEntriesChanged() {
-    this.parsedActiveEntries = parseJsonProp<ChartActiveEntry[]>(
-      this.activeEntries,
-      'activeEntries',
-      [],
-      this.logMessage,
-      isActiveEntryList,
-    )
-    this.active = this.parsedActiveEntries
+    this.activeEntryCtl.setExternal(parseActiveEntries(this.activeEntries, this.logMessage))
   }
 
   /**
@@ -726,17 +703,12 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   connectedCallback() {
-    if (!Build.isBrowser || !document.fonts) return
-    document.fonts.addEventListener('loadingdone', this.handleFontsLoaded)
-    void document.fonts.ready.then(this.handleFontsLoaded)
+    this.unobserveFonts = observeFonts(this.handleFontsLoaded)
   }
 
   componentDidLoad() {
     this.measure()
-    if (this.getChartName().fallback && !this.nameWarned) {
-      this.nameWarned = true
-      console.warn('[ds-line-chart] The chart has no accessible name. Set `aria-label` or `aria-labelledby`.')
-    }
+    this.warnName(this.getChartName())
   }
 
   @ListenToResize()
@@ -747,12 +719,9 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   componentDidRender() {
     if (this.restoreFocus) {
       this.restoreFocus = false
-      this.el.shadowRoot?.querySelector<SVGElement>('[role="gridcell"][tabindex="0"]')?.focus()
+      restoreCellFocus(this.el.shadowRoot)
     }
-    if (this.tableOpen && this.tableWrapEl) {
-      const scrolls = this.tableWrapEl.scrollWidth > this.tableWrapEl.clientWidth
-      if (scrolls !== this.tableScrolls) this.tableScrolls = scrolls
-    }
+    this.table.syncScroll()
     if (this.remeasure) {
       this.remeasure = false
       this.measure()
@@ -769,7 +738,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   disconnectedCallback() {
     this.tooltip.destroy()
     clearTimeout(this.liveTimer)
-    if (Build.isBrowser && document.fonts) document.fonts.removeEventListener('loadingdone', this.handleFontsLoaded)
+    this.unobserveFonts?.()
   }
 
   /**
@@ -1087,15 +1056,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   /** Highlights the series under the pointer, without dropping a highlight from keyboard focus or `activeEntries`. */
   private setPointerActive(index: number | undefined) {
     const name = index === undefined ? undefined : this.model?.entries[index]?.name
-    if (name === this.pointerActive) return
-    const previous = this.pointerActive
-    this.pointerActive = name
-    if (previous !== undefined && !this.isHeldElsewhere(previous)) this.deactivateEntry({ name: previous })
-    if (name !== undefined) this.activateEntry({ name })
-  }
-
-  private isHeldElsewhere(name: string): boolean {
-    return this.keyboardSeries === name || this.parsedActiveEntries.some(entry => entry.name === name)
+    this.activeEntryCtl.setPointer(name === undefined ? undefined : { name })
   }
 
   private handleFontsLoaded = () => {
@@ -1107,20 +1068,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const model = this.model
     const cell = row.cells[cellIndex]
     if (!model || !cell) return
-    // Moves the tab stop now, not on the next render, so a Tab right after an arrow key leaves from the focused cell.
-    this.el.shadowRoot
-      ?.querySelectorAll('[role="gridcell"]')
-      .forEach(element => element.setAttribute('tabindex', element === event.target ? '0' : '-1'))
+    const target = moveTabStop(this.el.shadowRoot, event)
     this.focusCell = { rowIndex: row.rowIndex, key: cell.key, index: cellIndex }
-    this.keyboardSeries = row.series
     this.tooltipDismissed = false
-    const target = event.target as SVGElement
-    try {
-      this.ringVisible = target.matches(':focus-visible')
-    } catch {
-      this.ringVisible = true
-    }
-    this.activateEntry({ name: row.series })
+    this.ringVisible = isFocusVisible(target)
+    this.activeEntryCtl.setKeyboard({ name: row.series })
     if (this.tooltipDisabled) return
     const rect = target.getBoundingClientRect()
     this.hover = {
@@ -1142,92 +1094,54 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.clearHover()
       return
     }
-    this.keyboardSeries = undefined
-    if (this.pointerActive !== row.series && !this.parsedActiveEntries.some(entry => entry.name === row.series)) {
-      this.deactivateEntry({ name: row.series })
-    }
+    this.activeEntryCtl.releaseKeyboard()
     this.clearHover()
   }
 
   private handleGridKeyDown = (event: KeyboardEvent) => {
     const model = this.model
-    const target = event.target as Element
-    if (!model || target.getAttribute('role') !== 'gridcell') return
-    const rowIndex = Number(target.getAttribute('data-row'))
-    const cellIndex = Number(target.getAttribute('data-cell'))
-    const row = model.rows[rowIndex]
-    const cell = row?.cells[cellIndex]
-    if (!row || !cell) return
+    const position = readGridCell(event)
+    const row = position && model?.rows[position.row]
+    const cell = position && row?.cells[position.cell]
+    if (!model || !position || !row || !cell) return
     const filled = model.rows.filter(entry => entry.cells.length > 0)
-    const lastCell = row.cells.length - 1
-    let next: Roving | undefined
-
-    const verticalTarget = (direction: 1 | -1): Roving | undefined => {
-      const position = filled.findIndex(entry => entry.rowIndex === rowIndex)
-      const neighbor = filled[position + direction]
-      if (!neighbor) return undefined
-      const x = model.columns[cell.columnIndex].x
-      let best = 0
-      neighbor.cells.forEach((candidate, index) => {
-        if (
-          Math.abs(model.columns[candidate.columnIndex].x - x) <
-          Math.abs(model.columns[neighbor.cells[best].columnIndex].x - x)
-        )
-          best = index
-      })
-      return { row: neighbor.rowIndex, cell: best }
-    }
-
-    switch (event.key) {
-      case 'ArrowRight':
-        next = { row: rowIndex, cell: Math.min(cellIndex + 1, lastCell) }
-        break
-      case 'ArrowLeft':
-        next = { row: rowIndex, cell: Math.max(cellIndex - 1, 0) }
-        break
-      case 'ArrowDown':
-        next = verticalTarget(1) ?? { row: rowIndex, cell: cellIndex }
-        break
-      case 'ArrowUp':
-        next = verticalTarget(-1) ?? { row: rowIndex, cell: cellIndex }
-        break
-      case 'PageDown':
-        next = { row: rowIndex, cell: Math.min(cellIndex + PAGE_STEP, lastCell) }
-        break
-      case 'PageUp':
-        next = { row: rowIndex, cell: Math.max(cellIndex - PAGE_STEP, 0) }
-        break
-      case 'Home':
-        next = event.ctrlKey ? { row: filled[0].rowIndex, cell: 0 } : { row: rowIndex, cell: 0 }
-        break
-      case 'End': {
-        const lastRow = filled[filled.length - 1]
-        next = event.ctrlKey
-          ? { row: lastRow.rowIndex, cell: lastRow.cells.length - 1 }
-          : { row: rowIndex, cell: lastCell }
-        break
-      }
-      case 'Enter':
-      case ' ':
-        event.preventDefault()
+    handleGridKey(event, this.el.shadowRoot, {
+      select: () =>
         this.dsSelectEventEmitter.emit({
           source: 'point',
           series: row.series,
           name: rawNameOf(cell.item),
           ...this.dateDetail(model, cell.item.name),
           value: cell.item.value as number,
-        })
-        return
-      default:
-        return
-    }
-    event.preventDefault()
-    this.tooltipDismissed = false
-    this.focusGridCell(next.row, next.cell)
+        }),
+      next: key => {
+        const next = getNextCell(
+          key,
+          { row: filled.indexOf(row), cell: position.cell },
+          {
+            rowLengths: filled.map(entry => entry.cells.length),
+            ctrlKey: event.ctrlKey,
+            nearestCell: (from, index, to) => this.getNearestCell(model, filled[from].cells[index], filled[to]),
+          },
+        )
+        return next && `[data-row="${filled[next.row].rowIndex}"][data-cell="${next.cell}"]`
+      },
+      onMove: () => (this.tooltipDismissed = false),
+    })
   }
 
-  private toggleTable = () => {
-    this.tableOpen = !this.tableOpen
+  /** The cell of `row` whose x position is nearest to the x position of `cell`. */
+  private getNearestCell(model: Model, cell: GridCell, row: GridRow): number {
+    const x = model.columns[cell.columnIndex].x
+    let best = 0
+    row.cells.forEach((candidate, index) => {
+      if (
+        Math.abs(model.columns[candidate.columnIndex].x - x) <
+        Math.abs(model.columns[row.cells[best].columnIndex].x - x)
+      )
+        best = index
+    })
+    return best
   }
 
   /**
@@ -1241,17 +1155,23 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   private measure() {
     this.refreshProbes()
-    const size = measurePlot(this.plotEl, this.parsedView?.[1], DEFAULT_VIEW[1])
-    if (!size) return
-    if (this.measured?.[0] === size[0] && this.measured?.[1] === size[1]) return
-    this.measured = size
+    const size = nextPlotSize(this.plotEl, this.parsedView, this.measured, DEFAULT_VIEW)
+    if (size) this.measured = size
   }
 
   /** Reads the CSS metrics the model needs. Probing forces a layout, so it runs on load, resize and font load, never per render. */
   private refreshProbes() {
     const read = readChartMetrics(this.el, NAME, this.metrics)
-    let changed = read.changed
     this.metrics = read.metrics
+    const lineChanged = this.readLineProbes()
+    this.colors.clear()
+    if (this.model) this.warmColors(this.model)
+    if (read.changed || lineChanged) this.metricsVersion++
+  }
+
+  /** Reads the timeline height, the marker size and the swatch size. Returns true when one of them changed. */
+  private readLineProbes(): boolean {
+    let changed = false
     const timelineHeight = resolvePx(this.el, '--_line-chart-timeline-height', TIMELINE_HEIGHT_FALLBACK)
     if (timelineHeight !== this.timelineHeight) {
       this.timelineHeight = timelineHeight
@@ -1263,20 +1183,18 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       this.swatch = { width, height, marker: this.markerSize }
       changed = true
     }
-    this.colorCache.clear()
-    if (this.model) this.warmColors(this.model)
-    if (changed) this.metricsVersion++
+    return changed
   }
 
   private warmColors(model: Model) {
-    model.entries.forEach(entry => this.colorOf(entry.color))
+    model.entries.forEach(entry => this.colors.resolve(entry.color))
   }
 
   private get locale(): string {
     return `${this.language}-${this.region}`
   }
 
-  private fitLabel(text: string | undefined, available: number): string | undefined {
+  private fitLabel = (text: string | undefined, available: number): string | undefined => {
     const { measureText, axisLabelFontSize, tickFontSize } = this.metrics
     return fitAxisLabel(text, available, measureText, axisLabelFontSize / tickFontSize)
   }
@@ -1304,6 +1222,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const input: LineChartModelInput = {
       width,
       height,
+      ...pickAxisInput(this),
       results: this.parsedResults,
       xScaleType: this.xScaleType,
       timeline: this.timeline,
@@ -1314,26 +1233,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       yScaleMax: this.yScaleMax,
       xScaleMin: this.xScaleMin,
       xScaleMax: this.xScaleMax,
-      xAxis: this.xAxis,
-      yAxis: this.yAxis,
-      xAxisLabel: this.xAxisLabel,
-      yAxisLabel: this.yAxisLabel,
-      roundDomains: this.roundDomains,
       xTicks: this.parsedXTicks,
       yTicks: this.parsedYTicks,
-      trimXAxisTicks: this.trimXAxisTicks,
-      trimYAxisTicks: this.trimYAxisTicks,
-      maxXAxisTickLength: this.maxXAxisTickLength,
-      maxYAxisTickLength: this.maxYAxisTickLength,
-      rotateXAxisTicks: this.rotateXAxisTicks,
-      wrapTicks: this.wrapTicks,
-      xAxisTickFormatting: this.xAxisTickFormatting,
-      yAxisTickFormatting: this.yAxisTickFormatting,
       brush: this.brush,
       locale: this.locale,
-      tickFontSize: this.metrics.tickFontSize,
-      axisLabelFontSize: this.metrics.axisLabelFontSize,
-      measureText: this.metrics.measureText,
+      ...pickTextMetrics(this.metrics),
       palette: PALETTE,
       resolvedSchemeColors: this.metrics.palette,
       scheme: this.parsedScheme,
@@ -1352,31 +1256,8 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     return this.model
   }
 
-  private activateEntry(entry: ChartActiveEntry) {
-    const next = addActive(this.active, entry)
-    if (next === this.active) return
-    this.active = next
-    this.dsActivateEventEmitter.emit({ value: entry, entries: this.active })
-  }
-
-  private deactivateEntry(entry: ChartActiveEntry) {
-    const next = removeActive(this.active, entry)
-    if (next === this.active) return
-    this.active = next
-    this.dsDeactivateEventEmitter.emit({ value: entry, entries: this.active })
-  }
-
   private getLegendTitle(): string {
     return this.legendTitle ?? i18nChart[this.language].legend
-  }
-
-  private colorOf(color: string): string {
-    let resolved = this.colorCache.get(color)
-    if (resolved === undefined) {
-      resolved = resolveColor(this.el, color)
-      this.colorCache.set(color, resolved)
-    }
-    return resolved
   }
 
   private formatXName(name: ChartXValue, model: Model): string {
@@ -1402,17 +1283,13 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
       max: item.max,
       formattedName,
       formattedValue: this.formatValue(item.value as number),
-      color: this.colorOf(entry.color),
+      color: this.colors.resolve(entry.color),
     }
   }
 
   private getChartName(): ChartName {
-    return getChartName(
-      this.inherited,
-      this.heading,
-      this.el.getRootNode() as Document | ShadowRoot,
-      i18nChart[this.language].lineChartFallbackName,
-    )
+    const fallback = i18nChart[this.language].lineChartFallbackName
+    return resolveChartName(this.el, this.inherited, this.heading, fallback)
   }
 
   private refreshCellNames(model: Model) {
@@ -1456,11 +1333,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     return `${row.series}, ${formattedName}, ${this.formatValue(cell.item.value as number)}${range}`
   }
 
-  private getAxisName(word: string, label: string | undefined): string {
-    const text = label?.trim()
-    return text ? `${word} (${text})` : word
-  }
-
   /** The exact value text of the cell names, the data table and the tooltip. */
   private formatValue(value: number): string {
     return formatTooltipValue(value, this.locale)
@@ -1478,8 +1350,8 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const parts = [
       fillTemplate(getSummaryTemplate(this.language, model.results.length), {
         count: model.results.length,
-        xAxis: this.getAxisName(strings.xAxis, this.xAxisLabel),
-        yAxis: this.getAxisName(strings.yAxis, this.yAxisLabel),
+        xAxis: getAxisName(strings.xAxis, this.xAxisLabel),
+        yAxis: getAxisName(strings.yAxis, this.yAxisLabel),
         xMin: first,
         xMax: last,
         yMin: formatTooltipValue(model.yDomain[0], this.locale),
@@ -1515,12 +1387,6 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
         best = index
     })
     return { row: row.rowIndex, cell: best }
-  }
-
-  private focusGridCell(rowIndex: number, cellIndex: number) {
-    this.el.shadowRoot
-      ?.querySelector<SVGElement>(`[role="gridcell"][data-row="${rowIndex}"][data-cell="${cellIndex}"]`)
-      ?.focus()
   }
 
   private getTooltipContent(model: Model): ChartTooltipContent | undefined {
@@ -1638,13 +1504,11 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     const strings = i18nChart[this.language]
     const name = this.getChartName().name
     return (
-      <g
-        key="grid"
-        role="grid"
-        aria-label={fillTemplate(strings.dataPoints, { name })}
-        aria-describedby={`${this.baseId}-hint`}
-        aria-rowcount={model.results.length}
-        aria-colcount={model.colIndex.size + 1}
+      <ChartCellGrid
+        label={fillTemplate(strings.dataPoints, { name })}
+        hintId={`${this.baseId}-hint`}
+        rowCount={model.results.length}
+        colCount={model.colIndex.size + 1}
         onKeyDown={this.handleGridKeyDown}
       >
         {model.rows.map(row => (
@@ -1670,7 +1534,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
             ))}
           </g>
         ))}
-      </g>
+      </ChartCellGrid>
     )
   }
 
@@ -1691,45 +1555,32 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
     )
   }
 
-  private renderDataTable(model: Model, chartName: string) {
+  private getTableContent(model: Model, chartName: string): ChartDataTableContent {
     const strings = i18nChart[this.language]
-    const tableId = `${this.baseId}-table`
     const columns = model.columns
     const first = columns.length ? this.formatXName(columns[0].name, model) : ''
     const last = columns.length ? this.formatXName(columns[columns.length - 1].name, model) : ''
-    const references = this.getReferenceTexts()
     const xLabel = this.xAxisLabel?.trim()
-    const yLabel = this.yAxisLabel?.trim()
     const xRange = columns.length > 1 ? `${first} – ${last}` : ''
-    const caption = [chartName, [xLabel, xRange].filter(Boolean).join(' '), yLabel].filter(Boolean).join(', ')
     const cellText = (item: ChartDataItem | undefined): string => {
       if (!hasValue(item)) return strings.noValue
       const value = this.formatValue(item.value)
       if (!hasRange(item)) return value
       return `${value} (${this.formatRange(item.min as number, item.max as number)})`
     }
-    const rows: ChartDataTableRow[] = this.tableOpen
-      ? columns.map(column => ({
+    return {
+      caption: [chartName, [xLabel, xRange].filter(Boolean).join(' '), this.yAxisLabel?.trim()]
+        .filter(Boolean)
+        .join(', '),
+      cornerHeader: xLabel || strings.xAxis,
+      columnHeaders: model.results.map(result => result.name),
+      rows: () =>
+        columns.map(column => ({
           header: this.formatXName(column.name, model),
           cells: model.results.map((_, index) => cellText(model.lookup[index]?.get(column.key))),
-        }))
-      : []
-    return (
-      <ChartDataTable
-        block={BLOCK}
-        id={tableId}
-        open={this.tableOpen}
-        scrolls={this.tableScrolls}
-        toggleLabel={strings.dataTable}
-        caption={caption}
-        cornerHeader={xLabel || strings.xAxis}
-        columnHeaders={model.results.map(result => result.name)}
-        rows={rows}
-        notes={references}
-        onToggle={this.toggleTable}
-        onWrapRef={el => (this.tableWrapEl = el)}
-      />
-    )
+        })),
+      notes: this.getReferenceTexts(),
+    }
   }
 
   private renderTimeline(model: Model, timeline: NonNullable<Model['timeline']>) {
@@ -1775,246 +1626,214 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
         class={{ 'is-animated': this.animations && Build.isBrowser && !prefersReducedMotion() }}
         style={this.parsedView ? { width: `${this.parsedView[0]}px` } : undefined}
       >
-        <ChartHeader
+        <ChartFrame
           block={BLOCK}
+          baseId={this.baseId}
           heading={this.heading}
           subheading={this.subheading}
-          tag={Heading}
-          headingId={`${this.baseId}-heading`}
-        />
-        <figure
-          class={{
-            'ds-line-chart': true,
-            'is-legend-right': showLegend && this.legendPosition === 'right',
-            'is-legend-below': showLegend && this.legendPosition === 'below',
-          }}
-          aria-label={chart.fromHeading ? undefined : chart.name}
-          aria-labelledby={chart.fromHeading ? `${this.baseId}-heading` : undefined}
-          aria-describedby={`${this.baseId}-summary`}
+          headingTag={Heading}
+          name={chart}
+          summary={this.getSummary(model)}
+          hint={roving ? i18nChart[this.language].keyboardHint : undefined}
+          legendPosition={showLegend ? this.legendPosition : undefined}
+          legend={
+            showLegend && (
+              <ChartLegend
+                block={BLOCK}
+                title={this.getLegendTitle()}
+                label={i18nChart[this.language].legend}
+                entries={model.entries}
+                swatch={this.swatch}
+                onActivate={name => this.activeEntryCtl.activate({ name })}
+                onDeactivate={name => this.activeEntryCtl.releaseLegend(name)}
+                onSelect={series => this.dsSelectEventEmitter.emit({ source: 'legend', series })}
+              />
+            )
+          }
+          table={roving ? this.getTableContent(model, chart.name) : undefined}
+          tableController={this.table}
+          tableToggleLabel={i18nChart[this.language].dataTable}
+          tooltip={
+            <ChartTooltip
+              block={BLOCK}
+              id={this.tooltipId}
+              hidden={!tooltipContent}
+              content={tooltipContent}
+              swatch={this.swatch}
+              onRef={el => (this.tooltipEl = el)}
+              onPointerEnter={this.tooltip.cancelHide}
+              onPointerLeave={this.tooltip.scheduleHide}
+            />
+          }
         >
-          <p id={`${this.baseId}-summary`} class="ds-line-chart__summary" hidden>
-            {this.getSummary(model)}
-          </p>
-          {roving && (
-            <p id={`${this.baseId}-hint`} hidden>
-              {i18nChart[this.language].keyboardHint}
-            </p>
-          )}
-          <div class="ds-line-chart__main">
-            <div
-              class="ds-line-chart__plot"
-              ref={el => (this.plotEl = el)}
-              style={this.parsedView ? { height: `${model.height}px` } : undefined}
-            >
-              <svg
-                part="chart"
-                class="ds-line-chart__svg"
-                role="none"
-                ref={el => (this.svgEl = el)}
-                viewBox={`0 0 ${model.width} ${model.height}`}
-                preserveAspectRatio="xMinYMin meet"
-              >
-                <defs>
-                  {model.valueColor?.gradientId && (
+          <ChartPlot
+            block={BLOCK}
+            width={model.width}
+            height={model.height}
+            fixed={!!this.parsedView}
+            plotRef={el => (this.plotEl = el)}
+            svgRef={el => (this.svgEl = el)}
+          >
+            <defs>
+              {model.valueColor?.gradientId && (
+                <linearGradient
+                  key="value-gradient"
+                  id={model.valueColor.gradientId}
+                  class="ds-line-chart__value-gradient"
+                  gradientUnits="userSpaceOnUse"
+                  x1={0}
+                  x2={0}
+                  y1={model.yScale(model.valueColor.domain[0])}
+                  y2={model.yScale(model.valueColor.domain[1])}
+                >
+                  {model.valueColor.stops.map(stop => (
+                    <stop offset={stop.offset} style={{ stopColor: stop.color }} />
+                  ))}
+                </linearGradient>
+              )}
+              {model.results.map(
+                (result, index) =>
+                  isActive(this.active, result.name) && (
                     <linearGradient
-                      key="value-gradient"
-                      id={model.valueColor.gradientId}
-                      class="ds-line-chart__value-gradient"
-                      gradientUnits="userSpaceOnUse"
+                      key={`highlight-${index}`}
+                      id={`${this.tooltipId}-highlight-${index}`}
                       x1={0}
                       x2={0}
-                      y1={model.yScale(model.valueColor.domain[0])}
-                      y2={model.yScale(model.valueColor.domain[1])}
+                      y1={0}
+                      y2={1}
                     >
-                      {model.valueColor.stops.map(stop => (
-                        <stop offset={stop.offset} style={{ stopColor: stop.color }} />
-                      ))}
+                      <stop offset={0} style={{ stopColor: model.entries[index].color, stopOpacity: '1' }} />
+                      <stop offset={1} style={{ stopColor: model.entries[index].color, stopOpacity: '0' }} />
                     </linearGradient>
-                  )}
-                  {model.results.map(
-                    (result, index) =>
-                      isActive(this.active, result.name) && (
-                        <linearGradient
-                          key={`highlight-${index}`}
-                          id={`${this.tooltipId}-highlight-${index}`}
-                          x1={0}
-                          x2={0}
-                          y1={0}
-                          y2={1}
-                        >
-                          <stop offset={0} style={{ stopColor: model.entries[index].color, stopOpacity: '1' }} />
-                          <stop offset={1} style={{ stopColor: model.entries[index].color, stopOpacity: '0' }} />
-                        </linearGradient>
-                      ),
-                  )}
-                  <clipPath key="clip" id={`${this.tooltipId}-clip`}>
-                    <rect
-                      x={-1}
-                      y={-POINT_RADIUS}
-                      width={model.plotWidth + 2}
-                      height={model.plotHeight + 2 * POINT_RADIUS}
-                    />
-                  </clipPath>
-                </defs>
-                <g transform={`translate(${model.plotLeft},${model.plotTop})`}>
-                  {this.yAxis && (
-                    <YAxis
-                      block={BLOCK}
-                      ticks={model.yTicks}
-                      plotWidth={model.plotWidth}
-                      plotHeight={model.plotHeight}
-                      tickGap={TICK_GAP}
-                      showGrid={this.showGridLines}
-                      label={this.fitLabel(this.yAxisLabel, model.plotHeight)}
-                      labelX={model.yLabelX}
-                    />
-                  )}
-                  {this.xAxis && (
-                    <XAxis
-                      block={BLOCK}
-                      ticks={model.xTicks}
-                      angle={model.xAngle}
-                      plotWidth={model.plotWidth}
-                      plotHeight={model.plotHeight}
-                      tickGap={TICK_GAP}
-                      lineHeight={model.lineHeight}
-                      label={this.fitLabel(this.xAxisLabel, model.plotWidth)}
-                      labelY={model.xLabelY}
-                    />
-                  )}
+                  ),
+              )}
+              <clipPath key="clip" id={`${this.tooltipId}-clip`}>
+                <rect
+                  x={-1}
+                  y={-POINT_RADIUS}
+                  width={model.plotWidth + 2}
+                  height={model.plotHeight + 2 * POINT_RADIUS}
+                />
+              </clipPath>
+            </defs>
+            <g transform={`translate(${model.plotLeft},${model.plotTop})`}>
+              <ChartAxes
+                block={BLOCK}
+                model={model}
+                xAxis={this.xAxis}
+                yAxis={this.yAxis}
+                yGrid={this.showGridLines}
+                fitLabel={this.fitLabel}
+                xAxisLabel={this.xAxisLabel}
+                yAxisLabel={this.yAxisLabel}
+                tickGap={TICK_GAP}
+              />
+              <g
+                key="series"
+                class="ds-line-chart__series-group"
+                aria-hidden="true"
+                clip-path={`url(#${this.tooltipId}-clip)`}
+              >
+                {model.results.map((result, index) => (
                   <g
-                    key="series"
-                    class="ds-line-chart__series-group"
-                    aria-hidden="true"
-                    clip-path={`url(#${this.tooltipId}-clip)`}
+                    key={`series-${index}`}
+                    data-series={result.name}
+                    class={{
+                      'ds-line-chart__series': true,
+                      'is-active': isActive(this.active, result.name),
+                      'is-inactive': isInactive(this.active, result.name),
+                    }}
                   >
-                    {model.results.map((result, index) => (
-                      <g
-                        key={`series-${index}`}
-                        data-series={result.name}
-                        class={{
-                          'ds-line-chart__series': true,
-                          'is-active': isActive(this.active, result.name),
-                          'is-inactive': isInactive(this.active, result.name),
-                        }}
-                      >
-                        {isActive(this.active, result.name) && (
-                          <path
-                            key="highlight"
-                            class="ds-line-chart__highlight"
-                            d={model.paths[index].highlight}
-                            fill={`url(#${this.tooltipId}-highlight-${index})`}
-                          />
-                        )}
-                        {model.paths[index].range !== undefined && (
-                          <path
-                            key="range"
-                            data-series={result.name}
-                            class="ds-line-chart__range"
-                            d={model.paths[index].range}
-                            style={{
-                              '--_c': model.entries[index].color,
-                              ...(this.rangeFillOpacity !== undefined && {
-                                fillOpacity: String(this.rangeFillOpacity),
-                              }),
-                            }}
-                          />
-                        )}
-                        <path
-                          key="line"
-                          data-series={result.name}
-                          class="ds-line-chart__line"
-                          d={model.paths[index].line}
-                          stroke-dasharray={model.entries[index].dashArray}
-                          style={{
-                            '--_c':
-                              model.valueColor?.gradientId && !model.valueColor.isSolid(result.name)
-                                ? `url(#${model.valueColor.gradientId})`
-                                : model.entries[index].color,
-                          }}
-                        />
-                      </g>
-                    ))}
-                  </g>
-                  {this.parsedReferenceLines.map((ref, index) => (
-                    <g key={`ref-${index}`} class="ds-line-chart__ref" aria-hidden="true">
-                      <line
-                        class="ds-line-chart__ref-line"
-                        x1={0}
-                        x2={model.plotWidth}
-                        y1={model.yScale(ref.value)}
-                        y2={model.yScale(ref.value)}
+                    {isActive(this.active, result.name) && (
+                      <path
+                        key="highlight"
+                        class="ds-line-chart__highlight"
+                        d={model.paths[index].highlight}
+                        fill={`url(#${this.tooltipId}-highlight-${index})`}
                       />
-                      {this.showRefLabels && (
-                        <text
-                          class="ds-line-chart__ref-label"
-                          x={model.plotWidth}
-                          y={model.yScale(ref.value) - 4}
-                          text-anchor="end"
-                        >
-                          {ref.name}
-                        </text>
-                      )}
-                    </g>
-                  ))}
-                  <g key="markers" aria-hidden="true">
-                    {this.renderMarkers(model)}
+                    )}
+                    {model.paths[index].range !== undefined && (
+                      <path
+                        key="range"
+                        data-series={result.name}
+                        class="ds-line-chart__range"
+                        d={model.paths[index].range}
+                        style={{
+                          '--_c': model.entries[index].color,
+                          ...(this.rangeFillOpacity !== undefined && {
+                            fillOpacity: String(this.rangeFillOpacity),
+                          }),
+                        }}
+                      />
+                    )}
+                    <path
+                      key="line"
+                      data-series={result.name}
+                      class="ds-line-chart__line"
+                      d={model.paths[index].line}
+                      stroke-dasharray={model.entries[index].dashArray}
+                      style={{
+                        '--_c':
+                          model.valueColor?.gradientId && !model.valueColor.isSolid(result.name)
+                            ? `url(#${model.valueColor.gradientId})`
+                            : model.entries[index].color,
+                      }}
+                    />
                   </g>
-                  {this.renderHover(model)}
-                  <rect
-                    key="hit"
-                    class="ds-line-chart__hit-area"
-                    aria-hidden="true"
-                    x={-POINT_RADIUS}
-                    y={-POINT_RADIUS}
-                    width={model.plotWidth + 2 * POINT_RADIUS}
-                    height={model.plotHeight + 2 * POINT_RADIUS}
-                    onPointerMove={this.handlePointerMove}
-                    onPointerDown={this.handlePointerMove}
-                    onClick={this.handleClick}
-                    onPointerLeave={this.tooltip.scheduleHide}
+                ))}
+              </g>
+              {this.parsedReferenceLines.map((ref, index) => (
+                <g key={`ref-${index}`} class="ds-line-chart__ref" aria-hidden="true">
+                  <line
+                    class="ds-line-chart__ref-line"
+                    x1={0}
+                    x2={model.plotWidth}
+                    y1={model.yScale(ref.value)}
+                    y2={model.yScale(ref.value)}
                   />
-                  {this.renderGrid(model, roving)}
-                  {this.renderFocusRing(model)}
-                  {model.timeline && this.renderTimeline(model, model.timeline)}
+                  {this.showRefLabels && (
+                    <text
+                      class="ds-line-chart__ref-label"
+                      x={model.plotWidth}
+                      y={model.yScale(ref.value) - 4}
+                      text-anchor="end"
+                    >
+                      {ref.name}
+                    </text>
+                  )}
                 </g>
-              </svg>
-            </div>
-            {model.timeline && this.brush && (
-              <button type="button" class="ds-line-chart__reset" onClick={this.resetBrush}>
-                {i18nChart[this.language].resetRange}
-              </button>
-            )}
-            <div class="ds-line-chart__sr-only" role="status" aria-live="polite">
-              {this.liveMessage}
-            </div>
-          </div>
-          {showLegend && (
-            <ChartLegend
-              block={BLOCK}
-              title={this.getLegendTitle()}
-              label={i18nChart[this.language].legend}
-              entries={model.entries}
-              swatch={this.swatch}
-              onActivate={name => this.activateEntry({ name })}
-              onDeactivate={name => {
-                if (!this.isHeldElsewhere(name)) this.deactivateEntry({ name })
-              }}
-              onSelect={series => this.dsSelectEventEmitter.emit({ source: 'legend', series })}
-            />
+              ))}
+              <g key="markers" aria-hidden="true">
+                {this.renderMarkers(model)}
+              </g>
+              {this.renderHover(model)}
+              <rect
+                key="hit"
+                class="ds-line-chart__hit-area"
+                aria-hidden="true"
+                x={-POINT_RADIUS}
+                y={-POINT_RADIUS}
+                width={model.plotWidth + 2 * POINT_RADIUS}
+                height={model.plotHeight + 2 * POINT_RADIUS}
+                onPointerMove={this.handlePointerMove}
+                onPointerDown={this.handlePointerMove}
+                onClick={this.handleClick}
+                onPointerLeave={this.tooltip.scheduleHide}
+              />
+              {this.renderGrid(model, roving)}
+              {this.renderFocusRing(model)}
+              {model.timeline && this.renderTimeline(model, model.timeline)}
+            </g>
+          </ChartPlot>
+          {model.timeline && this.brush && (
+            <button type="button" class="ds-line-chart__reset" onClick={this.resetBrush}>
+              {i18nChart[this.language].resetRange}
+            </button>
           )}
-          {roving && this.renderDataTable(model, chart.name)}
-          <ChartTooltip
-            block={BLOCK}
-            id={this.tooltipId}
-            hidden={!tooltipContent}
-            content={tooltipContent}
-            swatch={this.swatch}
-            onRef={el => (this.tooltipEl = el)}
-            onPointerEnter={this.tooltip.cancelHide}
-            onPointerLeave={this.tooltip.scheduleHide}
-          />
-        </figure>
+          <div class="ds-line-chart__sr-only" role="status" aria-live="polite">
+            {this.liveMessage}
+          </div>
+        </ChartFrame>
       </Host>
     )
   }
