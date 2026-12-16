@@ -140,13 +140,18 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
 
   // ds-token-check: intentional — a container query cannot read a custom property
   @container (max-width: 30rem) {
+    // nowrap: a wrapping column takes the max-content width of its widest item, here a long legend entry.
     #{$root}.is-legend-right {
-      flex-direction: column;
+      flex-flow: column nowrap;
     }
 
     #{$root}.is-legend-right #{$root}__main,
     #{$root}.is-legend-right #{$root}__legend {
       flex-basis: auto;
+    }
+
+    #{$root}.is-legend-right #{$root}__legend {
+      align-self: stretch;
     }
   }
 
