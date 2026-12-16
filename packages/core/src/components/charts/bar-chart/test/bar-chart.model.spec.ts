@@ -227,6 +227,18 @@ describe('buildBarChartModel, data labels', () => {
     expect(bar.label!.y).toBeGreaterThan(bar.rect.y + bar.rect.height)
   })
 
+  it('keeps the label of the lowest negative bar clear of the category labels', () => {
+    const items = [
+      { name: 'Q1', value: 40 },
+      { name: 'Q2', value: -25 },
+    ]
+    const model = buildBarChartModel(input({ roundDomains: false, showDataLabel: true, items }))
+    const bar = model.bars[1]
+    expect(bar.label!.y + model.lineHeight).toBeLessThanOrEqual(model.plotHeight)
+    const plain = buildBarChartModel(input({ roundDomains: false, items }))
+    expect(plain.bars[1].rect.y + plain.bars[1].rect.height).toBeCloseTo(plain.plotHeight)
+  })
+
   it('uses dataLabelFormatting and falls back when it throws', () => {
     const custom = buildBarChartModel(input({ showDataLabel: true, dataLabelFormatting: value => `${value} %` }))
     expect(custom.bars[0].label!.text).toBe('40 %')
@@ -323,6 +335,20 @@ describe('buildBarChartModel, horizontal', () => {
     expect(bar.label).toMatchObject({ anchor: 'end', baseline: 'central' })
     expect(bar.label!.text).toContain('50')
     expect(bar.label!.x).toBeLessThan(bar.rect.x)
+  })
+
+  it('keeps the label of the lowest negative bar inside the plot, clear of the category labels', () => {
+    const model = horizontal({
+      roundDomains: false,
+      showDataLabel: true,
+      items: [
+        { name: 'A', value: 50 },
+        { name: 'B', value: -50 },
+      ],
+    })
+    const bar = model.bars[1]
+    expect(bar.label!.x - bar.label!.text.length * 6).toBeGreaterThanOrEqual(0)
+    expect(bar.rect.x).toBeGreaterThan(0)
   })
 
   it('shows fewer category labels and keeps the 24 unit targets with many bars', () => {

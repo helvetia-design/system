@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { buildValueAxis, pickAxisInput, pickTextMetrics, sameInput, type ValueAxisInput } from '../chart.model'
+import {
+  buildValueAxis,
+  getAxisLabelOffsets,
+  getAxisTextSizes,
+  getRoughPlotHeight,
+  getXTickHeight,
+  pickAxisInput,
+  pickTextMetrics,
+  sameInput,
+  type ValueAxisInput,
+} from '../chart.model'
+import { TICK_MARK } from '../chart-axis'
+import { CHART_MARGIN, CHART_TICK_GAP } from '../chart.layout'
 import { createTryFormat } from '../chart.format'
 
 const measure = (text: string) => text.length * 6
@@ -100,6 +112,49 @@ describe('pickTextMetrics', () => {
       tickFontSize: 12,
       axisLabelFontSize: 16,
       measureText,
+    })
+  })
+})
+
+describe('axis layout helpers', () => {
+  const axes = { tickFontSize: 10, axisLabelFontSize: 16, xAxis: true, yAxis: true }
+
+  it('sizes the axis label room only for a shown axis with a label', () => {
+    expect(getAxisTextSizes({ ...axes, xAxisLabel: 'Year', yAxisLabel: '' })).toEqual({
+      lineHeight: 12,
+      labelFontSize: 16,
+      xLabelHeight: 24,
+      yLabelWidth: 0,
+    })
+    expect(getAxisTextSizes({ ...axes, xAxis: false, xAxisLabel: 'Year' }).xLabelHeight).toBe(0)
+    expect(getAxisTextSizes({ tickFontSize: 10, xAxis: true, yAxis: true }).labelFontSize).toBe(10)
+  })
+
+  it('reserves the tick mark, the gap XAxis draws and the label lines', () => {
+    const measure = (text: string) => text.length * 5
+    const flat = { labels: ['A', 'B'], lines: [['A'], ['B', 'b']], angle: 0 as const }
+    expect(getXTickHeight(flat, { show: true, fontSize: 10, lineHeight: 12, measure })).toBe(
+      TICK_MARK + CHART_TICK_GAP + 24,
+    )
+    const rotated = { labels: ['ABCD'], lines: [['ABCD']], angle: -30 as const }
+    expect(getXTickHeight(rotated, { show: true, fontSize: 10, lineHeight: 12, measure })).toBeCloseTo(
+      TICK_MARK + CHART_TICK_GAP + 20 * 0.5 + 10,
+    )
+    expect(getXTickHeight(flat, { show: false, fontSize: 10, lineHeight: 12, measure })).toBe(0)
+  })
+
+  it('estimates the plot height before the x ticks are laid out', () => {
+    const base = { height: 400, margin: CHART_MARGIN, below: 20, fontSize: 10 }
+    expect(getRoughPlotHeight({ ...base, xAxis: false })).toBe(360)
+    expect(getRoughPlotHeight({ ...base, xAxis: true })).toBe(360 - 20 - TICK_MARK)
+    expect(getRoughPlotHeight({ ...base, height: 10, xAxis: true })).toBe(0)
+  })
+
+  it('puts the x label below the x ticks and the y label left of the y ticks', () => {
+    const sizes = getAxisTextSizes({ ...axes, xAxisLabel: 'X', yAxisLabel: 'Y' })
+    expect(getAxisLabelOffsets({ plotHeight: 300, xTickHeight: 20, yAxisWidth: 40, sizes })).toEqual({
+      xLabelY: 324,
+      yLabelX: -60,
     })
   })
 })

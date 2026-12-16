@@ -9,6 +9,7 @@ import {
   YEAR_GROUPING,
   formatTooltipValue,
   formatTooltipXValue,
+  toCellName,
   trimLabel,
 } from '../chart.format'
 
@@ -161,5 +162,12 @@ describe('createTryFormat', () => {
     expect(tryFormat('yAxisTickFormatting', failing, 3)).toBeUndefined()
     expect(log).toHaveBeenCalledTimes(2)
     expect(log.mock.calls[0][0]).toContain('"tooltipFormatting" threw')
+  })
+})
+
+describe('toCellName', () => {
+  it('joins the lines of a custom tooltip with commas', () => {
+    expect(toCellName('Germany\n  40 %\nUp 3')).toBe('Germany, 40 %, Up 3')
+    expect(toCellName('Germany')).toBe('Germany')
   })
 })

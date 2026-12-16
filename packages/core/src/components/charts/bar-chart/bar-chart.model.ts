@@ -5,7 +5,13 @@ import { getSeriesColor } from '../common/chart.colors'
 import { formatTooltipValue, trimLabel, type TryFormat } from '../common/chart.format'
 import type { ChartColorScheme, ChartCustomColor } from '../common/chart.interfaces'
 import { CHART_MARGIN, computeLayout } from '../common/chart.layout'
-import { buildValueAxis } from '../common/chart.model'
+import {
+  buildValueAxis,
+  getAxisLabelOffsets,
+  getAxisTextSizes,
+  getRoughPlotHeight,
+  getXTickHeight,
+} from '../common/chart.model'
 import { buildBandScale, getYDomain } from '../common/chart.scales'
 import { getYAxisWidth, layoutXTicks, type TextMeasurer } from '../common/chart.ticks'
 import type { BarChartItem, BarChartOrientation, BarChartTickFormatter } from './bar-chart.interfaces'
@@ -113,10 +119,8 @@ export const buildBarChartModel = (input: BarChartModelInput): BarChartModel => 
   const horizontal = orientation === 'horizontal'
   const measure = input.measureText
   const fontSize = input.tickFontSize
-  const lineHeight = fontSize * 1.2
-  const labelFontSize = input.axisLabelFontSize ?? fontSize
-  const xLabelHeight = input.xAxis && input.xAxisLabel ? labelFontSize * 1.5 : 0
-  const yLabelWidth = input.yAxis && input.yAxisLabel ? labelFontSize * 1.5 : 0
+  const sizes = getAxisTextSizes(input)
+  const { lineHeight, xLabelHeight, yLabelWidth } = sizes
 
   const domain = getYDomain([{ name: '', series: items }], { autoScale: false, yScaleMax: input.scaleMax })
 
@@ -133,6 +137,12 @@ export const buildBarChartModel = (input: BarChartModelInput): BarChartModel => 
     if (horizontal) margin.right += Math.max(0, ...dataLabels.map(measure)) + LABEL_GAP
     else margin.top += lineHeight + LABEL_GAP
   }
+  // Labels of negative bars sit past the bar end, where the category tick labels are, so the value range starts this far in.
+  const negativeLabels = dataLabels.filter((_, index) => items[index].value < 0)
+  const negativeRoom =
+    negativeLabels.length === 0
+      ? 0
+      : (horizontal ? Math.max(0, ...negativeLabels.map(measure)) : lineHeight) + LABEL_GAP
 
   const categoryFormatting = horizontal ? input.yAxisTickFormatting : input.xAxisTickFormatting
   const categoryFormattingName = horizontal ? 'yAxisTickFormatting' : 'xAxisTickFormatting'
@@ -145,13 +155,7 @@ export const buildBarChartModel = (input: BarChartModelInput): BarChartModel => 
   const layoutFor = (yAxisWidth: number, xAxisHeight: number) =>
     computeLayout({ width, height, margin, yAxisWidth, yLabelWidth, xAxisHeight, xLabelHeight, timelineBlock: 0 })
   const tickHeight = (xLayout: ReturnType<typeof layoutXTicks>) =>
-    !input.xAxis
-      ? 0
-      : TICK_MARK +
-        LABEL_GAP +
-        (xLayout.angle
-          ? Math.max(0, ...xLayout.labels.map(measure)) * Math.sin(Math.PI / 6) + fontSize
-          : Math.max(...xLayout.lines.map(lines => lines.length), 1) * lineHeight)
+    getXTickHeight(xLayout, { show: input.xAxis, fontSize, lineHeight, measure })
   const tickOptions = {
     rotate: input.rotateXAxisTicks,
     wrap: input.wrapTicks,
@@ -203,7 +207,7 @@ export const buildBarChartModel = (input: BarChartModelInput): BarChartModel => 
     const layout = layoutFor(yAxisWidth, xTickHeight)
     ;({ plotHeight, plotLeft, plotTop } = layout)
     band = buildBandScale(items.length, plotHeight, input.barGap, input.barMaxSize)
-    scale = valueAxis.scale(plotWidth)
+    scale = valueAxis.scale(plotWidth).range([Math.min(negativeRoom, plotWidth), plotWidth])
     const every = band.step > 0 ? Math.max(1, Math.ceil(lineHeight / band.step)) : 1
     yTicks = input.yAxis
       ? items.flatMap((_, index) =>
@@ -212,10 +216,7 @@ export const buildBarChartModel = (input: BarChartModelInput): BarChartModel => 
       : []
     xTicks = valueAxis.tickValues.map((value, index) => ({ x: scale(value), lines: xLayout.lines[index] }))
   } else {
-    const roughHeight = Math.max(
-      0,
-      height - margin.top - margin.bottom - xLabelHeight - (input.xAxis ? fontSize * 2 + TICK_MARK : 0),
-    )
+    const roughHeight = getRoughPlotHeight({ height, margin, below: xLabelHeight, xAxis: input.xAxis, fontSize })
     const valueAxis = buildValueAxis({
       ...valueAxisBase,
       roughLength: roughHeight,
@@ -233,7 +234,7 @@ export const buildBarChartModel = (input: BarChartModelInput): BarChartModel => 
     xAngle = xLayout.angle
     const layout = layoutFor(yAxisWidth, xTickHeight)
     ;({ plotHeight, plotLeft, plotTop } = layout)
-    scale = valueAxis.scale(plotHeight)
+    scale = valueAxis.scale(plotHeight).range([Math.max(0, plotHeight - negativeRoom), 0])
     const needed = xLayout.angle ? fontSize * 2 : Math.max(0, ...xLayout.lines.flat().map(measure)) + TICK_LABEL_GAP
     const every = band.step > 0 ? Math.max(1, Math.ceil(needed / band.step)) : 1
     xTicks = input.xAxis
@@ -277,8 +278,7 @@ export const buildBarChartModel = (input: BarChartModelInput): BarChartModel => 
     xTicks,
     xAngle,
     yTicks,
-    xLabelY: plotHeight + xTickHeight + labelFontSize * 0.25,
-    yLabelX: -(yAxisWidth + yLabelWidth - labelFontSize * 0.25),
+    ...getAxisLabelOffsets({ plotHeight, xTickHeight, yAxisWidth, sizes }),
     lineHeight,
     bars,
     entries: bars.map(bar => ({ name: bar.name, color: bar.color, marker: 'square', markerFilled: true })),

@@ -1,15 +1,21 @@
 import { Build } from '@stencil/core'
 
-/** Resolved px value of a custom property on `el`, or `fallback` on the server or when it does not resolve. */
-export const resolvePx = (el: Element | undefined, prop: string, fallback: number): number => {
-  if (!el || !Build.isBrowser) return fallback
+/** Width of a hidden probe with the CSS `width` value, measured inside `el`. */
+const measureWidth = (el: Element, width: string): number => {
   const probe = document.createElement('div')
-  probe.style.cssText = `position:absolute;visibility:hidden;width:var(${prop});`
+  probe.style.cssText = `position:absolute;visibility:hidden;width:${width};`
   // The host has no slot, so a light DOM probe is outside the flat tree and gets no layout.
   const parent = el.shadowRoot ?? el
   parent.appendChild(probe)
-  const width = probe.getBoundingClientRect().width
+  const measured = probe.getBoundingClientRect().width
   probe.remove()
+  return measured
+}
+
+/** Resolved px value of a custom property on `el`, or `fallback` on the server or when it does not resolve. */
+export const resolvePx = (el: Element | undefined, prop: string, fallback: number): number => {
+  if (!el || !Build.isBrowser) return fallback
+  const width = measureWidth(el, `var(${prop})`)
   return width > 0 ? width : fallback
 }
 
@@ -34,12 +40,7 @@ const UNSET = 99999
 /** Like `resolvePx`, but a property that resolves to `0` yields 0. Only a missing property yields `fallback`. */
 export const resolveLength = (el: Element | undefined, prop: string, fallback: number): number => {
   if (!el || !Build.isBrowser) return fallback
-  const probe = document.createElement('div')
-  probe.style.cssText = `position:absolute;visibility:hidden;width:var(${prop}, ${UNSET}px);`
-  const parent = el.shadowRoot ?? el
-  parent.appendChild(probe)
-  const width = probe.getBoundingClientRect().width
-  probe.remove()
+  const width = measureWidth(el, `var(${prop}, ${UNSET}px)`)
   return width === UNSET ? fallback : width
 }
 

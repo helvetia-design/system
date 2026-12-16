@@ -62,10 +62,18 @@ function parseParams(paramStr: string): POParam[] {
   })
 }
 
-export function parsePOFile(content: string): PageObjectData | null {
-  const classMatch = content.match(/class\s+(Ds\w+)\s+extends\s+PageObject/)
+export interface ParsedPageObject {
+  data: PageObjectData
+  /** The class it extends when that is another `Ds*` page object. */
+  base?: string
+  abstract: boolean
+}
+
+export function parsePOClass(content: string): ParsedPageObject | null {
+  const classMatch = content.match(/(abstract\s+)?class\s+(Ds\w+)\s+extends\s+(PageObject|Ds\w+)/)
   if (!classMatch) return null
-  const className = classMatch[1]
+  const className = classMatch[2]
+  const base = classMatch[3] === 'PageObject' ? undefined : classMatch[3]
 
   const locators: POLocator[] = []
   const locatorRegex = /readonly\s+(\w+)\s*:\s*Locator/g
@@ -92,25 +100,59 @@ export function parsePOFile(content: string): PageObjectData | null {
     }
   }
 
-  return { class: className, import: '@helvetia-design/playwright', locators, actions, assertions }
+  return {
+    data: { class: className, import: '@helvetia-design/playwright', locators, actions, assertions },
+    base,
+    abstract: !!classMatch[1],
+  }
+}
+
+export function parsePOFile(content: string): PageObjectData | null {
+  return parsePOClass(content)?.data ?? null
+}
+
+const mergeByName = <T extends { name: string }>(inherited: T[], own: T[]): T[] => [
+  ...inherited.filter(item => !own.some(ownItem => ownItem.name === item.name)),
+  ...own,
+]
+
+/** Adds the locators and methods of each base page object to its subclasses and leaves the abstract bases out. */
+export function resolvePOInheritance(parsed: Map<string, ParsedPageObject>): Map<string, PageObjectData> {
+  const byClass = new Map([...parsed.values()].map(po => [po.data.class, po]))
+  const resolve = (po: ParsedPageObject, seen: Set<string>): PageObjectData => {
+    const base = po.base ? byClass.get(po.base) : undefined
+    if (!base || seen.has(base.data.class)) return po.data
+    const inherited = resolve(base, new Set([...seen, po.data.class]))
+    return {
+      ...po.data,
+      locators: mergeByName(inherited.locators, po.data.locators),
+      actions: mergeByName(inherited.actions, po.data.actions),
+      assertions: mergeByName(inherited.assertions, po.data.assertions),
+    }
+  }
+  const map = new Map<string, PageObjectData>()
+  for (const [componentName, po] of parsed) {
+    if (!po.abstract) map.set(componentName, resolve(po, new Set()))
+  }
+  return map
 }
 
 function extractComponentPageObjects(playwrightDir: string): Map<string, PageObjectData> {
-  const map = new Map<string, PageObjectData>()
-  if (!existsSync(playwrightDir)) return map
+  const parsed = new Map<string, ParsedPageObject>()
+  if (!existsSync(playwrightDir)) return new Map()
   let files: string[]
   try {
     files = readdirSync(playwrightDir).filter(f => f.endsWith('.po.ts'))
   } catch {
-    return map
+    return new Map()
   }
   for (const file of files) {
     const componentName = file.replace('.po.ts', '')
     const content = readFileSync(join(playwrightDir, file), 'utf8')
-    const data = parsePOFile(content)
-    if (data) map.set(componentName, data)
+    const po = parsePOClass(content)
+    if (po) parsed.set(componentName, po)
   }
-  return map
+  return resolvePOInheritance(parsed)
 }
 
 function parseScssStyles(dirPath: string): Array<{ name: string; docs: string }> {
