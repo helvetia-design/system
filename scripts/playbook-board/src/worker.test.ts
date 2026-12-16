@@ -201,28 +201,38 @@ test('action.launch takes a new component as free text, such as a URL', async ()
   }
 })
 
-test('script.run posts a GitHub comment on the PR in a terminal, the components whitelisted', async () => {
+test('script.run posts a GitHub comment on the PR with gh, no terminal, the components whitelisted', async () => {
   const { host } = launchSetup()
+  // A fake `gh` first on PATH: logs its arguments, prints a comment URL like the real one.
+  const bin = mkdtempSync(join(tmpdir(), 'gh-'))
+  const log = join(bin, 'calls.log')
+  writeFileSync(
+    join(bin, 'gh'),
+    `#!/bin/sh\necho "$@" >> "${log}"\necho https://github.com/o/r/pull/1#issuecomment-1\n`,
+    { mode: 0o755 },
+  )
+  const path = process.env.PATH
+  process.env.PATH = `${bin}:${path}`
   const worker = await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
   try {
     for (const arg of ['; rm -rf /', "button' && x", 'button $(id)', 'Button', 'button\n/snapshot'])
       await assert.rejects(worker.request('script.run', { id: 'update-screenshots', arg }), arg)
+    const answer = await worker.request('script.run', { id: 'preview' })
+    assert.deepEqual(answer, { running: {}, posted: { preview: 'https://github.com/o/r/pull/1#issuecomment-1' } })
     await worker.request('script.run', { id: 'snapshot' })
-    await worker.request('script.run', { id: 'preview' })
     await worker.request('script.run', { id: 'update-screenshots' })
     await worker.request('script.run', { id: 'update-screenshots', arg: ' button, popup --all ' })
     await worker.request('script.run', { id: 'update-screenshots', arg: 'ds-button,ds-input-text' })
-    assert.deepEqual(
-      (host.callsOf('terminal.create') as { command: string }[]).map(c => c.command),
-      [
-        "gh pr comment --body '/snapshot'",
-        "gh pr comment --body '/preview'",
-        "gh pr comment --body '/update-screenshots'",
-        "gh pr comment --body '/update-screenshots button, popup --all'",
-        "gh pr comment --body '/update-screenshots button,input-text'",
-      ],
-    )
+    assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), [
+      'pr comment --body /preview',
+      'pr comment --body /snapshot',
+      'pr comment --body /update-screenshots',
+      'pr comment --body /update-screenshots button, popup --all',
+      'pr comment --body /update-screenshots button,input-text',
+    ])
+    assert.deepEqual(host.callsOf('terminal.create'), [])
   } finally {
+    process.env.PATH = path
     await worker.deactivate()
   }
 })

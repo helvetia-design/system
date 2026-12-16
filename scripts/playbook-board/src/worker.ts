@@ -124,13 +124,22 @@ export function skillPrompt(script: Script, input: { arg?: string }): string {
   return `/${script.skill}${arg ? ` ${arg}` : ''}`
 }
 
-/** `gh pr comment` for a catalog comment: the PR of the current branch. The argument goes into a shell, so a strict whitelist. */
-export function commentCommand(script: Script, arg = ''): string {
+/** The body of a catalog comment for the PR of the current branch. The argument is whitelisted: it ends up in a bot command. */
+export function commentBody(script: Script, arg = ''): string {
   // Test files are named without the prefix (button.visual.play.ts): ds-button would match nothing.
   const input = arg.trim().replace(/(^|[\s,])ds-/g, '$1')
   if (input && !/^[a-z0-9-]+(\s*,\s*[a-z0-9-]+)*( --all)?$/.test(input))
     throw new Error(`${script.label}: components as name, name … (and --all), lower case`)
-  return `gh pr comment --body '${script.comment}${input ? ` ${input}` : ''}'`
+  return `${script.comment}${input ? ` ${input}` : ''}`
+}
+
+/** Posts the comment with `gh` (no terminal); answers the new comment's URL, which `gh pr comment` prints. */
+function postComment(dir: string, body: string): Promise<string> {
+  return new Promise((resolve, reject) =>
+    execFile('gh', ['pr', 'comment', '--body', body], { cwd: dir, timeout: 30000 }, (error, stdout, stderr) =>
+      error ? reject(new Error(stderr.trim() || error.message)) : resolve(stdout.trim().split('\n').pop() ?? ''),
+    ),
+  )
 }
 
 const runningFile = (root: string) => join(root, '.playbook', 'scripts.json')
@@ -343,7 +352,11 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (!script) throw new Error(`Unknown script: ${id}`)
     const { workspaceId, dir } = await focused()
     // The command comes from the fixed catalog only, never from the panel; a skill or comment gets validated input.
-    const command = script.comment ? commentCommand(script, arg) : script.command!
+    if (script.comment) {
+      const url = await postComment(dir, commentBody(script, arg))
+      return { running: await liveScripts(workspaceId, dir), posted: { [id]: url } }
+    }
+    const command = script.command!
     const terminalId = script.skill
       ? await launchClaude(workspaceId, dir, skillPrompt(script, { arg }))
       : (await orca.host.call('terminal.create', { workspaceId, title: script.label, command })).terminalId

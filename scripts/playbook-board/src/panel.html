@@ -1300,6 +1300,21 @@
         font-size: 12px;
         color: var(--muted);
       }
+      .script .last-comment {
+        align-self: flex-start;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--fg);
+        text-decoration: none;
+      }
+      .script .last-comment:hover {
+        text-decoration: underline;
+      }
+      .script .last-comment:focus-visible {
+        outline: 2px solid var(--orca-ring);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
       .script-inputs {
         display: flex;
         flex-wrap: wrap;
@@ -1763,6 +1778,7 @@
         // Id of the comment entry whose Run was clicked once: the second click posts it.
         confirmScript: '',
         running: {},
+        posted: {},
         scriptError: '',
         graph: null,
         graphError: '',
@@ -3123,6 +3139,7 @@
           .request(request, { id: script.id, ...(request === 'script.run' ? state.scriptInputs[script.id] : {}) })
           .then(answer => {
             if (answer?.running) state.running = answer.running
+            if (answer?.posted) state.posted = { ...state.posted, ...answer.posted }
           })
           .catch(error => {
             state.scriptError = `${script.label}: ${error.message}`
@@ -3185,6 +3202,13 @@
                           on ? h('span', { class: 'live' }, 'Running') : null,
                         ),
                         h('span', { class: 'td' }, s.description),
+                        state.posted[s.id]
+                          ? h(
+                              'a',
+                              { class: 'last-comment', href: state.posted[s.id], target: '_blank', rel: 'noreferrer' },
+                              'Last comment ↗︎',
+                            )
+                          : null,
                         scriptInputs(s),
                       ),
                       h(
@@ -3262,7 +3286,7 @@
           h(
             'p',
             { class: 'hint' },
-            'Scripts run in a terminal of the focused workspace, skills in a new Claude session. GitHub entries comment on the branch’s pull request after a second click.',
+            'Scripts run in a terminal of the focused workspace, skills in a new Claude session. GitHub entries comment on the branch’s pull request after a second click, without a terminal, and link the comment.',
           ),
         )
         if (focus) view.querySelector(focus)?.focus()
