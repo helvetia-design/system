@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@helvetia-design/core": "workspace:*",
+    "@helvetia-design/analytics": "workspace:*",
     "@helvetia-design/styles": "workspace:*",
     "@helvetia-design/tokens": "workspace:*",
     "compression": "catalog:",
