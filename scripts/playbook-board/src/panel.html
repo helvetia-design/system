@@ -1300,6 +1300,21 @@
         font-size: 12px;
         color: var(--muted);
       }
+      .script .last-comment {
+        align-self: flex-start;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--fg);
+        text-decoration: none;
+      }
+      .script .last-comment:hover {
+        text-decoration: underline;
+      }
+      .script .last-comment:focus-visible {
+        outline: 2px solid var(--orca-ring);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
       .script-inputs {
         display: flex;
         flex-wrap: wrap;
@@ -3188,7 +3203,11 @@
                         ),
                         h('span', { class: 'td' }, s.description),
                         state.posted[s.id]
-                          ? h('a', { href: state.posted[s.id], target: '_blank', rel: 'noreferrer' }, 'Last comment ↗︎')
+                          ? h(
+                              'a',
+                              { class: 'last-comment', href: state.posted[s.id], target: '_blank', rel: 'noreferrer' },
+                              'Last comment ↗︎',
+                            )
                           : null,
                         scriptInputs(s),
                       ),
