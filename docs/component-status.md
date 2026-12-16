@@ -45,7 +45,7 @@ Legend: ✅ done · ⬜ open · ⭐ in the upcoming CMS PoC
 | 3     | `ds-tag`                     | Indicators | `ds-close`                                             | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 12.3   | 3         | 🟢 Scoped     |
 | 0     | `ds-logo`                    | Media      | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 2.5    | 2         | 🟢 Scoped     |
 | 1     | `ds-tabs`                    | Navigation | `ds-icon`                                              | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 24.7   | 2         | 👻 Shadow DOM |
-| 3     | `ds-popup`                   | Overlays   | `ds-close`                                             | ⬜ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 3.4    | 2         | 👻 Shadow DOM |
+| 3     | `ds-popup`                   | Overlays   | `ds-close`                                             | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 3.4    | 2         | 👻 Shadow DOM |
 | 2     | ⭐ `ds-carousel`             | Structure  | `ds-icon`, `ds-pagination`                             | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 11.3   | 1         | 👻 Shadow DOM |
 | 0     | `ds-root`                    | Structure  | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | –      | 1         | 🟢 Scoped     |
 | 0     | `ds-shape`                   | Media      | –                                                      | ✅ Figma<br>⬜ Material + App Gap<br>⬜ CMS      | 2.8    | 1         | 🟢 Scoped     |
