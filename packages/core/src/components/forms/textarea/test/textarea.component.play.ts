@@ -17,8 +17,8 @@ test.describe('component', () => {
 
     await textarea.fill('hello')
 
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail('hello')
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail('hello')
   })
 
   test('should fire dsChange with value on blur', async ({ page }) => {
@@ -29,8 +29,8 @@ test.describe('component', () => {
     await textarea.fill('hello')
     await textarea.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('hello')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('hello')
   })
 
   test('should not fire dsChange when value is unchanged on blur', async ({ page }) => {
@@ -41,7 +41,7 @@ test.describe('component', () => {
     await textarea.nativeTextarea.focus()
     await textarea.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should keep a value the app set while focused and emit it on blur', async ({ page }) => {
@@ -57,8 +57,8 @@ test.describe('component', () => {
     await textarea.blur()
 
     await textarea.assertValue('app-set')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('app-set')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('app-set')
   })
 
   test('should not fire dsChange on blur when value was set while unfocused', async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe('component', () => {
     await textarea.nativeTextarea.focus()
     await textarea.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -88,7 +88,7 @@ test.describe('disabled', () => {
 
     await textarea.assertToBeDisabled()
     await textarea.assertValue('Fixed')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {
@@ -132,7 +132,7 @@ test.describe('readonly', () => {
     await expect(textarea.nativeTextarea).toHaveJSProperty('readOnly', true)
     await textarea.assertValue('Fixed')
     await expect(textarea.el).toHaveJSProperty('value', 'Fixed')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -145,9 +145,9 @@ test.describe('debounce', () => {
     await textarea.nativeTextarea.pressSequentially('abc')
     await textarea.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect.poll(() => changeSpy.length).toBe(1)
-    expect(changeSpy).toHaveReceivedEventDetail('abc')
+    await expect(changeSpy).toHaveReceivedEventDetail('abc')
   })
 
   test('should apply a debounce that is set at runtime', async ({ page }) => {
@@ -160,9 +160,9 @@ test.describe('debounce', () => {
     await textarea.nativeTextarea.pressSequentially('abc')
     await textarea.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect.poll(() => changeSpy.length).toBe(1)
-    expect(changeSpy).toHaveReceivedEventDetail('abc')
+    await expect(changeSpy).toHaveReceivedEventDetail('abc')
   })
 })
 
@@ -179,8 +179,8 @@ test.describe('form reset', () => {
 
     await textarea.fill('Changed value')
     await textarea.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('Changed value')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('Changed value')
 
     await page.getByTestId('reset').click()
     await textarea.assertValue('Initial value')

@@ -24,7 +24,7 @@ test.describe('component', () => {
 
     await component.clickClose()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('Should fire dsActionClick event', async ({ page }) => {
@@ -33,7 +33,7 @@ test.describe('component', () => {
 
     await component.clickAction()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('Should pause on focus and resume when focus leaves', async ({ page }) => {
@@ -43,11 +43,11 @@ test.describe('component', () => {
 
     await component.action.locator('button').focus()
     await expect(component.el).toHaveClass(/is-paused/)
-    expect(pauseSpy).toHaveReceivedEventTimes(1)
+    await expect(pauseSpy).toHaveReceivedEventTimes(1)
 
     await page.locator('#outside').focus()
     await expect(component.el).not.toHaveClass(/is-paused/)
-    expect(resumeSpy).toHaveReceivedEventTimes(1)
+    await expect(resumeSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should pause on hover and resume when the pointer leaves', async ({ page }) => {
@@ -57,11 +57,11 @@ test.describe('component', () => {
 
     await component.el.hover()
     await expect(component.el).toHaveClass(/is-paused/)
-    expect(pauseSpy).toHaveReceivedEventTimes(1)
+    await expect(pauseSpy).toHaveReceivedEventTimes(1)
 
     await page.locator('#outside').hover()
     await expect(component.el).not.toHaveClass(/is-paused/)
-    expect(resumeSpy).toHaveReceivedEventTimes(1)
+    await expect(resumeSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should stay paused when the pointer leaves while focus is inside', async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe('component', () => {
     await page.locator('#outside').hover()
 
     await expect(component.el).toHaveClass(/is-paused/)
-    expect(resumeSpy).toHaveReceivedEventTimes(0)
+    await expect(resumeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should stay paused when focus leaves while the pointer hovers', async ({ page }) => {
@@ -85,7 +85,7 @@ test.describe('component', () => {
     await page.locator('#outside').focus()
 
     await expect(component.el).toHaveClass(/is-paused/)
-    expect(resumeSpy).toHaveReceivedEventTimes(0)
+    await expect(resumeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should stay paused when focus moves from the action to the close button', async ({ page }) => {
@@ -97,7 +97,7 @@ test.describe('component', () => {
 
     await expect(component.el).toHaveClass(/is-paused/)
     await expect(component.close.el.locator('button')).toBeFocused()
-    expect(resumeSpy).toHaveReceivedEventTimes(0)
+    await expect(resumeSpy).toHaveReceivedEventTimes(0)
   })
 })
 

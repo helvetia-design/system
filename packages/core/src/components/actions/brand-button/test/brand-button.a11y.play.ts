@@ -169,7 +169,7 @@ test.describe('keyboard', () => {
     await expect(page.getByRole('link')).toBeFocused()
     await page.keyboard.press('Enter')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     expect(page.url()).not.toContain('#x')
   })
 
@@ -205,7 +205,7 @@ test.describe('keyboard', () => {
       await page.keyboard.press('Tab')
       await page.keyboard.press(key)
 
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
       await expect(page.getByRole('button')).toBeFocused()
     })
 
@@ -216,7 +216,7 @@ test.describe('keyboard', () => {
       await page.keyboard.press('Tab')
       await page.keyboard.press(key)
 
-      expect(submitSpy).toHaveReceivedEventTimes(1)
+      await expect(submitSpy).toHaveReceivedEventTimes(1)
     })
 
     test(`${key} on a loading submit button activates nothing`, async ({ page }) => {
@@ -230,8 +230,8 @@ test.describe('keyboard', () => {
       await expect(page.getByRole('button')).toBeFocused()
       await page.keyboard.press(key)
 
-      expect(clickSpy).toHaveReceivedEventTimes(0)
-      expect(submitSpy).toHaveReceivedEventTimes(0)
+      await expect(clickSpy).toHaveReceivedEventTimes(0)
+      await expect(submitSpy).toHaveReceivedEventTimes(0)
     })
   })
 
@@ -245,8 +245,8 @@ test.describe('keyboard', () => {
     await expect(page.getByRole('link')).toBeFocused()
     await page.keyboard.press('Enter')
 
-    expect(clickSpy).toHaveReceivedEventTimes(1)
-    expect(navSpy).toHaveReceivedEventTimes(1)
+    await expect(clickSpy).toHaveReceivedEventTimes(1)
+    await expect(navSpy).toHaveReceivedEventTimes(1)
   })
 
   test('Space on a link does nothing', async ({ page }) => {
@@ -256,7 +256,7 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('Space')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     await expect(page.getByRole('link')).toBeFocused()
   })
 })

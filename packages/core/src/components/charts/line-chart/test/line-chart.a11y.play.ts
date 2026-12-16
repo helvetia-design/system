@@ -504,8 +504,8 @@ test.describe('keyboard', () => {
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('Enter')
     await page.keyboard.press('Space')
-    expect(select).toHaveReceivedEventTimes(2)
-    expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
+    await expect(select).toHaveReceivedEventTimes(2)
+    await expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
     await expect(chart.cell('Revenue', 1)).toBeFocused()
   })
 
@@ -517,7 +517,7 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowDown')
-    expect(select).toHaveReceivedEventTimes(0)
+    await expect(select).toHaveReceivedEventTimes(0)
     expect(page.url()).toBe(url)
   })
 
@@ -578,10 +578,10 @@ test.describe('keyboard', () => {
     const activate = await chart.el.spyOnEvent('dsActivate')
     const deactivate = await chart.el.spyOnEvent('dsDeactivate')
     await page.keyboard.press('Tab')
-    expect(activate).toHaveReceivedEventTimes(1)
+    await expect(activate).toHaveReceivedEventTimes(1)
     await page.keyboard.press('Tab')
     await expect(chart.tableToggle).toBeFocused()
-    expect(deactivate).toHaveReceivedEventTimes(1)
+    await expect(deactivate).toHaveReceivedEventTimes(1)
   })
 
   test('new results keep focus on the same series and x, else the nearest x, never body', async ({ page }) => {
@@ -617,10 +617,10 @@ test.describe('keyboard', () => {
       await chart.legendItem('Revenue').focus()
       await expect(chart.legendItem('Revenue')).toBeFocused()
       await expect(chart.seriesGroup('Revenue')).toHaveClass(/is-active/)
-      expect(activate).toHaveReceivedEventTimes(1)
+      await expect(activate).toHaveReceivedEventTimes(1)
       await page.keyboard.press('Tab')
       await expect(chart.legendItem('Costs')).toBeFocused()
-      expect(deactivate).toHaveReceivedEventTimes(1)
+      await expect(deactivate).toHaveReceivedEventTimes(1)
       await expect(chart.seriesGroup('Costs')).toHaveClass(/is-active/)
     })
 
@@ -631,8 +631,8 @@ test.describe('keyboard', () => {
       await chart.legendItem('Costs').focus()
       await page.keyboard.press('Enter')
       await page.keyboard.press('Space')
-      expect(select).toHaveReceivedEventTimes(2)
-      expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Costs' })
+      await expect(select).toHaveReceivedEventTimes(2)
+      await expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Costs' })
       await expect(chart.legendItem('Costs')).toBeFocused()
     })
   })
@@ -977,9 +977,9 @@ test.describe('pointer', () => {
     const box = (await chart.markers('Revenue').nth(1).boundingBox())!
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
-    expect(select).toHaveReceivedEventTimes(0)
+    await expect(select).toHaveReceivedEventTimes(0)
     await page.mouse.up()
-    expect(select).toHaveReceivedEventTimes(1)
+    await expect(select).toHaveReceivedEventTimes(1)
   })
 
   test('a click on the timeline track moves the nearer thumb, no drag needed (2.5.7)', async ({ page }) => {

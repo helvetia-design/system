@@ -126,7 +126,7 @@ test.describe('keyboard', () => {
 
       await component.el.locator('ds-close').getByRole('button').focus()
       await page.keyboard.press(key)
-      expect(closeSpy).toHaveReceivedEventTimes(1)
+      await expect(closeSpy).toHaveReceivedEventTimes(1)
     })
 
     test(`action button activates with ${key === ' ' ? 'Space' : key}`, async ({ page }) => {
@@ -136,7 +136,7 @@ test.describe('keyboard', () => {
 
       await component.action.getByRole('button', { name: 'Undo' }).focus()
       await page.keyboard.press(key)
-      expect(actionSpy).toHaveReceivedEventTimes(1)
+      await expect(actionSpy).toHaveReceivedEventTimes(1)
     })
   }
 
@@ -147,7 +147,7 @@ test.describe('keyboard', () => {
 
     await component.el.locator('ds-close').getByRole('button').focus()
     await page.keyboard.press('Escape')
-    expect(closeSpy).toHaveReceivedEventTimes(0)
+    await expect(closeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('focus inside pauses auto-dismiss; leaving resumes it (2.2.1)', async ({ page }) => {

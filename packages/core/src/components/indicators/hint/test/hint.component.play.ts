@@ -539,7 +539,7 @@ test.describe('reference mode', () => {
       await expect(page.locator('ds-hint-text')).toBeVisible()
       await expect(page.locator('ds-hint .hint-title > ds-icon')).toHaveAttribute('name', 'alert-triangle')
       await expect(page.locator('ds-hint > ds-tooltip')).toHaveCount(0)
-      expect(clicks).toHaveReceivedEventTimes(0)
+      await expect(clicks).toHaveReceivedEventTimes(0)
 
       await page.locator('ds-hint ds-drawer ds-close').tap()
       await expect(drawer).toHaveCount(0)

@@ -69,8 +69,8 @@ test.describe('dsChange', () => {
 
     await select.select('Italy')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('it')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('it')
     await select.assertValue('Italy')
   })
 
@@ -82,8 +82,8 @@ test.describe('dsChange', () => {
 
     await select.selectMultiple(['German', 'Italian'])
 
-    expect(changeSpy).toHaveReceivedEventTimes(2)
-    expect(changeSpy).toHaveReceivedEventDetail(['de', 'it'])
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventDetail(['de', 'it'])
     await select.assertValue(['German', 'Italian'])
   })
 
@@ -96,11 +96,11 @@ test.describe('dsChange', () => {
     await select.el.evaluate((el: HTMLDsSelectElement) => (el.value = 'it'))
     await page.waitForChanges()
     await select.assertValue('Italy')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
 
     await select.select('Germany')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('de')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('de')
   })
 
   test('should keep a value that is set before its options exist', async ({ page }) => {
@@ -114,7 +114,7 @@ test.describe('dsChange', () => {
 
     await expect(select.el).toHaveJSProperty('value', 'de')
     await select.assertValue('Germany')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -133,13 +133,13 @@ test.describe('dsFocus and dsBlur', () => {
     await page.getByTestId('before').focus()
     await page.keyboard.press('Tab')
     await expect(select.trigger).toBeFocused()
-    expect(focusSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
 
     await page.keyboard.press('Tab')
     await expect(page.getByTestId('after')).toBeFocused()
-    expect(focusSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should not fire dsBlur when the popup opens and closes while the trigger keeps focus', async ({ page }) => {
@@ -156,8 +156,8 @@ test.describe('dsFocus and dsBlur', () => {
     await select.assertClosed()
 
     await expect(select.trigger).toBeFocused()
-    expect(focusSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not fire dsBlur when focus moves into the search input', async ({ page }) => {
@@ -171,8 +171,8 @@ test.describe('dsFocus and dsBlur', () => {
     await select.assertOpen()
     await expect(select.searchInput).toBeFocused()
 
-    expect(focusSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should fire dsBlur once when clicking outside the open popup', async ({ page }) => {
@@ -186,7 +186,7 @@ test.describe('dsFocus and dsBlur', () => {
     await page.getByTestId('outside').click()
     await select.assertClosed()
 
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -281,8 +281,8 @@ test.describe('grouped options', () => {
 
     await select.select('Basel')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('ch-bs')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('ch-bs')
     await select.assertValue('Basel')
   })
 })
@@ -337,8 +337,8 @@ test.describe('searchable', () => {
     await select.search('Ger')
     await select.option('Germany').click()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('de')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('de')
   })
 })
 
@@ -351,8 +351,8 @@ test.describe('clearable', () => {
 
     await select.clear()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(null)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(null)
   })
 })
 
@@ -416,7 +416,7 @@ test.describe('disabled', () => {
 
     await select.assertToBeDisabled()
     await select.assertClosed()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {
@@ -551,7 +551,7 @@ test.describe('readonly', () => {
     await select.assertClosed()
     await select.assertValue('Italy')
     await expect(select.el).toHaveJSProperty('value', 'it')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -571,8 +571,8 @@ test.describe('moved in the DOM', () => {
     const changeSpy = await select.el.spyOnEvent('dsChange')
     await select.select('Italy')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('it')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('it')
     await select.assertValue('Italy')
   })
 
