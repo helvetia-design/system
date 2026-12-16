@@ -136,7 +136,7 @@ variant":
 
 - The middle step of a size scale — `SM` / `Base` / `MD` / `LG` / `XL`.
 - The idle/resting state within an interaction-state group — `Base` / `Hover` / `Active` /
-  `Disabled` (e.g. `Component.Button.Color.Primary.{Base,Hover,Active}`).
+  `Disabled` (`Highlight` is also a state: an option marked by mouse or keyboard) (e.g. `Component.Button.Color.Primary.{Base,Hover,Active}`).
 
 When naming the neutral option among a set of **variants** (as opposed to a size step or an
 interaction state), don't use `Base` — use:

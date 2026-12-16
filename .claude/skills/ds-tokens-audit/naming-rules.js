@@ -9,7 +9,7 @@
 // Closed vocabulary for interaction/visual states. A sibling group is treated as a
 // "state group" once at least half its children match this set — any child outside
 // the set is then flagged as a likely typo (e.g. "Hoverr", "Actve").
-const STATE_WORDS = new Set(['Base', 'Hover', 'Active', 'Disabled', 'Focus', 'Selected'])
+const STATE_WORDS = new Set(['Base', 'Hover', 'Active', 'Disabled', 'Focus', 'Selected', 'Highlight'])
 
 // Closed vocabulary for the "category" segment in the canonical anatomy. Typography is
 // deliberately excluded: it belongs in a composite `typography` token (`Typo`), whose
