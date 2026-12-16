@@ -11,11 +11,14 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   components (`chart-axis`, `chart-legend`, `chart-tooltip`, `chart-timeline`) are tested through
   the chart that uses them. `chart.mixin.scss` holds the shared styles, parameterized by the
   component name. `chart-vars` and `chart-styles` serve every chart, `chart-line-vars` and
-  `chart-line-styles` only the line chart (`@include chart.chart-vars(line-chart)`).
+  `chart-line-styles` only the line chart (`@include chart.chart-vars(line-chart)`). `chart-styles`
+  takes the focus halo color as its second argument.
 - Logic every chart needs also lives in `common/`: `chart.name` (accessible name), `chart.active`
   (active entries), `chart.tooltip-controller` (hide delay, pointer move per frame, anchor
-  following), `chart.metrics` (CSS variables and plot size), `chart.model` (`buildValueAxis`,
-  `sameInput`, `pickAxisInput`, `pickTextMetrics`), `chart.bars` (bar rectangle and path),
+  following), `chart.metrics` (CSS variables and plot size), `chart.metrics-controller` (probe
+  refresh on load, resize and font load, label fitting, tooltip placement), `chart.model`
+  (`buildValueAxis`, `sameInput`, `pickAxisInput`, `pickTextMetrics`, and the axis layout helpers
+  `getAxisTextSizes`, `getRoughPlotHeight`, `getXTickHeight`, `getAxisLabelOffsets`), `chart.bars` (bar rectangle and path),
   `chart-header` and `chart-data-table`. Shared functional components take the BEM block as a prop
   (`block="ds-bar-chart"`).
 - The frame and the wiring around the plot are shared too, so a new chart is mostly its plot:
@@ -107,7 +110,8 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   meaning, so with horizontal bars the x axis is the value axis.
 - **Value axis.** It always includes zero and is clamped. `autoScale` does not exist. `scaleMax`
   sets the end, `roundDomains` rounds it to a tick. Negative values grow to the other side of the
-  zero line.
+  zero line. With data labels and a negative value, the value range starts one label in from the
+  plot edge, so the label of the lowest bar does not cover its category label.
 - **Band scale.** `buildBandScale` takes a count, not names, so two bars with one name keep their
   own band. `--bar-chart-bar-gap` is the gap. The bars fill their band, as in the pattern library.
   `--bar-chart-bar-max-size` is unset by default; a consumer sets it to cap the thickness, and the
@@ -133,19 +137,22 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
 
 - The figure is named by `aria-label` or `aria-labelledby` on the host. Both are read once in
   `componentWillLoad` and removed from the host. Without either, `heading` names the figure and no
-  warning fires. Without a name the figure says "Line chart" and the chart warns once.
+  warning fires. Without a name the figure says "Line chart" or "Bar chart" and the chart warns
+  once.
 - `heading` (element set by `headingLevel`, default `h2`) and `subheading` render in a header above
   the figure, outside it. Their typography and color come from `--ds-chart-heading-*` and
   `--ds-chart-subheading-*`.
 - A visually hidden summary describes the chart through `aria-describedby`.
-- Points are an ARIA `grid` inside the SVG: one row per series, one `gridcell` per point, one roving
-  Tab stop. SVG is `role="none"`, every drawing layer is `aria-hidden`.
-- Keyboard: arrows move along and across series, Home and End jump in a series, Ctrl+Home and
+- Points are an ARIA `grid` inside the SVG with one roving Tab stop. SVG is `role="none"`, every
+  drawing layer is `aria-hidden`. The line chart has one row per series and one `gridcell` per
+  point. The bar chart has one row (see Bar chart).
+- Line chart keyboard: arrows move along and across series, Home and End jump in a series, Ctrl+Home and
   Ctrl+End jump across series, PageUp and PageDown move ten points, Enter and Space emit
   `dsSelect`, Escape hides the tooltip. The Escape listener is a capturing document listener that
   does not stop propagation, so a surrounding modal still sees Escape.
 - **Activation.** `dsActivate` and `dsDeactivate` fire for keyboard focus on a point, pointer hover
-  within the point radius (also with `tooltipDisabled`), and legend hover or focus. A pointer leave
+  within the point radius in the line chart or over the band in the bar chart (also with
+  `tooltipDisabled`), and legend hover or focus. A pointer leave
   never drops a series that keyboard focus or `activeEntries` keeps active.
 - **X value in events and formatters.** `dsSelect.detail.name`, the tooltip context `name` and the
   series tooltip context `name` carry the x value as the consumer passed it, for example the ISO
@@ -172,6 +179,5 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   takes about 170 ms, because every grid cell re-renders. The chart warns above the budget.
   Thinning grid cells would change which points a keyboard user reaches, so it is not done.
 - `ssr.mjs` does not list `ds-line-chart` or `ds-bar-chart` yet. It comes with the SSR branch.
-- Bar chart: data labels of negative bars can overlap the category labels. `Chart.Bar.Radius`
-  is 4 px, the pattern library draws 5 px, and no radius token has that value.
+- Bar chart: `Chart.Bar.Radius` is 4 px, the pattern library draws 5 px, and no radius token has that value.
 - A brand file without `--ds-chart-color-*` gets the built-in colors (`CHART_DEFAULT_COLORS`).

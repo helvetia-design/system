@@ -23,9 +23,14 @@ import {
 } from '../common/chart.colors'
 import { createXLabelFormatter, type TryFormat } from '../common/chart.format'
 import { getTickCount, getTickStep, getTickValues, layoutXTicks, type TextMeasurer } from '../common/chart.ticks'
-import { CHART_MARGIN, CHART_TICK_GAP, computeLayout, TIMELINE_PADDING } from '../common/chart.layout'
-import { buildValueAxis } from '../common/chart.model'
-import { TICK_MARK } from '../common/chart-axis'
+import { CHART_MARGIN, computeLayout, TIMELINE_PADDING } from '../common/chart.layout'
+import {
+  buildValueAxis,
+  getAxisLabelOffsets,
+  getAxisTextSizes,
+  getRoughPlotHeight,
+  getXTickHeight,
+} from '../common/chart.model'
 import type { ChartLegendEntry } from '../common/chart-legend'
 import type { TimelineSelection } from '../common/chart-timeline'
 import type {
@@ -40,9 +45,6 @@ import type {
   ChartYFormatter,
 } from '../common/chart.interfaces'
 import type { LineChartCurve, LineChartScaleType, LineChartSchemeType } from './line-chart.interfaces'
-
-export const MARGIN = CHART_MARGIN
-export const TICK_GAP = CHART_TICK_GAP
 
 export interface ModelItem extends ChartDataItem {
   /** The x value as the consumer passed it, before a time scale parsed it. */
@@ -227,17 +229,16 @@ export const buildLineChartModel = (input: LineChartModelInput): Model => {
 
   const fontSize = input.tickFontSize
   const measure = input.measureText
-  const lineHeight = fontSize * 1.2
-  const hasXLabel = input.xAxis && !!input.xAxisLabel
-  const hasYLabel = input.yAxis && !!input.yAxisLabel
-  const labelFontSize = input.axisLabelFontSize ?? fontSize
-  const xLabelHeight = hasXLabel ? labelFontSize * 1.5 : 0
-  const yLabelWidth = hasYLabel ? labelFontSize * 1.5 : 0
+  const sizes = getAxisTextSizes(input)
+  const { lineHeight, xLabelHeight, yLabelWidth } = sizes
 
-  const roughHeight = Math.max(
-    0,
-    height - MARGIN.top - MARGIN.bottom - timelineBlock - xLabelHeight - (input.xAxis ? fontSize * 2 + TICK_MARK : 0),
-  )
+  const roughHeight = getRoughPlotHeight({
+    height,
+    margin: CHART_MARGIN,
+    below: xLabelHeight + timelineBlock,
+    xAxis: input.xAxis,
+    fontSize,
+  })
   const yAxis = buildValueAxis({
     domain: yDomain,
     roughLength: roughHeight,
@@ -256,7 +257,7 @@ export const buildLineChartModel = (input: LineChartModelInput): Model => {
   const widthLayout = computeLayout({
     width,
     height,
-    margin: MARGIN,
+    margin: CHART_MARGIN,
     yAxisWidth,
     yLabelWidth,
     xAxisHeight: 0,
@@ -304,18 +305,11 @@ export const buildLineChartModel = (input: LineChartModelInput): Model => {
       measure,
     },
   )
-  const widestX = Math.max(0, ...xLayout.labels.map(measure))
-  const xTickHeight = !input.xAxis
-    ? 0
-    : TICK_MARK +
-      TICK_GAP +
-      (xLayout.angle
-        ? widestX * Math.sin(Math.PI / 6) + fontSize
-        : Math.max(...xLayout.lines.map(l => l.length), 1) * lineHeight)
+  const xTickHeight = getXTickHeight(xLayout, { show: input.xAxis, fontSize, lineHeight, measure })
   const layout = computeLayout({
     width,
     height,
-    margin: MARGIN,
+    margin: CHART_MARGIN,
     yAxisWidth,
     yLabelWidth,
     xAxisHeight: xTickHeight,
@@ -455,8 +449,7 @@ export const buildLineChartModel = (input: LineChartModelInput): Model => {
     xTicks: xTickValues.map((tick, index) => ({ x: xPosition(tick), lines: xLayout.lines[index] })),
     xAngle: xLayout.angle,
     yTicks: yAxis.tickValues.map((value, index) => ({ y: yScale(value), label: yAxis.labels[index] })),
-    xLabelY: plotHeight + xTickHeight + labelFontSize * 0.25,
-    yLabelX: -(yAxisWidth + yLabelWidth - labelFontSize * 0.25),
+    ...getAxisLabelOffsets({ plotHeight, xTickHeight, yAxisWidth, sizes }),
     lineHeight,
     scaleType,
     timeClock,

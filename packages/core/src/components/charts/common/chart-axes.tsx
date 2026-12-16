@@ -27,12 +27,11 @@ export interface ChartAxesProps {
   fitLabel: (text: string | undefined, available: number) => string | undefined
   xAxisLabel?: string
   yAxisLabel?: string
-  tickGap?: number
 }
 
 /** The y axis, then the x axis, as every cartesian chart draws them. */
 export const ChartAxes: FunctionalComponent<ChartAxesProps> = props => {
-  const { block, model, tickGap = CHART_TICK_GAP } = props
+  const { block, model } = props
   return [
     props.yAxis && (
       <YAxis
@@ -40,7 +39,7 @@ export const ChartAxes: FunctionalComponent<ChartAxesProps> = props => {
         ticks={model.yTicks}
         plotWidth={model.plotWidth}
         plotHeight={model.plotHeight}
-        tickGap={tickGap}
+        tickGap={CHART_TICK_GAP}
         showGrid={!!props.yGrid}
         label={props.fitLabel(props.yAxisLabel, model.plotHeight)}
         labelX={model.yLabelX}
@@ -53,7 +52,7 @@ export const ChartAxes: FunctionalComponent<ChartAxesProps> = props => {
         angle={model.xAngle}
         plotWidth={model.plotWidth}
         plotHeight={model.plotHeight}
-        tickGap={tickGap}
+        tickGap={CHART_TICK_GAP}
         lineHeight={model.lineHeight}
         showGrid={props.xGrid}
         label={props.fitLabel(props.xAxisLabel, model.plotWidth)}

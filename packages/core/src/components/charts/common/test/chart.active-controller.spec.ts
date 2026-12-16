@@ -39,6 +39,18 @@ describe('ChartActiveController', () => {
     expect(names()).toEqual(['A'])
   })
 
+  it('keeps an entry the pointer still holds when keyboard focus leaves', () => {
+    const { host, controller, names } = setup()
+    controller.setKeyboard({ name: 'A' })
+    controller.setPointer({ name: 'A' })
+    controller.releaseKeyboard()
+    expect(names()).toEqual(['A'])
+    expect(host.dsDeactivateEventEmitter.emit).not.toHaveBeenCalled()
+    controller.setPointer(undefined)
+    expect(names()).toEqual([])
+    expect(host.dsDeactivateEventEmitter.emit).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps an entry held by pointer and keyboard until both leave', () => {
     const { controller, names } = setup()
     controller.setPointer({ name: 'A' })

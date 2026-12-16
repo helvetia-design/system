@@ -101,7 +101,8 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
 }
 
 /// Frame, header, axes, grid, legend, tooltip, data table and focus ring of every chart.
-@mixin chart-styles($name) {
+/// `$halo` is the color of the outer ring around the focus ring.
+@mixin chart-styles($name, $halo) {
   $root: '.ds-#{$name}';
 
   :host {
@@ -363,6 +364,11 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     pointer-events: none;
   }
 
+  #{$root}__focus-ring-halo {
+    stroke: $halo;
+    stroke-width: calc(var(--ds-alias-interaction-focus-size-inner) * 3px);
+  }
+
   #{$root}__cell {
     fill: transparent;
     outline: none;
@@ -441,6 +447,10 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
 
     #{$root}__focus-ring {
       stroke: Highlight;
+    }
+
+    #{$root}__focus-ring-halo {
+      stroke: Canvas;
     }
 
     #{$root}__tooltip {
@@ -624,16 +634,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include chart-button($name, '#{$root}__reset');
 
   /**
-   * Focus ring halo
-   * --------------------------------
-   */
-
-  #{$root}__focus-ring-halo {
-    stroke: var(--_#{$name}-marker-bg);
-    stroke-width: calc(var(--ds-alias-interaction-focus-size-inner) * 3px);
-  }
-
-  /**
    * Forced colors
    * --------------------------------
    */
@@ -676,10 +676,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
 
     #{$root}__series.is-active #{$root}__line {
       stroke: Highlight;
-    }
-
-    #{$root}__focus-ring-halo {
-      stroke: Canvas;
     }
 
     #{$root}__reset:focus-visible {

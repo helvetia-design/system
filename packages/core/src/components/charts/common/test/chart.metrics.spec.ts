@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { getChartPalette, measurePlot, nextPlotSize, resolveChartSize } from '../chart.metrics'
+import { CHART_DEFAULT_COLORS } from '../chart.colors'
+import {
+  DEFAULT_CHART_METRICS,
+  getChartPalette,
+  measurePlot,
+  nextPlotSize,
+  readChartMetrics,
+  resolveChartSize,
+} from '../chart.metrics'
 
 const plot = (width: number, height: number) =>
   ({ getBoundingClientRect: () => ({ width, height }) }) as unknown as Element
@@ -52,5 +60,32 @@ describe('nextPlotSize', () => {
 
   it('keeps the height of a fixed view', () => {
     expect(nextPlotSize(plot(600, 300), [800, 200], undefined, [600, 400])).toEqual([600, 200])
+  })
+})
+
+describe('readChartMetrics', () => {
+  const el = document.createElement('div')
+
+  it('reports a change on the first read and builds a measurer', () => {
+    const { metrics, changed } = readChartMetrics(el, 'bar-chart')
+    expect(changed).toBe(true)
+    expect(metrics.measurerKey).not.toBe(DEFAULT_CHART_METRICS.measurerKey)
+  })
+
+  it('keeps the measurer and the palette when nothing changed', () => {
+    const first = readChartMetrics(el, 'bar-chart').metrics
+    const { metrics, changed } = readChartMetrics(el, 'bar-chart', first)
+    expect(changed).toBe(false)
+    expect(metrics.measureText).toBe(first.measureText)
+    expect(metrics.palette).toBe(first.palette)
+  })
+
+  it('reports a change when the swatch size differs', () => {
+    const first = readChartMetrics(el, 'bar-chart').metrics
+    expect(readChartMetrics(el, 'bar-chart', { ...first, swatchWidth: first.swatchWidth + 1 }).changed).toBe(true)
+  })
+
+  it('falls back to the built-in colors when a palette color does not resolve', () => {
+    expect(readChartMetrics(el, 'bar-chart').metrics.palette).toEqual(CHART_DEFAULT_COLORS)
   })
 })

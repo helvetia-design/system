@@ -1,8 +1,16 @@
 import { TICK_MARK } from './chart-axis'
 import { createYLabelFormatter, trimLabel, type TryFormat } from './chart.format'
 import type { ChartYFormatter } from './chart.interfaces'
+import { CHART_TICK_GAP, type ChartMargin } from './chart.layout'
 import { buildYScale } from './chart.scales'
-import { getTickCount, getTickStep, getTickValues, getYAxisWidth, type TextMeasurer } from './chart.ticks'
+import {
+  getTickCount,
+  getTickStep,
+  getTickValues,
+  getYAxisWidth,
+  type TextMeasurer,
+  type XTickLayout,
+} from './chart.ticks'
 
 /** True when the two model inputs hold the same values key by key. */
 export const sameInput = <T extends object>(a: T | undefined, b: T): boolean => {
@@ -101,4 +109,72 @@ export const pickTextMetrics = (metrics: {
   tickFontSize: metrics.tickFontSize,
   axisLabelFontSize: metrics.axisLabelFontSize,
   measureText: metrics.measureText,
+})
+
+export interface AxisTextSizes {
+  lineHeight: number
+  labelFontSize: number
+  /** Height of the x axis label row, 0 without a label. */
+  xLabelHeight: number
+  /** Width of the y axis label column, 0 without a label. */
+  yLabelWidth: number
+}
+
+/** The line height of the tick labels and the room the axis labels take, from the font sizes. */
+export const getAxisTextSizes = (input: {
+  tickFontSize: number
+  axisLabelFontSize?: number
+  xAxis: boolean
+  yAxis: boolean
+  xAxisLabel?: string
+  yAxisLabel?: string
+}): AxisTextSizes => {
+  const labelFontSize = input.axisLabelFontSize ?? input.tickFontSize
+  return {
+    lineHeight: input.tickFontSize * 1.2,
+    labelFontSize,
+    xLabelHeight: input.xAxis && input.xAxisLabel ? labelFontSize * 1.5 : 0,
+    yLabelWidth: input.yAxis && input.yAxisLabel ? labelFontSize * 1.5 : 0,
+  }
+}
+
+/** Plot height before the x tick labels are laid out. It sets the tick count of a vertical value axis. */
+export const getRoughPlotHeight = (input: {
+  height: number
+  margin: ChartMargin
+  /** Room below the x tick labels: the x axis label and the timeline. */
+  below: number
+  xAxis: boolean
+  fontSize: number
+}): number =>
+  Math.max(
+    0,
+    input.height -
+      input.margin.top -
+      input.margin.bottom -
+      input.below -
+      (input.xAxis ? input.fontSize * 2 + TICK_MARK : 0),
+  )
+
+/** Height of the x tick labels below the plot, with the tick mark and the gap `XAxis` draws. 0 without an x axis. */
+export const getXTickHeight = (
+  layout: XTickLayout,
+  input: { show: boolean; fontSize: number; lineHeight: number; measure: TextMeasurer },
+): number => {
+  if (!input.show) return 0
+  const labels = layout.angle
+    ? Math.max(0, ...layout.labels.map(input.measure)) * Math.sin(Math.PI / 6) + input.fontSize
+    : Math.max(...layout.lines.map(lines => lines.length), 1) * input.lineHeight
+  return TICK_MARK + CHART_TICK_GAP + labels
+}
+
+/** Where the axis labels sit: the x label below the x tick labels, the y label left of the y tick labels. */
+export const getAxisLabelOffsets = (input: {
+  plotHeight: number
+  xTickHeight: number
+  yAxisWidth: number
+  sizes: AxisTextSizes
+}): { xLabelY: number; yLabelX: number } => ({
+  xLabelY: input.plotHeight + input.xTickHeight + input.sizes.labelFontSize * 0.25,
+  yLabelX: -(input.yAxisWidth + input.sizes.yLabelWidth - input.sizes.labelFontSize * 0.25),
 })

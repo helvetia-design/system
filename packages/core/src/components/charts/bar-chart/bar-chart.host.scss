@@ -128,7 +128,7 @@
   @include vars.local(bar-chart-focus-halo, var(--ds-chart-focus-halo-color));
 }
 
-@include chart.chart-styles(bar-chart);
+@include chart.chart-styles(bar-chart, var(--_bar-chart-focus-halo));
 
 $root: '.ds-bar-chart';
 
@@ -170,11 +170,6 @@ $root: '.ds-bar-chart';
 #{$root}__swatch-box {
   fill: var(--_c);
   rx: var(--ds-alias-radius-xs);
-}
-
-#{$root}__focus-ring-halo {
-  stroke: var(--_bar-chart-focus-halo);
-  stroke-width: calc(var(--ds-alias-interaction-focus-size-inner) * 3px);
 }
 
 /**
@@ -233,9 +228,5 @@ $root: '.ds-bar-chart';
   #{$root}__bar.is-active {
     fill: Highlight;
     stroke: Highlight;
-  }
-
-  #{$root}__focus-ring-halo {
-    stroke: Canvas;
   }
 }

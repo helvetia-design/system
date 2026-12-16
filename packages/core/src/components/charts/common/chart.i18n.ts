@@ -284,14 +284,13 @@ export const i18nChart: I18n<I18nChart> = {
 export const fillTemplate = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
 
+const pickPlural = (language: keyof typeof i18nChart, count: number, one: string, other: string): string =>
+  new Intl.PluralRules(language).select(count) === 'one' ? one : other
+
 /** The summary text for a number of series, using the plural rules of the language. */
-export const getSummaryTemplate = (language: keyof typeof i18nChart, count: number): string => {
-  const strings = i18nChart[language]
-  return new Intl.PluralRules(language).select(count) === 'one' ? strings.summaryOne : strings.summary
-}
+export const getSummaryTemplate = (language: keyof typeof i18nChart, count: number): string =>
+  pickPlural(language, count, i18nChart[language].summaryOne, i18nChart[language].summary)
 
 /** The summary text for a number of bars, using the plural rules of the language. */
-export const getBarSummaryTemplate = (language: keyof typeof i18nChart, count: number): string => {
-  const strings = i18nChart[language]
-  return new Intl.PluralRules(language).select(count) === 'one' ? strings.barSummaryOne : strings.barSummary
-}
+export const getBarSummaryTemplate = (language: keyof typeof i18nChart, count: number): string =>
+  pickPlural(language, count, i18nChart[language].barSummaryOne, i18nChart[language].barSummary)

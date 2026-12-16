@@ -41,6 +41,9 @@ export const formatNumberTick = (value: number, step: number, locale: string, un
 
 export const formatTooltipValue = (value: number, locale: string): string => getNumberFormat(locale).format(value)
 
+/** A custom tooltip text as one line, for the accessible name of a grid cell. */
+export const toCellName = (tooltip: string): string => tooltip.replace(/\s*\n\s*/g, ', ')
+
 export const formatTooltipXValue = (value: number, locale: string): string =>
   getNumberFormat(locale, YEAR_GROUPING).format(value)
 

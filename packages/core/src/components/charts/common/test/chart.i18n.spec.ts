@@ -65,4 +65,21 @@ describe('chart i18n', () => {
     expect(getBarSummaryTemplate('fr', 1)).toBe(i18nChart.fr.barSummaryOne)
     expect(getBarSummaryTemplate('fr', 3)).toBe(i18nChart.fr.barSummary)
   })
+
+  const NO_BAR_SINGULAR_FORM: Partial<Record<keyof typeof i18nChart, string>> = {
+    de: '"Balken" is singular and plural',
+    pl: 'the count follows the fixed phrase "Liczba słupków:"',
+  }
+
+  it.each(LANGUAGES.filter(language => !(language in NO_BAR_SINGULAR_FORM)))(
+    'uses a singular noun for one bar in %s',
+    language => {
+      const one = getBarSummaryTemplate(language, 1)
+      const many = getBarSummaryTemplate(language, 2)
+      const word = (template: string) => template.match(/\{count\}\s+(\p{L}+)/u)?.[1]
+      expect(one).toBe(i18nChart[language].barSummaryOne)
+      expect(many).toBe(i18nChart[language].barSummary)
+      expect(word(one)).not.toBe(word(many))
+    },
+  )
 })
