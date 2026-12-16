@@ -211,6 +211,29 @@ test.describe('semantics and ARIA', () => {
     await expect(chart.table.locator('tbody th[scope="row"]')).toHaveText(['Germany', 'USA', 'France'])
     await expect(chart.table.locator('tbody td')).toHaveText(['83', '311', '65'])
   })
+
+  test('a scrolling table is a named, focusable region', async ({ page }) => {
+    const name = 'Population'.repeat(8)
+    await page.mount(mount(`aria-label="${name}" show-data-table`, ITEMS, '320px'))
+    const chart = chartOf(page)
+    await expect(chart.tableRegion).toHaveAttribute('role', 'region')
+    await expect(chart.tableRegion).toHaveAttribute('tabindex', '0')
+    await expect(chart.tableRegion).toHaveAccessibleName(await chart.table.locator('caption').innerText())
+    await chart.tableToggle.focus()
+    await page.keyboard.press('Tab')
+    await expect(chart.tableRegion).toBeFocused()
+  })
+
+  test('a table that does not scroll is no region and takes no tab stop', async ({ page }) => {
+    await page.mount(`${mount('aria-label="Population" show-data-table')}<button id="after">after</button>`)
+    const chart = chartOf(page)
+    await expect(chart.table).toBeVisible()
+    await expect(chart.tableRegion).not.toHaveAttribute('role', /.*/)
+    await expect(chart.tableRegion).not.toHaveAttribute('tabindex', /.*/)
+    await chart.tableToggle.focus()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#after')).toBeFocused()
+  })
 })
 
 test.describe('keyboard', () => {

@@ -71,13 +71,22 @@ describe('ChartTooltipController', () => {
     expect(onHide).not.toHaveBeenCalled()
   })
 
-  it('drops a queued position on flushMove', () => {
+  it('drops a queued position on dropMove', () => {
     const apply = vi.fn()
     const controller = new ChartTooltipController(() => undefined)
     controller.queueMove(1, 2, apply)
-    controller.flushMove()
+    controller.dropMove()
     runFrames()
     expect(apply).not.toHaveBeenCalled()
+  })
+
+  it('cancels a pending hide on dropMove', () => {
+    const onHide = vi.fn()
+    const controller = new ChartTooltipController(onHide)
+    controller.scheduleHide()
+    controller.dropMove()
+    vi.advanceTimersByTime(TOOLTIP_HIDE_DELAY)
+    expect(onHide).not.toHaveBeenCalled()
   })
 
   it('places the tooltip at the center of its anchor on the next frame', () => {

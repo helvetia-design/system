@@ -53,6 +53,10 @@ The tooltip shows for the focused bar, as for hover. An arrow key shows it again
 
 The legend entries and the "Data table" button are reachable with Tab. A legend entry is a native button. Enter or Space on it emits `dsSelect` with `source: 'legend'`.
 
+## Pointer targets
+
+The pointer target of a bar is its whole band across the plot, at least 24 px thick. When the bands are thinner than 24 px, the targets overlap and the bar nearest to the pointer wins, so the usable target is only as thick as the band. Legend entries are always 24 px targets and emit `dsSelect` too. Keep `legend` on, show fewer bars or give the chart more room when pointer users must reach every bar. The horizontal orientation gives the bars more room on narrow screens.
+
 ## Data table
 
 Every chart offers its values as a table behind the "Data table" button. The button has `aria-expanded`, and the table has a caption and column and row headers. It is closed by default and so absent from server-rendered markup. `showDataTable` opens it from the start, also in server-rendered markup.
@@ -131,6 +135,6 @@ Every chart offers its values as a table behind the "Data table" button. The but
 - [MDN: ARIA grid role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/grid_role) - Roles and keyboard behaviour of a grid
 - [WCAG 1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) - Why bars need a name besides their color
 - [WCAG 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) - The 3:1 rule for bars and graphical parts
-- [WCAG 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) - The 24 px targets
+- [WCAG 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) - The 24 px targets of bars and legend entries, and their limit with thin bars
 
 <Footer />

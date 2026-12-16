@@ -18,6 +18,28 @@ const mountSized = (attributes: string, width: string) =>
 
 const box = async (chart: DsBarChart, name: string) => (await chart.bar(name).boundingBox())!
 
+const enableChartLogger = (page: Page) =>
+  page.evaluate(() => {
+    ;(window as any).DesignSystem.config.logger = {
+      components: ['bar-chart'],
+      custom: true,
+      lifecycle: false,
+      render: false,
+      event: false,
+    }
+  })
+
+const english = (page: Page) =>
+  page.evaluate(() => {
+    ;(window as any).DesignSystem.config.language = 'en'
+  })
+
+const trackConsole = (page: Page) => {
+  const messages: string[] = []
+  page.on('console', message => messages.push(message.text()))
+  return (...parts: string[]) => messages.filter(text => parts.every(part => text.includes(part))).length
+}
+
 test.describe('rendering', () => {
   test('renders with defaults and without errors', async ({ page }) => {
     const errors: string[] = []
@@ -331,6 +353,40 @@ test.describe('pointer and tooltip', () => {
     expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'Germany', value: 40 })
   })
 
+  test('the pointer picks a thin bar itself, not the neighbour whose target covers it', async ({ page }) => {
+    const items = Array.from({ length: 40 }, (_, index) => ({ name: `R${index}`, value: index + 1 }))
+    await page.mount(mount('', items))
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+    const select = await chart.el.spyOnEvent('dsSelect')
+    const target = await box(chart, 'R10')
+    const x = target.x + target.width - 0.5
+    const y = target.y + target.height / 2
+
+    await page.mouse.move(x, y)
+    await expect(chart.bar('R10')).toHaveClass(/is-active/)
+    await page.mouse.click(x, y)
+
+    expect(select).toHaveReceivedEventTimes(1)
+    expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'R10', value: 11 })
+  })
+
+  test('the pointer picks a thin horizontal bar itself, not the neighbour whose target covers it', async ({ page }) => {
+    const items = Array.from({ length: 40 }, (_, index) => ({ name: `R${index}`, value: index + 1 }))
+    await page.mount(mount('orientation="horizontal"', items))
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+    const select = await chart.el.spyOnEvent('dsSelect')
+    const target = await box(chart, 'R10')
+    const x = target.x + target.width / 2
+    const y = target.y + target.height - 0.5
+
+    await page.mouse.move(x, y)
+    await expect(chart.bar('R10')).toHaveClass(/is-active/)
+    await page.mouse.click(x, y)
+
+    expect(select).toHaveReceivedEventTimes(1)
+    expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'R10', value: 11 })
+  })
+
   test('tooltipFormatting replaces the content as text and survives a throw', async ({ page }) => {
     await page.mount(mount())
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
@@ -351,6 +407,22 @@ test.describe('pointer and tooltip', () => {
     await chart.hoverBar('Germany')
     await expect(chart.tooltip).toContainText('Germany')
     await expect(chart.tooltip).toContainText('40')
+  })
+
+  test('the tooltip of a focused bar follows page scroll', async ({ page }) => {
+    await page.mount(`<div style="height: 600px"></div>${mount()}<div style="height: 1500px"></div>`)
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+
+    await chart.cell('USA').focus()
+    await expect(chart.tooltip).toBeVisible()
+    const offset = async () => (await chart.tooltip.boundingBox())!.y - (await chart.cell('USA').boundingBox())!.y
+    const before = await offset()
+    const cellBefore = (await chart.cell('USA').boundingBox())!.y
+    await page.mouse.wheel(0, 200)
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+    await expect.poll(async () => (await chart.cell('USA').boundingBox())!.y).toBeLessThan(cellBefore)
+    await expect.poll(async () => Math.abs((await offset()) - before)).toBeLessThan(3)
   })
 })
 
@@ -558,5 +630,107 @@ test.describe('size', () => {
     for (let index = 1; index < boxes.length; index++) {
       expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right)
     }
+  })
+})
+
+test.describe('dev warnings', () => {
+  const sameNames = [
+    { name: 'A', value: 10 },
+    { name: 'A', value: 30 },
+    { name: 'B', value: 20 },
+  ]
+
+  test('items with the same name keep their own bars and warn once', async ({ page }) => {
+    const count = trackConsole(page)
+    await page.mount(`<ds-bar-chart view="[600,400]" aria-label="Population" show-data-table></ds-bar-chart>`)
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+    await english(page)
+    await enableChartLogger(page)
+    await chart.el.evaluate((el: HTMLDsBarChartElement, data) => (el.data = data), sameNames)
+
+    await expect(chart.bars).toHaveCount(3)
+    await expect(chart.cells).toHaveCount(3)
+    await expect(chart.cells.nth(0)).toHaveAttribute('aria-label', 'A, 10')
+    await expect(chart.cells.nth(1)).toHaveAttribute('aria-label', 'A, 30')
+    await expect(chart.table.locator('tbody tr')).toHaveCount(3)
+    await expect.poll(() => count('[bar-chart]', 'more than one item')).toBe(1)
+  })
+
+  test('warns above 50 bars', async ({ page }) => {
+    const count = trackConsole(page)
+    await page.mount(`<ds-bar-chart aria-label="Population" view="[600,400]"></ds-bar-chart>`)
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+    const bars = (length: number) =>
+      chart.el.evaluate(
+        (el: HTMLDsBarChartElement, size: number) =>
+          (el.data = Array.from({ length: size }, (_, index) => ({ name: `Bar ${index}`, value: index + 1 }))),
+        length,
+      )
+
+    await bars(50)
+    await settle(page)
+    expect(count('[ds-bar-chart]', 'bars')).toBe(0)
+
+    await bars(51)
+    await expect.poll(() => count('[ds-bar-chart]', 'bars')).toBe(1)
+  })
+
+  test('a chart without an accessible name warns, and a re-render does not warn again', async ({ page }) => {
+    const count = trackConsole(page)
+    await page.mount(
+      `<ds-bar-chart view="[600,400]" animations="false" data='${JSON.stringify(ITEMS)}'></ds-bar-chart>`,
+    )
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+
+    await expect.poll(() => count('[ds-bar-chart]', 'accessible name')).toBe(1)
+    await chart.el.evaluate(el => el.setAttribute('show-grid-lines', 'true'))
+    await expect(chart.gridLines.first()).toBeAttached()
+    expect(count('[ds-bar-chart]', 'accessible name')).toBe(1)
+  })
+
+  test('a chart without category axis and legend warns that the bars differ by color only', async ({ page }) => {
+    const count = trackConsole(page)
+    await page.mount(`<ds-bar-chart aria-label="Empty"></ds-bar-chart>`)
+    await enableChartLogger(page)
+    await page.evaluate(
+      html => document.body.insertAdjacentHTML('beforeend', html),
+      mount('x-axis="false"').replace('aria-label="Population"', 'aria-label="Population" id="late"'),
+    )
+    await expect(page.locator('#late')).toBeAttached()
+
+    await expect.poll(() => count('[bar-chart]', 'differ by color only')).toBe(1)
+  })
+})
+
+test.describe('webfont timing', () => {
+  test('re-measures the labels when a late webfont arrives', async ({ page }) => {
+    let release!: () => void
+    const held = new Promise<void>(resolve => (release = resolve))
+    const fontRequests: string[] = []
+    await page.route('**/*.woff2', async route => {
+      fontRequests.push(route.request().url())
+      await held
+      await route.continue()
+    })
+    const markup = mount()
+    const mounted = page.mount(`<div id="early">${markup}</div>`)
+    await expect.poll(() => fontRequests.length, { timeout: 10000 }).toBeGreaterThan(0)
+    await page.locator('#early ds-bar-chart .ds-bar-chart__tick-text').first().waitFor({ state: 'attached' })
+
+    const layout = (selector: string) =>
+      page.locator(selector).evaluate(host => {
+        const root = host.querySelector('ds-bar-chart')!.shadowRoot!
+        const plot = root.querySelector('svg > g')!.getAttribute('transform')
+        const ticks = Array.from(root.querySelectorAll('.ds-bar-chart__tick-text'), text => text.getAttribute('x'))
+        return JSON.stringify({ plot, ticks })
+      })
+
+    release()
+    await mounted
+    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(html => document.body.insertAdjacentHTML('beforeend', `<div id="late">${html}</div>`), markup)
+    await settle(page)
+    const expected = await layout('#late')
+    await expect.poll(() => layout('#early')).toBe(expected)
   })
 })

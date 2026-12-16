@@ -10126,10 +10126,10 @@
           "docsTags": [
             {
               "name": "default",
-              "text": "true"
+              "text": "false"
             }
           ],
-          "default": "true",
+          "default": "false",
           "values": [
             {
               "type": "boolean"
@@ -10275,10 +10275,10 @@
           "docsTags": [
             {
               "name": "default",
-              "text": "true"
+              "text": "false"
             }
           ],
-          "default": "true",
+          "default": "false",
           "values": [
             {
               "type": "boolean"
@@ -10789,7 +10789,7 @@
         },
         {
           "name": "--bar-chart-bar-max-size",
-          "docs": "Maximum thickness of a bar."
+          "docs": "Maximum thickness of a bar. Unset by default, so the bars fill their band."
         },
         {
           "name": "--bar-chart-active-line-width",

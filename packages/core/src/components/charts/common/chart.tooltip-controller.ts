@@ -38,7 +38,7 @@ export class ChartTooltipController {
   }
 
   /** Drops a queued pointer position and a pending hide, for a handler that applies the pointer itself. */
-  flushMove() {
+  dropMove() {
     this.cancelHide()
     this.pendingMove = undefined
   }

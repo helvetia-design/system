@@ -108,7 +108,8 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   inactive. The stroke exists only on the active bar, because a transparent stroke would enlarge
   the bounding box of every bar.
 - **Pointer target.** The whole band is the target, at least 24 units wide, so a short bar is as
-  easy to hit as a long one.
+  easy to hit as a long one. The targets of bands thinner than 24 units overlap, so the component
+  picks the bar whose band center is nearest to the pointer (`getNearestBarIndex`).
 - **Accessibility.** The bars are an ARIA `grid` with one row and one `gridcell` per bar. Arrow
   keys move to the next or previous bar in both orientations, Home and End jump, PageUp and
   PageDown move ten bars. The focus ring is two rects (ring and halo) around the bar.

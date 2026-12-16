@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createTryFormat } from '../../common/chart.format'
-import { buildBarChartModel, type BarChartModelInput } from '../bar-chart.model'
+import { buildBarChartModel, getNearestBarIndex, type BarChartModelInput } from '../bar-chart.model'
 
 const ITEMS = [
   { name: 'Germany', value: 40 },
@@ -118,6 +118,63 @@ describe('buildBarChartModel, vertical', () => {
     const model = buildBarChartModel(input({ items, width: 320 }))
     expect(model.bars[5].hit.width).toBe(24)
     expect(model.bars[5].hit.height).toBe(model.plotHeight)
+  })
+
+  it('picks the bar nearest to the pointer when the targets of thin bars overlap', () => {
+    const items = Array.from({ length: 40 }, (_, index) => ({ name: String(index), value: index + 1 }))
+    const model = buildBarChartModel(input({ items, width: 320 }))
+    const bar = model.bars[10]
+    const center = bar.rect.x + bar.rect.width / 2
+    const covering = model.bars[11].hit
+    expect(covering.x).toBeLessThan(center)
+    expect(getNearestBarIndex(model, 11, (center - covering.x) / covering.width)).toBe(10)
+    expect(getNearestBarIndex(model, 11, 0.5)).toBe(11)
+  })
+
+  it('keeps the bar under the pointer when the targets do not overlap', () => {
+    const model = buildBarChartModel(input())
+    expect(getNearestBarIndex(model, 1, 0.01)).toBe(1)
+    expect(getNearestBarIndex(model, 1, 0.99)).toBe(1)
+  })
+
+  it('formats category names with the x formatter and values with the y formatter', () => {
+    const model = buildBarChartModel(
+      input({
+        xAxisTickFormatting: value => `# ${value}`,
+        yAxisTickFormatting: value => `${value} m`,
+      }),
+    )
+    expect(model.xTicks[0].lines).toEqual(['# Germany'])
+    expect(model.yTicks[0].label).toBe('0 m')
+  })
+
+  it('keeps the item name when the category formatter throws', () => {
+    const model = buildBarChartModel(
+      input({
+        xAxisTickFormatting: () => {
+          throw new Error('formatter failed')
+        },
+      }),
+    )
+    expect(model.xTicks.map(tick => tick.lines)).toEqual([['Germany'], ['USA'], ['France']])
+  })
+
+  it('rotates category labels that do not fit and reserves their height', () => {
+    const items = Array.from({ length: 8 }, (_, index) => ({ name: `Category name ${index}`, value: index + 1 }))
+    const rotated = buildBarChartModel(input({ items, width: 320 }))
+    const flat = buildBarChartModel(input({ items, width: 320, rotateXAxisTicks: false }))
+    expect(rotated.xAngle).toBe(-30)
+    expect(flat.xAngle).toBe(0)
+    expect(rotated.plotHeight).toBeLessThan(flat.plotHeight)
+  })
+
+  it('wraps category labels onto a second line with wrapTicks', () => {
+    const items = Array.from({ length: 4 }, (_, index) => ({ name: `Category name${index}`, value: index + 1 }))
+    const model = buildBarChartModel(input({ items, width: 320, wrapTicks: true, rotateXAxisTicks: false }))
+    const plain = buildBarChartModel(input({ items: ITEMS, width: 320 }))
+    expect(model.xAngle).toBe(0)
+    expect(model.xTicks[0].lines).toHaveLength(2)
+    expect(model.plotHeight).toBeLessThan(plain.plotHeight)
   })
 
   it('colors bars from the palette in a cycle, then the scheme, then custom colors', () => {
@@ -251,5 +308,46 @@ describe('buildBarChartModel, horizontal', () => {
     const model = horizontal()
     expect(model.bars[0].hit.width).toBe(model.plotWidth)
     expect(model.bars[0].hit.x).toBe(0)
+  })
+
+  it('puts the data label left of a negative bar', () => {
+    const model = horizontal({
+      roundDomains: false,
+      showDataLabel: true,
+      items: [
+        { name: 'A', value: 50 },
+        { name: 'B', value: -50 },
+      ],
+    })
+    const bar = model.bars[1]
+    expect(bar.label).toMatchObject({ anchor: 'end', baseline: 'central' })
+    expect(bar.label!.text).toContain('50')
+    expect(bar.label!.x).toBeLessThan(bar.rect.x)
+  })
+
+  it('shows fewer category labels and keeps the 24 unit targets with many bars', () => {
+    const items = Array.from({ length: 60 }, (_, index) => ({ name: `Category ${index}`, value: index }))
+    const model = horizontal({ items, height: 200 })
+    expect(model.yTicks.length).toBeLessThan(60)
+    expect(model.yTicks.length).toBeGreaterThan(0)
+    expect(model.bars[5].hit.height).toBe(24)
+    expect(model.bars[5].hit.width).toBe(model.plotWidth)
+  })
+
+  it('picks the bar nearest to the pointer when the targets of thin bars overlap', () => {
+    const items = Array.from({ length: 40 }, (_, index) => ({ name: String(index), value: index + 1 }))
+    const model = horizontal({ items, height: 200 })
+    const bar = model.bars[10]
+    const center = bar.rect.y + bar.rect.height / 2
+    const covering = model.bars[11].hit
+    expect(covering.y).toBeLessThan(center)
+    expect(getNearestBarIndex(model, 11, (center - covering.y) / covering.height)).toBe(10)
+    expect(getNearestBarIndex(model, 11, 0.5)).toBe(11)
+  })
+
+  it('keeps the bar under the pointer when the targets do not overlap', () => {
+    const model = horizontal()
+    expect(getNearestBarIndex(model, 1, 0.01)).toBe(1)
+    expect(getNearestBarIndex(model, 1, 0.99)).toBe(1)
   })
 })

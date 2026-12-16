@@ -26,6 +26,21 @@ export const props = (args: any, tag?: string): string => {
     .join(' ')
 }
 
+/** Like `props`, and writes object and array args as JSON attributes. */
+export const propsWithJson = (args: object, tag?: string): string => {
+  const plain: Record<string, unknown> = {}
+  const json: string[] = []
+  Object.entries(args).forEach(([key, value]) => {
+    if (key.startsWith('on') || typeof value === 'function') return
+    if (value !== null && typeof value === 'object') {
+      json.push(`${kebabCase(key)}='${JSON.stringify(value).replace(/'/g, '&#39;')}'`)
+      return
+    }
+    plain[key] = value
+  })
+  return [props(plain, tag), ...json].filter(Boolean).join(' ')
+}
+
 export type CssClassArgs = Record<string, boolean | string | undefined | null>
 export type CssClassMapping = Record<string, string>
 

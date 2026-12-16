@@ -1,6 +1,13 @@
 import { renderToString } from '@helvetia-design/core/hydrate'
-import { expect, expectScreenshot, setupSsrVisualTest, test, visualBaseline } from '@helvetia-design/playwright'
-import { SSR_VARIANTS, TAG } from './bar-chart.variants'
+import {
+  expect,
+  expectScreenshot,
+  renderSsrMarkup,
+  setupSsrVisualTest,
+  test,
+  visualBaseline,
+} from '@helvetia-design/playwright'
+import { HOST_VARIANTS, TAG } from './bar-chart.variants'
 
 const baseline = visualBaseline(TAG)
 const PAGE_URL = `/components/charts/${TAG}/test/${TAG}.visual.html`
@@ -10,37 +17,14 @@ const ITEMS = JSON.stringify([
   { name: 'USA', value: 311 },
 ])
 
-const withoutBlocks = (html: string, open: string, close: string) => {
-  let result = ''
-  let position = 0
-  while (position < html.length) {
-    const start = html.indexOf(open, position)
-    if (start === -1) {
-      return result + html.slice(position)
-    }
-    result += html.slice(position, start)
-    const end = html.indexOf(close, start)
-    if (end === -1) {
-      return result
-    }
-    position = end + close.length
-  }
-  return result
-}
-
-const render = async (attributes: string) => {
-  const { html } = await renderToString(`<ds-bar-chart aria-label="Population" ${attributes}></ds-bar-chart>`, {
-    fullDocument: false,
-    serializeShadowRoot: 'declarative-shadow-dom',
-  })
-  return withoutBlocks(withoutBlocks(html ?? '', '<style', '</style>'), '<!--', '-->')
-}
+const render = (attributes: string) =>
+  renderSsrMarkup(renderToString, `<ds-bar-chart aria-label="Population" ${attributes}></ds-bar-chart>`)
 
 // Without `view` the server renders the 600x400 default; the real width exists only after measure() in the browser.
 const SERVER_SIZED_VARIANTS = ['fixed-size'] as const
 
 test.describe('ssr', () => {
-  SSR_VARIANTS.forEach(variant => {
+  HOST_VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
       const ssr = await setupSsrVisualTest(page, PAGE_URL, renderToString)
 

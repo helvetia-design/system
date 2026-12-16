@@ -1,7 +1,6 @@
 import type { JSX } from '@helvetia-design/core'
 import type { Meta } from '@storybook/html-vite'
-import kebabCase from 'lodash/kebabCase'
-import { props, StoryFactory, withComponentControls, withRender } from '../../../utils'
+import { propsWithJson, StoryFactory, withComponentControls, withRender } from '../../../utils'
 
 type Args = JSX.DsBarChart & { ariaLabel?: string }
 
@@ -44,21 +43,7 @@ const LONG_LABELS = [
   { name: 'Q4', value: 2200000 },
 ]
 
-const attributes = (args: Record<string, unknown>): string => {
-  const plain: Record<string, unknown> = {}
-  const json: string[] = []
-  Object.entries(args).forEach(([key, value]) => {
-    if (key.startsWith('on') || typeof value === 'function') return
-    if (value !== null && typeof value === 'object') {
-      json.push(`${kebabCase(key)}='${JSON.stringify(value).replace(/'/g, '&#39;')}'`)
-      return
-    }
-    plain[key] = value
-  })
-  return [props(plain, tag), ...json].filter(Boolean).join(' ')
-}
-
-const render = (args: Args) => `<ds-bar-chart ${attributes(args)}></ds-bar-chart>`
+const render = (args: Args) => `<ds-bar-chart ${propsWithJson(args, tag)}></ds-bar-chart>`
 
 const meta: Meta<Args> = {
   title: 'Components/Charts/Bar-chart/Variants',
@@ -185,7 +170,7 @@ ActiveEntries.storyName = '🧩 Active entries'
 export const TooltipFormatting = Story({
   ...withRender(
     (args: Args) => `
-<ds-bar-chart id="bar-chart-tooltip-formatting" ${attributes(args)}></ds-bar-chart>
+<ds-bar-chart id="bar-chart-tooltip-formatting" ${propsWithJson(args, tag)}></ds-bar-chart>
 <script>
   const chart = document.getElementById('bar-chart-tooltip-formatting')
   chart.tooltipFormatting = ({ name, formattedValue }) => name + ': ' + formattedValue + ' million'

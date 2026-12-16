@@ -897,7 +897,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
 
   private handleClick = (event: PointerEvent) => {
     if (this.model) {
-      this.tooltip.flushMove()
+      this.tooltip.dropMove()
       this.applyPointer(event.clientX, event.clientY)
     }
     const model = this.model

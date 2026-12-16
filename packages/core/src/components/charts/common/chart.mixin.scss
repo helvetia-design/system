@@ -76,6 +76,30 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-marker-bg, var(--ds-chart-marker-color-background));
 }
 
+/// Text button of a chart (data table toggle, reset) with the shared target size and focus ring.
+@mixin chart-button($name, $selector) {
+  #{$selector} {
+    @include typo.apply(#{$name}-legend);
+    align-self: flex-start;
+    box-sizing: border-box;
+    min-width: var(--_#{$name}-target-size);
+    min-height: var(--_#{$name}-target-size);
+    padding-block: var(--_#{$name}-button-padding-y);
+    padding-inline: var(--_#{$name}-button-padding-x);
+    color: var(--_#{$name}-legend-color);
+    background: none;
+    border: var(--_#{$name}-button-border-width) solid var(--_#{$name}-button-border-color);
+    border-radius: var(--_#{$name}-button-radius);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  #{$selector}:focus-visible {
+    outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid var(--_#{$name}-focus);
+    outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
+  }
+}
+
 /// Frame, header, axes, grid, legend, tooltip, data table and focus ring of every chart.
 @mixin chart-styles($name) {
   $root: '.ds-#{$name}';
@@ -351,26 +375,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
    * --------------------------------
    */
 
-  #{$root}__table-toggle {
-    @include typo.apply(#{$name}-legend);
-    align-self: flex-start;
-    box-sizing: border-box;
-    min-width: var(--_#{$name}-target-size);
-    min-height: var(--_#{$name}-target-size);
-    padding-block: var(--_#{$name}-button-padding-y);
-    padding-inline: var(--_#{$name}-button-padding-x);
-    color: var(--_#{$name}-legend-color);
-    background: none;
-    border: var(--_#{$name}-button-border-width) solid var(--_#{$name}-button-border-color);
-    border-radius: var(--_#{$name}-button-radius);
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-
-  #{$root}__table-toggle:focus-visible {
-    outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid var(--_#{$name}-focus);
-    outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
-  }
+  @include chart-button($name, '#{$root}__table-toggle');
 
   #{$root}__table-wrap {
     overflow-x: auto;
@@ -611,26 +616,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     display: inline;
   }
 
-  #{$root}__reset {
-    @include typo.apply(#{$name}-legend);
-    align-self: flex-start;
-    box-sizing: border-box;
-    min-width: var(--_#{$name}-target-size);
-    min-height: var(--_#{$name}-target-size);
-    padding-block: var(--_#{$name}-button-padding-y);
-    padding-inline: var(--_#{$name}-button-padding-x);
-    color: var(--_#{$name}-legend-color);
-    background: none;
-    border: var(--_#{$name}-button-border-width) solid var(--_#{$name}-button-border-color);
-    border-radius: var(--_#{$name}-button-radius);
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-
-  #{$root}__reset:focus-visible {
-    outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid var(--_#{$name}-focus);
-    outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
-  }
+  @include chart-button($name, '#{$root}__reset');
 
   /**
    * Focus ring halo

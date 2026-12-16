@@ -10,12 +10,9 @@ export const HOST_VARIANTS = [
   'axis-labels',
   'no-grid',
   'negative',
-  // cspell:disable-next-line
-  'colours',
+  'colors',
   'active-entries',
   'data-table-open',
   'fixed-size',
   'stress',
 ] as const
-
-export const SSR_VARIANTS = HOST_VARIANTS

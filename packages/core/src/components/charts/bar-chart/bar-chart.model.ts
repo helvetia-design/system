@@ -67,7 +67,7 @@ export interface BarChartBar {
   color: string
   rect: BarRect
   path: string
-  /** The pointer target: the whole band across the plot, at least 24 units thick. */
+  /** The pointer target: the whole band across the plot, at least 24 units thick. Targets of thin bands overlap, see `getNearestBarIndex`. */
   hit: { x: number; y: number; width: number; height: number }
   label?: BarChartDataLabel
 }
@@ -284,4 +284,17 @@ export const buildBarChartModel = (input: BarChartModelInput): BarChartModel => 
     entries: bars.map(bar => ({ name: bar.name, color: bar.color, marker: 'square', markerFilled: true })),
     valueDomain: [domainMin, domainMax],
   }
+}
+
+/** The bar whose band center is nearest to the pointer, given the hit area under it and the pointer position along that area (0 to 1). Targets of thin bands overlap, so the area under the pointer is not always that bar. */
+export const getNearestBarIndex = (model: BarChartModel, hitIndex: number, fraction: number): number => {
+  const horizontal = model.orientation === 'horizontal'
+  const center = (bar: BarChartBar) => (horizontal ? bar.hit.y + bar.hit.height / 2 : bar.hit.x + bar.hit.width / 2)
+  const { hit } = model.bars[hitIndex]
+  const position = horizontal ? hit.y + fraction * hit.height : hit.x + fraction * hit.width
+  return model.bars.reduce(
+    (nearest, bar) =>
+      Math.abs(center(bar) - position) < Math.abs(center(model.bars[nearest]) - position) ? bar.index : nearest,
+    hitIndex,
+  )
 }

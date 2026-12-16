@@ -70,7 +70,13 @@ import {
   type BarChartTickFormatter,
   type BarChartTooltipContext,
 } from './bar-chart.interfaces'
-import { buildBarChartModel, type BarChartBar, type BarChartModel, type BarChartModelInput } from './bar-chart.model'
+import {
+  buildBarChartModel,
+  getNearestBarIndex,
+  type BarChartBar,
+  type BarChartModel,
+  type BarChartModelInput,
+} from './bar-chart.model'
 
 const NAME = 'bar-chart'
 const BLOCK = `ds-${NAME}`
@@ -622,16 +628,28 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
     this.hover = { index, clientX, clientY }
   }
 
-  private handlePointerMove(index: number, event: PointerEvent) {
+  private getPointerIndex(hitIndex: number, event: MouseEvent): number {
+    const rect = (event.currentTarget as Element | null)?.getBoundingClientRect()
+    if (!this.model?.bars[hitIndex] || !rect || rect.width <= 0 || rect.height <= 0) return hitIndex
+    const fraction =
+      this.model.orientation === 'horizontal'
+        ? (event.clientY - rect.top) / rect.height
+        : (event.clientX - rect.left) / rect.width
+    return getNearestBarIndex(this.model, hitIndex, fraction)
+  }
+
+  private handlePointerMove(hitIndex: number, event: PointerEvent) {
+    const index = this.getPointerIndex(hitIndex, event)
     this.tooltip.queueMove(event.clientX, event.clientY, (clientX, clientY) =>
       this.applyPointer(index, clientX, clientY),
     )
   }
 
-  private handleClick(index: number, event: MouseEvent) {
+  private handleClick(hitIndex: number, event: MouseEvent) {
+    const index = this.getPointerIndex(hitIndex, event)
     const bar = this.model?.bars[index]
     if (!bar) return
-    this.tooltip.flushMove()
+    this.tooltip.dropMove()
     this.applyPointer(index, event.clientX, event.clientY)
     this.dsSelectEventEmitter.emit({ source: 'bar', name: bar.name, value: bar.value })
   }
