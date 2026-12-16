@@ -74,6 +74,44 @@ test.describe('component', () => {
 
     await expect(page.locator('ds-heading')).toHaveCSS('margin-top', '30px')
   })
+
+  for (const [level, tag] of [
+    ['display', 'h1'],
+    ['display-2', 'h1'],
+    ['h1', 'h1'],
+    ['h2', 'h2'],
+    ['h3', 'h3'],
+    ['h4', 'h4'],
+    ['h5', 'h5'],
+    ['span', 'span'],
+    ['p', 'p'],
+  ]) {
+    test(`should render level ${level} as ${tag}`, async ({ page }) => {
+      await page.mount(`<ds-heading level="${level}">Hello World</ds-heading>`)
+
+      await expect(page.locator('ds-heading [part="heading"]')).toHaveJSProperty('tagName', tag.toUpperCase())
+    })
+  }
+
+  test('should keep the level tag and use the visual-level size', async ({ page }) => {
+    await page.mount(`<ds-heading level="h1" visual-level="h3">Hello World</ds-heading>`)
+
+    await expect(page.locator('ds-heading [part="heading"]')).toHaveJSProperty('tagName', 'H1')
+    await expect(page.locator('ds-heading')).toHaveClass(/(^|\s)is-xl(\s|$)/)
+    await expect(page.locator('ds-heading')).not.toHaveClass(/(^|\s)is-3xl(\s|$)/)
+  })
+
+  test('should add the has-no-wrap class when no-wrap is set', async ({ page }) => {
+    await page.mount(`<ds-heading no-wrap>Hello World</ds-heading>`)
+
+    await expect(page.locator('ds-heading')).toHaveClass(/(^|\s)has-no-wrap(\s|$)/)
+  })
+
+  test('should add the is-subtitle class when subtitle is set', async ({ page }) => {
+    await page.mount(`<ds-heading subtitle>Hello World</ds-heading>`)
+
+    await expect(page.locator('ds-heading')).toHaveClass(/(^|\s)is-subtitle(\s|$)/)
+  })
 })
 
 test.describe('inverted surface', () => {

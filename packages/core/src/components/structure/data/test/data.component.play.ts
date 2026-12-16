@@ -1,4 +1,5 @@
 import { test, expect, DsData, DsDataItem } from '@helvetia-design/playwright'
+import { i18nDsDataItem } from '../data-item.i18n'
 
 test.describe('ds-data', () => {
   test.describe('vertical layout (default)', () => {
@@ -218,6 +219,69 @@ test.describe('ds-data', () => {
 
       await expect(page.locator('ds-data-item .value-container')).not.toHaveAttribute('role', 'group')
       await expect(page.locator('ds-data-item label')).toHaveText('Custom')
+    })
+  })
+
+  test.describe('slot assignment', () => {
+    test('should assign slot="label" to the label and the default slot to the value when no slot is set', async ({
+      page,
+    }) => {
+      await page.mount(`
+        <ds-data>
+          <ds-data-item>
+            <ds-data-label>Name</ds-data-label>
+            <ds-data-value>John</ds-data-value>
+          </ds-data-item>
+        </ds-data>
+      `)
+
+      await expect(page.locator('ds-data-label')).toHaveAttribute('slot', 'label')
+      await expect(page.locator('ds-data-value')).toHaveAttribute('slot', '')
+    })
+  })
+
+  test.describe('edit button', () => {
+    test('should name the edit button with edit-label', async ({ page }) => {
+      await page.mount(`
+        <ds-data>
+          <ds-data-item editable edit-label="Change name">
+            <ds-data-label slot="label">Name</ds-data-label>
+            <ds-data-value>John</ds-data-value>
+          </ds-data-item>
+        </ds-data>
+      `)
+
+      await expect(page.getByRole('button', { name: 'Change name', exact: true })).toBeVisible()
+    })
+
+    test('should name the edit button in the configured language when edit-label is not set', async ({ page }) => {
+      await page.mount(`
+        <ds-data>
+          <ds-data-item editable>
+            <ds-data-label slot="label">Name</ds-data-label>
+            <ds-data-value>John</ds-data-value>
+          </ds-data-item>
+        </ds-data>
+      `)
+      const editButton = page.locator('ds-data-item .edit-button button')
+      await expect(editButton).toHaveAccessibleName(i18nDsDataItem.de.editLabel)
+
+      await page.locator('body > ds-root').evaluate((el: HTMLDsRootElement) => (el.language = 'fr'))
+
+      await expect(editButton).toHaveAccessibleName(i18nDsDataItem.fr.editLabel)
+    })
+
+    test('should keep an explicit slot on ds-data-label', async ({ page }) => {
+      await page.mount(`
+        <ds-data>
+          <ds-data-item>
+            <ds-data-label slot="custom">Name</ds-data-label>
+            <ds-data-value>John</ds-data-value>
+          </ds-data-item>
+        </ds-data>
+      `)
+
+      await expect(page.locator('ds-data-label')).toHaveAttribute('slot', 'custom')
     })
   })
 })
