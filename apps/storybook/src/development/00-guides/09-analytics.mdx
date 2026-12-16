@@ -1,0 +1,119 @@
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
+import { Banner, Footer, InfoQuote, Lead, WarningQuote } from '../../../.storybook/blocks'
+
+<Meta title="Development/Analytics" name="Analytics" />
+
+<Banner label="Analytics" section="Development">
+  <Lead>
+    Track how people use Design System components with Adobe, Google Analytics 4 or any other tool. The components contain no tracking code.
+  </Lead>
+</Banner>
+
+`@helvetia-design/analytics` listens to the `ds*` events of the components on `document`, turns each one into a single tracking record and passes it to an adapter. It has no runtime dependencies.
+
+## Set up
+
+```bash
+npm install @helvetia-design/analytics
+```
+
+Call it once at application start.
+
+```ts
+import { trackDsEvents } from '@helvetia-design/analytics'
+import { adobeDataLayer } from '@helvetia-design/analytics/adobe'
+
+const stop = trackDsEvents({ adapters: [adobeDataLayer()] })
+// stop() removes all listeners
+```
+
+On the server (`document` is undefined) the call does nothing.
+
+## Mark what to track
+
+An interaction is tracked only if the element that emits the event, or one of its ancestors, has `data-tracking-id`. Without the attribute nothing is recorded.
+
+```html
+<section data-tracking-id="hero" data-tracking-area="top">
+  <ds-button data-tracking-id="cta">Get a quote</ds-button>
+</section>
+```
+
+This produces one record for the click: `trackingId: 'cta'`, `path: ['hero', 'cta']`, `context: { area: 'top' }`. Every `data-tracking-*` attribute on the way up is merged into `context`, the nearest one wins, and keys are camelCase (`data-tracking-foo-bar` becomes `fooBar`).
+
+<InfoQuote>
+  An id on an ancestor tracks every listed event below it. Put the id on the element you care about, not on a whole page section.
+</InfoQuote>
+
+## Tracked events
+
+<Markdown>
+  {`
+| Action     | Events                                             |
+| ---------- | -------------------------------------------------- |
+| \`click\`    | \`dsClick\`, \`dsActionClick\`, \`dsCloseClick\`         |
+| \`change\`   | \`dsChange\`                                         |
+| \`open\`     | \`dsDidPresent\`, \`dsOpened\`, \`dsMenuOpenEnd\`        |
+| \`close\`    | \`dsDidDismiss\`, \`dsClosed\`, \`dsMenuCloseEnd\`       |
+| \`toggle\`   | \`dsToggle\`                                         |
+| \`select\`   | \`dsTabSelect\`, \`dsStepSelect\`, \`dsSelect\`          |
+| \`navigate\` | \`dsNavigate\`                                       |
+| \`upload\`   | \`dsFilesAdded\`, \`dsFilesRemoved\`, \`dsRejectedFile\` |
+`}
+</Markdown>
+
+Only these events are listened to. `dsFocus`, `dsBlur`, `dsInput`, `dsKeyPress`, `dsWill*` and `dsDidLoad` are not tracked. `dsClick` on form fields (`ds-input`, `ds-select`, `ds-textarea`, `ds-datepicker`, `ds-slider`, `ds-number-input`) fires on every click into the field, so it is off by default.
+
+Events that a component emits from inside its own shadow DOM, for example a `ds-button` inside `ds-card`, are skipped. The component's own events count. Components without an event of their own, such as `ds-card` or plain links, are not tracked in this release.
+
+Change the list with `events`: `false` switches an event off, an action remaps it, a new name adds it.
+
+```ts
+trackDsEvents({
+  adapters: [adobeDataLayer()],
+  events: { dsChange: false, dsIncrease: 'change' },
+})
+```
+
+## Values stay out
+
+The record never contains `detail`. Form values are personal data in an insurance form. If you need a value for one event, pick it explicitly and review the privacy impact yourself.
+
+```ts
+trackDsEvents({
+  adapters: [adobeDataLayer()],
+  pick: { dsTabSelect: (detail) => ({ tab: detail.name }) },
+})
+```
+
+<WarningQuote>
+  Never pick the value of a form field without a privacy review.
+</WarningQuote>
+
+## Adapters
+
+An adapter is a function that receives the record.
+
+```ts
+import { adobeDataLayer } from '@helvetia-design/analytics/adobe'
+import { ga4 } from '@helvetia-design/analytics/ga4'
+
+trackDsEvents({ adapters: [adobeDataLayer()] }) // window.adobeDataLayer
+trackDsEvents({ adapters: [ga4()] }) // window.dataLayer, for Google Tag Manager
+trackDsEvents({ adapters: [ga4({ gtag: true })] }) // gtag('event', …), falls back to dataLayer
+trackDsEvents({ adapters: [(record) => matomo.push(['trackEvent', record.component, record.action, record.trackingId])] })
+```
+
+- **Adobe** pushes `{ event: 'ds:click', eventInfo: { component, trackingId, path, ...context } }`.
+- **GA4** pushes `{ event: 'ds_click', ds_component, ds_tracking_id, ds_path, ds_<context key> }`. Keys are snake_case, `path` is joined with `>` and values are cut at 100 characters, the GA4 limit.
+- `component`, `trackingId` and `path` always win over a context attribute with the same name.
+
+Consent stays outside the library. The adapters only write to a data layer, and your tag manager decides what leaves the browser.
+
+## Limits
+
+- Events fire after a component has loaded. Clicks before that are lost.
+- Closed shadow roots in your own code are not supported. The browser then reports the closed host, not the component, as the emitting element.
+- Session replay and heatmap tools read the DOM and need their own shadow DOM support.
+
+<Footer />

@@ -19,7 +19,7 @@
     "docs": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/ag-grid && node scripts/build-docs.mjs --serve && node scripts/storybook-dev.mjs --config-dir apps/storybook/.storybook",
     "docs:preview": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/ag-grid --force && node scripts/build-docs.mjs && http-server apps/storybook/dist -p 6006",
     "toky": "pnpm --filter toky dev",
-    "app:react": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/react --filter=@helvetia-design/styles && pnpm --filter integration-react start",
+    "app:react": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/analytics --filter=@helvetia-design/react --filter=@helvetia-design/styles && pnpm --filter integration-react start",
     "app:angular": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/angular --filter=@helvetia-design/styles && pnpm --filter integration-angular start",
     "app:next": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/react --filter=@helvetia-design/styles && pnpm --filter integration-next start",
     "app:ssr": "turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/styles && pnpm --filter integration-ssr start",
