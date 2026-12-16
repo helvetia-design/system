@@ -537,17 +537,17 @@ test.describe('keyboard', () => {
     await page.mount(mount('aria-label="Chart"'))
     const chart = chartOf(page)
     await page.keyboard.press('Tab')
+    await expect(chart.tooltip).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(chart.tooltip).toBeHidden()
-    const second = page.evaluate(
-      () =>
-        new Promise<boolean>(resolve => {
-          document.addEventListener('keydown', event => resolve(event.key === 'Escape'), { once: true })
-          setTimeout(() => resolve(false), 1000)
-        }),
-    )
+    await page.evaluate(() => {
+      ;(window as any).escapes = 0
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') (window as any).escapes++
+      })
+    })
     await page.keyboard.press('Escape')
-    expect(await second).toBe(true)
+    expect(await page.evaluate(() => (window as any).escapes)).toBe(1)
   })
 
   test('Tab leaves the grid and Shift+Tab comes back to the remembered cell, no trap', async ({ page }) => {
