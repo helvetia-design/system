@@ -14545,177 +14545,273 @@
           "Base": {
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Grey}",
+              "$value": "{🧩 Component.Select.Container.Color.Border.Base}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1748",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Border.Base. Removed in the next major."
             },
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.White}",
+              "$value": "{🧩 Component.Select.Container.Color.Background.Base}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1749",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Background.Base. Removed in the next major."
             }
           },
           "Hover": {
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Grey}",
+              "$value": "{🧩 Component.Select.Container.Color.Border.Hover}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1750",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Border.Hover. Removed in the next major."
             },
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Hover}",
+              "$value": "{🧩 Component.Select.Container.Color.Background.Hover}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1751",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Background.Hover. Removed in the next major."
             }
           },
           "Active": {
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+              "$value": "{🧩 Component.Select.Container.Color.Border.Active}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1752",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Border.Active. Removed in the next major."
             },
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Hover}",
+              "$value": "{🧩 Component.Select.Container.Color.Background.Active}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1753",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Background.Active. Removed in the next major."
             }
           },
           "Focus": {
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+              "$value": "{🧩 Component.Select.Container.Color.Border.Focus}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1754",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Border.Focus. Removed in the next major."
             },
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Hover}",
+              "$value": "{🧩 Component.Select.Container.Color.Background.Focus}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1755",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Background.Focus. Removed in the next major."
             }
           },
           "Success": {
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.🔤 Text.Color.Success}",
+              "$value": "{🧩 Component.Select.Container.Success.Color.Border}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1756",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Success.Color.Border. Removed in the next major."
             },
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
+              "$value": "{🧩 Component.Select.Container.Success.Color.Background}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1757",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Success.Color.Background. Removed in the next major."
             }
           },
           "Warning": {
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.🔤 Text.Color.Warning}",
+              "$value": "{🧩 Component.Select.Container.Warning.Color.Border}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1758",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Warning.Color.Border. Removed in the next major."
             },
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.WarningLighter}",
+              "$value": "{🧩 Component.Select.Container.Warning.Color.Background}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1759",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Warning.Color.Background. Removed in the next major."
             }
           },
           "Danger": {
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+              "$value": "{🧩 Component.Select.Container.Danger.Color.Border}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1760",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Danger.Color.Border. Removed in the next major."
             },
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+              "$value": "{🧩 Component.Select.Container.Danger.Color.Background}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1761",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Danger.Color.Background. Removed in the next major."
             }
           },
           "Disabled": {
             "Border": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Disabled}",
+              "$value": "{🧩 Component.Select.Container.Color.Border.Disabled}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1762",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Border.Disabled. Removed in the next major."
             },
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Disabled}",
+              "$value": "{🧩 Component.Select.Container.Color.Background.Disabled}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:1763",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use Select.Container.Color.Background.Disabled. Removed in the next major."
+            }
+          },
+          "Border": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Grey}"
+            },
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Grey}"
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+            },
+            "Focus": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+            },
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Disabled}"
+            }
+          },
+          "Background": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.White}"
+            },
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Hover}"
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Hover}"
+            },
+            "Focus": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Hover}"
+            },
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Disabled}"
+            }
+          }
+        },
+        "Success": {
+          "Color": {
+            "Border": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Success}"
+            },
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.SuccessLighter}"
+            }
+          }
+        },
+        "Warning": {
+          "Color": {
+            "Border": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Warning}"
+            },
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.WarningLighter}"
+            }
+          }
+        },
+        "Danger": {
+          "Color": {
+            "Border": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Danger}"
+            },
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.DangerLighter}"
             }
           }
         }
@@ -28358,13 +28454,20 @@
         "Text": {
           "Color": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🧩 Component.FileUpload.Label.Color.Text}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:3291",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use FileUpload.Label.Color.Text. Removed in the next major."
+          }
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
           }
         }
       },
@@ -28373,83 +28476,91 @@
           "Color": {
             "Base": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Grey}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Border.Base}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3297",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Border.Base. Removed in the next major."
             },
             "Hover": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Border.Hover}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3298",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Border.Hover. Removed in the next major."
             },
             "Active": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Border.Active}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3299",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Border.Active. Removed in the next major."
             },
             "Focus": {
               "$type": "color",
-              "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Border.Focus}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3300",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Border.Focus. Removed in the next major."
             },
             "Danger": {
               "$type": "color",
-              "$value": "{🔗 Alias.🔤 Text.Color.Danger}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Danger.Color.Border}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3301",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Danger.Color.Border. Removed in the next major."
             },
             "Success": {
               "$type": "color",
-              "$value": "{🔗 Alias.🔤 Text.Color.Success}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Success.Color.Border}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3302",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Success.Color.Border. Removed in the next major."
             },
             "Warning": {
               "$type": "color",
-              "$value": "{🔗 Alias.🔤 Text.Color.Warning}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Warning.Color.Border}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3303",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Warning.Color.Border. Removed in the next major."
             },
             "Disabled": {
               "$type": "color",
-              "$value": "{🧩 Component.Button.Color.Disabled.Base.Text}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Border.Disabled}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3304",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Border.Disabled. Removed in the next major."
             }
           },
           "Width": {
@@ -28507,33 +28618,36 @@
           "Color": {
             "Hover": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎬 Action.Primary.Text.Hover}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Text.Hover}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3305",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Text.Hover. Removed in the next major."
             },
             "Active": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎬 Action.Primary.Text.Active}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Text.Active}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3306",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Text.Active. Removed in the next major."
             },
             "Disabled": {
               "$type": "color",
-              "$value": "{🧩 Component.Button.Color.Disabled.Base.Text}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Text.Disabled}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3307",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Text.Disabled. Removed in the next major."
             }
           }
         },
@@ -28541,43 +28655,127 @@
           "Color": {
             "Base": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Background.Base}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3308",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Background.Base. Removed in the next major."
             },
             "Hover": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Hover}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Background.Hover}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3309",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Background.Hover. Removed in the next major."
             },
             "Active": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Hover}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Background.Active}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3310",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Background.Active. Removed in the next major."
             },
             "Disabled": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Disabled}",
+              "$value": "{🧩 Component.FileUpload.DropZone.Color.Background.Disabled}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3311",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.DropZone.Color.Background.Disabled. Removed in the next major."
+            }
+          }
+        },
+        "Color": {
+          "Border": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Grey}"
+            },
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+            },
+            "Focus": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.Primary}"
+            },
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🧩 Component.Button.Color.Disabled.Base.Text}"
+            }
+          },
+          "Text": {
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎬 Action.Primary.Text.Hover}"
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎬 Action.Primary.Text.Active}"
+            },
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🧩 Component.Button.Color.Disabled.Base.Text}"
+            }
+          },
+          "Background": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Transparent}"
+            },
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Hover}"
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Hover}"
+            },
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Disabled}"
+            }
+          }
+        },
+        "Danger": {
+          "Color": {
+            "Border": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Danger}"
+            }
+          }
+        },
+        "Success": {
+          "Color": {
+            "Border": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Success}"
+            }
+          }
+        },
+        "Warning": {
+          "Color": {
+            "Border": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Warning}"
             }
           }
         }
@@ -28608,13 +28806,20 @@
         "Text": {
           "Color": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$value": "{🧩 Component.FileUpload.FileName.Color.Text}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:3314",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use FileUpload.FileName.Color.Text. Removed in the next major."
+          }
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
           }
         }
       },
@@ -28636,26 +28841,28 @@
         "Background": {
           "Color": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
+            "$value": "{🧩 Component.FileUpload.FileList.Color.Background}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:3318",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use FileUpload.FileList.Color.Background. Removed in the next major."
           }
         },
         "Text": {
           "Color": {
             "Disabled": {
               "$type": "color",
-              "$value": "{🧩 Component.Button.Color.Disabled.Base.Text}",
+              "$value": "{🧩 Component.FileUpload.FileList.Color.Text.Disabled}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:3319",
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ]
-              }
+              },
+              "$description": "Deprecated: use FileUpload.FileList.Color.Text.Disabled. Removed in the next major."
             }
           }
         },
@@ -28712,6 +28919,18 @@
               }
             }
           }
+        },
+        "Color": {
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.GreyLight}"
+          },
+          "Text": {
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🧩 Component.Button.Color.Disabled.Base.Text}"
+            }
+          }
         }
       },
       "FileSize": {
@@ -28730,13 +28949,20 @@
         "Text": {
           "Color": {
             "$type": "color",
-            "$value": "{🔗 Alias.🔤 Text.Color.Hint}",
+            "$value": "{🧩 Component.FileUpload.FileSize.Color.Text}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:3324",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
-            }
+            },
+            "$description": "Deprecated: use FileUpload.FileSize.Color.Text. Removed in the next major."
+          }
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Hint}"
           }
         }
       },
