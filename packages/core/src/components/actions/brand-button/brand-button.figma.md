@@ -3,6 +3,8 @@
 > **Status:** built, confirmed by dev (07.12.2026); awaiting UX designer sign-off; Measurements drawn and reviewed (see Notes → Open items). Code: `brand-button.tsx`, `brand-button.style.scss`, `brand-button.host.scss` (forwards the
 > `.ds-button` stylesheet). Token check: `docs/plans/components/brand-button.token-check.md`. Validation:
 > `brand-button.figma-validation.md`.
+>
+> - Build checkpoint (update, layout C) — 16.12.2026: `label` of all 40 variants of `6645:2413` set to FILL horizontal / `textAutoResize` HEIGHT / centred, roots stay HUG, bindings unchanged; long-label line appended to the set description; Playground examples `7052:2643` / `7052:2644` label overrides reset, instance width 204 only. Waits for `ds-figma-review` and the gate.
 
 ```yaml
 figmaFileKey: NzMFv5HwO14Mmro8bWyvlO
@@ -47,7 +49,7 @@ props:
     figmaPropertyType: variant
     figmaOptions: [base, lg] # base = unset; drives ds-brand-icon size (brand-button.tsx:446) and .has-icon-lg spinner size (:420)
     note: 'Label typography, gap and radius are Button Base for both sizes — the tile has no Button size class.'
-    figmaDescription: "size: Brand icon size (base 80 / lg 176).\nChange the icon: select the brand-icon layer → icon." # set description of 6645:2413, 08.12.2026 (comments #6 + #7); Plugin API allows per-property descriptions only on SLOT properties
+    figmaDescription: "size: Brand icon size (base 80 / lg 176).\nChange the icon: select the brand-icon layer → icon.\nLong labels: set the width on the instance — the label wraps. The width is kept per size: check it after switching size." # set description of 6645:2413; icon line 08.12.2026 (comments #6 + #7), long-label line 16.12.2026 (topic 6, layout C); Plugin API allows per-property descriptions only on SLOT properties
   - name: color
     type: enum
     options: [purple, red, yellow, green] # BRAND_BUTTON_COLORS (brand-button.interfaces.ts:1)
@@ -64,6 +66,7 @@ props:
     figmaProperty: label
     figmaPropertyType: text # label#6645:145
     node: label
+    layout: 'FILL horizontal, textAutoResize HEIGHT, centred; variant root stays HUG (layout C, 16.12.2026: docs/plans/figma-batch3-decisions.md topic 6)'
     default: Label # no `show label`: an empty label (a11yLabel required) is not modeled
   - name: disabled
     type: boolean
@@ -460,6 +463,12 @@ measurements: # measured on the dev server (brand-button.visual.html, viewports 
    stays 64. A wrapper frame is not allowed (nested DS components stay plain instances), so the 8
    loading variants rescale the instance to 80 / 176 — the values of
    `BrandButton/Spinner/Size/{Base,LG}` (`VariableID:471:996` / `471:997`).
+3. **Long label wraps at the icon width.** Code sizes the tile `fit-content`: it grows with the
+   label until its container stops it. Figma cannot express "grow with the text, wrap at the
+   container", so the root hugs the brand icon and the label fills that width (layout C). A long
+   label wraps at the icon width plus padding (tile 108 / 204) until the designer sets the
+   instance width. Figma keeps that width per `size` value. Test:
+   `docs/plans/figma-brandbutton-wrap-test.md`.
 
 ### Open items
 

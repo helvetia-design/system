@@ -22,8 +22,8 @@ test.describe('component', () => {
 
     await dsNotification.clickClose()
 
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail(null)
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail(null)
   })
 
   test('should render the heading as h2 by default', async ({ page }) => {

@@ -3,6 +3,8 @@
 > Run 2 (after the full token sync). File `NzMFv5HwO14Mmro8bWyvlO`, page `Core / Actions`, set
 > `BrandButton` `6645:2413`, doc frame `7783:2918`, mapping `brand-button.figma.md`. Re-checked
 > scripts, 4a and 4b; doc frame untouched since Run 1, rows 2, 5 and 6 carried over. 0 fails.
+>
+> Run 3 (drift review, 16.12.2026, after the layout C update build): scripts 12 / 12 pass; layout C verified (below); header LAST UPDATED repaired; 5a-5c re-seen on screenshot `6646:1621`. 0 fails after repair.
 
 ## Step 0 — scripts
 
@@ -57,6 +59,19 @@
 | 6f  | Measurements drawing                     | pass                | main + loading instances centred in `stage` (centre 3795); `1` 80 = icon (x 3755, w 80); `2` 80 = spinner; `3` padding 12 inside the 2 px border on all four sides (L 3743–3755, R 3835–3847, T 1899–1911, B 2020–2032); `4` gap 1991–1999 = 8; `6` radius at the top-left corner; `7` text box = label bounds (3773.5, 1999, 43 × 21); behavior caption `Hug ↔ (Fill via --button-width) · Wraps`; `get_screenshot 7783:2925`: no marker overlap                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | —   | Device modes                             | n/a                 | no Device-bound variable (padding static Mobile, gap 1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
+## Run 3 — layout C (update build 16.12.2026)
+
+| Check                                         | Result              | Evidence                                                                                                                                                   |
+| --------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Label layout, 40 / 40 variants                | pass                | `label` FILL horizontal, `textAutoResize` HEIGHT, centred, HUG vertical; fontSize / fontFamily bound and `characters` bound to `label#6645:145` on 40 / 40 |
+| Variant roots stay HUG                        | pass                | 40 / 40 `VERTICAL`, HUG x HUG; width 108 (base, 20) / 204 (lg, 20); padding x4, gap, radius, minWidth, minHeight bound on 40 / 40                          |
+| Icon / spinner unchanged                      | pass                | `brand-icon` 80 / 176 on 40 / 40 (hidden on the 8 loading); `spinner` 80 / 176 on 8 / 8                                                                    |
+| Set description                               | pass                | long-label line present, equals mapping `figmaDescription`                                                                                                 |
+| Playground examples `7052:2643` / `7052:2644` | pass                | instances of `BrandButton` size=lg, width 204 only override (`width`, `height`), long label wraps in 204 (screenshot `6777:11616`)                         |
+| Header LAST UPDATED                           | pass (after repair) | `I7783:2919;2389:15024` `07.12.2026` to `16.12.2026`; VERSION `v0.2.0` = package.json                                                                      |
+| 5a-5c, 6b                                     | pass                | screenshot `6646:1621`: 4 column and 7 row dividers visible, labels aligned, no overlap, default top-left                                                  |
+| Code drift                                    | pass                | no commits to `brand-button.tsx` / `.scss` / `.interfaces.ts` since the last review; no `@deprecated` values; no added or removed options                  |
+
 ## Accepted deviations
 
 1. **Padding tablet+ not modeled:** static `BrandButton/Padding/Mobile` (12); code uses 24 from
@@ -69,9 +84,12 @@
 - **Narrow container:** the tile shrinks below its content (to its 48 px min width) and the icon
   overflows. Code fix pending on a separate branch; not drawn. Re-run this review after it lands.
 
+3. **Long label wraps at the icon width** (layout C): the root hugs the icon, the label fills it;
+   a designer sets the instance width for longer text. Not repaired.
+
 ## Verdict: `pass`
 
-Both enum directions pass; 12 / 12 script rows pass; 0 fails; 2 accepted deviations.
+Both enum directions pass; 12 / 12 script rows pass; 0 fails; 3 accepted deviations. Property order (3a) is unchanged since Run 1.
 
 ## Repair log
 
@@ -79,3 +97,4 @@ Both enum directions pass; 12 / 12 script rows pass; 0 fails; 2 accepted deviati
   edit. Measurements behavior caption updated to `Hug ↔ (Fill via --button-width) · Wraps` (triage).
 - **Run 2:** no repair. Spinner size binding probed on `7803:2545` and reverted (80, scale 1.25,
   overrides `name` + logo `fills` as on the other 7); set key and 40 variants unchanged.
+- **Run 3:** header `LAST UPDATED` `07.12.2026` to `16.12.2026` (`I7783:2919;2389:15024`). No other repair.

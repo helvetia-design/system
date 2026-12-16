@@ -81,7 +81,7 @@ test.describe('component', () => {
       const spy = await component.el.spyOnEvent('dsFocus')
 
       await component.input.focus()
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
     })
 
     test('should emit dsBlur on input blur', async ({ page }) => {
@@ -91,7 +91,7 @@ test.describe('component', () => {
 
       await component.input.focus()
       await component.input.blur()
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
     })
 
     test('should emit dsInputClick on input click', async ({ page }) => {
@@ -101,7 +101,7 @@ test.describe('component', () => {
 
       await component.click()
       await page.waitForChanges()
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
     })
 
     test('should not emit dsInputClick when disabled', async ({ page }) => {
@@ -117,7 +117,7 @@ test.describe('component', () => {
       await page.waitForChanges()
 
       await component.assertToBeDisabled()
-      expect(spy).toHaveReceivedEventTimes(0)
+      await expect(spy).toHaveReceivedEventTimes(0)
     })
   })
 
@@ -148,7 +148,7 @@ test.describe('component', () => {
       await page.waitForChanges()
 
       expect(await readDetails(page, 'dsRejectedFile')).toEqual([{ reasons: ['BAD_EXTENSION'], name: 'notes.txt' }])
-      expect(addedSpy).toHaveReceivedEventTimes(0)
+      await expect(addedSpy).toHaveReceivedEventTimes(0)
       await component.assertHasNoFileList()
     })
 

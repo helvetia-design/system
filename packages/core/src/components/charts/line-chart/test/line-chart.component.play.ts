@@ -198,15 +198,15 @@ test.describe('legend events', () => {
 
     await chart.legendItem('Revenue').hover()
 
-    expect(activate).toHaveReceivedEventTimes(1)
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
+    await expect(activate).toHaveReceivedEventTimes(1)
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
     await expect(chart.seriesGroup('Revenue')).not.toHaveClass(/is-inactive/)
 
     await page.mouse.move(0, 0)
 
-    expect(deactivate).toHaveReceivedEventTimes(1)
-    expect(deactivate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [] })
+    await expect(deactivate).toHaveReceivedEventTimes(1)
+    await expect(deactivate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [] })
     await expect(chart.seriesGroup('Costs')).not.toHaveClass(/is-inactive/)
   })
 
@@ -217,11 +217,11 @@ test.describe('legend events', () => {
     const deactivate = await chart.el.spyOnEvent('dsDeactivate')
 
     await chart.legendItem('Costs').focus()
-    expect(activate).toHaveReceivedEventTimes(1)
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Costs' }, entries: [{ name: 'Costs' }] })
+    await expect(activate).toHaveReceivedEventTimes(1)
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'Costs' }, entries: [{ name: 'Costs' }] })
 
     await chart.legendItem('Costs').blur()
-    expect(deactivate).toHaveReceivedEventTimes(1)
+    await expect(deactivate).toHaveReceivedEventTimes(1)
   })
 
   test('a keyboard-focused series stays active when the pointer leaves it', async ({ page }) => {
@@ -233,11 +233,11 @@ test.describe('legend events', () => {
     await chart.legendItem('Revenue').hover()
     await page.mouse.move(0, 0)
 
-    expect(deactivate).toHaveReceivedEventTimes(0)
+    await expect(deactivate).toHaveReceivedEventTimes(0)
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
 
     await chart.legendItem('Revenue').blur()
-    expect(deactivate).toHaveReceivedEventTimes(1)
+    await expect(deactivate).toHaveReceivedEventTimes(1)
     await expect(chart.seriesGroup('Costs')).not.toHaveClass(/is-inactive/)
   })
 
@@ -248,8 +248,8 @@ test.describe('legend events', () => {
 
     await chart.legendItem('Costs').click()
 
-    expect(select).toHaveReceivedEventTimes(1)
-    expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Costs' })
+    await expect(select).toHaveReceivedEventTimes(1)
+    await expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Costs' })
   })
 })
 
@@ -314,8 +314,8 @@ test.describe('point tooltip', () => {
 
     await chart.clickPoint('Revenue', 1)
 
-    expect(select).toHaveReceivedEventTimes(1)
-    expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
+    await expect(select).toHaveReceivedEventTimes(1)
+    await expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
   })
 
   test('tooltipFormatting replaces the point content and renders as text', async ({ page }) => {
@@ -492,8 +492,8 @@ test.describe('touch', () => {
 
       await chart.legendItem('Revenue').tap()
 
-      expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
-      expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Revenue' })
+      await expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
+      await expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Revenue' })
       await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
 
       await page.touchscreen.tap(10, 700)
@@ -1144,7 +1144,7 @@ test.describe('grid keyboard', () => {
     await expect(chart.cell('Revenue', 0)).toBeFocused()
     await expect(chart.tooltip).toBeVisible()
     await expect(chart.tooltip).toContainText('Revenue')
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
     await expect(chart.el.locator('[role="gridcell"][tabindex="0"]')).toHaveCount(1)
   })
 
@@ -1202,8 +1202,8 @@ test.describe('grid keyboard', () => {
 
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-active/)
     await expect(chart.seriesGroup('Revenue')).toHaveClass(/is-inactive/)
-    expect(activate).toHaveReceivedEventTimes(2)
-    expect(deactivate).toHaveReceivedEventTimes(1)
+    await expect(activate).toHaveReceivedEventTimes(2)
+    await expect(deactivate).toHaveReceivedEventTimes(1)
   })
 
   test('Enter and Space emit dsSelect like a click', async ({ page }) => {
@@ -1214,9 +1214,9 @@ test.describe('grid keyboard', () => {
     await page.keyboard.press('ArrowRight')
 
     await page.keyboard.press('Enter')
-    expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
+    await expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
     await page.keyboard.press('Space')
-    expect(select).toHaveReceivedEventTimes(2)
+    await expect(select).toHaveReceivedEventTimes(2)
     await expect(chart.cell('Revenue', 1)).toBeFocused()
   })
 
@@ -1261,7 +1261,7 @@ test.describe('grid keyboard', () => {
 
     await expect(chart.tooltip).toBeHidden()
     await expect(chart.legendItem('Revenue')).toBeFocused()
-    expect(deactivate.length).toBeGreaterThan(0)
+    await expect(deactivate).toHaveReceivedEvent()
   })
 
   test('the roving cell is remembered when focus returns', async ({ page }) => {
@@ -1699,7 +1699,7 @@ test.describe('interaction and data handling', () => {
     const select = await chart.el.spyOnEvent('dsSelect')
     const box = (await chart.chart.boundingBox())!
     await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.95)
-    expect(select).toHaveReceivedEventTimes(0)
+    await expect(select).toHaveReceivedEventTimes(0)
   })
 
   test('a point click emits with tooltip-disabled', async ({ page }) => {
@@ -1707,7 +1707,7 @@ test.describe('interaction and data handling', () => {
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     const select = await chart.el.spyOnEvent('dsSelect')
     await chart.clickPoint('Revenue', 1)
-    expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
+    await expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Revenue', name: 2, value: 30 })
   })
 
   test('the timeline spans the unbrushed x domain', async ({ page }) => {
@@ -2429,13 +2429,13 @@ test.describe('pointer events', () => {
     await chart.hoverPoint('Revenue', 1)
 
     await expect.poll(() => activate.length).toBe(1)
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
 
     await page.mouse.move(0, 0)
 
     await expect.poll(() => deactivate.length).toBe(1)
-    expect(deactivate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [] })
+    await expect(deactivate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [] })
     await expect(chart.seriesGroup('Costs')).not.toHaveClass(/is-inactive/)
   })
 
@@ -2448,7 +2448,7 @@ test.describe('pointer events', () => {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 9)
 
     await expect.poll(() => activate.length).toBe(1)
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'Revenue' }, entries: [{ name: 'Revenue' }] })
   })
 
   test('a pointer between the points activates nothing', async ({ page }) => {
@@ -2470,7 +2470,7 @@ test.describe('pointer events', () => {
 
     await chart.hoverPoint('Costs', 1)
     await expect.poll(() => activate.length).toBe(1)
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Costs' }, entries: [{ name: 'Costs' }] })
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'Costs' }, entries: [{ name: 'Costs' }] })
     await expect(chart.tooltip).toBeHidden()
 
     await page.mouse.move(0, 0)
@@ -2521,7 +2521,7 @@ test.describe('pointer events', () => {
     await chart.legendItem('Costs').focus()
     await chart.legendItem('Costs').blur()
 
-    expect(deactivate.length).toBe(1)
+    await expect(deactivate).toHaveReceivedEventTimes(1)
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-active/)
   })
 })
