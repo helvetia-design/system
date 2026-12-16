@@ -79,4 +79,24 @@ test.describe('a11y — touch drawer', () => {
     await page.locator('ds-menu ds-drawer dialog[open]').waitFor()
     await a11y('ds-menu')
   })
+
+  test('drilled into a submenu', async ({ page, a11y }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await page.mount(`
+      <ds-button id="trigger" data-menu="menu">Insert</ds-button>
+      <ds-menu id="menu">
+        <ds-menu-item value="text">Text block</ds-menu-item>
+        <ds-menu-item>
+          Media
+          <ds-menu slot="submenu">
+            <ds-menu-item value="image">Image</ds-menu-item>
+          </ds-menu>
+        </ds-menu-item>
+      </ds-menu>
+    `)
+    await page.getByRole('button', { name: 'Insert' }).click()
+    await page.getByRole('menuitem', { name: 'Media' }).click()
+    await page.getByRole('menuitem', { name: 'Image' }).waitFor()
+    await a11y('ds-menu#menu')
+  })
 })

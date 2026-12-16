@@ -112,9 +112,11 @@
   &:active {
     background: var(--_menu-item-disabled-background);
   }
+}
 
-  // A disabled item still takes focus, so it still needs the highlight to show where focus is.
-  &:focus {
-    background: var(--_menu-item-background-hover);
-  }
+// ─── Drilled (touch) ─────────────────────────────────────────────────────────
+
+// Its submenu has replaced the list; the submenu shows its own name above its items.
+:host(.is-drilled) [part='item'] {
+  display: none;
 }

@@ -384,8 +384,8 @@ test.describe('selection', () => {
 
     await menu.item('Item B').click()
 
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 'b' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'b' })
     await menu.assertToBeClosed()
   })
 
@@ -402,11 +402,64 @@ test.describe('selection', () => {
 
     await menu.item('Item B').click()
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     await menu.assertToBeOpen()
   })
 
-  test('a disabled item stays focusable', async ({ page }) => {
+  test('the arrow keys skip a disabled item', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item value="a">Item A</ds-menu-item>
+        <ds-menu-item value="b" disabled>Item B</ds-menu-item>
+        <ds-menu-item value="c">Item C</ds-menu-item>
+      </ds-menu>
+    `)
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await expect(page.getByRole('menuitem', { name: 'Item A' })).toBeFocused()
+
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('menuitem', { name: 'Item C' })).toBeFocused()
+
+    await page.keyboard.press('ArrowUp')
+    await expect(page.getByRole('menuitem', { name: 'Item A' })).toBeFocused()
+    await expect(page.getByRole('menuitem', { name: 'Item B' })).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  test('opening, Home and End skip disabled items at the edges', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item value="a" disabled>Item A</ds-menu-item>
+        <ds-menu-item value="b">Item B</ds-menu-item>
+        <ds-menu-item value="c">Item C</ds-menu-item>
+        <ds-menu-item value="d" disabled>Item D</ds-menu-item>
+      </ds-menu>
+    `)
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await expect(page.getByRole('menuitem', { name: 'Item B' })).toBeFocused()
+
+    await page.keyboard.press('End')
+    await expect(page.getByRole('menuitem', { name: 'Item C' })).toBeFocused()
+
+    await page.keyboard.press('Home')
+    await expect(page.getByRole('menuitem', { name: 'Item B' })).toBeFocused()
+  })
+
+  test('typeahead skips a disabled item', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item value="a">Apple</ds-menu-item>
+        <ds-menu-item value="b" disabled>Banana</ds-menu-item>
+        <ds-menu-item value="c">Blueberry</ds-menu-item>
+      </ds-menu>
+    `)
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+
+    await page.keyboard.press('b')
+
+    await expect(page.getByRole('menuitem', { name: 'Blueberry' })).toBeFocused()
+  })
+
+  test('clicking a disabled item neither takes focus nor highlights it', async ({ page }) => {
     await page.mount(`
       <ds-menu id="menu" label="Menu">
         <ds-menu-item value="a">Item A</ds-menu-item>
@@ -414,11 +467,30 @@ test.describe('selection', () => {
       </ds-menu>
     `)
     await page.evaluate(() => (document.getElementById('menu') as any).present())
+    const disabled = page.getByRole('menuitem', { name: 'Item B' })
+    const background = () => disabled.evaluate(el => getComputedStyle(el).backgroundColor)
+    await expect(page.getByRole('menuitem', { name: 'Item A' })).toBeFocused()
+    const before = await background()
 
-    await page.keyboard.press('ArrowDown')
+    await disabled.click({ force: true })
 
-    await expect(page.locator('ds-menu-item[disabled] [part="item"]')).toHaveAttribute('aria-disabled', 'true')
-    await expect(page.locator('ds-menu-item[disabled] [part="item"]')).toBeFocused()
+    await expect(page.getByRole('menuitem', { name: 'Item A' })).toBeFocused()
+    await expect.poll(background).toBe(before)
+  })
+
+  test('pointing at a disabled item leaves the highlight where it was', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu">
+        <ds-menu-item value="a">Item A</ds-menu-item>
+        <ds-menu-item value="b" disabled>Item B</ds-menu-item>
+      </ds-menu>
+    `)
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await expect(page.getByRole('menuitem', { name: 'Item A' })).toBeFocused()
+
+    await page.getByRole('menuitem', { name: 'Item B' }).hover()
+
+    await expect(page.getByRole('menuitem', { name: 'Item A' })).toBeFocused()
   })
 })
 
@@ -756,6 +828,35 @@ test.describe('nested submenus', () => {
     </ds-menu-item>
   `
 
+  test('closing a submenu with the keyboard keeps its item highlighted throughout', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await mountAnimated(page, `<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
+    const media = page.getByRole('menuitem', { name: 'Media' })
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await expect(page.getByRole('menuitem', { name: 'Text block' })).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('menuitem', { name: 'Image' })).toBeFocused()
+    const highlight = await media.evaluate(el => getComputedStyle(el).backgroundColor)
+    const backgrounds = media.evaluate(
+      el =>
+        new Promise<string[]>(resolve => {
+          const seen = new Set<string>()
+          const end = performance.now() + 600
+          const tick = () => {
+            seen.add(getComputedStyle(el).backgroundColor)
+            performance.now() < end ? requestAnimationFrame(tick) : resolve([...seen])
+          }
+          requestAnimationFrame(tick)
+        }),
+    )
+
+    await page.keyboard.press('Escape')
+
+    expect(await backgrounds).toEqual([highlight])
+    await expect(page.getByRole('menuitem', { name: 'Media' })).toBeFocused()
+  })
+
   test('ArrowRight on an item with a submenu opens it and focuses the first item', async ({ page }) => {
     await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
     const root = new DsMenu(page.locator('ds-menu#menu'))
@@ -768,25 +869,6 @@ test.describe('nested submenus', () => {
     await submenu.assertToBeOpen()
     await expect(submenu.item('Image')).toBeFocused()
     await root.assertToBeOpen()
-  })
-
-  test('ArrowRight on a disabled item does not open its submenu', async ({ page }) => {
-    await page.mount(`<ds-menu id="menu" label="Insert">${TREE}</ds-menu>`)
-    const submenu = new DsMenu(page.locator('ds-menu[slot="submenu"]'))
-    // Focus sits on the [part="item"] inside each item's shadow root.
-    const hasFocus = (selector: string) => () =>
-      page.locator(selector).evaluate(el => el.shadowRoot?.activeElement?.getAttribute('part') === 'item')
-    const mediaItemHasFocus = hasFocus('#media-item')
-    await page.locator('#media-item').evaluate(el => ((el as any).disabled = true))
-    await page.evaluate(() => (document.getElementById('menu') as any).present())
-    await expect.poll(hasFocus('ds-menu#menu > ds-menu-item:first-child')).toBe(true)
-    await page.keyboard.press('ArrowDown')
-    await expect.poll(mediaItemHasFocus).toBe(true)
-
-    await page.keyboard.press('ArrowRight')
-
-    await submenu.assertToBeClosed()
-    await expect.poll(mediaItemHasFocus).toBe(true)
   })
 
   test('hovering a disabled item does not open its submenu', async ({ page }) => {

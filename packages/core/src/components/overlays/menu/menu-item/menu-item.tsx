@@ -41,7 +41,7 @@ export class MenuItem implements DsComponentInterface {
    */
 
   /**
-   * If `true`, the item is not actionable. It stays focusable so keyboard users can still read it.
+   * If `true`, the item is not actionable and keyboard navigation skips it.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -75,6 +75,15 @@ export class MenuItem implements DsComponentInterface {
   @Prop({ mutable: true })
   @Type('boolean')
   hasSubmenu: boolean = false
+
+  /**
+   * Set by the submenu on touch viewports while it replaces the list: the item itself hides and
+   * only its submenu shows.
+   * @internal
+   */
+  @Prop({ mutable: true })
+  @Type('boolean')
+  drilled: boolean = false
 
   /**
    * Emitted when the user selects the item. Items that open a submenu do not emit it.
@@ -125,6 +134,11 @@ export class MenuItem implements DsComponentInterface {
    * ─────────────────────────────────────────────────────
    */
 
+  // Keeps focus, and with it the highlight, where it was.
+  private handleMouseDown = (ev: MouseEvent): void => {
+    if (this.disabled) ev.preventDefault()
+  }
+
   private handleClick = (ev: MouseEvent): void => {
     if (this.disabled) {
       ev.preventDefault()
@@ -157,7 +171,14 @@ export class MenuItem implements DsComponentInterface {
     if (ev.target === this.submenuEl) this.submenuOpen = true
   }
 
-  private handleSubmenuDismiss = (ev: CustomEvent): void => {
+  // Focus inside the submenu comes back to this item once the submenu has faded out; until
+  // then the open state keeps the highlight, or it would blink off in between.
+  private handleSubmenuWillDismiss = (ev: CustomEvent): void => {
+    if (ev.target !== this.submenuEl) return
+    if (!this.submenuEl.matches(':focus-within')) this.submenuOpen = false
+  }
+
+  private handleSubmenuDidDismiss = (ev: CustomEvent): void => {
     if (ev.target === this.submenuEl) this.submenuOpen = false
   }
 
@@ -193,9 +214,10 @@ export class MenuItem implements DsComponentInterface {
     return (
       <Host
         role="none"
-        class={{ 'is-disabled': this.disabled, 'has-submenu': this.hasSubmenu }}
+        class={{ 'is-disabled': this.disabled, 'has-submenu': this.hasSubmenu, 'is-drilled': this.drilled }}
         onDsWillPresent={this.handleSubmenuPresent}
-        onDsWillDismiss={this.handleSubmenuDismiss}
+        onDsWillDismiss={this.handleSubmenuWillDismiss}
+        onDsDidDismiss={this.handleSubmenuDidDismiss}
       >
         <Tag
           aria-disabled={this.disabled ? 'true' : undefined}
@@ -203,6 +225,7 @@ export class MenuItem implements DsComponentInterface {
           href={this.href}
           onClick={this.handleClick}
           onKeyDown={this.handleKeyDown}
+          onMouseDown={this.handleMouseDown}
           part="item"
           ref={(el: HTMLElement | undefined) => (this.itemEl = el)}
           role="menuitem"

@@ -2360,6 +2360,7 @@ export namespace Components {
      * Menu displays a list of actions in an overlay anchored to a trigger element.
      */
     interface DsMenu {
+        "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * Closes the menu and every submenu below it.
          */
@@ -2383,6 +2384,11 @@ export namespace Components {
           * Opens the menu and moves focus to the given item, or to the first item by default.
          */
         "present": (focus?: MenuFocusTarget) => Promise<void>;
+        /**
+          * Set by the parent menu on touch viewports once its list has made room for this submenu.
+          * @default false
+         */
+        "revealed": boolean;
         /**
           * Set by ds-menu-item. When `true`, this menu is a submenu of the item it is slotted into.
           * @default false
@@ -2409,10 +2415,15 @@ export namespace Components {
          */
         "closeSubmenu": () => Promise<void>;
         /**
-          * If `true`, the item is not actionable. It stays focusable so keyboard users can still read it.
+          * If `true`, the item is not actionable and keyboard navigation skips it.
           * @default false
          */
         "disabled": boolean;
+        /**
+          * Set by the submenu on touch viewports while it replaces the list: the item itself hides and only its submenu shows.
+          * @default false
+         */
+        "drilled": boolean;
         /**
           * `true` while a `ds-menu` is slotted into the `submenu` slot.
           * @default false
@@ -8458,6 +8469,11 @@ declare namespace LocalJSX {
          */
         "placement"?: MenuPlacement;
         /**
+          * Set by the parent menu on touch viewports once its list has made room for this submenu.
+          * @default false
+         */
+        "revealed"?: boolean;
+        /**
           * Set by ds-menu-item. When `true`, this menu is a submenu of the item it is slotted into.
           * @default false
          */
@@ -8475,10 +8491,15 @@ declare namespace LocalJSX {
      */
     interface DsMenuItem {
         /**
-          * If `true`, the item is not actionable. It stays focusable so keyboard users can still read it.
+          * If `true`, the item is not actionable and keyboard navigation skips it.
           * @default false
          */
         "disabled"?: boolean;
+        /**
+          * Set by the submenu on touch viewports while it replaces the list: the item itself hides and only its submenu shows.
+          * @default false
+         */
+        "drilled"?: boolean;
         /**
           * `true` while a `ds-menu` is slotted into the `submenu` slot.
           * @default false
@@ -11142,6 +11163,7 @@ declare namespace LocalJSX {
         "placement": MenuPlacement;
         "label": string;
         "submenu": boolean;
+        "revealed": boolean;
     }
     interface DsMenuItemAttributes {
         "disabled": boolean;
@@ -11149,6 +11171,7 @@ declare namespace LocalJSX {
         "target": string;
         "value": string;
         "hasSubmenu": boolean;
+        "drilled": boolean;
     }
     interface DsModalAttributes {
         "open": boolean;

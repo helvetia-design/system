@@ -34,7 +34,7 @@ import { MENU_DOC_CONFIG, getMenuTabs } from './menu.doc-config'
 
 The trigger can be any element — a button, a link, or a custom component. Wire it declaratively with `data-menu`, or set the `trigger` property and call `present()` / `dismiss()` / `toggle()` yourself.
 
-On touch viewports (below 1024 px) the menu opens as a bottom drawer instead of next to its trigger, like `ds-select`. Submenus open as a drawer on top.
+On touch viewports (below 1024 px) the menu opens as a bottom drawer instead of next to its trigger, like `ds-select`. A submenu replaces the list inside the same drawer and slides in from the side. Its name, with a caret pointing back, sits above its items and returns to the parent list.
 
 Give a `ds-button` trigger a caret with `icon-right="caret-down"`. It turns while the menu is open, like the caret of `ds-select`, with no extra wiring.
 

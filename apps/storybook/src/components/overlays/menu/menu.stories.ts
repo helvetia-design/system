@@ -102,6 +102,47 @@ export const Submenu = Story({
 })
 Submenu.storyName = '🧩 Nested Submenu'
 
+export const LongList = Story({
+  args: {},
+  ...withRender(
+    ({ ...args }) => `
+<ds-button icon-right="caret-down" data-menu="menu-long">Choose a canton</ds-button>
+<ds-menu id="menu-long" ${props(args, tag)}>
+  ${[
+    'Aargau',
+    'Appenzell Ausserrhoden',
+    'Appenzell Innerrhoden',
+    'Basel-Landschaft',
+    'Basel-Stadt',
+    'Bern',
+    'Fribourg',
+    'Geneva',
+    'Glarus',
+    'Graubünden',
+    'Jura',
+    'Lucerne',
+    'Neuchâtel',
+    'Nidwalden',
+    'Obwalden',
+    'Schaffhausen',
+    'Schwyz',
+    'Solothurn',
+    'St. Gallen',
+    'Thurgau',
+    'Ticino',
+    'Uri',
+    'Valais',
+    'Vaud',
+    'Zug',
+    'Zurich',
+  ]
+    .map(canton => `<ds-menu-item value="${canton}">${canton}</ds-menu-item>`)
+    .join('\n  ')}
+</ds-menu>`,
+  ),
+})
+LongList.storyName = '🧩 Long List'
+
 export const PlacementBottomEnd = Story({
   args: { placement: 'bottom-end' },
   ...withRender(

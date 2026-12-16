@@ -41,7 +41,7 @@ import { MENU_DOC_CONFIG, getMenuTabs } from './menu.doc-config'
     {
       type: 'dont',
       title: "Don't disable items by removing them from focus",
-      content: <p style={{ margin: '0.5rem 0 0 0' }}>Use the `disabled` prop, not `hidden` or removal from the DOM. A disabled item stays focusable with `aria-disabled`, so keyboard and screen reader users can still discover it exists.</p>,
+      content: <p style={{ margin: '0.5rem 0 0 0' }}>Use the `disabled` prop, not `hidden` or removal from the DOM. A disabled item stays in the list with `aria-disabled`, so screen reader users browsing the menu still learn it exists.</p>,
     },
     {
       type: 'dont',
@@ -59,7 +59,7 @@ The menu component implements the WAI-ARIA menu-button pattern to meet WCAG 2.2 
 - **Single Tab Stop** — The trigger is the only Tab stop. Inside the open menu, arrow keys, Home and End move focus between items (`tabindex="-1"` with JS-managed focus), matching the menu-button pattern.
 - **Keyboard Navigation** — Enter/Space or ArrowDown/ArrowUp opens the menu from the trigger. Inside it: ArrowUp/ArrowDown move between items, Home/End jump to the first/last, ArrowRight opens a submenu, ArrowLeft or Escape closes it and returns focus to the parent item, Escape closes the whole menu and returns focus to the trigger, Tab closes the entire chain and moves on.
 - **Typeahead** — Typing a letter jumps focus to the next item whose label starts with it; repeating the letter cycles through matches.
-- **Disabled State** — Disabled items use `aria-disabled="true"` rather than the native `disabled` attribute, so they remain focusable and discoverable instead of disappearing from the keyboard and screen reader experience.
+- **Disabled State** — Disabled items carry `aria-disabled="true"`. The arrow keys, Home/End and typeahead skip them, and they can't be activated.
 - **Focus Visible** — Items show an inset focus ring on `:focus-visible` that stays within the panel's padding.
 
 ## References
