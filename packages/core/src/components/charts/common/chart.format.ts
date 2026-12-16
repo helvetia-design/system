@@ -86,3 +86,21 @@ export const createYLabelFormatter =
   ({ locale, step = 1, override }: { locale: string; step?: number; override?: ChartYFormatter }): ChartYFormatter =>
   (value: number) =>
     override ? override(value) : formatNumberTick(value, step, locale)
+
+export type TryFormat = <A>(label: string, formatter: (argument: A) => unknown, argument: A) => string | undefined
+
+/** Returns a guarded formatter call: a formatter that throws yields `undefined` and logs once per `label`. */
+export const createTryFormat = (log: (message: string) => void): TryFormat => {
+  const warned = new Set<string>()
+  return (label, formatter, argument) => {
+    try {
+      return String(formatter(argument) ?? '')
+    } catch (error) {
+      if (!warned.has(label)) {
+        warned.add(label)
+        log(`"${label}" threw, using the default text instead: ${String(error)}`)
+      }
+      return undefined
+    }
+  }
+}

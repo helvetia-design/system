@@ -186,6 +186,7 @@ Helpers:
 - `holdHydration(page, { scripts? })` holds back the client bundle requests. `scripts` defaults to `**/build/**`. It works against any server and returns `{ hydrate() }`.
 - `hydrate()` releases the bundle, waits for the components, and runs `assertHydrated()`.
 - `assertHydrated(page)` fails on console errors since `trackConsoleErrors(page)` and on leftover `c-id` attributes. `mountSsr()` uses it too.
+- `renderSsrMarkup(renderToString, html)` renders one component as declarative shadow DOM and returns the markup without `<style>` blocks and comments, for assertions on the server markup.
 - `visualBaseline(tag, visualTestFile?)(name)` names the baseline of `screenshot(tag)(name)` in `<tag>.visual.play.ts`. The `🧬 SSR` projects resolve it through its `snapshotPathTemplate`, so no baseline is renamed.
 
 **Two server render modes.** The `🧬 SSR` project renders declarative shadow DOM, `🧬 SSR / Scoped` renders the mixed config (`ssrSerializeShadowRoot` from `@helvetia-design/core/ssr`: scoped, with complex families as DSD; ADR 0042). Both match the same `*.ssr.play.ts` files and compare against the same baselines. `renderSsr()` (used by `setupSsrVisualTest` and `mountSsr`) passes the project `metadata.serializeShadowRoot` (a mode or a per-tag config) through, default DSD. `ssrMode()` returns `scoped` for a config whose default is scoped, inside a test body only. Mark a component that fails in one mode:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillTemplate, i18nChart, getSummaryTemplate } from '../chart.i18n'
+import { fillTemplate, getBarSummaryTemplate, getSummaryTemplate, i18nChart } from '../chart.i18n'
 
 const LANGUAGES = Object.keys(i18nChart) as (keyof typeof i18nChart)[]
 const KEYS = Object.keys(i18nChart.en)
@@ -59,5 +59,10 @@ describe('chart i18n', () => {
 
   it('reads "1 Reihe" for one series in German', () => {
     expect(fillTemplate(getSummaryTemplate('de', 1), { count: 1 })).toMatch(/^1 Reihe\b(?!n)/)
+  })
+
+  it('picks the singular bar summary for one bar', () => {
+    expect(getBarSummaryTemplate('fr', 1)).toBe(i18nChart.fr.barSummaryOne)
+    expect(getBarSummaryTemplate('fr', 3)).toBe(i18nChart.fr.barSummary)
   })
 })

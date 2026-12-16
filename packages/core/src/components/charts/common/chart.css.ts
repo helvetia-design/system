@@ -17,11 +17,28 @@ export const resolvePx = (el: Element | undefined, prop: string, fallback: numbe
 export const resolveColor = (el: Element | undefined, color: string): string => {
   if (!el || !Build.isBrowser || !color.startsWith('var(')) return color
   const probe = document.createElement('span')
-  probe.style.cssText = `position:absolute;visibility:hidden;color:${color};`
+  probe.style.cssText = 'position:absolute;visibility:hidden;'
+  // setProperty takes one declaration value, so a consumer color cannot add declarations.
+  probe.style.setProperty('color', color)
   // The host has no slot, so a light DOM probe is outside the flat tree and gets no computed color.
   const parent = el.shadowRoot ?? el
   parent.appendChild(probe)
   const resolved = getComputedStyle(probe).color
   probe.remove()
   return resolved || color
+}
+
+// ds-token-check: intentional — sentinel width that no token resolves to
+const UNSET = 99999
+
+/** Like `resolvePx`, but a property that resolves to `0` yields 0. Only a missing property yields `fallback`. */
+export const resolveLength = (el: Element | undefined, prop: string, fallback: number): number => {
+  if (!el || !Build.isBrowser) return fallback
+  const probe = document.createElement('div')
+  probe.style.cssText = `position:absolute;visibility:hidden;width:var(${prop}, ${UNSET}px);`
+  const parent = el.shadowRoot ?? el
+  parent.appendChild(probe)
+  const width = probe.getBoundingClientRect().width
+  probe.remove()
+  return width === UNSET ? fallback : width
 }

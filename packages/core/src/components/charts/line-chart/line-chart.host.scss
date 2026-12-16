@@ -125,6 +125,8 @@
 
 :host {
   @include chart.chart-vars(line-chart);
+  @include chart.chart-line-vars(line-chart);
 }
 
 @include chart.chart-styles(line-chart);
+@include chart.chart-line-styles(line-chart);

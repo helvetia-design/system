@@ -12,6 +12,7 @@ export { Components, JSX } from './components'
  * Types
  */
 // TODO: export all interfaces
+export * from './components/charts/bar-chart/bar-chart.interfaces'
 export * from './components/charts/line-chart/line-chart.interfaces'
 export type * from './components/charts/common/chart.interfaces'
 export * from './components/overlays/modal/modal.interfaces'

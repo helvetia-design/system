@@ -31,6 +31,10 @@ release in lockstep, so a separate package is not an option.
 - **Shared parts in `components/charts/common/`.** Axes, legend, tooltip, timeline, color, format,
   tick and scale helpers live there, so Area, Pie and Donut can reuse them. The folder holds no
   component, so it has no `.tsx` with a `@Component` decorator.
+- **Second chart: `ds-bar-chart` (2026-12-15).** It adds no dependency. The band scale is
+  `scaleBand` from `d3-scale`, the bar path is hand-written. Logic both charts need (accessible
+  name, active entries, tooltip controller, metrics, value axis, header, data table) moved from the
+  line chart into `common/`, and the shared functional components take the BEM block as a prop.
 - **Palette fallbacks.** Series colors read `--ds-chart-color-1` to `--ds-chart-color-8`. Without
   those tokens the chart falls back to eight built-in colors.
 
