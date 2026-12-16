@@ -269,7 +269,7 @@ test.describe('highlight and events', () => {
     await chart.legendItem('France').hover()
     await expect(chart.seriesGroup('France')).toHaveClass(/is-active/)
     await expect(chart.seriesGroup('Germany')).toHaveClass(/is-inactive/)
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'France' }, entries: [{ name: 'France' }] })
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'France' }, entries: [{ name: 'France' }] })
     await expect.poll(() => chart.area('France').evaluate(path => Number(getComputedStyle(path).fillOpacity))).toBe(1)
 
     await page.mouse.move(0, 0)
@@ -292,7 +292,7 @@ test.describe('highlight and events', () => {
 
     await chart.clickPoint('France', 1)
 
-    expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'France', name: 2011, value: 6200 })
+    await expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'France', name: 2011, value: 6200 })
   })
 
   test('a legend click emits dsSelect for the series', async ({ page }) => {
@@ -302,7 +302,7 @@ test.describe('highlight and events', () => {
 
     await chart.legendItem('Germany').click()
 
-    expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Germany' })
+    await expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Germany' })
   })
 })
 
@@ -335,7 +335,7 @@ test.describe('tooltip and hover', () => {
     await chart.hoverPoint('Small', 1)
 
     await expect(chart.tooltip).toHaveText(/2011\s*Small: 400$/)
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'Small' }, entries: [{ name: 'Small' }] })
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'Small' }, entries: [{ name: 'Small' }] })
     await expect(chart.seriesGroup('Small')).toHaveClass(/is-active/)
   })
 
@@ -420,7 +420,7 @@ test.describe('shared behavior', () => {
     await expect(chart.tooltip).toBeVisible()
 
     await page.keyboard.press('Enter')
-    expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'France', name: 2011, value: 6200 })
+    await expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'France', name: 2011, value: 6200 })
 
     await page.keyboard.press('Escape')
     await expect(chart.tooltip).toBeHidden()

@@ -33,8 +33,8 @@ test.describe('component', () => {
 
     await dsTooltip.el.evaluate((el: any) => el.present())
 
-    expect(willSpy).toHaveReceivedEventTimes(1)
-    expect(didSpy).toHaveReceivedEventTimes(1)
+    await expect(willSpy).toHaveReceivedEventTimes(1)
+    await expect(didSpy).toHaveReceivedEventTimes(1)
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false')
   })
 
@@ -47,8 +47,8 @@ test.describe('component', () => {
 
     await dsTooltip.el.evaluate((el: any) => el.dismiss())
 
-    expect(willSpy).toHaveReceivedEventTimes(1)
-    expect(didSpy).toHaveReceivedEventTimes(1)
+    await expect(willSpy).toHaveReceivedEventTimes(1)
+    await expect(didSpy).toHaveReceivedEventTimes(1)
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
   })
 
@@ -90,7 +90,7 @@ test.describe('component', () => {
     await page.waitForTimeout(700)
 
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
-    expect(willSpy).toHaveReceivedEventTimes(0)
+    await expect(willSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should present instantly on keyboard focus', async ({ page }) => {
@@ -187,7 +187,7 @@ test.describe('component', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout -- proving a delayed dismiss does not fire needs elapsed time
     await page.waitForTimeout(300)
 
-    expect(willSpy).toHaveReceivedEventTimes(1)
+    await expect(willSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should wrap long content and stay within a narrow viewport', async ({ page }) => {
@@ -486,7 +486,7 @@ test.describe('disabled', () => {
     await page.clock.runFor(1000)
 
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
-    expect(willSpy).toHaveReceivedEventTimes(0)
+    await expect(willSpy).toHaveReceivedEventTimes(0)
   })
 })
 

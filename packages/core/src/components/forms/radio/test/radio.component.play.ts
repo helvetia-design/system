@@ -26,8 +26,8 @@ test.describe('dsChange', () => {
 
     await radio.select()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(true)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(true)
   })
 })
 
@@ -39,7 +39,7 @@ test.describe('dsFocus and dsBlur', () => {
 
     await radio.nativeInput.focus()
 
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsBlur on blur', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('dsFocus and dsBlur', () => {
     await radio.nativeInput.focus()
     await radio.nativeInput.blur()
 
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -65,7 +65,7 @@ test.describe('disabled', () => {
 
     await radio.assertToBeDisabled()
     await radio.assertToBeUnchecked()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -91,7 +91,7 @@ test.describe('readonly', () => {
     await page.keyboard.press('Space')
 
     await radio.assertToBeUnchecked()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not look disabled', async ({ page }) => {
@@ -177,7 +177,7 @@ test.describe('readonly', () => {
     await expect(tony.nativeInput).toBeFocused()
     await page.keyboard.press('Space')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect(group).toHaveJSProperty('value', 'steve-rogers')
     await steve.assertToBeChecked()
     await tony.assertToBeUnchecked()
@@ -197,7 +197,7 @@ test.describe('readonly', () => {
     await tony.nativeInput.click()
     await tony.el.locator('#slot').click()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect(group).toHaveJSProperty('value', 'steve-rogers')
     await tony.assertToBeUnchecked()
   })
@@ -241,8 +241,8 @@ test.describe('radio-group', () => {
 
     await steve.select()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('steve-rogers')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('steve-rogers')
   })
 
   test('should update selected value when a different radio is clicked', async ({ page }) => {
@@ -255,8 +255,8 @@ test.describe('radio-group', () => {
     await steve.select()
     await tony.select()
 
-    expect(changeSpy).toHaveReceivedEventTimes(2)
-    expect(changeSpy).toHaveReceivedEventDetail('tony-stark')
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventDetail('tony-stark')
   })
 
   test('should pre-select radio matching value prop', async ({ page }) => {
@@ -304,7 +304,7 @@ test.describe('radio-group', () => {
 
     await tony.el.dispatchEvent('click')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await tony.assertToBeUnchecked()
   })
 
@@ -339,8 +339,8 @@ test.describe('radio-group', () => {
     await steve.nativeInput.focus()
     await page.keyboard.press('ArrowDown')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('tony-stark')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('tony-stark')
   })
 
   test('should move focus onto a readonly radio on arrow key navigation without selecting it', async ({ page }) => {
@@ -361,7 +361,7 @@ test.describe('radio-group', () => {
 
     await expect(tony.nativeInput).toBeFocused()
     await tony.assertToBeUnchecked()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should keep a radio readonly that is readonly on its own', async ({ page }) => {
@@ -381,7 +381,7 @@ test.describe('radio-group', () => {
 
     await tony.el.dispatchEvent('click')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await tony.assertToBeUnchecked()
   })
 
@@ -433,7 +433,7 @@ test.describe('radio-group', () => {
     await steve.dispatchEvent('keydown', { code: 'ArrowDown', bubbles: true })
     await tony.dispatchEvent('keydown', { code: 'Space', bubbles: true })
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect(group).toHaveJSProperty('value', 'steve-rogers')
   })
 
@@ -452,12 +452,12 @@ test.describe('radio-group', () => {
     await steve.nativeInput.focus()
     await page.keyboard.press('Space')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('steve-rogers')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('steve-rogers')
 
     await page.keyboard.press('Space')
 
-    expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
     await expect(group).toHaveJSProperty('value', undefined)
   })
 
@@ -470,7 +470,7 @@ test.describe('radio-group', () => {
     await steve.nativeInput.focus()
     await page.getByTestId('outside').focus()
 
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should not fire dsBlur when focus moves between sibling radios', async ({ page }) => {
@@ -482,7 +482,7 @@ test.describe('radio-group', () => {
     await steve.nativeInput.focus()
     await page.keyboard.press('ArrowDown')
 
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should fire dsFocus once when focus enters the group', async ({ page }) => {
@@ -492,17 +492,17 @@ test.describe('radio-group', () => {
 
     await page.getByTestId('before').focus()
     await page.keyboard.press('Tab')
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
 
     await page.keyboard.press('ArrowDown')
     await expect(new DsRadio(page.locator('ds-radio[value="tony-stark"]')).nativeInput).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await expect(new DsRadio(page.locator('ds-radio[value="black-widow"]')).nativeInput).toBeFocused()
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
 
     await page.keyboard.press('Tab')
     await page.keyboard.press('Shift+Tab')
-    expect(focusSpy).toHaveReceivedEventTimes(2)
+    await expect(focusSpy).toHaveReceivedEventTimes(2)
   })
 
   test('should not swallow dsChange of a nested non-radio control', async ({ page }) => {
@@ -518,12 +518,12 @@ test.describe('radio-group', () => {
 
     await input.fill('Peter')
     await input.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('Peter')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('Peter')
 
     await steve.select()
-    expect(changeSpy).toHaveReceivedEventTimes(2)
-    expect(changeSpy).toHaveReceivedEventDetail('steve-rogers')
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventDetail('steve-rogers')
   })
 
   test('should reset to initial value on form reset', async ({ page }) => {
@@ -775,7 +775,7 @@ test.describe('links in the label', () => {
     await page.locator('ds-radio strong').click()
 
     expect(await page.evaluate(() => location.hash)).toBe('#terms')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('radio-group should follow a link when nested content inside the link is clicked', async ({ page }) => {
@@ -790,7 +790,7 @@ test.describe('links in the label', () => {
     await page.locator('ds-radio strong').click()
 
     expect(await page.evaluate(() => location.hash)).toBe('#terms')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('radio should not be selected when a slotted button is clicked', async ({ page }) => {
@@ -800,7 +800,7 @@ test.describe('links in the label', () => {
 
     await page.locator('ds-radio button').click()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await radio.assertToBeUnchecked()
   })
 
@@ -815,7 +815,7 @@ test.describe('links in the label', () => {
 
     await page.locator('ds-radio button').click()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await new DsRadio(page.locator('ds-radio[value="a"]')).assertToBeUnchecked()
   })
 
@@ -831,7 +831,7 @@ test.describe('links in the label', () => {
     await page.locator('a[href="#more"]').click()
 
     expect(await page.evaluate(() => location.hash)).toBe('#more')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await new DsRadio(page.locator('ds-radio[value="a"]')).assertToBeUnchecked()
   })
 })
@@ -850,7 +850,7 @@ test.describe('slotted hint in radio-group', () => {
 
     await page.locator('button[slot="hint"]').click()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await new DsRadio(page.locator('ds-radio[value="a"]')).assertToBeUnchecked()
   })
 
@@ -862,7 +862,7 @@ test.describe('slotted hint in radio-group', () => {
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Space')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not change the value when a ds-hint is clicked or used with the keyboard', async ({ page }) => {
@@ -880,7 +880,7 @@ test.describe('slotted hint in radio-group', () => {
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Space')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await new DsRadio(page.locator('ds-radio[value="a"]')).assertToBeUnchecked()
   })
 

@@ -17,8 +17,8 @@ test('should fire dsMenuOpenStart and dsMenuOpenEnd events', async ({ page }) =>
 
   await navbar.toggleSidebar()
 
-  expect(openStartSpy).toHaveReceivedEventTimes(1)
-  expect(openEndSpy).toHaveReceivedEventTimes(1)
+  await expect(openStartSpy).toHaveReceivedEventTimes(1)
+  await expect(openEndSpy).toHaveReceivedEventTimes(1)
 })
 
 test('should fire dsMenuCloseStart and dsMenuCloseEnd events', async ({ page }) => {
@@ -38,8 +38,8 @@ test('should fire dsMenuCloseStart and dsMenuCloseEnd events', async ({ page }) 
   await navbar.toggleSidebar()
   await page.waitForChanges()
 
-  expect(closeStartSpy).toHaveReceivedEventTimes(1)
-  expect(closeEndSpy).toHaveReceivedEventTimes(1)
+  await expect(closeStartSpy).toHaveReceivedEventTimes(1)
+  await expect(closeEndSpy).toHaveReceivedEventTimes(1)
 })
 
 test('toggleSidebar should toggle sidebar state', async ({ page }) => {
@@ -290,7 +290,7 @@ test('should reflect the open attribute and allow reopening after an internal cl
     el.open = true
   })
   await navbar.assertSidebarIsOpen()
-  expect(openStartSpy).toHaveReceivedEventTimes(1)
+  await expect(openStartSpy).toHaveReceivedEventTimes(1)
 })
 
 test('should close on link click and on Escape when open is set initially on touch', async ({ page }) => {

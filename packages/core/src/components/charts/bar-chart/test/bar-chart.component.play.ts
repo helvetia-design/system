@@ -259,15 +259,15 @@ test.describe('colors and legend', () => {
     const select = await chart.el.spyOnEvent('dsSelect')
 
     await chart.legendItem('USA').hover()
-    expect(activate).toHaveReceivedEventDetail({ value: { name: 'USA' }, entries: [{ name: 'USA' }] })
+    await expect(activate).toHaveReceivedEventDetail({ value: { name: 'USA' }, entries: [{ name: 'USA' }] })
     await expect(chart.bar('USA')).toHaveClass(/is-active/)
     await expect(chart.bar('Germany')).toHaveClass(/is-inactive/)
 
     await page.mouse.move(0, 0)
-    expect(deactivate).toHaveReceivedEventDetail({ value: { name: 'USA' }, entries: [] })
+    await expect(deactivate).toHaveReceivedEventDetail({ value: { name: 'USA' }, entries: [] })
 
     await chart.legendItem('France').click()
-    expect(select).toHaveReceivedEventDetail({ source: 'legend', name: 'France' })
+    await expect(select).toHaveReceivedEventDetail({ source: 'legend', name: 'France' })
   })
 
   test('a bar from activeEntries stays active when the pointer leaves its legend entry', async ({ page }) => {
@@ -302,7 +302,7 @@ test.describe('pointer and tooltip', () => {
     await expect(chart.tooltip).toContainText('USA')
     await expect(chart.tooltip).toContainText('100')
     await expect(chart.bar('USA')).toHaveClass(/is-active/)
-    expect(activate).toHaveReceivedEventDetail({
+    await expect(activate).toHaveReceivedEventDetail({
       value: { name: 'USA', value: 100 },
       entries: [{ name: 'USA', value: 100 }],
     })
@@ -349,8 +349,8 @@ test.describe('pointer and tooltip', () => {
 
     await chart.clickBar('Germany')
 
-    expect(select).toHaveReceivedEventTimes(1)
-    expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'Germany', value: 40 })
+    await expect(select).toHaveReceivedEventTimes(1)
+    await expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'Germany', value: 40 })
   })
 
   test('the pointer picks a thin bar itself, not the neighbour whose target covers it', async ({ page }) => {
@@ -366,8 +366,8 @@ test.describe('pointer and tooltip', () => {
     await expect(chart.bar('R10')).toHaveClass(/is-active/)
     await page.mouse.click(x, y)
 
-    expect(select).toHaveReceivedEventTimes(1)
-    expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'R10', value: 11 })
+    await expect(select).toHaveReceivedEventTimes(1)
+    await expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'R10', value: 11 })
   })
 
   test('the pointer picks a thin horizontal bar itself, not the neighbour whose target covers it', async ({ page }) => {
@@ -383,8 +383,8 @@ test.describe('pointer and tooltip', () => {
     await expect(chart.bar('R10')).toHaveClass(/is-active/)
     await page.mouse.click(x, y)
 
-    expect(select).toHaveReceivedEventTimes(1)
-    expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'R10', value: 11 })
+    await expect(select).toHaveReceivedEventTimes(1)
+    await expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'R10', value: 11 })
   })
 
   test('tooltipFormatting replaces the content as text and survives a throw', async ({ page }) => {
@@ -436,7 +436,7 @@ test.describe('touch', () => {
 
     await expect(chart.tooltip).toBeVisible()
     await expect(chart.tooltip).toContainText('USA')
-    expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'USA', value: 100 })
+    await expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'USA', value: 100 })
 
     await page.touchscreen.tap(10, 700)
     await expect(chart.tooltip).toBeHidden()
@@ -449,7 +449,7 @@ test.describe('touch', () => {
 
     await chart.legendItem('France').tap()
 
-    expect(select).toHaveReceivedEventDetail({ source: 'legend', name: 'France' })
+    await expect(select).toHaveReceivedEventDetail({ source: 'legend', name: 'France' })
     await expect(chart.bar('USA')).toHaveClass(/is-inactive/)
   })
 })
@@ -501,8 +501,8 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Enter')
     await page.keyboard.press(' ')
 
-    expect(select).toHaveReceivedEventTimes(2)
-    expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'USA', value: 100 })
+    await expect(select).toHaveReceivedEventTimes(2)
+    await expect(select).toHaveReceivedEventDetail({ source: 'bar', name: 'USA', value: 100 })
   })
 
   test('Escape hides the tooltip and still reaches the page', async ({ page }) => {
@@ -533,7 +533,7 @@ test.describe('keyboard', () => {
 
     await page.locator('#after').focus()
     await expect(chart.bar('USA')).not.toHaveClass(/is-active/)
-    expect(deactivate).toHaveReceivedEventTimes(1)
+    await expect(deactivate).toHaveReceivedEventTimes(1)
     await expect(chart.tooltip).toBeHidden()
   })
 })

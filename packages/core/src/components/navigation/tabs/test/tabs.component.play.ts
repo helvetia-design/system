@@ -87,8 +87,8 @@ test.describe('panels variant — stale value', () => {
     await expect(tabs.tab('b')).toHaveAttribute('tabindex', '-1')
     await tabs.assertPanelVisible('a')
     await page.waitForChanges()
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 'a' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'a' })
   })
 
   test('falls back to the first remaining tab when the selected tab is removed', async ({ page }) => {
@@ -106,8 +106,8 @@ test.describe('panels variant — stale value', () => {
     await expect(tabs.tab('c')).toHaveAttribute('tabindex', '-1')
     await tabs.assertPanelVisible('a')
     await page.waitForChanges()
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 'a' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'a' })
   })
 
   test('keeps the value when the matching tab is appended in the same task', async ({ page }) => {
@@ -133,7 +133,7 @@ test.describe('panels variant — stale value', () => {
     await tabs.assertPanelVisible('c')
     expect(await tabs.el.evaluate((el: HTMLDsTabsElement) => el.value)).toBe('c')
     await page.waitForChanges()
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('does not select a fallback or emit dsChange for an unknown value in the navigation variant', async ({
@@ -177,7 +177,7 @@ test.describe('panels variant — interaction', () => {
 
     await tabs.selectTab('a')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -189,8 +189,8 @@ test.describe('panels variant — dsChange event', () => {
 
     await tabs.selectTab('b')
 
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 'b' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'b' })
   })
 
   test('emits dsChange on each tab switch', async ({ page }) => {
@@ -201,8 +201,8 @@ test.describe('panels variant — dsChange event', () => {
     await tabs.selectTab('b')
     await tabs.selectTab('c')
 
-    expect(spy).toHaveReceivedEventTimes(2)
-    expect(spy).toHaveReceivedEventDetail({ value: 'c' })
+    await expect(spy).toHaveReceivedEventTimes(2)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'c' })
   })
 })
 
@@ -309,7 +309,7 @@ test.describe('navigation variant', () => {
 
     await tabs.tab('second').click()
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('marks the tab with aria-current as selected', async ({ page }) => {

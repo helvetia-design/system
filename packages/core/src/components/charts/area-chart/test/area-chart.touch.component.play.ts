@@ -52,7 +52,7 @@ test.describe('touch', () => {
 
       await expect(chart.tooltip).toContainText('Small')
       await expect(chart.tooltip).not.toContainText('Germany')
-      expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Small', name: 2, value: 15 })
+      await expect(select).toHaveReceivedEventDetail({ source: 'point', series: 'Small', name: 2, value: 15 })
     },
   )
 
@@ -67,7 +67,7 @@ test.describe('touch', () => {
       await chart.legendItem('Small').tap()
       await expect(chart.seriesGroup('Small')).toHaveClass(/is-active/)
       await expect(chart.seriesGroup('Germany')).toHaveClass(/is-inactive/)
-      expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Small' })
+      await expect(select).toHaveReceivedEventDetail({ source: 'legend', series: 'Small' })
 
       await page.touchscreen.tap(5, 700)
       await expect(chart.seriesGroup('Germany')).not.toHaveClass(/is-inactive/)

@@ -82,8 +82,9 @@ The library provides domain-specific matchers:
 
 ```typescript
 // Event firing assertions
-await expect(button).toHaveEmitted('dsChange')
-await expect(button).toHaveEmittedWith('dsChange', { value: true })
+const spy = await button.el.spyOnEvent('dsChange')
+await expect(spy).toHaveReceivedEventTimes(1)
+await expect(spy).toHaveReceivedEventDetail({ value: true })
 
 // Accessibility checks
 await expect(button).toBeAccessible()
@@ -92,6 +93,11 @@ await expect(button).toBeAccessible()
 await expect(button).toBeDisabled()
 await expect(button).toHaveFocus()
 ```
+
+Event matchers are async: an action can resolve before its event reaches the spy, so they wait up to the
+`expect` timeout. Always `await` them; `playwright/missing-playwright-await` in `packages/core/eslint.config`
+enforces it. `.not` and `toHaveReceivedEventTimes(0)` check once, so settle the page first
+(`waitForChanges()`).
 
 ### Accessibility Testing
 
