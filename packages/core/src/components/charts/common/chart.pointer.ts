@@ -1,19 +1,14 @@
 import { bisector } from 'd3-array'
 import { hasValue, type Column, type SeriesModel } from './chart.series-model'
+import type { ChartTooltipAnchor } from './chart.tooltip-controller'
 
 /** The hovered or focused x position of a series chart. */
-export interface SeriesHover {
+export interface SeriesHover extends ChartTooltipAnchor {
   column: number
-  clientX: number
-  clientY: number
   /** Index of the series whose point lies within the pointer radius, if any. */
   point?: number
   /** Index of the series whose point at this x is closest to the pointer. */
   nearest?: number
-  /** The focused grid cell when the keyboard drives the tooltip. */
-  cell?: Element
-  /** Screen radius of the focus ring around the cell, the box the tooltip keeps clear of. */
-  radius?: number
 }
 
 export interface SeriesHit {

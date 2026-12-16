@@ -53,7 +53,7 @@ import { DEFAULT_CHART_METRICS, getChartPalette, resolveChartSize } from '../com
 import { ChartMetricsController } from '../common/chart.metrics-controller'
 import { pickAxisInput, pickTextMetrics, sameInput } from '../common/chart.model'
 import { createNameWarning, getAxisName, resolveChartName, type ChartName } from '../common/chart.name'
-import { ChartTooltipController } from '../common/chart.tooltip-controller'
+import { ChartTooltipController, type ChartTooltipAnchor } from '../common/chart.tooltip-controller'
 import type { ChartDataTableContent } from '../common/chart-data-table'
 import type { ChartSwatchSize } from '../common/chart-swatch'
 import { createColorResolver, resolveLength } from '../common/chart.css'
@@ -96,14 +96,8 @@ const BAR_RADIUS_FALLBACK = 4
 const BAR_GAP_FALLBACK = 8
 const BAR_MAX_SIZE_FALLBACK = Infinity
 
-interface Hover {
+interface Hover extends ChartTooltipAnchor {
   index: number
-  clientX: number
-  clientY: number
-  /** The focused grid cell when the keyboard drives the tooltip. */
-  cell?: Element
-  /** Half the screen size of the focused bar, the box the tooltip keeps clear of. */
-  radius?: number
 }
 
 let chartIds = 0

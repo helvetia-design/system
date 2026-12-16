@@ -1,5 +1,15 @@
 export const TOOLTIP_HIDE_DELAY = 100
 
+/** The screen position a chart tooltip follows, shared by every chart's hover state. */
+export interface ChartTooltipAnchor {
+  clientX: number
+  clientY: number
+  /** The focused grid cell when the keyboard drives the tooltip. */
+  cell?: Element
+  /** Screen radius around the anchor, the box the tooltip keeps clear of. */
+  radius?: number
+}
+
 /**
  * Owns the timers of a chart tooltip: the delayed hide, the pointer move throttle and the scroll follow.
  * The component keeps the hover state and calls this from its handlers and `@Listen` methods.
