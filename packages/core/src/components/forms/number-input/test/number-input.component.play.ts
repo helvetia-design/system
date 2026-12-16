@@ -556,9 +556,11 @@ test.describe('partial decimal input', () => {
     await input.assertValue(',')
     await input.nativeInput.press('5')
     await input.assertValue(',5')
+    await expect.poll(() => inputSpy.length).toBe(2)
     expect(inputSpy).toHaveReceivedEventDetail(0.5)
 
     await input.blur()
+    await expect.poll(() => changeSpy.length).toBe(1)
     expect(changeSpy).toHaveReceivedEventDetail(0.5)
   })
 
