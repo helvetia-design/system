@@ -46,8 +46,8 @@ test.describe('dsLanguageChange', () => {
 
     await footer.selectLanguage('fr')
 
-    expect(languageChangeSpy).toHaveReceivedEventTimes(1)
-    expect(languageChangeSpy).toHaveReceivedEventDetail({ language: 'fr' })
+    await expect(languageChangeSpy).toHaveReceivedEventTimes(1)
+    await expect(languageChangeSpy).toHaveReceivedEventDetail({ language: 'fr' })
   })
 })
 

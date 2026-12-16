@@ -69,7 +69,7 @@ Each component's documentation page lists its Page Object's locators, actions, a
 
 ## Events
 
-Spy on custom events a component fires and assert on them with the built-in matchers.
+Spy on custom events a component fires and assert on them with the built-in matchers. An event can reach the spy shortly after the action resolves, so the matchers wait for it, up to the `expect` timeout. Always `await` them.
 
 ```typescript
 import { DsButton, expect, test } from '@helvetia-design/playwright'
@@ -82,7 +82,7 @@ test('fires dsClick when clicked', async ({ page }) => {
 
   await submitButton.click()
 
-  expect(spy).toHaveReceivedEventTimes(1)
+  await expect(spy).toHaveReceivedEventTimes(1)
 })
 ```
 
@@ -90,11 +90,13 @@ test('fires dsClick when clicked', async ({ page }) => {
   {`
 | Matcher                                     | Description                                                    |
 | -------------------------------------------- | ---------------------------------------------------------------- |
-| \`toHaveReceivedEvent()\`                    | Asserts the spied event was received.                          |
-| \`toHaveReceivedEventDetail(eventDetail)\`   | Asserts the spied event was received with the expected detail. |
-| \`toHaveReceivedEventTimes(count)\`          | Asserts how many times the spied event was received.           |
+| \`toHaveReceivedEvent()\`                    | Waits until the spied event was received.                      |
+| \`toHaveReceivedEventDetail(eventDetail)\`   | Waits until the last received event has the expected detail.   |
+| \`toHaveReceivedEventTimes(count)\`          | Waits until the spied event was received \`count\` times.        |
 `}
 </Markdown>
+
+`.not` and a count of `0` check once and do not wait. Let the page settle before you assert that an event was not fired.
 
 ## Accessibility Testing
 

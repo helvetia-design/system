@@ -17,8 +17,8 @@ test.describe('dsChange', () => {
 
     await toggle.check()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(true)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(true)
   })
 
   test('should fire dsChange with false when unchecked', async ({ page }) => {
@@ -28,8 +28,8 @@ test.describe('dsChange', () => {
 
     await toggle.uncheck()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(false)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(false)
   })
 })
 
@@ -41,7 +41,7 @@ test.describe('dsFocus and dsBlur', () => {
 
     await toggle.nativeInput.focus()
 
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsBlur on blur', async ({ page }) => {
@@ -52,7 +52,7 @@ test.describe('dsFocus and dsBlur', () => {
     await toggle.nativeInput.focus()
     await toggle.nativeInput.blur()
 
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -63,7 +63,7 @@ test.describe('disabled', () => {
     const changeSpy = await toggle.el.spyOnEvent('dsChange')
 
     await toggle.assertToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not fire dsFocus or dsBlur when disabled', async ({ page }) => {
@@ -76,8 +76,8 @@ test.describe('disabled', () => {
     await page.locator('button').focus()
 
     await toggle.assertToBeUnchecked()
-    expect(focusSpy).toHaveReceivedEventTimes(0)
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(focusSpy).toHaveReceivedEventTimes(0)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {
@@ -172,7 +172,7 @@ test.describe('readonly', () => {
 
     await toggle.assertToBeUnchecked()
     await expect(toggle.el).toHaveJSProperty('checked', false)
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not change on click when readonly', async ({ page }) => {
@@ -184,7 +184,7 @@ test.describe('readonly', () => {
     await toggle.el.locator('#slot').click()
 
     await toggle.assertToBeUnchecked()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not dispatch click or input events to host listeners when readonly', async ({ page }) => {
@@ -216,8 +216,8 @@ test.describe('readonly', () => {
     await toggle.nativeInput.focus()
     await page.getByTestId('outside').focus()
 
-    expect(focusSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should not block form validity when readonly, required and unchecked', async ({ page }) => {
@@ -246,7 +246,7 @@ test.describe('readonly', () => {
 
     await toggle.assertToBeChecked()
     await expect(toggle.el).toHaveJSProperty('checked', true)
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     expect(await getFormEntries(page)).toEqual([['field', 'yes']])
   })
 })
@@ -414,7 +414,7 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Space')
     await toggle.assertToBeUnchecked()
 
-    expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
   })
 
   test('should not toggle on Enter (native checkbox behavior)', async ({ page }) => {
@@ -426,7 +426,7 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Enter')
     await toggle.assertToBeUnchecked()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 

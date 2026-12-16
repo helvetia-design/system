@@ -171,8 +171,8 @@ test.describe('runtime prop changes', () => {
     const language = await page.evaluate(() => (window as any).DesignSystem.config.language)
 
     expect(language).toBe('fr')
-    expect(languageSpy).toHaveReceivedEventTimes(1)
-    expect(languageSpy).toHaveReceivedEventDetail('fr')
+    await expect(languageSpy).toHaveReceivedEventTimes(1)
+    await expect(languageSpy).toHaveReceivedEventDetail('fr')
   })
 
   test('propagates a brand change made after mount to the global config', async ({ page }) => {
@@ -214,18 +214,18 @@ test.describe('configChanged', () => {
       })
     })
 
-    expect(animatedSpy).toHaveReceivedEventTimes(1)
-    expect(brandSpy).toHaveReceivedEventTimes(1)
-    expect(regionSpy).toHaveReceivedEventTimes(1)
-    expect(languageSpy).toHaveReceivedEventTimes(1)
-    expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
-    expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
+    await expect(animatedSpy).toHaveReceivedEventTimes(1)
+    await expect(brandSpy).toHaveReceivedEventTimes(1)
+    await expect(regionSpy).toHaveReceivedEventTimes(1)
+    await expect(languageSpy).toHaveReceivedEventTimes(1)
+    await expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
+    await expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
 
-    expect(brandSpy).toHaveReceivedEventDetail('baloise')
-    expect(regionSpy).toHaveReceivedEventDetail('DE')
-    expect(languageSpy).toHaveReceivedEventDetail('fr')
-    expect(allowedLanguagesSpy).toHaveReceivedEventDetail(['fr'])
-    expect(fallbackLanguageSpy).toHaveReceivedEventDetail('en')
+    await expect(brandSpy).toHaveReceivedEventDetail('baloise')
+    await expect(regionSpy).toHaveReceivedEventDetail('DE')
+    await expect(languageSpy).toHaveReceivedEventDetail('fr')
+    await expect(allowedLanguagesSpy).toHaveReceivedEventDetail(['fr'])
+    await expect(fallbackLanguageSpy).toHaveReceivedEventDetail('en')
 
     // Same values again: nothing changed, so no new events.
     await page.evaluate(async () => {
@@ -240,12 +240,12 @@ test.describe('configChanged', () => {
       })
     })
 
-    expect(animatedSpy).toHaveReceivedEventTimes(1)
-    expect(brandSpy).toHaveReceivedEventTimes(1)
-    expect(regionSpy).toHaveReceivedEventTimes(1)
-    expect(languageSpy).toHaveReceivedEventTimes(1)
-    expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
-    expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
+    await expect(animatedSpy).toHaveReceivedEventTimes(1)
+    await expect(brandSpy).toHaveReceivedEventTimes(1)
+    await expect(regionSpy).toHaveReceivedEventTimes(1)
+    await expect(languageSpy).toHaveReceivedEventTimes(1)
+    await expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
+    await expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
 
     // Only the brand changes: only dsBrandChange should fire again.
     await page.evaluate(async () => {
@@ -260,13 +260,13 @@ test.describe('configChanged', () => {
       })
     })
 
-    expect(brandSpy).toHaveReceivedEventTimes(2)
-    expect(brandSpy).toHaveReceivedEventDetail('helvetia')
-    expect(animatedSpy).toHaveReceivedEventTimes(1)
-    expect(regionSpy).toHaveReceivedEventTimes(1)
-    expect(languageSpy).toHaveReceivedEventTimes(1)
-    expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
-    expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
+    await expect(brandSpy).toHaveReceivedEventTimes(2)
+    await expect(brandSpy).toHaveReceivedEventDetail('helvetia')
+    await expect(animatedSpy).toHaveReceivedEventTimes(1)
+    await expect(regionSpy).toHaveReceivedEventTimes(1)
+    await expect(languageSpy).toHaveReceivedEventTimes(1)
+    await expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
+    await expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
   })
 
   test('emits dsLegalLinksChange only when legalLinks actually changed (deep comparison)', async ({ page }) => {
@@ -282,8 +282,8 @@ test.describe('configChanged', () => {
       await target.configChanged({ legalLinks })
     }, legalLinks)
 
-    expect(legalLinksSpy).toHaveReceivedEventTimes(1)
-    expect(legalLinksSpy).toHaveReceivedEventDetail(legalLinks)
+    await expect(legalLinksSpy).toHaveReceivedEventTimes(1)
+    await expect(legalLinksSpy).toHaveReceivedEventDetail(legalLinks)
 
     // A new object with the same content: no re-render, deep-equal, so no new event.
     await page.evaluate(
@@ -294,7 +294,7 @@ test.describe('configChanged', () => {
       JSON.parse(JSON.stringify(legalLinks)),
     )
 
-    expect(legalLinksSpy).toHaveReceivedEventTimes(1)
+    await expect(legalLinksSpy).toHaveReceivedEventTimes(1)
   })
 })
 

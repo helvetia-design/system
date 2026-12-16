@@ -91,7 +91,7 @@ test.describe('panels variant — interaction', () => {
 
     await steps.selectStep('a')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('clicking a disabled step does nothing', async ({ page }) => {
@@ -108,7 +108,7 @@ test.describe('panels variant — interaction', () => {
 
     await steps.selectStep('b')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     await steps.assertStepSelected('a')
   })
 
@@ -148,8 +148,8 @@ test.describe('panels variant — dsChange event', () => {
 
     await steps.selectStep('b')
 
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 'b' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'b' })
   })
 
   test('emits dsChange on each step switch', async ({ page }) => {
@@ -160,8 +160,8 @@ test.describe('panels variant — dsChange event', () => {
     await steps.selectStep('b')
     await steps.selectStep('c')
 
-    expect(spy).toHaveReceivedEventTimes(2)
-    expect(spy).toHaveReceivedEventDetail({ value: 'c' })
+    await expect(spy).toHaveReceivedEventTimes(2)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'c' })
   })
 })
 
@@ -254,7 +254,7 @@ test.describe('panels variant — keyboard navigation', () => {
     await steps.step('b').focus()
     await page.keyboard.press('Enter')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     await steps.assertStepSelected('a')
     await steps.assertStepNotSelected('b')
   })
@@ -283,7 +283,7 @@ test.describe('navigation variant', () => {
 
     await steps.step('second').click()
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('marks the step with aria-current as selected', async ({ page }) => {
@@ -709,7 +709,7 @@ test.describe('hidden toggled at runtime', () => {
     await steps.assertStepSelected('c')
     await steps.assertPanelVisible('c')
     await steps.assertPanelHidden('a')
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('keeps value and shows no stale panel when no visible enabled step remains', async ({ page }) => {
@@ -729,7 +729,7 @@ test.describe('hidden toggled at runtime', () => {
     await steps.assertPanelHidden('b')
     await steps.assertPanelHidden('c')
     await expect(steps.el).toHaveAttribute('value', 'a')
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('follows aria-current changes made while detached', async ({ page }) => {
@@ -767,6 +767,6 @@ test.describe('hidden toggled at runtime', () => {
     await steps.assertStepSelected('b')
     await steps.assertPanelVisible('b')
     await steps.assertPanelHidden('a')
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 })

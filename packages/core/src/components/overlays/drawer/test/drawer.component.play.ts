@@ -62,8 +62,8 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
 
-    expect(willPresent).toHaveReceivedEventTimes(1)
-    expect(didPresent).toHaveReceivedEventTimes(1)
+    await expect(willPresent).toHaveReceivedEventTimes(1)
+    await expect(didPresent).toHaveReceivedEventTimes(1)
   })
 
   test('should emit dsWillDismiss and dsDidDismiss on close', async ({ page }) => {
@@ -80,8 +80,8 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.querySelector('ds-drawer') as any).dismiss())
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
   })
 
   test('should close when press and release both happen on the backdrop', async ({ page }) => {
@@ -447,7 +447,7 @@ test.describe('backdrop', () => {
     await clickBackdrop(page, dsDrawer)
 
     await dsDrawer.assertToBeOpen()
-    expect(willDismiss).toHaveReceivedEventTimes(0)
+    await expect(willDismiss).toHaveReceivedEventTimes(0)
   })
 
   test('should stay open on a click inside the panel', async ({ page }) => {
@@ -464,6 +464,6 @@ test.describe('backdrop', () => {
     await page.getByText('Content').click()
 
     await dsDrawer.assertToBeOpen()
-    expect(willDismiss).toHaveReceivedEventTimes(0)
+    await expect(willDismiss).toHaveReceivedEventTimes(0)
   })
 })
