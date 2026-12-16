@@ -60,7 +60,7 @@
   @include vars.local(tabs-panel-vertical-py, var(--ds-tabs-panel-vertical-padding-y));
   @include vars.local(tabs-panel-min-height, var(--ds-tabs-panel-min-height));
   @include vars.local(tabs-vertical-gap, var(--ds-tabs-vertical-gap));
-  @include vars.local(tabs-vertical-gap-mobile, var(--ds-tabs-vertical-gap-mobile));
+  @include vars.local(tabs-vertical-gap-mobile, var(--ds-tabs-vertical-gap));
   @include vars.local(tabs-tab-px, var(--ds-tabs-tab-padding-x));
   @include vars.local(tabs-tab-py, var(--ds-tabs-tab-padding-y));
   @include vars.local(tabs-tab-min-height, var(--ds-tabs-tab-min-height));
