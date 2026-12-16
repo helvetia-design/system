@@ -78,8 +78,12 @@ declare module 'orca' {
     /** The Tools tab's catalog and the scripts whose terminal is still open (script id -> terminal). */
     'script.list': { output: { scripts: Script[]; running: Record<string, string> } }
     /** Runs a catalog entry: its command in a new terminal, or its skill in a new Claude session (`arg` and
-     *  `run` are the skill's inputs); either way the answer maps script id -> terminal. */
-    'script.run': { input: { id: string; arg?: string }; output: { running: Record<string, string> } }
+     *  `run` are the skill's inputs); either way the answer maps script id -> terminal. A GitHub comment is
+     *  posted with `gh`, without a terminal; `posted` maps its script id -> the new comment's URL. */
+    'script.run': {
+      input: { id: string; arg?: string }
+      output: { running: Record<string, string>; posted?: Record<string, string> }
+    }
     /** Reveals a running script's terminal. */
     'script.focus': { input: { id: string }; output: { focused: boolean } }
     /** Closes a running script's terminal, stopping it. */
