@@ -58,7 +58,7 @@ Four breakpoints named by size replace the old names. The 1280px and 1920px step
 | \`touch\` | \`until-lg\` | below 1024px |
 | \`desktop\` | \`lg\` | 1024px |
 | \`desktop-lg\` (1280px), \`high-definition\` | \`lg\`, no exact match | 1280px falls inside lg |
-| \`desktop-xl\`, \`widescreen\` | \`xl\` | 1440px |
+| \`desktop-xl\`, \`widescreen\` | \`xl\`, no exact match | old 1440px keeps working, \`xl\` is 1600px |
 | \`desktop-2xl\`, \`fullhd\` | \`xl\`, no exact match | 1920px is dropped |
 `}
 </Markdown>
@@ -113,7 +113,7 @@ The new `container-md`, `container-lg` and `container-xl` mixins query the width
 
 ### JavaScript and Angular
 
-The breakpoint utility and the Angular service gain the flags `md`, `lg` and `xl`. They are true from 768px, 1024px and 1440px.
+The breakpoint utility and the Angular service gain the flags `md`, `lg` and `xl`. They are true from 768px, 1024px and 1600px.
 
 <Markdown>
   {`
@@ -216,7 +216,7 @@ The component tokens that carried these values, such as `--ds-app-footer-padding
 
 ## Grid, form and carousel prefixes
 
-The new prefixes `@md:`, `@lg:` and `@xl:` switch at 48em, 64em and 90em of the component's own width, not of the viewport. The old prefixes keep their viewport behaviour and are deprecated.
+The new prefixes `@md:`, `@lg:` and `@xl:` switch at 48em, 64em and 100em of the component's own width, not of the viewport. The old prefixes keep their viewport behaviour and are deprecated.
 
 <Markdown>
   {`

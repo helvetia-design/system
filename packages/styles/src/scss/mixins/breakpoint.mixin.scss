@@ -6,7 +6,7 @@
   @return math.div($px, $ds-root-font-size) * 1em;
 }
 
-// --- Size-named breakpoints (sm 0 · md 768 · lg 1024 · xl 1440) ---
+// --- Size-named breakpoints (sm 0 · md 768 · lg 1024 · xl 1600) ---
 @mixin from-md {
   @media screen and (width >= #{bp($ds-alias-breakpoint-md)}) {
     @content;

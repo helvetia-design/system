@@ -1197,7 +1197,7 @@
       },
       "XL": {
         "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}"
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.8}"
       },
       "FluidMin": {
         "$type": "dimension",
@@ -1244,7 +1244,7 @@
       },
       "DesktopXL": {
         "$type": "dimension",
-        "$value": "{🔗 Alias.📐 Breakpoint.XL}",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}",
         "$description": "Deprecated — use XL. Removed in next major.",
         "$extensions": {
           "com.figma.variableId": "VariableID:13:172",
@@ -29719,6 +29719,13 @@
           "$type": "dimension",
           "$value": {
             "value": 360,
+            "unit": "px"
+          }
+        },
+        "8": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1600,
             "unit": "px"
           }
         }

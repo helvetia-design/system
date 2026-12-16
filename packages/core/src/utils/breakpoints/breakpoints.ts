@@ -31,7 +31,7 @@ export class DsBreakpointsUtil {
   }
 
   /**
-   * Is true when viewport is at least xl (1440px)
+   * Is true when viewport is at least xl (1600px)
    */
   public get isXl(): boolean {
     return this.includes('xl')

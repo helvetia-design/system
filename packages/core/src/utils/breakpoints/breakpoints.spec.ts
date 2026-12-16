@@ -28,8 +28,13 @@ describe('breakpoints', () => {
     expect(detect()).toMatchObject({ md: true, lg: true, xl: false, tablet: false, touch: false, desktop: true })
   })
 
-  test('1440px is xl', () => {
+  test('1440px is deprecated desktopXl but not yet xl', () => {
     setViewport(1440)
+    expect(detect()).toMatchObject({ md: true, lg: true, xl: false, desktopXl: true })
+  })
+
+  test('1600px is xl', () => {
+    setViewport(1600)
     expect(detect()).toMatchObject({ md: true, lg: true, xl: true, desktopXl: true })
   })
 

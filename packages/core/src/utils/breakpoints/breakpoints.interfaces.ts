@@ -3,7 +3,7 @@ export type DsBreakpoints = {
   md: boolean
   /** Viewport ≥ lg (1024px) */
   lg: boolean
-  /** Viewport ≥ xl (1440px) */
+  /** Viewport ≥ xl (1600px) */
   xl: boolean
   /** @deprecated Use `!md`. Removed in next major. */
   mobile: boolean

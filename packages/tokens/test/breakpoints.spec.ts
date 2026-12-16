@@ -46,7 +46,7 @@ describe('S1 · stepped device blocks use em range syntax', () => {
 })
 
 describe('S2 · breakpoint tokens in sass and JS', () => {
-  const expected = { sm: 0, md: 768, lg: 1024, xl: 1440, tablet: 768, desktop: 1024 }
+  const expected = { sm: 0, md: 768, lg: 1024, xl: 1600, tablet: 768, desktop: 1024 }
 
   it('sass resolves $ds-alias-breakpoint-* to px', () => {
     const scss = dist('sass/base.tokens.scss')
