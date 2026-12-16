@@ -39,6 +39,12 @@
   overscroll-behavior: contain;
 }
 
+// The item highlight is rounded: a full-width divider would leave a notch at its corners.
+::slotted(ds-divider) {
+  width: auto;
+  margin-inline: var(--menu-item-radius, var(--ds-menu-item-radius));
+}
+
 // Like ds-select and ds-datepicker, the panel unfolds from the edge next to its trigger.
 // ds-popup publishes that edge as --popup-transform-origin; the timing stays ds-popup's, so its
 // focus and dsDidPresent/dsDidDismiss still land when the motion ends.

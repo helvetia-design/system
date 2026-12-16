@@ -33,6 +33,27 @@ test.describe('initial state', () => {
     `)
     await expect(page.locator('ds-divider')).toHaveAttribute('role', 'separator')
   })
+
+  test('a ds-divider ends where the rounded item highlight starts', async ({ page }) => {
+    await page.mount(`
+      <ds-menu id="menu" label="Menu" open>
+        <ds-menu-item value="a">Item A</ds-menu-item>
+        <ds-divider></ds-divider>
+        <ds-menu-item value="b">Item B</ds-menu-item>
+      </ds-menu>
+    `)
+    const item = page.locator('ds-menu-item').first()
+    await expect(item).toBeVisible()
+    const radius = await item
+      .locator('[part="item"]')
+      .evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius))
+    const itemBox = (await item.boundingBox())!
+    const dividerBox = (await page.locator('ds-divider').boundingBox())!
+
+    expect(radius).toBeGreaterThan(0)
+    expect(dividerBox.x - itemBox.x).toBeCloseTo(radius, 0)
+    expect(itemBox.x + itemBox.width - (dividerBox.x + dividerBox.width)).toBeCloseTo(radius, 0)
+  })
 })
 
 test.describe('accessible name', () => {
