@@ -280,7 +280,7 @@ test.describe('keyboard', () => {
     const select = await chart.el.spyOnEvent('dsSelect')
     await page.keyboard.press('Tab')
     await page.keyboard.press('ArrowRight')
-    expect(select).toHaveReceivedEventTimes(0)
+    await expect(select).toHaveReceivedEventTimes(0)
     await expect(chart.bars).toHaveCount(3)
   })
 
@@ -312,12 +312,12 @@ test.describe('keyboard', () => {
     const activate = await chart.el.spyOnEvent('dsActivate')
     const deactivate = await chart.el.spyOnEvent('dsDeactivate')
     await page.keyboard.press('Tab')
-    expect(activate).toHaveReceivedEventDetail({
+    await expect(activate).toHaveReceivedEventDetail({
       value: { name: 'Germany', value: 83 },
       entries: [{ name: 'Germany', value: 83 }],
     })
     await page.keyboard.press('Tab')
-    expect(deactivate).toHaveReceivedEventTimes(1)
+    await expect(deactivate).toHaveReceivedEventTimes(1)
   })
 
   test('legend entries and the table toggle work with Enter and Space', async ({ page }) => {
@@ -326,7 +326,7 @@ test.describe('keyboard', () => {
     const select = await chart.el.spyOnEvent('dsSelect')
     await chart.legendItem('USA').focus()
     await page.keyboard.press('Enter')
-    expect(select).toHaveReceivedEventDetail({ source: 'legend', name: 'USA' })
+    await expect(select).toHaveReceivedEventDetail({ source: 'legend', name: 'USA' })
     await chart.tableToggle.focus()
     await page.keyboard.press(' ')
     await expect(chart.table).toBeVisible()
@@ -463,9 +463,9 @@ test.describe('pointer', () => {
     const bar = (await chart.bar('USA').boundingBox())!
     await page.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2)
     await page.mouse.down()
-    expect(select).toHaveReceivedEventTimes(0)
+    await expect(select).toHaveReceivedEventTimes(0)
     await page.mouse.up()
-    expect(select).toHaveReceivedEventTimes(1)
+    await expect(select).toHaveReceivedEventTimes(1)
   })
 })
 
