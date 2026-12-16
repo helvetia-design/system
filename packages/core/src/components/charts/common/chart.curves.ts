@@ -39,7 +39,7 @@ export const toCurveFactory = (name: string, warn?: (message: string) => void): 
 }
 
 /** `bundle` draws lines only, so a band that follows it uses the straight segments instead. */
-export const toAreaCurveFactory = (name: string): CurveFactory => {
-  const factory = name === 'bundle' ? curveLinear : toCurveFactory(name)
+export const toAreaCurveFactory = (name: string, warn?: (message: string) => void): CurveFactory => {
+  const factory = name === 'bundle' ? curveLinear : toCurveFactory(name, warn)
   return factory as CurveFactory
 }

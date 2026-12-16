@@ -31,6 +31,19 @@ import { Banner, GridComponent, GridComponents, Lead } from '../../../.storybook
   <GridComponent
     scale="0.7"
     fullwidth
+    label="Area-chart"
+    component="area-chart"
+    pageTitle="Components/Charts/Area-chart"
+  >
+    <ds-area-chart
+      aria-label="Premium income per year in CHF million"
+      view="[480,260]"
+      data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]},{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]}]'
+    ></ds-area-chart>
+  </GridComponent>
+  <GridComponent
+    scale="0.7"
+    fullwidth
     label="Bar-chart"
     component="bar-chart"
     pageTitle="Components/Charts/Bar-chart"

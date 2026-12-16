@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  ComponentPageObject,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as AreaChartStories from './area-chart.stories'
+import { AREA_CHART_DOC_CONFIG, getAreaChartTabs } from './area-chart.doc-config'
+
+<Meta title="Components/Charts/Area-chart/Testing" name="Testing" />
+
+<Banner label={'Testing'} section={AREA_CHART_DOC_CONFIG.section} color={AREA_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={AreaChartStories} tabs={getAreaChartTabs('testing')} />
+
+`DsAreaChart` extends `DsSeriesChart`, the base class it shares with `DsLineChart`. It adds `areas`, `area(name)`, `hoverPoint(name, index)` and `clickPoint(name, index)`. The base class provides the locators for the legend, the tooltip, the data table, the crosshair, the reference lines and the timeline. An area has no marker, so `hoverPoint` and `clickPoint` find a point through its grid cell.
+
+<ComponentPageObject component="area-chart" />
+
+<Footer />

@@ -27453,6 +27453,13 @@
           "$description": "Opacity of the fading area under the highlighted series. Decorative: the thicker line carries the highlight."
         }
       },
+      "Area": {
+        "Opacity": {
+          "$type": "number",
+          "$value": "{🌐 Global.🗂️ Elevation.Opacity.80}",
+          "$description": "Fill opacity of the series areas in the area chart, so a series behind another stays visible. No Alias opacity means 0.8 for content."
+        }
+      },
       "Marker": {
         "Size": {
           "$type": "dimension",

@@ -1,6 +1,6 @@
 # Charts
 
-Chart components (`ds-line-chart` and `ds-bar-chart` today, Area, Pie and Donut later). The decision to build on D3
+Chart components (`ds-line-chart`, `ds-area-chart` and `ds-bar-chart` today, Pie and Donut later). The decision to build on D3
 modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3-modules-with-stencil-svg.md).
 
 ## Structure
@@ -10,9 +10,11 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   `chart.ticks`, `chart.layout`, `chart.props`) have Vitest specs in `common/test/`. Functional
   components (`chart-axis`, `chart-legend`, `chart-tooltip`, `chart-timeline`) are tested through
   the chart that uses them. `chart.mixin.scss` holds the shared styles, parameterized by the
-  component name. `chart-vars` and `chart-styles` serve every chart, `chart-line-vars` and
-  `chart-line-styles` only the line chart (`@include chart.chart-vars(line-chart)`). `chart-styles`
-  takes the focus halo color as its second argument.
+  component name. `chart-vars` and `chart-styles` serve every chart. `chart-series-vars` and
+  `chart-series-styles` serve the series charts (line and area): markers, crosshair, reference
+  lines, hit area, timeline, reset and the reveal animation. `chart-line-vars` and
+  `chart-line-styles` hold what only the line chart draws: line, range band, highlight area, line
+  swatch and timeline lines. `chart-styles` takes the focus halo color as its second argument.
 - Logic every chart needs also lives in `common/`: `chart.name` (accessible name), `chart.active`
   (active entries), `chart.tooltip-controller` (hide delay, pointer move per frame, anchor
   following), `chart.metrics` (CSS variables and plot size), `chart.metrics-controller` (probe
@@ -33,8 +35,19 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   (`resolveChartName`, `getAxisName`, `createNameWarning`). Props, lifecycle hooks and `@Listen`
   methods stay on each component: Stencil reads props per component for the docs and the
   wrappers.
-- `line-chart/` and `bar-chart/` hold the component, its interfaces, its model, host styles and
-  tests. The model (`line-chart.model.ts`, `bar-chart.model.ts`) is a pure function with a Vitest
+- The series charts (line and area) share more: `chart.series-model` (`buildSeriesModel`: layout,
+  scales, ticks, columns, grid rows, lookup, legend entries, value color and timeline geometry,
+  everything except the series paths; the chart passes the path builder of its small timeline
+  series), `chart.timeline-controller` (`ChartTimelineController`: drag, keys, track tap, reset,
+  delayed range announcement; the brush stays component state), `chart.pointer` (`hitTestSeries`,
+  `isHeadingToTooltip`, `resolvePointerHover`), `chart.series-text` (cell names and their cache,
+  summary, x value names, reference line texts, tooltip and data table content), `chart-series-grid`
+  (`ChartSeriesGrid`, `ChartSeriesFocusRing`, roving tab stop and nearest cell) and
+  `chart-series-overlay` (reference lines, crosshair with hover markers, hit area, reset button,
+  live region). The Page Objects share `DsSeriesChart` (`series-chart.po.ts`). Stencil class
+  inheritance is not used: the prop declarations stay duplicated on each component.
+- `line-chart/`, `area-chart/` and `bar-chart/` hold the component, its interfaces, its model, host styles and
+  tests. The model (`line-chart.model.ts`, `area-chart.model.ts`, `bar-chart.model.ts`) is a pure function with a Vitest
   spec.
 
 ## Patterns
@@ -133,11 +146,40 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
 - **Budget.** The chart warns above 50 bars. The number is an assumption, not a
   measurement.
 
+## Area chart
+
+- **Data in.** The data shape and nearly all props and events of `ds-line-chart`. The API delta:
+  `showGridLines` defaults to `false`, `markers` is `hover` (default) or `none`, `rangeFillOpacity`
+  does not exist, and `min` and `max` of a point are ignored (the model drops them, so they reach
+  neither the y domain nor the texts). `baseValue`, `gradient`, `showXAxisLabel`, `showYAxisLabel`
+  and `showRefLines` of ngx-charts are not taken: a label shows when it is set, reference lines
+  show when they are set.
+- **Geometry.** A d3-shape area per series. The upper edge is the value, the baseline is zero
+  clamped to the plot: the plot bottom for positive data or with `autoScale`, the zero line with
+  negative values, the plot top when every value is negative. A point without a value splits the
+  area. The timeline draws small closed areas from its own zero line.
+- **Draw order.** Data order, later series on top. The chart does not reorder by size. A small
+  series drawn before a larger one is nearly hidden, so the docs say to put the largest series
+  first. Stacked and normalized areas do not exist.
+- **Opacity.** `--area-chart-area-opacity` (`Chart.Area.Opacity`, 0.8) is applied as
+  `fill-opacity`, so the focus ring is not dimmed. The active series is fully opaque. Inactive
+  series multiply the area opacity by `--area-chart-inactive-opacity`, which is 1 by default, so
+  the highlight is 0.8 against 1 and nothing dims further. A consumer who lowers it owns the
+  contrast of the dimmed areas (WCAG 1.4.11).
+- **Colors.** The palette, `scheme`, `customColors` and `schemeType` work as in the line chart.
+  With `linear` or `quantile` the area is filled with the vertical value gradient.
+- **Legend and tooltip** use the filled box swatch of the bar chart. Hover markers use the series
+  marker shape.
+- **Pointer.** The hit test looks at every series in the hovered column, also one under a larger
+  area, so the point of a small series stays reachable.
+- **Forced colors.** The area keeps its fill and gets a `CanvasText` outline, because the fill is
+  the data. The active area gets a `Highlight` outline.
+
 ## Accessibility
 
 - The figure is named by `aria-label` or `aria-labelledby` on the host. Both are read once in
   `componentWillLoad` and removed from the host. Without either, `heading` names the figure and no
-  warning fires. Without a name the figure says "Line chart" or "Bar chart" and the chart warns
+  warning fires. Without a name the figure says "Line chart", "Area chart" or "Bar chart" and the chart warns
   once.
 - `heading` (element set by `headingLevel`, default `h2`) and `subheading` render in a header above
   the figure, outside it. Their typography and color come from `--ds-chart-heading-*` and
@@ -178,6 +220,6 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   about 100 ms, hover and timeline drag within two frames. At 5 series of 5000 points a drag frame
   takes about 170 ms, because every grid cell re-renders. The chart warns above the budget.
   Thinning grid cells would change which points a keyboard user reaches, so it is not done.
-- `ssr.mjs` does not list `ds-line-chart` or `ds-bar-chart` yet. It comes with the SSR branch.
+- `ssr.mjs` does not list `ds-line-chart`, `ds-area-chart` or `ds-bar-chart` yet. It comes with the SSR branch.
 - Bar chart: `Chart.Bar.Radius` is 4 px, the pattern library draws 5 px, and no radius token has that value.
 - A brand file without `--ds-chart-color-*` gets the built-in colors (`CHART_DEFAULT_COLORS`).

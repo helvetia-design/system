@@ -17,6 +17,16 @@ export function asOpaqueSsrMarkup(html: string): ReactNode {
 }
 
 const JSON_ATTRIBUTE_PROPS: Record<string, readonly string[]> = {
+  'ds-area-chart': [
+    'data',
+    'view',
+    'scheme',
+    'customColors',
+    'activeEntries',
+    'referenceLines',
+    'xAxisTicks',
+    'yAxisTicks',
+  ],
   'ds-bar-chart': ['data', 'view', 'scheme', 'customColors', 'activeEntries'],
   'ds-line-chart': [
     'data',
@@ -51,7 +61,11 @@ export function serializeJsonProps(tagName: string, props: Record<string, unknow
   const serialized = { ...props }
   // JSON turns Date x values into ISO strings, which the `auto` scale type reads as ordinal.
   const autoScaleType = props['xScaleType'] === undefined || props['xScaleType'] === 'auto'
-  if (tagName === 'ds-line-chart' && autoScaleType && hasOnlyDateXValues(props['data'])) {
+  if (
+    (tagName === 'ds-line-chart' || tagName === 'ds-area-chart') &&
+    autoScaleType &&
+    hasOnlyDateXValues(props['data'])
+  ) {
     serialized['xScaleType'] = 'time'
   }
   for (const name of jsonProps) {

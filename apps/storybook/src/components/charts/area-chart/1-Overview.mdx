@@ -1,0 +1,87 @@
+import { Controls, Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  ComponentLead,
+  ComponentPublicMethods,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as AreaChartStories from './area-chart.stories'
+import { AREA_CHART_DOC_CONFIG, getAreaChartTabs } from './area-chart.doc-config'
+
+<Meta title="Components/Charts/Area-chart/Area-chart" name="Area-chart" />
+
+<Banner label={'Area-chart'} section={AREA_CHART_DOC_CONFIG.section} color={AREA_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={AreaChartStories} tabs={getAreaChartTabs('overview')} />
+
+<ComponentLead component="area-chart" />
+
+<CanvasWithCodePen of={AreaChartStories.Basic} sourceState="shown" />
+
+<Controls of={AreaChartStories.Basic} />
+
+## Data
+
+`data` is a list of series. Each series has a `name` and a `series` list of points. A point has a `name` (the x value) and a `value` (the y value, or `null` for a gap). The data shape is the same as in `ds-line-chart`. A `min` or `max` on a point is ignored, because the area chart draws no range band.
+
+```ts
+const data = [
+  {
+    name: 'Motor',
+    series: [
+      { name: 2020, value: 358 },
+      { name: 2021, value: 372 },
+    ],
+  },
+]
+```
+
+Set `data` as a JavaScript property, or as a JSON string in the attribute. The attribute form works in plain HTML and in server-rendered markup. The same holds for `view`, `scheme`, `customColors`, `activeEntries`, `referenceLines`, `xAxisTicks` and `yAxisTicks`. Invalid JSON renders an empty chart and logs a message.
+
+```html
+<ds-area-chart
+  aria-label="Premium income per year in CHF million"
+  data='[{"name":"Motor","series":[{"name":2020,"value":358},{"name":2021,"value":372}]}]'
+></ds-area-chart>
+```
+
+Function props have no attribute form and are set through JavaScript: `tooltipFormatting`, `seriesTooltipFormatting`, `xAxisTickFormatting`, `yAxisTickFormatting`, and `customColors` when it is a function.
+
+### Overlap
+
+The areas overlap in data order. The last series draws on top of the earlier ones. The chart does not stack series. Put the largest series first, or a smaller series behind a larger one is nearly hidden. See Usage.
+
+### Baseline
+
+The areas grow from zero. When all values are positive, or with `autoScale`, the baseline is the bottom of the plot. With negative values the baseline is the zero line, and the area of a negative value hangs below it.
+
+### x scale
+
+`xScaleType` decides how x values are placed.
+
+- `auto` (default) reads the values. Dates are `time`, numbers are `linear`, anything else is `ordinal`.
+- `time` places points on a time axis. Only with `time` are ISO strings such as `"2025-01-31"` read as dates. Without it they stay text.
+- `linear` places numbers on a number axis.
+- `ordinal` spaces points evenly by name and hides the `timeline`.
+
+### Size
+
+Without `view` the chart fills the width of its container and measures itself when the container resizes. The plot height is `--area-chart-height`. Legend, reset button and data table sit outside that height. `view="[600,400]"` fixes the plot size.
+
+### Time zone
+
+Time ticks, tick labels, timeline labels and the dates in the tooltip and the data table use the time zone of the runtime. Server-rendered output can change after hydration when the server and the browser use different zones. Date-only strings (`YYYY-MM-DD`) stay on the same day. Timestamps can shift.
+
+### Number format
+
+The data table, the accessible name of each data point and the tooltip format a value with the tooltip value format. `yAxisTickFormatting` shapes the axis ticks only, so a tick formatter may abbreviate ("1.2M") while the other places show the exact value.
+
+### Events
+
+`dsSelect` fires when a point or a legend entry is selected. `dsActivate` and `dsDeactivate` fire when a series gets or loses the highlight: when the pointer is over its area, when a point has keyboard focus, or when a legend entry is hovered or focused. The Controls table lists them with their detail types.
+
+<ComponentPublicMethods component="area-chart" />
+
+<Footer />

@@ -10,6 +10,7 @@ export {
   DsAccordionList,
   DsAppFooter,
   DsAppNavbar,
+  DsAreaChart,
   DsBadge,
   DsBarChart,
   DsBrandButton,
