@@ -73,13 +73,19 @@ jobs:
         id: core
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_CORE }}
-        run: echo "url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+        # Assign first: inside `echo "$(…)"` a failed deploy would pass with an empty URL.
+        run: |
+          url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Deploy docs
         id: docs
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_DOCS }}
-        run: echo "url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+        # Assign first: inside `echo "$(…)"` a failed deploy would pass with an empty URL.
+        run: |
+          url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment URLs
         if: success()
