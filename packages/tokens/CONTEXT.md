@@ -146,10 +146,6 @@ interaction state), don't use `Base` — use:
 - **Primary** — when the variant set expresses an emphasis hierarchy (`Primary`/`Secondary`/
   `Tertiary`), e.g. `Component.Button.Color.Primary`.
 
-`Component.Select.Label.Color.Base` and `Component.FileUpload.Description.Text.Color.Base` are
-existing examples of the anti-pattern — both sit alongside semantic variants (`Success`,
-`Warning`, `Danger`) and should read `Default`, not `Base`.
-
 ### Figma Integration
 
 Each token in `Base.tokens.json` carries a `$extensions.com.figma.variableId` (and, once synced at least once, `$extensions.com.figma.scopes`). A token's `$description` round-trips with Figma's native variable `description` field — Push always writes JSON's `$description` into Figma; Pull only fills it in JSON when JSON's is empty, never overwriting an existing one. **`Base.tokens.json` (and each brand's `*.tokens.json`) in GitHub is the sole source of truth.** Figma Variables are a generated projection of these files. A designer changing a variable in Figma has made a _proposal_, not a fact — it only becomes real once it lands in GitHub via a reviewed pull request. Figma itself never holds a value GitHub doesn't know about once sync has run. When referencing a token by name in Figma, the same name is used in CSS.
