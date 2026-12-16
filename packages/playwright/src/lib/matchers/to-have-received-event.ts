@@ -1,6 +1,9 @@
-import type { EventSpy } from '../page/event-spy'
+import type { ExpectMatcherState } from '@playwright/test'
 
-export function toHaveReceivedEvent(eventSpy: EventSpy) {
+import type { EventSpy } from '../page/event-spy'
+import { waitForSpy } from './wait-for-spy'
+
+export async function toHaveReceivedEvent(this: ExpectMatcherState, eventSpy: EventSpy) {
   if (eventSpy === undefined || eventSpy === null) {
     return {
       message: () => `expected spy to have received event, but it was not defined`,
@@ -14,7 +17,7 @@ export function toHaveReceivedEvent(eventSpy: EventSpy) {
       pass: false,
     }
   }
-  const pass = eventSpy.events.length > 0
+  const pass = await waitForSpy(this, () => eventSpy.length > 0)
   if (pass) {
     return {
       message: () => `expected to have called ${eventSpy.eventName} event`,

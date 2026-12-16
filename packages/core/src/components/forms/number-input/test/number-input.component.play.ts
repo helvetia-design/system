@@ -17,8 +17,8 @@ test.describe('component', () => {
 
     await input.fill('42')
 
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail(42)
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail(42)
   })
 
   test('should fire dsChange with numeric value on blur', async ({ page }) => {
@@ -29,8 +29,8 @@ test.describe('component', () => {
     await input.fill('100')
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(100)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(100)
   })
 
   test('should not fire dsChange when value is unchanged on blur', async ({ page }) => {
@@ -41,7 +41,7 @@ test.describe('component', () => {
     await input.nativeInput.focus()
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -85,7 +85,7 @@ test.describe('decimal', () => {
     await input.fill('42.5')
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventDetail(42.5)
+    await expect(changeSpy).toHaveReceivedEventDetail(42.5)
   })
 
   test('should emit null for empty input with decimal="2"', async ({ page }) => {
@@ -95,11 +95,11 @@ test.describe('decimal', () => {
     const changeSpy = await input.el.spyOnEvent('dsChange')
 
     await input.clear()
-    expect(inputSpy).toHaveReceivedEventDetail(null)
+    await expect(inputSpy).toHaveReceivedEventDetail(null)
 
     await input.blur()
     await expect.poll(() => changeSpy.length).toBe(1)
-    expect(changeSpy).toHaveReceivedEventDetail(null)
+    await expect(changeSpy).toHaveReceivedEventDetail(null)
   })
 
   test('should round to the decimal places on blur', async ({ page }) => {
@@ -111,8 +111,8 @@ test.describe('decimal', () => {
     await input.blur()
 
     await input.assertValue('1.24')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(1.24)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(1.24)
   })
 })
 
@@ -128,7 +128,7 @@ test.describe('invalid input', () => {
     await page.waitForChanges()
 
     await input.assertValue('42')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should keep an empty field empty when text is pasted', async ({ page }) => {
@@ -141,7 +141,7 @@ test.describe('invalid input', () => {
     await page.waitForChanges()
 
     await input.assertValue('')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not accept typed letters in an empty field', async ({ page }) => {
@@ -200,12 +200,12 @@ test.describe('onlyPositive', () => {
     await input.fill('-5')
 
     await input.assertValue('')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
 
     await input.blur()
 
     await input.assertValue('')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should clear a negative value on blur when onlyPositive', async ({ page }) => {
@@ -229,7 +229,7 @@ test.describe('min and max', () => {
     await input.blur()
 
     await input.assertValue('150')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should ignore an invalid bound', async ({ page }) => {
@@ -241,7 +241,7 @@ test.describe('min and max', () => {
     await input.blur()
 
     await input.assertValue('7')
-    expect(changeSpy).toHaveReceivedEventDetail(7)
+    await expect(changeSpy).toHaveReceivedEventDetail(7)
   })
 
   test('should warn once per invalid bound', async ({ page }) => {
@@ -280,7 +280,7 @@ test.describe('min and max', () => {
     await input.blur()
 
     await input.assertValue('100')
-    expect(changeSpy).toHaveReceivedEventDetail(100)
+    await expect(changeSpy).toHaveReceivedEventDetail(100)
   })
 
   test('should clamp to min on blur', async ({ page }) => {
@@ -292,7 +292,7 @@ test.describe('min and max', () => {
     await input.blur()
 
     await input.assertValue('10')
-    expect(changeSpy).toHaveReceivedEventDetail(10)
+    await expect(changeSpy).toHaveReceivedEventDetail(10)
   })
 })
 
@@ -351,7 +351,7 @@ test.describe('disabled', () => {
 
     await input.assertToBeDisabled()
     await input.assertValue('42')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {
@@ -395,7 +395,7 @@ test.describe('readonly', () => {
     await expect(input.nativeInput).toHaveJSProperty('readOnly', true)
     await input.assertValue('42')
     await expect(input.el).toHaveJSProperty('value', 42)
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -408,9 +408,9 @@ test.describe('debounce', () => {
     await input.fill('123')
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect.poll(() => changeSpy.length).toBe(1)
-    expect(changeSpy).toHaveReceivedEventDetail(123)
+    await expect(changeSpy).toHaveReceivedEventDetail(123)
   })
 
   test('should apply a debounce that is set at runtime', async ({ page }) => {
@@ -423,9 +423,9 @@ test.describe('debounce', () => {
     await input.fill('123')
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect.poll(() => changeSpy.length).toBe(1)
-    expect(changeSpy).toHaveReceivedEventDetail(123)
+    await expect(changeSpy).toHaveReceivedEventDetail(123)
   })
 })
 
@@ -444,12 +444,12 @@ test.describe('form reset', () => {
     await input.fill('999')
     await input.blur()
     await page.waitForChanges()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(999)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(999)
 
     await page.getByTestId('reset').click()
     await page.waitForChanges()
-    expect(changeSpy).toHaveReceivedEventDetail(100)
+    await expect(changeSpy).toHaveReceivedEventDetail(100)
   })
 })
 
@@ -501,7 +501,7 @@ test.describe('native form', () => {
     await input.nativeInput.focus()
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should submit the initial value after form.reset()', async ({ page }) => {
@@ -556,10 +556,10 @@ test.describe('partial decimal input', () => {
     await input.assertValue(',')
     await input.nativeInput.press('5')
     await input.assertValue(',5')
-    expect(inputSpy).toHaveReceivedEventDetail(0.5)
+    await expect(inputSpy).toHaveReceivedEventDetail(0.5)
 
     await input.blur()
-    expect(changeSpy).toHaveReceivedEventDetail(0.5)
+    await expect(changeSpy).toHaveReceivedEventDetail(0.5)
   })
 
   test('should keep each intermediate state of -,5 in a comma locale', async ({ page }) => {
@@ -581,7 +581,7 @@ test.describe('partial decimal input', () => {
 
     await input.blur()
     await page.waitForChanges()
-    expect(changeSpy).toHaveReceivedEventDetail(-0.5)
+    await expect(changeSpy).toHaveReceivedEventDetail(-0.5)
   })
 
   test('should keep each intermediate state of -.5 in a dot locale', async ({ page }) => {
@@ -603,7 +603,7 @@ test.describe('partial decimal input', () => {
 
     await input.blur()
     await page.waitForChanges()
-    expect(changeSpy).toHaveReceivedEventDetail(-0.5)
+    await expect(changeSpy).toHaveReceivedEventDetail(-0.5)
   })
 
   test('should keep -. from a mobile decimal keypad in a comma locale', async ({ page }) => {
@@ -625,7 +625,7 @@ test.describe('partial decimal input', () => {
 
     await input.blur()
     await page.waitForChanges()
-    expect(changeSpy).toHaveReceivedEventDetail(-0.5)
+    await expect(changeSpy).toHaveReceivedEventDetail(-0.5)
   })
 
   test('should still revert letters', async ({ page }) => {

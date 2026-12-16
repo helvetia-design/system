@@ -17,8 +17,8 @@ test.describe('component', () => {
 
     await input.fill('hello')
 
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail('hello')
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail('hello')
   })
 
   test('should fire dsChange with value on blur', async ({ page }) => {
@@ -29,8 +29,8 @@ test.describe('component', () => {
     await input.fill('hello')
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('hello')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('hello')
   })
 
   test('should not fire dsChange when value is unchanged on blur', async ({ page }) => {
@@ -41,7 +41,7 @@ test.describe('component', () => {
     await input.nativeInput.focus()
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should keep a value the app set while focused and emit it on blur', async ({ page }) => {
@@ -57,8 +57,8 @@ test.describe('component', () => {
     await input.blur()
 
     await input.assertValue('app-set')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('app-set')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('app-set')
   })
 
   test('should not fire dsChange on blur when value was set while unfocused', async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe('component', () => {
     await input.nativeInput.focus()
     await input.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -131,7 +131,7 @@ test.describe('debounce', () => {
     const changeAt = await page.evaluate(() => (window as unknown as { changeAt: number[] }).changeAt)
     expect(changeAt).toHaveLength(1)
     expect(changeAt[0]! - blurAt).toBeGreaterThanOrEqual(190)
-    expect(changeSpy).toHaveReceivedEventDetail('hello')
+    await expect(changeSpy).toHaveReceivedEventDetail('hello')
   })
 })
 
@@ -142,7 +142,7 @@ test.describe('disabled', () => {
     const inputSpy = await input.el.spyOnEvent('dsInput')
 
     await input.assertToBeDisabled()
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {
@@ -187,8 +187,8 @@ test.describe('form reset', () => {
     await input.fill('Tony Stark')
     await input.blur()
     await page.waitForChanges()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('Tony Stark')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('Tony Stark')
 
     await page.getByTestId('reset').click()
     await page.waitForChanges()
@@ -205,12 +205,12 @@ test.describe('formatter', () => {
 
     await input.fill('123456789')
     await input.assertValue('123.456.789')
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail('123.456.789')
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail('123.456.789')
 
     await input.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('123.456.789')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('123.456.789')
   })
 
   test('vehicle-registration-number: pre-filled value is displayed formatted', async ({ page }) => {
@@ -227,12 +227,12 @@ test.describe('formatter', () => {
 
     await input.fill('9087654321')
     await input.assertValue('90/8.765.432-1')
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail('90/8.765.432-1')
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail('90/8.765.432-1')
 
     await input.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('90/8.765.432-1')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('90/8.765.432-1')
   })
 
   test('claim-number: formats digits and emits formatted value', async ({ page }) => {
@@ -243,12 +243,12 @@ test.describe('formatter', () => {
 
     await input.fill('73001217169')
     await input.assertValue('73/001217/16.9')
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail('73/001217/16.9')
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail('73/001217/16.9')
 
     await input.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('73/001217/16.9')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('73/001217/16.9')
   })
 
   test('be-iban: formats digits and emits formatted value', async ({ page }) => {
@@ -259,12 +259,12 @@ test.describe('formatter', () => {
 
     await input.fill('68539007547034')
     await input.assertValue('BE68 5390 0754 7034')
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail('BE68 5390 0754 7034')
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail('BE68 5390 0754 7034')
 
     await input.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('BE68 5390 0754 7034')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('BE68 5390 0754 7034')
   })
 })
 

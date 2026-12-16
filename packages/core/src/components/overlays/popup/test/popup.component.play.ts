@@ -80,7 +80,7 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.getElementById('popup') as any).present())
 
-    expect(willPresent).toHaveReceivedEventTimes(1)
+    await expect(willPresent).toHaveReceivedEventTimes(1)
     await expect.poll(() => didPresent.length).toBe(1)
   })
 
@@ -98,8 +98,8 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.getElementById('popup') as any).dismiss())
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
   })
 
   test('should render close button when closable=true', async ({ page }) => {
