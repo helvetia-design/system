@@ -40,10 +40,16 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - name: React to command
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes
+      # The /preview comment itself becomes the status: in progress, then ready or failed.
+      - name: Notify in progress
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🔭 Preview Deployment in Progress...**
+
+            [Check out the action on GitHub ↗︎](${{ env.RUN_URL }})
 
       - name: Get PR head
         id: pr
@@ -57,12 +63,20 @@ jobs:
 
       - name: Refuse fork PRs
         if: steps.pr.outputs.fork == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" \
-            --body "**🚫 Preview not started** — \`/preview\` is not supported for PRs from forks."
-          exit 1
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🚫 Preview Not Started**
+
+            `/preview` is not supported for PRs from forks.
+
+            [Check out the action on GitHub ↗︎](${{ env.RUN_URL }})
+
+      - name: Stop fork PRs
+        if: steps.pr.outputs.fork == 'true'
+        run: exit 1
 
       - name: Check out code
         uses: actions/checkout@v7
@@ -113,24 +127,29 @@ jobs:
           remove_older "${{ secrets.VERCEL_PROJECT_ID_CORE }}" "${{ steps.core.outputs.url }}"
           remove_older "${{ secrets.VERCEL_PROJECT_ID_DOCS }}" "${{ steps.docs.outputs.url }}"
 
-      - name: Comment URLs
+      - name: Notify success
         if: success()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body "**🔭 Preview ready**
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🚀 Preview Deployed!**
 
-          Commit: \`${{ steps.pr.outputs.sha }}\`
+            Commit: `${{ steps.pr.outputs.sha }}`
 
-          - Core: ${{ steps.core.outputs.url }}
-          - Docs: ${{ steps.docs.outputs.url }}
+            - Core: ${{ steps.core.outputs.url }}
+            - Docs: ${{ steps.docs.outputs.url }}
 
-          [Action ↗︎]($RUN_URL)"
+            [Check out the action on GitHub ↗︎](${{ env.RUN_URL }})
 
-      - name: Comment failure
+      - name: Notify failure
         if: failure() && steps.pr.outputs.fork != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" \
-            --body "**🚨 Preview failed** — [Action ↗︎]($RUN_URL)"
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🚨 Preview Deployment Failed!**
+
+            [Check out the action on GitHub ↗︎](${{ env.RUN_URL }})
