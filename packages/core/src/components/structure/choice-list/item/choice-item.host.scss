@@ -1,0 +1,228 @@
+@use '../../../../reset';
+@use '../../../../surface';
+@use '../../../../vars' as vars;
+@use '../choice-list.mixin' as choice;
+
+/**
+ * Variables
+ * --------------------------------
+ * Define here the css variables for the component to be able to use it in host or non-host mode
+ * These variables can be used in the component styles below and later on be overridden in themes.
+ *
+ * @prop --choice-item-min-height: Minimum height of a row.
+ * @prop --choice-item-gap: Horizontal gap between marker, slots and label.
+ * @prop --choice-item-py: Vertical padding of a row.
+ * @prop --choice-item-px: Horizontal padding of a row.
+ * @prop --choice-item-content-gap: Vertical gap between label and description.
+ * @prop --choice-item-color: Text color of a row.
+ * @prop --choice-item-color-hover: Text color of a row on hover.
+ * @prop --choice-item-color-active: Text color of a row when pressed.
+ * @prop --choice-item-color-disabled: Text color of a disabled row.
+ * @prop --choice-item-border-color: Color of the line below a row.
+ * @prop --choice-item-border-color-hover: Color of the line below a row on hover.
+ * @prop --choice-item-border-color-active: Color of the line below a row when pressed.
+ * @prop --choice-item-border-width: Thickness of the line below a row.
+ * @prop --choice-item-border-radius: Border radius of the line below a row.
+ * @prop --choice-item-background-base: Background of a row.
+ * @prop --choice-item-background-hover: Background of a row on hover.
+ * @prop --choice-item-background-active: Background of a row when pressed.
+ * @prop --choice-item-background-selected: Background of a selected row.
+ * @prop --choice-item-indicator-size: Size of the check, checkbox or radio marker.
+ * @prop --choice-item-indicator-color: Color of the marker.
+ * @prop --choice-item-indicator-icon-color: Color of the tick inside a filled marker.
+ * @prop --choice-item-indicator-border-width: Border width of the checkbox and radio marker.
+ * @prop --choice-item-indicator-radius: Border radius of the checkbox marker.
+ * @prop --choice-item-title-font-family: Font family of the label.
+ * @prop --choice-item-title-font-size: Font size of the label.
+ * @prop --choice-item-title-font-weight: Font weight of the label.
+ * @prop --choice-item-title-line-height: Line height of the label.
+ * @prop --choice-item-title-letter-spacing: Letter spacing of the label.
+ * @prop --choice-item-title-text-decoration: Text decoration of the label.
+ * @prop --choice-item-title-text-transform: Text transform of the label.
+ * @prop --choice-item-text-font-family: Font family of the description.
+ * @prop --choice-item-text-font-weight: Font weight of the description.
+ * @prop --choice-item-text-font-size: Font size of the description.
+ * @prop --choice-item-text-line-height: Line height of the description.
+ * @prop --choice-item-text-letter-spacing: Letter spacing of the description.
+ * @prop --choice-item-text-text-decoration: Text decoration of the description.
+ * @prop --choice-item-text-text-transform: Text transform of the description.
+ *
+ * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+ * @variant is-lg - Large size, increasing the minimum row height.
+ */
+
+@include choice.vars(':host');
+
+/**
+  * Basic Component Styles
+  * --------------------------------
+  */
+
+@include choice.layout(':host', '#item');
+@include choice.style(':host', '#item', '#label', '#description');
+@include choice.states(':host', '#item');
+
+:host {
+  display: block;
+  position: relative;
+  outline: none;
+}
+
+#item {
+  #content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_choice-item-content-gap);
+    min-width: 0;
+    font-family: var(--_choice-item-text-font-family);
+    font-weight: var(--_choice-item-text-font-weight);
+  }
+
+  ds-icon {
+    flex-shrink: 0;
+  }
+}
+
+/**
+  * Markers
+  * --------------------------------
+  * Decoration only: the state is carried by aria-selected on the host.
+  */
+
+// ds-token-check: intentional — the radio is a circle by definition
+$radio-radius: 50%;
+
+#item #control {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_choice-item-indicator-size);
+  height: var(--_choice-item-indicator-size);
+  border: var(--_choice-item-indicator-border-width) solid var(--_choice-item-indicator-color);
+  border-radius: var(--_choice-item-indicator-radius);
+  background: transparent;
+  --icon-color: var(--_choice-item-indicator-icon-color);
+  --icon-size: calc(var(--_choice-item-indicator-size) - 2 * var(--_choice-item-indicator-border-width));
+  --icon-inner-size: var(--icon-size);
+
+  ds-icon {
+    visibility: hidden;
+  }
+
+  &.is-radio {
+    border-radius: $radio-radius;
+
+    &::after {
+      content: '';
+      width: 50%;
+      height: 50%;
+      border-radius: $radio-radius;
+      background: transparent;
+    }
+  }
+}
+
+#item #check {
+  flex-shrink: 0;
+  visibility: hidden;
+  --icon-color: var(--_choice-item-indicator-color);
+  --icon-size: var(--_choice-item-indicator-size);
+  --icon-inner-size: var(--_choice-item-indicator-size);
+}
+
+/**
+  * Selected
+  * --------------------------------
+  * The look follows aria-selected on the host. Intentional exception to the "classes, not
+  * attribute selectors" rule: the ARIA state is the single source of truth (ADR 0059).
+  */
+
+:host([aria-selected='true']) #item {
+  background: var(--_choice-item-background-selected);
+
+  #check {
+    visibility: visible;
+  }
+
+  #control {
+    background: var(--_choice-item-indicator-color);
+
+    ds-icon {
+      visibility: visible;
+    }
+
+    &.is-radio::after {
+      background: var(--_choice-item-indicator-icon-color);
+    }
+  }
+}
+
+/**
+  * Focus on the option host
+  */
+:host([role='option']:focus-visible) #item::before {
+  @include vars.focus-styles(choice-item);
+}
+
+/**
+  * Disabled option
+  */
+:host([aria-disabled='true']) #item {
+  color: var(--_choice-item-color-disabled);
+  background: var(--_choice-item-background-base);
+  cursor: default;
+
+  #control {
+    border-color: var(--_choice-item-color-disabled);
+  }
+}
+
+/**
+  * Inverted
+  */
+@include surface.host-inverted {
+  --mod-choice-item-color: var(--ds-choice-item-inverted-color-text-base);
+  --mod-choice-item-color-hover: var(--ds-choice-item-inverted-color-text-hover);
+  --mod-choice-item-color-active: var(--ds-choice-item-inverted-color-text-active);
+  --mod-choice-item-color-disabled: var(--ds-choice-item-inverted-color-text-disabled);
+  --mod-choice-item-border-color: var(--ds-choice-item-inverted-color-border-base);
+  --mod-choice-item-border-color-hover: var(--ds-choice-item-inverted-color-border-hover);
+  --mod-choice-item-border-color-active: var(--ds-choice-item-inverted-color-border-active);
+  --mod-choice-item-background-hover: var(--ds-choice-item-inverted-background-hover);
+  --mod-choice-item-background-active: var(--ds-choice-item-inverted-background-active);
+  --mod-choice-item-background-selected: var(--ds-choice-item-inverted-background-selected);
+  --mod-choice-item-indicator-color: var(--ds-choice-item-inverted-color-indicator);
+  --mod-choice-item-indicator-icon-color: var(--ds-choice-item-inverted-color-indicator-icon);
+  --mod-choice-item-focus: var(--ds-alias-interaction-focus-color-inverted);
+}
+
+// Colored surface: the resting separator turns primary
+@include surface.host-colored {
+  --mod-choice-item-border-color: var(--ds-choice-item-colored-color-border-base);
+}
+
+/**
+  * Size
+  */
+:host(.is-lg) {
+  --mod-choice-item-min-height: var(--ds-choice-item-size-min-height-lg);
+  --mod-choice-item-py: var(--ds-choice-item-size-padding-y-lg);
+}
+
+/**
+  * Forced colors and reduced motion
+  */
+@media (forced-colors: active) {
+  #item::after {
+    background: CanvasText;
+  }
+
+  :host([aria-selected='true']) #item {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

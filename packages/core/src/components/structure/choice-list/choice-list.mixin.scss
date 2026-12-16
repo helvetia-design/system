@@ -1,0 +1,150 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../vars' as vars;
+@use '../../../typography' as typography;
+
+/**
+ * Row mixins, shared by host mode (`ds-choice-item`) and the CSS-only class `.ds-choice-list`.
+ * --------------------------------
+ * $wrapper — the element that carries the local variables.
+ *   Web component: ':host'
+ *   CSS-only:      '.ds-choice-list'
+ * $row — the element that draws the row (link or button).
+ *   Web component: '#item'
+ *   CSS-only:      '.ds-choice-list__item'
+ */
+
+@mixin vars($wrapper: ':host') {
+  #{$wrapper} {
+    @include vars.focus(choice-item);
+
+    @include vars.local(choice-item-min-height, var(--ds-choice-item-size-min-height-base));
+    @include vars.local(choice-item-gap, var(--ds-choice-item-gap));
+    @include vars.local(choice-item-py, var(--ds-choice-item-size-padding-y-base));
+    @include vars.local(choice-item-px, var(--ds-choice-item-padding-x));
+    @include vars.local(choice-item-content-gap, var(--ds-choice-item-content-gap));
+
+    @include vars.local(choice-item-color, var(--ds-choice-item-color-text-base));
+    @include vars.local(choice-item-color-hover, var(--ds-choice-item-color-text-hover));
+    @include vars.local(choice-item-color-active, var(--ds-choice-item-color-text-active));
+    @include vars.local(choice-item-color-disabled, var(--ds-choice-item-color-text-disabled));
+    @include vars.local(choice-item-border-color, var(--ds-choice-item-color-border-base));
+    @include vars.local(choice-item-border-color-hover, var(--ds-choice-item-color-border-hover));
+    @include vars.local(choice-item-border-color-active, var(--ds-choice-item-color-border-active));
+    @include vars.local(choice-item-border-width, var(--ds-choice-item-border-width));
+    @include vars.local(choice-item-border-radius, var(--ds-choice-item-radius));
+
+    @include vars.local(choice-item-background-base, var(--ds-choice-item-background-base));
+    @include vars.local(choice-item-background-hover, var(--ds-choice-item-background-hover));
+    @include vars.local(choice-item-background-active, var(--ds-choice-item-background-active));
+    @include vars.local(choice-item-background-selected, var(--ds-choice-item-background-selected));
+
+    @include vars.local(choice-item-indicator-size, var(--ds-choice-item-indicator-size));
+    @include vars.local(choice-item-indicator-color, var(--ds-choice-item-color-indicator));
+    @include vars.local(choice-item-indicator-icon-color, var(--ds-choice-item-color-indicator-icon));
+    @include vars.local(choice-item-indicator-border-width, var(--ds-choice-item-indicator-border-width));
+    @include vars.local(choice-item-indicator-radius, var(--ds-choice-item-indicator-radius));
+
+    @include typography.local(choice-item-title, 'choice-item-title-typo');
+    @include typography.local(choice-item-text, 'choice-item-text-typo');
+  }
+}
+
+@mixin layout($wrapper: ':host', $row: '#item') {
+  #{$wrapper} #{$row} {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--_choice-item-gap);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--_choice-item-min-height);
+    margin: 0;
+    padding: var(--_choice-item-py) var(--_choice-item-px);
+    padding-bottom: calc(var(--_choice-item-py) + var(--_choice-item-border-width));
+    overflow-wrap: anywhere;
+    text-align: left;
+
+    // The separator
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: var(--_choice-item-border-width);
+      border-radius: var(--_choice-item-border-radius);
+      background: var(--_choice-item-border-color);
+      z-index: 1;
+    }
+  }
+}
+
+@mixin style($wrapper: ':host', $row: '#item', $label: '#label', $description: '#description') {
+  #{$wrapper} #{$row} {
+    @include font-smoothing();
+    @include unselectable();
+    border: none;
+    color: var(--_choice-item-color);
+    background: var(--_choice-item-background-base);
+    font-family: var(--_choice-item-title-font-family);
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    outline: none;
+
+    &::-moz-focus-inner {
+      border: 0;
+    }
+
+    #{$label} {
+      @include typography.apply(choice-item-title);
+    }
+
+    #{$description} {
+      @include typography.apply(choice-item-text);
+    }
+  }
+}
+
+@mixin states($wrapper: ':host', $row: '#item') {
+  #{$wrapper} #{$row} {
+    @include hover {
+      &:hover {
+        background: var(--_choice-item-background-hover);
+        color: var(--_choice-item-color-hover);
+
+        &::after {
+          background: var(--_choice-item-border-color-hover);
+        }
+      }
+    }
+
+    &:active {
+      background: var(--_choice-item-background-active);
+      color: var(--_choice-item-color-active);
+
+      &::after {
+        background: var(--_choice-item-border-color-active);
+      }
+    }
+
+    &::before {
+      @include vars.focus-basic(choice-item);
+    }
+
+    &:focus-visible:not(:active)::before {
+      @include vars.focus-styles(choice-item);
+    }
+
+    &[aria-disabled='true'] {
+      color: var(--_choice-item-color-disabled);
+      background: var(--_choice-item-background-base);
+      cursor: default;
+
+      &::after {
+        background: var(--_choice-item-border-color);
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+@use './choice-list.mixin' as choice;
+
+/**
+ * CSS-only mode
+ * --------------------------------
+ * `.ds-choice-list` styles a plain list of link or button rows (`selection="none"`). A selectable
+ * listbox needs the `ds-choice-list` component for its keyboard behavior.
+ *
+ * <ul class="ds-choice-list">
+ *   <li><a class="ds-choice-list__item" href="…"><span class="ds-choice-list__content"><span class="ds-choice-list__label">…</span></span></a></li>
+ * </ul>
+ */
+
+@include choice.vars('.ds-choice-list');
+@include choice.layout('.ds-choice-list', '.ds-choice-list__item');
+@include choice.style(
+  '.ds-choice-list',
+  '.ds-choice-list__item',
+  '.ds-choice-list__label',
+  '.ds-choice-list__description'
+);
+@include choice.states('.ds-choice-list', '.ds-choice-list__item');
+
+.ds-choice-list {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-choice-list__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--_choice-item-content-gap);
+    min-width: 0;
+    font-family: var(--_choice-item-text-font-family);
+    font-weight: var(--_choice-item-text-font-weight);
+  }
+
+  &.is-lg {
+    --mod-choice-item-min-height: var(--ds-choice-item-size-min-height-lg);
+    --mod-choice-item-py: var(--ds-choice-item-size-padding-y-lg);
+  }
+
+  &.has-no-dividers {
+    --mod-choice-item-border-width: 0;
+  }
+}
