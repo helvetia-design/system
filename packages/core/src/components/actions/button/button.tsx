@@ -199,11 +199,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     this.announcement = this.getAnnouncement()
   }
 
-  // /**
-  //  * If `true` the button is a popup.
-  //  */
-  // @Prop() dsPopup = undefined
-
   /**
    * Name of the left button icon
    */
@@ -249,7 +244,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly value: string = ''
 
   /**
-   * A11y attributes for the native button element.
+   * Id of the element the button controls. Maps to `aria-controls`.
    */
   @Prop()
   @Type('string')
@@ -263,7 +258,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   a11yCurrent: string = ''
 
   /**
-   * A11y attributes for the native button element.
+   * Tooltip text shown on hover and focus. Also the accessible name when the button has no visible text.
    */
   @Prop()
   @Type('string')
@@ -277,7 +272,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly tooltipPlacement: TooltipPlacement = 'bottom'
 
   /**
-   * A11y attributes for the native button element.
+   * Accessible name of the button. Maps to `aria-label` and replaces the name built from the visible text.
    */
   @Prop()
   @Type('string')
@@ -297,19 +292,19 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly hintColor: string = ''
 
   /**
-   * A11y attributes for the native button element.
+   * Type of popup the button opens. Maps to `aria-haspopup`.
    */
   @Prop({ mutable: true })
   @Type('string')
   a11yHaspopup: string = ''
 
   /**
-   * Emitted when the link element has clicked.
+   * Emitted when the button is activated.
    */
   @Event() dsClick!: EventEmitter<ButtonClickDetail>
 
   /**
-   * Emitted when the link element has clicked.
+   * Emitted when a button with an `href` is activated.
    */
   @Event() dsNavigate!: EventEmitter<ButtonNavigateDetail>
 
@@ -359,20 +354,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     }
   }
 
-  @Method()
-  @ListenToConfig()
-  async configChanged(state: DsConfigState): Promise<void> {
-    this.language = state.language
-  }
-
-  /**
-   * Sets focus on the native button or link. Use this method instead of the global `button.focus()`.
-   */
-  @Method()
-  async setFocus(): Promise<void> {
-    this.el.shadowRoot?.querySelector<HTMLElement>('#button')?.focus()
-  }
-
   componentDidRender() {
     this.dsDidRender.emit()
   }
@@ -397,7 +378,66 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
+   * PUBLIC METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  /**
+   * @internal define config for the component
+   */
+  @Method()
+  @ListenToConfig()
+  async configChanged(state: DsConfigState): Promise<void> {
+    this.language = state.language
+  }
+
+  /**
+   * Sets focus on the native button or link. Use this method instead of the global `button.focus()`.
+   */
+  @Method()
+  async setFocus(): Promise<void> {
+    this.el.shadowRoot?.querySelector<HTMLElement>('#button')?.focus()
+  }
+
+  /**
    * EVENT HANDLERS
+   * ─────────────────────────────────────────────────────
+   */
+
+  private handleHostClick = (ev: MouseEvent) => {
+    if (this.isInert) {
+      ev.preventDefault()
+      if (this.blocksPropagation) ev.stopPropagation()
+    }
+  }
+
+  private handleFocus = () => {
+    this.dsFocus.emit()
+  }
+
+  private handleBlur = () => {
+    this.dsBlur.emit()
+  }
+
+  private handleClick = (ev: MouseEvent) => {
+    if (!this.isInert) {
+      if (this.elementType === 'submit') {
+        this.submitForm()
+      }
+      if (this.elementType === 'reset') {
+        this.internals.form?.reset()
+      }
+
+      this.dsClick.emit(ev)
+
+      if (hasValue(this.href)) {
+        this.dsNavigate.emit(ev)
+      }
+    }
+  }
+
+  /**
+   * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
 
@@ -408,11 +448,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   private get isDisabled() {
     return this.disabled || this.disabledInteractive || this.fieldsetDisabled
   }
-
-  /**
-   * PRIVATE METHODS
-   * ─────────────────────────────────────────────────────
-   */
 
   // snapshot of "<accessible name>, <loading text>" taken when loading turns true; separator is language-neutral
   private getAnnouncement() {
@@ -443,33 +478,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     return this.inverted
   }
 
-  private get leftIconAttrs() {
-    if (!hasValue(this.icon) || this.loading) {
-      return {
-        style: { display: 'none' },
-      }
-    }
-    return {}
-  }
-
-  private get leftRightAttrs() {
-    if (!hasValue(this.iconRight) || this.loading) {
-      return {
-        style: { display: 'none' },
-      }
-    }
-    return {}
-  }
-
-  private get loadingAttrs() {
-    if (!this.loading) {
-      return {
-        style: { display: 'none' },
-      }
-    }
-    return {}
-  }
-
   // loading keeps the native control focusable (WCAG 2.4.3), so activation is blocked here instead of via `disabled`
   private get isInert() {
     return this.isDisabled || this.loading
@@ -484,21 +492,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     return this.loading || (this.isDisabled && !this.isDisabledInteractive)
   }
 
-  private handleHostClick = (ev: MouseEvent) => {
-    if (this.isInert) {
-      ev.preventDefault()
-      if (this.blocksPropagation) ev.stopPropagation()
-    }
-  }
-
-  private handleFocus = () => {
-    this.dsFocus.emit()
-  }
-
-  private handleBlur = () => {
-    this.dsBlur.emit()
-  }
-
   private submitForm() {
     const form = this.internals.form
     if (!form) return
@@ -511,23 +504,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       form.requestSubmit()
     } finally {
       form.removeEventListener('formdata', appendSubmitter)
-    }
-  }
-
-  private handleClick = (ev: MouseEvent) => {
-    if (!this.isInert) {
-      if (this.elementType === 'submit') {
-        this.submitForm()
-      }
-      if (this.elementType === 'reset') {
-        this.internals.form?.reset()
-      }
-
-      this.dsClick.emit(ev)
-
-      if (hasValue(this.href)) {
-        this.dsNavigate.emit(ev)
-      }
     }
   }
 
@@ -595,19 +571,13 @@ export class Button implements DsComponentInterface, DsConfigObserver {
         >
           {this.loading ? (
             // aria-hidden keeps the progressbar label out of the button's accessible name; the live region announces instead
-            <ds-spinner
-              aria-hidden="true"
-              {...this.loadingAttrs}
-              part="spinner"
-              size="sm"
-              deactivated={!this.loading}
-            />
+            <ds-spinner aria-hidden="true" part="spinner" size="sm" />
           ) : (
             ''
           )}
           {hasValue(this.icon) ? (
             <ds-icon
-              {...this.leftIconAttrs}
+              style={this.loading ? { display: 'none' } : undefined}
               part="icon"
               name={this.icon}
               size={size}
@@ -622,7 +592,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           </span>
           {hasValue(this.iconRight) && !this.square ? (
             <ds-icon
-              {...this.leftRightAttrs}
+              style={this.loading ? { display: 'none' } : undefined}
               part="icon-right"
               name={this.iconRight}
               size={size}

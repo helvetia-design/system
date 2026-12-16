@@ -170,6 +170,11 @@ test.describe('inline badge', () => {
     await expect(page.getByRole('button')).toHaveAccessibleName('Nachrichten 99+')
   })
 
+  test('square button with a11yTitle and a badge is named by the title', async ({ page }) => {
+    await page.mount(`<ds-button square icon="edit" a-1-1y-title="Notifications">${BADGE}</ds-button>`)
+    await expect(page.getByRole('button')).toHaveAccessibleName('Notifications')
+  })
+
   test('a11y-label replaces the name (badge excluded, documented)', async ({ page }) => {
     await page.mount(`<ds-button a-1-1y-label="Nachrichten, 3 neu">Nachrichten${BADGE}</ds-button>`)
     await expect(page.getByRole('button')).toHaveAccessibleName('Nachrichten, 3 neu')
