@@ -6,12 +6,12 @@ export const MENU_DOC_CONFIG = {
   section: 'Components / Menu',
   color: 'purple' as const,
   tabs: [
-    { label: 'Overview', storyId: 'components-overlays-menu-menu--menu' },
-    { label: 'Usage', storyId: 'components-overlays-menu-usage--usage' },
-    { label: 'Variants', storyId: 'components-overlays-menu-variants-overview--overview' },
-    { label: 'Styling', storyId: 'components-overlays-menu-styling--styling' },
-    { label: 'Accessibility', storyId: 'components-overlays-menu-accessibility--accessibility' },
-    { label: 'Testing', storyId: 'components-overlays-menu-testing--testing' },
+    { label: 'Overview', storyId: 'components-navigation-menu-menu--menu' },
+    { label: 'Usage', storyId: 'components-navigation-menu-usage--usage' },
+    { label: 'Variants', storyId: 'components-navigation-menu-variants-overview--overview' },
+    { label: 'Styling', storyId: 'components-navigation-menu-styling--styling' },
+    { label: 'Accessibility', storyId: 'components-navigation-menu-accessibility--accessibility' },
+    { label: 'Testing', storyId: 'components-navigation-menu-testing--testing' },
   ],
 }
 

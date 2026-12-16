@@ -772,6 +772,29 @@ test.describe('long content', () => {
   })
 })
 
+test.describe('layout', () => {
+  test('without start or end content the label sits right at the padding', async ({ page }) => {
+    await page.mount(`<ds-menu id="menu" label="Menu" open>${ITEMS}</ds-menu>`)
+    const item = page.getByRole('menuitem', { name: 'Item A' })
+    await expect(item).toBeVisible()
+
+    const { start, end } = await item.evaluate(el => {
+      const box = el.getBoundingClientRect()
+      const style = getComputedStyle(el)
+      const range = document.createRange()
+      range.selectNodeContents(el.getRootNode() instanceof ShadowRoot ? (el.getRootNode() as ShadowRoot).host : el)
+      const text = range.getBoundingClientRect()
+      return {
+        start: text.left - box.left - parseFloat(style.paddingLeft),
+        end: box.right - parseFloat(style.paddingRight) - text.right,
+      }
+    })
+
+    expect(start).toBeCloseTo(0, 0)
+    expect(end).toBeGreaterThan(0)
+  })
+})
+
 test.describe('items as links', () => {
   test('an item with href renders as a link', async ({ page }) => {
     await page.mount(`

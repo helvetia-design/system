@@ -86,20 +86,16 @@
   --mod-icon-color: currentColor;
 }
 
+// No boxes of their own: when a slot is empty, it adds no gap beside the label. Their content
+// joins the item's flex row, and the label's flex pushes the end content to the end.
 .start,
 .end {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--_menu-item-gap);
+  display: contents;
 }
 
 .label {
   flex: 1;
   min-width: 0;
-}
-
-.end {
-  margin-inline-start: auto;
 }
 
 // ─── Disabled ────────────────────────────────────────────────────────────────

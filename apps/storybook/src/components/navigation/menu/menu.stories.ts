@@ -7,7 +7,7 @@ type Args = JSX.DsMenu
 const tag = 'ds-menu'
 
 const meta: Meta<Args> = {
-  title: 'Components/Overlays/Menu/Variants',
+  title: 'Components/Navigation/Menu/Variants',
   args: {
     placement: 'bottom-start',
   },

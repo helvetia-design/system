@@ -28207,7 +28207,7 @@
         "Padding": {
           "X": {
             "$type": "dimension",
-            "$value": "{🔗 Alias.↔️ Space.Padding.SM}"
+            "$value": "{🔗 Alias.↔️ Space.Padding.XS}"
           },
           "Y": {
             "$type": "dimension",
