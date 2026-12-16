@@ -36,6 +36,18 @@ export default tseslint.config(
     rules: {
       'playwright/expect-expect': 'off',
       'playwright/valid-title': 'off',
+      'playwright/missing-playwright-await': [
+        'error',
+        {
+          customMatchers: [
+            'toHaveReceivedEvent',
+            'toHaveReceivedEventDetail',
+            'toHaveReceivedEventTimes',
+            'toHaveFirstReceivedEventDetail',
+            'toHaveNthReceivedEventDetail',
+          ],
+        },
+      ],
     },
   },
   {

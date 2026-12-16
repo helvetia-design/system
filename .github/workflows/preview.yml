@@ -5,7 +5,8 @@ name: 🔭 Preview
 # so this is the only way a PR gets a preview.
 #
 # Usage in PR comments:
-#   /preview   - Deploy core and docs from the PR head as it is right now
+#   /preview   - Deploy core and docs from the PR head as it is right now; earlier previews
+#                of the same branch are deleted, so each branch keeps one
 #
 # Only OWNER and MEMBER may trigger it. PRs from forks are refused (deploy secrets).
 # Needs repo secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID_CORE, VERCEL_PROJECT_ID_DOCS.
@@ -39,10 +40,16 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - name: React to command
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes
+      # The /preview comment itself becomes the status: in progress, then ready or failed.
+      - name: Notify in progress
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🔭 Preview Deployment in Progress...**
+
+            [Check out the action on GitHub ↗︎](${{ env.RUN_URL }})
 
       - name: Get PR head
         id: pr
@@ -51,16 +58,25 @@ jobs:
         run: |
           pr=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}")
           echo "sha=$(jq -r '.head.sha' <<< "$pr")" >> "$GITHUB_OUTPUT"
+          echo "branch=$(jq -r '.head.ref' <<< "$pr")" >> "$GITHUB_OUTPUT"
           echo "fork=$(jq -r '.head.repo.full_name != "${{ github.repository }}"' <<< "$pr")" >> "$GITHUB_OUTPUT"
 
       - name: Refuse fork PRs
         if: steps.pr.outputs.fork == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" \
-            --body "**🚫 Preview not started** — \`/preview\` is not supported for PRs from forks."
-          exit 1
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🚫 Preview Not Started**
+
+            `/preview` is not supported for PRs from forks.
+
+            [Check out the action on GitHub ↗︎](${{ env.RUN_URL }})
+
+      - name: Stop fork PRs
+        if: steps.pr.outputs.fork == 'true'
+        run: exit 1
 
       - name: Check out code
         uses: actions/checkout@v7
@@ -69,36 +85,71 @@ jobs:
           persist-credentials: false
 
       # Vercel builds remotely with each project's own settings; the runner only uploads the source.
+      # The `branch` meta tag lets "Remove older previews" find this branch's earlier deployments.
       - name: Deploy core
         id: core
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_CORE }}
-        run: echo "url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        # Assign first: inside `echo "$(…)"` a failed deploy would pass with an empty URL.
+        run: |
+          url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN" --meta "branch=$BRANCH")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Deploy docs
         id: docs
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_DOCS }}
-        run: echo "url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        # Assign first: inside `echo "$(…)"` a failed deploy would pass with an empty URL.
+        run: |
+          url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN" --meta "branch=$BRANCH")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
-      - name: Comment URLs
+      # One preview per branch: delete the branch's earlier deployments once the new ones are up.
+      # A cleanup error must not fail the run: the new previews are live either way.
+      - name: Remove older previews
+        continue-on-error: true
+        env:
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          remove_older() { # <project id> <url to keep>
+            curl -fsS -G "https://api.vercel.com/v6/deployments" -H "Authorization: Bearer $VERCEL_TOKEN" \
+              --data-urlencode "projectId=$1" --data-urlencode "teamId=$VERCEL_ORG_ID" \
+              --data-urlencode "meta-branch=$BRANCH" --data-urlencode "limit=100" |
+              jq -r --arg keep "${2#https://}" '.deployments[] | select(.url != $keep) | .uid' |
+              while read -r uid; do
+                echo "Removing $uid"
+                curl -fsS -X DELETE "https://api.vercel.com/v13/deployments/$uid?teamId=$VERCEL_ORG_ID" \
+                  -H "Authorization: Bearer $VERCEL_TOKEN" > /dev/null
+              done
+          }
+          remove_older "${{ secrets.VERCEL_PROJECT_ID_CORE }}" "${{ steps.core.outputs.url }}"
+          remove_older "${{ secrets.VERCEL_PROJECT_ID_DOCS }}" "${{ steps.docs.outputs.url }}"
+
+      - name: Notify success
         if: success()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body "**🔭 Preview ready**
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🚀 Preview Deployed!**
 
-          Commit: \`${{ steps.pr.outputs.sha }}\`
+            Commit: `${{ steps.pr.outputs.sha }}`
 
-          - Core: ${{ steps.core.outputs.url }}
-          - Docs: ${{ steps.docs.outputs.url }}
+            - Core: ${{ steps.core.outputs.url }}
+            - Docs: ${{ steps.docs.outputs.url }}
 
-          [Action ↗︎]($RUN_URL)"
+            [Check out the action on GitHub ↗︎](${{ env.RUN_URL }})
 
-      - name: Comment failure
+      - name: Notify failure
         if: failure() && steps.pr.outputs.fork != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" \
-            --body "**🚨 Preview failed** — [Action ↗︎]($RUN_URL)"
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ github.event.comment.id }}
+          edit-mode: replace
+          body: |
+            **🚨 Preview Deployment Failed!**
+
+            [Check out the action on GitHub ↗︎](${{ env.RUN_URL }})
