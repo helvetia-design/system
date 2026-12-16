@@ -5,7 +5,8 @@ name: 🔭 Preview
 # so this is the only way a PR gets a preview.
 #
 # Usage in PR comments:
-#   /preview   - Deploy core and docs from the PR head as it is right now
+#   /preview   - Deploy core and docs from the PR head as it is right now; earlier previews
+#                of the same branch are deleted, so each branch keeps one
 #
 # Only OWNER and MEMBER may trigger it. PRs from forks are refused (deploy secrets).
 # Needs repo secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID_CORE, VERCEL_PROJECT_ID_DOCS.
@@ -51,6 +52,7 @@ jobs:
         run: |
           pr=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}")
           echo "sha=$(jq -r '.head.sha' <<< "$pr")" >> "$GITHUB_OUTPUT"
+          echo "branch=$(jq -r '.head.ref' <<< "$pr")" >> "$GITHUB_OUTPUT"
           echo "fork=$(jq -r '.head.repo.full_name != "${{ github.repository }}"' <<< "$pr")" >> "$GITHUB_OUTPUT"
 
       - name: Refuse fork PRs
@@ -69,23 +71,47 @@ jobs:
           persist-credentials: false
 
       # Vercel builds remotely with each project's own settings; the runner only uploads the source.
+      # The `branch` meta tag lets "Remove older previews" find this branch's earlier deployments.
       - name: Deploy core
         id: core
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_CORE }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
         # Assign first: inside `echo "$(…)"` a failed deploy would pass with an empty URL.
         run: |
-          url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")
+          url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN" --meta "branch=$BRANCH")
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Deploy docs
         id: docs
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_DOCS }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
         # Assign first: inside `echo "$(…)"` a failed deploy would pass with an empty URL.
         run: |
-          url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN")
+          url=$(npx --yes vercel@latest deploy --yes --token "$VERCEL_TOKEN" --meta "branch=$BRANCH")
           echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # One preview per branch: delete the branch's earlier deployments once the new ones are up.
+      # A cleanup error must not fail the run: the new previews are live either way.
+      - name: Remove older previews
+        continue-on-error: true
+        env:
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          remove_older() { # <project id> <url to keep>
+            curl -fsS -G "https://api.vercel.com/v6/deployments" -H "Authorization: Bearer $VERCEL_TOKEN" \
+              --data-urlencode "projectId=$1" --data-urlencode "teamId=$VERCEL_ORG_ID" \
+              --data-urlencode "meta-branch=$BRANCH" --data-urlencode "limit=100" |
+              jq -r --arg keep "${2#https://}" '.deployments[] | select(.url != $keep) | .uid' |
+              while read -r uid; do
+                echo "Removing $uid"
+                curl -fsS -X DELETE "https://api.vercel.com/v13/deployments/$uid?teamId=$VERCEL_ORG_ID" \
+                  -H "Authorization: Bearer $VERCEL_TOKEN" > /dev/null
+              done
+          }
+          remove_older "${{ secrets.VERCEL_PROJECT_ID_CORE }}" "${{ steps.core.outputs.url }}"
+          remove_older "${{ secrets.VERCEL_PROJECT_ID_DOCS }}" "${{ steps.docs.outputs.url }}"
 
       - name: Comment URLs
         if: success()
