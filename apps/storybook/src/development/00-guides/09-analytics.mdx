@@ -5,19 +5,43 @@ import { Banner, Footer, InfoQuote, Lead, WarningQuote } from '../../../.storybo
 
 <Banner label="Analytics" section="Development">
   <Lead>
-    Track how people use Design System components with Adobe, Google Analytics 4 or any other tool. The components contain no tracking code.
+    Track how people use Design System components with Adobe, Google Analytics 4 or any other tool. The components
+    contain no tracking code.
   </Lead>
 </Banner>
 
 `@helvetia-design/analytics` listens to the `ds*` events of the components on `document`, turns each one into a single tracking record and passes it to an adapter. It has no runtime dependencies.
 
-## Set up
+Two roles share the work. One place owns the library: the application entry point, or on the website a single central bootstrap script, installs the package and calls `trackDsEvents` once. Everyone else, an AEM component or a feature team, only sets `data-tracking-*` attributes in the markup and never imports the package.
+
+## How it works
+
+1. A person clicks, opens or selects something in a component. The component emits a `ds*` event, for example `dsClick`.
+2. `trackDsEvents` hears the event on `document`. Components need no tracking code and no extra prop.
+3. It looks for `data-tracking-id` on the emitting element and its ancestors. Without one, nothing happens.
+4. It builds one record and passes it to every adapter. The adapter pushes it to a data layer.
+5. Your tag manager, Adobe Tags or Google Tag Manager, decides what leaves the browser.
+
+For the markup in [Mark what to track](#mark-what-to-track), a click on the button produces this record:
+
+```json
+{
+  "action": "click",
+  "component": "ds-button",
+  "eventName": "dsClick",
+  "trackingId": "cta",
+  "path": ["hero", "cta"],
+  "context": { "area": "top" }
+}
+```
+
+## Installation
 
 ```bash
 npm install @helvetia-design/analytics
 ```
 
-Call it once at application start.
+Call it once at application start: in Angular's `main.ts`, in React's `main.tsx`, on the website in the bootstrap script that loads with every page.
 
 ```ts
 import { trackDsEvents } from '@helvetia-design/analytics'
@@ -42,7 +66,8 @@ An interaction is tracked only if the element that emits the event, or one of it
 This produces one record for the click: `trackingId: 'cta'`, `path: ['hero', 'cta']`, `context: { area: 'top' }`. Every `data-tracking-*` attribute on the way up is merged into `context`, the nearest one wins, and keys are camelCase (`data-tracking-foo-bar` becomes `fooBar`).
 
 <InfoQuote>
-  An id on an ancestor tracks every listed event below it. Put the id on the element you care about, not on a whole page section.
+  An id on an ancestor tracks every listed event below it. Put the id on the element you care about, not on a whole page
+  section.
 </InfoQuote>
 
 ## Tracked events
@@ -56,7 +81,7 @@ This produces one record for the click: `trackingId: 'cta'`, `path: ['hero', 'ct
 | \`open\`     | \`dsDidPresent\`, \`dsOpened\`, \`dsMenuOpenEnd\`        |
 | \`close\`    | \`dsDidDismiss\`, \`dsClosed\`, \`dsMenuCloseEnd\`       |
 | \`toggle\`   | \`dsToggle\`                                         |
-| \`select\`   | \`dsTabSelect\`, \`dsStepSelect\`, \`dsSelect\`          |
+| \`select\`   | \`dsTabSelect\`, \`dsStepSelect\`, \`dsSelect\` (line chart) |
 | \`navigate\` | \`dsNavigate\`                                       |
 | \`upload\`   | \`dsFilesAdded\`, \`dsFilesRemoved\`, \`dsRejectedFile\` |
 `}
@@ -82,13 +107,11 @@ The record never contains `detail`. Form values are personal data in an insuranc
 ```ts
 trackDsEvents({
   adapters: [adobeDataLayer()],
-  pick: { dsTabSelect: (detail) => ({ tab: detail.name }) },
+  pick: { dsTabSelect: detail => ({ tab: detail.name }) },
 })
 ```
 
-<WarningQuote>
-  Never pick the value of a form field without a privacy review.
-</WarningQuote>
+<WarningQuote>Never pick the value of a form field without a privacy review.</WarningQuote>
 
 ## Adapters
 
@@ -101,11 +124,12 @@ import { ga4 } from '@helvetia-design/analytics/ga4'
 trackDsEvents({ adapters: [adobeDataLayer()] }) // window.adobeDataLayer
 trackDsEvents({ adapters: [ga4()] }) // window.dataLayer, for Google Tag Manager
 trackDsEvents({ adapters: [ga4({ gtag: true })] }) // gtag('event', …), falls back to dataLayer
-trackDsEvents({ adapters: [(record) => matomo.push(['trackEvent', record.component, record.action, record.trackingId])] })
+// Matomo
+trackDsEvents({ adapters: [record => window._paq.push(['trackEvent', record.component, record.action, record.trackingId])] })
 ```
 
-- **Adobe** pushes `{ event: 'ds:click', eventInfo: { component, trackingId, path, ...context } }`.
-- **GA4** pushes `{ event: 'ds_click', ds_component, ds_tracking_id, ds_path, ds_<context key> }`. Keys are snake_case, `path` is joined with `>` and values are cut at 100 characters, the GA4 limit.
+- **Adobe** pushes `{ event: 'ds:click', eventInfo: { component, trackingId, path, ...context, ...data } }`.
+- **GA4** pushes `{ event: 'ds_click', ds_component, ds_tracking_id, ds_path, ds_<context key> }`. Picked values become `ds_*` parameters too. Keys are snake_case, `path` is joined with `>` and values are cut at 100 characters, the GA4 limit.
 - `component`, `trackingId` and `path` always win over a context attribute with the same name.
 
 Consent stays outside the library. The adapters only write to a data layer, and your tag manager decides what leaves the browser.
