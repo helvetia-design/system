@@ -125,6 +125,14 @@ test.describe('mobile', () => {
     await expect(page.getByRole('button', { name: 'Benachrichtigung anzeigen: My Snackbar' })).toBeVisible()
   })
 
+  test('should mark the collapsed button as not expanded', async ({ page }) => {
+    await page.mount(`<ds-snackbar heading="My Snackbar">Content</ds-snackbar>`)
+
+    await expect(
+      page.getByRole('button', { name: 'Benachrichtigung anzeigen: My Snackbar', expanded: false }),
+    ).toBeVisible()
+  })
+
   test('should keep focus inside the snackbar after expanding with the keyboard', async ({ page }) => {
     await page.mount(`<ds-snackbar heading="My Snackbar" closable>Content</ds-snackbar>`)
     const component = new DsSnackbar(page.locator('ds-snackbar'))
