@@ -30,7 +30,7 @@ family:
         tag: ds-checkbox-group,
         file: checkbox-group/checkbox-group.figma.md,
         relation: wrapping,
-        status: deferred (user decision 01.12.2026),
+        status: 'default variant built 17.12.2026, review frame 9109:3250 (see checkbox-group/checkbox-group.figma.md)',
       }
 
 anatomy: # final letters follow the drawing, left to right (Phase 7, 02.12.2026)
@@ -148,7 +148,7 @@ nested:
     childMappingFile: checkbox-group/checkbox-group.figma.md
     subComponent: true
     relation: wrapping
-    figmaComponentKey: null # deferred — excluded in its own mapping file
+    figmaComponentKey: null # set not built yet; default variant 9109:3251 awaits the gate
 
 slots: [] # default slot is a text prop (label); `hint` is excluded
 
