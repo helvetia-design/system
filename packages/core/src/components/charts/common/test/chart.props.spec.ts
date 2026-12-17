@@ -9,6 +9,7 @@ import {
   isViewTuple,
   isXTickList,
   parseJsonProp,
+  isBarItemList,
 } from '../chart.props'
 
 const SERIES = [{ name: 'A', series: [{ name: 1, value: 2 }] }]
@@ -70,5 +71,21 @@ describe('shape validation', () => {
     expect(isColorScheme({})).toBe(false)
     expect(isCustomColorList([{ name: 'a', value: '#fff' }])).toBe(true)
     expect(isCustomColorList([{ name: 'a' }])).toBe(false)
+  })
+})
+
+describe('isBarItemList', () => {
+  it('accepts items with a string name and a finite value', () => {
+    expect(isBarItemList([{ name: 'USA', value: 311 }])).toBe(true)
+    expect(isBarItemList([])).toBe(true)
+  })
+
+  it('rejects other shapes', () => {
+    expect(isBarItemList({ name: 'USA', value: 311 })).toBe(false)
+    expect(isBarItemList([{ name: 'USA' }])).toBe(false)
+    expect(isBarItemList([{ name: 1, value: 311 }])).toBe(false)
+    expect(isBarItemList([{ name: 'USA', value: null }])).toBe(false)
+    expect(isBarItemList([{ name: 'USA', value: Number.NaN }])).toBe(false)
+    expect(isBarItemList([{ name: 'USA', series: [] }])).toBe(false)
   })
 })
