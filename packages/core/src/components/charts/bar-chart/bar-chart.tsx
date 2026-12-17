@@ -494,7 +494,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   componentDidLoad() {
     this.measure()
     this.warnName(this.getChartName())
-    const categoryAxis = this.orientation === 'horizontal' ? this.yAxis : this.xAxis
+    const categoryAxis = this.horizontal ? this.yAxis : this.xAxis
     if (!categoryAxis && !this.legend && this.parsedItems.length > 1) {
       this.log('Without the category axis and the legend the bars differ by color only. Show one of them.')
     }
@@ -665,7 +665,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   /** The screen point the tooltip of a focused bar hangs on, with the box it keeps clear of. */
   private getCellAnchor(cell: Element): { clientX: number; clientY: number; radius: number } {
     const rect = cell.getBoundingClientRect()
-    if (this.orientation === 'horizontal') {
+    if (this.horizontal) {
       const radius = rect.height / 2 + RING_OFFSET
       return { clientX: Math.max(rect.left, rect.right - rect.height / 2), clientY: rect.top + rect.height / 2, radius }
     }

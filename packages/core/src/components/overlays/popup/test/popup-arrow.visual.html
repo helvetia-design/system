@@ -1,0 +1,81 @@
+<!doctype html>
+<html dir="ltr" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+
+    <style>
+      /* Phone width: popup (256px) plus trigger have to fit beside each other. */
+      main > section {
+        padding: 1.2rem 0;
+      }
+
+      /* Each trigger leaves room on the popup's side, so the popup never flips and its section encloses it. */
+      .stage {
+        display: flex;
+        max-width: 24rem;
+        height: 10rem;
+        justify-content: center;
+        align-items: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <ds-root>
+      <main class="ds-container py-medium">
+        <!-- Arrow: popup below the trigger -->
+        <section data-testid="arrow-bottom">
+          <span>Arrow, placement bottom</span>
+          <div class="stage" style="align-items: flex-start">
+            <ds-button size="sm" data-popup="popup-arrow-bottom">Info</ds-button>
+            <ds-popup id="popup-arrow-bottom" placement="bottom" label="Arrow bottom" arrow>
+              <p>Below the trigger.</p>
+            </ds-popup>
+          </div>
+        </section>
+
+        <!-- Arrow: popup above the trigger -->
+        <section data-testid="arrow-top">
+          <span>Arrow, placement top</span>
+          <div class="stage" style="align-items: flex-end">
+            <ds-button size="sm" data-popup="popup-arrow-top">Info</ds-button>
+            <ds-popup id="popup-arrow-top" placement="top" label="Arrow top" arrow>
+              <p>Above the trigger.</p>
+            </ds-popup>
+          </div>
+        </section>
+
+        <!-- Arrow: popup right of the trigger -->
+        <section data-testid="arrow-right">
+          <span>Arrow, placement right</span>
+          <div class="stage" style="justify-content: flex-start">
+            <ds-button size="sm" data-popup="popup-arrow-right">Info</ds-button>
+            <ds-popup id="popup-arrow-right" placement="right" label="Arrow right" arrow>
+              <p>Right of the trigger.</p>
+            </ds-popup>
+          </div>
+        </section>
+
+        <!-- Arrow: popup left of the trigger -->
+        <section data-testid="arrow-left">
+          <span>Arrow, placement left</span>
+          <div class="stage" style="justify-content: flex-end">
+            <ds-button size="sm" data-popup="popup-arrow-left">Info</ds-button>
+            <ds-popup id="popup-arrow-left" placement="left" label="Arrow left" arrow>
+              <p>Left of the trigger.</p>
+            </ds-popup>
+          </div>
+        </section>
+      </main>
+    </ds-root>
+  </body>
+</html>
