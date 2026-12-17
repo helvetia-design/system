@@ -763,7 +763,7 @@ measurements: # measured 03.12.2026 on the dev server (localhost:4000, radio.vis
   drawnState: default # no state shows the row box (no fill/border on label in any state) — Checkbox precedent (7114:511) draws default; see Notes
   behavior:
     Radio: { width: hug, overflow: wrap } # 600px wrapper → 72.77 (hug); 0px → 72.77 (min = control + gap + longest word); long label in 160px → 160 × 128, slot wraps
-    RadioTile: { width: fill } # host display block, flex 0 0 100% (cols in a group set the basis)
+    RadioTile: { width: fill, overflow: wrap } # host display block, flex 0 0 100% (cols in a group set the basis). 17.12.2026: the 140 `label position=top` variants had `slot` HUG / auto width and did not wrap; now FILL + auto height like the other positions and CheckboxTile (Figma review comment 2048283760)
     note: 'show label=false keeps the 8px gap (empty #slot is still a flex child) → 32 × 48 no-label radio'
   rows:
     - {

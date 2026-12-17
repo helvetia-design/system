@@ -276,6 +276,12 @@ tokens:
       resolved: true,
       modeled: false,
     } # focus ignored
+  - {
+      value: 320,
+      binds: 'CheckboxTile variant root width',
+      bind: false,
+      reason: 'no token: code is display block / flex 0 0 100% (fills its container); 320 is the representation width, designers stretch the instance (same as RadioTile)',
+    }
 
 # No device: section — no breakpoint mixin in the checkbox styles.
 
@@ -304,9 +310,9 @@ measurements: # confirmed by the user 01.12.2026, measured on the dev server (ch
   drawnOption: base
   drawnState: default
   options: [] # no size axis → one column headed `Checkbox`
-  behavior:
-    width: hug # probe: label shrinks to content (72.8 px for "Label"); the tile fills its container
-    overflow: wrap # 240 px wrapper: label text wraps, box stays 24 × 24
+  behavior: # one entry per set, like radio.figma.md
+    Checkbox: { width: hug, overflow: wrap } # probe: label shrinks to content (72.8 px for "Label"); 240 px wrapper: label wraps, box stays 24 × 24
+    CheckboxTile: { width: fill, overflow: wrap } # host display block, flex 0 0 100%, label width 100% (checkbox.host.scss:69-75). Built 17.12.2026 like RadioTile: variant root FIXED 320, `slot` FILL + auto height (Figma review comment 2048283760)
   rows:
     - {
         property: Box size,
