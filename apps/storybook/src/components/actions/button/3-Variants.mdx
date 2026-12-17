@@ -8,6 +8,7 @@ import {
   StoryHeading,
 } from '../../../../.storybook/blocks'
 import * as ButtonStories from './button.stories'
+import * as ButtonGroupStories from './button-group/button-group.stories'
 import { BUTTON_DOC_CONFIG, getButtonTabs } from './button.doc-config'
 
 <Meta title="Components/Actions/Button/Variants/Overview" name="Overview" />
@@ -98,9 +99,17 @@ Use the `.buttons` container to group multiple buttons horizontally. Alignment c
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={ButtonGroupStories.Direction}></StoryHeading>
+
+`ds-button-group` sets the layout with `direction`. The default `auto` stacks the buttons vertically at full width on mobile and places them in a row from tablet up. `row` keeps them horizontal on mobile too, and `column` stacks them at every breakpoint. Resize the viewport to compare. Plain `.ds-buttons` markup has no `auto` mode: it always lays out as a row until you add `.as-col`.
+
+<CanvasWithCodePen of={ButtonGroupStories.Direction} />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={ButtonStories.ButtonGroupAsRow}></StoryHeading>
 
-Use `.as-row` to place buttons in a space-between row layout — ideal for back/next navigation patterns.
+Use `.as-row` to keep buttons in a row, also on mobile — ideal for back/next navigation patterns. Align the row with `.is-left`, `.is-centered` or `.is-right`.
 
 <CanvasWithCodePen of={ButtonStories.ButtonGroupAsRow} />
 
