@@ -86,6 +86,22 @@ Groups work the same with `selection="multiple"`. The value lists the selected r
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={ChoiceListStories.Collapsible}></StoryHeading>
+
+Set `collapsible` on the list and every group heading becomes a button that folds its rows. The group that holds the selected row starts open, or the first group when nothing is selected; set `open` on a group to decide for yourself. Any number of groups can be open. `ds-choice-group` emits `dsToggle` after the user opens or closes it. Keep every row inside a group; a row outside one is not reachable by keyboard.
+
+<CanvasWithCodePen of={ChoiceListStories.Collapsible} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.CollapsibleMultiple}></StoryHeading>
+
+With `selection="multiple"`, a folded heading shows how many of its rows are selected.
+
+<CanvasWithCodePen of={ChoiceListStories.CollapsibleMultiple} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={ChoiceListStories.GroupsNone}></StoryHeading>
 
 With `selection="none"` each group is a list item that holds its own nested list.

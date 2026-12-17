@@ -1,6 +1,9 @@
 @use '../../../../reset';
 @use '../../../../surface';
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../choice-list.mixin' as choice;
+@use '../../accordion/accordion.mixin' as accordion;
+@use '../../../../vars' as vars;
 
 /**
  * Variables
@@ -22,6 +25,11 @@
 
 @include choice.group-vars(':host');
 @include choice.group-style(':host', '#heading');
+@include accordion.animation();
+
+:host {
+  @include vars.focus(choice-group);
+}
 
 :host {
   display: block;
@@ -35,10 +43,50 @@
   padding: 0;
 }
 
+// Collapsible: the heading is a button over the rows
+@include choice.group-style(':host', '#toggle');
+
+:host #toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--_choice-group-px);
+  width: 100%;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+  // Same size as a row below the desktop breakpoint
+  @include touch {
+    min-height: var(--ds-choice-item-size-min-height-touch);
+  }
+
+  &:focus-visible {
+    @include vars.focus-styles(choice-group);
+  }
+
+  #count {
+    font-weight: normal;
+    white-space: nowrap;
+  }
+
+  .separator {
+    @include visually-hidden();
+  }
+
+  #marker {
+    flex: none;
+    margin-inline-start: auto;
+  }
+}
+
+:host([open]) #marker {
+  transform: rotate(180deg);
+}
+
 // The `inverted` prop and a dark surface
 @include surface.host-inverted {
   --mod-choice-group-background: var(--ds-choice-group-inverted-background);
   --mod-choice-group-color: var(--ds-choice-group-inverted-color-text);
+  --mod-choice-group-focus: var(--ds-alias-interaction-focus-color-inverted);
 }
 
 @media (forced-colors: active) {

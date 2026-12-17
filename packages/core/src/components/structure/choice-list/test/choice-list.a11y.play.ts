@@ -17,6 +17,16 @@ const GROUPS = `
   </ds-choice-group>
 `
 
+const FOLDS = `
+  <ds-choice-group label="Fruit">
+    <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+    <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+  </ds-choice-group>
+  <ds-choice-group label="Vegetables">
+    <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+  </ds-choice-group>
+`
+
 const list = (attrs: string, rows = ROWS) => `<ds-choice-list accessible-name="Cover" ${attrs}>${rows}</ds-choice-list>`
 
 test.describe('axe', () => {
@@ -40,6 +50,15 @@ test.describe('axe', () => {
     'groups, none': list(
       '',
       GROUPS.replace('value="top" label="Ungrouped"', 'value="top" label="Ungrouped" href="#t"'),
+    ),
+    'collapsible, single': list('collapsible selection="single" value="apple"', FOLDS),
+    'collapsible, multiple, all open': list(
+      'collapsible selection="multiple" value="apple,carrot"',
+      FOLDS.replace('label="Vegetables"', 'label="Vegetables" open'),
+    ),
+    'collapsible, none': list(
+      'collapsible',
+      FOLDS.replace(/ value="\w+"/g, '').replace(/label="(Apple|Banana|Carrot)"/g, 'label="$1" href="#x"'),
     ),
     'start and end slots': list(
       'selection="single" value="a"',
@@ -144,5 +163,37 @@ test.describe('group semantics', () => {
     await page.mount(list('selection="single"', GROUPS))
     await expect(page.locator('ds-choice-item[value="carrot"]')).toHaveAttribute('aria-disabled', 'true')
     await expect(page.locator('ds-choice-item[value="carrot"]')).not.toHaveAttribute('tabindex', /.*/)
+  })
+})
+
+test.describe('collapsible semantics', () => {
+  test('inverted on a dark surface', async ({ page, a11y }) => {
+    await page.mount(
+      `<div class="s-bg-inverted">${list('collapsible inverted selection="single" value="apple"', FOLDS)}</div>`,
+    )
+    await a11y('ds-choice-list')
+  })
+
+  test('the heading is a button that names the group and reports its state', async ({ page }) => {
+    await page.mount(list('collapsible selection="single"', FOLDS))
+    await expect(page.getByRole('button', { name: 'Fruit', expanded: true })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Vegetables', expanded: false })).toHaveCount(1)
+    await expect(page.getByRole('group', { name: 'Cover' })).toHaveCount(1)
+  })
+
+  test('a folded group exposes no options', async ({ page }) => {
+    await page.mount(list('collapsible selection="single"', FOLDS))
+    await expect(page.getByRole('option')).toHaveCount(2)
+  })
+
+  test('the heading button is at least 24 by 24 px', async ({ page }) => {
+    await page.mount(list('collapsible selection="single"', FOLDS))
+    await expectMinTargetSize(page.locator('ds-choice-group #toggle').first())
+  })
+
+  test('the focused heading passes axe', async ({ page, a11y }) => {
+    await page.mount(list('collapsible selection="single"', FOLDS))
+    await page.locator('ds-choice-group #toggle').first().focus()
+    await a11y('ds-choice-list')
   })
 })

@@ -105,6 +105,16 @@ export const GroupsMultiple = Story({
 })
 GroupsMultiple.storyName = '🧩 Groups, Multiple'
 
+export const Collapsible = Story({
+  args: { accessibleName: 'Food', selection: 'single', value: 'banana', collapsible: true, slot: food },
+})
+Collapsible.storyName = '🧩 Collapsible Groups'
+
+export const CollapsibleMultiple = Story({
+  args: { accessibleName: 'Food', selection: 'multiple', value: 'apple,leek', collapsible: true, slot: food },
+})
+CollapsibleMultiple.storyName = '🧩 Collapsible Groups, Multiple'
+
 export const GroupsNone = Story({
   args: {
     accessibleName: 'Service',

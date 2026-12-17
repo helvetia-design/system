@@ -85,6 +85,16 @@ import { CHOICE_LIST_DOC_CONFIG, getChoiceListTabs } from './choice-list.doc-con
         </p>
       ),
     },
+    {
+      type: 'do',
+      title: 'Do keep every row inside a group when the list is collapsible',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          In a collapsible list each open group is its own listbox with one tab stop, and the arrow keys stay inside
+          it. The heading is a button that reports <code>aria-expanded</code>. A row outside a group gets no tab stop.
+        </p>
+      ),
+    },
   ]}
 />
 

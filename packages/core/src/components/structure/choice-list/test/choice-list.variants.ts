@@ -15,6 +15,10 @@ export const HOST_VARIANTS = [
   'groups-multiple',
   'groups-none',
   'groups-inverted',
+  'collapsible',
+  'collapsible-multiple',
+  'collapsible-none',
+  'collapsible-inverted',
   'inverted',
   'stress',
 ] as const

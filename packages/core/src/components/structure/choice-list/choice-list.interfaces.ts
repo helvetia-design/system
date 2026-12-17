@@ -6,3 +6,6 @@ export type ChoiceListIndicator = (typeof CHOICE_LIST_INDICATORS)[number]
 
 /** The selected value: a string for `single`, an array of strings for `multiple`. */
 export type ChoiceListChangeDetail = string | string[]
+
+/** Detail of `dsToggle` on a `ds-choice-group`. */
+export type ChoiceGroupToggleDetail = { open: boolean }

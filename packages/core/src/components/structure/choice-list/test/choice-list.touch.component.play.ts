@@ -96,4 +96,28 @@ test.describe('touch', () => {
     await list.item('a').tap()
     await list.assertSelected('a')
   })
+
+  const collapsible = `
+    <ds-choice-list accessible-name="Letters" collapsible selection="single">
+      <ds-choice-group label="One" id="one"><ds-choice-item value="a" label="Alpha"></ds-choice-item></ds-choice-group>
+      <ds-choice-group label="Two" id="two"><ds-choice-item value="b" label="Beta"></ds-choice-item></ds-choice-group>
+    </ds-choice-list>
+  `
+
+  test('a tap on a group heading toggles it', { tag: '@touch' }, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await page.mount(collapsible)
+    const heading = page.locator('#two').locator('#toggle')
+    await heading.tap()
+    await expect(heading).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('ds-choice-item[value="b"]')).toBeVisible()
+  })
+
+  test('group headings are 48px high below desktop and full width', async ({ page }) => {
+    await page.mount(collapsible)
+    const box = async () => (await page.locator('#one').locator('#toggle').boundingBox())!
+    await page.setViewportSize({ width: 800, height: 800 })
+    await expect.poll(async () => Math.round((await box()).height)).toBe(48)
+    expect(Math.round((await box()).width)).toBe(Math.round((await page.locator('#one').boundingBox())!.width))
+  })
 })

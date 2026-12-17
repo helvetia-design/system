@@ -210,7 +210,7 @@
         <span>Groups, multiple</span>
 
         <ds-choice-list accessible-name="Groups, multiple" selection="multiple" value="apple,leek">
-          <ds-choice-group label="Fruit">
+          <ds-choice-group label="Fruit" open="false">
             <ds-choice-item value="apple" label="Apple"></ds-choice-item>
             <ds-choice-item value="banana" label="Banana"></ds-choice-item>
           </ds-choice-group>
@@ -250,6 +250,66 @@
       </section>
 
       <!-- Stress: long, short, wrapping, empty, non-Latin -->
+      <!-- Collapsible groups: the heading is a button -->
+      <section data-testid="collapsible">
+        <span>Collapsible, single: the group with the selection is open</span>
+
+        <ds-choice-list accessible-name="Collapsible" collapsible selection="single" value="banana">
+          <ds-choice-group label="Fruit">
+            <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+            <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Vegetables">
+            <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+            <ds-choice-item value="leek" label="Leek"></ds-choice-item>
+          </ds-choice-group>
+        </ds-choice-list>
+      </section>
+
+      <section data-testid="collapsible-multiple">
+        <span>Collapsible, multiple: count on the folded heading, one group open</span>
+
+        <ds-choice-list accessible-name="Collapsible, multiple" collapsible selection="multiple" value="apple,leek">
+          <ds-choice-group label="Fruit">
+            <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+            <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Vegetables" open>
+            <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+            <ds-choice-item value="leek" label="Leek"></ds-choice-item>
+          </ds-choice-group>
+        </ds-choice-list>
+      </section>
+
+      <section data-testid="collapsible-none">
+        <span>Collapsible, none</span>
+
+        <ds-choice-list accessible-name="Collapsible, none" collapsible selection="none">
+          <ds-choice-group label="Fruit">
+            <ds-choice-item label="Apple" href="#apple"></ds-choice-item>
+            <ds-choice-item label="Banana" href="#banana"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Vegetables">
+            <ds-choice-item label="Carrot" href="#carrot"></ds-choice-item>
+          </ds-choice-group>
+        </ds-choice-list>
+      </section>
+
+      <section data-testid="collapsible-inverted" class="s-bg-inverted">
+        <span>Collapsible, inverted</span>
+
+        <ds-choice-list accessible-name="Collapsible, inverted" collapsible inverted selection="single" value="banana">
+          <ds-choice-group label="Fruit">
+            <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+            <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Vegetables">
+            <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+            <ds-choice-item value="leek" label="Leek"></ds-choice-item>
+          </ds-choice-group>
+        </ds-choice-list>
+      </section>
+
       <section data-testid="stress">
         <span>Stress</span>
 
@@ -272,6 +332,21 @@
           <ds-choice-item value="i" label="Row with a long label and a badge that must not shrink">
             <ds-badge slot="end" size="xs" value="1284"></ds-badge>
           </ds-choice-item>
+        </ds-choice-list>
+
+        <span>Collapsible, long headings</span>
+        <ds-choice-list accessible-name="Stress collapsible" collapsible selection="multiple" value="a,b">
+          <ds-choice-group label="Kfz-Haftpflichtversicherungsbeitragsrückerstattungsbescheinigung" open="false">
+            <ds-choice-item value="a" label="Alpha"></ds-choice-item>
+            <ds-choice-item value="b" label="Beta"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group
+            label="A heading long enough to wrap onto several lines beside the count and the marker"
+            open="false"
+          >
+            <ds-choice-item value="c" label="Gamma"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Empty group" open></ds-choice-group>
         </ds-choice-list>
 
         <span>Empty, one item, many items</span>
