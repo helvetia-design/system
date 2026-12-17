@@ -6995,11 +6995,11 @@
         "Page": {
           "$type": "dimension",
           "$value": "{🌐 Global.📏 Dimension.Space.16}",
-          "$description": "Inline padding of the page container, fluid 16→64 px.",
+          "$description": "Inline padding of the page container, fluid 16→96 px.",
           "$extensions": {
             "com.helvetia.fluid": {
               "min": "{🌐 Global.📏 Dimension.Space.16}",
-              "max": "{🌐 Global.📏 Dimension.Space.64}",
+              "max": "{🌐 Global.📏 Dimension.Space.96}",
               "step": {
                 "value": 4,
                 "unit": "px"
@@ -7008,7 +7008,7 @@
             "com.helvetia.responsive": {
               "mobile": "{🌐 Global.📏 Dimension.Space.16}",
               "tablet": "{🌐 Global.📏 Dimension.Space.32}",
-              "desktop": "{🌐 Global.📏 Dimension.Space.64}"
+              "desktop": "{🌐 Global.📏 Dimension.Space.96}"
             },
             "com.figma.scopes": [
               "ALL_SCOPES"
