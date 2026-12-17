@@ -13,7 +13,7 @@ repair loop).** Read those; this skill is the contract.
 
 Load `figma-use` once, before the first `use_figma` call (skip if already loaded this run).
 
-**Isolated run:** dispatched by `ds-figma` (`figma review`) or as a `figma drift` dispatch, this
+**Isolated run:** dispatched by `ds-figma` (`figma review`, Drift mode included), this
 skill has no human to ask. Every stop follows `ds-figma-build/SKILL.md` → "Isolated run"; a
 `blocked` verdict or failures left after 3 repairs end the dispatch with the blocker.
 
@@ -95,30 +95,41 @@ build step or `ds-tokens-manage`. Report it; do not "fix" Figma to match a bug.
 
 ## Drift mode
 
-A `figma drift` dispatch (`ds-fix`, `ds-feature`, `ds-deprecate`) comes after a code change to a
-component that is already in Figma. Run [Read both sides](#read-both-sides) and [Check](#check),
+The dispatch says `drift`: the **figma review** of a `ds-figma` update run (`ds-figma/REFERENCE.md`
+→ Update run). The code of a component already in Figma changed, and code playbooks never touch
+Figma. Run [Read both sides](#read-both-sides) and [Check](#check),
 then classify every finding by what changed in code, and handle each class as below — not with
 the plain [Repair](#repair) loop.
 
 | Drift                                               | Handling                                                                                                                                                                    |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Option or prop **removed**, or marked `@deprecated` | Delete nothing yet. Hand back "needs figma removal" with the variants and mapping rows it would drop. Only a dispatch that says `removals approved` deletes them: see below |
-| Option or prop **added**                            | Build nothing. Hand back "needs figma build" with the new values and their tokens; `ds-figma-map` updates the mapping file in that run                                      |
+| Option or prop **added**                            | **figma build** (Update mode) added it earlier in this run: check it like any other variant. Still missing → build nothing, hand back "needs figma build" with the values   |
 | Token **renamed**                                   | Repair in place: rebind to the new variable (imported by key per `ds-figma-map` → "Resolve tokens"), update the `tokens:` row                                               |
 | Anything else                                       | The normal [Repair](#repair) loop                                                                                                                                           |
 
 **Removing needs the human's approval.** A deleted variant breaks every instance designers placed,
-and the value may still ship in code. The first drift dispatch runs before the playbook's last
-gate, so it only reports. After the gate the playbook dispatches `figma drift <name>` again with
-`removals approved`; that dispatch deletes the listed variants and re-lays out the grid, labels and
-dividers (`PHASE-3-BUILD-SET.md` → "Labeled component set").
+and the value may still ship in code. The plan lists the removals;
+`ds-figma`'s grouping gate approves them, and only then does the review dispatch say
+`removals approved: <the list>`. Without those words it only reports, and it deletes nothing that
+is not in the list. With them it deletes what is listed — the variants of an option, or for a
+boolean, text or instance-swap prop the component property with the layer bound to it — and
+re-lays out the grid, labels and dividers (`PHASE-3-BUILD-SET.md` → "Labeled component set").
 
 **It is the one exception to `PHASE-5-REPAIR.md`'s "never delete nodes, never edit the
-mapping file" rule**, and it holds only in an approved drift dispatch, only for a removed or `@deprecated`
+mapping file" rule**, and it holds only in an approved Drift mode dispatch, only for a removed or `@deprecated`
 option or prop: a deprecated value leaves Figma at deprecation, so new designs stop using it. Change
-the mapping file through `ds-figma-map`'s rules: drop the value from `figmaOptions`, keep it in
-`options` with a `note: '@deprecated <version>, removed from Figma'`, and mark a deprecated prop
-`figmaPropertyType: deprecated`. Then the check scripts expect it absent:
+the mapping file through `ds-figma-map`'s rules:
+
+- A `@deprecated` value code still has: drop it from `figmaOptions` and keep it in `options` with
+  a `note: '@deprecated <version>, removed from Figma'`. A row without `figmaOptions` gets one
+  first (`options` minus the value) — without it the scripts read `options` as what Figma shows.
+- A value code no longer has: drop it from `options` and `figmaOptions` both. One that left Figma
+  at deprecation may linger in `options`; `check-mapping-coverage.mjs` passes it, and the next
+  update run drops it.
+- A deprecated prop: `figmaPropertyType: deprecated`. A prop code no longer has: delete its row.
+
+Then the check scripts expect it absent:
 `check-mapping-coverage.mjs` passes a `@deprecated` prop that has no mapping row, a `deprecated`
 or an `excluded` row (any other row fails `@deprecated props absent`), and `figma-check-set.mjs` checks options against `figmaOptions`. Re-run the
 Variations, Anatomy and Measurements checks (5e, 6f): a deleted variant can leave an instance there
@@ -129,5 +140,5 @@ without its main component — fix it on the doc frame, or hand it to `ds-figma-
 - `<name>.figma-validation.md` with the verdict and repair log
 - Code-side findings, routed by owner
 - Unresolved failures after 3 iterations
-- Drift mode: every drift with its class and what was done; "needs figma removal" and "needs figma build" items for the
-  playbook
+- Drift mode: every drift with its class and what was done; "needs figma removal" (not approved in
+  the dispatch) and "needs figma build" (still missing after the build) items for the playbook

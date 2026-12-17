@@ -1,4 +1,4 @@
-import { Element, Component, Method, h, Host, Prop, State } from '@stencil/core'
+import { Element, Component, Method, h, Host, Prop, State, Watch } from '@stencil/core'
 import {
   raf,
   wait,
@@ -53,7 +53,7 @@ export class AlertContainer implements DsComponentInterface {
    */
 
   /**
-   * If `true`, alerts animate in and out.
+   * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
    */
   @Prop()
   @Type('boolean')
@@ -73,6 +73,23 @@ export class AlertContainer implements DsComponentInterface {
   @Required()
   @OneOf(ALERT_TYPES)
   readonly type: AlertType = 'toast'
+
+  private warnedDeprecations = new Set<string>()
+
+  @Watch('animated')
+  animatedChanged() {
+    if (this.animated) this.warnDeprecatedProp('animated')
+  }
+
+  componentWillLoad() {
+    this.animatedChanged()
+  }
+
+  private warnDeprecatedProp(prop: string) {
+    if (this.warnedDeprecations.has(prop)) return
+    this.warnedDeprecations.add(prop)
+    console.warn(`[ds-alert-container] \`${prop}\` is deprecated and has no effect. Removed in 1.0.0.`)
+  }
 
   /**
    * PUBLIC METHODS
@@ -148,29 +165,13 @@ export class AlertContainer implements DsComponentInterface {
   }
 
   private getDuration(alert: Alert): number | 'infinite' {
-    let duration: number | 'infinite' = 4000
     // danger and actionable toasts never auto-close: errors must not vanish, an action needs time
-    if (this.type === 'toast' && (alert.color === 'danger' || hasValue(alert.action))) {
-      duration = 'infinite'
-    } else if (alert.duration === 'infinite' || alert.duration === 0) {
-      duration = 'infinite'
-    } else if (alert.duration === undefined) {
-      //
-      // Toasts
-      if (this.type === 'toast') {
-        if (alert.color === 'warning') {
-          duration = 5000
-        }
-      }
-      //
-      // Snackbars
-      else {
-        duration = 'infinite'
-      }
-    } else {
-      duration = alert.duration
-    }
-    return duration
+    if (this.type === 'toast' && (alert.color === 'danger' || hasValue(alert.action))) return 'infinite'
+    if (alert.duration === 'infinite' || alert.duration === 0) return 'infinite'
+    if (alert.duration !== undefined) return alert.duration
+    if (this.type === 'snackbar') return 'infinite'
+    if (alert.color === 'warning') return 5000
+    return 4000
   }
 
   private present(alert: AlertComponent): void {
@@ -221,7 +222,7 @@ export class AlertContainer implements DsComponentInterface {
               heading={alert.heading}
               headingLevel={alert.headingLevel}
               message={alert.message}
-              color={alert.color as any}
+              color={alert.color}
               duration={alert.duration}
               closable={alert.closable}
               closeHandler={() => alert.closeHandler?.(alert.alertId)}

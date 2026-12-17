@@ -3,12 +3,14 @@ import {
   DsPopup,
   expect,
   mountAnimated,
+  recordMotion,
   resolvedToken,
   test,
   FRAME_SLACK,
   timeEvent,
   type DsPage,
 } from '@helvetia-design/playwright'
+import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
   test('should render ds-popup closed by default', async ({ page }) => {
@@ -78,7 +80,7 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.getElementById('popup') as any).present())
 
-    expect(willPresent).toHaveReceivedEventTimes(1)
+    await expect(willPresent).toHaveReceivedEventTimes(1)
     await expect.poll(() => didPresent.length).toBe(1)
   })
 
@@ -96,8 +98,8 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.getElementById('popup') as any).dismiss())
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
   })
 
   test('should render close button when closable=true', async ({ page }) => {
@@ -534,6 +536,30 @@ test.describe('component', () => {
     await dsPopup.assertToBeClosed()
     await expect(page.getByRole('button', { name: 'Open' })).toBeFocused()
   })
+
+  // The trigger is usually a ds-button, whose native control sits in its shadow root: focus must
+  // still come back to it, so Enter reopens the popup.
+  for (const attrs of ['closable', 'closable trap-focus', 'closable backdrop']) {
+    test(`should return focus to a ds-button trigger on Escape (${attrs})`, async ({ page }) => {
+      await page.mount(`
+        <ds-button data-popup="popup">Open</ds-button>
+        <ds-popup id="popup" label="Popup" ${attrs}><button>Inside</button></ds-popup>
+      `)
+      const dsPopup = new DsPopup(page.locator('ds-popup'))
+      const trigger = page.getByRole('button', { name: 'Open' })
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      await dsPopup.assertToBeOpen()
+      await expect(page.getByRole('button', { name: 'Inside' })).toBeFocused()
+
+      await page.keyboard.press('Escape')
+
+      await dsPopup.assertToBeClosed()
+      await expect(trigger).toBeFocused()
+      await page.keyboard.press('Enter')
+      await dsPopup.assertToBeOpen()
+    })
+  }
 })
 
 test.describe('accessible name', () => {
@@ -592,6 +618,125 @@ test.describe('accessible name', () => {
   })
 })
 
+describeTransitionFailure({
+  tag: 'popup',
+  markup: `
+    <ds-button id="trigger">Open</ds-button>
+    <ds-popup id="popup" label="Popup"><p>Content</p></ds-popup>
+  `,
+  cause: 'positioning throws',
+  breakOpen: page =>
+    page.evaluate(() => {
+      const trigger = document.getElementById('trigger') as HTMLElement
+      trigger.getBoundingClientRect = () => {
+        throw new Error('positioning failed')
+      }
+      ;(document.getElementById('popup') as any).trigger = trigger
+    }),
+  afterFailure: page => expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'false'),
+})
+
+const removeWhilePositioning = async (page: DsPage) => {
+  await page.mount(`
+    <button id="trigger">Open</button>
+    <ds-popup id="other" label="Other" closable><p>Other</p></ds-popup>
+    <ds-popup id="popup" label="Popup"><p>Content</p></ds-popup>
+  `)
+  await page.waitForFunction(() => (window as any).dsAppReady)
+  await page.evaluate(() => (document.getElementById('other') as HTMLDsPopupElement).present())
+  await new DsPopup(page.locator('#other')).assertToBeOpen()
+  await page.evaluate(() => {
+    const popup = document.getElementById('popup') as HTMLDsPopupElement
+    const trigger = document.getElementById('trigger') as HTMLElement
+    const original = trigger.getBoundingClientRect.bind(trigger)
+    let removed = false
+    trigger.getBoundingClientRect = () => {
+      if (!removed) {
+        removed = true
+        ;(window as any).__removedPopup = popup
+        popup.remove()
+      }
+      return original()
+    }
+    popup.trigger = trigger
+    void popup.present()
+  })
+  await expect(page.locator('#popup')).toHaveCount(0)
+  await page.waitForChanges()
+}
+
+test.describe('disconnect during open', () => {
+  test('should not leave a detached popup in the Escape stack', async ({ page }) => {
+    await page.mount(`
+      <ds-button id="trigger">Open</ds-button>
+      <ds-popup id="first" closable><p>First</p></ds-popup>
+      <ds-popup id="second" closable><p>Second</p></ds-popup>
+    `)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    const second = new DsPopup(page.locator('#second'))
+    await page.evaluate(() => (document.getElementById('second') as any).present())
+    await second.assertToBeOpen()
+
+    await page.evaluate(() => {
+      const first = document.getElementById('first') as any
+      first.trigger = document.getElementById('trigger')
+      first.open = true
+      first.remove()
+    })
+    await page.waitForChanges()
+    await page.keyboard.press('Escape')
+
+    await second.assertToBeClosed()
+  })
+
+  test('should not open or touch the trigger when removed while positioning', async ({ page }) => {
+    await removeWhilePositioning(page)
+
+    await expect(page.locator('#trigger')).not.toHaveAttribute('aria-expanded')
+    await page.keyboard.press('Escape')
+
+    await new DsPopup(page.locator('#other')).assertToBeClosed()
+  })
+
+  test('should not emit dsDidPresent when removed during the open animation', async ({ page }) => {
+    await mountAnimated(
+      page,
+      `<ds-popup id="popup" label="Popup" style="--ds-alias-motion-duration-base: 600ms"><p>Content</p></ds-popup>`,
+    )
+
+    const presented = await page.locator('#popup').evaluate(async (el: HTMLDsPopupElement) => {
+      let count = 0
+      el.addEventListener('dsDidPresent', () => count++)
+      void el.present()
+      await new Promise(resolve => setTimeout(resolve, 300))
+      el.remove()
+      await new Promise(resolve => setTimeout(resolve, 600))
+      return count
+    })
+
+    expect(presented).toBe(0)
+  })
+
+  test('should open when removed during open and appended again later', async ({ page }) => {
+    await removeWhilePositioning(page)
+    const popup = new DsPopup(page.locator('#popup'))
+
+    await page.evaluate(() => document.body.append((window as any).__removedPopup as HTMLElement))
+
+    await popup.assertToBeOpen()
+    await expect(popup.panel).toBeVisible()
+    await expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
+describeAnimatedDismiss({
+  tag: 'popup',
+  markup: `<ds-popup id="popup" label="Popup" open><p>Content</p></ds-popup>`,
+  PageObject: DsPopup,
+  nativeDialog: false,
+  step: 'base',
+})
+
 // Focus waits for the effective base token, including the reduced-motion switch in the token CSS.
 // A long override proves the token is read; under reduce the resolved token proves the cap.
 test.describe('motion', () => {
@@ -636,5 +781,187 @@ test.describe('motion', () => {
     expect(r.focusInside).toBe(true)
     expect(r.dismiss).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(r.focusReturned).toBe(true)
+  })
+})
+
+test.describe('group', () => {
+  const present = (page: DsPage, id: string) =>
+    page.evaluate(popupId => (document.getElementById(popupId) as HTMLDsPopupElement).present(), id)
+
+  const mountGroup = (page: DsPage, groupFirst = 'g', groupSecond = 'g') =>
+    page.mount(`
+      <div id="target"></div>
+      <ds-popup id="first" label="First" group="${groupFirst}"><p>First</p></ds-popup>
+      <ds-popup id="second" label="Second" group="${groupSecond}"><p>Second</p></ds-popup>
+    `)
+
+  test('should close the open popup of the same group when another one opens', async ({ page }) => {
+    await mountGroup(page)
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeClosed()
+  })
+
+  test('should keep popups of different groups open', async ({ page }) => {
+    await mountGroup(page, 'a', 'b')
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeOpen()
+  })
+
+  test('should no longer dismiss a popup that was removed from the DOM', async ({ page }) => {
+    const errors: Error[] = []
+    page.on('pageerror', error => errors.push(error))
+    await mountGroup(page)
+    const second = new DsPopup(page.locator('#second'))
+    await present(page, 'first')
+    await expect(page.locator('#first')).toHaveClass(/\bis-open\b/)
+
+    await page.evaluate(() => {
+      const first = document.getElementById('first')!
+      ;(window as any).firstDismissCount = 0
+      first.addEventListener('dsWillDismiss', () => (window as any).firstDismissCount++)
+      first.remove()
+    })
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    expect(await page.evaluate(() => (window as any).firstDismissCount)).toBe(0)
+    expect(errors).toEqual([])
+  })
+
+  test('should re-register a popup that was moved in the DOM', async ({ page }) => {
+    await mountGroup(page)
+    const first = new DsPopup(page.locator('#first'))
+    const second = new DsPopup(page.locator('#second'))
+    await page.evaluate(() => document.getElementById('target')!.append(document.getElementById('first')!))
+
+    await present(page, 'first')
+    await first.assertToBeOpen()
+    await present(page, 'second')
+
+    await second.assertToBeOpen()
+    await first.assertToBeClosed()
+  })
+})
+
+// floating-ui needs a number, so the default is read from the token and converted to px.
+test.describe('offset', () => {
+  const openWith = async (page: DsPage, popupAttrs = '') => {
+    await page.mount(`
+      <div style="padding: 200px">
+        <button id="trigger" data-popup="popup">Open</button>
+        <ds-popup id="popup" label="Popup" placement="bottom" ${popupAttrs}><p>Content</p></ds-popup>
+      </div>
+    `)
+    const popup = new DsPopup(page.locator('ds-popup'))
+    await page.locator('#trigger').click()
+    await popup.assertToBeOpen()
+    return popup
+  }
+
+  const gap = async (page: DsPage, popup: DsPopup) => {
+    const trigger = (await page.locator('#trigger').boundingBox())!
+    const panel = (await popup.panel.boundingBox())!
+    return Math.round(panel.y - (trigger.y + trigger.height))
+  }
+
+  test('should space the panel by the --ds-popup-offset token by default', async ({ page }) => {
+    const popup = await openWith(page, 'style="--ds-popup-offset: 1.5rem"')
+    expect(await gap(page, popup)).toBe(24)
+  })
+
+  test('should keep the default distance of 8px', async ({ page }) => {
+    const popup = await openWith(page)
+    expect(await gap(page, popup)).toBe(8)
+  })
+
+  test('should let an explicit offset win over the token, including 0', async ({ page }) => {
+    const popup = await openWith(page, 'offset="0" style="--ds-popup-offset: 1.5rem"')
+    expect(await gap(page, popup)).toBe(0)
+  })
+})
+
+// A missing or misplaced arrow stays below the pixel tolerance of the visual tests, so its box is checked here.
+test.describe('arrow', () => {
+  const center = (box: { x: number; y: number; width: number; height: number }) => ({
+    x: box.x + box.width / 2,
+    y: box.y + box.height / 2,
+  })
+
+  const CASES = [
+    { placement: 'bottom', across: 'y', along: 'x' },
+    { placement: 'top', across: 'y', along: 'x' },
+    { placement: 'right', across: 'x', along: 'y' },
+    { placement: 'left', across: 'x', along: 'y' },
+  ] as const
+
+  for (const { placement, across, along } of CASES) {
+    test(`should show the arrow on the panel edge facing the trigger (${placement})`, async ({ page }) => {
+      await page.mount(`
+        <div style="display: grid; place-items: center; height: 500px">
+          <button id="trigger" data-popup="popup">Open</button>
+          <ds-popup id="popup" label="Popup" placement="${placement}" arrow style="--popup-min-width: 0"><p>Info</p></ds-popup>
+        </div>
+      `)
+      const popup = new DsPopup(page.locator('ds-popup'))
+      await page.locator('#trigger').click()
+      await popup.assertToBeOpen()
+      await expect(popup.panel).toHaveAttribute('data-placement', placement)
+
+      const arrow = popup.el.locator('[part="arrow"]')
+      await expect(arrow).toBeVisible()
+      const panelColor = await popup.panel.evaluate(el => getComputedStyle(el).backgroundColor)
+      await expect(arrow).toHaveCSS('background-color', panelColor)
+
+      const trigger = center((await page.locator('#trigger').boundingBox())!)
+      const tip = center((await arrow.boundingBox())!)
+      const panel = (await popup.panel.boundingBox())!
+      const edge = { bottom: panel.y, top: panel.y + panel.height, right: panel.x, left: panel.x + panel.width }
+
+      expect(Math.abs(tip[across] - edge[placement])).toBeLessThanOrEqual(1)
+      expect(Math.abs(tip[along] - trigger[along])).toBeLessThanOrEqual(1)
+    })
+  }
+
+  test('should not render an arrow by default', async ({ page }) => {
+    await page.mount(`<ds-popup id="popup" label="Popup"><p>Info</p></ds-popup>`)
+    await expect(page.locator('ds-popup [part="arrow"]')).toHaveCount(0)
+  })
+})
+
+// The test fixture turns component animation off; mountAnimated turns it on.
+test.describe('backdrop fade', () => {
+  const markup = `<button id="trigger" data-popup="popup">Open</button>
+    <ds-popup id="popup" label="Popup" backdrop closable><p>Content</p></ds-popup>`
+
+  test('should not fade the backdrop when animation is off', async ({ page }) => {
+    await page.mount(markup)
+    await expect(page.locator('ds-popup [part="backdrop"]')).toHaveCSS('transition-duration', '0s')
+  })
+
+  test('should fade the backdrop in and out when animation is on', async ({ page }) => {
+    await mountAnimated(page, markup)
+    const popup = new DsPopup(page.locator('ds-popup'))
+    const opening = recordMotion(page, 600)
+    await page.locator('#trigger').click()
+    await popup.assertToBeOpen()
+    expect(await opening).toContain('opacity')
+    const closing = recordMotion(page, 600)
+    await page.keyboard.press('Escape')
+    await popup.assertToBeClosed()
+    expect(await closing).toContain('opacity')
   })
 })

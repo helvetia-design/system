@@ -33,8 +33,8 @@ test.describe('component', () => {
 
     await dsTooltip.el.evaluate((el: any) => el.present())
 
-    expect(willSpy).toHaveReceivedEventTimes(1)
-    expect(didSpy).toHaveReceivedEventTimes(1)
+    await expect(willSpy).toHaveReceivedEventTimes(1)
+    await expect(didSpy).toHaveReceivedEventTimes(1)
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false')
   })
 
@@ -47,8 +47,8 @@ test.describe('component', () => {
 
     await dsTooltip.el.evaluate((el: any) => el.dismiss())
 
-    expect(willSpy).toHaveReceivedEventTimes(1)
-    expect(didSpy).toHaveReceivedEventTimes(1)
+    await expect(willSpy).toHaveReceivedEventTimes(1)
+    await expect(didSpy).toHaveReceivedEventTimes(1)
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
   })
 
@@ -90,7 +90,7 @@ test.describe('component', () => {
     await page.waitForTimeout(700)
 
     await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
-    expect(willSpy).toHaveReceivedEventTimes(0)
+    await expect(willSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should present instantly on keyboard focus', async ({ page }) => {
@@ -187,7 +187,7 @@ test.describe('component', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout -- proving a delayed dismiss does not fire needs elapsed time
     await page.waitForTimeout(300)
 
-    expect(willSpy).toHaveReceivedEventTimes(1)
+    await expect(willSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should wrap long content and stay within a narrow viewport', async ({ page }) => {
@@ -206,6 +206,33 @@ test.describe('component', () => {
       expect(box.x + box.width).toBeLessThanOrEqual(320)
       expect(box.height).toBeGreaterThan(60)
     }).toPass()
+  })
+
+  test('should not react to its former trigger after it was removed', async ({ page }) => {
+    const trigger = page.locator('#my-trigger')
+    await page.evaluate(() => {
+      const w = window as unknown as { __oldTooltip: HTMLElement; __oldEvents: number }
+      w.__oldTooltip = document.querySelector('ds-tooltip')!
+      w.__oldEvents = 0
+      w.__oldTooltip.addEventListener('dsWillAnimate', () => w.__oldEvents++)
+      w.__oldTooltip.remove()
+      const fresh = document.createElement('ds-tooltip')
+      fresh.setAttribute('reference', 'my-trigger')
+      fresh.textContent = 'Fresh tooltip'
+      document.body.append(fresh)
+    })
+
+    await trigger.hover()
+    await trigger.focus()
+    // eslint-disable-next-line playwright/no-wait-for-timeout -- proving a delayed present never happens needs elapsed time
+    await page.waitForTimeout(700)
+
+    const old = await page.evaluate(() => {
+      const w = window as unknown as { __oldTooltip: HTMLElement; __oldEvents: number }
+      return { hidden: w.__oldTooltip.getAttribute('aria-hidden'), events: w.__oldEvents }
+    })
+    expect(old).toEqual({ hidden: 'true', events: 0 })
+    await expect(page.locator('ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
   })
 
   test('should stop the previous position tracker before starting a new one on hover then focus', async ({ page }) => {
@@ -239,23 +266,101 @@ test.describe('component', () => {
     // so the net number of listeners left on window stays the same.
     expect(deltaAfterFocus).toBe(deltaAfterHover)
   })
+})
 
-  test('should remove its trigger listeners on disconnect', async ({ page }) => {
-    const removedListenerTypes = await page.evaluate(() => {
-      const trigger = document.querySelector('#my-trigger') as HTMLElement
-      const calls: string[] = []
-      const originalRemoveEventListener = trigger.removeEventListener.bind(trigger)
-      trigger.removeEventListener = (type: string, ...rest: any[]) => {
-        calls.push(type)
-        return (originalRemoveEventListener as any)(type, ...rest)
+test.describe('position updates', () => {
+  test('should keep following the trigger after a scroll that follows hover then focus', async ({ page }) => {
+    await page.mount(`
+      <div id="scroller" style="height: 200px; overflow: auto; margin-top: 120px">
+        <div style="height: 1000px; padding-top: 20px"><button id="my-trigger">Hover over me</button></div>
+      </div>
+      <ds-tooltip reference="my-trigger">Tooltip content</ds-tooltip>
+    `)
+    const trigger = page.locator('#my-trigger')
+    const container = page.locator('ds-tooltip [part="container"]')
+
+    await trigger.hover()
+    await expect(page.locator('ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
+    await trigger.focus()
+    await page.locator('#scroller').evaluate(el => el.scrollTo({ top: 30 }))
+
+    await expect(async () => {
+      const triggerBox = (await trigger.boundingBox())!
+      const containerBox = (await container.boundingBox())!
+      expect(containerBox.y - (triggerBox.y + triggerBox.height)).toBeGreaterThanOrEqual(0)
+      expect(containerBox.y - (triggerBox.y + triggerBox.height)).toBeLessThanOrEqual(16)
+    }).toPass()
+  })
+
+  test('should resolve offset and gutter once, not on every scroll tick', async ({ page }) => {
+    await page.mount(`
+      <div id="scroller" style="height: 200px; overflow: auto; margin-top: 120px">
+        <div style="height: 1000px; padding-top: 20px"><button id="my-trigger">Hover over me</button></div>
+      </div>
+      <ds-tooltip reference="my-trigger">Tooltip content</ds-tooltip>
+    `)
+    await page.evaluate(() => {
+      const w = window as unknown as { __tokenReads: number }
+      w.__tokenReads = 0
+      const original = CSSStyleDeclaration.prototype.getPropertyValue
+      CSSStyleDeclaration.prototype.getPropertyValue = function (property: string) {
+        if (property === '--_tooltip-offset' || property === '--_tooltip-gutter') w.__tokenReads++
+        return original.call(this, property)
       }
-
-      document.querySelector('ds-tooltip')?.remove()
-
-      return calls
     })
 
-    expect(removedListenerTypes.sort()).toEqual(['blur', 'focus', 'mouseenter', 'mouseleave'])
+    const container = page.locator('ds-tooltip [part="container"]')
+    await page.locator('#my-trigger').focus()
+    await expect(page.locator('ds-tooltip')).toHaveAttribute('aria-hidden', 'false')
+    await expect(container).toHaveAttribute('data-placement', /.+/)
+    const readsAfterPresent = await page.evaluate(() => (window as any).__tokenReads as number)
+    expect(readsAfterPresent).toBeGreaterThan(0)
+    const yBeforeScroll = (await container.boundingBox())!.y
+
+    for (let i = 1; i <= 5; i++) {
+      await page.locator('#scroller').evaluate((el, top) => el.scrollTo({ top }), i * 4)
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    }
+
+    await expect.poll(async () => yBeforeScroll - (await container.boundingBox())!.y).toBeGreaterThan(15)
+    const readsAfterScroll = await page.evaluate(() => (window as any).__tokenReads as number)
+    expect(readsAfterScroll).toBe(readsAfterPresent)
+  })
+})
+
+test.describe('offset', () => {
+  test('should apply a changed offset while presented', async ({ page }) => {
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" offset="4">Tooltip content</ds-tooltip>
+    `)
+    const tooltip = page.locator('ds-tooltip')
+    const trigger = page.locator('#my-trigger')
+    const container = page.locator('ds-tooltip [part="container"]')
+    const gap = async () => {
+      const triggerBox = (await trigger.boundingBox())!
+      return (await container.boundingBox())!.y - (triggerBox.y + triggerBox.height)
+    }
+
+    await trigger.focus()
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'false')
+    await expect.poll(gap).toBeGreaterThan(0)
+    // The enter transition still moves the container by about a pixel, so wait until the gap is stable.
+    let gapBefore = Number.NaN
+    await expect
+      .poll(async () => {
+        const previous = gapBefore
+        gapBefore = await gap()
+        return Math.abs(gapBefore - previous)
+      })
+      .toBeLessThan(0.1)
+
+    await tooltip.evaluate(async (el: HTMLDsTooltipElement) => {
+      el.offset = 24
+      await el.update()
+    })
+
+    await expect.poll(async () => (await gap()) - gapBefore).toBeCloseTo(20, 0)
   })
 })
 
@@ -362,6 +467,73 @@ test.describe('motion', () => {
       <ds-tooltip reference="my-trigger" placement="top">Tooltip content</ds-tooltip>
     `)
     await expect(page.locator('ds-tooltip [part="container"]')).toHaveCSS('transform', 'none')
+  })
+})
+
+test.describe('disabled', () => {
+  test('should never present on hover or keyboard focus', async ({ page }) => {
+    await page.clock.install()
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" disabled>Tooltip content</ds-tooltip>
+    `)
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    const willSpy = await dsTooltip.el.spyOnEvent('dsWillAnimate')
+
+    await page.locator('#my-trigger').hover()
+    await page.clock.runFor(1000)
+    await page.locator('#my-trigger').focus()
+    await page.clock.runFor(1000)
+
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'true')
+    await expect(willSpy).toHaveReceivedEventTimes(0)
+  })
+})
+
+test.describe('open', () => {
+  test('should present on mount', async ({ page }) => {
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" open>Tooltip content</ds-tooltip>
+    `)
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+
+    await expect(dsTooltip.el).toHaveAttribute('aria-hidden', 'false')
+  })
+})
+
+test.describe('content-width', () => {
+  const maxWidth = (dsTooltip: DsTooltip) =>
+    dsTooltip.el.evaluate((el: HTMLElement) => el.style.getPropertyValue('--tooltip-max-width'))
+
+  test('should set, update and remove --tooltip-max-width on the host', async ({ page }) => {
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" content-width="200">Tooltip content</ds-tooltip>
+    `)
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('200px')
+
+    await dsTooltip.el.evaluate((el: HTMLElement) => el.setAttribute('content-width', '320'))
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('320px')
+
+    await dsTooltip.el.evaluate((el: HTMLDsTooltipElement) => {
+      el.contentWidth = undefined
+    })
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('')
+  })
+
+  test('should remove --tooltip-max-width when the attribute is removed', async ({ page }) => {
+    await page.mount(`
+      <button id="my-trigger">Hover over me</button>
+      <ds-tooltip reference="my-trigger" content-width="200">Tooltip content</ds-tooltip>
+    `)
+    const dsTooltip = new DsTooltip(page.locator('ds-tooltip'))
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('200px')
+
+    await dsTooltip.el.evaluate((el: HTMLElement) => el.removeAttribute('content-width'))
+
+    await expect.poll(() => maxWidth(dsTooltip)).toBe('')
   })
 })
 

@@ -1,4 +1,4 @@
-# new — grilling reference
+# new — reference
 
 ## Grill
 
@@ -11,6 +11,9 @@ the leftovers check below. Repo facts: look them up, don't ask.
   plan's first line is `Spec: #N`.
 - **Handed over by `ds-design-research`**: if `docs/plans/components/<name>-research.md` and
   `<name>-plan.md` exist, the research file is the brief: skip grill, reuse the plan.
+- **material** always runs: it finds the Angular Material equivalent, asks the human when the
+  match is not certain, and lists every Material feature and example with a proposed verdict
+  (`adopt`, `later`, `never`). No equivalent → the step ends there.
 - **Material verdicts**: every Missing row of `<name>-material-gap.md` is a grill question —
   `ds-component-material-gap` → Verdicts. Other external prior art (shadcn/ui): `ds-component-plan`.
 
@@ -40,3 +43,15 @@ popup search to one side and the `countries` allow-list to the other, and cost a
 Before grilling, look for an existing `packages/core/src/components/<category>/<name>/` folder,
 `--ds-<name>-*` variables in `packages/tokens/dist`, stale `docs/plans/components/<name>-*.md`.
 Name them in the brief so **implement** removes or reuses them.
+
+## Feature complete
+
+A component is complete when it is in code, documented and migratable. Figma is a run of its
+own, after the merge (`docs/agents/playbook-run.md` → Figma).
+
+- **migration guide**: a breaking change gets a page in `development/01-migrations/` (old → new,
+  per prop, event, slot and token). A new component has none; its Angular Material table is in
+  `2-Usage.mdx`, written by **docs**.
+- **validate** fails when `<name>-material-gap.md` exists and `2-Usage.mdx` has no migration
+  table, or when a breaking change has no migration guide (`ds-component-validate` → Phase 2).
+  Back to **docs**.

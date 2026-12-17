@@ -72,7 +72,7 @@ test.describe('component', () => {
 
     await dsButton.click()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should not fire dsClick when disabled', async ({ page }) => {
@@ -84,7 +84,7 @@ test.describe('component', () => {
 
     await dsButton.assertToBeDisabled()
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should not fire dsClick when a disabled button is clicked', async ({ page }) => {
@@ -97,7 +97,7 @@ test.describe('component', () => {
     await dsButton.el.dispatchEvent('click')
     await page.locator('ds-button button').dispatchEvent('click')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit the form inside a disabled fieldset', async ({ page }) => {
@@ -118,8 +118,8 @@ test.describe('component', () => {
     await dsButton.el.dispatchEvent('click')
     await page.locator('ds-button button').dispatchEvent('click')
 
-    expect(spy).toHaveReceivedEventTimes(0)
-    expect(submitSpy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
+    await expect(submitSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should submit again once a disabled fieldset is enabled', async ({ page }) => {
@@ -143,7 +143,7 @@ test.describe('component', () => {
     await expect(nativeButton).toBeEnabled()
     await nativeButton.click()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should not submit the form while a submit button is loading', async ({ page }) => {
@@ -159,7 +159,7 @@ test.describe('component', () => {
     await page.keyboard.press('Enter')
     await nativeButton.dispatchEvent('click')
 
-    expect(submitSpy).toHaveReceivedEventTimes(0)
+    await expect(submitSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not emit or navigate when a loading link is activated with Enter', async ({ page }) => {
@@ -174,8 +174,8 @@ test.describe('component', () => {
     await page.locator('ds-button a').focus()
     await page.keyboard.press('Enter')
 
-    expect(clickSpy).toHaveReceivedEventTimes(0)
-    expect(navigateSpy).toHaveReceivedEventTimes(0)
+    await expect(clickSpy).toHaveReceivedEventTimes(0)
+    await expect(navigateSpy).toHaveReceivedEventTimes(0)
     expect(page.url()).toBe(url)
   })
 
@@ -198,7 +198,7 @@ test.describe('component', () => {
     await page.keyboard.press('Enter')
     await dsButton.el.dispatchEvent('click')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should forward a11yCurrent as aria-current to the native button', async ({ page }) => {
@@ -430,8 +430,8 @@ test.describe('component', () => {
 
     await page.locator('ds-button button').click({ force: true })
 
-    expect(clickSpy).toHaveReceivedEventTimes(0)
-    expect(submitSpy).toHaveReceivedEventTimes(0)
+    await expect(clickSpy).toHaveReceivedEventTimes(0)
+    await expect(submitSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not navigate or emit dsNavigate when loading with an href', async ({ page }) => {
@@ -441,7 +441,7 @@ test.describe('component', () => {
 
     await page.locator('ds-button a').click({ force: true })
 
-    expect(navigateSpy).toHaveReceivedEventTimes(0)
+    await expect(navigateSpy).toHaveReceivedEventTimes(0)
     expect(new URL(page.url()).hash).toBe('')
   })
 
@@ -565,6 +565,30 @@ test.describe('setFocus', () => {
 
     await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => el.setFocus())
     await expect(page.locator('ds-button button')).toBeFocused()
+  })
+})
+
+// Overlays and focus traps return focus with the native trigger.focus(), so the host must hand it on.
+test.describe('host focus()', () => {
+  test('should focus the native button', async ({ page }) => {
+    await page.mount(`<ds-button>Open</ds-button>`)
+    await page.locator('ds-button').evaluate((el: HTMLElement) => el.focus())
+    await expect(page.locator('ds-button button')).toBeFocused()
+  })
+
+  test('should focus the native link', async ({ page }) => {
+    await page.mount(`<ds-button href="#x">Open</ds-button>`)
+    await page.locator('ds-button').evaluate((el: HTMLElement) => el.focus())
+    await expect(page.locator('ds-button a')).toBeFocused()
+  })
+
+  test('should not take focus when disabled', async ({ page }) => {
+    await page.mount(`<ds-button disabled>Open</ds-button>`)
+    const focused = await page.locator('ds-button').evaluate((el: HTMLElement) => {
+      el.focus()
+      return document.activeElement !== document.body
+    })
+    expect(focused).toBe(false)
   })
 })
 

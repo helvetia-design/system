@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  ComponentPageObject,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as BarChartStories from './bar-chart.stories'
+import { BAR_CHART_DOC_CONFIG, getBarChartTabs } from './bar-chart.doc-config'
+
+<Meta title="Components/Charts/Bar-chart/Testing" name="Testing" />
+
+<Banner label={'Testing'} section={BAR_CHART_DOC_CONFIG.section} color={BAR_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={BarChartStories} tabs={getBarChartTabs('testing')} />
+
+<ComponentPageObject component="bar-chart" />
+
+<Footer />

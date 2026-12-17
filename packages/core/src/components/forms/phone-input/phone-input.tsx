@@ -137,6 +137,8 @@ export class PhoneInput implements DsComponentInterface, FieldInterface {
   /**
    * Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated
    * string or a string array. `undefined` / empty shows every country.
+   * Only the picker is restricted: a typed, pasted or programmatic number from
+   * another country is kept as `value`. The application validates the country.
    */
   @Prop()
   readonly countries: string | string[] | undefined = undefined

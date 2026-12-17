@@ -18,10 +18,12 @@ import {
 <Banner label="Getting Started" section="Development">
   <Lead>
     A guide to integrate Design System Components into your application.
+
+    All the Helvetia Design System packages are available on [NPM](https://www.npmjs.com/).
   </Lead>
 </Banner>
 
-All the Helvetia Design System packages are available on [NPM](https://www.npmjs.com/).
+
 
 <AngularFramework>
 
@@ -245,6 +247,9 @@ export class App {
 
 <HTMLFramework>
 
+<br/>
+<br/>
+
 No build tool, no framework required. Pick the setup that fits your project — a plain
 `index.html`, server-rendered pages via SSR, or a CDN with nothing to install at all.
 
@@ -442,11 +447,15 @@ basenames.
 
 Measured on a demo page with 1,245 components (4× CPU throttle, Slow 4G, cache disabled, median of 5 runs, 2026-12-04):
 
+<Markdown>
+  {`
 | Mode                      | HTML (gzip) | All components ready | CLS         |
 | ------------------------- | ----------- | -------------------- | ----------- |
 | Scoped (mixed)            | 290 KB      | ~5.8 s               | 0.001       |
 | Declarative shadow DOM    | 2.0 MB      | ~16 s                | 0.001       |
 | Client-only (no SSR)      | 4 KB        | ~4.1 s               | 2.0–3.2     |
+`}
+</Markdown>
 
 Scoped is much smaller and ready sooner than declarative shadow DOM, with the same layout stability.
 Client-only is quick to finish but shifts the layout heavily while components render.
@@ -630,6 +639,9 @@ Not recommended for production — it depends on a third party to host and distr
 {/* REACT  ------------------------------------------- */}
 {/* -------------------------------------------------- */}
 {/* ################################################## */}
+
+<br/>
+<br/>
 
 <ReactFramework>
 

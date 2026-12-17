@@ -58,7 +58,7 @@ test('keeps focus on previous when the first page is reached by keyboard', async
 
   // a second activation at the bound must do nothing
   await page.keyboard.press('Enter')
-  expect(changeSpy).toHaveReceivedEventTimes(1)
+  await expect(changeSpy).toHaveReceivedEventTimes(1)
 })
 
 test('announces the counter of the dots variant as a status', async ({ page }) => {
@@ -70,10 +70,10 @@ test('announces the counter of the dots variant as a status', async ({ page }) =
   await expect(status).toHaveText(/4 von 10/)
 })
 
-test('marks page 1 as current when value is out of range', async ({ page }) => {
+test('marks the last page as current when value is above totalPages', async ({ page }) => {
   await page.mount(`<ds-pagination total-pages="3" value="9"></ds-pagination>`)
 
-  await expect(page.locator('ds-pagination button[part="page"]').first()).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('ds-pagination button[part="page"]').last()).toHaveAttribute('aria-current', 'page')
 })
 
 test('dots meet the minimum target size', async ({ page }) => {

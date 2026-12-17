@@ -82,6 +82,8 @@ import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 
 Inside the template literal, escape backticks (`` \` ``) and `${`.
 
+`pnpm lint` and the pre-commit hook fail on a raw table (`scripts/check-mdx-tables.mjs`); `node scripts/check-mdx-tables.mjs --fix` wraps it.
+
 ### Design Token Showcase
 
 Components include a `<TokenOverview>` block that reads from the token JSON and renders:
@@ -190,6 +192,7 @@ export const Responsive = story.story(
 - **Comprehensive coverage** — Every public component must have at least one story
 - **Accessibility tested** — All stories are Axe-scanned for accessibility issues
 - **Mobile-first presentation** — Stories must render correctly 320px–2560px
+- **Deploys replace hashed chunks** — Every Vercel deploy of `main` renames the hashed story chunks, so a tab opened before the deploy gets a 404 on its next lazy import. A `vite:preloadError` listener in `.storybook/preview.ts` reloads the page once (at most once a minute) instead of showing Storybook's error page. Keep it.
 
 ## Related Contexts
 

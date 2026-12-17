@@ -1,7 +1,7 @@
 {
   "compiler": {
     "name": "@stencil/core",
-    "version": "4.45.5",
+    "version": "4.45.6",
     "typescriptVersion": "5.8.3"
   },
   "components": [
@@ -2917,7 +2917,7 @@
             "parameters": [
               {
                 "name": "alert",
-                "type": "{ container?: \"default\" | \"fluid\" | \"compact\" | undefined; color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+                "type": "{ container?: \"default\" | \"fluid\" | \"compact\" | undefined; color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
                 "docs": ""
               }
             ],
@@ -2945,7 +2945,7 @@
           "parameters": [
             {
               "name": "alert",
-              "type": "{ container?: \"default\" | \"fluid\" | \"compact\" | undefined; color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"outline-base\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
+              "type": "{ container?: \"default\" | \"fluid\" | \"compact\" | undefined; color?: \"primary\" | \"success\" | \"warning\" | \"danger\" | \"info\" | undefined; heading: string; headingLevel?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\" | undefined; message: string; duration?: number | \"infinite\" | undefined; closable: boolean; closeHandler?: ((id: string) => void) | undefined; action?: string | undefined; actionIcon?: string | undefined; actionTarget?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\" | undefined; actionHref?: string | undefined; actionHandler?: ((id: string) => void) | undefined; }",
               "docs": ""
             }
           ],
@@ -9587,6 +9587,1651 @@
           }
         ]
       },
+      "type": "web-component"
+    },
+    {
+      "fileName": "bar-chart.tsx",
+      "tag": "ds-bar-chart",
+      "overview": "Bar chart compares the values of categories as bars, upright or lying.\n\n`aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.",
+      "usage": {},
+      "docs": "Bar chart compares the values of categories as bars, upright or lying.\n\n`aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.",
+      "docsTags": [
+        {
+          "name": "part",
+          "text": "header - The heading and subheading above the chart."
+        },
+        {
+          "name": "part",
+          "text": "chart - The SVG drawing with axes, grid lines and bars."
+        },
+        {
+          "name": "part",
+          "text": "legend - The legend container with its title and entries."
+        },
+        {
+          "name": "part",
+          "text": "legend-item - One legend entry button: color swatch and the category name."
+        },
+        {
+          "name": "part",
+          "text": "tooltip - The tooltip that shows the value of the hovered or focused bar."
+        }
+      ],
+      "encapsulation": "shadow",
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {},
+      "props": [
+        {
+          "name": "activeEntries",
+          "type": "ChartActiveEntry[] | string",
+          "complexType": {
+            "original": "BarChartActiveEntry[] | string",
+            "resolved": "ChartActiveEntry[] | string",
+            "references": {
+              "BarChartActiveEntry": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartActiveEntry",
+                "referenceLocation": "BarChartActiveEntry"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "active-entries",
+          "reflectToAttr": false,
+          "docs": "Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "ChartActiveEntry[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "animations",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "animations",
+          "reflectToAttr": false,
+          "docs": "Reveals the bars with a short animation. Off on the server and under reduced motion.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "customColors",
+          "type": "((name: string) => string) | ChartCustomColor[] | string | undefined",
+          "complexType": {
+            "original": "BarChartCustomColor[] | string | ((name: string) => string)",
+            "resolved": "((name: string) => string) | ChartCustomColor[] | string | undefined",
+            "references": {
+              "BarChartCustomColor": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartCustomColor",
+                "referenceLocation": "BarChartCustomColor"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "custom-colors",
+          "reflectToAttr": false,
+          "docs": "Color per bar name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((name: string) => string)"
+            },
+            {
+              "type": "ChartCustomColor[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "data",
+          "type": "ChartBarItem[] | string",
+          "complexType": {
+            "original": "BarChartItem[] | string",
+            "resolved": "ChartBarItem[] | string",
+            "references": {
+              "BarChartItem": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartItem",
+                "referenceLocation": "BarChartItem"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "data",
+          "reflectToAttr": false,
+          "docs": "The data as a list of `{ name, value }` items, or as a JSON string when set through an attribute. Each item is one bar.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "ChartBarItem[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "dataLabelFormatting",
+          "type": "((value: number) => string) | undefined",
+          "complexType": {
+            "original": "(value: number) => string",
+            "resolved": "((value: number) => string) | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Formats the value at the end of each bar. JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: number) => string)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+          "complexType": {
+            "original": "HeadingTag",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+            "references": {
+              "HeadingTag": {
+                "location": "import",
+                "path": "../../structure/heading/heading.interfaces",
+                "id": "src/components/structure/heading/heading.interfaces.ts::HeadingTag",
+                "referenceLocation": "HeadingTag"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Defines the heading element. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h2'"
+            }
+          ],
+          "default": "'h2'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            },
+            {
+              "value": "p",
+              "type": "string"
+            },
+            {
+              "value": "span",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "legend",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "legend",
+          "reflectToAttr": false,
+          "docs": "Shows the legend with one entry per bar.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "legendPosition",
+          "type": "\"below\" | \"right\"",
+          "complexType": {
+            "original": "BarChartLegendPosition",
+            "resolved": "\"below\" | \"right\"",
+            "references": {
+              "BarChartLegendPosition": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartLegendPosition",
+                "referenceLocation": "BarChartLegendPosition"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "legend-position",
+          "reflectToAttr": false,
+          "docs": "Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'below'"
+            }
+          ],
+          "default": "'below'",
+          "values": [
+            {
+              "value": "below",
+              "type": "string"
+            },
+            {
+              "value": "right",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "legendTitle",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "legend-title",
+          "reflectToAttr": false,
+          "docs": "Visible title of the legend. Without it the title is a translated \"Legend\". An empty string hides the title.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "maxXAxisTickLength",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "max-x-axis-tick-length",
+          "reflectToAttr": false,
+          "docs": "Maximum length of an x tick label when trimmed.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "16"
+            }
+          ],
+          "default": "16",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "maxYAxisTickLength",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "max-y-axis-tick-length",
+          "reflectToAttr": false,
+          "docs": "Maximum length of a y tick label when trimmed.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "16"
+            }
+          ],
+          "default": "16",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "complexType": {
+            "original": "BarChartOrientation",
+            "resolved": "\"horizontal\" | \"vertical\"",
+            "references": {
+              "BarChartOrientation": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartOrientation",
+                "referenceLocation": "BarChartOrientation"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "orientation",
+          "reflectToAttr": false,
+          "docs": "Direction of the bars. `vertical` draws upright bars with the categories on the x axis, `horizontal` draws lying bars with the categories on the y axis.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'vertical'"
+            }
+          ],
+          "default": "'vertical'",
+          "values": [
+            {
+              "value": "horizontal",
+              "type": "string"
+            },
+            {
+              "value": "vertical",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        {
+          "name": "rotateXAxisTicks",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "rotate-x-axis-ticks",
+          "reflectToAttr": false,
+          "docs": "Rotates x tick labels by 30 degrees when they overlap.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "roundDomains",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "round-domains",
+          "reflectToAttr": false,
+          "docs": "Rounds the value axis to nice values, so it ends on a round tick at or above the largest value.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "scaleMax",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "scale-max",
+          "reflectToAttr": false,
+          "docs": "Upper bound of the value axis. Bars with a larger value end at the edge of the plot.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "scheme",
+          "type": "ChartColorScheme | string | undefined",
+          "complexType": {
+            "original": "BarChartColorScheme | string",
+            "resolved": "ChartColorScheme | string | undefined",
+            "references": {
+              "BarChartColorScheme": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartColorScheme",
+                "referenceLocation": "BarChartColorScheme"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "scheme",
+          "reflectToAttr": false,
+          "docs": "Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "ChartColorScheme"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "showDataLabel",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "show-data-label",
+          "reflectToAttr": false,
+          "docs": "Shows the value at the end of each bar.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "showDataTable",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "show-data-table",
+          "reflectToAttr": false,
+          "docs": "Renders the data table open from the start. The toggle still opens and closes it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "showGridLines",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "show-grid-lines",
+          "reflectToAttr": false,
+          "docs": "Draws grid lines at the ticks of the value axis. They need that axis to be shown.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "subheading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "subheading",
+          "reflectToAttr": false,
+          "docs": "Subheading below the heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "tooltipDisabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "tooltip-disabled",
+          "reflectToAttr": false,
+          "docs": "Turns the tooltip off.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "tooltipFormatting",
+          "type": "((context: BarChartTooltipContext) => string) | undefined",
+          "complexType": {
+            "original": "(context: BarChartTooltipContext) => string",
+            "resolved": "((context: BarChartTooltipContext) => string) | undefined",
+            "references": {
+              "BarChartTooltipContext": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartTooltipContext",
+                "referenceLocation": "BarChartTooltipContext"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Returns plain text for the tooltip of a bar. Replaces the default content. JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((context: BarChartTooltipContext) => string)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "trimXAxisTicks",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "trim-x-axis-ticks",
+          "reflectToAttr": false,
+          "docs": "Shortens x tick labels to `maxXAxisTickLength` characters.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "trimYAxisTicks",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "trim-y-axis-ticks",
+          "reflectToAttr": false,
+          "docs": "Shortens y tick labels to `maxYAxisTickLength` characters.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "view",
+          "type": "[number, number] | string | undefined",
+          "complexType": {
+            "original": "[number, number] | string",
+            "resolved": "[number, number] | string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "view",
+          "reflectToAttr": false,
+          "docs": "Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "[number, number]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "wrapTicks",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "wrap-ticks",
+          "reflectToAttr": false,
+          "docs": "Wraps x tick labels onto two lines when they overlap.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xAxis",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "x-axis",
+          "reflectToAttr": false,
+          "docs": "Shows the x axis with ticks. Set `false` to hide it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xAxisLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "x-axis-label",
+          "reflectToAttr": false,
+          "docs": "Text of the x axis label, the axis at the bottom in both orientations. Shows when the x axis is shown.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xAxisTickFormatting",
+          "type": "((value: string | number) => string) | undefined",
+          "complexType": {
+            "original": "BarChartTickFormatter",
+            "resolved": "((value: string | number) => string) | undefined",
+            "references": {
+              "BarChartTickFormatter": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartTickFormatter",
+                "referenceLocation": "BarChartTickFormatter"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Formats x tick labels: category names for vertical bars, values for horizontal bars. JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: string"
+            },
+            {
+              "type": "number) => string)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yAxis",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "y-axis",
+          "reflectToAttr": false,
+          "docs": "Shows the y axis with ticks. Set `false` to hide it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yAxisLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "y-axis-label",
+          "reflectToAttr": false,
+          "docs": "Text of the y axis label, the axis at the left in both orientations. Shows when the y axis is shown.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yAxisTickFormatting",
+          "type": "((value: string | number) => string) | undefined",
+          "complexType": {
+            "original": "BarChartTickFormatter",
+            "resolved": "((value: string | number) => string) | undefined",
+            "references": {
+              "BarChartTickFormatter": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartTickFormatter",
+                "referenceLocation": "BarChartTickFormatter"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Formats y tick labels: values for vertical bars, category names for horizontal bars. It shapes the axis ticks only. JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: string"
+            },
+            {
+              "type": "number) => string)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "dsActivate",
+          "detail": "ChartActivateDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "BarChartActivateDetail",
+            "resolved": "ChartActivateDetail",
+            "references": {
+              "BarChartActivateDetail": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartActivateDetail",
+                "referenceLocation": "BarChartActivateDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emits when a bar gets highlighted: pointer hover, keyboard focus, or hover or focus on its legend entry.",
+          "docsTags": []
+        },
+        {
+          "event": "dsDeactivate",
+          "detail": "ChartActivateDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "BarChartActivateDetail",
+            "resolved": "ChartActivateDetail",
+            "references": {
+              "BarChartActivateDetail": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartActivateDetail",
+                "referenceLocation": "BarChartActivateDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emits when the highlight of a bar ends.",
+          "docsTags": []
+        },
+        {
+          "event": "dsSelect",
+          "detail": "{ source: \"bar\"; name: string; value: number; } | { source: \"legend\"; name: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "BarChartSelectDetail",
+            "resolved": "{ source: \"bar\"; name: string; value: number; } | { source: \"legend\"; name: string; }",
+            "references": {
+              "BarChartSelectDetail": {
+                "location": "import",
+                "path": "./bar-chart.interfaces",
+                "id": "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartSelectDetail",
+                "referenceLocation": "BarChartSelectDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emits when a bar or a legend entry is selected.",
+          "docsTags": []
+        }
+      ],
+      "styles": [
+        {
+          "name": "--bar-chart-height",
+          "docs": "Height of the chart when no fixed `view` is set."
+        },
+        {
+          "name": "--bar-chart-color-1",
+          "docs": "First categorical bar color."
+        },
+        {
+          "name": "--bar-chart-color-2",
+          "docs": "Second categorical bar color."
+        },
+        {
+          "name": "--bar-chart-color-3",
+          "docs": "Third categorical bar color."
+        },
+        {
+          "name": "--bar-chart-color-4",
+          "docs": "Fourth categorical bar color."
+        },
+        {
+          "name": "--bar-chart-color-5",
+          "docs": "Fifth categorical bar color."
+        },
+        {
+          "name": "--bar-chart-color-6",
+          "docs": "Sixth categorical bar color."
+        },
+        {
+          "name": "--bar-chart-color-7",
+          "docs": "Seventh categorical bar color."
+        },
+        {
+          "name": "--bar-chart-color-8",
+          "docs": "Eighth categorical bar color."
+        },
+        {
+          "name": "--bar-chart-bar-radius",
+          "docs": "Corner radius at the value end of a bar."
+        },
+        {
+          "name": "--bar-chart-bar-gap",
+          "docs": "Gap between two bars."
+        },
+        {
+          "name": "--bar-chart-bar-max-size",
+          "docs": "Maximum thickness of a bar. Unset by default, so the bars fill their band."
+        },
+        {
+          "name": "--bar-chart-active-line-width",
+          "docs": "Width of the outline around a highlighted bar."
+        },
+        {
+          "name": "--bar-chart-inactive-opacity",
+          "docs": "Opacity of bars that are not highlighted while another one is."
+        },
+        {
+          "name": "--bar-chart-grid-line-color",
+          "docs": "Color of the grid lines."
+        },
+        {
+          "name": "--bar-chart-grid-line-width",
+          "docs": "Width of the grid lines."
+        },
+        {
+          "name": "--bar-chart-tick-font-family",
+          "docs": "Font family of the tick labels and data labels."
+        },
+        {
+          "name": "--bar-chart-tick-font-size",
+          "docs": "Font size of the tick labels and data labels."
+        },
+        {
+          "name": "--bar-chart-tick-font-weight",
+          "docs": "Font weight of the tick labels and data labels."
+        },
+        {
+          "name": "--bar-chart-tick-line-height",
+          "docs": "Line height of the tick labels and data labels."
+        },
+        {
+          "name": "--bar-chart-tick-letter-spacing",
+          "docs": "Letter spacing of the tick labels and data labels."
+        },
+        {
+          "name": "--bar-chart-tick-text-decoration",
+          "docs": "Text decoration of the tick labels and data labels."
+        },
+        {
+          "name": "--bar-chart-tick-text-transform",
+          "docs": "Text transform of the tick labels and data labels."
+        },
+        {
+          "name": "--bar-chart-tick-color",
+          "docs": "Color of the tick labels, the data labels and the outline of a highlighted bar."
+        },
+        {
+          "name": "--bar-chart-axis-label-font-family",
+          "docs": "Font family of the axis labels."
+        },
+        {
+          "name": "--bar-chart-axis-label-font-size",
+          "docs": "Font size of the axis labels."
+        },
+        {
+          "name": "--bar-chart-axis-label-font-weight",
+          "docs": "Font weight of the axis labels."
+        },
+        {
+          "name": "--bar-chart-axis-label-line-height",
+          "docs": "Line height of the axis labels."
+        },
+        {
+          "name": "--bar-chart-axis-label-letter-spacing",
+          "docs": "Letter spacing of the axis labels."
+        },
+        {
+          "name": "--bar-chart-axis-label-text-decoration",
+          "docs": "Text decoration of the axis labels."
+        },
+        {
+          "name": "--bar-chart-axis-label-text-transform",
+          "docs": "Text transform of the axis labels."
+        },
+        {
+          "name": "--bar-chart-axis-label-color",
+          "docs": "Color of the axis labels."
+        },
+        {
+          "name": "--bar-chart-legend-font-family",
+          "docs": "Font family of the legend box, the data table button and the data table. Entries and title use the item and title props."
+        },
+        {
+          "name": "--bar-chart-legend-font-size",
+          "docs": "Font size of the legend box, the data table button and the data table."
+        },
+        {
+          "name": "--bar-chart-legend-font-weight",
+          "docs": "Font weight of the legend box, the data table button and the data table."
+        },
+        {
+          "name": "--bar-chart-legend-line-height",
+          "docs": "Line height of the legend box, the data table button and the data table."
+        },
+        {
+          "name": "--bar-chart-legend-letter-spacing",
+          "docs": "Letter spacing of the legend box, the data table button and the data table."
+        },
+        {
+          "name": "--bar-chart-legend-text-decoration",
+          "docs": "Text decoration of the legend box, the data table button and the data table."
+        },
+        {
+          "name": "--bar-chart-legend-text-transform",
+          "docs": "Text transform of the legend box, the data table button and the data table."
+        },
+        {
+          "name": "--bar-chart-legend-color",
+          "docs": "Color of the legend text."
+        },
+        {
+          "name": "--bar-chart-legend-gap",
+          "docs": "Gap between the legend title and entries, and inside one entry."
+        },
+        {
+          "name": "--bar-chart-legend-row-gap",
+          "docs": "Gap between legend entries."
+        },
+        {
+          "name": "--bar-chart-legend-title-font-family",
+          "docs": "Font family of the legend title."
+        },
+        {
+          "name": "--bar-chart-legend-title-font-size",
+          "docs": "Font size of the legend title."
+        },
+        {
+          "name": "--bar-chart-legend-title-font-weight",
+          "docs": "Font weight of the legend title."
+        },
+        {
+          "name": "--bar-chart-legend-title-line-height",
+          "docs": "Line height of the legend title."
+        },
+        {
+          "name": "--bar-chart-legend-title-letter-spacing",
+          "docs": "Letter spacing of the legend title."
+        },
+        {
+          "name": "--bar-chart-legend-title-text-decoration",
+          "docs": "Text decoration of the legend title."
+        },
+        {
+          "name": "--bar-chart-legend-title-text-transform",
+          "docs": "Text transform of the legend title."
+        },
+        {
+          "name": "--bar-chart-legend-item-font-family",
+          "docs": "Font family of the legend entries."
+        },
+        {
+          "name": "--bar-chart-legend-item-font-size",
+          "docs": "Font size of the legend entries."
+        },
+        {
+          "name": "--bar-chart-legend-item-font-weight",
+          "docs": "Font weight of the legend entries."
+        },
+        {
+          "name": "--bar-chart-legend-item-line-height",
+          "docs": "Line height of the legend entries."
+        },
+        {
+          "name": "--bar-chart-legend-item-letter-spacing",
+          "docs": "Letter spacing of the legend entries."
+        },
+        {
+          "name": "--bar-chart-legend-item-text-decoration",
+          "docs": "Text decoration of the legend entries."
+        },
+        {
+          "name": "--bar-chart-legend-item-text-transform",
+          "docs": "Text transform of the legend entries."
+        },
+        {
+          "name": "--bar-chart-legend-bg",
+          "docs": "Background color of the legend box."
+        },
+        {
+          "name": "--bar-chart-legend-padding-x",
+          "docs": "Horizontal padding of the legend box."
+        },
+        {
+          "name": "--bar-chart-legend-padding-y",
+          "docs": "Vertical padding of the legend box."
+        },
+        {
+          "name": "--bar-chart-legend-radius",
+          "docs": "Corner radius of the legend box."
+        },
+        {
+          "name": "--bar-chart-gap",
+          "docs": "Gap between the plot and the legend, and below the header."
+        },
+        {
+          "name": "--bar-chart-heading-font-family",
+          "docs": "Font family of the heading."
+        },
+        {
+          "name": "--bar-chart-heading-font-size",
+          "docs": "Font size of the heading."
+        },
+        {
+          "name": "--bar-chart-heading-font-weight",
+          "docs": "Font weight of the heading."
+        },
+        {
+          "name": "--bar-chart-heading-line-height",
+          "docs": "Line height of the heading."
+        },
+        {
+          "name": "--bar-chart-heading-letter-spacing",
+          "docs": "Letter spacing of the heading."
+        },
+        {
+          "name": "--bar-chart-heading-text-decoration",
+          "docs": "Text decoration of the heading."
+        },
+        {
+          "name": "--bar-chart-heading-text-transform",
+          "docs": "Text transform of the heading."
+        },
+        {
+          "name": "--bar-chart-heading-color",
+          "docs": "Color of the heading."
+        },
+        {
+          "name": "--bar-chart-subheading-font-family",
+          "docs": "Font family of the subheading."
+        },
+        {
+          "name": "--bar-chart-subheading-font-size",
+          "docs": "Font size of the subheading."
+        },
+        {
+          "name": "--bar-chart-subheading-font-weight",
+          "docs": "Font weight of the subheading."
+        },
+        {
+          "name": "--bar-chart-subheading-line-height",
+          "docs": "Line height of the subheading."
+        },
+        {
+          "name": "--bar-chart-subheading-letter-spacing",
+          "docs": "Letter spacing of the subheading."
+        },
+        {
+          "name": "--bar-chart-subheading-text-decoration",
+          "docs": "Text decoration of the subheading."
+        },
+        {
+          "name": "--bar-chart-subheading-text-transform",
+          "docs": "Text transform of the subheading."
+        },
+        {
+          "name": "--bar-chart-subheading-color",
+          "docs": "Color of the subheading."
+        },
+        {
+          "name": "--bar-chart-tooltip-bg",
+          "docs": "Background color of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-color",
+          "docs": "Text color of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-radius",
+          "docs": "Border radius of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-shadow",
+          "docs": "Box shadow of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-font-family",
+          "docs": "Font family of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-font-size",
+          "docs": "Font size of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-font-weight",
+          "docs": "Font weight of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-line-height",
+          "docs": "Line height of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-letter-spacing",
+          "docs": "Letter spacing of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-text-decoration",
+          "docs": "Text decoration of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-text-transform",
+          "docs": "Text transform of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-padding-x",
+          "docs": "Horizontal padding of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-padding-y",
+          "docs": "Vertical padding of the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-offset",
+          "docs": "Distance between the pointer or the focused bar and the tooltip."
+        },
+        {
+          "name": "--bar-chart-tooltip-title-font-family",
+          "docs": "Font family of the tooltip title."
+        },
+        {
+          "name": "--bar-chart-tooltip-title-font-size",
+          "docs": "Font size of the tooltip title."
+        },
+        {
+          "name": "--bar-chart-tooltip-title-font-weight",
+          "docs": "Font weight of the tooltip title."
+        },
+        {
+          "name": "--bar-chart-tooltip-title-line-height",
+          "docs": "Line height of the tooltip title."
+        },
+        {
+          "name": "--bar-chart-tooltip-title-letter-spacing",
+          "docs": "Letter spacing of the tooltip title."
+        },
+        {
+          "name": "--bar-chart-tooltip-title-text-decoration",
+          "docs": "Text decoration of the tooltip title."
+        },
+        {
+          "name": "--bar-chart-tooltip-title-text-transform",
+          "docs": "Text transform of the tooltip title."
+        },
+        {
+          "name": "--bar-chart-target-size",
+          "docs": "Minimum width and height of the legend entries and the data table button."
+        },
+        {
+          "name": "--bar-chart-swatch-width",
+          "docs": "Unused by the bar chart, its swatch is a square of the swatch height."
+        },
+        {
+          "name": "--bar-chart-swatch-height",
+          "docs": "Width and height of the color swatch in the legend and the tooltip."
+        },
+        {
+          "name": "--bar-chart-button-padding-x",
+          "docs": "Horizontal padding of the data table button."
+        },
+        {
+          "name": "--bar-chart-button-padding-y",
+          "docs": "Vertical padding of the data table button."
+        },
+        {
+          "name": "--bar-chart-button-radius",
+          "docs": "Border radius of the data table button."
+        },
+        {
+          "name": "--bar-chart-button-border-width",
+          "docs": "Border width of the data table button."
+        },
+        {
+          "name": "--bar-chart-button-border-color",
+          "docs": "Border color of the data table button."
+        },
+        {
+          "name": "--bar-chart-table-cell-padding-x",
+          "docs": "Horizontal padding of the data table cells."
+        },
+        {
+          "name": "--bar-chart-table-cell-padding-y",
+          "docs": "Vertical padding of the data table cells."
+        },
+        {
+          "name": "--bar-chart-table-references-indent",
+          "docs": "Inline start indent of a note list below the data table."
+        },
+        {
+          "name": "--bar-chart-focus",
+          "docs": "Color of the focus outline on legend entries and buttons and of the focus ring on a bar."
+        },
+        {
+          "name": "--bar-chart-focus-halo",
+          "docs": "Color of the outer ring around the focus ring of a bar."
+        }
+      ],
+      "slots": [],
+      "parts": [
+        {
+          "name": "chart",
+          "docs": "The SVG drawing with axes, grid lines and bars."
+        },
+        {
+          "name": "header",
+          "docs": "The heading and subheading above the chart."
+        },
+        {
+          "name": "legend",
+          "docs": "The legend container with its title and entries."
+        },
+        {
+          "name": "legend-item",
+          "docs": "One legend entry button: color swatch and the category name."
+        },
+        {
+          "name": "tooltip",
+          "docs": "The tooltip that shows the value of the hovered or focused bar."
+        }
+      ],
+      "customStates": [],
+      "listeners": [
+        {
+          "event": "pointerdown",
+          "target": "document",
+          "capture": false,
+          "passive": true
+        },
+        {
+          "event": "keydown",
+          "target": "document",
+          "capture": true,
+          "passive": false
+        },
+        {
+          "event": "scroll",
+          "target": "window",
+          "capture": true,
+          "passive": true
+        }
+      ],
       "type": "web-component"
     },
     {
@@ -25682,6 +27327,12 @@
       "customStates": [],
       "listeners": [
         {
+          "event": "dsValidityChange",
+          "target": "document",
+          "capture": true,
+          "passive": false
+        },
+        {
           "event": "dsBlur",
           "target": "document",
           "capture": true,
@@ -33822,14 +35473,14 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "The label of the file upload, displayed in the drop zone area.",
+          "docs": "The label of the file upload, displayed in the drop zone area. Defaults to a localized \"Choose or drop a file...\".",
           "docsTags": [
             {
               "name": "default",
-              "text": "'Choose or drop a file...'"
+              "text": "''"
             }
           ],
-          "default": "'Choose or drop a file...'",
+          "default": "''",
           "values": [
             {
               "type": "string"
@@ -40166,7 +41817,7 @@
           "mutable": false,
           "attr": "invalid",
           "reflectToAttr": false,
-          "docs": "If `true` the component gets a invalid style.",
+          "docs": "If `true` the component gets an invalid style.",
           "docsTags": [
             {
               "name": "default",
@@ -40253,7 +41904,7 @@
           "mutable": false,
           "attr": "loading",
           "reflectToAttr": false,
-          "docs": "Shows a loading indicator at the end of the input and replaces the end slot content.",
+          "docs": "Shows a loading indicator at the end of the input, after the end slot content.",
           "docsTags": [
             {
               "name": "default",
@@ -41904,7 +43555,7 @@
           "docs": "Text color of a disabled list item."
         },
         {
-          "name": "--list-item-border-color-base",
+          "name": "--list-item-border-color",
           "docs": "Color of the bottom border line drawn after each list item."
         },
         {
@@ -42093,7 +43744,7 @@
           "mutable": false,
           "attr": "html-for",
           "reflectToAttr": false,
-          "docs": "The value of the for attribute must be a single id for a labeled\nform-related element in the same document as the <label> element.\nSo, any given label element can be associated with only one form control.",
+          "docs": "Sets `for` on the native `<label>` inside the shadow root. It cannot reach a control outside `ds-label`,\nso label a native control with `<label class=\"ds-label\" for=\"…\">` and a `ds-*` form control with its `label` prop.",
           "docsTags": [
             {
               "name": "default",
@@ -42646,6 +44297,2141 @@
           }
         ]
       },
+      "type": "web-component"
+    },
+    {
+      "fileName": "line-chart.tsx",
+      "tag": "ds-line-chart",
+      "overview": "Line chart draws one or more series of values as lines on an x/y plot.\n\n`aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.",
+      "usage": {},
+      "docs": "Line chart draws one or more series of values as lines on an x/y plot.\n\n`aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.",
+      "docsTags": [
+        {
+          "name": "part",
+          "text": "header - The heading and subheading above the chart."
+        },
+        {
+          "name": "part",
+          "text": "chart - The SVG drawing with axes, grid lines, series and timeline."
+        },
+        {
+          "name": "part",
+          "text": "legend - The legend container with its title and entries."
+        },
+        {
+          "name": "part",
+          "text": "legend-item - One legend entry button: swatch with marker and dash, and the series name."
+        },
+        {
+          "name": "part",
+          "text": "tooltip - The tooltip that shows the values at the hovered or focused x position."
+        }
+      ],
+      "encapsulation": "shadow",
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {},
+      "props": [
+        {
+          "name": "activeEntries",
+          "type": "ChartActiveEntry[] | string",
+          "complexType": {
+            "original": "ChartActiveEntry[] | string",
+            "resolved": "ChartActiveEntry[] | string",
+            "references": {
+              "ChartActiveEntry": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartActiveEntry",
+                "referenceLocation": "ChartActiveEntry"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "active-entries",
+          "reflectToAttr": false,
+          "docs": "Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "ChartActiveEntry[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "animations",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "animations",
+          "reflectToAttr": false,
+          "docs": "Reveals the lines with a short animation. Off on the server and under reduced motion.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "autoScale",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "auto-scale",
+          "reflectToAttr": false,
+          "docs": "Fits the y domain to the data instead of including zero.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "curve",
+          "type": "\"basis\" | \"bump-x\" | \"bundle\" | \"cardinal\" | \"catmull-rom\" | \"linear\" | \"monotone-x\" | \"natural\" | \"step\" | \"step-after\" | \"step-before\"",
+          "complexType": {
+            "original": "LineChartCurve",
+            "resolved": "\"basis\" | \"bump-x\" | \"bundle\" | \"cardinal\" | \"catmull-rom\" | \"linear\" | \"monotone-x\" | \"natural\" | \"step\" | \"step-after\" | \"step-before\"",
+            "references": {
+              "LineChartCurve": {
+                "location": "import",
+                "path": "./line-chart.interfaces",
+                "id": "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartCurve",
+                "referenceLocation": "LineChartCurve"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "curve",
+          "reflectToAttr": false,
+          "docs": "Curve that joins the points. Parameterized d3 curves have no equivalent.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'linear'"
+            }
+          ],
+          "default": "'linear'",
+          "values": [
+            {
+              "value": "basis",
+              "type": "string"
+            },
+            {
+              "value": "bump-x",
+              "type": "string"
+            },
+            {
+              "value": "bundle",
+              "type": "string"
+            },
+            {
+              "value": "cardinal",
+              "type": "string"
+            },
+            {
+              "value": "catmull-rom",
+              "type": "string"
+            },
+            {
+              "value": "linear",
+              "type": "string"
+            },
+            {
+              "value": "monotone-x",
+              "type": "string"
+            },
+            {
+              "value": "natural",
+              "type": "string"
+            },
+            {
+              "value": "step",
+              "type": "string"
+            },
+            {
+              "value": "step-after",
+              "type": "string"
+            },
+            {
+              "value": "step-before",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "customColors",
+          "type": "((name: string) => string) | ChartCustomColor[] | string | undefined",
+          "complexType": {
+            "original": "ChartCustomColor[] | string | ((name: string) => string)",
+            "resolved": "((name: string) => string) | ChartCustomColor[] | string | undefined",
+            "references": {
+              "ChartCustomColor": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartCustomColor",
+                "referenceLocation": "ChartCustomColor"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "custom-colors",
+          "reflectToAttr": false,
+          "docs": "Color per series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((name: string) => string)"
+            },
+            {
+              "type": "ChartCustomColor[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "data",
+          "type": "ChartSeries[] | string",
+          "complexType": {
+            "original": "LineChartSeries[] | string",
+            "resolved": "ChartSeries[] | string",
+            "references": {
+              "LineChartSeries": {
+                "location": "import",
+                "path": "./line-chart.interfaces",
+                "id": "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartSeries",
+                "referenceLocation": "LineChartSeries"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "data",
+          "reflectToAttr": false,
+          "docs": "The data as a list of series, or as a JSON string when set through an attribute.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "ChartSeries[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+          "complexType": {
+            "original": "HeadingTag",
+            "resolved": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+            "references": {
+              "HeadingTag": {
+                "location": "import",
+                "path": "../../structure/heading/heading.interfaces",
+                "id": "src/components/structure/heading/heading.interfaces.ts::HeadingTag",
+                "referenceLocation": "HeadingTag"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "heading-level",
+          "reflectToAttr": false,
+          "docs": "Defines the heading element. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'h2'"
+            }
+          ],
+          "default": "'h2'",
+          "values": [
+            {
+              "value": "h1",
+              "type": "string"
+            },
+            {
+              "value": "h2",
+              "type": "string"
+            },
+            {
+              "value": "h3",
+              "type": "string"
+            },
+            {
+              "value": "h4",
+              "type": "string"
+            },
+            {
+              "value": "h5",
+              "type": "string"
+            },
+            {
+              "value": "p",
+              "type": "string"
+            },
+            {
+              "value": "span",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "legend",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "legend",
+          "reflectToAttr": false,
+          "docs": "Shows the legend with one entry per series.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "legendPosition",
+          "type": "\"below\" | \"right\"",
+          "complexType": {
+            "original": "LineChartLegendPosition",
+            "resolved": "\"below\" | \"right\"",
+            "references": {
+              "LineChartLegendPosition": {
+                "location": "import",
+                "path": "./line-chart.interfaces",
+                "id": "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartLegendPosition",
+                "referenceLocation": "LineChartLegendPosition"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "legend-position",
+          "reflectToAttr": false,
+          "docs": "Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'below'"
+            }
+          ],
+          "default": "'below'",
+          "values": [
+            {
+              "value": "below",
+              "type": "string"
+            },
+            {
+              "value": "right",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "legendTitle",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "legend-title",
+          "reflectToAttr": false,
+          "docs": "Visible title of the legend. Without it the title is a translated \"Legend\". An empty string hides the title.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "markers",
+          "type": "\"always\" | \"hover\" | \"none\"",
+          "complexType": {
+            "original": "LineChartMarkers",
+            "resolved": "\"always\" | \"hover\" | \"none\"",
+            "references": {
+              "LineChartMarkers": {
+                "location": "import",
+                "path": "./line-chart.interfaces",
+                "id": "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartMarkers",
+                "referenceLocation": "LineChartMarkers"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "markers",
+          "reflectToAttr": false,
+          "docs": "When the point markers show: on every point (`always`), only at the hovered or focused x position (`hover`), or never (`none`). With `hover` and `none`, up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'always'"
+            }
+          ],
+          "default": "'always'",
+          "values": [
+            {
+              "value": "always",
+              "type": "string"
+            },
+            {
+              "value": "hover",
+              "type": "string"
+            },
+            {
+              "value": "none",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false,
+          "oneOfValues": [
+            "always",
+            "hover",
+            "none"
+          ]
+        },
+        {
+          "name": "maxXAxisTickLength",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "max-x-axis-tick-length",
+          "reflectToAttr": false,
+          "docs": "Maximum length of an x tick label when trimmed.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "16"
+            }
+          ],
+          "default": "16",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "maxYAxisTickLength",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "max-y-axis-tick-length",
+          "reflectToAttr": false,
+          "docs": "Maximum length of a y tick label when trimmed.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "16"
+            }
+          ],
+          "default": "16",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rangeFillOpacity",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "range-fill-opacity",
+          "reflectToAttr": false,
+          "docs": "Opacity of the min/max band of points that carry `min` and `max`. Defaults to the Chart token.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "referenceLines",
+          "type": "ChartReferenceLine[] | string | undefined",
+          "complexType": {
+            "original": "ChartReferenceLine[] | string",
+            "resolved": "ChartReferenceLine[] | string | undefined",
+            "references": {
+              "ChartReferenceLine": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartReferenceLine",
+                "referenceLocation": "ChartReferenceLine"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "reference-lines",
+          "reflectToAttr": false,
+          "docs": "Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "ChartReferenceLine[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rotateXAxisTicks",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "rotate-x-axis-ticks",
+          "reflectToAttr": false,
+          "docs": "Rotates x tick labels by 30 degrees when they overlap.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "roundDomains",
+          "type": "\"y\" | boolean",
+          "complexType": {
+            "original": "boolean | 'y'",
+            "resolved": "\"y\" | boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "round-domains",
+          "reflectToAttr": false,
+          "docs": "Rounds the domains to nice values, so an axis ends on a round tick at or above the data maximum. `'y'` rounds only the y axis, `true` rounds both axes and `false` keeps the raw data extent.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'y'"
+            }
+          ],
+          "default": "'y'",
+          "values": [
+            {
+              "value": "y",
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "scheme",
+          "type": "ChartColorScheme | string | undefined",
+          "complexType": {
+            "original": "ChartColorScheme | string",
+            "resolved": "ChartColorScheme | string | undefined",
+            "references": {
+              "ChartColorScheme": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartColorScheme",
+                "referenceLocation": "ChartColorScheme"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "scheme",
+          "reflectToAttr": false,
+          "docs": "Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "ChartColorScheme"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "schemeType",
+          "type": "\"linear\" | \"ordinal\" | \"quantile\"",
+          "complexType": {
+            "original": "LineChartSchemeType",
+            "resolved": "\"linear\" | \"ordinal\" | \"quantile\"",
+            "references": {
+              "LineChartSchemeType": {
+                "location": "import",
+                "path": "./line-chart.interfaces",
+                "id": "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartSchemeType",
+                "referenceLocation": "LineChartSchemeType"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "scheme-type",
+          "reflectToAttr": false,
+          "docs": "How the scheme colors map to the series. `ordinal` picks one color per series, `linear` interpolates across the series and `quantile` groups them.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'ordinal'"
+            }
+          ],
+          "default": "'ordinal'",
+          "values": [
+            {
+              "value": "linear",
+              "type": "string"
+            },
+            {
+              "value": "ordinal",
+              "type": "string"
+            },
+            {
+              "value": "quantile",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "seriesTooltipFormatting",
+          "type": "((context: ChartSeriesTooltipContext) => string) | undefined",
+          "complexType": {
+            "original": "(context: ChartSeriesTooltipContext) => string",
+            "resolved": "((context: ChartSeriesTooltipContext) => string) | undefined",
+            "references": {
+              "ChartSeriesTooltipContext": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartSeriesTooltipContext",
+                "referenceLocation": "ChartSeriesTooltipContext"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Returns plain text for the tooltip that lists every series at one x position. Replaces the default content. JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((context: ChartSeriesTooltipContext) => string)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "showDataTable",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "show-data-table",
+          "reflectToAttr": false,
+          "docs": "Renders the data table open from the start. The toggle still opens and closes it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "showGridLines",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "show-grid-lines",
+          "reflectToAttr": false,
+          "docs": "Draws horizontal grid lines at the y axis ticks.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "showRefLabels",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "show-ref-labels",
+          "reflectToAttr": false,
+          "docs": "Shows the name of each reference line next to it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "subheading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "subheading",
+          "reflectToAttr": false,
+          "docs": "Subheading below the heading.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timeline",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "timeline",
+          "reflectToAttr": false,
+          "docs": "Shows a timeline under the plot to zoom the x range. Hidden for an ordinal x scale.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "tooltipDisabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "tooltip-disabled",
+          "reflectToAttr": false,
+          "docs": "Turns the tooltip and the crosshair off.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "tooltipFormatting",
+          "type": "((context: ChartPointTooltipContext) => string) | undefined",
+          "complexType": {
+            "original": "(context: ChartPointTooltipContext) => string",
+            "resolved": "((context: ChartPointTooltipContext) => string) | undefined",
+            "references": {
+              "ChartPointTooltipContext": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartPointTooltipContext",
+                "referenceLocation": "ChartPointTooltipContext"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Returns plain text for the tooltip of a single point. Replaces the default content. JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((context: ChartPointTooltipContext) => string)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "trimXAxisTicks",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "trim-x-axis-ticks",
+          "reflectToAttr": false,
+          "docs": "Shortens x tick labels to `maxXAxisTickLength` characters.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "trimYAxisTicks",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "trim-y-axis-ticks",
+          "reflectToAttr": false,
+          "docs": "Shortens y tick labels to `maxYAxisTickLength` characters.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "view",
+          "type": "[number, number] | string | undefined",
+          "complexType": {
+            "original": "[number, number] | string",
+            "resolved": "[number, number] | string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "view",
+          "reflectToAttr": false,
+          "docs": "Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "[number, number]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "wrapTicks",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "wrap-ticks",
+          "reflectToAttr": false,
+          "docs": "Wraps x tick labels onto two lines when they overlap.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xAxis",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "x-axis",
+          "reflectToAttr": false,
+          "docs": "Shows the x axis with ticks. Set `false` to hide it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xAxisLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "x-axis-label",
+          "reflectToAttr": false,
+          "docs": "Text of the x axis label. Shows when the x axis is shown.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xAxisTickFormatting",
+          "type": "((value: ChartXValue) => string) | undefined",
+          "complexType": {
+            "original": "ChartXFormatter",
+            "resolved": "((value: ChartXValue) => string) | undefined",
+            "references": {
+              "ChartXFormatter": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartXFormatter",
+                "referenceLocation": "ChartXFormatter"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Formats x tick labels. JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: ChartXValue) => string)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xAxisTicks",
+          "type": "ChartXValue[] | string | undefined",
+          "complexType": {
+            "original": "ChartXValue[] | string",
+            "resolved": "ChartXValue[] | string | undefined",
+            "references": {
+              "ChartXValue": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartXValue",
+                "referenceLocation": "ChartXValue"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "x-axis-ticks",
+          "reflectToAttr": false,
+          "docs": "Explicit x ticks as a list or a JSON string.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "ChartXValue[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xScaleMax",
+          "type": "Date | number | string | undefined",
+          "complexType": {
+            "original": "number | string | Date",
+            "resolved": "Date | number | string | undefined",
+            "references": {
+              "Date": {
+                "location": "global",
+                "id": "global::Date"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "x-scale-max",
+          "reflectToAttr": false,
+          "docs": "Upper bound of the x domain.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "Date"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xScaleMin",
+          "type": "Date | number | string | undefined",
+          "complexType": {
+            "original": "number | string | Date",
+            "resolved": "Date | number | string | undefined",
+            "references": {
+              "Date": {
+                "location": "global",
+                "id": "global::Date"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "x-scale-min",
+          "reflectToAttr": false,
+          "docs": "Lower bound of the x domain.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "Date"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "xScaleType",
+          "type": "\"auto\" | \"linear\" | \"ordinal\" | \"time\"",
+          "complexType": {
+            "original": "LineChartScaleType",
+            "resolved": "\"auto\" | \"linear\" | \"ordinal\" | \"time\"",
+            "references": {
+              "LineChartScaleType": {
+                "location": "import",
+                "path": "./line-chart.interfaces",
+                "id": "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartScaleType",
+                "referenceLocation": "LineChartScaleType"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "x-scale-type",
+          "reflectToAttr": false,
+          "docs": "Type of the x scale. `auto` infers it from the values: dates are time, numbers are linear, anything else is ordinal.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'auto'"
+            }
+          ],
+          "default": "'auto'",
+          "values": [
+            {
+              "value": "auto",
+              "type": "string"
+            },
+            {
+              "value": "linear",
+              "type": "string"
+            },
+            {
+              "value": "ordinal",
+              "type": "string"
+            },
+            {
+              "value": "time",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yAxis",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "y-axis",
+          "reflectToAttr": false,
+          "docs": "Shows the y axis with ticks. Set `false` to hide it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yAxisLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "y-axis-label",
+          "reflectToAttr": false,
+          "docs": "Text of the y axis label. Shows when the y axis is shown.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yAxisTickFormatting",
+          "type": "((value: number) => string) | undefined",
+          "complexType": {
+            "original": "ChartYFormatter",
+            "resolved": "((value: number) => string) | undefined",
+            "references": {
+              "ChartYFormatter": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartYFormatter",
+                "referenceLocation": "ChartYFormatter"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: number) => string)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yAxisTicks",
+          "type": "number[] | string | undefined",
+          "complexType": {
+            "original": "number[] | string",
+            "resolved": "number[] | string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "y-axis-ticks",
+          "reflectToAttr": false,
+          "docs": "Explicit y ticks as a list or a JSON string.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yScaleMax",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "y-scale-max",
+          "reflectToAttr": false,
+          "docs": "Upper bound of the y domain.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "yScaleMin",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "y-scale-min",
+          "reflectToAttr": false,
+          "docs": "Lower bound of the y domain.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "dsActivate",
+          "detail": "ChartActivateDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "ChartActivateDetail",
+            "resolved": "ChartActivateDetail",
+            "references": {
+              "ChartActivateDetail": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartActivateDetail",
+                "referenceLocation": "ChartActivateDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emits when a series gets highlighted: pointer hover on one of its points, keyboard focus on a point, or hover or focus on its legend entry.",
+          "docsTags": []
+        },
+        {
+          "event": "dsDeactivate",
+          "detail": "ChartActivateDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "ChartActivateDetail",
+            "resolved": "ChartActivateDetail",
+            "references": {
+              "ChartActivateDetail": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartActivateDetail",
+                "referenceLocation": "ChartActivateDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emits when the highlight of a series ends.",
+          "docsTags": []
+        },
+        {
+          "event": "dsSelect",
+          "detail": "{ source: \"legend\"; series: string; } | { source: \"point\"; series: string; name: ChartXValue; date?: Date | undefined; value: number; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "ChartSelectDetail",
+            "resolved": "{ source: \"legend\"; series: string; } | { source: \"point\"; series: string; name: ChartXValue; date?: Date | undefined; value: number; }",
+            "references": {
+              "ChartSelectDetail": {
+                "location": "import",
+                "path": "../common/chart.interfaces",
+                "id": "src/components/charts/common/chart.interfaces.ts::ChartSelectDetail",
+                "referenceLocation": "ChartSelectDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "Emits when a point or a legend entry is selected.",
+          "docsTags": []
+        }
+      ],
+      "styles": [
+        {
+          "name": "--line-chart-height",
+          "docs": "Height of the chart when no fixed `view` is set."
+        },
+        {
+          "name": "--line-chart-color-1",
+          "docs": "First categorical series color."
+        },
+        {
+          "name": "--line-chart-color-2",
+          "docs": "Second categorical series color."
+        },
+        {
+          "name": "--line-chart-color-3",
+          "docs": "Third categorical series color."
+        },
+        {
+          "name": "--line-chart-color-4",
+          "docs": "Fourth categorical series color."
+        },
+        {
+          "name": "--line-chart-color-5",
+          "docs": "Fifth categorical series color."
+        },
+        {
+          "name": "--line-chart-color-6",
+          "docs": "Sixth categorical series color."
+        },
+        {
+          "name": "--line-chart-color-7",
+          "docs": "Seventh categorical series color."
+        },
+        {
+          "name": "--line-chart-color-8",
+          "docs": "Eighth categorical series color."
+        },
+        {
+          "name": "--line-chart-line-width",
+          "docs": "Stroke width of the series lines and markers."
+        },
+        {
+          "name": "--line-chart-inactive-opacity",
+          "docs": "Opacity of series that are not highlighted while another one is."
+        },
+        {
+          "name": "--line-chart-range-opacity",
+          "docs": "Fill opacity of the min/max range band."
+        },
+        {
+          "name": "--line-chart-highlight-opacity",
+          "docs": "Opacity of the fading area under the highlighted series."
+        },
+        {
+          "name": "--line-chart-marker-size",
+          "docs": "Size of the series markers."
+        },
+        {
+          "name": "--line-chart-guide-line-width",
+          "docs": "Stroke width of the crosshair, reference lines and timeline."
+        },
+        {
+          "name": "--line-chart-grid-line-color",
+          "docs": "Color of the grid lines."
+        },
+        {
+          "name": "--line-chart-grid-line-width",
+          "docs": "Width of the grid lines."
+        },
+        {
+          "name": "--line-chart-tick-font-family",
+          "docs": "Font family of the tick labels."
+        },
+        {
+          "name": "--line-chart-tick-font-size",
+          "docs": "Font size of the tick labels."
+        },
+        {
+          "name": "--line-chart-tick-font-weight",
+          "docs": "Font weight of the tick labels."
+        },
+        {
+          "name": "--line-chart-tick-line-height",
+          "docs": "Line height of the tick labels."
+        },
+        {
+          "name": "--line-chart-tick-letter-spacing",
+          "docs": "Letter spacing of the tick labels."
+        },
+        {
+          "name": "--line-chart-tick-text-decoration",
+          "docs": "Text decoration of the tick labels."
+        },
+        {
+          "name": "--line-chart-tick-text-transform",
+          "docs": "Text transform of the tick labels."
+        },
+        {
+          "name": "--line-chart-tick-color",
+          "docs": "Color of the tick labels."
+        },
+        {
+          "name": "--line-chart-axis-label-font-family",
+          "docs": "Font family of the axis labels."
+        },
+        {
+          "name": "--line-chart-axis-label-font-size",
+          "docs": "Font size of the axis labels."
+        },
+        {
+          "name": "--line-chart-axis-label-font-weight",
+          "docs": "Font weight of the axis labels."
+        },
+        {
+          "name": "--line-chart-axis-label-line-height",
+          "docs": "Line height of the axis labels."
+        },
+        {
+          "name": "--line-chart-axis-label-letter-spacing",
+          "docs": "Letter spacing of the axis labels."
+        },
+        {
+          "name": "--line-chart-axis-label-text-decoration",
+          "docs": "Text decoration of the axis labels."
+        },
+        {
+          "name": "--line-chart-axis-label-text-transform",
+          "docs": "Text transform of the axis labels."
+        },
+        {
+          "name": "--line-chart-axis-label-color",
+          "docs": "Color of the axis labels."
+        },
+        {
+          "name": "--line-chart-legend-font-family",
+          "docs": "Font family of the legend box, the chart buttons and the data table. Entries and title use the item and title props."
+        },
+        {
+          "name": "--line-chart-legend-font-size",
+          "docs": "Font size of the legend box, the chart buttons and the data table."
+        },
+        {
+          "name": "--line-chart-legend-font-weight",
+          "docs": "Font weight of the legend box, the chart buttons and the data table."
+        },
+        {
+          "name": "--line-chart-legend-line-height",
+          "docs": "Line height of the legend box, the chart buttons and the data table."
+        },
+        {
+          "name": "--line-chart-legend-letter-spacing",
+          "docs": "Letter spacing of the legend box, the chart buttons and the data table."
+        },
+        {
+          "name": "--line-chart-legend-text-decoration",
+          "docs": "Text decoration of the legend box, the chart buttons and the data table."
+        },
+        {
+          "name": "--line-chart-legend-text-transform",
+          "docs": "Text transform of the legend box, the chart buttons and the data table."
+        },
+        {
+          "name": "--line-chart-legend-color",
+          "docs": "Color of the legend text."
+        },
+        {
+          "name": "--line-chart-legend-gap",
+          "docs": "Gap between the legend title and entries, and inside one entry."
+        },
+        {
+          "name": "--line-chart-legend-row-gap",
+          "docs": "Gap between legend entries."
+        },
+        {
+          "name": "--line-chart-legend-title-font-family",
+          "docs": "Font family of the legend title."
+        },
+        {
+          "name": "--line-chart-legend-title-font-size",
+          "docs": "Font size of the legend title."
+        },
+        {
+          "name": "--line-chart-legend-title-font-weight",
+          "docs": "Font weight of the legend title."
+        },
+        {
+          "name": "--line-chart-legend-title-line-height",
+          "docs": "Line height of the legend title."
+        },
+        {
+          "name": "--line-chart-legend-title-letter-spacing",
+          "docs": "Letter spacing of the legend title."
+        },
+        {
+          "name": "--line-chart-legend-title-text-decoration",
+          "docs": "Text decoration of the legend title."
+        },
+        {
+          "name": "--line-chart-legend-title-text-transform",
+          "docs": "Text transform of the legend title."
+        },
+        {
+          "name": "--line-chart-legend-item-font-family",
+          "docs": "Font family of the legend entries."
+        },
+        {
+          "name": "--line-chart-legend-item-font-size",
+          "docs": "Font size of the legend entries."
+        },
+        {
+          "name": "--line-chart-legend-item-font-weight",
+          "docs": "Font weight of the legend entries."
+        },
+        {
+          "name": "--line-chart-legend-item-line-height",
+          "docs": "Line height of the legend entries."
+        },
+        {
+          "name": "--line-chart-legend-item-letter-spacing",
+          "docs": "Letter spacing of the legend entries."
+        },
+        {
+          "name": "--line-chart-legend-item-text-decoration",
+          "docs": "Text decoration of the legend entries."
+        },
+        {
+          "name": "--line-chart-legend-item-text-transform",
+          "docs": "Text transform of the legend entries."
+        },
+        {
+          "name": "--line-chart-legend-bg",
+          "docs": "Background color of the legend box."
+        },
+        {
+          "name": "--line-chart-legend-padding-x",
+          "docs": "Horizontal padding of the legend box."
+        },
+        {
+          "name": "--line-chart-legend-padding-y",
+          "docs": "Vertical padding of the legend box."
+        },
+        {
+          "name": "--line-chart-legend-radius",
+          "docs": "Corner radius of the legend box."
+        },
+        {
+          "name": "--line-chart-gap",
+          "docs": "Gap between the plot and the legend, and below the header."
+        },
+        {
+          "name": "--line-chart-heading-font-family",
+          "docs": "Font family of the heading."
+        },
+        {
+          "name": "--line-chart-heading-font-size",
+          "docs": "Font size of the heading."
+        },
+        {
+          "name": "--line-chart-heading-font-weight",
+          "docs": "Font weight of the heading."
+        },
+        {
+          "name": "--line-chart-heading-line-height",
+          "docs": "Line height of the heading."
+        },
+        {
+          "name": "--line-chart-heading-letter-spacing",
+          "docs": "Letter spacing of the heading."
+        },
+        {
+          "name": "--line-chart-heading-text-decoration",
+          "docs": "Text decoration of the heading."
+        },
+        {
+          "name": "--line-chart-heading-text-transform",
+          "docs": "Text transform of the heading."
+        },
+        {
+          "name": "--line-chart-heading-color",
+          "docs": "Color of the heading."
+        },
+        {
+          "name": "--line-chart-subheading-font-family",
+          "docs": "Font family of the subheading."
+        },
+        {
+          "name": "--line-chart-subheading-font-size",
+          "docs": "Font size of the subheading."
+        },
+        {
+          "name": "--line-chart-subheading-font-weight",
+          "docs": "Font weight of the subheading."
+        },
+        {
+          "name": "--line-chart-subheading-line-height",
+          "docs": "Line height of the subheading."
+        },
+        {
+          "name": "--line-chart-subheading-letter-spacing",
+          "docs": "Letter spacing of the subheading."
+        },
+        {
+          "name": "--line-chart-subheading-text-decoration",
+          "docs": "Text decoration of the subheading."
+        },
+        {
+          "name": "--line-chart-subheading-text-transform",
+          "docs": "Text transform of the subheading."
+        },
+        {
+          "name": "--line-chart-subheading-color",
+          "docs": "Color of the subheading."
+        },
+        {
+          "name": "--line-chart-crosshair-color",
+          "docs": "Color of the crosshair at the hovered x position."
+        },
+        {
+          "name": "--line-chart-ref-line-color",
+          "docs": "Color of the reference lines. Their labels use the tick color."
+        },
+        {
+          "name": "--line-chart-tooltip-bg",
+          "docs": "Background color of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-color",
+          "docs": "Text color of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-radius",
+          "docs": "Border radius of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-shadow",
+          "docs": "Box shadow of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-font-family",
+          "docs": "Font family of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-font-size",
+          "docs": "Font size of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-font-weight",
+          "docs": "Font weight of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-line-height",
+          "docs": "Line height of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-letter-spacing",
+          "docs": "Letter spacing of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-text-decoration",
+          "docs": "Text decoration of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-text-transform",
+          "docs": "Text transform of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-padding-x",
+          "docs": "Horizontal padding of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-padding-y",
+          "docs": "Vertical padding of the tooltip."
+        },
+        {
+          "name": "--line-chart-tooltip-offset",
+          "docs": "Distance between the hovered point and the tooltip."
+        },
+        {
+          "name": "--line-chart-timeline-height",
+          "docs": "Height of the timeline brush."
+        },
+        {
+          "name": "--line-chart-timeline-selection-bg",
+          "docs": "Fill of the selected range in the timeline."
+        },
+        {
+          "name": "--line-chart-timeline-selection-border",
+          "docs": "Border and thumb color of the selected range."
+        },
+        {
+          "name": "--line-chart-tooltip-title-font-family",
+          "docs": "Font family of the tooltip title."
+        },
+        {
+          "name": "--line-chart-tooltip-title-font-size",
+          "docs": "Font size of the tooltip title."
+        },
+        {
+          "name": "--line-chart-tooltip-title-font-weight",
+          "docs": "Font weight of the tooltip title."
+        },
+        {
+          "name": "--line-chart-tooltip-title-line-height",
+          "docs": "Line height of the tooltip title."
+        },
+        {
+          "name": "--line-chart-tooltip-title-letter-spacing",
+          "docs": "Letter spacing of the tooltip title."
+        },
+        {
+          "name": "--line-chart-tooltip-title-text-decoration",
+          "docs": "Text decoration of the tooltip title."
+        },
+        {
+          "name": "--line-chart-tooltip-title-text-transform",
+          "docs": "Text transform of the tooltip title."
+        },
+        {
+          "name": "--line-chart-target-size",
+          "docs": "Minimum width and height of the legend entries and buttons."
+        },
+        {
+          "name": "--line-chart-swatch-width",
+          "docs": "Width of the series swatch in the legend and the tooltip."
+        },
+        {
+          "name": "--line-chart-swatch-height",
+          "docs": "Height of the series swatch in the legend and the tooltip."
+        },
+        {
+          "name": "--line-chart-button-padding-x",
+          "docs": "Horizontal padding of the reset and data table buttons."
+        },
+        {
+          "name": "--line-chart-button-padding-y",
+          "docs": "Vertical padding of the reset and data table buttons."
+        },
+        {
+          "name": "--line-chart-button-radius",
+          "docs": "Border radius of the reset and data table buttons."
+        },
+        {
+          "name": "--line-chart-button-border-width",
+          "docs": "Border width of the reset and data table buttons."
+        },
+        {
+          "name": "--line-chart-button-border-color",
+          "docs": "Border color of the reset and data table buttons."
+        },
+        {
+          "name": "--line-chart-table-cell-padding-x",
+          "docs": "Horizontal padding of the data table cells."
+        },
+        {
+          "name": "--line-chart-table-cell-padding-y",
+          "docs": "Vertical padding of the data table cells."
+        },
+        {
+          "name": "--line-chart-table-references-indent",
+          "docs": "Inline start indent of the reference line list below the data table."
+        },
+        {
+          "name": "--line-chart-marker-bg",
+          "docs": "Fill of the hollow series markers."
+        },
+        {
+          "name": "--line-chart-focus",
+          "docs": "Color of the focus outline on legend entries and buttons and of the focus ring on a data point."
+        }
+      ],
+      "slots": [],
+      "parts": [
+        {
+          "name": "chart",
+          "docs": "The SVG drawing with axes, grid lines, series and timeline."
+        },
+        {
+          "name": "header",
+          "docs": "The heading and subheading above the chart."
+        },
+        {
+          "name": "legend",
+          "docs": "The legend container with its title and entries."
+        },
+        {
+          "name": "legend-item",
+          "docs": "One legend entry button: swatch with marker and dash, and the series name."
+        },
+        {
+          "name": "tooltip",
+          "docs": "The tooltip that shows the values at the hovered or focused x position."
+        }
+      ],
+      "customStates": [],
+      "listeners": [
+        {
+          "event": "pointerdown",
+          "target": "document",
+          "capture": false,
+          "passive": true
+        },
+        {
+          "event": "keydown",
+          "target": "document",
+          "capture": true,
+          "passive": false
+        },
+        {
+          "event": "scroll",
+          "target": "window",
+          "capture": true,
+          "passive": true
+        }
+      ],
       "type": "web-component"
     },
     {
@@ -50841,7 +54627,7 @@
           "mutable": false,
           "attr": "countries",
           "reflectToAttr": false,
-          "docs": "Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated\nstring or a string array. `undefined` / empty shows every country.",
+          "docs": "Allow-list of ISO 3166-1 alpha-2 country codes. Accepts a comma-separated\nstring or a string array. `undefined` / empty shows every country.\nOnly the picker is restricted: a typed, pasted or programmatic number from\nanother country is kept as `value`. The application validates the country.",
           "docsTags": [
             {
               "name": "default",
@@ -52435,6 +56221,10 @@
         {
           "name": "part",
           "text": "close    - The optional close button (visible when closable)."
+        },
+        {
+          "name": "part",
+          "text": "arrow    - The arrow indicator (when arrow is true)."
         }
       ],
       "encapsulation": "shadow",
@@ -53134,7 +56924,7 @@
       "parts": [
         {
           "name": "arrow",
-          "docs": ""
+          "docs": "The arrow indicator (when arrow is true)."
         },
         {
           "name": "backdrop",
@@ -67757,7 +71547,7 @@
           "mutable": false,
           "attr": "action",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property",
+          "docs": "Label of the action button.",
           "docsTags": [
             {
               "name": "default",
@@ -68069,7 +71859,7 @@
           "mutable": false,
           "attr": "icon",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification.",
+          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property.",
           "docsTags": [
             {
               "name": "default",
@@ -68098,7 +71888,7 @@
           "mutable": false,
           "attr": "message",
           "reflectToAttr": false,
-          "docs": "Defines the message of the notification as html content",
+          "docs": "Defines the message of the notification as plain text.",
           "docsTags": [
             {
               "name": "default",
@@ -83224,7 +87014,7 @@
           "mutable": false,
           "attr": "action",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property",
+          "docs": "Label of the action button.",
           "docsTags": [
             {
               "name": "default",
@@ -83347,13 +87137,7 @@
           "optional": false,
           "required": false,
           "getter": false,
-          "setter": false,
-          "oneOfValues": [
-            "_blank",
-            "_parent",
-            "_self",
-            "_top"
-          ]
+          "setter": false
         },
         {
           "name": "closable",
@@ -83536,7 +87320,7 @@
           "mutable": false,
           "attr": "icon",
           "reflectToAttr": false,
-          "docs": "Defines the icon of the notification.",
+          "docs": "Defines the icon of the notification, if not provided it will be derived from the color property.",
           "docsTags": [
             {
               "name": "default",
@@ -83565,7 +87349,7 @@
           "mutable": false,
           "attr": "message",
           "reflectToAttr": false,
-          "docs": "Defines the message of the notification as html content",
+          "docs": "Defines the message of the notification as plain text.",
           "docsTags": [],
           "values": [
             {
@@ -88112,7 +91896,7 @@
       "path": "src/components/actions/button/button.interfaces.ts"
     },
     "src/components/overlays/tooltip/tooltip.interfaces.ts::TooltipPlacement": {
-      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\"",
+      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\"",
       "docstring": "",
       "path": "src/components/overlays/tooltip/tooltip.interfaces.ts"
     },
@@ -88165,6 +91949,146 @@
       "declaration": "\"sm\" | \"lg\"",
       "docstring": "",
       "path": "src/components/actions/close/close.interfaces.ts"
+    },
+    "src/components/structure/heading/heading.interfaces.ts::HeadingTag": {
+      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
+      "docstring": "",
+      "path": "src/components/structure/heading/heading.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartItem": {
+      "declaration": "export interface ChartBarItem {\n  name: string\n  value: number\n}",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartOrientation": {
+      "declaration": "\"vertical\" | \"horizontal\"",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartLegendPosition": {
+      "declaration": "\"right\" | \"below\"",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartTickFormatter": {
+      "declaration": "(value: string | number) => string",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartColorScheme": {
+      "declaration": "export interface ChartColorScheme {\n  domain: string[]\n}",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartCustomColor": {
+      "declaration": "export interface ChartCustomColor {\n  name: string\n  value: string\n}",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartActiveEntry": {
+      "declaration": "export interface ChartActiveEntry {\n  name: string\n  value?: number\n  series?: string\n}",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartTooltipContext": {
+      "declaration": "export interface BarChartTooltipContext {\n  name: string\n  value: number\n  formattedValue: string\n  color: string\n}",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartSelectDetail": {
+      "declaration": "export type BarChartSelectDetail = { source: 'bar'; name: string; value: number } | { source: 'legend'; name: string }",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/bar-chart/bar-chart.interfaces.ts::BarChartActivateDetail": {
+      "declaration": "export interface ChartActivateDetail {\n  value: ChartActiveEntry\n  entries: ChartActiveEntry[]\n}",
+      "docstring": "",
+      "path": "src/components/charts/bar-chart/bar-chart.interfaces.ts"
+    },
+    "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartSeries": {
+      "declaration": "export interface ChartSeries {\n  name: string\n  series: ChartDataItem[]\n}",
+      "docstring": "",
+      "path": "src/components/charts/line-chart/line-chart.interfaces.ts"
+    },
+    "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartScaleType": {
+      "declaration": "\"time\" | \"auto\" | \"linear\" | \"ordinal\"",
+      "docstring": "",
+      "path": "src/components/charts/line-chart/line-chart.interfaces.ts"
+    },
+    "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartLegendPosition": {
+      "declaration": "\"right\" | \"below\"",
+      "docstring": "",
+      "path": "src/components/charts/line-chart/line-chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartXFormatter": {
+      "declaration": "(value: ChartXValue) => string",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartYFormatter": {
+      "declaration": "(value: number) => string",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartXValue": {
+      "declaration": "export type ChartXValue = string | number | Date",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartColorScheme": {
+      "declaration": "export interface ChartColorScheme {\n  domain: string[]\n}",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartSchemeType": {
+      "declaration": "\"linear\" | \"ordinal\" | \"quantile\"",
+      "docstring": "",
+      "path": "src/components/charts/line-chart/line-chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartCustomColor": {
+      "declaration": "export interface ChartCustomColor {\n  name: string\n  value: string\n}",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartActiveEntry": {
+      "declaration": "export interface ChartActiveEntry {\n  name: string\n  value?: number\n  series?: string\n}",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartCurve": {
+      "declaration": "\"linear\" | \"basis\" | \"bump-x\" | \"bundle\" | \"cardinal\" | \"catmull-rom\" | \"monotone-x\" | \"natural\" | \"step\" | \"step-after\" | \"step-before\"",
+      "docstring": "",
+      "path": "src/components/charts/line-chart/line-chart.interfaces.ts"
+    },
+    "src/components/charts/line-chart/line-chart.interfaces.ts::LineChartMarkers": {
+      "declaration": "\"none\" | \"always\" | \"hover\"",
+      "docstring": "",
+      "path": "src/components/charts/line-chart/line-chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartReferenceLine": {
+      "declaration": "export interface ChartReferenceLine {\n  name: string\n  value: number\n}",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartPointTooltipContext": {
+      "declaration": "export interface ChartPointTooltipContext {\n  series: string\n  /** The x value as the consumer passed it. */\n  name: ChartXValue\n  /** The parsed date, only with a time x scale. */\n  date?: Date\n  value: number\n  min?: number\n  max?: number\n  formattedName: string\n  formattedValue: string\n  color: string\n}",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartSeriesTooltipContext": {
+      "declaration": "export interface ChartSeriesTooltipContext {\n  /** The x value as the consumer passed it. */\n  name: ChartXValue\n  /** The parsed date, only with a time x scale. */\n  date?: Date\n  formattedName: string\n  items: ChartPointTooltipContext[]\n}",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartSelectDetail": {
+      "declaration": "export type ChartSelectDetail =\n  | {\n      source: 'point'\n      series: string\n      /** The x value as the consumer passed it. */\n      name: ChartXValue\n      /** The parsed date, only with a time x scale. */\n      date?: Date\n      value: number\n    }\n  | { source: 'legend'; series: string }",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
+    },
+    "src/components/charts/common/chart.interfaces.ts::ChartActivateDetail": {
+      "declaration": "export interface ChartActivateDetail {\n  value: ChartActiveEntry\n  entries: ChartActiveEntry[]\n}",
+      "docstring": "",
+      "path": "src/components/charts/common/chart.interfaces.ts"
     },
     "src/components/forms/checkbox/checkbox.interfaces.ts::CheckboxLabelPosition": {
       "declaration": "\"left\" | \"right\" | \"top\"",
@@ -88252,7 +92176,7 @@
       "path": "src/components/forms/datepicker/datepicker.interfaces.ts"
     },
     "src/components/forms/input/input.interfaces.ts::InputAutocomplete": {
-      "declaration": "\"language\" | \"on\" | \"off\" | \"tel\" | \"url\" | \"email\" | \"name\" | \"honorific-prefix\" | \"given-name\" | \"additional-name\" | \"family-name\" | \"honorific-suffix\" | \"nickname\" | \"username\" | \"new-password\" | \"current-password\" | \"one-time-code\" | \"organization-title\" | \"organization\" | \"street-address\" | \"address-line1\" | \"address-line2\" | \"address-line3\" | \"address-level4\" | \"address-level3\" | \"address-level2\" | \"address-level1\" | \"country\" | \"country-name\" | \"postal-code\" | \"cc-name\" | \"cc-given-name\" | \"cc-additional-name\" | \"cc-family-name\" | \"cc-number\" | \"cc-exp\" | \"cc-exp-month\" | \"cc-exp-year\" | \"cc-csc\" | \"cc-type\" | \"transaction-currency\" | \"transaction-amount\" | \"bday\" | \"bday-day\" | \"bday-month\" | \"bday-year\" | \"sex\" | \"tel-country-code\" | \"tel-national\" | \"tel-area-code\" | \"tel-local\" | \"tel-extension\" | \"impp\" | \"photo\"",
+      "declaration": "\"name\" | \"language\" | \"on\" | \"off\" | \"tel\" | \"url\" | \"email\" | \"honorific-prefix\" | \"given-name\" | \"additional-name\" | \"family-name\" | \"honorific-suffix\" | \"nickname\" | \"username\" | \"new-password\" | \"current-password\" | \"one-time-code\" | \"organization-title\" | \"organization\" | \"street-address\" | \"address-line1\" | \"address-line2\" | \"address-line3\" | \"address-level4\" | \"address-level3\" | \"address-level2\" | \"address-level1\" | \"country\" | \"country-name\" | \"postal-code\" | \"cc-name\" | \"cc-given-name\" | \"cc-additional-name\" | \"cc-family-name\" | \"cc-number\" | \"cc-exp\" | \"cc-exp-month\" | \"cc-exp-year\" | \"cc-csc\" | \"cc-type\" | \"transaction-currency\" | \"transaction-amount\" | \"bday\" | \"bday-day\" | \"bday-month\" | \"bday-year\" | \"sex\" | \"tel-country-code\" | \"tel-national\" | \"tel-area-code\" | \"tel-local\" | \"tel-extension\" | \"impp\" | \"photo\"",
       "docstring": "",
       "path": "src/components/forms/input/input.interfaces.ts"
     },
@@ -88382,7 +92306,7 @@
       "path": "src/components/forms/input/input.interfaces.ts"
     },
     "src/components/forms/label/label.interfaces.ts::LabelSize": {
-      "declaration": "\"sm\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\"",
+      "declaration": "\"sm\" | \"lg\" | \"xl\" | \"3xl\" | \"2xl\"",
       "docstring": "",
       "path": "src/components/forms/label/label.interfaces.ts"
     },
@@ -88622,7 +92546,7 @@
       "path": "src/components/indicators/badge/badge.interfaces.ts"
     },
     "src/components/overlays/popup/popup.interfaces.ts::PopupPlacement": {
-      "declaration": "\"left\" | \"right\" | \"bottom\" | \"top\" | \"top-start\" | \"top-end\" | \"right-start\" | \"right-end\" | \"bottom-start\" | \"bottom-end\" | \"left-start\" | \"left-end\"",
+      "declaration": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
       "docstring": "",
       "path": "src/components/overlays/popup/popup.interfaces.ts"
     },
@@ -88632,14 +92556,9 @@
       "path": "src/components/indicators/hint/hint.interfaces.ts"
     },
     "src/components/indicators/notification/notification.interfaces.ts::NotificationColor": {
-      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\" | \"outline-default\"",
+      "declaration": "\"success\" | \"warning\" | \"danger\" | \"default\" | \"info\" | \"outline-default\" | \"outline-purple\" | \"outline-green\" | \"outline-yellow\" | \"outline-red\"",
       "docstring": "",
       "path": "src/components/indicators/notification/notification.interfaces.ts"
-    },
-    "src/components/structure/heading/heading.interfaces.ts::HeadingTag": {
-      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"p\" | \"span\"",
-      "docstring": "",
-      "path": "src/components/structure/heading/heading.interfaces.ts"
     },
     "src/components/indicators/notification/notification.interfaces.ts::NotificationSize": {
       "declaration": "\"sm\"",
@@ -88705,6 +92624,16 @@
       "declaration": "boolean",
       "docstring": "",
       "path": "src/components/indicators/tag/tag.interfaces.ts"
+    },
+    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconSize": {
+      "declaration": "export type BrandIconSize = (typeof BRAND_ICON_SIZES)[number] | undefined",
+      "docstring": "",
+      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
+    },
+    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconColor": {
+      "declaration": "export type BrandIconColor = (typeof BRAND_ICON_COLORS)[number] | undefined",
+      "docstring": "",
+      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
     },
     "src/components/media/icon/icon.interfaces.ts::IconSize": {
       "declaration": "export type IconSize = (typeof ICON_SIZES)[number] | undefined",
@@ -88802,7 +92731,7 @@
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
     "src/components/overlays/alert/alert-container.interfaces.tsx::Alert": {
-      "declaration": "{\n  /**\n   * Layout container size the toast's max-width follows (`default`, `fluid`, `compact`). Set on the shared toast\n   * container, so the last `create()` call wins. Toast only; snackbars ignore it.\n   * @default 'default'\n   */\n  container?: AlertContainerSize\n  color?: AlertColors\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
+      "declaration": "{\n  /**\n   * Layout container size the toast's max-width follows (`default`, `fluid`, `compact`). Set on the shared toast\n   * container, so the last `create()` call wins. Toast only; snackbars ignore it.\n   * @default 'default'\n   */\n  container?: AlertContainerSize\n  color?: ToastColor | SnackbarColor\n  heading: string\n  headingLevel?: HeadingTag\n  message: string\n  duration?: number | 'infinite'\n  closable: boolean\n  closeHandler?: (id: string) => void\n  action?: string\n  actionIcon?: string\n  actionTarget?: ButtonTarget\n  actionHref?: string\n  actionHandler?: (id: string) => void\n}",
       "docstring": "",
       "path": "src/components/overlays/alert/alert-container.interfaces.tsx"
     },
@@ -88987,7 +92916,7 @@
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
     "src/components/structure/heading/heading.interfaces.ts::HeadingVisualLevel": {
-      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"lg\" | \"xl\" | \"base\" | \"md\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"display\" | \"display-2\"",
+      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"lg\" | \"xl\" | \"base\" | \"display\" | \"display-2\" | \"5xl\" | \"4xl\" | \"3xl\" | \"2xl\" | \"md\"",
       "docstring": "",
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
@@ -89007,7 +92936,7 @@
       "path": "src/components/structure/carousel/carousel.interfaces.ts"
     },
     "src/components/structure/stack/stack.interfaces.ts::StackLayout": {
-      "declaration": "\"horizontal\" | \"vertical\" | \"horizontal-reverse\" | \"vertical-reverse\"",
+      "declaration": "\"vertical\" | \"horizontal\" | \"horizontal-reverse\" | \"vertical-reverse\"",
       "docstring": "",
       "path": "src/components/structure/stack/stack.interfaces.ts"
     },
@@ -89032,17 +92961,17 @@
       "path": "src/components/structure/content/content.interfaces.ts"
     },
     "src/components/structure/stack/stack.interfaces.ts::StackAlignment": {
-      "declaration": "\"center\" | \"top start\" | \"top center\" | \"top end\" | \"start\" | \"end\" | \"bottom start\" | \"bottom center\" | \"bottom end\" | \"stretch\"",
+      "declaration": "\"center\" | \"start\" | \"end\" | \"top start\" | \"top center\" | \"top end\" | \"bottom start\" | \"bottom center\" | \"bottom end\" | \"stretch\"",
       "docstring": "",
       "path": "src/components/structure/stack/stack.interfaces.ts"
     },
     "src/components/structure/divider/divider.interfaces.ts::DividerLayout": {
-      "declaration": "\"horizontal\" | \"vertical\"",
+      "declaration": "\"vertical\" | \"horizontal\"",
       "docstring": "",
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
     "src/components/structure/divider/divider.interfaces.ts::DividerSpace": {
-      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"2xs\" | \"xs\" | \"md\" | \"2xl\" | \"3xl\"",
+      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"3xl\" | \"2xl\" | \"md\" | \"2xs\" | \"xs\"",
       "docstring": "",
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
@@ -89052,7 +92981,7 @@
       "path": "src/components/structure/divider/divider.interfaces.ts"
     },
     "src/components/structure/heading/heading.interfaces.ts::HeadingSpace": {
-      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
+      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/heading/heading.interfaces.ts"
     },
@@ -89072,7 +93001,7 @@
       "path": "src/components/structure/list/item/item.interfaces.ts"
     },
     "src/components/structure/list/item/item.interfaces.ts::ItemLabelSize": {
-      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"lg\" | \"xl\" | \"base\" | \"2xl\" | \"3xl\"",
+      "declaration": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"lg\" | \"xl\" | \"base\" | \"3xl\" | \"2xl\"",
       "docstring": "",
       "path": "src/components/structure/list/item/item.interfaces.ts"
     },
@@ -89107,12 +93036,12 @@
       "path": "src/global/index.ts"
     },
     "src/components/structure/stack/stack.interfaces.ts::StackPadding": {
-      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"2xs\" | \"xs\" | \"md\" | \"2xl\"",
+      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"2xl\" | \"md\" | \"2xs\" | \"xs\"",
       "docstring": "",
       "path": "src/components/structure/stack/stack.interfaces.ts"
     },
     "src/components/structure/stack/stack.interfaces.ts::StackSpace": {
-      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"auto\" | \"2xs\" | \"xs\" | \"md\" | \"2xl\"",
+      "declaration": "\"none\" | \"sm\" | \"lg\" | \"xl\" | \"base\" | \"auto\" | \"2xl\" | \"md\" | \"2xs\" | \"xs\"",
       "docstring": "",
       "path": "src/components/structure/stack/stack.interfaces.ts"
     },
@@ -89127,24 +93056,14 @@
       "path": "src/components/structure/text/text.interfaces.ts"
     },
     "src/components/structure/text/text.interfaces.ts::TextSize": {
-      "declaration": "\"sm\" | \"lg\" | \"xl\" | \"base\" | \"small\" | \"xs\" | \"md\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"lead\" | \"block\"",
+      "declaration": "\"sm\" | \"lg\" | \"xl\" | \"base\" | \"small\" | \"5xl\" | \"4xl\" | \"3xl\" | \"2xl\" | \"md\" | \"xs\" | \"lead\" | \"block\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
     },
     "src/components/structure/text/text.interfaces.ts::TextSpace": {
-      "declaration": "\"none\" | \"bottom\" | \"top\" | \"all\"",
+      "declaration": "\"none\" | \"top\" | \"bottom\" | \"all\"",
       "docstring": "",
       "path": "src/components/structure/text/text.interfaces.ts"
-    },
-    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconSize": {
-      "declaration": "export type BrandIconSize = (typeof BRAND_ICON_SIZES)[number] | undefined",
-      "docstring": "",
-      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
-    },
-    "src/components/media/brand-icon/brand-icon.interfaces.ts::BrandIconColor": {
-      "declaration": "export type BrandIconColor = (typeof BRAND_ICON_COLORS)[number] | undefined",
-      "docstring": "",
-      "path": "src/components/media/brand-icon/brand-icon.interfaces.ts"
     }
   }
 }

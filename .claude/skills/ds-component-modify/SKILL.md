@@ -39,12 +39,19 @@ Change an existing component without breaking its consumers.
   Run it and watch it fail before you change any source. A test that passes before the fix
   is testing the wrong thing.
 
-- **For a feature addition** (not a bug fix), check the external references: Angular Material
-  for interface and a11y, shadcn/ui for the shape, Swiss Post / Porsche / Ionic for a Stencil
-  mechanism with no precedent here — which answers what:
+- **For a feature addition**, check the external references: Angular Material for interface
+  and a11y, shadcn/ui for the shape, Swiss Post / Porsche / Ionic for the Stencil mechanism,
+  Ionic also for touch behavior — which answers what:
   [`ds-component-plan` REFERENCE → External references](../ds-component-plan/REFERENCE.md#external-references).
-  The component's own existing API always wins — a new prop must look like it was there from
+  The plan's `## References` table already holds them; no plan → look them up now and put that
+  table in the report. The component's own existing API always wins — a new prop must look like it was there from
   the start; note any Material difference you keep.
+- **For a bug in a Stencil mechanism** (hydration or SSR, slots, focus or events across Shadow
+  DOM, form association, lifecycle order, overlay or scroll lock, a touch-only defect), look
+  first at how the counterpart in Ionic, Swiss Post and Porsche does it, and search their
+  issues for the symptom (`gh search issues "<symptom>" --repo ionic-team/ionic-framework`,
+  `swisspost/design-system`, `porsche-design-system/porsche-design-system`). Name what you
+  found in the report, or "no counterpart". A plain logic or styling bug skips this.
 - **Touching a component with a popup?** If it still floats on touch viewports, switch it to a
   bottom `ds-drawer` there (ADR 0041, model `ds-hint`) — or say in your report why not.
 
@@ -109,6 +116,7 @@ The full `ds-component-validate` pass is the playbook's validate step, not part 
 Report:
 
 - Root cause, when there was a defect
+- External references looked at (Phase 1): what Ionic, Swiss Post, Porsche and Material do, or why none applied
 - Implementation changes
 - Compatibility impact — explicitly state whether anything is breaking
 - Validation results, with evidence

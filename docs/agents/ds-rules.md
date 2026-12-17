@@ -22,8 +22,8 @@ N. [review: | isolate: | gate: ]<label>[ — `<skill>`][ · if: <condition>]    
 `### Review`, `### Ship` (Anthropic's explore → plan → code → commit; Spec Kit and Superpowers
 work the same way). A step earns its place only if it has its own input or a human decision:
 work that the step before needs to render right is part of that step (a missing token belongs
-to implement), independent work is one parallel step (all reviews in one fan-out; figma drift,
-changeset, PR and reply in one ship step), and docs come after the repair so they show the
+to implement), independent work is one parallel step (all reviews in one fan-out; PR and reply
+in one ship step), and docs come after the repair so they show the
 repaired behavior. Two gates in a row are one gate.
 
 - A plain step runs in the main session.
@@ -73,7 +73,7 @@ skill. The number of parts says what it is:
 
 Domains: `component`, `a11y`, `tokens`, `test`, `docs`, `figma`, `github`, `ci`, `design`.
 Actions reuse the existing verbs — `plan`, `implement`, `modify`, `validate`, `audit`, `test`,
-`manage`, `review`, `build`. A new skill that would only run right after another one becomes a
+`manage`, `review`, `build`, `check`. A new skill that would only run right after another one becomes a
 section of it, not a skill of its own.
 
 ## Every run
@@ -130,7 +130,7 @@ section of it, not a skill of its own.
   `pnpm play:component <name>` (plus `--suite a11y` / `--suite ssr` when touched) and
   `pnpm --filter @helvetia-design/core exec tsc --noEmit -p tsconfig.lib.json`.
 - **Skip by rule, and say so.** Layout-only CSS (no color, interaction or semantics) skips a11y
-  tests and audit; no `<name>.figma.md` skips Figma drift; no token change skips tokens.
+  tests and audit; no token change skips tokens.
   `board.mjs set <n> skipped "<why>"`.
 - **Out-of-scope findings become issues at the plan gate** (`ds-github-issue`, posted on the
   human's OK) — plans are gitignored and overwritten, so a defect only there is lost.
@@ -276,6 +276,8 @@ not a separate record. `docs/plans/` itself stays tracked for cross-component pr
 
 Angular Material answers _what it must do_ — interface, features, a11y, never visuals (ADR 0040);
 shadcn/ui answers _what it looks like_; Swiss Post, Porsche and Ionic answer _how_ (Stencil
-mechanics, a11y contracts, SSR, wrappers — never their look).
+mechanics, a11y contracts, SSR, wrappers — never their look); Ionic also answers how it behaves
+on touch. Every plan carries a `## References` table, a Stencil-mechanism fix names what the
+three do.
 Popups open as a bottom drawer on touch viewports (ADR 0041). Precedence and take/never-take
 lists: `ds-component-plan` → REFERENCE.md → External references.

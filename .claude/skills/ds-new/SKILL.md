@@ -24,7 +24,7 @@ the brief wins where they differ.
 
 ### Plan
 
-1. material — `ds-component-material-gap` · if: Angular Material has a counterpart
+1. material — `ds-component-material-gap`
 2. grill — `mattpocock-skills:grilling`
 3. plan — `ds-component-plan`
 4. a11y plan — `ds-a11y-plan`
@@ -44,7 +44,7 @@ the brief wins where they differ.
 12. review: spec — `ds-spec-review` ∥ review: a11y — `ds-a11y-audit` ∥ review: tokens — `ds-tokens-audit` ∥ review: polish — `ds-component-polish-audit` ∥ review: coverage — `ds-test-visual`
 13. repair — `ds-component-modify`
 14. a11y verify — `ds-a11y-verify`
-15. docs — `ds-docs-component`
+15. docs — `ds-docs-component` ∥ migration guide — `ds-docs-guides` · if: breaking change
 16. validate — `ds-component-validate`
 
 ### Ship
@@ -64,10 +64,9 @@ the brief wins where they differ.
   plan files are not patched. Out-of-scope findings → `ds-github-issue`, filed on the human's OK.
 - **implement** includes a missing token: `ds-tokens-manage` the moment the SCSS needs it, so the
   fixture renders right at the visual gate. Never an inline value.
-- **Before the visual gate, look at it yourself**: screenshot every state of the fixture
-  (`ds-component-implement` → Look at it), at 375 and 320 px too, and fix what you see. Touch
-  popups and drawers: every open state; an input in a drawer: the on-screen keyboard on the iOS
-  simulator (`orca emulator`).
+- **Before the visual gate, look at it yourself**: screenshot every fixture state
+  (`ds-component-implement` → Look at it), at 375 and 320 px too, and fix what you see. Touch popups
+  and drawers: every open state; an input in a drawer: the iOS simulator keyboard (`orca emulator`).
 - **Gate approve visual.html**: on the run's dev server, open
   `/components/<category>/<name>/test/<name>.visual.html`. A baseline over an unreviewed
   component bakes the bug in, so no test is written before this. **wrappers** come after it, so they follow the approved API.
@@ -78,3 +77,4 @@ the brief wins where they differ.
 - **changeset** is the run's only one (minor, every package touched); the PR draft reads it.
 - **Gate approve the run**: show the changes since the last commit and the drafts under
   `docs/plans/github/`. Approved: commit, post; no PR or issue yet → `gh pr create --body-file …`.
+- **material**, **migration guide**: [REFERENCE.md](REFERENCE.md) → Grill, Feature complete.

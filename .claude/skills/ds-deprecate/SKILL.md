@@ -1,6 +1,6 @@
 ---
 name: ds-deprecate
-description: Use when a public prop, enum value, event, slot, @part, token or whole ds-* component should go away. Deprecate without breaking consumers, minor changeset, Figma removal.
+description: Use when a public prop, enum value, event, slot, @part, token or whole ds-* component should go away. Deprecate without breaking consumers, minor changeset.
 argument-hint: <ds-component + what to deprecate, or issue number>
 allowed-tools: Bash(cat:*)
 ---
@@ -42,7 +42,7 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
 
 ### Ship
 
-12. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists ∥ changeset — `ds-github-changeset`
+12. changeset — `ds-github-changeset`
 13. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
 14. gate: approve the run and its drafts, then post
 
@@ -69,12 +69,8 @@ start the dev server once, in the background with `timeout: 7200000`: `pnpm star
 - **The reviews are one fan-out**; all findings go to **repair** — one pass.
 - **stories**, after **repair**: the deprecated member leaves controls and examples; its page
   gets a deprecation note with old → new markup.
-- **Ship.** Figma drift is not a drift check here: the deprecated value leaves Figma in this
-  run, so new designs stop using it while code still renders it. Dispatch `general-purpose`,
-  description `figma drift <name>`; `ds-figma-review` treats a `@deprecated` value as
-  expected-absent and deletes only after the last gate. Plus one changeset file (minor: the
-  member, its replacement, the removal major, a search-and-replace recipe), the PR draft and,
-  from an issue, the reply.
-- **Gate approve the run**: show the changes since the last commit, the drafts under
-  `docs/plans/github/` and the drift dispatch's "needs figma removal" items. Approved: commit,
-  dispatch `figma drift <name>` with `removals approved`, post; no PR or issue yet → `gh pr create --body-file …`.
+- **Ship.** One changeset file (minor: the member, its replacement, the removal major, a search-and-replace
+  recipe), the PR draft and, from an issue, the reply.
+- **Gate approve the run**: show the changes since the last commit and the drafts under
+  `docs/plans/github/`. Approved: commit, post; no PR or issue yet →
+  `gh pr create --body-file …`.

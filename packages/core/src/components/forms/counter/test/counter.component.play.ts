@@ -11,13 +11,13 @@ test.describe('events', () => {
 
     await counter.increase()
 
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail(4)
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(4)
-    expect(increaseSpy).toHaveReceivedEventTimes(1)
-    expect(increaseSpy).toHaveReceivedEventDetail(4)
-    expect(decreaseSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail(4)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(4)
+    await expect(increaseSpy).toHaveReceivedEventTimes(1)
+    await expect(increaseSpy).toHaveReceivedEventDetail(4)
+    await expect(decreaseSpy).toHaveReceivedEventTimes(0)
   })
 
   test('fires dsInput, dsChange, dsDecrease on decrease click', async ({ page }) => {
@@ -30,13 +30,13 @@ test.describe('events', () => {
 
     await counter.decrease()
 
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail(2)
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(2)
-    expect(decreaseSpy).toHaveReceivedEventTimes(1)
-    expect(decreaseSpy).toHaveReceivedEventDetail(2)
-    expect(increaseSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail(2)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(2)
+    await expect(decreaseSpy).toHaveReceivedEventTimes(1)
+    await expect(decreaseSpy).toHaveReceivedEventDetail(2)
+    await expect(increaseSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -47,7 +47,7 @@ test.describe('boundaries', () => {
     const changeSpy = await counter.el.spyOnEvent('dsChange')
 
     await expect(counter.increaseButton).toHaveAttribute('disabled', '')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await counter.assertValue('10')
   })
 
@@ -57,7 +57,7 @@ test.describe('boundaries', () => {
     const changeSpy = await counter.el.spyOnEvent('dsChange')
 
     await expect(counter.decreaseButton).toHaveAttribute('disabled', '')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await counter.assertValue('0')
   })
 
@@ -72,9 +72,9 @@ test.describe('boundaries', () => {
     await page.keyboard.press('ArrowUp')
     await counter.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0)))
 
-    expect(inputSpy).toHaveReceivedEventTimes(0)
-    expect(changeSpy).toHaveReceivedEventTimes(0)
-    expect(increaseSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(increaseSpy).toHaveReceivedEventTimes(0)
     await counter.assertValue('10')
   })
 
@@ -89,9 +89,9 @@ test.describe('boundaries', () => {
     await page.keyboard.press('ArrowDown')
     await counter.el.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0)))
 
-    expect(inputSpy).toHaveReceivedEventTimes(0)
-    expect(changeSpy).toHaveReceivedEventTimes(0)
-    expect(decreaseSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(decreaseSpy).toHaveReceivedEventTimes(0)
     await counter.assertValue('0')
   })
 
@@ -124,7 +124,7 @@ test.describe('step overshoot', () => {
     await counter.increase()
 
     await counter.assertValue('10')
-    expect(changeSpy).toHaveReceivedEventDetail(10)
+    await expect(changeSpy).toHaveReceivedEventDetail(10)
   })
 
   test('clamps to min when the next step would go below it', async ({ page }) => {
@@ -135,7 +135,7 @@ test.describe('step overshoot', () => {
     await counter.decrease()
 
     await counter.assertValue('0')
-    expect(changeSpy).toHaveReceivedEventDetail(0)
+    await expect(changeSpy).toHaveReceivedEventDetail(0)
   })
 })
 
@@ -172,16 +172,47 @@ test.describe('decimal precision', () => {
   })
 })
 
-test.describe('disabled', () => {
-  test('does not emit when disabled', async ({ page }) => {
-    await page.mount(`<ds-counter label="Label" value="5" disabled></ds-counter>`)
-    const counter = new DsCounter(page.locator('ds-counter'))
-    const changeSpy = await counter.el.spyOnEvent('dsChange')
+const dispatchKeydown = (counter: DsCounter, key: string) =>
+  counter.counter.evaluate((el, key) => {
+    const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    el.dispatchEvent(ev)
+    return ev.defaultPrevented
+  }, key)
 
-    await counter.assertToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+for (const attr of ['disabled', 'readonly']) {
+  test.describe(`${attr} interaction`, () => {
+    test(`does not emit or change the value on ArrowUp and ArrowDown when ${attr}`, async ({ page }) => {
+      await page.mount(`<ds-counter label="Label" value="5" ${attr}></ds-counter>`)
+      const counter = new DsCounter(page.locator('ds-counter'))
+      const changeSpy = await counter.el.spyOnEvent('dsChange')
+      const inputSpy = await counter.el.spyOnEvent('dsInput')
+
+      await counter.assertToBeDisabled()
+      expect(await dispatchKeydown(counter, 'ArrowUp')).toBe(false)
+      expect(await dispatchKeydown(counter, 'ArrowDown')).toBe(false)
+      await page.waitForChanges()
+
+      await expect(changeSpy).toHaveReceivedEventTimes(0)
+      await expect(inputSpy).toHaveReceivedEventTimes(0)
+      await counter.assertValue('5')
+    })
+
+    test(`does not emit when the step buttons are clicked while ${attr}`, async ({ page }) => {
+      await page.mount(`<ds-counter label="Label" value="5" ${attr}></ds-counter>`)
+      const counter = new DsCounter(page.locator('ds-counter'))
+      const changeSpy = await counter.el.spyOnEvent('dsChange')
+
+      await counter.increaseButton.dispatchEvent('click')
+      await counter.decreaseButton.dispatchEvent('click')
+      await page.waitForChanges()
+
+      await expect(changeSpy).toHaveReceivedEventTimes(0)
+      await counter.assertValue('5')
+    })
   })
+}
 
+test.describe('disabled', () => {
   test('should not submit its value when disabled is set as property', async ({ page }) => {
     await page.mount(`<form><ds-counter name="quantity" label="Quantity" value="3"></ds-counter></form>`)
     const counter = new DsCounter(page.locator('ds-counter'))
@@ -209,15 +240,23 @@ test.describe('disabled', () => {
   })
 })
 
-test.describe('readonly', () => {
-  test('does not emit when readonly', async ({ page }) => {
-    await page.mount(`<ds-counter label="Label" value="5" readonly></ds-counter>`)
-    const counter = new DsCounter(page.locator('ds-counter'))
-    const changeSpy = await counter.el.spyOnEvent('dsChange')
+test.describe('invalid step', () => {
+  for (const step of ['0', '-2']) {
+    test(`falls back to a step of 1 and warns once for step="${step}"`, async ({ page }) => {
+      const warnings: string[] = []
+      page.on('console', msg => {
+        if (msg.type() === 'warning' && msg.text().includes('[ds-counter]')) warnings.push(msg.text())
+      })
+      await page.mount(`<ds-counter label="Label" value="3" step="${step}"></ds-counter>`)
+      const counter = new DsCounter(page.locator('ds-counter'))
 
-    await counter.assertToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
-  })
+      await counter.increase()
+      await counter.increase()
+
+      await counter.assertValue('5')
+      expect(warnings).toHaveLength(1)
+    })
+  }
 })
 
 test.describe('keyboard', () => {
@@ -255,8 +294,8 @@ test.describe('focus coalescing', () => {
     await page.keyboard.press('Tab')
     await page.waitForChanges()
 
-    expect(focusSpy).toHaveReceivedEventTimes(2)
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(focusSpy).toHaveReceivedEventTimes(2)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 
   test('emits dsBlur once when focus leaves the widget entirely', async ({ page }) => {
@@ -271,7 +310,7 @@ test.describe('focus coalescing', () => {
     await page.getByTestId('outside').focus()
     await page.waitForChanges()
 
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -373,6 +412,28 @@ test.describe('motion', () => {
     await counter.increase()
 
     expect(await counter.valueNodesNextFrame()).toBe(1)
+  })
+})
+
+test.describe('inverted range', () => {
+  test('does not recurse when min is raised above max at runtime', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', m => m.type() === 'error' && errors.push(m.text()))
+    page.on('pageerror', e => errors.push(e.message))
+    await page.mount(`<ds-counter label="Label" min="0" max="10" value="5"></ds-counter>`)
+    const counter = new DsCounter(page.locator('ds-counter'))
+
+    await counter.el.evaluate((el: HTMLDsCounterElement) => {
+      el.min = 20
+    })
+    await page.waitForChanges()
+    await counter.el.evaluate((el: HTMLDsCounterElement) => {
+      el.max = 30
+    })
+    await page.waitForChanges()
+
+    expect(errors).toEqual([])
+    await expect(counter.el).toHaveJSProperty('value', 20)
   })
 })
 

@@ -475,6 +475,12 @@ Available validators from `@utils`:
 
 Empty values (`undefined`, `null`, `''`, `NaN`) are skipped by every validator except `@Required()`.
 
+## Structured Props
+
+Structured props (objects, or arrays of objects) that must work in plain HTML and in server-rendered markup accept the value or its JSON string. The component parses the value with `parseJsonProp` in a `@Watch` and in `componentWillLoad`, and checks the shape with a validator. Invalid input logs through the logger and falls back to an empty value.
+
+Flat string lists keep the comma-separated convention (`phone-input`, `checkbox-group`). `select` `options` stays a named exception and is a JavaScript property only. `parseJsonProp` lives in `packages/core/src/components/charts/common/chart.props.ts`. `ds-line-chart` and `ds-bar-chart` use it. Move it to `packages/core/src/utils` when a component outside the charts needs it.
+
 ## Quick Reference Table
 
 | What           | Example                                               |

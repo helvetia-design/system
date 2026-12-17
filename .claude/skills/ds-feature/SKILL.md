@@ -44,7 +44,7 @@ it stays up for the whole run. A plan that already exists (ADR, plan file, resea
 
 ### Ship
 
-13. isolate: figma drift — `ds-figma-review` · if: `<name>.figma.md` exists and its surface changed ∥ changeset — `ds-github-changeset`
+13. changeset — `ds-github-changeset`
 14. pr — `ds-github-pr` ∥ reply — `ds-github-reply` · if: started from an issue
 15. gate: approve the run and its drafts, then post
 
@@ -72,9 +72,8 @@ it stays up for the whole run. A plan that already exists (ADR, plan file, resea
 - **A new color always gets a11y tests and `ds-a11y-verify`** after **repair**: a color pair is a
   contrast claim (text ≥ 4.5:1, UI ≥ 3:1, normal and inverted) the audit cannot resolve to a ratio.
 - **stories** come after **repair** so the docs show the repaired behavior.
-- **Ship is two steps**: figma drift (dispatch `general-purpose` with the description
-  `figma drift <name>`; a "needs figma build" item it returns is a later `/ds-figma` run) with one changeset file; then the PR draft, which reads the changeset, and the issue reply draft.
-- **Gate approve the run**: show what changed since the last commit, the draft paths under
-  `docs/plans/github/` and any "needs figma removal" item of the drift dispatch. After approval,
-  commit, dispatch `figma drift <name>` again with `removals approved` if there was one, then
-  post; no PR and no issue yet → end with the `gh pr create --body-file …` line.
+- **Ship is two steps**: one changeset file; then the PR draft, which reads the changeset, and
+  the issue reply draft.
+- **Gate approve the run**: show what changed since the last commit and the draft paths under
+  `docs/plans/github/`. After approval, commit, then post; no PR and
+  no issue yet → end with the `gh pr create --body-file …` line.

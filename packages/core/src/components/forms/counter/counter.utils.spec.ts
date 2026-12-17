@@ -21,6 +21,15 @@ describe('ds-counter', () => {
       expect(clampValue(0, -50, -10)).toBe(-10)
     })
 
+    test('is idempotent for an inverted range', () => {
+      const once = clampValue(5, 20, 10)
+      expect(clampValue(once, 20, 10)).toBe(once)
+      expect(once).toBe(10)
+      expect(clampValue(25, 20, 10)).toBe(20)
+      expect(clampValue(15, 20, 10)).toBe(15)
+      expect(clampValue(NaN, 20, 10)).toBe(10)
+    })
+
     test('resolves NaN to min', () => {
       expect(clampValue(NaN, 0, 10)).toBe(0)
       expect(clampValue(NaN, -5, 5)).toBe(-5)

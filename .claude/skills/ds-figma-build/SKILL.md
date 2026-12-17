@@ -18,8 +18,8 @@ for its guidance on binding values to Figma variables and reusing existing compo
 
 ## Isolated run
 
-When this skill runs in a dispatched subagent (an `isolate:` step of `ds-figma`, or a `figma drift`
-dispatch), no human can answer. Every "stop and ask", "wait for the user" or "confirm with the
+When this skill runs in a dispatched subagent (an `isolate:` step of `ds-figma`, Update mode
+included), no human can answer. Every "stop and ask", "wait for the user" or "confirm with the
 user in Figma" in this skill, its `PHASE-*.md` files and `conventions/` becomes:
 
 1. Write a checkpoint line to `<name>.figma.md` (what was built, its node id or link, what it
@@ -35,7 +35,7 @@ approves. A run in the main session keeps every stop as written.
 
 ## Modes
 
-The `ds-figma` playbook dispatches this skill twice.
+The `ds-figma` playbook dispatches this skill twice, or once as an [Update](#update).
 
 **Default variant** (`figma default`, after `ds-figma-map` in the same dispatch): the
 [Prerequisites](#prerequisites), the [Frame](#frame) and the [Default variant](#default-variant)
@@ -68,6 +68,21 @@ Nothing is fanned out; the gate **approve the default variant** decides.
 | `conventions/component-set-rendering.md` → the section a rule names                      | when a grid, label or ordering rule points there           |
 | `conventions/families.md` §2–§4, §7                                                      | when the family has sub-components                         |
 | `conventions/build-mechanics.md` → the section a rule names                              | when a rule points there, or a `use_figma` call fails      |
+
+### Update
+
+**Update** (`figma build` of an update run; the dispatch says `update` and names the mapping rows
+that changed): the set exists and designers use it. Load the Full set table.
+
+- Add only what the named rows need: a new property, a new option with its variants, a new layer
+  for a new part. Read the set first; build from its current state.
+- Never recreate the set, a variant or a layer that exists, and never detach: an existing node
+  keeps its id and key, or every instance designers placed breaks.
+- Delete nothing. Removals belong to `ds-figma-review` → Drift mode, after the gate.
+- A new option gets every combination the grouping gate approved, laid out by the set's
+  existing grid rules; then re-lay out the grid, labels and dividers
+  (`PHASE-3-BUILD-SET.md` → "Labeled component set").
+- [Record](#record) as in a full set, with a checkpoint line that names the rows added.
 
 ## Input
 

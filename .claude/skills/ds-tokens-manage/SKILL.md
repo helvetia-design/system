@@ -53,7 +53,7 @@ component - variant - element - category - property - state
 
 - PascalCase segments in JSON; the CSS variable is the kebab-case projection.
 - State words come from a closed set: `Base`, `Hover`, `Active`, `Disabled`, `Focus`,
-  `Selected`. Anything else in a state group is a typo.
+  `Selected`, `Highlight` (option marked by mouse or keyboard, as in the select list). Anything else in a state group is a typo.
 - No abbreviations — `Background`, not `Bg`.
 - Typography goes in a composite `Typo` token, not standalone leaves.
 

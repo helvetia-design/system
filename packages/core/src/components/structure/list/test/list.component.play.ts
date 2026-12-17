@@ -85,7 +85,7 @@ test.describe('component', () => {
 
     await dsItem.clickItem()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsClick event on link variant without preventing navigation', async ({ page }) => {
@@ -100,7 +100,7 @@ test.describe('component', () => {
 
     await dsItem.clickItem()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
     await expect.poll(() => page.evaluate(() => location.hash)).toBe('#target')
   })
 

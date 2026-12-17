@@ -261,19 +261,20 @@
       <!-- Group Column-->
       <section data-testid="group-column">
         <span>Group Column</span>
-        <ds-button-group direction="column">
-          <ds-button>Left</ds-button>
-          <ds-button>Middle</ds-button>
-          <ds-button>Right</ds-button>
+        <!-- labels name the group's alignment; the longer middle label shows how the items line up -->
+        <ds-button-group direction="column" class="s-mb">
+          <ds-button>Default</ds-button>
+          <ds-button>Default align</ds-button>
+          <ds-button>Default</ds-button>
         </ds-button-group>
-        <ds-button-group direction="column" align="center">
-          <ds-button>Left</ds-button>
-          <ds-button>Middle</ds-button>
-          <ds-button>Right</ds-button>
+        <ds-button-group direction="column" align="center" class="s-mb">
+          <ds-button>Center</ds-button>
+          <ds-button>Center align</ds-button>
+          <ds-button>Center</ds-button>
         </ds-button-group>
         <ds-button-group direction="column" align="right">
-          <ds-button>Left</ds-button>
-          <ds-button>Middle</ds-button>
+          <ds-button>Right</ds-button>
+          <ds-button>Right align</ds-button>
           <ds-button>Right</ds-button>
         </ds-button-group>
       </section>

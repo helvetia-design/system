@@ -1,5 +1,4 @@
 export const TOAST_COLORS = ['primary', 'info', 'success', 'warning', 'danger'] as const
-export const TOAST_TARGETS = ['_blank', '_parent', '_self', '_top'] as const
 
 export type ToastColor = (typeof TOAST_COLORS)[number]
 export type ToastDuration = number | 'infinite'
@@ -9,7 +8,7 @@ export interface ToastCustomEvent<T> extends CustomEvent<T> {
   target: HTMLDsToastElement
 }
 
-export type ToastCloseClickDetail = MouseEvent
+export type ToastCloseClickDetail = void
 export type ToastCloseClick = ToastCustomEvent<ToastCloseClickDetail>
 
 export type ToastActionClickDetail = MouseEvent

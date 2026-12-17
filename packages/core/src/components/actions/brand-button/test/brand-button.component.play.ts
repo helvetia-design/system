@@ -16,6 +16,13 @@ test.describe('component', () => {
     await brandButton.assertToContainText('Label')
   })
 
+  // Overlays and focus traps return focus with the native trigger.focus(), so the host must hand it on.
+  test('host focus() focuses the native button', async ({ page }) => {
+    await page.mount(`<ds-brand-button icon='${SVG}'>Label</ds-brand-button>`)
+    await page.locator('ds-brand-button').evaluate((el: HTMLElement) => el.focus())
+    await expect(page.locator('ds-brand-button button')).toBeFocused()
+  })
+
   for (const color of ['purple', 'red', 'yellow', 'green']) {
     test(`maps color ${color} to the native button and the brand icon`, async ({ page }) => {
       await page.mount(`<ds-brand-button color="${color}" icon='${SVG}'>Label</ds-brand-button>`)
@@ -70,7 +77,7 @@ test.describe('component', () => {
     await brandButton.el.dispatchEvent('click')
     await page.locator('ds-brand-button button').dispatchEvent('click')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('enabled does not grey the icon and emits dsClick', async ({ page }) => {
@@ -81,7 +88,7 @@ test.describe('component', () => {
     await expect(page.locator('ds-brand-button ds-brand-icon')).not.toHaveClass(/is-disabled/)
     await brandButton.el.click()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('loading shows a spinner instead of the icon and blocks activation', async ({ page }) => {
@@ -99,7 +106,7 @@ test.describe('component', () => {
 
     await native.click({ force: true })
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('loading keeps focus and announces in a live region outside the native button', async ({ page }) => {
@@ -134,8 +141,8 @@ test.describe('component', () => {
 
     await link.click()
 
-    expect(clickSpy).toHaveReceivedEventTimes(1)
-    expect(navigateSpy).toHaveReceivedEventTimes(1)
+    await expect(clickSpy).toHaveReceivedEventTimes(1)
+    await expect(navigateSpy).toHaveReceivedEventTimes(1)
   })
 
   test('a loading link does not emit or navigate', async ({ page }) => {
@@ -145,7 +152,7 @@ test.describe('component', () => {
 
     await page.locator('ds-brand-button a').click({ force: true })
 
-    expect(navigateSpy).toHaveReceivedEventTimes(0)
+    await expect(navigateSpy).toHaveReceivedEventTimes(0)
     expect(new URL(page.url()).hash).toBe('')
   })
 
@@ -158,7 +165,7 @@ test.describe('component', () => {
 
     await page.locator('ds-brand-button button').click()
 
-    expect(submitSpy).toHaveReceivedEventTimes(1)
+    await expect(submitSpy).toHaveReceivedEventTimes(1)
   })
 
   test('reset resets the form', async ({ page }) => {
@@ -184,8 +191,8 @@ test.describe('component', () => {
     await brandButton.el.dispatchEvent('click')
     await page.locator('ds-brand-button button').dispatchEvent('click')
 
-    expect(clickSpy).toHaveReceivedEventTimes(0)
-    expect(submitSpy).toHaveReceivedEventTimes(0)
+    await expect(clickSpy).toHaveReceivedEventTimes(0)
+    await expect(submitSpy).toHaveReceivedEventTimes(0)
   })
 
   test('a loading submit does not submit', async ({ page }) => {
@@ -195,7 +202,7 @@ test.describe('component', () => {
     await page.locator('ds-brand-button button').focus()
     await page.keyboard.press('Enter')
 
-    expect(submitSpy).toHaveReceivedEventTimes(0)
+    await expect(submitSpy).toHaveReceivedEventTimes(0)
   })
 
   test('emits dsFocus and dsBlur', async ({ page }) => {
@@ -207,8 +214,8 @@ test.describe('component', () => {
     await page.locator('ds-brand-button button').focus()
     await page.locator('ds-brand-button button').blur()
 
-    expect(focusSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('forwards the aria props to the native button', async ({ page }) => {
@@ -322,7 +329,7 @@ test.describe('component', () => {
 
     await brandButton.tap()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('tap on a loading button emits nothing', { tag: '@touch' }, async ({ page }) => {
@@ -332,7 +339,7 @@ test.describe('component', () => {
 
     await brandButton.el.tap({ force: true })
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('ds-button no longer renders a brand icon and keeps size lg', async ({ page }) => {

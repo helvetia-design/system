@@ -29,6 +29,7 @@ import {
 import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 export const STATUSES = ['todo', 'working', 'waiting', 'human', 'done', 'blocked', 'skipped']
 
@@ -50,6 +51,7 @@ export const PLAYBOOK_ICONS = {
   'ds-ci-fix': '🚦',
   'ds-audit-component': '🧹',
   'ds-spec': '📝',
+  'ds-apl-transform': '🔄',
 }
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.cwd()
@@ -724,7 +726,8 @@ function main([cmd, ...args]) {
   })
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL, not `file://${argv[1]}`: on Windows argv[1] is 'C:\…' and the URL is 'file:///C:/…'
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     main(process.argv.slice(2))
   } catch (err) {

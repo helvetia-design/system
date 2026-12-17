@@ -17,18 +17,18 @@ import { POPUP_DOC_CONFIG, getPopupTabs } from './popup.doc-config'
 ## When to Use
 
 - Dropdowns and select menus anchored to a trigger element
-- Context menus that appear near the cursor or button
+- Menus that open from a button
 - Autocomplete suggestions or search results
 - Floating panels for settings, filters, or quick actions
-- Tooltips with rich content or interactive elements
-- Popovers that provide additional information or options
+- Extra information that needs a link, a button or more than one sentence
 
 ## When NOT to Use
 
 - Modal dialogs that block interaction with the page — use `ds-modal` instead
 - Drawers that slide from edges — use `ds-drawer` instead
-- Simple tooltips with only text — use native title attribute or `ds-tooltip` if available
-- Notifications or alerts — use toast or snackbar components
+- A short text hint on hover or focus — use `ds-tooltip` instead
+- An info icon next to a label that explains it — use `ds-hint` instead
+- Notifications or alerts — use `ds-notification`, `ds-toast` or `ds-snackbar` instead
 - Content that should always be visible — integrate into the main layout
 
 ## Do's and Don'ts
@@ -42,9 +42,9 @@ import { POPUP_DOC_CONFIG, getPopupTabs } from './popup.doc-config'
       title: 'Correct: Clear trigger',
       content: (
         <div>
-          <ds-button data-popup="example-popup">Open</ds-button>
-          <ds-popup id="example-popup">
-            <p>Users know how to open this popup.</p>
+          <ds-button data-popup="example-popup">Show contract details</ds-button>
+          <ds-popup id="example-popup" label="Contract details" closable>
+            <p>Your contract runs until 31.12.2027.</p>
           </ds-popup>
         </div>
       ),
@@ -55,13 +55,82 @@ import { POPUP_DOC_CONFIG, getPopupTabs } from './popup.doc-config'
       title: 'Incorrect: Hidden trigger',
       content: (
         <ds-popup>
-          <p>This popup has no way to be opened by users.</p>
+          <p>Your contract runs until 31.12.2027.</p>
         </ds-popup>
       ),
-      description: 'Never render a popup without a clear trigger mechanism. Users won\'t know it exists or how to open it.',
+      description: 'Without a trigger the popup never opens, so nothing shows here.',
     },
   ]}
 />
 
+### Closing
+
+Give every popup a visible way out that also works with the keyboard.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Closable popup',
+      content: (
+        <div>
+          <ds-button data-popup="usage-closable">Show coverage</ds-button>
+          <ds-popup id="usage-closable" label="Coverage" closable>
+            <p>Water damage is covered up to CHF 50’000.</p>
+          </ds-popup>
+        </div>
+      ),
+      description: 'With closable, users can close it with the close button or Escape.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Only closes by clicking outside',
+      content: (
+        <div>
+          <ds-button data-popup="usage-not-closable">Show coverage</ds-button>
+          <ds-popup id="usage-not-closable" label="Coverage" backdrop-dismiss>
+            <p>Water damage is covered up to CHF 50’000.</p>
+          </ds-popup>
+        </div>
+      ),
+      description: 'There is no close button, and Escape does nothing. Keyboard users have to go back to the trigger.',
+    },
+  ]}
+/>
+
+### Content Length
+
+Keep the content to what helps with the trigger. The popup has no maximum width by default, so long text makes it very wide.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Short content',
+      content: (
+        <div>
+          <ds-button data-popup="usage-short">What is a deductible?</ds-button>
+          <ds-popup id="usage-short" label="Deductible" closable>
+            <p>The part of a claim you pay yourself.</p>
+          </ds-popup>
+        </div>
+      ),
+      description: 'One idea, readable at a glance. Link to a page for the details.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: A whole page in a popup',
+      content: (
+        <div>
+          <ds-button data-popup="usage-long">What is a deductible?</ds-button>
+          <ds-popup id="usage-long" label="Deductible" closable>
+            <p>The deductible is the part of a claim you pay yourself. You choose the amount when you take out the insurance. A higher deductible lowers your premium, but you pay more if something happens. It applies to each claim, and some types of damage have a fixed deductible that you cannot change.</p>
+          </ds-popup>
+        </div>
+      ),
+      description: 'Too much to read in a floating panel. Use a ds-modal or a page instead.',
+    },
+  ]}
+/>
 
 <Footer />
