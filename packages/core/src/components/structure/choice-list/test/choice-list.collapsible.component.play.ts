@@ -212,4 +212,19 @@ test.describe('collapsible groups', () => {
     await expect(page.locator('ds-choice-item[value="kale"]')).toBeVisible()
     await expect(page.locator('#veg ds-choice-item[tabindex="0"]')).toHaveCount(1)
   })
+
+  test('a value that arrives after mount opens its group', async ({ page }) => {
+    await mount(page)
+    await expect(toggle(page, 'veg')).toHaveAttribute('aria-expanded', 'false')
+    await page.locator('ds-choice-list').evaluate((el: any) => (el.value = 'leek'))
+    await expect(toggle(page, 'veg')).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  test('a value that arrives later leaves a group the user closed alone', async ({ page }) => {
+    await mount(page)
+    await toggle(page, 'veg').click()
+    await toggle(page, 'veg').click()
+    await page.locator('ds-choice-list').evaluate((el: any) => (el.value = 'leek'))
+    await expect(toggle(page, 'veg')).toHaveAttribute('aria-expanded', 'false')
+  })
 })

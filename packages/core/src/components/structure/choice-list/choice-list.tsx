@@ -50,6 +50,8 @@ export class ChoiceList implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
 
   private activeItem?: HTMLDsChoiceItemElement
+  // Groups whose `open` the default rule set; the user or the consumer taking over removes them
+  private ruled = new WeakSet<HTMLDsChoiceGroupElement>()
   private typeahead = ''
   private typeaheadTimer?: ReturnType<typeof setTimeout>
 
@@ -251,6 +253,11 @@ export class ChoiceList implements DsComponentInterface {
       const undecided = groups.filter(group => group.open === undefined)
       undecided.forEach(group => (group.open = group.selectedCount > 0))
       if (undecided.length && !groups.some(group => group.open)) undecided[0].open = true
+      // Remember which groups the rule opened, so a value that arrives later can still open its group
+      undecided.forEach(group => this.ruled.add(group))
+      groups.forEach(group => {
+        if (this.ruled.has(group) && group.selectedCount > 0) group.open = true
+      })
     }
 
     if (!this.activeItem || !items.includes(this.activeItem) || this.isDisabled(this.activeItem))
@@ -391,6 +398,7 @@ export class ChoiceList implements DsComponentInterface {
         onClick={this.handleClick}
         onKeyDown={this.handleKeyDown}
         onDsChoiceGroupSync={() => this.syncItems()}
+        onDsToggle={(ev: CustomEvent) => this.ruled.delete(ev.target as HTMLDsChoiceGroupElement)}
         class={{
           'is-inverted': this.inverted,
           'has-dividers': this.dividers,

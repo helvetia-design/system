@@ -24,6 +24,10 @@
  */
 
 @include choice.group-vars(':host');
+:host {
+  @include vars.local(choice-group-toggle-background-hover, var(--ds-choice-group-toggle-background-hover));
+  @include vars.local(choice-group-toggle-background-active, var(--ds-choice-group-toggle-background-active));
+}
 @include choice.group-style(':host', '#heading');
 @include accordion.animation();
 
@@ -54,6 +58,21 @@
   border: 0;
   text-align: start;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  // The focus ring is the box-shadow below
+  outline: none;
+
+  @include hover {
+    &:hover {
+      background: var(--_choice-group-toggle-background-hover);
+    }
+  }
+
+  &:active {
+    background: var(--_choice-group-toggle-background-active);
+  }
+
   // Same size as a row below the desktop breakpoint
   @include touch {
     min-height: var(--ds-choice-item-size-min-height-touch);
@@ -65,6 +84,7 @@
 
   #count {
     font-weight: normal;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -87,11 +107,20 @@
   --mod-choice-group-background: var(--ds-choice-group-inverted-background);
   --mod-choice-group-color: var(--ds-choice-group-inverted-color-text);
   --mod-choice-group-focus: var(--ds-alias-interaction-focus-color-inverted);
+  --mod-choice-group-toggle-background-hover: var(--ds-choice-group-inverted-toggle-background-hover);
+  --mod-choice-group-toggle-background-active: var(--ds-choice-group-inverted-toggle-background-active);
 }
 
 @media (forced-colors: active) {
-  #heading {
+  #heading,
+  #toggle {
     // ds-token-check: intentional — forced colors drop the heading fill, so a line keeps it apart from rows
     border-bottom: 1px solid CanvasText;
+  }
+
+  #toggle:focus-visible {
+    // ds-token-check: intentional — forced colors drop box-shadow, so the focus ring needs an outline
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
   }
 }

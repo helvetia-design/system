@@ -146,8 +146,9 @@ export class ChoiceGroup implements DsComponentInterface {
   private handleToggle = () => {
     const open = !this.open
     this.isAnimating = startsExpandTransition(this.animated, this.el)
-    this.open = open
+    // Emit first: the list stops applying its default rule to a group the user has touched, before `open` re-syncs it
     this.dsToggle.emit({ open })
+    this.open = open
     this.notifyList()
   }
 

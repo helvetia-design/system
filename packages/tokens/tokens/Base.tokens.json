@@ -16694,6 +16694,20 @@
           "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
           "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
         },
+        "Toggle": {
+          "Background": {
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Highlight}",
+              "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Highlight}",
+              "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+            }
+          }
+        },
         "Inverted": {
           "Color": {
             "Text": {
@@ -16706,6 +16720,20 @@
             "$type": "color",
             "$value": "{🔗 Alias.🎨 Surface.InvertedHover}",
             "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+          },
+          "Toggle": {
+            "Background": {
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎨 Surface.InvertedActive}",
+                "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎨 Surface.InvertedActive}",
+                "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+              }
+            }
           }
         }
       },
