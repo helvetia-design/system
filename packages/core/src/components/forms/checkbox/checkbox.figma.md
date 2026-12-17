@@ -147,7 +147,7 @@ nested:
     childMappingFile: checkbox-group/checkbox-group.figma.md
     subComponent: true
     relation: wrapping
-    figmaComponentKey: null # set not built yet; default variant 9109:3251 awaits the gate
+    figmaComponentKey: 2a2aa034bc4702db6d3abff6b2d1b52b8c45e682 # set CheckboxGroup 9116:163, built 17.12.2026
 
 slots: [] # default slot is a text prop (label); `hint` is excluded
 
