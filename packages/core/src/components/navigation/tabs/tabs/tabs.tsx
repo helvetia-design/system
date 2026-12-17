@@ -37,6 +37,8 @@ import { i18nDsTabs } from './tabs.i18n'
  * @slot - ds-tab-panel children (panels variant).
  * @slot tab - ds-tab children; managed automatically by ds-tabs.
  * @part tablist - The tablist container.
+ * @part indicator - The animated line under the selected tab.
+ * @part scroll-button - The carousel scroll buttons, shown when the tabs overflow.
  */
 @Component({
   tag: 'ds-tabs',
@@ -373,6 +375,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
         <slot name="tab" onSlotchange={this.handleSlotChange} />
         <div
           class="indicator"
+          part="indicator"
           aria-hidden="true"
           ref={el => {
             this.indicatorEl = el as HTMLElement
@@ -389,6 +392,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
       <div class="tablist-outer">
         <button
           class="scroll-btn scroll-btn--prev"
+          part="scroll-button"
           aria-label={i18n.scrollLeft}
           aria-hidden="true"
           tabIndex={-1}
@@ -399,6 +403,7 @@ export class Tabs implements DsComponentInterface, DsConfigObserver {
         <div class="tablist-track">{tablistDiv}</div>
         <button
           class="scroll-btn scroll-btn--next"
+          part="scroll-button"
           aria-label={i18n.scrollRight}
           aria-hidden="true"
           tabIndex={-1}

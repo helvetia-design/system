@@ -128,6 +128,16 @@
         </ds-tabs>
       </section>
 
+      <section data-testid="vertical-inverted" class="bg-primary">
+        <span>Vertical inverted</span>
+        <ds-tabs inverted vertical>
+          <ds-tab name="a">Tab A</ds-tab>
+          <ds-tab name="b">Tab B</ds-tab>
+          <ds-tab-panel for="a">Content A</ds-tab-panel>
+          <ds-tab-panel for="b">Content B</ds-tab-panel>
+        </ds-tabs>
+      </section>
+
       <section data-testid="vertical-cols">
         <span>Vertical Cols</span>
         <ds-tabs vertical vertical-col-size="one-quarter">
@@ -182,6 +192,15 @@
         <ds-tabs label="Page sections" vertical>
           <ds-tab name="first"><a href="/first" aria-current="page">First page</a></ds-tab>
           <ds-tab name="second"><a href="/second">Second page</a></ds-tab>
+        </ds-tabs>
+      </section>
+
+      <section data-testid="navigation-inverted" class="bg-primary">
+        <span>Navigation inverted</span>
+        <ds-tabs inverted label="Page sections">
+          <ds-tab name="first"><a href="/first" aria-current="page">First page</a></ds-tab>
+          <ds-tab name="second"><a href="/second">Second page</a></ds-tab>
+          <ds-tab name="third"><a href="/third">Third page</a></ds-tab>
         </ds-tabs>
       </section>
 
