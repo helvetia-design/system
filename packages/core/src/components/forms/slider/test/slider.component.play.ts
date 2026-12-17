@@ -39,8 +39,8 @@ test.describe('component', () => {
 
     await slider.fill('42')
 
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail(42)
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail(42)
   })
 
   test('should not fire dsInput on mount', async ({ page }) => {
@@ -69,10 +69,10 @@ test.describe('component', () => {
     await page.evaluate(() => document.getElementById('b')?.appendChild(document.querySelector('ds-slider')!))
     await page.waitForChanges()
     await expect(slider.handle).toHaveAttribute('aria-valuenow', '30.0')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
 
     await slider.fill('42')
-    expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsChange with numeric value on fill', async ({ page }) => {
@@ -82,8 +82,8 @@ test.describe('component', () => {
 
     await slider.fill('75')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(75)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(75)
   })
 
   test('should fire dsFocus on focus and dsBlur on blur', async ({ page }) => {
@@ -93,10 +93,10 @@ test.describe('component', () => {
     const blurSpy = await slider.el.spyOnEvent('dsBlur')
 
     await slider.handle.focus()
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
 
     await slider.blur()
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsClick on click', async ({ page }) => {
@@ -106,7 +106,7 @@ test.describe('component', () => {
 
     await slider.handle.click()
 
-    expect(clickSpy).toHaveReceivedEventTimes(1)
+    await expect(clickSpy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -148,8 +148,8 @@ test.describe('min/max/step changed at runtime', () => {
     await page.keyboard.press('ArrowRight')
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(10.5)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(10.5)
   })
 
   test('should jump to min on Home and to max on End', async ({ page }) => {
@@ -160,14 +160,14 @@ test.describe('min/max/step changed at runtime', () => {
     await slider.handle.focus()
     await page.keyboard.press('Home')
     await page.waitForChanges()
-    expect(changeSpy).toHaveReceivedEventDetail(10)
+    await expect(changeSpy).toHaveReceivedEventDetail(10)
     await slider.assertValue('10')
 
     await page.keyboard.press('End')
     await page.waitForChanges()
-    expect(changeSpy).toHaveReceivedEventDetail(90)
+    await expect(changeSpy).toHaveReceivedEventDetail(90)
     await slider.assertValue('90')
-    expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
   })
 })
 
@@ -182,9 +182,9 @@ test.describe('debounce', () => {
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect.poll(() => changeSpy.length).toBe(1)
-    expect(changeSpy).toHaveReceivedEventDetail(13)
+    await expect(changeSpy).toHaveReceivedEventDetail(13)
   })
 
   test('should apply a debounce that is set at runtime', async ({ page }) => {
@@ -199,9 +199,9 @@ test.describe('debounce', () => {
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await expect.poll(() => changeSpy.length).toBe(1)
-    expect(changeSpy).toHaveReceivedEventDetail(13)
+    await expect(changeSpy).toHaveReceivedEventDetail(13)
   })
 })
 
@@ -333,8 +333,8 @@ test.describe('disabled', () => {
 
     await slider.assertToBeDisabled()
     await slider.assertValue('42')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {
@@ -377,8 +377,8 @@ test.describe('readonly', () => {
 
     await slider.assertToBeDisabled()
     await slider.assertValue('42')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -394,8 +394,8 @@ test.describe('form reset', () => {
     const changeSpy = await slider.el.spyOnEvent('dsChange')
 
     await slider.fill('90')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(90)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(90)
 
     await page.getByTestId('reset').click()
     await page.waitForChanges()
@@ -431,7 +431,7 @@ test.describe('moved in the DOM', () => {
     // dsChange is emitted on a setTimeout(0) debounce, so wait it out before asserting the spy.
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
     await expect(slider.handle).not.toHaveAttribute('aria-valuenow', '20.0')
   })
 })

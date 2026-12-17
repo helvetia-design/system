@@ -41,8 +41,8 @@ test.describe('open and close', () => {
     await day(date, 15).click()
 
     await expect(dialog).not.toHaveAttribute('open', '')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-15')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-15')
     await date.assertValue('15.07.2026')
     await expect(date.triggerButton).toBeFocused()
   })
@@ -57,7 +57,7 @@ test.describe('open and close', () => {
     await expect(dialog).not.toHaveAttribute('open', '')
     await expect(date.triggerButton).toHaveAttribute('aria-expanded', 'false')
     await expect(date.triggerButton).toBeFocused()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should close on the drawer close button and reopen afterwards', async ({ page }) => {

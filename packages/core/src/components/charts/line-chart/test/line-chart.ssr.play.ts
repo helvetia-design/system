@@ -1,5 +1,12 @@
 import { renderToString } from '@helvetia-design/core/hydrate'
-import { expect, expectScreenshot, setupSsrVisualTest, test, visualBaseline } from '@helvetia-design/playwright'
+import {
+  expect,
+  expectScreenshot,
+  renderSsrMarkup,
+  setupSsrVisualTest,
+  test,
+  visualBaseline,
+} from '@helvetia-design/playwright'
 import { HOST_VARIANTS, TAG } from './line-chart.variants'
 
 const baseline = visualBaseline(TAG)
@@ -22,31 +29,8 @@ const RESULTS = JSON.stringify([
   },
 ])
 
-const withoutBlocks = (html: string, open: string, close: string) => {
-  let result = ''
-  let position = 0
-  while (position < html.length) {
-    const start = html.indexOf(open, position)
-    if (start === -1) {
-      return result + html.slice(position)
-    }
-    result += html.slice(position, start)
-    const end = html.indexOf(close, start)
-    if (end === -1) {
-      return result
-    }
-    position = end + close.length
-  }
-  return result
-}
-
-const render = async (attributes: string) => {
-  const { html } = await renderToString(`<ds-line-chart aria-label="Revenue" ${attributes}></ds-line-chart>`, {
-    fullDocument: false,
-    serializeShadowRoot: 'declarative-shadow-dom',
-  })
-  return withoutBlocks(withoutBlocks(html ?? '', '<style', '</style>'), '<!--', '-->')
-}
+const render = (attributes: string) =>
+  renderSsrMarkup(renderToString, `<ds-line-chart aria-label="Revenue" ${attributes}></ds-line-chart>`)
 
 // Without `view` the server renders the 600x400 default; the real width exists only after measure() in the browser.
 const SERVER_SIZED_VARIANTS = ['fixed-size'] as const

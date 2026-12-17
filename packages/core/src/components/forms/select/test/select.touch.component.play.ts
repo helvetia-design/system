@@ -58,8 +58,8 @@ test.describe('open and close', () => {
     await select.option('Germany').click()
 
     await expect(dialog).not.toHaveAttribute('open', '')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('de')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('de')
     await select.assertValue('Germany')
     await select.assertClosed()
     await expect(select.trigger).toBeFocused()
@@ -75,7 +75,7 @@ test.describe('open and close', () => {
     await expect(dialog).not.toHaveAttribute('open', '')
     await select.assertClosed()
     await expect(select.trigger).toBeFocused()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should close on the drawer close button and reopen afterwards', async ({ page }) => {

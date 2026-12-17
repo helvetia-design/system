@@ -41,6 +41,9 @@ export const formatNumberTick = (value: number, step: number, locale: string, un
 
 export const formatTooltipValue = (value: number, locale: string): string => getNumberFormat(locale).format(value)
 
+/** A custom tooltip text as one line, for the accessible name of a grid cell. */
+export const toCellName = (tooltip: string): string => tooltip.replace(/\s*\n\s*/g, ', ')
+
 export const formatTooltipXValue = (value: number, locale: string): string =>
   getNumberFormat(locale, YEAR_GROUPING).format(value)
 
@@ -86,3 +89,21 @@ export const createYLabelFormatter =
   ({ locale, step = 1, override }: { locale: string; step?: number; override?: ChartYFormatter }): ChartYFormatter =>
   (value: number) =>
     override ? override(value) : formatNumberTick(value, step, locale)
+
+export type TryFormat = <A>(label: string, formatter: (argument: A) => unknown, argument: A) => string | undefined
+
+/** Returns a guarded formatter call: a formatter that throws yields `undefined` and logs once per `label`. */
+export const createTryFormat = (log: (message: string) => void): TryFormat => {
+  const warned = new Set<string>()
+  return (label, formatter, argument) => {
+    try {
+      return String(formatter(argument) ?? '')
+    } catch (error) {
+      if (!warned.has(label)) {
+        warned.add(label)
+        log(`"${label}" threw, using the default text instead: ${String(error)}`)
+      }
+      return undefined
+    }
+  }
+}

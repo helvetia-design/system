@@ -11,6 +11,7 @@
  * @prop --popup-z-index: Z-index stacking level of the popup layer.
  * @prop --popup-backdrop-background: Background color of the optional full-screen backdrop.
  * @prop --popup-backdrop-opacity: Opacity of the optional full-screen backdrop.
+ * @prop --popup-offset: Distance between the trigger element and the popup panel.
  * @prop --popup-arrow-size: Size (width and height) of the arrow indicator.
  * @prop --popup-close-inset: Offset of the close button from the top and end edge of the panel.
  * @prop --popup-closable-padding-end: End padding of the panel when the close button is shown.
@@ -28,6 +29,8 @@
   @include vars.local(popup-z-index, var(--ds-popup-z-index));
   @include vars.local(popup-backdrop-background, var(--ds-popup-backdrop-color-background));
   @include vars.local(popup-backdrop-opacity, var(--ds-popup-backdrop-opacity));
+  // Read from JS (see popup.tsx resolveTokenOffset) — floating-ui needs a number, not a var()
+  @include vars.local(popup-offset, var(--ds-popup-offset));
   @include vars.local(popup-arrow-size, var(--ds-popup-arrow-size));
   @include vars.local(popup-close-inset, var(--ds-popup-close-inset));
   @include vars.local(popup-closable-padding-end, var(--ds-popup-closable-padding-end));
@@ -45,7 +48,6 @@
   // ds-token-check: intentional — open/closed visibility toggle
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit);
 }
 
 :host(.is-open) [part='backdrop'] {

@@ -66,7 +66,7 @@ test('should fire dsClick event', async ({ page }) => {
 
   await dsButton.click()
 
-  expect(spy).toHaveReceivedEventTimes(1)
+  await expect(spy).toHaveReceivedEventTimes(1)
 })
 
 test('should not fire dsClick when disabled', async ({ page }) => {
@@ -76,7 +76,7 @@ test('should not fire dsClick when disabled', async ({ page }) => {
 
   await dsButton.assertToBeDisabled()
 
-  expect(spy).toHaveReceivedEventTimes(0)
+  await expect(spy).toHaveReceivedEventTimes(0)
 })
 ```
 

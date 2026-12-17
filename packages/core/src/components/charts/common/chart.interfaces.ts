@@ -30,6 +30,11 @@ export interface ChartDataItem {
   max?: number
 }
 
+export interface ChartBarItem {
+  name: string
+  value: number
+}
+
 export interface ChartSeries {
   name: string
   series: ChartDataItem[]

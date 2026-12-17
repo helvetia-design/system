@@ -40,7 +40,7 @@ test.describe('component', () => {
 
     await dsAccordion.clickSummary()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsOpened on open and dsClosed on close', async ({ page }) => {
@@ -50,12 +50,12 @@ test.describe('component', () => {
     const closed = await dsAccordion.el.spyOnEvent('dsClosed')
 
     await dsAccordion.clickSummary()
-    expect(opened).toHaveReceivedEventTimes(1)
-    expect(closed).toHaveReceivedEventTimes(0)
+    await expect(opened).toHaveReceivedEventTimes(1)
+    await expect(closed).toHaveReceivedEventTimes(0)
 
     await dsAccordion.clickSummary()
-    expect(opened).toHaveReceivedEventTimes(1)
-    expect(closed).toHaveReceivedEventTimes(1)
+    await expect(opened).toHaveReceivedEventTimes(1)
+    await expect(closed).toHaveReceivedEventTimes(1)
   })
 
   test('should honour the open attribute', async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe('component', () => {
     await dsAccordion.summary.dispatchEvent('click')
 
     await dsAccordion.assertToBeClosed()
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should close the other row of the same group when one opens', async ({ page }) => {
