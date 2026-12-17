@@ -21,6 +21,25 @@ checkpoints: # one line per documentation section
   copy-me: confirmed # node 7114:508, one default-variant instance, no override
   anatomy: confirmed # node 7114:510, markers A input · B slot; C label is legend only (no visual box); the instance keeps the default text `Label`
   measurements: built # node 7114:511, drawing (rows 1–7 on the default instance), sizes table (one column `Checkbox`, 13 rows: 7 drawn + 3 CheckboxTile + 3 CheckboxGroup rows 11–13 (9120:652, 9120:660, 9120:668), table-only rows without marker), behavior card (hug, wraps); awaiting confirmation
+  variations: confirmed # node 9139:3319, CheckboxTile + CheckboxGroup set defaults (17.12.2026)
+
+variations:
+  figmaSectionNodeId: '9139:3319' # the kind=variations Section in the Documentation column
+  sets:
+    - set: CheckboxTile
+      previewNodeId: 'I9139:3319;2192:7515;2192:5066;9139:3321'
+      entries:
+        - caption: default
+          props: {}
+          snapshot: missing # test/checkbox.visual.html renders the tile only through ds-checkbox-group, no `ds-checkbox tile` case
+          nodeId: 'I9139:3319;2192:7515;2192:5066;9139:3321;2192:7499;9139:3384'
+    - set: CheckboxGroup
+      previewNodeId: 'I9139:3319;2192:7515;2192:5066;9139:3376'
+      entries:
+        - caption: default
+          props: {}
+          snapshot: group-cols-1-default
+          nodeId: 'I9139:3319;2192:7515;2192:5066;9139:3376;2192:7499;9139:3403'
 
 family:
   owner: ds-checkbox
@@ -505,7 +524,7 @@ checked=true   hide trigger=false   label position (3) × tile color (5)        
 
 **Count `CheckboxTile`:** 24 rows × 7 columns = **168** (sparse on purpose, see below). **Total 210 ≤ 500.**
 
-**Variations:** none (no `show` boolean in the family) → the Variations placeholder is deleted.
+**Variations:** the set defaults of `CheckboxTile` and `CheckboxGroup` are shown since 17.12.2026 (no `show` boolean in the family, so no further entries).
 **Snapshots:** nothing to add.
 
 ### Gate questions
