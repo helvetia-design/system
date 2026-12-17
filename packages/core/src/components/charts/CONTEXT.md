@@ -32,20 +32,30 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   `handleGridKey`), `chart.active-controller` (who holds a highlight: pointer, keyboard or
   `activeEntries`), `chart.table-controller` (data table open and scroll state), `chart.fonts`
   (font load subscription), `chart.css` (`createColorResolver`) and `chart.name`
-  (`resolveChartName`, `getAxisName`, `createNameWarning`). Props, lifecycle hooks and `@Listen`
-  methods stay on each component: Stencil reads props per component for the docs and the
-  wrappers.
-- The series charts (line and area) share more: `chart.series-model` (`buildSeriesModel`: layout,
-  scales, ticks, columns, grid rows, lookup, legend entries, value color and timeline geometry,
-  everything except the series paths; the chart passes the path builder of its small timeline
-  series), `chart.timeline-controller` (`ChartTimelineController`: drag, keys, track tap, reset,
-  delayed range announcement; the brush stays component state), `chart.pointer` (`hitTestSeries`,
-  `isHeadingToTooltip`, `resolvePointerHover`), `chart.series-text` (cell names and their cache,
-  summary, x value names, reference line texts, tooltip and data table content), `chart-series-grid`
-  (`ChartSeriesGrid`, `ChartSeriesFocusRing`, roving tab stop and nearest cell) and
-  `chart-series-overlay` (reference lines, crosshair with hover markers, hit area, reset button,
-  live region). The Page Objects share `DsSeriesChart` (`series-chart.po.ts`). Stencil class
-  inheritance is not used: the prop declarations stay duplicated on each component.
+  (`resolveChartName`, `getAxisName`, `createNameWarning`).
+- `chart.controller` (`ChartController`) ties these together for every chart: ids, metrics, colors,
+  highlight, data table, tooltip timers, accessible name, the memoized model, the swatch size, the
+  shared prop parsers, and the bodies of the lifecycle hooks and `@Listen` methods. The component
+  creates it with `this` as its host (`ChartHost`: the props, state and events it reads and writes)
+  and calls it from its hooks, watchers and listeners. `chart-shell` (`ChartShell`) renders frame,
+  legend, tooltip and plot from the controller; the chart passes the SVG content as children.
+  Props, `@State`, `@Event`, lifecycle hooks, `@Watch` and `@Listen` methods stay on each
+  component: Stencil reads them per component for the docs and the wrappers, so the declarations
+  stay duplicated and their bodies delegate.
+- The series charts (line and area) share more: `chart.series-controller`
+  (`SeriesChartController`, a `ChartController` with series data, reference lines and ticks, the
+  model input, pointer hit test, point grid keyboard and focus, timeline and the texts),
+  `chart-series-view` (`ChartSeriesView`: the whole chart below the `Host`; the chart passes the
+  paths of one series and, for the line chart, its extra gradients and markers), `chart.series-model`
+  (`buildSeriesModel`: layout, scales, ticks, columns, grid rows, lookup, legend entries, value color
+  and timeline geometry, everything except the series paths; the chart passes the path builder of
+  its small timeline series), `chart.timeline-controller` (`ChartTimelineController`: drag, keys,
+  track tap, reset, delayed range announcement; the brush stays component state), `chart.pointer`
+  (`hitTestSeries`, `isHeadingToTooltip`, `resolvePointerHover`), `chart.series-text` (cell names
+  and their cache, summary, x value names, reference line texts, tooltip and data table content),
+  `chart-series-grid` (`ChartSeriesGrid`, `ChartSeriesFocusRing`, roving tab stop and nearest cell)
+  and `chart-series-overlay` (reference lines, crosshair with hover markers, hit area, reset button,
+  live region). The Page Objects share `DsSeriesChart` (`series-chart.po.ts`).
 - `line-chart/`, `area-chart/` and `bar-chart/` hold the component, its interfaces, its model, host styles and
   tests. The model (`line-chart.model.ts`, `area-chart.model.ts`, `bar-chart.model.ts`) is a pure function with a Vitest
   spec.
