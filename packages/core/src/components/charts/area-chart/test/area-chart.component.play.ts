@@ -70,6 +70,7 @@ test.describe('rendering', () => {
     await expect(chart.areas).toHaveCount(0)
     await expect(chart.legend).toHaveCount(0)
     await expect(chart.summary).toHaveText('Keine Daten')
+    await expect(chart.el.locator('.ds-area-chart__empty')).toHaveText('Keine Daten')
     expect(errors).toEqual([])
   })
 

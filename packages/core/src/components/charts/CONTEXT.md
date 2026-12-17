@@ -107,7 +107,9 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   `legendPosition="right"` gives it a column of 2/12 of the host width, and the plot
   shrinks by that width, also with `view`. The title is a translated "Legend" unless `legendTitle`
   is set; `legend-title=""` hides it. Long names end with an ellipsis; the button keeps the full
-  name as its accessible name and `title`, and keyboard focus shows it in full.
+  name as its accessible name and `title`, and keyboard focus shows it in full. On touch viewports
+  (the `touch` breakpoint mixin) names wrap and entries and chart buttons are
+  `--ds-chart-target-size-touch` (48 px) high, because touch has no hover title.
 - **Size.** Without `view` the plot fills the container width and measures itself with a
   `ResizeObserver` (`@ListenToResize`). Height is `--line-chart-height`, and it is the height of the
   plot only. Legend, reset button and data table sit outside it. `view` fixes the host width and the plot
@@ -117,6 +119,15 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
 - **Value format.** One value format serves the grid cell names (including range parts), the data
   table and the tooltip: `formatTooltipValue`. `yAxisTickFormatting` shapes the axis ticks only, so
   a tick formatter may abbreviate while the exact value stays available to assistive technology.
+- **Narrow charts.** Below `CHART_NARROW_WIDTH` (360 user units) the series charts drop most of
+  the left margin and, without explicit `xAxisTicks`, thin the x ticks to fit the widest label
+  before they rotate them.
+- **Empty plot.** Without columns the series charts draw the translated "No data" in the middle of
+  the plot (`ChartEmpty`, `aria-hidden`; the summary already says it).
+- **Hover markers** sit on a ring in `--*-marker-bg`, so a marker stays visible on an area or line
+  of its own color.
+- **Measuring.** `measure()` runs in a Stencil `readTask`. Setting `measured`
+  inside `componentDidLoad` or `componentDidRender` made Stencil re-render and warn.
 - **Memoized model.** `render()` rebuilds the model only when an input changes (shallow compare of
   the model input). A consumer formatter that reads outside state no longer re-formats on a bare
   re-render. It re-formats when the formatter function or another input changes.
@@ -244,7 +255,7 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   for the halo.
 - The data table sits behind a "Data table" toggle and is closed by default, so it is not in
   server-rendered output. `showDataTable` opens it from the start, also in server-rendered output.
-- Legend entries, reset and the table toggle are at least 24 px. Data point hit areas are 24 px
+- Legend entries, reset and the table toggle are at least 24 px, and 48 px high on touch viewports. Data point hit areas are 24 px
   circles. The timeline thumbs have 24 px hit areas.
 
 ## Known gaps

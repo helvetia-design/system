@@ -42,6 +42,28 @@ export const ChartReferenceLines: FunctionalComponent<ChartReferenceLinesProps> 
     </g>
   ))
 
+export interface ChartEmptyProps {
+  block: string
+  model: SeriesModel
+  text: string
+}
+
+/** The no-data text in the middle of an empty plot. Hidden from assistive technology: the summary says it. */
+export const ChartEmpty: FunctionalComponent<ChartEmptyProps> = ({ block, model, text }) =>
+  model.columns.length > 0 ? null : (
+    <text
+      key="empty"
+      class={`${block}__empty`}
+      x={model.plotWidth / 2}
+      y={model.plotHeight / 2}
+      text-anchor="middle"
+      dominant-baseline="middle"
+      aria-hidden="true"
+    >
+      {text}
+    </text>
+  )
+
 export interface ChartHoverProps {
   block: string
   model: SeriesModel
@@ -63,15 +85,18 @@ export const ChartHover: FunctionalComponent<ChartHoverProps> = ({ block, model,
           const item = model.lookup[index]?.get(column.key)
           if (!hasValue(item)) return null
           const entry = model.entries[index]
-          return (
+          const d = getMarkerPath(entry.marker, markerSize)
+          const transform = `translate(${column.x},${model.yScale(item.value)})`
+          return [
+            <path class={`${block}__hover-marker-halo`} d={d} transform={transform} />,
             <path
               class={{ [`${block}__hover-marker`]: true, 'is-filled': entry.markerFilled }}
               data-series={result.name}
-              d={getMarkerPath(entry.marker, markerSize)}
-              transform={`translate(${column.x},${model.yScale(item.value)})`}
+              d={d}
+              transform={transform}
               style={{ '--_c': getMarkerColor(model, entry, item.value) }}
-            />
-          )
+            />,
+          ]
         })}
     </g>
   )

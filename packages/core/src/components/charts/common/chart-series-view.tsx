@@ -7,6 +7,7 @@ import type { SeriesModel } from './chart.series-model'
 import { ChartAxes, ChartAxisLines } from './chart-axes'
 import { ChartSeriesFocusRing, ChartSeriesGrid, getSeriesRoving, type SeriesRoving } from './chart-series-grid'
 import {
+  ChartEmpty,
   ChartHitArea,
   ChartHover,
   ChartLiveRegion,
@@ -186,6 +187,7 @@ export const ChartSeriesView: FunctionalComponent<ChartSeriesViewProps> = ({
           ))}
         </g>
         <ChartAxisLines block={block} model={model} xAxis={host.xAxis} yAxis={host.yAxis} xLineY={xLineY} />
+        <ChartEmpty block={block} model={model} text={chart.strings.noData} />
         <ChartReferenceLines
           block={block}
           model={model}

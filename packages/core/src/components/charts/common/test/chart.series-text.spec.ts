@@ -215,6 +215,13 @@ describe('getSeriesSummary', () => {
     expect(getSeriesSummary(ctx, summaryTemplate)).toBe(i18nChart.en.noData)
   })
 
+  it('names the single x value instead of a range from it to itself', () => {
+    const { ctx } = setup({ results: [{ name: 'A', series: [{ name: 1, value: 5 }] }] })
+    const summary = getSeriesSummary(ctx, summaryTemplate)
+    expect(summary).toContain('X axis at 1.')
+    expect(summary).not.toContain('from 1 to 1')
+  })
+
   it('fills the template and appends the reference lines and the data table hint', () => {
     const { ctx } = setup({}, { referenceLines: [{ name: 'Goal', value: 25 }], xAxisLabel: 'Month', yAxisLabel: 'CHF' })
     const summary = getSeriesSummary(ctx, summaryTemplate)

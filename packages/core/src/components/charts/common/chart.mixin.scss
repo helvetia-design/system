@@ -47,6 +47,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-focus, var(--ds-chart-focus-color));
   @include typo.local(#{$name}-tooltip-title, 'chart-tooltip-title-typo');
   @include vars.local(#{$name}-target-size, var(--ds-chart-target-size));
+  @include vars.local(#{$name}-target-size-touch, var(--ds-chart-target-size-touch));
   @include vars.local(#{$name}-swatch-width, var(--ds-chart-swatch-width));
   @include vars.local(#{$name}-swatch-height, var(--ds-chart-swatch-height));
   @include vars.local(#{$name}-button-padding-x, var(--ds-chart-button-padding-x));
@@ -99,6 +100,12 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   #{$selector}:focus-visible {
     outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid var(--_#{$name}-focus);
     outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
+  }
+
+  @include touch {
+    #{$selector} {
+      min-height: var(--_#{$name}-target-size-touch);
+    }
   }
 }
 
@@ -304,6 +311,18 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     overflow-wrap: anywhere;
   }
 
+  // Touch has no hover title, so the full name wraps instead of ending in an ellipsis.
+  @include touch {
+    #{$root}__legend-item {
+      min-height: var(--_#{$name}-target-size-touch);
+    }
+
+    #{$root}__legend-item span {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
   #{$root}__legend,
   #{$root}__legend-list li {
     display: flex;
@@ -503,6 +522,19 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     stroke-width: calc(var(--_#{$name}-line-width) / 2);
   }
 
+  // A ring in the background color keeps a marker visible on an area or line of its own color.
+  #{$root}__hover-marker-halo {
+    fill: none;
+    stroke: var(--_#{$name}-marker-bg);
+    stroke-width: calc(var(--_#{$name}-line-width) * 3);
+    stroke-linejoin: round;
+  }
+
+  #{$root}__empty {
+    @include typo.apply(#{$name}-tick);
+    fill: var(--_#{$name}-tick-color);
+  }
+
   #{$root}__ref-line {
     stroke: var(--_#{$name}-ref-line-color);
     stroke-width: var(--_#{$name}-guide-line-width);
@@ -597,6 +629,10 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     #{$root}__hover-marker {
       stroke: CanvasText;
       fill: Canvas;
+    }
+
+    #{$root}__hover-marker-halo {
+      stroke: Canvas;
     }
 
     #{$root}__marker.is-filled,

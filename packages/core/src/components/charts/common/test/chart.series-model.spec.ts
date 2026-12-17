@@ -203,3 +203,25 @@ describe('sameInput', () => {
     expect(sameInput(base, { ...base, results: [...base.results] })).toBe(false)
   })
 })
+
+describe('x ticks on a narrow chart', () => {
+  const months: ChartSeries[] = [
+    {
+      name: 'A',
+      series: Array.from({ length: 12 }, (_, month) => ({ name: `Month ${month + 10}`, value: month })),
+    },
+  ]
+  const wide = (text: string) => text.length * 10
+
+  it('thins the ticks before it rotates them', () => {
+    const narrow = build(input({ width: 300, results: months, measureText: wide }))
+    const wideChart = build(input({ width: 600, results: months, measureText: wide }))
+    expect(wideChart.xAngle).toBe(-90)
+    expect(narrow.xAngle).toBe(0)
+  })
+
+  it('keeps explicit ticks', () => {
+    const xTicks = months[0].series.map(item => item.name as string)
+    expect(build(input({ width: 300, results: months, measureText: wide, xTicks })).xTicks).toHaveLength(12)
+  })
+})

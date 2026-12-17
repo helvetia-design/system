@@ -35,6 +35,11 @@ export const TIMELINE_PADDING = 10
 export const DEFAULT_VIEW: [number, number] = [600, 400]
 export const CHART_MARGIN: ChartMargin = { top: 10, right: 20, bottom: 10, left: 20 }
 export const CHART_TICK_GAP = 4
+/** Below this width a series chart drops its left margin and thins x ticks before it rotates them. */
+export const CHART_NARROW_WIDTH = 360
+
+export const getChartMargin = (width: number): ChartMargin =>
+  width < CHART_NARROW_WIDTH ? { ...CHART_MARGIN, left: CHART_TICK_GAP } : CHART_MARGIN
 
 export const computeLayout = (input: ChartLayoutInput): ChartLayout => {
   const { width, height, margin } = input

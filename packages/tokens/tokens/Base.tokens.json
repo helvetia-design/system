@@ -28850,6 +28850,11 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "SizeTouch": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "$description": "Minimum height of legend entries and chart buttons with a coarse pointer, so they fit a thumb (48px)."
         }
       },
       "Swatch": {

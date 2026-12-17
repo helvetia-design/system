@@ -843,8 +843,10 @@ test.describe('tooltip (1.4.13)', () => {
     const chart = chartOf(page)
     await chart.hoverPoint('Revenue', 1)
     await expect(chart.tooltip).toBeVisible()
+    await expect(chart.seriesGroup('Revenue')).toHaveClass(/is-active/)
     await page.keyboard.press('Escape')
     await expect(chart.tooltip).toBeHidden()
+    await expect(chart.seriesGroup('Revenue')).not.toHaveClass(/is-active/)
   })
 
   test('the tooltip text names the series and the value of the focused cell', async ({ page }) => {

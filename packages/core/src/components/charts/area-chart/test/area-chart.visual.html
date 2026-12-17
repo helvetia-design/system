@@ -26,7 +26,7 @@
       }
 
       .chart-cell--mobile {
-        width: 20rem;
+        width: min(20rem, 100%);
       }
     </style>
   </head>
@@ -97,7 +97,7 @@
       </section>
 
       <section data-testid="pattern-library">
-        <span>Pattern library parity: three series, right legend titled Country, no grid, curve basis</span>
+        <span>Pattern library parity</span>
         <div class="chart-cell">
           <ds-area-chart
             aria-label="Population by country"

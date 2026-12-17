@@ -124,13 +124,15 @@ export const getSeriesSummary = (ctx: SeriesTextContext, template: string): stri
   const { model } = ctx
   const strings = i18nChart[ctx.language]
   if (model.columns.length === 0) return strings.noData
+  const xMin = formatXName(model.columns[0].name, model, ctx.locale)
+  const xMax = formatXName(model.columns[model.columns.length - 1].name, model, ctx.locale)
   const parts = [
-    fillTemplate(template, {
+    fillTemplate(xMin === xMax ? template.replace(strings.xRange, strings.xPoint) : template, {
       count: model.results.length,
       xAxis: getAxisName(strings.xAxis, ctx.xAxisLabel),
       yAxis: getAxisName(strings.yAxis, ctx.yAxisLabel),
-      xMin: formatXName(model.columns[0].name, model, ctx.locale),
-      xMax: formatXName(model.columns[model.columns.length - 1].name, model, ctx.locale),
+      xMin,
+      xMax,
       yMin: formatTooltipValue(model.yDomain[0], ctx.locale),
       yMax: formatTooltipValue(model.yDomain[1], ctx.locale),
     }),

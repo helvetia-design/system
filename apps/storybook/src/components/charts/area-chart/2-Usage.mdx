@@ -119,7 +119,7 @@ Props keep the names of the ngx-charts `ngx-charts-area-chart` inputs, except th
 - **`curve`** is a string such as `curve="basis"`, not a d3 curve function. Parameterized d3 curves have no equivalent. The list of names is in the Controls table.
 - **Tooltips.** There is no `ng-template`. Set `tooltipFormatting` and `seriesTooltipFormatting`. They return plain text, and a line break (`\n`) starts a new line.
 - **Color schemes.** The 15 named ngx-charts schemes (`vivid`, `cool`, and so on) do not exist. The default is an accessible palette. `scheme` takes `{ domain: [...] }`. See Styling.
-- **Legend.** The legend has no background box and no padding. It has the title "Legend" (translated), and its entries stack in a column. Each entry shows a round dot in the area color. It sits below the chart by default. Use `legendPosition="right"` for a legend beside the plot. Set `legend-title=""` to hide the title.
+- **Legend.** The legend has no background box and no padding. It has the title "Legend" (translated), and its entries stack in a column. Each entry shows a round dot in the area color. On touch viewports long names wrap, and the entries are 48 px high. It sits below the chart by default. Use `legendPosition="right"` for a legend beside the plot. Set `legend-title=""` to hide the title.
 - **Grid lines.** `showGridLines` is `true` by default. Set it to `false` to hide the horizontal grid lines.
 - **Markers.** `markers` is `hover` (default) or `none`. There is no `always`, because an area has no markers of its own.
 - **`roundDomains`** defaults to `'y'`. Only the y axis rounds, so a year axis from 2010 to 2021 ends at 2021 at every width. Use `true` for the ngx-charts behaviour (both axes) or `false` for the raw data extent.

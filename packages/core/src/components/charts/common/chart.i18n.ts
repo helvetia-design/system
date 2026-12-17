@@ -21,6 +21,10 @@ export interface I18nChart {
   dataTable: string
   noValue: string
   noData: string
+  /** The x range sentence of the summary templates, exactly as they contain it. */
+  xRange: string
+  /** Replaces `xRange` when the chart has a single x value. */
+  xPoint: string
   range: string
   timeRange: string
   rangeStart: string
@@ -51,6 +55,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Data table',
     noValue: 'No value',
     noData: 'No data',
+    xRange: '{xAxis} from {xMin} to {xMax}.',
+    xPoint: '{xAxis} at {xMin}.',
     range: 'range {min} to {max}',
     timeRange: 'Time range',
     rangeStart: 'Range start',
@@ -79,6 +85,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Datentabelle',
     noValue: 'Kein Wert',
     noData: 'Keine Daten',
+    xRange: '{xAxis} von {xMin} bis {xMax}.',
+    xPoint: '{xAxis} bei {xMin}.',
     range: 'Bereich {min} bis {max}',
     timeRange: 'Zeitraum',
     rangeStart: 'Beginn des Zeitraums',
@@ -108,6 +116,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tableau de données',
     noValue: 'Aucune valeur',
     noData: 'Aucune donnée',
+    xRange: '{xAxis} de {xMin} à {xMax}.',
+    xPoint: '{xAxis} : {xMin}.',
     range: 'plage de {min} à {max}',
     timeRange: 'Période',
     rangeStart: 'Début de la période',
@@ -136,6 +146,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tabella dei dati',
     noValue: 'Nessun valore',
     noData: 'Nessun dato',
+    xRange: '{xAxis} da {xMin} a {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'intervallo da {min} a {max}',
     timeRange: 'Periodo',
     rangeStart: 'Inizio del periodo',
@@ -165,6 +177,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Gegevenstabel',
     noValue: 'Geen waarde',
     noData: 'Geen gegevens',
+    xRange: '{xAxis} van {xMin} tot {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'bereik {min} tot {max}',
     timeRange: 'Periode',
     rangeStart: 'Begin van de periode',
@@ -193,6 +207,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tabla de datos',
     noValue: 'Sin valor',
     noData: 'Sin datos',
+    xRange: '{xAxis} de {xMin} a {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'rango de {min} a {max}',
     timeRange: 'Periodo',
     rangeStart: 'Inicio del periodo',
@@ -222,6 +238,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tabela danych',
     noValue: 'Brak wartości',
     noData: 'Brak danych',
+    xRange: '{xAxis} od {xMin} do {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'zakres od {min} do {max}',
     timeRange: 'Zakres czasu',
     rangeStart: 'Początek zakresu',
@@ -250,6 +268,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tabela de dados',
     noValue: 'Sem valor',
     noData: 'Sem dados',
+    xRange: '{xAxis} de {xMin} a {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'intervalo de {min} a {max}',
     timeRange: 'Período',
     rangeStart: 'Início do período',
@@ -278,6 +298,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Datatabell',
     noValue: 'Inget värde',
     noData: 'Inga data',
+    xRange: '{xAxis} från {xMin} till {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'intervall {min} till {max}',
     timeRange: 'Tidsperiod',
     rangeStart: 'Periodens början',
@@ -306,6 +328,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Datataulukko',
     noValue: 'Ei arvoa',
     noData: 'Ei tietoja',
+    xRange: '{xAxis} {xMin}–{xMax}.',
+    xPoint: '{xAxis} {xMin}.',
     range: 'vaihteluväli {min}–{max}',
     timeRange: 'Aikaväli',
     rangeStart: 'Aikavälin alku',

@@ -28,7 +28,7 @@ import {
   type ChartTickAngle,
   type TextMeasurer,
 } from './chart.ticks'
-import { CHART_MARGIN, computeLayout, TIMELINE_PADDING } from './chart.layout'
+import { CHART_NARROW_WIDTH, CHART_TICK_GAP, computeLayout, getChartMargin, TIMELINE_PADDING } from './chart.layout'
 import {
   buildValueAxis,
   getAxisLabelOffsets,
@@ -256,10 +256,11 @@ export const buildSeriesModel = (input: SeriesModelInput, timelinePath: Timeline
   const measure = input.measureText
   const sizes = getAxisTextSizes(input)
   const { lineHeight, xLabelHeight, yLabelWidth } = sizes
+  const margin = getChartMargin(width)
 
   const roughHeight = getRoughPlotHeight({
     height,
-    margin: CHART_MARGIN,
+    margin,
     below: xLabelHeight + timelineBlock,
     xAxis: input.xAxis,
     fontSize,
@@ -282,7 +283,7 @@ export const buildSeriesModel = (input: SeriesModelInput, timelinePath: Timeline
   const widthLayout = computeLayout({
     width,
     height,
-    margin: CHART_MARGIN,
+    margin,
     yAxisWidth,
     yLabelWidth,
     xAxisHeight: 0,
@@ -305,9 +306,10 @@ export const buildSeriesModel = (input: SeriesModelInput, timelinePath: Timeline
   const xScale: ChartXScale = brush
     ? buildXScale(scaleType, xValues, plotWidth, { xScaleMin: selection[0], xScaleMax: selection[1] })
     : unbrushedScale
-  const xTickValues: ChartXValue[] = input.xAxis
+  const tickScale = xScale as { domain(): ChartXValue[]; ticks?(count?: number): ChartXValue[] }
+  let xTickValues: ChartXValue[] = input.xAxis
     ? getTickValues<ChartXValue>(
-        xScale as { domain(): ChartXValue[]; ticks?(count?: number): ChartXValue[] },
+        tickScale,
         input.xTicks?.map(tick => toXValue(tick, scaleType)),
         // Upright labels need one line of width each, so an ordinal axis that may rotate keeps more of them.
         scaleType === 'ordinal' && input.rotateXAxisTicks
@@ -322,22 +324,30 @@ export const buildSeriesModel = (input: SeriesModelInput, timelinePath: Timeline
   const formatX: ChartXFormatter = customX
     ? value => input.tryFormat('xAxisTickFormatting', customX, value) ?? baseFormatX(value)
     : baseFormatX
-  const xLayout = layoutXTicks(
-    xTickValues.map(tick => formatX(tick)),
-    {
-      spacing: plotWidth / Math.max(1, xTickValues.length),
-      rotate: input.rotateXAxisTicks,
-      wrap: input.wrapTicks,
-      trim: input.trimXAxisTicks,
-      maxLength: input.maxXAxisTickLength,
-      measure,
-    },
-  )
+  const layoutTicks = (ticks: ChartXValue[]) =>
+    layoutXTicks(
+      ticks.map(tick => formatX(tick)),
+      {
+        spacing: plotWidth / Math.max(1, ticks.length),
+        rotate: input.rotateXAxisTicks,
+        wrap: input.wrapTicks,
+        trim: input.trimXAxisTicks,
+        maxLength: input.maxXAxisTickLength,
+        measure,
+      },
+    )
+  let xLayout = layoutTicks(xTickValues)
+  if (xLayout.angle && width < CHART_NARROW_WIDTH && !input.xTicks) {
+    const widest = Math.max(0, ...xLayout.labels.map(measure))
+    const count = Math.max(2, Math.floor(plotWidth / (widest + 2 * CHART_TICK_GAP)))
+    xTickValues = getTickValues<ChartXValue>(tickScale, undefined, count)
+    xLayout = layoutTicks(xTickValues)
+  }
   const xTickHeight = getXTickHeight(xLayout, { show: input.xAxis, fontSize, lineHeight, measure })
   const layout = computeLayout({
     width,
     height,
-    margin: CHART_MARGIN,
+    margin,
     yAxisWidth,
     yLabelWidth,
     xAxisHeight: xTickHeight,

@@ -1,4 +1,4 @@
-import { Build, forceUpdate } from '@stencil/core'
+import { Build, forceUpdate, readTask } from '@stencil/core'
 import type { DsLanguage, DsRegion } from '@global'
 import { inheritAttributes, prefersReducedMotion, type LogInstance } from '@utils'
 import { HEADING_TAGS, type HeadingTag } from '../../structure/heading/heading.interfaces'
@@ -227,9 +227,12 @@ export class ChartController<TModel extends { entries: ChartLegendEntry[] }, THo
     this.metrics.disconnect()
   }
 
+  /** Measures in a read task: a state change inside a lifecycle hook makes Stencil re-render twice. */
   measure() {
-    const size = this.metrics.measure(this.plotEl, this.host.parsedView, this.host.measured)
-    if (size) this.host.measured = size
+    readTask(() => {
+      const size = this.metrics.measure(this.plotEl, this.host.parsedView, this.host.measured)
+      if (size) this.host.measured = size
+    })
   }
 
   /** A pointer down outside the chart hides the tooltip. */
@@ -242,6 +245,7 @@ export class ChartController<TModel extends { entries: ChartLegendEntry[] }, THo
     const host = this.host
     if (event.key !== 'Escape' || !host.hover || host.tooltipDisabled || host.tooltipDismissed) return
     host.tooltipDismissed = true
+    this.activeEntries.setPointer(undefined)
   }
 
   /** Keeps the tooltip on its focused cell while the page scrolls. */

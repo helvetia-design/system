@@ -107,6 +107,7 @@
  * @prop --line-chart-tooltip-title-text-decoration: Text decoration of the tooltip title.
  * @prop --line-chart-tooltip-title-text-transform: Text transform of the tooltip title.
  * @prop --line-chart-target-size: Minimum width and height of the legend entries and buttons.
+ * @prop --line-chart-target-size-touch: Minimum height of the legend entries and buttons on touch viewports.
  * @prop --line-chart-swatch-width: Width of the series swatch in the legend and the tooltip.
  * @prop --line-chart-swatch-height: Height of the series swatch in the legend and the tooltip.
  * @prop --line-chart-button-padding-x: Horizontal padding of the reset and data table buttons.
@@ -117,7 +118,7 @@
  * @prop --line-chart-table-cell-padding-x: Horizontal padding of the data table cells.
  * @prop --line-chart-table-cell-padding-y: Vertical padding of the data table cells.
  * @prop --line-chart-table-references-indent: Inline start indent of the reference line list below the data table.
- * @prop --line-chart-marker-bg: Fill of the hollow series markers.
+ * @prop --line-chart-marker-bg: Fill of the hollow series markers and color of the ring around each hover marker.
  * @prop --line-chart-focus: Color of the focus outline on legend entries and buttons and of the focus ring on a data point.
  */
 
