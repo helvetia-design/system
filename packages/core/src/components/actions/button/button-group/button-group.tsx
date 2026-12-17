@@ -43,8 +43,9 @@ export class ButtonGroup implements DsComponentInterface {
   readonly align?: ButtonGroupAlignment
 
   /**
-   * `auto` will position the button items vertical and full width.
-   * `row` will force that the buttons are also horizontal on mobile.
+   * `auto` stacks the buttons vertically at full width on mobile and places them in a row from tablet up.
+   * `row` keeps the buttons horizontal on mobile too.
+   * `column` stacks the buttons vertically at every breakpoint.
    */
   @Prop()
   @Required()
@@ -77,6 +78,7 @@ export class ButtonGroup implements DsComponentInterface {
           id="group"
           part="group"
           class={{
+            'as-auto': this.direction === 'auto',
             'as-col': this.direction === 'column',
             'as-row': this.direction === 'row',
             'is-reverse': this.reverse,

@@ -829,7 +829,7 @@ export namespace Components {
          */
         "align"?: ButtonGroupAlignment;
         /**
-          * `auto` will position the button items vertical and full width. `row` will force that the buttons are also horizontal on mobile.
+          * `auto` stacks the buttons vertically at full width on mobile and places them in a row from tablet up. `row` keeps the buttons horizontal on mobile too. `column` stacks the buttons vertically at every breakpoint.
           * @default 'auto'
          */
         "direction": ButtonGroupDirection;
@@ -6854,7 +6854,7 @@ declare namespace LocalJSX {
          */
         "align"?: ButtonGroupAlignment;
         /**
-          * `auto` will position the button items vertical and full width. `row` will force that the buttons are also horizontal on mobile.
+          * `auto` stacks the buttons vertically at full width on mobile and places them in a row from tablet up. `row` keeps the buttons horizontal on mobile too. `column` stacks the buttons vertically at every breakpoint.
           * @default 'auto'
          */
         "direction"?: ButtonGroupDirection;
