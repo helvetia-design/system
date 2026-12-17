@@ -192,6 +192,11 @@ describe('resolvePointerHover', () => {
     expect(resolvePointerHover(previous, hit, 120, 50, tooltipAt(150, 250))).toBe('keep')
   })
 
+  it('replaces the hover for a point change in the same column while the pointer is in the tooltip gap', () => {
+    const previous = hover({ column: 1, clientX: 100, point: undefined, nearest: 0 })
+    expect(resolvePointerHover(previous, hit, 120, 50, tooltipAt(150, 250))).toMatchObject({ column: 1, point: 0 })
+  })
+
   it('replaces the hover when the column changes and the pointer is not heading to the tooltip', () => {
     const previous = hover({ column: 0, clientX: 100 })
     expect(resolvePointerHover(previous, hit, 190, 500, tooltipAt(300, 400))).toMatchObject({ column: 1 })

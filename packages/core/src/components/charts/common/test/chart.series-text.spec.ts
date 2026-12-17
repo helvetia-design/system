@@ -270,6 +270,14 @@ describe('getSeriesTooltipContent', () => {
     expect(content?.rows[0].text).toBe(`A: 10 (${fillTemplate(i18nChart.en.range, { min: 5, max: 15 })})`)
   })
 
+  it('leaves the range out of a row when a bound is not finite, like the cell name does', () => {
+    const ranged: ChartSeries[] = [{ name: 'A', series: [{ name: 1, value: 10, min: Number.NaN, max: 15 }] }]
+    const { ctx, model } = setup({ results: ranged })
+    const content = getSeriesTooltipContent(ctx, { column: 0, clientX: 0, clientY: 0 })
+    expect(content?.rows[0].text).toBe('A: 10')
+    expect(buildCellName(ctx, model.rows[0], model.rows[0].cells[0])).toBe('A, 1, 10')
+  })
+
   it('uses the point formatter for a hovered point', () => {
     const tooltipFormatting = vi.fn(
       (context: ChartPointTooltipContext) => `${context.series} at ${context.formattedName}`,

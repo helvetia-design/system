@@ -165,8 +165,8 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   and `showRefLines` of ngx-charts are not taken: a label shows when it is set, reference lines
   show when they are set.
 - **Geometry.** A d3-shape area per series. The upper edge is the value, the baseline is zero
-  clamped to the plot: the plot bottom for positive data or with `autoScale`, the zero line with
-  negative values, the plot top when every value is negative. A point without a value splits the
+  clamped to the plot: the plot bottom for positive data, the zero line when the data crosses
+  zero (also with `autoScale`), the plot top when every value is negative. A point without a value splits the
   area. The timeline draws small closed areas from its own zero line.
 - **Draw order.** Data order, later series on top. The chart does not reorder by size. A small
   series drawn before a larger one is nearly hidden, so the docs say to put the largest series

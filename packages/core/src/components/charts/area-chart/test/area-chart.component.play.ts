@@ -458,6 +458,133 @@ test.describe('shared behavior', () => {
   })
 })
 
+test.describe('props changed at runtime', () => {
+  const setProp = (chart: DsAreaChart, name: string, value: unknown) =>
+    chart.el.evaluate((el, [prop, next]) => ((el as any)[prop as string] = next), [name, value] as const)
+
+  const narrow = async (page: Page, chart: DsAreaChart) => {
+    await chart.timelineHandle('start').focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(chart.cells).toHaveCount(6)
+    await expect(chart.resetZoom).toBeVisible()
+  }
+
+  test('timeline off and on again drops the narrowed range', async ({ page }) => {
+    await page.mount(mount('timeline'))
+    const chart = new DsAreaChart(page.locator('ds-area-chart'))
+    await narrow(page, chart)
+
+    await setProp(chart, 'timeline', false)
+    await expect(chart.timeline).toHaveCount(0)
+    await expect(chart.cells).toHaveCount(9)
+
+    await setProp(chart, 'timeline', true)
+    await expect(chart.timeline).toHaveCount(1)
+    await expect(chart.resetZoom).toBeHidden()
+    await expect(chart.cells).toHaveCount(9)
+  })
+
+  for (const [prop, value] of [
+    ['xScaleMax', 2014],
+    ['xScaleMin', 2009],
+    ['roundDomains', true],
+  ] as const) {
+    test(`a new ${prop} resets the narrowed range`, async ({ page }) => {
+      await page.mount(mount('timeline'))
+      const chart = new DsAreaChart(page.locator('ds-area-chart'))
+      await narrow(page, chart)
+
+      await setProp(chart, prop, value)
+      await expect(chart.resetZoom).toBeHidden()
+      await expect(chart.cells).toHaveCount(9)
+    })
+  }
+
+  test('x-scale-type ordinal removes the timeline and the narrowed range', async ({ page }) => {
+    await page.mount(mount('timeline'))
+    const chart = new DsAreaChart(page.locator('ds-area-chart'))
+    await narrow(page, chart)
+
+    await setProp(chart, 'xScaleType', 'ordinal')
+    await expect(chart.timeline).toHaveCount(0)
+    await expect(chart.cells).toHaveCount(9)
+  })
+
+  test('view resizes the chart', async ({ page }) => {
+    await page.mount(mount())
+    const chart = new DsAreaChart(page.locator('ds-area-chart'))
+    await expect.poll(async () => (await chart.chart.boundingBox())!.width).toBeCloseTo(600, 0)
+
+    await setProp(chart, 'view', [400, 300])
+    await expect.poll(async () => (await chart.chart.boundingBox())!.width).toBeCloseTo(400, 0)
+  })
+
+  test('legend and legendPosition show and move the legend', async ({ page }) => {
+    await page.mount(mount())
+    const chart = new DsAreaChart(page.locator('ds-area-chart'))
+    await expect(chart.legend).toHaveCount(0)
+
+    await setProp(chart, 'legend', true)
+    await expect(chart.legendItems).toHaveCount(3)
+    await expect(chart.figure).not.toHaveClass(/is-legend-right/)
+
+    await setProp(chart, 'legendPosition', 'right')
+    await expect(chart.figure).toHaveClass(/is-legend-right/)
+    const plot = (await chart.plot.boundingBox())!
+    const legend = (await chart.legend.boundingBox())!
+    expect(legend.x).toBeGreaterThanOrEqual(plot.x + plot.width - 1)
+  })
+
+  test('showDataTable opens and closes the data table', async ({ page }) => {
+    await page.mount(mount())
+    const chart = new DsAreaChart(page.locator('ds-area-chart'))
+    await expect(chart.table).toBeHidden()
+
+    await setProp(chart, 'showDataTable', true)
+    await expect(chart.table).toBeVisible()
+
+    await setProp(chart, 'showDataTable', false)
+    await expect(chart.table).toBeHidden()
+  })
+
+  test('xAxisTicks and yAxisTicks replace the ticks', async ({ page }) => {
+    await page.mount(mount())
+    const chart = new DsAreaChart(page.locator('ds-area-chart'))
+
+    await setProp(chart, 'yAxisTicks', [0, 5000])
+    await expect(chart.yTickTexts).toHaveCount(2)
+
+    await setProp(chart, 'xAxisTicks', [2010, 2012])
+    await expect(chart.xTickTexts).toHaveCount(2)
+  })
+
+  test('referenceLines adds and removes the lines', async ({ page }) => {
+    await page.mount(mount())
+    const chart = new DsAreaChart(page.locator('ds-area-chart'))
+    await expect(chart.refLines).toHaveCount(0)
+
+    await setProp(chart, 'referenceLines', [{ name: 'Goal', value: 5000 }])
+    await expect(chart.refLines).toHaveCount(1)
+    await expect(chart.refLabels).toHaveText('Goal')
+
+    await setProp(chart, 'referenceLines', [])
+    await expect(chart.refLines).toHaveCount(0)
+  })
+
+  test('activeEntries highlights and releases a series', async ({ page }) => {
+    await page.mount(mount())
+    const chart = new DsAreaChart(page.locator('ds-area-chart'))
+
+    await setProp(chart, 'activeEntries', [{ name: 'Small' }])
+    await expect(chart.seriesGroup('Small')).toHaveClass(/is-active/)
+    await expect(chart.seriesGroup('France')).toHaveClass(/is-inactive/)
+
+    await setProp(chart, 'activeEntries', [])
+    await expect(chart.seriesGroup('Small')).not.toHaveClass(/is-active/)
+    await expect(chart.seriesGroup('France')).not.toHaveClass(/is-inactive/)
+  })
+})
+
 test.describe('accessible name and summary', () => {
   test('the summary says it is an area chart and names the range', async ({ page }) => {
     await page.mount(mount())

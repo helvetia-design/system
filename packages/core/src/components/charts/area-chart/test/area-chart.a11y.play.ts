@@ -94,6 +94,39 @@ const systemColor = (page: Page, keyword: 'CanvasText' | 'Highlight' | 'Canvas')
     return color
   }, keyword)
 
+/** WCAG contrast of each area against the background, with the fill opacity mixed into the fill color. */
+const areaContrasts = (areas: Locator, background: string): Promise<number[]> =>
+  areas.evaluateAll((paths, bg) => {
+    const parse = (css: string) => {
+      const match = css.match(/rgba?\(([^)]+)\)/)
+      if (!match) return null
+      const [r, g, b, a = '1'] = match[1]
+        .split(/[ ,/]+/)
+        .filter(Boolean)
+        .map(Number)
+      return { r, g, b, a }
+    }
+    const luminance = ({ r, g, b }: { r: number; g: number; b: number }) => {
+      const channel = (value: number) => {
+        const c = value / 255
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+    }
+    const backdrop = parse(bg)!
+    return paths.map(path => {
+      const fill = parse(getComputedStyle(path).fill)!
+      const opacity = parseFloat(getComputedStyle(path).fillOpacity)
+      const mixed = {
+        r: fill.r * opacity + backdrop.r * (1 - opacity),
+        g: fill.g * opacity + backdrop.g * (1 - opacity),
+        b: fill.b * opacity + backdrop.b * (1 - opacity),
+      }
+      const [hi, lo] = [luminance(mixed), luminance(backdrop)].sort((a, b) => b - a)
+      return (hi + 0.05) / (lo + 0.05)
+    })
+  }, background)
+
 test.describe('axe scans', () => {
   test('default with aria-label', async ({ page, a11y }) => {
     await page.mount(mount('aria-label="Revenue and costs"'))
@@ -922,36 +955,7 @@ test.describe('color, contrast and forced colors', () => {
     await page.mount(mount('aria-label="Chart" legend'))
     const chart = chartOf(page)
     const background = await systemColor(page, 'Canvas')
-    const ratios = await chart.areas.evaluateAll((paths, bg) => {
-      const parse = (css: string) => {
-        const match = css.match(/rgba?\(([^)]+)\)/)
-        if (!match) return null
-        const [r, g, b, a = '1'] = match[1]
-          .split(/[ ,/]+/)
-          .filter(Boolean)
-          .map(Number)
-        return { r, g, b, a }
-      }
-      const luminance = ({ r, g, b }: { r: number; g: number; b: number }) => {
-        const channel = (value: number) => {
-          const c = value / 255
-          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-        }
-        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
-      }
-      const backdrop = parse(bg)!
-      return paths.map(path => {
-        const fill = parse(getComputedStyle(path).fill)!
-        const opacity = parseFloat(getComputedStyle(path).fillOpacity)
-        const mixed = {
-          r: fill.r * opacity + backdrop.r * (1 - opacity),
-          g: fill.g * opacity + backdrop.g * (1 - opacity),
-          b: fill.b * opacity + backdrop.b * (1 - opacity),
-        }
-        const [hi, lo] = [luminance(mixed), luminance(backdrop)].sort((a, b) => b - a)
-        return (hi + 0.05) / (lo + 0.05)
-      })
-    }, background)
+    const ratios = await areaContrasts(chart.areas, background)
     expect(ratios.length).toBeGreaterThan(0)
     ratios.forEach((ratio, index) => expect(ratio, `area ${index} contrast`).toBeGreaterThanOrEqual(3))
   })
@@ -962,34 +966,25 @@ test.describe('color, contrast and forced colors', () => {
     await chart.legendItem('Revenue').hover()
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
     const background = await systemColor(page, 'Canvas')
-    const ratio = await chart.area('Costs').evaluate((path, bg) => {
-      const parse = (css: string) => {
-        const [r, g, b] = css.match(/\d+(\.\d+)?/g)!.map(Number)
-        return { r, g, b }
-      }
-      const luminance = ({ r, g, b }: { r: number; g: number; b: number }) => {
-        const channel = (value: number) => {
-          const c = value / 255
-          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-        }
-        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
-      }
-      const fill = parse(getComputedStyle(path).fill)
-      const opacity = parseFloat(getComputedStyle(path).fillOpacity)
-      const backdrop = parse(bg)
-      const mixed = {
-        r: fill.r * opacity + backdrop.r * (1 - opacity),
-        g: fill.g * opacity + backdrop.g * (1 - opacity),
-        b: fill.b * opacity + backdrop.b * (1 - opacity),
-      }
-      const [hi, lo] = [luminance(mixed), luminance(backdrop)].sort((a, b) => b - a)
-      return (hi + 0.05) / (lo + 0.05)
-    }, background)
+    await expect
+      .poll(() => chart.area('Costs').evaluate(path => Number(getComputedStyle(path).fillOpacity)))
+      .toBeCloseTo(0.8)
+    const [ratio] = await areaContrasts(chart.area('Costs'), background)
     test.info().annotations.push({
       type: 'contrast',
       description: `dimmed area ratio ${ratio.toFixed(2)}:1 (WCAG 1.4.11 asks 3:1)`,
     })
-    expect(ratio).toBeGreaterThan(1)
+  })
+
+  test('1.4.11: --area-chart-inactive-opacity dims the areas that are not highlighted', async ({ page }) => {
+    await page.mount(mount('aria-label="Chart" legend'))
+    const chart = chartOf(page)
+    await chart.el.evaluate(el => (el as HTMLElement).style.setProperty('--area-chart-inactive-opacity', '0.4'))
+    await chart.legendItem('Revenue').hover()
+    await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
+    await expect
+      .poll(() => chart.area('Costs').evaluate(path => Number(getComputedStyle(path).fillOpacity)))
+      .toBeCloseTo(0.32)
   })
 
   test('forced colors: areas keep a fill and get a CanvasText outline', async ({ page }) => {

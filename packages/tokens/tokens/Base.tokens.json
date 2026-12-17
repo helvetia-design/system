@@ -28699,13 +28699,6 @@
           "$description": "Outer ring around the focus ring of a bar, so the ring stays visible on any bar color."
         }
       },
-      "FocusHalo": {
-        "Color": {
-          "$type": "color",
-          "$value": "{🔗 Alias.🎨 Surface.White}",
-          "$description": "Outer ring around the focus ring of a bar, so the ring stays visible on any bar color."
-        }
-      },
       "Tooltip": {
         "Color": {
           "Background": {

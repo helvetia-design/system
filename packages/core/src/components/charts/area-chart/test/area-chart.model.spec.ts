@@ -113,6 +113,26 @@ describe('buildAreaChartModel', () => {
     expect(Math.max(...pathYs(d))).toBeCloseTo(model.timeline!.height)
   })
 
+  it('draws the timeline area from a zero line inside the timeline when the data has negative values', () => {
+    const model = buildAreaChartModel(input({ timeline: true, results: [series([10, -20, 30])] }))
+    const baselineYs = pathYs(model.timeline!.paths[0].d).slice(3)
+    expect(new Set(baselineYs.map(y => y.toFixed(6))).size).toBe(1)
+    expect(baselineYs[0]).toBeGreaterThan(0)
+    expect(baselineYs[0]).toBeLessThan(model.timeline!.height)
+  })
+
+  it('draws the timeline area from the top when every value is negative', () => {
+    const model = buildAreaChartModel(input({ timeline: true, results: [series([-10, -30, -20])] }))
+    const baselineYs = pathYs(model.timeline!.paths[0].d).slice(3)
+    expect(Math.max(...baselineYs)).toBeCloseTo(0)
+  })
+
+  it('draws the timeline area from the bottom with autoScale and positive data', () => {
+    const model = buildAreaChartModel(input({ timeline: true, autoScale: true, results: [series([100, 120, 110])] }))
+    const baselineYs = pathYs(model.timeline!.paths[0].d).slice(3)
+    expect(Math.min(...baselineYs)).toBeCloseTo(model.timeline!.height)
+  })
+
   it.each(CHART_CURVES)('builds an area for curve %s', curve => {
     expect(buildAreaChartModel(input({ curve })).paths[0].area).toMatch(/^M/)
   })

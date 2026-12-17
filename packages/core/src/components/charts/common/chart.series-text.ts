@@ -54,6 +54,9 @@ const formatRange = (ctx: SeriesTextContext, min: number, max: number): string =
     max: formatTooltipValue(max, ctx.locale),
   })
 
+const rangeText = (ctx: SeriesTextContext, item: Pick<ChartDataItem, 'min' | 'max'>): string | undefined =>
+  hasRange(item) ? formatRange(ctx, item.min as number, item.max as number) : undefined
+
 export const getPointContext = (
   ctx: SeriesTextContext,
   entry: ChartLegendEntry,
@@ -80,8 +83,9 @@ export const buildCellName = (ctx: SeriesTextContext, row: GridRow, cell: GridCe
   const context = getPointContext(ctx, entry, cell.item, formattedName)
   const custom = ctx.tooltipFormatting ? ctx.tryFormat('tooltipFormatting', ctx.tooltipFormatting, context) : undefined
   if (custom !== undefined) return toCellName(custom)
-  const range = hasRange(cell.item) ? `, ${formatRange(ctx, cell.item.min as number, cell.item.max as number)}` : ''
-  return `${row.series}, ${formattedName}, ${formatTooltipValue(cell.item.value as number, ctx.locale)}${range}`
+  const range = rangeText(ctx, cell.item)
+  const name = `${row.series}, ${formattedName}, ${formatTooltipValue(cell.item.value as number, ctx.locale)}`
+  return range === undefined ? name : `${name}, ${range}`
 }
 
 /** Caches the cell names until an input that changes them changes. */
@@ -151,15 +155,14 @@ export const getSeriesTooltipContent = (
     return [{ entry, index, context: getPointContext(ctx, entry, item, formattedName) }]
   })
   const toRow = ({ entry, context }: (typeof items)[number]) => {
-    const range =
-      context.min !== undefined && context.max !== undefined ? ` (${formatRange(ctx, context.min, context.max)})` : ''
+    const range = rangeText(ctx, context)
     return {
       series: entry.name,
       color: entry.color,
       marker: entry.marker,
       markerFilled: entry.markerFilled,
       dashArray: entry.dashArray,
-      text: `${entry.name}: ${context.formattedValue}${range}`,
+      text: `${entry.name}: ${context.formattedValue}${range === undefined ? '' : ` (${range})`}`,
     }
   }
 
@@ -200,8 +203,8 @@ export const getSeriesTableContent = (ctx: SeriesTextContext, chartName: string)
   const cellText = (item: ChartDataItem | undefined): string => {
     if (!hasValue(item)) return strings.noValue
     const value = formatTooltipValue(item.value, locale)
-    if (!hasRange(item)) return value
-    return `${value} (${formatRange(ctx, item.min as number, item.max as number)})`
+    const range = rangeText(ctx, item)
+    return range === undefined ? value : `${value} (${range})`
   }
   return {
     caption: [chartName, [xLabel, xRange].filter(Boolean).join(' '), ctx.yAxisLabel?.trim()].filter(Boolean).join(', '),

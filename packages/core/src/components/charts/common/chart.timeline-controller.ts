@@ -165,17 +165,17 @@ export class ChartTimelineController {
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowUp':
-        next = allX.find(value => value > current) ?? allX[allX.length - 1]
+        next = allX.find(value => value > current) ?? current
         break
       case 'ArrowLeft':
       case 'ArrowDown':
-        next = [...allX].reverse().find(value => value < current) ?? allX[0]
+        next = [...allX].reverse().find(value => value < current) ?? current
         break
       case 'PageUp':
-        next = allX[Math.min(allX.length - 1, index + page)]
+        next = Math.max(current, allX[Math.min(allX.length - 1, index + page)] ?? current)
         break
       case 'PageDown':
-        next = allX[Math.max(0, index - page)]
+        next = Math.min(current, allX[Math.max(0, index - page)] ?? current)
         break
       case 'Home':
         next = handle === 'start' ? fullDomain[0] : selection[0]

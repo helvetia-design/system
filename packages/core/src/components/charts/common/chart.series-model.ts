@@ -52,7 +52,8 @@ export interface ModelItem extends ChartDataItem {
 
 export const rawNameOf = (item: ChartDataItem): ChartXValue => (item as ModelItem).rawName ?? item.name
 
-export const hasRange = (item: ChartDataItem): boolean => Number.isFinite(item.min) && Number.isFinite(item.max)
+export const hasRange = (item: Pick<ChartDataItem, 'min' | 'max'>): boolean =>
+  Number.isFinite(item.min) && Number.isFinite(item.max)
 
 export const hasValue = (item: ChartDataItem | undefined): item is ChartDataItem & { value: number } =>
   typeof item?.value === 'number' && Number.isFinite(item.value)

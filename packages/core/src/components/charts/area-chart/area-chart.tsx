@@ -251,7 +251,8 @@ export class AreaChart implements DsComponentInterface, ResizeObserver {
   readonly showGridLines: boolean = false
 
   /**
-   * Fits the y domain to the data instead of including zero. The areas then grow from the plot bottom.
+   * Fits the y domain to the data instead of including zero. The areas then grow from the plot edge nearer
+   * to zero, or from the zero line when the data crosses zero.
    */
   @Prop()
   @Type('boolean')

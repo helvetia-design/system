@@ -55,7 +55,7 @@ The areas overlap in data order. The last series draws on top of the earlier one
 
 ### Baseline
 
-The areas grow from zero. When all values are positive, or with `autoScale`, the baseline is the bottom of the plot. With negative values the baseline is the zero line, and the area of a negative value hangs below it.
+The areas grow from zero. When all values are positive, the baseline is the bottom of the plot. With negative values the baseline is the zero line, and the area of a negative value hangs below it. With `autoScale` the y domain no longer has to include zero. The baseline is then still the zero line when the data crosses zero. Otherwise it is the plot edge nearer to zero, which is the bottom for positive data and the top for negative data.
 
 ### x scale
 

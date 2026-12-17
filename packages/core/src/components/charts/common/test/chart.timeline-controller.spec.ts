@@ -51,9 +51,17 @@ const results: ChartSeries[] = [
   },
 ]
 
-const setup = (initialBrush?: TimelineSelection) => {
+interface SetupOptions {
+  svgRect?: { left: number; width: number }
+  overrides?: Partial<SeriesModelInput>
+}
+
+const setup = (
+  initialBrush?: TimelineSelection,
+  { svgRect = { left: 0, width: 600 }, overrides }: SetupOptions = {},
+) => {
   let brush = initialBrush
-  const build = () => buildSeriesModel(input({ results, timeline: true, brush }), () => '')
+  const build = () => buildSeriesModel(input({ results, timeline: true, ...overrides, brush }), () => '')
   let model: SeriesModel = build()
   const setBrush = vi.fn((next: TimelineSelection | undefined) => {
     brush = next
@@ -62,7 +70,14 @@ const setup = (initialBrush?: TimelineSelection) => {
   const announce = vi.fn()
   const rangeMessage = vi.fn((from: number, to: number) => `${from}-${to}`)
   const svg = {
-    getBoundingClientRect: () => ({ left: 0, top: 0, width: 600, height: 400, right: 600, bottom: 400 }),
+    getBoundingClientRect: () => ({
+      left: svgRect.left,
+      top: 0,
+      width: svgRect.width,
+      height: 400,
+      right: svgRect.left + svgRect.width,
+      bottom: 400,
+    }),
   } as SVGElement
   const host: ChartTimelineHost = {
     model: () => model,
@@ -159,6 +174,28 @@ describe('ChartTimelineController', () => {
       expect(setBrush).not.toHaveBeenCalled()
       expect(announce).not.toHaveBeenCalled()
     })
+
+    describe('with an x domain wider than the data', () => {
+      const overrides = { xScaleMin: -2, xScaleMax: 12 }
+
+      it.each(['ArrowRight', 'ArrowUp', 'PageUp'])('keeps the end handle at the domain end on %s', key => {
+        const { controller, getBrush } = setup(undefined, { overrides })
+        controller.onHandleKeyDown('end', keyEvent(key))
+        expect(getBrush()).toBeUndefined()
+      })
+
+      it.each(['ArrowLeft', 'ArrowDown', 'PageDown'])('keeps the start handle at the domain start on %s', key => {
+        const { controller, getBrush } = setup(undefined, { overrides })
+        controller.onHandleKeyDown('start', keyEvent(key))
+        expect(getBrush()).toBeUndefined()
+      })
+
+      it('moves the end handle from the domain end to the last x value on ArrowLeft', () => {
+        const { controller, getBrush } = setup(undefined, { overrides })
+        controller.onHandleKeyDown('end', keyEvent('ArrowLeft'))
+        expect(getBrush()).toEqual([-2, 10])
+      })
+    })
   })
 
   describe('track pointer', () => {
@@ -180,6 +217,19 @@ describe('ChartTimelineController', () => {
       const { controller, getBrush } = setup([3, 6])
       controller.onTrackPointerDown(pointerEvent(599))
       expect(getBrush()?.[1]).toBeCloseTo(10, 0)
+    })
+
+    it('maps the pointer on an svg that renders at half the model width and off the left edge', () => {
+      const { controller, xAt, getBrush } = setup([3, 6], { svgRect: { left: 40, width: 300 } })
+      controller.onTrackPointerDown(pointerEvent(40 + xAt(2) / 2))
+      expect(getBrush()?.[0]).toBeCloseTo(2)
+      expect(getBrush()?.[1]).toBe(6)
+    })
+
+    it('ignores a pointer down while the svg has no width', () => {
+      const { controller, xAt, setBrush } = setup([3, 6], { svgRect: { left: 0, width: 0 } })
+      controller.onTrackPointerDown(pointerEvent(xAt(2)))
+      expect(setBrush).not.toHaveBeenCalled()
     })
   })
 
