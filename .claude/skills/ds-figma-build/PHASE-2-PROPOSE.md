@@ -32,6 +32,11 @@ user sign-off on it — before anything is built.
   (`optional`, see the mapping table). A text property is named after its code prop
   (`invalidText` → `invalid text`); a text-only slot after its `@part` (button's default slot →
   `label`).
+- **The unset value of an optional enum gets a name:** `default` on a colour axis (`color`,
+  `tile color`: `default · purple · green · yellow · red`), `base` on a size axis
+  (`base · sm · lg`). Never `none`, unless "none" is what the value does (`[none, in, both]`).
+  Comment the mapping row `# default = unset`. Decided 17.12.2026 after a Figma review comment;
+  CheckboxTile, RadioTile, Step, Steps and Badge were renamed to match Tabs and List.
 - **Text property defaults — the property name in sentence case:** `Label`, `Placeholder`,
   `Value`, `Description`, `Invalid text`.
 - **Property order — render order:** every component property that is not a variant (text,

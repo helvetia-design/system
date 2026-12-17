@@ -8,7 +8,7 @@ contained sub-components `ds-step` (`../step/step.figma.md`) and `ds-step-panel`
 
 ```yaml
 sets: # filled in by ds-figma-component-set
-  - name: Steps # 5 variants (color), stack 8388:3255; default 'color=base'; master 600 wide (3 × the 200px Step)
+  - name: Steps # 5 variants (color), stack 8388:3255; default 'color=default'; master 600 wide (3 × the 200px Step)
     axes: [color]
     figmaComponentKey: 90aff2c3228e2cc7b1ce5df496ba8c413ddbc569
     figmaMasterNodeId: '8388:3119'
@@ -69,7 +69,7 @@ props:
       default: '(unset)',
       figmaProperty: color,
       figmaPropertyType: variant,
-      figmaOptions: [base, purple, green, red, yellow],
+      figmaOptions: [default, purple, green, red, yellow],
     } # pre-sets every slotted Step's color
   - { name: value, type: string, figmaPropertyType: excluded, note: 'the selected state of the slotted Step instances' }
   - { name: label, type: string, figmaPropertyType: excluded, note: 'nav aria-label only, not rendered' }
@@ -165,7 +165,7 @@ tokens: # ids from css-token-lookup.mjs (07.12.2026); libraryKey = DS - Foundati
       figmaVariable: '🧩 Component/Steps/Circle/Default/Color/Background',
       variableId: 'VariableID:13:3160',
       libraryKey: 3234f29662be4c92a310b40ed498b49aa1a85860,
-      binds: 'circle.fill @ default (color=base)',
+      binds: 'circle.fill @ default (color=default)',
       resolved: true,
     }
   - {
@@ -229,7 +229,7 @@ tokens: # ids from css-token-lookup.mjs (07.12.2026); libraryKey = DS - Foundati
       figmaVariable: '🧩 Component/Steps/Circle/Disabled/Color/Background',
       variableId: 'VariableID:13:3166',
       libraryKey: f737f78ea98b5d6020bcb814a9f03c81a13a5ccd,
-      binds: 'circle.fill @ disabled (color=base)',
+      binds: 'circle.fill @ disabled (color=default)',
       resolved: true,
     }
   - {
@@ -381,7 +381,7 @@ tokens: # ids from css-token-lookup.mjs (07.12.2026); libraryKey = DS - Foundati
       figmaVariable: '🧩 Component/Steps/Connector/Color/Base',
       variableId: 'VariableID:13:3128',
       libraryKey: d49a102b4818a181a2e1942007c0b4d5bf5aa8c6,
-      binds: 'connector.fill (unfilled halves, color=base); StepsVertical line',
+      binds: 'connector.fill (unfilled halves, color=default); StepsVertical line',
       resolved: true,
     }
   - {

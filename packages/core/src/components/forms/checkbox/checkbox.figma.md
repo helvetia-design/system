@@ -91,7 +91,7 @@ props:
     options: [purple, green, yellow, red]
     figmaProperty: tile color
     figmaPropertyType: variant # CheckboxTile only, effect only when checked
-    figmaOptions: [none, purple, green, yellow, red]
+    figmaOptions: [default, purple, green, yellow, red]
   - name: hideTrigger
     type: boolean
     default: false
@@ -471,7 +471,7 @@ in the doc frame: `Checkbox`, `CheckboxTile`, each with a `sub-label`.
 | `disabled`                                                            | variant `disabled`, blocked: `true` only with `state=default`; `readonly` excluded                                    |
 | `invalid`                                                             | variant `invalid`, interactive: `true` crossed with every `state`; `invalid` + `disabled` not crossed (disabled wins) |
 | `tile`                                                                | top-level split → `CheckboxTile`                                                                                      |
-| `tileColor`                                                           | `CheckboxTile` only: variant `tile color`: `none · purple · green · yellow · red`                                     |
+| `tileColor`                                                           | `CheckboxTile` only: variant `tile color`: `default · purple · green · yellow · red`                                  |
 | `hideTrigger`                                                         | `CheckboxTile` only: variant `hide trigger`: `false · true`                                                           |
 | nested check glyph                                                    | `IconCheck` (library, key 282d3a14…) nested directly, ~16 px, fill `Checked/Color/Icon/Base`                          |
 | `hint` slot, `name`, `value`, `required`, `readonly`, `cols*`, events | excluded (see props)                                                                                                  |
@@ -491,7 +491,7 @@ checked=true   right · left · top   (3 rows, same columns)
 
 ```
 CheckboxTile — rows: checked > hide trigger > label position > tile color; columns: state (same 7)
-checked=false  hide trigger=false   label position: right · left · top      (tile color: none only)   3 rows
+checked=false  hide trigger=false   label position: right · left · top      (tile color: default only)   3 rows
                hide trigger=true    label position: right only               (box hidden)               1 row
 checked=true   hide trigger=false   label position (3) × tile color (5)                                 15 rows
                hide trigger=true    label position: right only × tile color (5)                         5 rows
