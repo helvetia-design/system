@@ -10,16 +10,38 @@ owner's file (`families.md` §6). No anatomy entry (`families.md` §5).
 > key yet: the 6-variant set and the properties come with `figma build`.
 > Gate approved 17.12.2026 with `columns` dropped (cols only styles tiles): `figma build` renames
 > the default variant to `vertical=false, disabled=false, invalid=false`.
-> Link: https://www.figma.com/design/NzMFv5HwO14Mmro8bWyvlO?node-id=9109-3250
+> **Checkpoint 17.12.2026 (`figma build`):** full set built, awaiting the playbook gate "approve the
+> Figma sections". Set `CheckboxGroup` `9116:163` (key `2a2aa034bc4702db6d3abff6b2d1b52b8c45e682`),
+> 6 variants in stack `9116:168` (columns default · disabled · invalid, rows vertical false / true), review
+> frame deleted, default variant `9109:3251` is the top-left cell. No `variations:` entries.
+> Link: https://www.figma.com/design/NzMFv5HwO14Mmro8bWyvlO?node-id=9116-168
+> **Checkpoint 17.12.2026 (`figma docs`):** group rows built. Copy me: owner's default variant only,
+> sub-components get none (`families.md` §2). Anatomy: wrapping sub-component, no entry (`families.md`
+> §5). Measurements: the three `set: CheckboxGroup` table-only rows (Gap stacked, Gap inline, Gap
+> description) are rows 11–13 of the owner's sizes table in Section `7114:511` (nodes `9120:652`,
+> `9120:660`, `9120:668`), `CheckboxGroup · ` prefix, no marker, tokens bound. Nothing is drawn for
+> the group.
 
 ```yaml
 owner: ../checkbox.figma.md # documentation owner; its frame is this file's figmaDocFrameNodeId
 sets:
   - name: CheckboxGroup # built after Checkbox and CheckboxTile; 6 variants (invalid x disabled x vertical, sparse: disabled=true => invalid=false)
-    figmaComponentKey: null # filled by `figma build`
-    figmaMasterNodeId: null
-    defaultVariantNodeId: '9109:3251' # inside review frame 9109:3250
-    reviewFrameNodeId: '9109:3250'
+    figmaComponentKey: 2a2aa034bc4702db6d3abff6b2d1b52b8c45e682
+    figmaMasterNodeId: '9116:163'
+    defaultVariantNodeId: '9109:3251'
+    stackNodeId: '9116:168' # in `Sets` of 7114:504; the review frame is gone
+    propertyKeys:
+      {
+        label: 'label#9116:0',
+        show label: 'show label#9116:7',
+        optional: 'optional#9116:14',
+        checkboxes: 'checkboxes#9116:21',
+        description: 'description#9116:28',
+        show description: 'show description#9116:35',
+        invalid text: 'invalid text#9116:42',
+        show loading: 'show loading#9116:49',
+      }
+    grid: 'columns default · disabled · invalid, rows vertical false / true; cell 419 x 231'
     axes: [vertical, disabled, invalid]
     propertyOrder: [label, show label, optional, checkboxes, description, show description, invalid text, show loading]
     # the `show loading` boolean toggles the hidden SpinnerCircle sm in `control`; `optional` toggles the hidden " (optional)" text
@@ -145,7 +167,7 @@ slots:
     figmaSlot: checkboxes
     preferred: [Checkbox]
     defaultFill: '3 x Checkbox (label position=right, checked=false), labels "Checkbox 1", "Checkbox 2", "Checkbox 3"; disabled=true: instances disabled=true; invalid=true: instances invalid=true'
-    figmaPropertyKey: null # created by `figma build`; the default variant holds a plain frame `checkboxes`
+    figmaPropertyKey: 'checkboxes#9116:21' # native SLOT on every variant, preferred = Checkbox set
 
 tokens: # ids from css-token-lookup.mjs (17.12.2026); libraryKey = DS - Foundation `Design Tokens` (variableSetKey b563ad0f...). All published.
   - {

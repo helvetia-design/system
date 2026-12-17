@@ -1,10 +1,10 @@
 # checkbox → Figma validation
 
 **Verdict: `blocked`** (02.12.2026, Phase 4 run 1 → `fail` (reactions); run 2 after the Phase 5 repair → `blocked`; run 3 after Phases 6–8) — 0 real `fail`,
-1 `not verified` (a snapshot case older than the live component); script limit on sparse sets verified by hand; run 3 after Phases 6–8: 6f `pass`. Family verdict (`checkbox` + deferred `checkbox-group`): `blocked`.
+1 `not verified` (a snapshot case older than the live component); script limit on sparse sets verified by hand; run 3 after Phases 6–8: 6f `pass`. Family verdict (`checkbox` + `checkbox-group`, see `checkbox-group/checkbox-group.figma-validation.md`): `blocked`.
 
 Nodes: page `Core / Forms`, doc frame `Checkbox Documentation` (7114:504), sets `Checkbox` (7116:1033, 42 variants, stack 7114:515)
-and `CheckboxTile` (7121:1216, 168 variants, stack 7114:586). `ds-checkbox-group` is deferred (user decision 01.12.2026), no checks.
+and `CheckboxTile` (7121:1216, 168 variants, stack 7114:586). `ds-checkbox-group` is validated in `checkbox-group/checkbox-group.figma-validation.md` (set `CheckboxGroup` `9116:163`, stack `9116:168`); no group checks here.
 
 ## Scripts (copied unchanged)
 

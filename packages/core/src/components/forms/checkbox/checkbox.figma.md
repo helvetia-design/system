@@ -1,10 +1,9 @@
 # checkbox → Figma mapping
 
 > **Status: Phases 1–8 built (02.12.2026)** — Phase 3, Copy me, Anatomy confirmed by the user; Measurements built, awaiting confirmation. Phase 4 verdict `blocked` (snapshot older than the live component, see `checkbox.figma-validation.md`) — family `ds-checkbox` (owner). Scope decision 01.12.2026
-> (user): **B** — this run covers `ds-checkbox` only (sets `Checkbox` + `CheckboxTile`);
-> `ds-checkbox-group` (a `Field` wrapper: label, description, invalid text, loading, columns) is
-> deferred until the `Field` wrapper exists in Figma and is mapped as `excluded` in
-> `checkbox-group/checkbox-group.figma.md`. Anatomy and measurements triage confirmed by the user.
+> (user): **B** — that run covered `ds-checkbox` only (sets `Checkbox` + `CheckboxTile`).
+> `ds-checkbox-group` followed on 17.12.2026 as set `CheckboxGroup` (6 variants, `columns` dropped),
+> see `checkbox-group/checkbox-group.figma.md`. Anatomy and measurements triage confirmed by the user.
 
 ```yaml
 sets: # default set first
@@ -21,7 +20,7 @@ figmaDocFrameNodeId: '7114:504' # "Checkbox Documentation"
 checkpoints: # one line per documentation section
   copy-me: confirmed # node 7114:508, one default-variant instance, no override
   anatomy: confirmed # node 7114:510, markers A input · B slot; C label is legend only (no visual box); the instance keeps the default text `Label`
-  measurements: built # node 7114:511, drawing (rows 1–7 on the default instance), sizes table (one column `Checkbox`, 10 rows: 7 drawn + 3 CheckboxTile rows without marker), behavior card (hug, wraps); awaiting confirmation
+  measurements: built # node 7114:511, drawing (rows 1–7 on the default instance), sizes table (one column `Checkbox`, 13 rows: 7 drawn + 3 CheckboxTile + 3 CheckboxGroup rows 11–13 (9120:652, 9120:660, 9120:668), table-only rows without marker), behavior card (hug, wraps); awaiting confirmation
 
 family:
   owner: ds-checkbox
@@ -30,7 +29,7 @@ family:
         tag: ds-checkbox-group,
         file: checkbox-group/checkbox-group.figma.md,
         relation: wrapping,
-        status: 'default variant built 17.12.2026, review frame 9109:3250 (see checkbox-group/checkbox-group.figma.md)',
+        status: 'set CheckboxGroup built and reviewed 17.12.2026, master 9116:163 (see checkbox-group/checkbox-group.figma.md)',
       }
 
 anatomy: # final letters follow the drawing, left to right (Phase 7, 02.12.2026)
@@ -102,7 +101,7 @@ props:
   - name: '[excluded]'
     figmaPropertyType: excluded
     props: [name, value, required, autoInvalidOff, cols, colsTablet, colsMobile, groupDisabled, groupReadonly]
-    note: 'name / value / required / autoInvalidOff: form behavior, no visual effect. cols / colsTablet / colsMobile / groupDisabled / groupReadonly: @internal, set by ds-checkbox-group (deferred); groupDisabled / groupReadonly give the same `is-disabled` look as disabled / readonly (added by #408, found in the Phase 4 coverage check 02.12.2026).'
+    note: 'name / value / required / autoInvalidOff: form behavior, no visual effect. cols / colsTablet / colsMobile / groupDisabled / groupReadonly: @internal, set by ds-checkbox-group; groupDisabled / groupReadonly give the same `is-disabled` look as disabled / readonly (added by #408, found in the Phase 4 coverage check 02.12.2026).'
   - name: '[events]'
     figmaPropertyType: excluded
     props: [dsFocus, dsBlur, dsChange]
@@ -415,6 +414,36 @@ measurements: # confirmed by the user 01.12.2026, measured on the dev server (ch
         show: table,
         source: checkbox.host.scss:80,
         values: { base: { px: 4, token: 🧩 Component/Checkbox/Tile/Radius } },
+      }
+    - {
+        property: Gap (stacked),
+        set: CheckboxGroup,
+        kind: spacing,
+        group: inner spacing,
+        show: table,
+        reason: 'wrapping sub-component (user-confirmed 17.12.2026)',
+        source: checkbox-group.host.scss:47 + checkbox-group.mixin.scss:6,
+        values: { base: { px: 4, token: 🧩 Component/Checkbox/Group/Gap/Stacked } },
+      }
+    - {
+        property: Gap (inline),
+        set: CheckboxGroup,
+        kind: spacing,
+        group: inner spacing,
+        show: table,
+        reason: 'wrapping sub-component; tablet/desktop layout (mobile: stacked 4)',
+        source: checkbox-group.mixin.scss:10,
+        values: { base: { px: 16, token: 🧩 Component/Checkbox/Group/Gap/Inline } },
+      }
+    - {
+        property: Gap (description),
+        set: CheckboxGroup,
+        kind: spacing,
+        group: inner spacing,
+        show: table,
+        reason: 'wrapping sub-component; alert icon → invalid text',
+        source: form.mixin.scss:154,
+        values: { base: { px: 4, token: 🧩 Component/Form/Description/Gap } },
       }
 ```
 
