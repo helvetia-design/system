@@ -1,0 +1,84 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, Footer, UsageExamples } from '../../../../.storybook/blocks'
+import * as ChoiceListStories from './choice-list.stories'
+import { CHOICE_LIST_DOC_CONFIG, getChoiceListTabs } from './choice-list.doc-config'
+
+<Meta title="Components/Structure/ChoiceList/Usage" />
+<Banner label={'Usage'} section={CHOICE_LIST_DOC_CONFIG.section} color={CHOICE_LIST_DOC_CONFIG.color} />
+<BannerTabs of={ChoiceListStories} tabs={getChoiceListTabs('usage')} />
+
+## When to Use
+
+- To let the user pick one or several options from a short list of rows that carry a label and a description, such as a cover level or a delivery method.
+- For a list of links or actions with consistent rows (`selection="none"`), such as a document list.
+- Inside a drawer or menu-like surface where a native radio group or checkbox group looks too small or too plain.
+
+## When NOT to Use
+
+- For a single yes/no choice: use a checkbox or switch.
+- For a long list of options: use a select or a combobox.
+- For site navigation: use the navigation components.
+- For rows that need interactive content inside, such as a link in the description. Slots take static content only.
+
+## Do's and Don'ts
+
+### Name the list
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Named list',
+      content: (
+        <ds-choice-list accessible-name="Cover level" selection="single" value="b">
+          <ds-choice-item value="a" label="Basic cover"></ds-choice-item>
+          <ds-choice-item value="b" label="Extended cover"></ds-choice-item>
+        </ds-choice-list>
+      ),
+      description: 'A selectable list has an accessible name that says what the user is choosing.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: No name',
+      content: (
+        <ds-choice-list selection="single" value="b">
+          <ds-choice-item value="a" label="Basic cover"></ds-choice-item>
+          <ds-choice-item value="b" label="Extended cover"></ds-choice-item>
+        </ds-choice-list>
+      ),
+      description: 'Screen reader users hear a listbox without knowing what it is for.',
+    },
+  ]}
+/>
+
+### Keep the label short
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Label and description',
+      content: (
+        <ds-choice-list accessible-name="Cover level" selection="single" value="b">
+          <ds-choice-item value="b" label="Extended cover" description="Adds glass and theft"></ds-choice-item>
+        </ds-choice-list>
+      ),
+      description: 'The label names the option; the description adds one detail.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Everything in the label',
+      content: (
+        <ds-choice-list accessible-name="Cover level" selection="single" value="b">
+          <ds-choice-item
+            value="b"
+            label="Extended cover, which adds glass and theft protection for all your vehicles"
+          ></ds-choice-item>
+        </ds-choice-list>
+      ),
+      description: 'A long label is hard to scan and repeats in the accessible name.',
+    },
+  ]}
+/>
+
+<Footer />

@@ -1,6 +1,7 @@
 @use '../../../../reset';
 @use '../../../../surface';
 @use '../../../../vars' as vars;
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../choice-list.mixin' as choice;
 
 /**
@@ -13,21 +14,22 @@
  * @prop --choice-item-gap: Horizontal gap between marker, slots and label.
  * @prop --choice-item-py: Vertical padding of a row.
  * @prop --choice-item-px: Horizontal padding of a row.
+ * @prop --choice-item-row-radius: Corner radius of a row.
+ * @prop --choice-item-divider-inset: Inline inset of the line between rows.
  * @prop --choice-item-content-gap: Vertical gap between label and description.
  * @prop --choice-item-color: Text color of a row.
  * @prop --choice-item-color-hover: Text color of a row on hover.
  * @prop --choice-item-color-active: Text color of a row when pressed.
  * @prop --choice-item-color-disabled: Text color of a disabled row.
- * @prop --choice-item-border-color: Color of the line below a row.
- * @prop --choice-item-border-color-hover: Color of the line below a row on hover.
- * @prop --choice-item-border-color-active: Color of the line below a row when pressed.
+ * @prop --choice-item-border-color: Color of the line below a row. The same in every state.
  * @prop --choice-item-border-width: Thickness of the line below a row.
  * @prop --choice-item-border-radius: Border radius of the line below a row.
  * @prop --choice-item-background-base: Background of a row.
  * @prop --choice-item-background-hover: Background of a row on hover.
  * @prop --choice-item-background-active: Background of a row when pressed.
  * @prop --choice-item-background-selected: Background of a selected row.
- * @prop --choice-item-indicator-size: Size of the check, checkbox or radio marker.
+ * @prop --choice-item-indicator-size: Size of the checkbox or radio marker.
+ * @prop --choice-item-check-size: Size of the check marker.
  * @prop --choice-item-indicator-color: Color of the marker.
  * @prop --choice-item-indicator-icon-color: Color of the tick inside a filled marker.
  * @prop --choice-item-indicator-border-width: Border width of the checkbox and radio marker.
@@ -48,7 +50,6 @@
  * @prop --choice-item-text-text-transform: Text transform of the description.
  *
  * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
- * @variant is-lg - Large size, increasing the minimum row height.
  */
 
 @include choice.vars(':host');
@@ -66,6 +67,11 @@
   display: block;
   position: relative;
   outline: none;
+}
+
+::slotted([slot='start']),
+::slotted([slot='end']) {
+  flex-shrink: 0;
 }
 
 #item {
@@ -129,8 +135,8 @@ $radio-radius: 50%;
   flex-shrink: 0;
   visibility: hidden;
   --icon-color: var(--_choice-item-indicator-color);
-  --icon-size: var(--_choice-item-indicator-size);
-  --icon-inner-size: var(--_choice-item-indicator-size);
+  --icon-size: var(--_choice-item-check-size);
+  --icon-inner-size: var(--_choice-item-check-size);
 }
 
 /**
@@ -160,6 +166,17 @@ $radio-radius: 50%;
   }
 }
 
+// A selected row has no background of its own, so hover and press show like on any other row
+@include hover {
+  :host([aria-selected='true']:not([aria-disabled='true'])) #item:hover {
+    background: var(--_choice-item-background-hover);
+  }
+}
+
+:host([aria-selected='true']:not([aria-disabled='true'])) #item:active {
+  background: var(--_choice-item-background-active);
+}
+
 /**
   * Focus on the option host
   */
@@ -170,14 +187,18 @@ $radio-radius: 50%;
 /**
   * Disabled option
   */
+:host([aria-disabled='true']) {
+  --mod-choice-item-indicator-color: var(--ds-choice-item-color-text-disabled);
+}
+
 :host([aria-disabled='true']) #item {
   color: var(--_choice-item-color-disabled);
   background: var(--_choice-item-background-base);
   cursor: default;
+}
 
-  #control {
-    border-color: var(--_choice-item-color-disabled);
-  }
+:host([aria-disabled='true'][aria-selected='true']) #item {
+  background: var(--_choice-item-background-selected);
 }
 
 /**
@@ -189,8 +210,6 @@ $radio-radius: 50%;
   --mod-choice-item-color-active: var(--ds-choice-item-inverted-color-text-active);
   --mod-choice-item-color-disabled: var(--ds-choice-item-inverted-color-text-disabled);
   --mod-choice-item-border-color: var(--ds-choice-item-inverted-color-border-base);
-  --mod-choice-item-border-color-hover: var(--ds-choice-item-inverted-color-border-hover);
-  --mod-choice-item-border-color-active: var(--ds-choice-item-inverted-color-border-active);
   --mod-choice-item-background-hover: var(--ds-choice-item-inverted-background-hover);
   --mod-choice-item-background-active: var(--ds-choice-item-inverted-background-active);
   --mod-choice-item-background-selected: var(--ds-choice-item-inverted-background-selected);
@@ -199,30 +218,67 @@ $radio-radius: 50%;
   --mod-choice-item-focus: var(--ds-alias-interaction-focus-color-inverted);
 }
 
+@include surface.host-inverted("[aria-disabled='true']") {
+  --mod-choice-item-indicator-color: var(--ds-choice-item-inverted-color-text-disabled);
+}
+
 // Colored surface: the resting separator turns primary
 @include surface.host-colored {
   --mod-choice-item-border-color: var(--ds-choice-item-colored-color-border-base);
 }
 
 /**
-  * Size
-  */
-:host(.is-lg) {
-  --mod-choice-item-min-height: var(--ds-choice-item-size-min-height-lg);
-  --mod-choice-item-py: var(--ds-choice-item-size-padding-y-lg);
-}
-
-/**
-  * Forced colors and reduced motion
+  * Forced colors
+  * --------------------------------
+  * System colors for the separator, focus, hover, selected markers and disabled rows.
   */
 @media (forced-colors: active) {
   #item::after {
     background: CanvasText;
   }
 
+  :host #item:hover {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  :host #item:focus-visible,
+  :host([role='option']:focus-visible) #item {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+
   :host([aria-selected='true']) #item {
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
+
+    #check {
+      --icon-color: HighlightText;
+    }
+
+    #control {
+      border-color: HighlightText;
+      background: HighlightText;
+      --icon-color: Highlight;
+
+      &.is-radio::after {
+        background: Highlight;
+      }
+    }
   }
+
+  :host([aria-disabled='true']) #item,
+  #item[aria-disabled='true'] {
+    color: GrayText;
+
+    #control {
+      border-color: GrayText;
+    }
+  }
+}
+
+// Last row of a group, or the row before a group
+:host(.has-no-divider) #item::after {
+  display: none;
 }

@@ -34,19 +34,17 @@ test.describe('keyboard', () => {
     await expect(list.item('c')).toHaveAttribute('tabindex', '-1')
   })
 
-  test('arrows, Home and End move focus only, without wrapping, through disabled rows', async ({ page }) => {
+  test('arrows wrap, Home and End move focus only, and skip disabled rows', async ({ page }) => {
     const list = await mount(page, 'selection="single"')
     const spy = await list.el.spyOnEvent('dsChange')
     await list.item('a').focus()
     await list.press('ArrowDown')
-    await list.assertFocused('b')
-    await list.press('ArrowDown')
     await list.assertFocused('c')
     await list.press('ArrowDown')
-    await list.assertFocused('c')
-    await list.press('Home')
     await list.assertFocused('a')
     await list.press('ArrowUp')
+    await list.assertFocused('c')
+    await list.press('Home')
     await list.assertFocused('a')
     await list.press('End')
     await list.assertFocused('c')
@@ -54,14 +52,29 @@ test.describe('keyboard', () => {
     expect(spy).toHaveReceivedEventTimes(0)
   })
 
-  test('Space and Enter select in single and do not scroll the page', async ({ page }) => {
+  test('typing a letter moves focus to the next row that starts with it, without selecting', async ({ page }) => {
     const list = await mount(page, 'selection="single"')
+    const spy = await list.el.spyOnEvent('dsChange')
+    await list.item('a').focus()
+    await page.keyboard.press('g')
+    await list.assertFocused('c')
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('Space and Enter select in single and do not scroll the page', async ({ page }) => {
+    await page.mount(`
+      <ds-choice-list accessible-name="Letters" selection="single">${ROWS}</ds-choice-list>
+      <div style="height: 3000px"></div>
+    `)
+    const list = new DsChoiceList(page.locator('ds-choice-list'))
     await list.item('c').focus()
     await list.press('Space')
     await list.assertSelected('c')
     await list.item('a').focus()
     await list.press('Enter')
     await list.assertSelected('a')
+    await list.item('a').focus()
+    await list.press('Space')
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
   })
 
@@ -70,17 +83,17 @@ test.describe('keyboard', () => {
     await list.item('a').focus()
     await list.press('Space')
     await list.press('ArrowDown')
-    await list.press('ArrowDown')
     await list.press('Enter')
     await list.assertSelected('a', 'c')
     await list.press('Enter')
     await list.assertSelected('a')
   })
 
-  test('Space on a disabled row selects nothing', async ({ page }) => {
+  test('a disabled row takes no focus and Space selects nothing', async ({ page }) => {
     const list = await mount(page, 'selection="multiple"')
     await list.item('b').focus()
-    await list.press('Space')
+    await expect(list.item('b')).not.toBeFocused()
+    await page.keyboard.press('Space')
     await list.assertSelected()
   })
 
@@ -97,5 +110,29 @@ test.describe('keyboard', () => {
         }),
     )
     expect(prevented).toBe(false)
+  })
+
+  test('in multiple, Tab enters on the first selected row', async ({ page }) => {
+    const list = await mount(page, 'selection="multiple" value="c"')
+    await page.locator('#before').focus()
+    await page.keyboard.press('Tab')
+    await list.assertFocused('c')
+  })
+
+  test('a consumer value change moves the tab stop after the user moved focus', async ({ page }) => {
+    await page.mount(`
+      <ds-choice-list accessible-name="Letters" selection="single" value="a">
+        <ds-choice-item value="a" label="Alpha"></ds-choice-item>
+        <ds-choice-item value="b" label="Beta"></ds-choice-item>
+        <ds-choice-item value="c" label="Gamma"></ds-choice-item>
+      </ds-choice-list>
+    `)
+    const list = new DsChoiceList(page.locator('ds-choice-list'))
+    await list.item('a').focus()
+    await list.press('End')
+    await expect(list.item('c')).toHaveAttribute('tabindex', '0')
+    await list.el.evaluate((el: HTMLDsChoiceListElement) => (el.value = 'b'))
+    await expect(list.item('b')).toHaveAttribute('tabindex', '0')
+    await expect(list.item('c')).toHaveAttribute('tabindex', '-1')
   })
 })

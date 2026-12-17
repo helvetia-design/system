@@ -1,0 +1,98 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { A11yGuidelines, Banner, BannerTabs, Footer } from '../../../../.storybook/blocks'
+import * as ChoiceListStories from './choice-list.stories'
+import { CHOICE_LIST_DOC_CONFIG, getChoiceListTabs } from './choice-list.doc-config'
+
+<Meta title="Components/Structure/ChoiceList/Accessibility" />
+
+<Banner label={'Accessibility'} section={CHOICE_LIST_DOC_CONFIG.section} color={CHOICE_LIST_DOC_CONFIG.color} />
+
+<BannerTabs of={ChoiceListStories} tabs={getChoiceListTabs('accessibility')} />
+
+## Guidelines
+
+<A11yGuidelines
+  items={[
+    {
+      type: 'do',
+      title: 'Set accessibleName on every selectable list',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          With <code>selection="single"</code> or <code>"multiple"</code> the list is a listbox. Its{' '}
+          <code>accessibleName</code> becomes the <code>aria-label</code>, so users know what they are choosing.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Use short, unique labels',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          An option is named from its label, description and slotted text. Keep the label first and the description
+          to one short detail.
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Expect one tab stop and arrow keys',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          A selectable list is one tab stop. Arrow Up/Down, Home and End move focus; Space or Enter selects. Don't
+          add your own key handlers on the rows.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: "Don't put interactive elements in the start or end slot",
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Links or buttons inside an option cannot be reached in a listbox and break the keyboard model. Use
+          static content such as an icon or a badge.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: "Don't rely on the marker color alone",
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          The selected fill has low contrast against the background; the check, radio or box carries the state. Keep
+          the indicator on in selectable lists. <code>indicator="none"</code> is only valid with{' '}
+          <code>selection="none"</code>.
+        </p>
+      ),
+    },
+    {
+      type: 'dont',
+      title: "Don't hide a disabled option's reason",
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          Disabled rows are skipped by Tab and the arrow keys. Use the description to say why, such as "Not
+          available in your region".
+        </p>
+      ),
+    },
+    {
+      type: 'do',
+      title: 'Do give every group a label',
+      content: (
+        <p style={{ margin: '0.5rem 0 0 0' }}>
+          The <code>label</code> of a <code>ds-choice-group</code> is the name of the group for assistive technology;
+          the visible heading is hidden from the accessibility tree so it is not read twice. A group without a label
+          has no name.
+        </p>
+      ),
+    },
+  ]}
+/>
+
+## References
+
+- [ARIA: listbox role (MDN)](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/listbox_role) - Roles, `aria-multiselectable` and keyboard model
+- [ARIA Authoring Practices: Listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) - Expected keyboard interaction
+- [WCAG 2.2: 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) - Contrast of the marker
+- [WCAG 2.2: 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) - Row height
+
+<Footer />

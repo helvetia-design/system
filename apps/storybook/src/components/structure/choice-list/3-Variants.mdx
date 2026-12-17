@@ -1,0 +1,127 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, CanvasWithCodePen, Footer, StoryHeading } from '../../../../.storybook/blocks'
+import * as ChoiceListStories from './choice-list.stories'
+import { CHOICE_LIST_DOC_CONFIG, getChoiceListTabs } from './choice-list.doc-config'
+
+<Meta title="Components/Structure/ChoiceList/Variants/Overview" />
+
+<StoryHeading of={ChoiceListStories.Basic} hidden></StoryHeading>
+
+<Banner label={'Variants'} section={CHOICE_LIST_DOC_CONFIG.section} color={CHOICE_LIST_DOC_CONFIG.color} />
+
+<BannerTabs of={ChoiceListStories} tabs={getChoiceListTabs('variants')} />
+
+{/* STORIES */}
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.LinksAndButtons}></StoryHeading>
+
+With `selection="none"` (the default), the list is a plain list of rows. A row with `href` is a link; a row without it is a button. Nothing is selected.
+
+<CanvasWithCodePen of={ChoiceListStories.LinksAndButtons} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.SingleCheck}></StoryHeading>
+
+`selection="single"` lets the user pick one row. A check marks the selected row. Set `accessibleName`: it is required for selectable lists.
+
+<CanvasWithCodePen of={ChoiceListStories.SingleCheck} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.SingleRadio}></StoryHeading>
+
+`indicator="control"` shows a radio instead of a check. Use it when the choice reads like a form field.
+
+<CanvasWithCodePen of={ChoiceListStories.SingleRadio} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.MultipleBox}></StoryHeading>
+
+`selection="multiple"` lets the user pick any number of rows. `value` is an array, or a comma-separated string in HTML.
+
+<CanvasWithCodePen of={ChoiceListStories.MultipleBox} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.MultipleCheck}></StoryHeading>
+
+`indicator="check"` swaps the box for a check in a multiple list.
+
+<CanvasWithCodePen of={ChoiceListStories.MultipleCheck} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.NoSelection}></StoryHeading>
+
+A selectable list without a `value` starts with nothing selected. The first row is the tab stop.
+
+<CanvasWithCodePen of={ChoiceListStories.NoSelection} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.Slots}></StoryHeading>
+
+The `start` and `end` slots hold static content, such as an icon or a badge. Don't put interactive elements in them.
+
+<CanvasWithCodePen of={ChoiceListStories.Slots} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.Groups}></StoryHeading>
+
+Wrap rows in `ds-choice-group` to put a heading above them. The group needs a `label`; it names the group for assistive technology. The arrow keys move across groups and skip the headings. A row can also sit directly in the list, next to the groups.
+
+<CanvasWithCodePen of={ChoiceListStories.Groups} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.GroupsMultiple}></StoryHeading>
+
+Groups work the same with `selection="multiple"`. The value lists the selected rows in document order across all groups.
+
+<CanvasWithCodePen of={ChoiceListStories.GroupsMultiple} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.GroupsNone}></StoryHeading>
+
+With `selection="none"` each group is a list item that holds its own nested list.
+
+<CanvasWithCodePen of={ChoiceListStories.GroupsNone} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.DisabledGroup}></StoryHeading>
+
+`disabled` on a group disables all of its rows. Its own rows keep their `disabled` prop untouched, and a selected row stays in the value.
+
+<CanvasWithCodePen of={ChoiceListStories.DisabledGroup} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.WithoutDividers}></StoryHeading>
+
+`dividers="false"` removes the lines between rows.
+
+<CanvasWithCodePen of={ChoiceListStories.WithoutDividers} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.Inverted}></StoryHeading>
+
+`inverted` is for dark surfaces such as the primary surface.
+
+<CanvasWithCodePen of={ChoiceListStories.Inverted} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={ChoiceListStories.LongContent}></StoryHeading>
+
+Long labels wrap, and the marker and end slot keep their size.
+
+<CanvasWithCodePen of={ChoiceListStories.LongContent} sourceState="shown" />
+
+<Footer />

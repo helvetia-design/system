@@ -15221,6 +15221,17 @@
               ]
             }
           }
+        },
+        "Divider": {
+          "Size": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.▭ Border.Width.Base}"
+          },
+          "Inset": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
+            "$description": "Inline inset of the separator line in the touch drawer; the same as the row padding, so the line starts at the label."
+          }
         }
       },
       "Optgroup": {
@@ -16642,6 +16653,472 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        }
+      }
+    },
+    "Choice": {
+      "Group": {
+        "Typo": {
+          "$type": "typography",
+          "$value": {
+            "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+            "fontSize": "{📱 Device.🔤 Text.Size.Base}",
+            "fontWeight": "{🔗 Alias.🔤 Text.Weight.Bold}",
+            "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+            "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+            "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+            "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+          },
+          "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+        },
+        "Color": {
+          "Text": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+          }
+        },
+        "Background": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🎨 Surface.GreyLight}",
+          "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+        },
+        "PaddingX": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+        },
+        "PaddingY": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+        },
+        "Inverted": {
+          "Color": {
+            "Text": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+              "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+            }
+          },
+          "Background": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.InvertedHover}",
+            "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+          }
+        }
+      },
+      "Item": {
+        "Size": {
+          "PaddingY": {
+            "Base": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "MinHeight": {
+            "Base": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.📏 Size.Control.MD}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "$description": "Minimum height of a row on desktop (40px)."
+            },
+            "Touch": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.📏 Size.Control.Base}",
+              "$description": "Minimum height of a row below the desktop breakpoint, where the list is touched (48px).",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "Gap": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "PaddingX": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.LG}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Color": {
+          "Text": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Disabled": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Grey}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "Border": {
+            "Base": {
+              "$type": "color",
+              "$value": "{🔗 Alias.▭ Border.Color.GreyLight}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "Indicator": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.Primary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "IndicatorIcon": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Border": {
+          "Width": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.▭ Border.Width.Base}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Background": {
+          "Base": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Hover": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Highlight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Active": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Highlight}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Selected": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Inverted": {
+          "Color": {
+            "Text": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              },
+              "Disabled": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🔤 Text.Color.InvertedDisabled}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              },
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎬 Action.InvertedPrimary.Text.Hover}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎬 Action.InvertedPrimary.Text.Active}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            },
+            "Border": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.InvertedPrimary}",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            },
+            "Indicator": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.OnPrimary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "IndicatorIcon": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Primary}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "Background": {
+            "Hover": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Active": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.Transparent}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "Selected": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.InvertedActive}",
+              "$extensions": {
+                "com.figma.scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          }
+        },
+        "Focus": {
+          "Radius": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.🔵 Radius.Base}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Title": {
+          "Typo": {
+            "$type": "typography",
+            "$value": "{🧩 Component.Select.Option.Typo}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            },
+            "$description": "Typography of a row label. Same text identity as a select option."
+          }
+        },
+        "Text": {
+          "Typo": {
+            "$type": "typography",
+            "$value": {
+              "fontFamily": "{🔗 Alias.🔤 Text.Family.Text}",
+              "fontSize": "{📱 Device.🔤 Text.Size.SM}",
+              "fontWeight": "{🔗 Alias.🔤 Text.Weight.Regular}",
+              "lineHeight": "{🔗 Alias.🔤 Text.LineHeight.Text}",
+              "letterSpacing": "{🔗 Alias.🔤 Text.LetterSpacing.Text}",
+              "textDecoration": "{🔗 Alias.🔤 Text.TextDecoration.None}",
+              "textTransform": "{🔗 Alias.🔤 Text.TextTransform.None}"
+            },
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "ContentGap": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.4XS}",
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "Row": {
+          "Radius": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.🔵 Radius.Base}",
+            "$description": "Corner radius of a row, in step with a button. A wide list sets it to none.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Divider": {
+          "Inset": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
+            "$description": "Inline inset of the separator line between rows.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "Colored": {
+          "Color": {
+            "Border": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+                "$description": "Separator color of a list item on a colored surface.",
+                "$extensions": {
+                  "com.figma.scopes": [
+                    "ALL_SCOPES"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "Indicator": {
+          "CheckSize": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.📏 Size.Icon.SM}",
+            "$description": "Size of the check marker of a single list, in step with the label text.",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Size": {
+            "$type": "dimension",
+            "$value": "{🌐 Global.📏 Dimension.Space.20}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            },
+            "$description": "Size of the checkbox and radio marker, the same 20px as the checkbox of a multi-select option."
+          },
+          "BorderWidth": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.▭ Border.Width.Base}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "Radius": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.🔵 Radius.Base}",
+            "$extensions": {
+              "com.figma.scopes": [
+                "ALL_SCOPES"
+              ]
+            }
           }
         }
       }
@@ -28257,12 +28734,38 @@
             },
             "Active": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.Hover}"
+              "$value": "{🔗 Alias.🎨 Surface.Selected}"
             },
             "Disabled": {
               "$type": "color",
               "$value": "{🔗 Alias.🎨 Surface.Disabled}"
             }
+          },
+          "Icon": {
+            "Selected": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🔤 Text.Color.Primary}"
+            }
+          }
+        },
+        "Divider": {
+          "Size": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.▭ Border.Width.Base}"
+          },
+          "Radius": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.🔵 Radius.Rounded}"
+          },
+          "Inset": {
+            "$type": "dimension",
+            "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
+            "$description": "Inline inset of the separator line; the same as the item padding, so the line starts at the label."
+          },
+          "Color": {
+            "$type": "color",
+            "$value": "{🔗 Alias.▭ Border.Color.GreyLight}",
+            "$description": "Separator line between rows in the touch drawer."
           }
         }
       }
@@ -28417,6 +28920,36 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        }
+      },
+      "Header": {
+        "Height": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "$description": "Height of the title row; it also clears the close button."
+        }
+      },
+      "Scrollbar": {
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.Rounded}",
+          "$description": "Radius of the scrollbar thumb of the drawer body."
+        },
+        "Color": {
+          "Thumb": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🎨 Surface.Primary}",
+            "$description": "Scrollbar thumb on the white drawer; the track has no color."
+          }
+        },
+        "Inverted": {
+          "Color": {
+            "Thumb": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.White}",
+              "$description": "Scrollbar thumb when the drawer sits on an inverted surface."
+            }
           }
         }
       }

@@ -11,6 +11,22 @@ const mount = async (page: any, attrs = '', rows = ROWS) => {
 }
 
 test.describe('rendering', () => {
+  test('rows are rounded', async ({ page }) => {
+    const list = await mount(page, 'selection="single"')
+    const radius = await list.row('a').evaluate((el: Element) => getComputedStyle(el).borderTopLeftRadius)
+    expect(radius).not.toBe('0px')
+  })
+
+  test('labels are regular weight, like a select option', async ({ page }) => {
+    const list = await mount(page, 'selection="single" value="a"')
+    for (const key of ['a', 'b']) {
+      const weight = await list
+        .row(key)
+        .evaluate((el: Element) => getComputedStyle(el.querySelector('#label')!).fontWeight)
+      expect(weight).toBe('400')
+    }
+  })
+
   test('renders with defaults as a plain list of buttons', async ({ page }) => {
     const list = await mount(page)
     await expect(list.el).toHaveAttribute('role', 'list')
@@ -33,11 +49,12 @@ test.describe('rendering', () => {
     await list.assertSelected('a', 'c')
   })
 
-  test('names the option from its label and describes it with the description', async ({ page }) => {
+  test('names the option from its content: label and description, no aria-label override', async ({ page }) => {
     const list = await mount(page, 'selection="single"')
-    await expect(list.item('b')).toHaveAttribute('aria-label', 'Beta')
-    await expect(list.item('b')).toHaveAttribute('aria-description', 'Second row')
-    await expect(list.item('a')).not.toHaveAttribute('aria-description')
+    await expect(list.item('b')).not.toHaveAttribute('aria-label')
+    await expect(list.item('b')).not.toHaveAttribute('aria-description')
+    await expect(page.getByRole('option', { name: 'Beta Second row' })).toHaveCount(1)
+    await expect(page.getByRole('option', { name: 'Alpha', exact: true })).toHaveCount(1)
   })
 
   test('renders a check at the end for single', async ({ page }) => {
@@ -89,15 +106,38 @@ test.describe('rendering', () => {
     await expect.poll(() => after('a')).toBe('0px')
   })
 
-  test('size lg raises the minimum row height', async ({ page }) => {
-    const list = await mount(page, 'selection="single"')
-    const base = (await list.item('a').boundingBox())!.height
-    await list.el.evaluate((el: HTMLDsChoiceListElement) => (el.size = 'lg'))
-    await expect.poll(async () => (await list.item('a').boundingBox())!.height).toBeGreaterThan(base)
-  })
-
   test('renders no heading element in a row', async ({ page }) => {
     const list = await mount(page, 'selection="single"')
     await expect(list.el.locator('h1,h2,h3,h4,h5,h6')).toHaveCount(0)
+  })
+
+  test('selection none renders no indicator', async ({ page }) => {
+    const list = await mount(page)
+    await expect(list.el.locator('[part="indicator"]')).toHaveCount(0)
+  })
+
+  test('switches none to single and single to multiple at runtime', async ({ page }) => {
+    const list = await mount(page)
+    await list.el.evaluate((el: HTMLDsChoiceListElement) => (el.selection = 'single'))
+    await expect(list.el).toHaveAttribute('role', 'listbox')
+    await expect(list.item('a')).toHaveAttribute('role', 'option')
+    await list.assertSelected()
+    await list.el.evaluate((el: HTMLDsChoiceListElement) => (el.selection = 'multiple'))
+    await expect(list.el).toHaveAttribute('aria-multiselectable', 'true')
+  })
+
+  test('a list on a dark surface without inverted looks like one with inverted', async ({ page }) => {
+    await page.mount(`
+      <div class="s-bg-inverted" style="--ds-surface: inverted">
+        <ds-choice-list id="plain" accessible-name="Plain" selection="single" value="a">${ROWS}</ds-choice-list>
+        <ds-choice-list id="explicit" accessible-name="Explicit" selection="single" value="a" inverted>${ROWS}</ds-choice-list>
+      </div>
+    `)
+    const look = (id: string) =>
+      page.locator(`#${id} ds-choice-item[value="a"] [part="item"]`).evaluate(el => {
+        const style = getComputedStyle(el)
+        return [style.color, style.backgroundColor]
+      })
+    expect(await look('plain')).toEqual(await look('explicit'))
   })
 })

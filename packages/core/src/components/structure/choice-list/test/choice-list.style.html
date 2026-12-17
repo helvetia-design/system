@@ -43,20 +43,41 @@
           </li>
         </ul>
       </section>
+      <section data-testid="groups">
+        <span>Groups</span>
 
-      <section data-testid="large">
-        <span>Large</span>
-
-        <ul class="ds-choice-list is-lg has-no-dividers">
+        <ul class="ds-choice-list">
           <li>
             <button class="ds-choice-list__item" type="button">
-              <span class="ds-choice-list__content"><span class="ds-choice-list__label">Report a claim</span></span>
+              <span class="ds-choice-list__content"><span class="ds-choice-list__label">Ungrouped row</span></span>
             </button>
           </li>
-          <li>
-            <button class="ds-choice-list__item" type="button">
-              <span class="ds-choice-list__content"><span class="ds-choice-list__label">Change address</span></span>
-            </button>
+          <li class="ds-choice-list__group">
+            <span class="ds-choice-list__group-heading" id="g-policies">Policies</span>
+            <ul aria-labelledby="g-policies">
+              <li>
+                <a class="ds-choice-list__item" href="#a">
+                  <span class="ds-choice-list__content"><span class="ds-choice-list__label">Open policy</span></span>
+                </a>
+              </li>
+              <li>
+                <a class="ds-choice-list__item" href="#b">
+                  <span class="ds-choice-list__content"
+                    ><span class="ds-choice-list__label">Download certificate</span></span
+                  >
+                </a>
+              </li>
+            </ul>
+          </li>
+          <li class="ds-choice-list__group">
+            <span class="ds-choice-list__group-heading" id="g-claims">Claims</span>
+            <ul aria-labelledby="g-claims">
+              <li>
+                <button class="ds-choice-list__item" type="button">
+                  <span class="ds-choice-list__content"><span class="ds-choice-list__label">Report a claim</span></span>
+                </button>
+              </li>
+            </ul>
           </li>
         </ul>
       </section>

@@ -21,6 +21,7 @@ import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./co
 import { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 import { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 import { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
+import { ChoiceListChangeDetail, ChoiceListIndicator, ChoiceListSelection } from "./components/structure/choice-list/choice-list.interfaces";
 import { CloseAction, CloseButtonSize, CloseSize } from "./components/actions/close/close.interfaces";
 import { StackAlignment, StackDirection, StackLayout, StackPadding, StackSpace } from "./components/structure/stack/stack.interfaces";
 import { ContentAlignment, ContentSpace, ContentTextAlignment } from "./components/structure/content/content.interfaces";
@@ -76,6 +77,7 @@ export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./co
 export { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 export { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 export { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
+export { ChoiceListChangeDetail, ChoiceListIndicator, ChoiceListSelection } from "./components/structure/choice-list/choice-list.interfaces";
 export { CloseAction, CloseButtonSize, CloseSize } from "./components/actions/close/close.interfaces";
 export { StackAlignment, StackDirection, StackLayout, StackPadding, StackSpace } from "./components/structure/stack/stack.interfaces";
 export { ContentAlignment, ContentSpace, ContentTextAlignment } from "./components/structure/content/content.interfaces";
@@ -1107,6 +1109,135 @@ export namespace Components {
         "vertical": boolean;
     }
     /**
+     * Choice group sets a heading above a run of `ds-choice-item` rows inside a `ds-choice-list`.
+     * The list sets its role and passes the selection mode and color scheme.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsChoiceGroup {
+        /**
+          * If `true`, all rows of the group are disabled.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Set by the parent `ds-choice-list`: the selection mode.
+          * @default 'none'
+         */
+        "groupSelection": ChoiceListSelection;
+        /**
+          * Set by the parent `ds-choice-list`: the inverted color scheme.
+          * @default false
+         */
+        "inverted": boolean;
+        /**
+          * The heading text. It names the group for assistive technology.
+          * @default ''
+         */
+        "label": string;
+    }
+    /**
+     * Choice item is one row of a `ds-choice-list`. The list sets its role, selected state and marker.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsChoiceItem {
+        /**
+          * The description text displayed below the label.
+          * @default ''
+         */
+        "description": string;
+        /**
+          * If `true`, the row cannot be selected or activated. It is not focusable and is announced as disabled.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Set by the parent `ds-choice-list`: whether this row is the tab stop of the listbox.
+          * @default false
+         */
+        "focusable": boolean;
+        /**
+          * Set by the parent `ds-choice-list`: the row is disabled by its `ds-choice-group`.
+          * @default false
+         */
+        "groupDisabled": boolean;
+        /**
+          * Set by the parent `ds-choice-list`: the row is last in its group or sits before a group, so it has no line below.
+          * @default false
+         */
+        "groupEdge": boolean;
+        /**
+          * Set by the parent `ds-choice-list`: the marker.
+          * @default 'none'
+         */
+        "groupIndicator": ChoiceListIndicator;
+        /**
+          * Set by the parent `ds-choice-list`: the selection mode.
+          * @default 'none'
+         */
+        "groupSelection": ChoiceListSelection;
+        /**
+          * The URL a row links to. Only used when the list has `selection="none"`; ignored otherwise.
+          * @default ''
+         */
+        "href": string;
+        /**
+          * Set by the parent `ds-choice-list`: the inverted color scheme.
+          * @default false
+         */
+        "inverted": boolean;
+        /**
+          * The label text of the row. The option is named from its visible content: label, description and slotted text.
+          * @default ''
+         */
+        "label": string;
+        /**
+          * Set by the parent `ds-choice-list`: whether this row is selected.
+          * @default false
+         */
+        "selected": boolean;
+        /**
+          * The value the list reports when this row is selected.
+          * @default ''
+         */
+        "value": string;
+    }
+    /**
+     * Choice list shows rows the user picks from. With `selection="none"` it is a plain list of link or button rows;
+     * with `single` or `multiple` it is a listbox of options with one tab stop and arrow-key navigation.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsChoiceList {
+        /**
+          * The accessible name of the list (`aria-label`). Required when `selection` is `single` or `multiple`.
+          * @default ''
+         */
+        "accessibleName": string;
+        /**
+          * If `true`, a line separates the rows.
+          * @default true
+         */
+        "dividers": boolean;
+        /**
+          * The marker that shows the selected state. Defaults to `check` for `single` and `control` for `multiple`. `none` is only valid with `selection="none"`; otherwise the default applies.
+         */
+        "indicator"?: ChoiceListIndicator;
+        /**
+          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted": boolean;
+        /**
+          * How rows are selected. `none` renders link or button rows, `single` and `multiple` render a listbox.
+          * @default 'none'
+         */
+        "selection": ChoiceListSelection;
+        /**
+          * The value of the selected row. A string for `single`; for `multiple` an array, or a comma-separated string. The list updates it when the user selects a row.
+          * @default ''
+         */
+        "value": string | string[];
+    }
+    /**
      * Close renders a button element for closing or dismissing UI components with customizable size and color.
      */
     interface DsClose {
@@ -1523,6 +1654,11 @@ export namespace Components {
           * Closes the drawer.
          */
         "dismiss": () => Promise<void>;
+        /**
+          * Visible title of the drawer, shown in a header row beside the close button. It becomes the dialog's accessible name; `label` is used when no heading is set.
+          * @default ''
+         */
+        "heading": string;
         /**
           * Accessible label for the drawer dialog (sets aria-label on the dialog element).
           * @default ''
@@ -2426,6 +2562,11 @@ export namespace Components {
           * Opens the submenu, if there is one and the item is not disabled.
          */
         "openSubmenu": (focus?: MenuFocusTarget) => Promise<void>;
+        /**
+          * If `true`, the item is the chosen one: a check icon follows the label and the item reports `aria-checked`. Single choice only; the consumer sets it, the menu does not toggle it.
+          * @default false
+         */
+        "selected": boolean;
         /**
           * Moves focus to the item.
          */
@@ -4461,6 +4602,10 @@ export interface DsCheckboxGroupCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsCheckboxGroupElement;
 }
+export interface DsChoiceListCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsChoiceListElement;
+}
 export interface DsCounterCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsCounterElement;
@@ -4909,6 +5054,49 @@ declare global {
     var HTMLDsCheckboxGroupElement: {
         prototype: HTMLDsCheckboxGroupElement;
         new (): HTMLDsCheckboxGroupElement;
+    };
+    /**
+     * Choice group sets a heading above a run of `ds-choice-item` rows inside a `ds-choice-list`.
+     * The list sets its role and passes the selection mode and color scheme.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface HTMLDsChoiceGroupElement extends Components.DsChoiceGroup, HTMLStencilElement {
+    }
+    var HTMLDsChoiceGroupElement: {
+        prototype: HTMLDsChoiceGroupElement;
+        new (): HTMLDsChoiceGroupElement;
+    };
+    /**
+     * Choice item is one row of a `ds-choice-list`. The list sets its role, selected state and marker.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface HTMLDsChoiceItemElement extends Components.DsChoiceItem, HTMLStencilElement {
+    }
+    var HTMLDsChoiceItemElement: {
+        prototype: HTMLDsChoiceItemElement;
+        new (): HTMLDsChoiceItemElement;
+    };
+    interface HTMLDsChoiceListElementEventMap {
+        "dsChange": ChoiceListChangeDetail;
+    }
+    /**
+     * Choice list shows rows the user picks from. With `selection="none"` it is a plain list of link or button rows;
+     * with `single` or `multiple` it is a listbox of options with one tab stop and arrow-key navigation.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface HTMLDsChoiceListElement extends Components.DsChoiceList, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsChoiceListElementEventMap>(type: K, listener: (this: HTMLDsChoiceListElement, ev: DsChoiceListCustomEvent<HTMLDsChoiceListElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsChoiceListElementEventMap>(type: K, listener: (this: HTMLDsChoiceListElement, ev: DsChoiceListCustomEvent<HTMLDsChoiceListElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsChoiceListElement: {
+        prototype: HTMLDsChoiceListElement;
+        new (): HTMLDsChoiceListElement;
     };
     /**
      * Close renders a button element for closing or dismissing UI components with customizable size and color.
@@ -5960,6 +6148,9 @@ declare global {
         "ds-carousel-item": HTMLDsCarouselItemElement;
         "ds-checkbox": HTMLDsCheckboxElement;
         "ds-checkbox-group": HTMLDsCheckboxGroupElement;
+        "ds-choice-group": HTMLDsChoiceGroupElement;
+        "ds-choice-item": HTMLDsChoiceItemElement;
+        "ds-choice-list": HTMLDsChoiceListElement;
         "ds-close": HTMLDsCloseElement;
         "ds-content": HTMLDsContentElement;
         "ds-counter": HTMLDsCounterElement;
@@ -7109,6 +7300,139 @@ declare namespace LocalJSX {
         "vertical"?: boolean;
     }
     /**
+     * Choice group sets a heading above a run of `ds-choice-item` rows inside a `ds-choice-list`.
+     * The list sets its role and passes the selection mode and color scheme.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsChoiceGroup {
+        /**
+          * If `true`, all rows of the group are disabled.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Set by the parent `ds-choice-list`: the selection mode.
+          * @default 'none'
+         */
+        "groupSelection"?: ChoiceListSelection;
+        /**
+          * Set by the parent `ds-choice-list`: the inverted color scheme.
+          * @default false
+         */
+        "inverted"?: boolean;
+        /**
+          * The heading text. It names the group for assistive technology.
+          * @default ''
+         */
+        "label"?: string;
+    }
+    /**
+     * Choice item is one row of a `ds-choice-list`. The list sets its role, selected state and marker.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsChoiceItem {
+        /**
+          * The description text displayed below the label.
+          * @default ''
+         */
+        "description"?: string;
+        /**
+          * If `true`, the row cannot be selected or activated. It is not focusable and is announced as disabled.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Set by the parent `ds-choice-list`: whether this row is the tab stop of the listbox.
+          * @default false
+         */
+        "focusable"?: boolean;
+        /**
+          * Set by the parent `ds-choice-list`: the row is disabled by its `ds-choice-group`.
+          * @default false
+         */
+        "groupDisabled"?: boolean;
+        /**
+          * Set by the parent `ds-choice-list`: the row is last in its group or sits before a group, so it has no line below.
+          * @default false
+         */
+        "groupEdge"?: boolean;
+        /**
+          * Set by the parent `ds-choice-list`: the marker.
+          * @default 'none'
+         */
+        "groupIndicator"?: ChoiceListIndicator;
+        /**
+          * Set by the parent `ds-choice-list`: the selection mode.
+          * @default 'none'
+         */
+        "groupSelection"?: ChoiceListSelection;
+        /**
+          * The URL a row links to. Only used when the list has `selection="none"`; ignored otherwise.
+          * @default ''
+         */
+        "href"?: string;
+        /**
+          * Set by the parent `ds-choice-list`: the inverted color scheme.
+          * @default false
+         */
+        "inverted"?: boolean;
+        /**
+          * The label text of the row. The option is named from its visible content: label, description and slotted text.
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * Set by the parent `ds-choice-list`: whether this row is selected.
+          * @default false
+         */
+        "selected"?: boolean;
+        /**
+          * The value the list reports when this row is selected.
+          * @default ''
+         */
+        "value"?: string;
+    }
+    /**
+     * Choice list shows rows the user picks from. With `selection="none"` it is a plain list of link or button rows;
+     * with `single` or `multiple` it is a listbox of options with one tab stop and arrow-key navigation.
+     * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+     */
+    interface DsChoiceList {
+        /**
+          * The accessible name of the list (`aria-label`). Required when `selection` is `single` or `multiple`.
+          * @default ''
+         */
+        "accessibleName"?: string;
+        /**
+          * If `true`, a line separates the rows.
+          * @default true
+         */
+        "dividers"?: boolean;
+        /**
+          * The marker that shows the selected state. Defaults to `check` for `single` and `control` for `multiple`. `none` is only valid with `selection="none"`; otherwise the default applies.
+         */
+        "indicator"?: ChoiceListIndicator;
+        /**
+          * If `true`, the list uses an inverted color scheme for use on dark backgrounds such as the primary surface.
+          * @default false
+         */
+        "inverted"?: boolean;
+        /**
+          * Emitted after the user changes the selection, with the new value.
+         */
+        "onDsChange"?: (event: DsChoiceListCustomEvent<ChoiceListChangeDetail>) => void;
+        /**
+          * How rows are selected. `none` renders link or button rows, `single` and `multiple` render a listbox.
+          * @default 'none'
+         */
+        "selection"?: ChoiceListSelection;
+        /**
+          * The value of the selected row. A string for `single`; for `multiple` an array, or a comma-separated string. The list updates it when the user selects a row.
+          * @default ''
+         */
+        "value"?: string | string[];
+    }
+    /**
      * Close renders a button element for closing or dismissing UI components with customizable size and color.
      */
     interface DsClose {
@@ -7552,6 +7876,11 @@ declare namespace LocalJSX {
           * @default 'default'
          */
         "container"?: DrawerContainer;
+        /**
+          * Visible title of the drawer, shown in a header row beside the close button. It becomes the dialog's accessible name; `label` is used when no heading is set.
+          * @default ''
+         */
+        "heading"?: string;
         /**
           * Accessible label for the drawer dialog (sets aria-label on the dialog element).
           * @default ''
@@ -8492,6 +8821,11 @@ declare namespace LocalJSX {
           * Emitted when the user selects the item. Items that open a submenu do not emit it.
          */
         "onDsMenuItemSelect"?: (event: DsMenuItemCustomEvent<MenuItemSelectDetail>) => void;
+        /**
+          * If `true`, the item is the chosen one: a check icon follows the label and the item reports `aria-checked`. Single choice only; the consumer sets it, the menu does not toggle it.
+          * @default false
+         */
+        "selected"?: boolean;
         /**
           * Browsing context of the link, e.g. `_blank`. Only applies together with `href`.
          */
@@ -10885,6 +11219,34 @@ declare namespace LocalJSX {
         "tileColor": CheckboxTileColor;
         "vertical": boolean;
     }
+    interface DsChoiceGroupAttributes {
+        "disabled": boolean;
+        "label": string;
+        "groupSelection": ChoiceListSelection;
+        "inverted": boolean;
+    }
+    interface DsChoiceItemAttributes {
+        "description": string;
+        "disabled": boolean;
+        "href": string;
+        "label": string;
+        "value": string;
+        "groupSelection": ChoiceListSelection;
+        "groupIndicator": ChoiceListIndicator;
+        "groupDisabled": boolean;
+        "groupEdge": boolean;
+        "selected": boolean;
+        "focusable": boolean;
+        "inverted": boolean;
+    }
+    interface DsChoiceListAttributes {
+        "accessibleName": string;
+        "dividers": boolean;
+        "indicator": ChoiceListIndicator;
+        "inverted": boolean;
+        "selection": ChoiceListSelection;
+        "value": string | string[];
+    }
     interface DsCloseAttributes {
         "size": CloseSize;
         "action": CloseAction;
@@ -10970,6 +11332,7 @@ declare namespace LocalJSX {
         "closable": boolean;
         "backdropDismiss": boolean;
         "label": string;
+        "heading": string;
         "container": DrawerContainer;
     }
     interface DsFileUploadAttributes {
@@ -11145,6 +11508,7 @@ declare namespace LocalJSX {
     }
     interface DsMenuItemAttributes {
         "disabled": boolean;
+        "selected": boolean;
         "href": string;
         "target": string;
         "value": string;
@@ -11567,6 +11931,9 @@ declare namespace LocalJSX {
         "ds-carousel-item": Omit<DsCarouselItem, keyof DsCarouselItemAttributes> & { [K in keyof DsCarouselItem & keyof DsCarouselItemAttributes]?: DsCarouselItem[K] } & { [K in keyof DsCarouselItem & keyof DsCarouselItemAttributes as `attr:${K}`]?: DsCarouselItemAttributes[K] } & { [K in keyof DsCarouselItem & keyof DsCarouselItemAttributes as `prop:${K}`]?: DsCarouselItem[K] } & OneOf<"name", DsCarouselItem["name"], DsCarouselItemAttributes["name"]>;
         "ds-checkbox": Omit<DsCheckbox, keyof DsCheckboxAttributes> & { [K in keyof DsCheckbox & keyof DsCheckboxAttributes]?: DsCheckbox[K] } & { [K in keyof DsCheckbox & keyof DsCheckboxAttributes as `attr:${K}`]?: DsCheckboxAttributes[K] } & { [K in keyof DsCheckbox & keyof DsCheckboxAttributes as `prop:${K}`]?: DsCheckbox[K] };
         "ds-checkbox-group": Omit<DsCheckboxGroup, keyof DsCheckboxGroupAttributes> & { [K in keyof DsCheckboxGroup & keyof DsCheckboxGroupAttributes]?: DsCheckboxGroup[K] } & { [K in keyof DsCheckboxGroup & keyof DsCheckboxGroupAttributes as `attr:${K}`]?: DsCheckboxGroupAttributes[K] } & { [K in keyof DsCheckboxGroup & keyof DsCheckboxGroupAttributes as `prop:${K}`]?: DsCheckboxGroup[K] };
+        "ds-choice-group": Omit<DsChoiceGroup, keyof DsChoiceGroupAttributes> & { [K in keyof DsChoiceGroup & keyof DsChoiceGroupAttributes]?: DsChoiceGroup[K] } & { [K in keyof DsChoiceGroup & keyof DsChoiceGroupAttributes as `attr:${K}`]?: DsChoiceGroupAttributes[K] } & { [K in keyof DsChoiceGroup & keyof DsChoiceGroupAttributes as `prop:${K}`]?: DsChoiceGroup[K] };
+        "ds-choice-item": Omit<DsChoiceItem, keyof DsChoiceItemAttributes> & { [K in keyof DsChoiceItem & keyof DsChoiceItemAttributes]?: DsChoiceItem[K] } & { [K in keyof DsChoiceItem & keyof DsChoiceItemAttributes as `attr:${K}`]?: DsChoiceItemAttributes[K] } & { [K in keyof DsChoiceItem & keyof DsChoiceItemAttributes as `prop:${K}`]?: DsChoiceItem[K] };
+        "ds-choice-list": Omit<DsChoiceList, keyof DsChoiceListAttributes> & { [K in keyof DsChoiceList & keyof DsChoiceListAttributes]?: DsChoiceList[K] } & { [K in keyof DsChoiceList & keyof DsChoiceListAttributes as `attr:${K}`]?: DsChoiceListAttributes[K] } & { [K in keyof DsChoiceList & keyof DsChoiceListAttributes as `prop:${K}`]?: DsChoiceList[K] };
         "ds-close": Omit<DsClose, keyof DsCloseAttributes> & { [K in keyof DsClose & keyof DsCloseAttributes]?: DsClose[K] } & { [K in keyof DsClose & keyof DsCloseAttributes as `attr:${K}`]?: DsCloseAttributes[K] } & { [K in keyof DsClose & keyof DsCloseAttributes as `prop:${K}`]?: DsClose[K] };
         "ds-content": Omit<DsContent, keyof DsContentAttributes> & { [K in keyof DsContent & keyof DsContentAttributes]?: DsContent[K] } & { [K in keyof DsContent & keyof DsContentAttributes as `attr:${K}`]?: DsContentAttributes[K] } & { [K in keyof DsContent & keyof DsContentAttributes as `prop:${K}`]?: DsContent[K] };
         "ds-counter": Omit<DsCounter, keyof DsCounterAttributes> & { [K in keyof DsCounter & keyof DsCounterAttributes]?: DsCounter[K] } & { [K in keyof DsCounter & keyof DsCounterAttributes as `attr:${K}`]?: DsCounterAttributes[K] } & { [K in keyof DsCounter & keyof DsCounterAttributes as `prop:${K}`]?: DsCounter[K] };
@@ -11725,6 +12092,23 @@ declare module "@stencil/core" {
              * Checkbox Group groups multiple checkboxes so multiple options can be selected within a form field.
              */
             "ds-checkbox-group": LocalJSX.IntrinsicElements["ds-checkbox-group"] & JSXBase.HTMLAttributes<HTMLDsCheckboxGroupElement>;
+            /**
+             * Choice group sets a heading above a run of `ds-choice-item` rows inside a `ds-choice-list`.
+             * The list sets its role and passes the selection mode and color scheme.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+             */
+            "ds-choice-group": LocalJSX.IntrinsicElements["ds-choice-group"] & JSXBase.HTMLAttributes<HTMLDsChoiceGroupElement>;
+            /**
+             * Choice item is one row of a `ds-choice-list`. The list sets its role, selected state and marker.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+             */
+            "ds-choice-item": LocalJSX.IntrinsicElements["ds-choice-item"] & JSXBase.HTMLAttributes<HTMLDsChoiceItemElement>;
+            /**
+             * Choice list shows rows the user picks from. With `selection="none"` it is a plain list of link or button rows;
+             * with `single` or `multiple` it is a listbox of options with one tab stop and arrow-key navigation.
+             * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+             */
+            "ds-choice-list": LocalJSX.IntrinsicElements["ds-choice-list"] & JSXBase.HTMLAttributes<HTMLDsChoiceListElement>;
             /**
              * Close renders a button element for closing or dismissing UI components with customizable size and color.
              */

@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { Banner, BannerTabs, ComponentCssVariables, ComponentDesignTokens, ComponentParts, Footer } from '../../../../.storybook/blocks'
+import * as ChoiceListStories from './choice-list.stories'
+import { CHOICE_LIST_DOC_CONFIG, getChoiceListTabs } from './choice-list.doc-config'
+
+<Meta title="Components/Structure/ChoiceList/Styling" />
+
+<Banner label={'Styling'} section={CHOICE_LIST_DOC_CONFIG.section} color={CHOICE_LIST_DOC_CONFIG.color} />
+
+<BannerTabs of={ChoiceListStories} tabs={getChoiceListTabs('styling')} />
+
+<ComponentParts component="choice-list" />
+
+<ComponentParts component="choice-item" />
+
+<ComponentCssVariables component="choice-list" />
+
+<ComponentDesignTokens component="choice-list" />
+
+<Footer />

@@ -1,0 +1,49 @@
+@use '../../../../reset';
+@use '../../../../surface';
+@use '../choice-list.mixin' as choice;
+
+/**
+ * Variables
+ * --------------------------------
+ * @prop --choice-group-background: Background of the heading.
+ * @prop --choice-group-color: Text color of the heading.
+ * @prop --choice-group-px: Horizontal padding of the heading.
+ * @prop --choice-group-py: Vertical padding of the heading.
+ * @prop --choice-group-heading-font-family: Font family of the heading.
+ * @prop --choice-group-heading-font-size: Font size of the heading.
+ * @prop --choice-group-heading-font-weight: Font weight of the heading.
+ * @prop --choice-group-heading-line-height: Line height of the heading.
+ * @prop --choice-group-heading-letter-spacing: Letter spacing of the heading.
+ * @prop --choice-group-heading-text-decoration: Text decoration of the heading.
+ * @prop --choice-group-heading-text-transform: Text transform of the heading.
+ *
+ * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
+ */
+
+@include choice.group-vars(':host');
+@include choice.group-style(':host', '#heading');
+
+:host {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+#rows {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+// The `inverted` prop and a dark surface
+@include surface.host-inverted {
+  --mod-choice-group-background: var(--ds-choice-group-inverted-background);
+  --mod-choice-group-color: var(--ds-choice-group-inverted-color-text);
+}
+
+@media (forced-colors: active) {
+  #heading {
+    // ds-token-check: intentional — forced colors drop the heading fill, so a line keeps it apart from rows
+    border-bottom: 1px solid CanvasText;
+  }
+}

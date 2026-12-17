@@ -6,6 +6,7 @@
  * The row look lives in `item/choice-item.host.scss`; the list only decides the separator.
  *
  * @prop --choice-item-border-width: Thickness of the line between rows. Set by `dividers`.
+ * @prop --choice-item-row-radius: Corner radius of a row.
  */
 
 :host {

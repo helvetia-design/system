@@ -16,6 +16,7 @@ test.describe('single', () => {
     const spy = await list.el.spyOnEvent('dsChange')
     await list.item('b').click()
     await list.assertSelected('b')
+    await expect(list.el).toHaveAttribute('value', 'b')
     expect(spy).toHaveReceivedEventTimes(1)
     expect(spy).toHaveReceivedEventDetail('b')
     expect(await list.el.evaluate((el: HTMLDsChoiceListElement) => el.value)).toBe('b')
@@ -69,7 +70,7 @@ test.describe('consumer value', () => {
     expect(spy).toHaveReceivedEventTimes(0)
   })
 
-  test('a disabled row cannot be selected but stays focusable', async ({ page }) => {
+  test('a disabled row cannot be selected or focused', async ({ page }) => {
     const list = await mount(page, 'selection="single"')
     const spy = await list.el.spyOnEvent('dsChange')
     await expect(list.item('c')).toHaveAttribute('aria-disabled', 'true')
@@ -77,6 +78,25 @@ test.describe('consumer value', () => {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     await list.assertSelected()
     expect(spy).toHaveReceivedEventTimes(0)
-    await list.assertFocused('c')
+    await expect(list.item('c')).not.toBeFocused()
+    await expect(list.item('c')).not.toHaveAttribute('tabindex')
+  })
+})
+
+test.describe('disabled and none', () => {
+  test('a click on a disabled row in multiple selects nothing', async ({ page }) => {
+    const list = await mount(page, 'selection="multiple"')
+    const spy = await list.el.spyOnEvent('dsChange')
+    const box = (await list.item('c').boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await list.assertSelected()
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('a click on a row in none mode emits no dsChange', async ({ page }) => {
+    const list = await mount(page, 'selection="none"')
+    const spy = await list.el.spyOnEvent('dsChange')
+    await list.item('a').click()
+    expect(spy).toHaveReceivedEventTimes(0)
   })
 })

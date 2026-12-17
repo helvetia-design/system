@@ -1,14 +1,12 @@
-import { Component, Element, h, Host, Prop } from '@stencil/core'
+import { Component, Element, h, Host, Prop, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
-import { hasValue, Logger, type LogInstance, OneOf, Type } from '@utils'
+import { Logger, type LogInstance, OneOf, Type } from '@utils'
 import {
   CHOICE_LIST_INDICATORS,
   CHOICE_LIST_SELECTIONS,
-  CHOICE_LIST_SIZES,
   type ChoiceListIndicator,
   type ChoiceListSelection,
-  type ChoiceListSize,
 } from '../choice-list.interfaces'
 
 /**
@@ -23,7 +21,6 @@ import {
  * @part indicator - The selection marker, only in a selectable list.
  *
  * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
- * @variant is-lg - Large size, increasing the minimum row height.
  */
 @Component({
   tag: 'ds-choice-item',
@@ -53,7 +50,7 @@ export class ChoiceItem implements DsComponentInterface {
   readonly description: string = ''
 
   /**
-   * If `true`, the row cannot be selected or activated. It stays focusable and is announced as disabled.
+   * If `true`, the row cannot be selected or activated. It is not focusable and is announced as disabled.
    */
   @Prop({ reflect: true })
   @Type('boolean')
@@ -67,7 +64,7 @@ export class ChoiceItem implements DsComponentInterface {
   readonly href: string = ''
 
   /**
-   * The label text of the row. Also the accessible name of the option.
+   * The label text of the row. The option is named from its visible content: label, description and slotted text.
    */
   @Prop()
   @Type('string')
@@ -97,6 +94,22 @@ export class ChoiceItem implements DsComponentInterface {
   readonly groupIndicator: ChoiceListIndicator = 'none'
 
   /**
+   * Set by the parent `ds-choice-list`: the row is disabled by its `ds-choice-group`.
+   * @internal
+   */
+  @Prop()
+  @Type('boolean')
+  readonly groupDisabled: boolean = false
+
+  /**
+   * Set by the parent `ds-choice-list`: the row is last in its group or sits before a group, so it has no line below.
+   * @internal
+   */
+  @Prop()
+  @Type('boolean')
+  readonly groupEdge: boolean = false
+
+  /**
    * Set by the parent `ds-choice-list`: whether this row is selected.
    * @internal
    */
@@ -121,25 +134,43 @@ export class ChoiceItem implements DsComponentInterface {
   readonly inverted: boolean = false
 
   /**
-   * Set by the parent `ds-choice-list`: the row size.
-   * @internal
-   */
-  @Prop()
-  @OneOf(CHOICE_LIST_SIZES)
-  readonly size?: ChoiceListSize
-
-  /**
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
 
   componentDidLoad() {
-    if (this.groupSelection !== 'none' && this.el.querySelector('a, button, input, select, textarea, [tabindex]')) {
+    this.warn()
+  }
+
+  @Watch('groupSelection')
+  groupSelectionChanged() {
+    this.warn()
+  }
+
+  /**
+   * PRIVATE METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  private warn() {
+    if (this.groupSelection === 'none') return
+    if (this.el.querySelector('a, button, input, select, textarea, [tabindex]')) {
       console.warn('[ds-choice-item] A slotted element is focusable. Rows of a listbox take static content only.')
     }
-    if (this.groupSelection !== 'none' && this.href) {
+    if (this.href) {
       console.warn('[ds-choice-item] `href` is ignored when the list has `selection="single"` or "multiple".')
     }
+  }
+
+  private get isDisabled() {
+    return this.disabled || this.groupDisabled
+  }
+
+  // A disabled link has no href, but a click must still not reach the consumer
+  private blockDisabled = (ev: MouseEvent) => {
+    if (!this.isDisabled) return
+    ev.preventDefault()
+    ev.stopPropagation()
   }
 
   /**
@@ -160,9 +191,11 @@ export class ChoiceItem implements DsComponentInterface {
       ),
       <slot name="start"></slot>,
       <div id="content">
-        <span id="label" part="label">
-          {this.label}
-        </span>
+        {this.label && (
+          <span id="label" part="label">
+            {this.label}
+          </span>
+        )}
         {this.description && (
           <span id="description" part="description">
             {this.description}
@@ -185,22 +218,29 @@ export class ChoiceItem implements DsComponentInterface {
         </div>
       )
     } else if (this.href) {
-      // A disabled link has no href, so it is not focusable by itself: tabindex keeps it in the tab order
+      // No href, so a disabled link is not focusable
       row = (
         <a
           id="item"
           part="item"
-          href={this.disabled ? undefined : this.href}
-          role={this.disabled ? 'link' : undefined}
-          aria-disabled={this.disabled ? 'true' : undefined}
-          tabindex={this.disabled ? '0' : undefined}
+          href={this.isDisabled ? undefined : this.href}
+          role={this.isDisabled ? 'link' : undefined}
+          aria-disabled={this.isDisabled ? 'true' : undefined}
+          onClick={this.blockDisabled}
         >
           {this.renderContent()}
         </a>
       )
     } else {
       row = (
-        <button id="item" part="item" type="button" aria-disabled={this.disabled ? 'true' : undefined}>
+        <button
+          id="item"
+          part="item"
+          type="button"
+          disabled={this.isDisabled}
+          aria-disabled={this.isDisabled ? 'true' : undefined}
+          onClick={this.blockDisabled}
+        >
           {this.renderContent()}
         </button>
       )
@@ -210,13 +250,11 @@ export class ChoiceItem implements DsComponentInterface {
       <Host
         role={isOption ? 'option' : 'listitem'}
         aria-selected={isOption ? String(this.selected) : undefined}
-        aria-disabled={isOption && this.disabled ? 'true' : undefined}
-        aria-label={isOption && this.label ? this.label : undefined}
-        aria-description={isOption && this.description ? this.description : undefined}
-        tabindex={isOption ? (this.focusable ? '0' : '-1') : undefined}
+        aria-disabled={isOption && this.isDisabled ? 'true' : undefined}
+        tabindex={isOption && !this.isDisabled ? (this.focusable ? '0' : '-1') : undefined}
         class={{
           'is-inverted': this.inverted,
-          [`is-${this.size}`]: hasValue(this.size),
+          'has-no-divider': this.groupEdge,
         }}
       >
         {row}

@@ -18,6 +18,12 @@
     @include vars.focus(choice-item);
 
     @include vars.local(choice-item-min-height, var(--ds-choice-item-size-min-height-base));
+
+    // Below the desktop breakpoint rows are touched, so they grow
+    @include touch {
+      @include vars.local(choice-item-min-height, var(--ds-choice-item-size-min-height-touch));
+    }
+
     @include vars.local(choice-item-gap, var(--ds-choice-item-gap));
     @include vars.local(choice-item-py, var(--ds-choice-item-size-padding-y-base));
     @include vars.local(choice-item-px, var(--ds-choice-item-padding-x));
@@ -28,10 +34,10 @@
     @include vars.local(choice-item-color-active, var(--ds-choice-item-color-text-active));
     @include vars.local(choice-item-color-disabled, var(--ds-choice-item-color-text-disabled));
     @include vars.local(choice-item-border-color, var(--ds-choice-item-color-border-base));
-    @include vars.local(choice-item-border-color-hover, var(--ds-choice-item-color-border-hover));
-    @include vars.local(choice-item-border-color-active, var(--ds-choice-item-color-border-active));
     @include vars.local(choice-item-border-width, var(--ds-choice-item-border-width));
     @include vars.local(choice-item-border-radius, var(--ds-choice-item-radius));
+    @include vars.local(choice-item-row-radius, var(--ds-choice-item-row-radius));
+    @include vars.local(choice-item-divider-inset, var(--ds-choice-item-divider-inset));
 
     @include vars.local(choice-item-background-base, var(--ds-choice-item-background-base));
     @include vars.local(choice-item-background-hover, var(--ds-choice-item-background-hover));
@@ -39,6 +45,7 @@
     @include vars.local(choice-item-background-selected, var(--ds-choice-item-background-selected));
 
     @include vars.local(choice-item-indicator-size, var(--ds-choice-item-indicator-size));
+    @include vars.local(choice-item-check-size, var(--ds-choice-item-indicator-check-size));
     @include vars.local(choice-item-indicator-color, var(--ds-choice-item-color-indicator));
     @include vars.local(choice-item-indicator-icon-color, var(--ds-choice-item-color-indicator-icon));
     @include vars.local(choice-item-indicator-border-width, var(--ds-choice-item-indicator-border-width));
@@ -61,17 +68,16 @@
     min-height: var(--_choice-item-min-height);
     margin: 0;
     padding: var(--_choice-item-py) var(--_choice-item-px);
-    padding-bottom: calc(var(--_choice-item-py) + var(--_choice-item-border-width));
     overflow-wrap: anywhere;
-    text-align: left;
+    text-align: start;
 
     // The separator
     &::after {
       content: '';
       position: absolute;
-      right: 0;
+      right: var(--_choice-item-divider-inset);
       bottom: 0;
-      left: 0;
+      left: var(--_choice-item-divider-inset);
       height: var(--_choice-item-border-width);
       border-radius: var(--_choice-item-border-radius);
       background: var(--_choice-item-border-color);
@@ -85,12 +91,14 @@
     @include font-smoothing();
     @include unselectable();
     border: none;
+    border-radius: var(--_choice-item-row-radius);
     color: var(--_choice-item-color);
     background: var(--_choice-item-background-base);
     font-family: var(--_choice-item-title-font-family);
     text-decoration: none;
     cursor: pointer;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     outline: none;
 
     &::-moz-focus-inner {
@@ -113,20 +121,12 @@
       &:hover {
         background: var(--_choice-item-background-hover);
         color: var(--_choice-item-color-hover);
-
-        &::after {
-          background: var(--_choice-item-border-color-hover);
-        }
       }
     }
 
     &:active {
       background: var(--_choice-item-background-active);
       color: var(--_choice-item-color-active);
-
-      &::after {
-        background: var(--_choice-item-border-color-active);
-      }
     }
 
     &::before {
@@ -141,10 +141,45 @@
       color: var(--_choice-item-color-disabled);
       background: var(--_choice-item-background-base);
       cursor: default;
-
-      &::after {
-        background: var(--_choice-item-border-color);
-      }
     }
+  }
+}
+
+/**
+ * Group heading mixins, shared by host mode (`ds-choice-group`) and the CSS-only class
+ * `.ds-choice-list__group`. $heading — the element that draws the heading.
+ */
+
+@mixin group-vars($wrapper: ':host') {
+  #{$wrapper} {
+    @include vars.local(choice-group-background, var(--ds-choice-group-background));
+    @include vars.local(choice-group-color, var(--ds-choice-group-color-text));
+    @include vars.local(choice-group-px, var(--ds-choice-group-padding-x));
+    @include vars.local(choice-group-py, var(--ds-choice-group-padding-y));
+
+    @include typography.local(choice-group-heading, 'choice-group-typo');
+  }
+}
+
+@mixin group-style($wrapper: ':host', $heading: '#heading') {
+  #{$wrapper} #{$heading} {
+    @include font-smoothing();
+    display: block;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--_choice-group-py) var(--_choice-group-px);
+    overflow-wrap: anywhere;
+    color: var(--_choice-group-color);
+    background: var(--_choice-group-background);
+    font-family: var(--_choice-group-heading-font-family);
+    @include typography.apply(choice-group-heading);
+  }
+}
+
+// No line before a heading or after the last row of a group (`$row` ends in `::after`)
+@mixin group-dividers($row, $before-group, $last-in-group) {
+  #{$before-group} #{$row}::after,
+  #{$last-in-group} #{$row}::after {
+    display: none;
   }
 }

@@ -20,25 +20,28 @@ test.describe('links', () => {
     await expect(list.row('b')).toHaveJSProperty('tagName', 'BUTTON')
   })
 
-  test('Tab reaches every row, with no roving', async ({ page }) => {
+  test('Tab reaches every enabled row, with no roving', async ({ page }) => {
     const list = await mount(page)
     await page.keyboard.press('Tab')
     await expect(list.row('a')).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(list.row('b')).toBeFocused()
-    await page.keyboard.press('Tab')
-    await expect(list.row('c')).toBeFocused()
-    await page.keyboard.press('Tab')
-    await expect(list.row('d')).toBeFocused()
   })
 
-  test('disabled rows stay focusable with aria-disabled and no href', async ({ page }) => {
+  test('disabled rows are not focusable: link has aria-disabled and no href, button is disabled', async ({ page }) => {
     const list = await mount(page)
     await expect(list.row('c')).toHaveAttribute('aria-disabled', 'true')
     await expect(list.row('c')).toHaveAttribute('role', 'link')
     await expect(list.row('c')).not.toHaveAttribute('href')
     await expect(list.row('d')).toHaveAttribute('aria-disabled', 'true')
-    await expect(list.row('d')).not.toHaveAttribute('disabled')
+    await expect(list.row('d')).toBeDisabled()
+    await expect(list.row('c')).not.toHaveAttribute('tabindex')
+    await list.row('a').focus()
+    await page.keyboard.press('Tab')
+    await expect(list.row('b')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(list.row('c')).not.toBeFocused()
+    await expect(list.row('d')).not.toBeFocused()
   })
 
   test('arrow keys do nothing in none mode', async ({ page }) => {
@@ -66,5 +69,31 @@ test.describe('links', () => {
     `)
     await expect(page.locator('ds-choice-item')).toHaveAttribute('role', 'option')
     expect(warnings.some(text => text.includes('focusable'))).toBe(true)
+  })
+
+  test('a disabled button row and a disabled link row never reach a click listener', async ({ page }) => {
+    const list = await mount(page)
+    await list.el.evaluate(el => {
+      ;(window as any).__clicks = 0
+      el.addEventListener('click', () => (window as any).__clicks++)
+    })
+    for (const value of ['c', 'd']) {
+      const box = (await list.item(value).boundingBox())!
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await list.row(value).focus()
+      await page.keyboard.press('Enter')
+      await page.keyboard.press('Space')
+    }
+    expect(await page.evaluate(() => (window as any).__clicks)).toBe(0)
+  })
+
+  test('an enabled button row reaches a click listener', async ({ page }) => {
+    const list = await mount(page)
+    await list.el.evaluate(el => {
+      ;(window as any).__clicks = 0
+      el.addEventListener('click', () => (window as any).__clicks++)
+    })
+    await list.row('b').click()
+    expect(await page.evaluate(() => (window as any).__clicks)).toBe(1)
   })
 })

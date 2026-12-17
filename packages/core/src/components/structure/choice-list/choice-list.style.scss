@@ -1,3 +1,4 @@
+@use '../../../surface';
 @use './choice-list.mixin' as choice;
 
 /**
@@ -9,6 +10,8 @@
  * <ul class="ds-choice-list">
  *   <li><a class="ds-choice-list__item" href="…"><span class="ds-choice-list__content"><span class="ds-choice-list__label">…</span></span></a></li>
  * </ul>
+ *
+ * Groups: `<li class="ds-choice-list__group"><span class="ds-choice-list__group-heading" id="g1">…</span><ul aria-labelledby="g1">rows</ul></li>`
  */
 
 @include choice.vars('.ds-choice-list');
@@ -20,6 +23,13 @@
   '.ds-choice-list__description'
 );
 @include choice.states('.ds-choice-list', '.ds-choice-list__item');
+@include choice.group-vars('.ds-choice-list');
+@include choice.group-style('.ds-choice-list', '.ds-choice-list__group-heading');
+@include choice.group-dividers(
+  '.ds-choice-list__item',
+  '.ds-choice-list > li:has(+ .ds-choice-list__group)',
+  '.ds-choice-list__group li:last-child'
+);
 
 .ds-choice-list {
   display: block;
@@ -27,9 +37,16 @@
   padding: 0;
   list-style: none;
 
-  > li {
+  > li,
+  .ds-choice-list__group > ul > li {
     margin: 0;
     padding: 0;
+  }
+
+  .ds-choice-list__group > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .ds-choice-list__content {
@@ -42,12 +59,44 @@
     font-weight: var(--_choice-item-text-font-weight);
   }
 
-  &.is-lg {
-    --mod-choice-item-min-height: var(--ds-choice-item-size-min-height-lg);
-    --mod-choice-item-py: var(--ds-choice-item-size-padding-y-lg);
+  .ds-choice-list__item > :not(.ds-choice-list__content) {
+    flex-shrink: 0;
+  }
+
+  @include surface.inverted {
+    --mod-choice-item-color: var(--ds-choice-item-inverted-color-text-base);
+    --mod-choice-item-color-hover: var(--ds-choice-item-inverted-color-text-hover);
+    --mod-choice-item-color-active: var(--ds-choice-item-inverted-color-text-active);
+    --mod-choice-item-color-disabled: var(--ds-choice-item-inverted-color-text-disabled);
+    --mod-choice-item-border-color: var(--ds-choice-item-inverted-color-border-base);
+    --mod-choice-item-background-hover: var(--ds-choice-item-inverted-background-hover);
+    --mod-choice-item-background-active: var(--ds-choice-item-inverted-background-active);
+    --mod-choice-item-focus: var(--ds-alias-interaction-focus-color-inverted);
+    --mod-choice-group-background: var(--ds-choice-group-inverted-background);
+    --mod-choice-group-color: var(--ds-choice-group-inverted-color-text);
   }
 
   &.has-no-dividers {
     --mod-choice-item-border-width: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .ds-choice-list .ds-choice-list__group-heading {
+    // ds-token-check: intentional — forced colors drop the heading fill, so a line keeps it apart from rows
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .ds-choice-list .ds-choice-list__item::after {
+    background: CanvasText;
+  }
+
+  .ds-choice-list .ds-choice-list__item:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+
+  .ds-choice-list .ds-choice-list__item[aria-disabled='true'] {
+    color: GrayText;
   }
 }

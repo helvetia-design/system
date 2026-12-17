@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- cspell:disable -- stress fixture: German, French and Vietnamese text on purpose -->
 <html dir="ltr" lang="en">
   <head>
     <meta charset="utf-8" />
@@ -135,27 +136,11 @@
         <ds-choice-list accessible-name="Slots" selection="multiple" value="b">
           <ds-choice-item value="a" label="Car insurance">
             <ds-icon slot="start" name="file"></ds-icon>
-            <ds-badge slot="end" value="3"></ds-badge>
+            <ds-badge slot="end" size="xs" value="3"></ds-badge>
           </ds-choice-item>
           <ds-choice-item value="b" label="Home insurance" description="Building and contents">
             <ds-icon slot="start" name="file"></ds-icon>
           </ds-choice-item>
-        </ds-choice-list>
-      </section>
-
-      <section data-testid="large">
-        <span>Single, large</span>
-
-        <ds-choice-list accessible-name="Single, large" selection="single" size="lg" value="a">
-          <ds-choice-item value="a" label="Basic cover"></ds-choice-item>
-          <ds-choice-item value="b" label="Extended cover" description="Adds glass and theft"></ds-choice-item>
-          <ds-choice-item value="c" label="Premium cover" disabled></ds-choice-item>
-          <ds-choice-item
-            value="d"
-            label="Premium plus"
-            description="Not available in your region"
-            disabled
-          ></ds-choice-item>
         </ds-choice-list>
       </section>
 
@@ -185,9 +170,82 @@
             disabled
           ></ds-choice-item>
         </ds-choice-list>
+        <div style="--ds-surface: inverted">
+          <ds-choice-list accessible-name="Dark surface, no inverted attribute" selection="single" value="b">
+            <ds-choice-item value="a" label="Basic cover"></ds-choice-item>
+            <ds-choice-item value="b" label="Extended cover" description="Adds glass and theft"></ds-choice-item>
+            <ds-choice-item value="c" label="Premium cover" disabled></ds-choice-item>
+            <ds-choice-item
+              value="d"
+              label="Premium plus"
+              description="Not available in your region"
+              disabled
+            ></ds-choice-item>
+          </ds-choice-list>
+        </div>
         <ds-choice-list accessible-name="Inverted links" inverted>
           <ds-choice-item value="a" label="Open policy" href="#a"></ds-choice-item>
           <ds-choice-item value="b" label="Report a claim"></ds-choice-item>
+        </ds-choice-list>
+      </section>
+
+      <!-- Groups: heading above a run of rows -->
+      <section data-testid="groups">
+        <span>Groups, single, with an ungrouped row and a disabled group</span>
+
+        <ds-choice-list accessible-name="Groups" selection="single" value="banana">
+          <ds-choice-item value="top" label="Ungrouped row"></ds-choice-item>
+          <ds-choice-group label="Fruit">
+            <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+            <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Vegetables (disabled)" disabled>
+            <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+            <ds-choice-item value="leek" label="Leek"></ds-choice-item>
+          </ds-choice-group>
+        </ds-choice-list>
+      </section>
+
+      <section data-testid="groups-multiple">
+        <span>Groups, multiple</span>
+
+        <ds-choice-list accessible-name="Groups, multiple" selection="multiple" value="apple,leek">
+          <ds-choice-group label="Fruit">
+            <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+            <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Vegetables">
+            <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+            <ds-choice-item value="leek" label="Leek"></ds-choice-item>
+          </ds-choice-group>
+        </ds-choice-list>
+      </section>
+
+      <section data-testid="groups-none">
+        <span>Groups, none</span>
+
+        <ds-choice-list accessible-name="Groups, links">
+          <ds-choice-group label="Policies">
+            <ds-choice-item value="a" label="Open policy" href="#a"></ds-choice-item>
+            <ds-choice-item value="b" label="Download certificate" href="#b"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Claims">
+            <ds-choice-item value="c" label="Report a claim"></ds-choice-item>
+          </ds-choice-group>
+        </ds-choice-list>
+      </section>
+
+      <section data-testid="groups-inverted" class="s-bg-inverted">
+        <span>Groups, inverted</span>
+
+        <ds-choice-list accessible-name="Groups, inverted" selection="single" value="apple" inverted>
+          <ds-choice-group label="Fruit">
+            <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+            <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+          </ds-choice-group>
+          <ds-choice-group label="Vegetables">
+            <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+          </ds-choice-group>
         </ds-choice-list>
       </section>
 
@@ -209,7 +267,34 @@
             label="bartholomew.fitzgerald@northwind-industries-holdings.example.com"
           ></ds-choice-item>
           <ds-choice-item value="f" label="&lt;b&gt;bold&lt;/b&gt; &amp;amp;"></ds-choice-item>
+          <ds-choice-item value="g" label=""></ds-choice-item>
+          <ds-choice-item value="h" label="" description="A row with only a description"></ds-choice-item>
+          <ds-choice-item value="i" label="Row with a long label and a badge that must not shrink">
+            <ds-badge slot="end" size="xs" value="1284"></ds-badge>
+          </ds-choice-item>
         </ds-choice-list>
+
+        <span>Empty, one item, many items</span>
+        <ds-choice-list accessible-name="Empty" selection="single"></ds-choice-list>
+        <ds-choice-list accessible-name="One item" selection="single" value="a">
+          <ds-choice-item value="a" label="Only option"></ds-choice-item>
+        </ds-choice-list>
+        <div style="max-height: 200px; overflow: auto">
+          <ds-choice-list accessible-name="Many items" selection="multiple" value="r2,r9">
+            <ds-choice-item value="r1" label="Option number 1"></ds-choice-item>
+            <ds-choice-item value="r2" label="Option number 2"></ds-choice-item>
+            <ds-choice-item value="r3" label="Option number 3"></ds-choice-item>
+            <ds-choice-item value="r4" label="Option number 4"></ds-choice-item>
+            <ds-choice-item value="r5" label="Option number 5"></ds-choice-item>
+            <ds-choice-item value="r6" label="Option number 6"></ds-choice-item>
+            <ds-choice-item value="r7" label="Option number 7"></ds-choice-item>
+            <ds-choice-item value="r8" label="Option number 8"></ds-choice-item>
+            <ds-choice-item value="r9" label="Option number 9"></ds-choice-item>
+            <ds-choice-item value="r10" label="Option number 10"></ds-choice-item>
+            <ds-choice-item value="r11" label="Option number 11"></ds-choice-item>
+            <ds-choice-item value="r12" label="Option number 12"></ds-choice-item>
+          </ds-choice-list>
+        </div>
       </section>
     </main>
   </body>

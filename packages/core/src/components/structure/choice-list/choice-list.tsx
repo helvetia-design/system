@@ -3,7 +3,6 @@ import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
 import {
   areArraysEqual,
-  hasValue,
   isArrowDownKey,
   isArrowUpKey,
   isEndKey,
@@ -18,18 +17,19 @@ import {
 import {
   CHOICE_LIST_INDICATORS,
   CHOICE_LIST_SELECTIONS,
-  CHOICE_LIST_SIZES,
   type ChoiceListChangeDetail,
   type ChoiceListIndicator,
   type ChoiceListSelection,
-  type ChoiceListSize,
 } from './choice-list.interfaces'
+
+// ds-token-check: intentional — typeahead buffer lifetime, not a motion duration
+const TYPEAHEAD_RESET_MS = 500
 
 /**
  * Choice list shows rows the user picks from. With `selection="none"` it is a plain list of link or button rows;
  * with `single` or `multiple` it is a listbox of options with one tab stop and arrow-key navigation.
  *
- * @slot - The `ds-choice-item` rows.
+ * @slot - The `ds-choice-item` rows, or `ds-choice-group` elements that hold rows under a heading.
  * @part list - The element that wraps the rows.
  *
  * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
@@ -50,6 +50,8 @@ export class ChoiceList implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
 
   private activeItem?: HTMLDsChoiceItemElement
+  private typeahead = ''
+  private typeaheadTimer?: ReturnType<typeof setTimeout>
 
   /**
    * PUBLIC PROPERTY API
@@ -93,17 +95,10 @@ export class ChoiceList implements DsComponentInterface {
   readonly selection: ChoiceListSelection = 'none'
 
   /**
-   * The size of the rows. If not set, the default (base) size is used.
-   */
-  @Prop()
-  @OneOf(CHOICE_LIST_SIZES)
-  readonly size?: ChoiceListSize
-
-  /**
    * The value of the selected row. A string for `single`; for `multiple` an array, or a comma-separated string.
    * The list updates it when the user selects a row.
    */
-  @Prop({ mutable: true })
+  @Prop({ mutable: true, reflect: true })
   @Type(['string', 'array'])
   value: string | string[] = ''
 
@@ -121,13 +116,12 @@ export class ChoiceList implements DsComponentInterface {
     this.syncItems()
   }
 
+  disconnectedCallback() {
+    clearTimeout(this.typeaheadTimer)
+  }
+
   componentDidLoad() {
-    if (this.selection !== 'none' && !this.accessibleName) {
-      console.warn('[ds-choice-list] `accessibleName` is required when `selection` is "single" or "multiple".')
-    }
-    if (this.selection !== 'none' && this.indicator === 'none') {
-      console.warn('[ds-choice-list] `indicator="none"` is only valid with `selection="none"`. Using the default.')
-    }
+    this.warn()
   }
 
   /**
@@ -138,25 +132,24 @@ export class ChoiceList implements DsComponentInterface {
   @Watch('selection')
   selectionChanged() {
     this.syncItems()
+    this.warn()
   }
 
   @Watch('value')
   valueChanged() {
+    // The tab stop follows the selected row again, also after the user moved focus with the arrows
+    this.activeItem = undefined
     this.syncItems()
   }
 
   @Watch('indicator')
   indicatorChanged() {
     this.syncItems()
+    this.warn()
   }
 
   @Watch('inverted')
   invertedChanged() {
-    this.syncItems()
-  }
-
-  @Watch('size')
-  sizeChanged() {
     this.syncItems()
   }
 
@@ -165,8 +158,31 @@ export class ChoiceList implements DsComponentInterface {
    * ─────────────────────────────────────────────────────
    */
 
+  private warn() {
+    if (this.selection !== 'none' && !this.accessibleName) {
+      console.warn('[ds-choice-list] `accessibleName` is required when `selection` is "single" or "multiple".')
+    }
+    if (this.selection !== 'none' && this.indicator === 'none') {
+      console.warn('[ds-choice-list] `indicator="none"` is only valid with `selection="none"`. Using the default.')
+    }
+  }
+
   private get items(): HTMLDsChoiceItemElement[] {
-    return Array.from(this.el.querySelectorAll(':scope > ds-choice-item'))
+    // Rows sit directly in the list or one level down in a group, in DOM order
+    return Array.from(
+      this.el.querySelectorAll<HTMLDsChoiceItemElement>(
+        ':scope > ds-choice-item, :scope > ds-choice-group > ds-choice-item',
+      ),
+    )
+  }
+
+  private get groups(): HTMLDsChoiceGroupElement[] {
+    return Array.from(this.el.querySelectorAll<HTMLDsChoiceGroupElement>(':scope > ds-choice-group'))
+  }
+
+  // A row is disabled by its own prop or by its group
+  private isDisabled(item: HTMLDsChoiceItemElement) {
+    return item.disabled || !!item.closest('ds-choice-group')?.disabled
   }
 
   private get selected(): string[] {
@@ -192,9 +208,11 @@ export class ChoiceList implements DsComponentInterface {
     const selected = this.selected
     const indicator = this.effectiveIndicator
 
-    if (!this.activeItem || !items.includes(this.activeItem)) this.activeItem = undefined
-    const firstSelected = items.find(item => selected.includes(item.value))
-    const roving = this.selection === 'none' ? undefined : (this.activeItem ?? firstSelected ?? items[0])
+    if (!this.activeItem || !items.includes(this.activeItem) || this.isDisabled(this.activeItem))
+      this.activeItem = undefined
+    const enabled = items.filter(item => !this.isDisabled(item))
+    const firstSelected = enabled.find(item => selected.includes(item.value))
+    const roving = this.selection === 'none' ? undefined : (this.activeItem ?? firstSelected ?? enabled[0])
 
     items.forEach(item => {
       item.groupSelection = this.selection
@@ -202,12 +220,19 @@ export class ChoiceList implements DsComponentInterface {
       item.selected = selected.includes(item.value)
       item.focusable = item === roving
       item.inverted = this.inverted
-      item.size = this.size
+      item.groupDisabled = !!item.closest('ds-choice-group')?.disabled
+      // No line before a heading or after the last row of a group
+      const next = item.nextElementSibling
+      item.groupEdge = next ? next.tagName === 'DS-CHOICE-GROUP' : item.parentElement !== this.el
+    })
+    this.groups.forEach(group => {
+      group.groupSelection = this.selection
+      group.inverted = this.inverted
     })
   }
 
   private select(item: HTMLDsChoiceItemElement) {
-    if (this.selection === 'none' || item.disabled) return
+    if (this.selection === 'none' || this.isDisabled(item)) return
 
     if (this.selection === 'single') {
       if (this.selected[0] === item.value) return
@@ -233,6 +258,20 @@ export class ChoiceList implements DsComponentInterface {
     item.focus()
   }
 
+  private handleTypeahead(key: string, current: number) {
+    this.typeahead += key.toLowerCase()
+    clearTimeout(this.typeaheadTimer)
+    this.typeaheadTimer = setTimeout(() => (this.typeahead = ''), TYPEAHEAD_RESET_MS)
+
+    const items = this.items
+    // A single character jumps to the next match, so repeating it cycles through the matches
+    const from = this.typeahead.length === 1 ? current + 1 : Math.max(current, 0)
+    const ordered = [...items.slice(from), ...items.slice(0, from)]
+    this.focusItem(
+      ordered.find(entry => !this.isDisabled(entry) && entry.label.trim().toLowerCase().startsWith(this.typeahead)),
+    )
+  }
+
   private itemFromEvent(ev: Event): HTMLDsChoiceItemElement | null {
     return (ev.target as HTMLElement | null)?.closest('ds-choice-item') ?? null
   }
@@ -245,7 +284,7 @@ export class ChoiceList implements DsComponentInterface {
   private handleClick = (ev: MouseEvent) => {
     if (this.selection === 'none') return
     const item = this.itemFromEvent(ev)
-    if (!item) return
+    if (!item || this.isDisabled(item)) return
     this.focusItem(item)
     this.select(item)
   }
@@ -256,18 +295,29 @@ export class ChoiceList implements DsComponentInterface {
     if (!item) return
 
     const items = this.items
+    const enabled = items.filter(entry => !this.isDisabled(entry))
     const index = items.indexOf(item)
 
     if (isArrowDownKey(ev) || isArrowUpKey(ev)) {
       ev.preventDefault()
-      this.focusItem(items[index + (isArrowDownKey(ev) ? 1 : -1)])
+      const step = isArrowDownKey(ev) ? 1 : -1
+      // Wrap, skipping disabled rows
+      for (let i = 1; i <= items.length; i++) {
+        const next = items[(index + step * i + items.length * i) % items.length]
+        if (!this.isDisabled(next)) {
+          this.focusItem(next)
+          break
+        }
+      }
     } else if (isHomeKey(ev) || isEndKey(ev)) {
       ev.preventDefault()
-      this.focusItem(isHomeKey(ev) ? items[0] : items[items.length - 1])
+      this.focusItem(isHomeKey(ev) ? enabled[0] : enabled[enabled.length - 1])
     } else if (isSpaceKey(ev) || isEnterKey(ev)) {
       // Space would scroll the page
       ev.preventDefault()
       this.select(item)
+    } else if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      this.handleTypeahead(ev.key, index)
     }
   }
 
@@ -286,10 +336,10 @@ export class ChoiceList implements DsComponentInterface {
         aria-multiselectable={this.selection === 'multiple' ? 'true' : undefined}
         onClick={this.handleClick}
         onKeyDown={this.handleKeyDown}
+        onDsChoiceGroupSync={() => this.syncItems()}
         class={{
           'is-inverted': this.inverted,
           'has-dividers': this.dividers,
-          [`is-${this.size}`]: hasValue(this.size),
         }}
       >
         <div id="list" part="list">
