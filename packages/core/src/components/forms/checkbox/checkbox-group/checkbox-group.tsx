@@ -49,6 +49,10 @@ import { HTMLStencilElement } from '@stencil/core/internal'
  *
  * @slot - The checkbox items to display inside the group.
  * @slot invalid-text - Overrides the `invalidText` prop with custom markup, shown instead of the description when `invalid` is `true`.
+ * @part inner - The fieldset that groups the legend, the checkboxes and the description.
+ * @part label - The group legend.
+ * @part control - The container that lays out the checkboxes.
+ * @part description - The description, or the invalid text with an alert icon when invalid.
  */
 @Component({
   tag: 'ds-checkbox-group',
