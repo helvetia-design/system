@@ -135,7 +135,11 @@ the measurements triage (6) are presented **once for the whole family** (`conven
        otherwise), when the set has more than one `show` boolean defaulting to `false`;
      - covered sets: the default set and every rule-1 top-level split (`SpinnerLogo`,
        `SpinnerCircle`), never an `…Inverted` set; in a family, sub-component sets too. A set with
-       no `show` boolean defaulting to `false` gets no entry.
+       no `show` boolean defaulting to `false` gets no such entry.
+     - **set defaults:** every set other than the owner's default set gets a first entry
+       `caption: default`, `props: {}`, so a designer can copy it — except `…Inverted` /
+       `…Vertical` twins and contained sub-components (`PHASE-3-BUILD-SET.md` → "Variations").
+       `CheckboxTile` and `CheckboxGroup` get one; `Checkbox` (Copy me) and `StepVertical` don't.
      - **Snapshot coverage:** for each variation, find a case in `test/<name>.visual.html` with
        the same props (default state). Record the matching snapshot name, or `missing`.
        Write it to the draft's `variations:` (`examples/mapping-file-format.md`).

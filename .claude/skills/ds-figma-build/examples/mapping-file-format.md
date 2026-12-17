@@ -264,8 +264,9 @@ The `variations:`, `slots:`, `propertyOrder:` and `figmaCheck:` keys and the fam
 ## Variations field
 
 Drafted in Phase 1 (step 4a), confirmed in Phase 2, node ids written back by Phase 3. In the
-owner's file for a family (it covers sub-component sets too). Omit it when no set has a
-`show <name>` boolean.
+owner's file for a family (it covers sub-component sets too). Omit it when the family has one
+covered set and no `show <name>` boolean defaulting to `false` (`PHASE-3-BUILD-SET.md` →
+"Variations").
 
 ```yaml
 variations:
@@ -274,6 +275,10 @@ variations:
     - set: SpinnerLogo
       previewNodeId: null
       entries:
+        - caption: default # set default: every set but the owner's default set, …Inverted / …Vertical and contained sub-components
+          props: {}
+          snapshot: spinner-logo # its default case, or missing
+          nodeId: null
         - caption: 'show label · right' # one per option of each dependent axis
           props: { show label: true, label position: right }
           snapshot: spinner-label-right # visual test case, or missing (a code finding of ds-figma-plan)

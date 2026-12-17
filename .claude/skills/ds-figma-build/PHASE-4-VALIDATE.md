@@ -179,11 +179,12 @@ Labels`, set, `Grid`). Below the set, the set's fill covers every divider.
      or a hidden node is a `fail`.
      e. **Variations structure** (`PHASE-3-BUILD-SET.md` → "Variations"): the `kind=variations`
      `Section` comes right after the `kind=copy-me` section in the `Documentation` column, with one `Preview` per covered set (none
-     for an `…Inverted` set) and one instance per expected variation. Each instance's
+     for an `…Inverted` set) and one instance per expected entry: the set-default entry first
+     (`default`, no property changed) on every set that needs one, then each variation. Each instance's
      `componentProperties` match its caption (booleans and dependent-axis options) and everything
      else stays at the default variant. A `width` / `height` override on a `HUG` instance is not a
-     change: Figma records it as soon as a boolean resizes the instance (seen on `ds-button`). Report found vs. expected per set. No `show` boolean defaulting to `false` in the
-     family → the placeholder is gone.
+     change: Figma records it as soon as a boolean resizes the instance (seen on `ds-button`). Report found vs. expected per set. Empty `variations:` (no set default and no `show`
+     boolean defaulting to `false` in the family) → the placeholder is gone.
 6. **Compare against the visual test snapshots** — a quick look, not a pixel diff:
    a. Read `packages/core/src/components/<category>/<name>/test/<name>.visual.html` to see which
    attributes each test case renders, and the matching `*-Desktop-Chrome-linux.png` files in

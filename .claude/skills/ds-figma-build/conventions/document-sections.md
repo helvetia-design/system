@@ -55,7 +55,8 @@ A nested `Preview` you create (rather than clone) starts at the master's fixed w
   `Preview` slot.
 - **Variations**: `Section` `Flat`, second in the column, right after Copy me (template placeholder `4627:4226`); one
   nested `Default` `Preview` per covered set, each holding a `variations-set` card (`title` = set
-  name, `entries` › `entry` = instance + `caption`). Filled in Phase 3, see
+  name, `entries` › `entry` = instance + `caption`; the set's own default first, caption `default`,
+  for every set but the owner's default set, `…Inverted` / `…Vertical` and contained sub-components). Filled in Phase 3, see
   `../PHASE-3-BUILD-SET.md` → "Variations".
 - **Anatomy**: `Section` `Flat`; one nested `Default` `Preview` inside the outer slot holds the
   diagram and legend.

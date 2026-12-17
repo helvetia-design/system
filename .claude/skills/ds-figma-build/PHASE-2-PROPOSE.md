@@ -204,8 +204,9 @@ Then run `node .claude/skills/ds-figma-build/scripts/check-mapping-coverage.mjs 
 every `fail` before presenting (a missing prop, part or family member's mapping file, YAML that
 doesn't parse, a text default that breaks the naming rule). Show its table with the draft.
 
-Add a **Variations** block from Phase 1's `variations:`: per covered set, each variation with its
-caption (`show label · bottom`, `all on`) and the snapshot cases still `missing`.
+Add a **Variations** block from Phase 1's `variations:`: per covered set, its set-default entry
+(`default`) and each variation with its caption (`show label · bottom`, `all on`), and the
+snapshot cases still `missing`.
 
 ### 5. Wait for confirmation
 

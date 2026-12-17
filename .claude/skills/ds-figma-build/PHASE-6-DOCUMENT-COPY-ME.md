@@ -42,7 +42,10 @@ Then delete the template's example instance (`Component`) from the slot, so the 
 its only visible content.
 
 For a family, this is the **owner's** default variant only (its slots keep their default fill);
-sub-components get no Copy me (`conventions/families.md` §2).
+sub-components get no Copy me (`conventions/families.md` §2). The default of every other set a
+designer places on its own (a split like `CheckboxTile`, a wrapping sub-component like
+`CheckboxGroup`) is copyable from the Variations section instead (`PHASE-3-BUILD-SET.md` →
+"Variations").
 
 Iterate on it with the user in Figma before moving on, same discipline as every other section. An isolated run follows `SKILL.md` → "Isolated run": write the checkpoint line to `<name>.figma.md` and go on; the playbook gate **approve the Figma sections** approves.
 
