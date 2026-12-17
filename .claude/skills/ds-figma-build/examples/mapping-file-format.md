@@ -202,6 +202,9 @@ measurements: # confirmed measurements triage (ds-figma-map → "Measure and tri
     # never changes with content/container (icon, spinner)
     width: hug # hug | fill — from the behavior probe
     overflow: truncate # truncate | wrap | overflow (flag overflow in the triage)
+    # A family with more than one set keys it per set instead (conventions/measurements.md →
+    # "Behavior probe"):  Checkbox: { width: hug, overflow: wrap }
+    #                     CheckboxTile: { width: fill, overflow: wrap }
   rows: # numbered in this order on the drawn card and in the table: size → spacing → shape → type
     - property: Min height # Width | Height | Size (w = h) | Min/Max width/height | Padding X/Y/L/R | Gap | Radius | Border width | Text (<part>)
       kind: size # size | spacing | shape | type
