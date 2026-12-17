@@ -19,7 +19,7 @@ describe('tick layout', () => {
   })
 
   it('rotates on overlap when rotation is allowed', () => {
-    expect(layoutXTicks(['January 2024', 'February 2024'], base).angle).toBe(-30)
+    expect(layoutXTicks(['January 2024', 'February 2024'], base).angle).toBe(-90)
   })
 
   it('stays flat on overlap when rotation is off', () => {

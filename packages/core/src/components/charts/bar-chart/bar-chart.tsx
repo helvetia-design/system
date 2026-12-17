@@ -1,9 +1,22 @@
-import { Component, Element, Event, EventEmitter, Host, Listen, Method, Prop, State, Watch, h } from '@stencil/core'
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  EventEmitter,
+  Host,
+  Listen,
+  Method,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { HEADING_TAGS, type HeadingTag } from '../../structure/heading/heading.interfaces'
 import { DsComponentInterface, DsConfigState, DsLanguage, DsRegion, ListenToConfig, defaultConfig } from '@global'
 import { ListenToResize, Logger, OneOf, Type, type LogInstance, type ResizeObserver } from '@utils'
-import { isBarItemList } from '../common/chart.props'
+import { isBarItemList, isBarSeriesList } from '../common/chart.props'
 import { isActive, isInactive } from '../common/chart.active'
 import { ChartController } from '../common/chart.controller'
 import type { ChartCustomColors } from '../common/chart.inputs'
@@ -14,15 +27,16 @@ import { pickAxisInput } from '../common/chart.model'
 import { getAxisName } from '../common/chart.name'
 import type { ChartTooltipAnchor } from '../common/chart.tooltip-controller'
 import type { ChartDataTableContent } from '../common/chart-data-table'
-import { resolveLength } from '../common/chart.css'
+import { resolveColor, resolveLength } from '../common/chart.css'
 import { fillTemplate, getBarSummaryTemplate } from '../common/chart.i18n'
 import type { ChartTooltipContent } from '../common/chart-tooltip'
 import { ChartShell } from '../common/chart-shell'
-import { ChartAxes } from '../common/chart-axes'
+import { ChartAxes, ChartAxisLines } from '../common/chart-axes'
 import { ChartCellGrid } from '../common/chart-cell-grid'
 import {
   BAR_CHART_LEGEND_POSITIONS,
   BAR_CHART_ORIENTATIONS,
+  BAR_CHART_VARIANTS,
   type BarChartActivateDetail,
   type BarChartActiveEntry,
   type BarChartColorScheme,
@@ -31,17 +45,27 @@ import {
   type BarChartLegendPosition,
   type BarChartOrientation,
   type BarChartSelectDetail,
+  type BarChartSeries,
   type BarChartTickFormatter,
   type BarChartTooltipContext,
+  type BarChartVariant,
 } from './bar-chart.interfaces'
-import { buildBarChartModel, getNearestBarIndex, type BarChartBar, type BarChartModel } from './bar-chart.model'
+import {
+  buildBarChartModel,
+  getBarAt,
+  getNearestBarCell,
+  type BarChartBar,
+  type BarChartLabelTone,
+  type BarChartModel,
+} from './bar-chart.model'
 
 const BAR_BUDGET = 50
 // ds-token-check: intentional — SVG geometry in user units, and fallbacks for the server, where a custom property does not resolve
 const RING_OFFSET = 3
 const MIN_CELL_SIZE = 2
 const BAR_RADIUS_FALLBACK = 4
-const BAR_GAP_FALLBACK = 8
+const BAR_RATIO_FALLBACK = 2 / 3
+const LABEL_TONE_FALLBACKS: Record<BarChartLabelTone, string> = { default: '#000d6e', inverted: '#ffffff' }
 const BAR_MAX_SIZE_FALLBACK = Infinity
 
 interface Hover extends ChartTooltipAnchor {
@@ -49,14 +73,14 @@ interface Hover extends ChartTooltipAnchor {
 }
 
 /**
- * Bar chart compares the values of categories as bars, upright or lying.
+ * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
  *
  * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
  *
  * @part header - The heading and subheading above the chart.
  * @part chart - The SVG drawing with axes, grid lines and bars.
  * @part legend - The legend container with its title and entries.
- * @part legend-item - One legend entry button: color swatch and the category name.
+ * @part legend-item - One legend entry button: color swatch and the series name.
  * @part tooltip - The tooltip that shows the value of the hovered or focused bar.
  */
 @Component({
@@ -66,12 +90,14 @@ interface Hover extends ChartTooltipAnchor {
 })
 export class BarChart implements DsComponentInterface, ResizeObserver {
   private barRadius = BAR_RADIUS_FALLBACK
-  private barGap = BAR_GAP_FALLBACK
+  private barRatio = BAR_RATIO_FALLBACK
+  private labelTones = LABEL_TONE_FALLBACKS
+  private multi = false
   private barMaxSize = BAR_MAX_SIZE_FALLBACK
   private chart = new ChartController<BarChartModel, Hover>(this, {
     name: 'bar-chart',
     fallbackName: 'barChartFallbackName',
-    swatchKind: 'box',
+    swatchKind: 'dot',
     readProbes: () => this.readBarProbes(),
     cellAnchor: cell => this.getCellAnchor(cell),
   })
@@ -87,7 +113,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
 
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
-  @State() parsedItems: BarChartItem[] = []
+  @State() parsedSeries: BarChartSeries[] = []
   @State() parsedView: [number, number] | undefined
   @State() active: BarChartActiveEntry[] = []
   @State() parsedScheme?: BarChartColorScheme
@@ -126,19 +152,43 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   readonly subheading: string = ''
 
   /**
-   * The data as a list of `{ name, value }` items, or as a JSON string when set through an attribute. Each item is one bar.
+   * The data, or its JSON string when set through an attribute. A list of `{ name, value }` items draws one bar per item. A list of `{ name, series: [{ name, value }] }` draws one bar per series in every category, arranged by `variant`.
    */
   @Prop()
-  readonly data: BarChartItem[] | string = []
+  readonly data: BarChartItem[] | BarChartSeries[] | string = []
 
   @Watch('data')
   dataChanged() {
-    this.parsedItems = this.chart.parseData<BarChartItem>(this.data, 'item', isBarItemList)
-    if (this.parsedItems.length > BAR_BUDGET) {
+    const raw = this.data
+    const hasSeries =
+      typeof raw === 'string'
+        ? raw.includes('"series"')
+        : Array.isArray(raw) && raw.some(entry => typeof entry === 'object' && entry !== null && 'series' in entry)
+    const parsed = this.chart.parseData<BarChartItem | BarChartSeries>(
+      raw,
+      hasSeries ? 'series' : 'item',
+      value => isBarItemList(value) || isBarSeriesList(value),
+    )
+    this.multi = parsed.length > 0 && isBarSeriesList(parsed)
+    this.parsedSeries = this.multi ? (parsed as BarChartSeries[]) : [{ name: '', series: parsed as BarChartItem[] }]
+    const count = this.parsedSeries.reduce((sum, entry) => sum + entry.series.length, 0)
+    if (count > BAR_BUDGET) {
       console.warn(
-        `[ds-bar-chart] "data" has ${this.parsedItems.length} bars. Above ${BAR_BUDGET} bars, the bars get too thin to compare and the axis hides labels.`,
+        `[ds-bar-chart] "data" has ${count} bars. Above ${BAR_BUDGET} bars, the bars get too thin to compare and the axis hides labels.`,
       )
     }
+  }
+
+  /**
+   * How the bars of one category are arranged with series data: side by side (`grouped`) or on top of each other (`stacked`). A plain item list ignores it.
+   */
+  @Prop()
+  @OneOf(BAR_CHART_VARIANTS)
+  readonly variant: BarChartVariant = 'grouped'
+
+  @Watch('variant')
+  variantChanged() {
+    this.chart.clearHover()
   }
 
   /**
@@ -165,7 +215,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   }
 
   /**
-   * Shows the legend with one entry per bar.
+   * Shows the legend with one entry per series. A plain item list has no series, so it has no legend.
    */
   @Prop()
   @Type('boolean')
@@ -240,17 +290,17 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
    */
   @Prop()
   @Type('boolean')
-  readonly showGridLines: boolean = false
+  readonly showGridLines: boolean = true
 
   /**
-   * Shows the value at the end of each bar.
+   * Shows the value inside each bar, at its value end. A value that does not fit, or that has too little contrast on the bar color, sits past the bar end. In a stack it is left out.
    */
   @Prop()
   @Type('boolean')
   readonly showDataLabel: boolean = false
 
   /**
-   * Formats the value at the end of each bar. JS property only.
+   * Formats the value label of each bar. JS property only.
    */
   @Prop()
   readonly dataLabelFormatting?: (value: number) => string
@@ -298,7 +348,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   readonly maxYAxisTickLength: number = 16
 
   /**
-   * Rotates x tick labels by 30 degrees when they overlap.
+   * Turns x tick labels upright when they overlap. They then read from bottom to top.
    */
   @Prop()
   @Type('boolean')
@@ -324,7 +374,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   readonly yAxisTickFormatting?: BarChartTickFormatter
 
   /**
-   * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+   * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
    */
   @Prop()
   readonly scheme?: BarChartColorScheme | string
@@ -335,7 +385,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   }
 
   /**
-   * Color per bar name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+   * Color per category name or series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A category name wins over a series name, so one bar can stand out. A function is a JS property only.
    */
   @Prop()
   readonly customColors?: BarChartCustomColor[] | string | ((name: string) => string)
@@ -360,7 +410,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   readonly tooltipDisabled: boolean = false
 
   /**
-   * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
+   * Bars to highlight from outside, as a list or a JSON string. With series data the name is a series name, else a category name. Hover and keyboard focus highlight more bars and never drop these.
    */
   @Prop()
   readonly activeEntries: BarChartActiveEntry[] | string = []
@@ -407,9 +457,8 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
 
   componentDidLoad() {
     this.chart.didLoad()
-    const categoryAxis = this.horizontal ? this.yAxis : this.xAxis
-    if (!categoryAxis && !this.legend && this.parsedItems.length > 1) {
-      this.log('Without the category axis and the legend the bars differ by color only. Show one of them.')
+    if (this.multi && this.parsedSeries.length > 1 && !this.legend) {
+      this.log('Without the legend the series differ by color only. Show it.')
     }
   }
 
@@ -469,7 +518,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   private applyPointer(index: number, clientX: number, clientY: number) {
     const bar = this.chart.model?.bars[index]
     if (!bar) return
-    this.chart.activeEntries.setPointer({ name: bar.name, value: bar.value })
+    this.chart.activeEntries.setPointer(this.toEntry(bar))
     if (this.tooltipDisabled) return
     const previous = this.hover
     if (this.tooltipDismissed && previous?.index !== index) this.tooltipDismissed = false
@@ -482,40 +531,57 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
     this.hover = { index, clientX, clientY }
   }
 
-  private handlePointerMove(hitIndex: number, event: PointerEvent) {
-    const index = this.getPointerIndex(hitIndex, event)
+  private handlePointerMove(categoryIndex: number, event: PointerEvent) {
+    const index = this.getPointerIndex(categoryIndex, event)
+    if (index === undefined) return
     this.chart.tooltip.queueMove(event.clientX, event.clientY, (clientX, clientY) =>
       this.applyPointer(index, clientX, clientY),
     )
   }
 
-  private handleClick(hitIndex: number, event: MouseEvent) {
-    const index = this.getPointerIndex(hitIndex, event)
-    const bar = this.chart.model?.bars[index]
-    if (!bar) return
+  private handleClick(categoryIndex: number, event: MouseEvent) {
+    const index = this.getPointerIndex(categoryIndex, event)
+    const bar = index === undefined ? undefined : this.chart.model?.bars[index]
+    if (index === undefined || !bar) return
     this.chart.tooltip.dropMove()
     this.applyPointer(index, event.clientX, event.clientY)
-    this.dsSelectEventEmitter.emit({ source: 'bar', name: bar.name, value: bar.value })
+    this.emitSelect(bar)
   }
 
   private handleCellFocus(bar: BarChartBar, event: FocusEvent) {
     this.focusIndex = bar.index
-    const target = this.chart.focusCell(event, { name: bar.name, value: bar.value })
+    const target = this.chart.focusCell(event, this.toEntry(bar))
     if (this.tooltipDisabled) return
     this.hover = { index: bar.index, cell: target, ...this.getCellAnchor(target) }
   }
 
+  /** Keeps the highlight of a series while the focus moves to another bar of it. */
+  private handleCellBlur(event: FocusEvent) {
+    const from = event.target as Element | null
+    const to = event.relatedTarget as Element | null
+    const staysInSeries =
+      this.multi &&
+      to?.getAttribute?.('role') === 'gridcell' &&
+      to.getAttribute('data-row') === from?.getAttribute('data-row')
+    this.chart.blurCell(!staysInSeries)
+  }
+
   private handleGridKeyDown = (event: KeyboardEvent) => {
     const position = readGridCell(event)
-    const bars = this.chart.model?.bars ?? []
-    const bar = position && bars[position.cell]
-    if (!position || !bar) return
+    const model = this.chart.model
+    const bar = position && model?.bars[model.rows[position.row]?.bars[position.cell]]
+    if (!position || !model || !bar) return
     this.chart.handleGridKey(
       event,
-      () => this.dsSelectEventEmitter.emit({ source: 'bar', name: bar.name, value: bar.value }),
+      () => this.emitSelect(bar),
       key => {
-        const next = getNextCell(key, { row: 0, cell: position.cell }, { rowLengths: [bars.length] })
-        return next && `[data-cell="${next.cell}"]`
+        const next = getNextCell(key, position, {
+          rowLengths: model.rows.map(row => row.bars.length),
+          ctrlKey: event.ctrlKey,
+          // With one row the up and down arrows move along it, so both orientations feel the same.
+          nearestCell: model.rows.length > 1 ? (from, cell, to) => getNearestBarCell(model, from, cell, to) : undefined,
+        })
+        return next && `[data-row="${next.row}"][data-cell="${next.cell}"]`
       },
     )
   }
@@ -525,15 +591,32 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
    * ─────────────────────────────────────────────────────
    */
 
-  private getPointerIndex(hitIndex: number, event: MouseEvent): number {
+  /** The entry a bar highlights: its series with series data, else the bar itself. */
+  private toEntry(bar: BarChartBar): BarChartActiveEntry {
+    return this.multi ? { name: bar.activeName } : { name: bar.activeName, value: bar.value }
+  }
+
+  private emitSelect(bar: BarChartBar) {
+    this.dsSelectEventEmitter.emit({
+      source: 'bar',
+      name: bar.name,
+      value: bar.value,
+      ...(this.multi ? { series: bar.series } : {}),
+    })
+  }
+
+  /** The bar under the pointer, from the category target the event comes from. */
+  private getPointerIndex(categoryIndex: number, event: MouseEvent): number | undefined {
     const model = this.chart.model
     const rect = (event.currentTarget as Element | null)?.getBoundingClientRect()
-    if (!model?.bars[hitIndex] || !rect || rect.width <= 0 || rect.height <= 0) return hitIndex
-    const fraction =
-      model.orientation === 'horizontal'
-        ? (event.clientY - rect.top) / rect.height
-        : (event.clientX - rect.left) / rect.width
-    return getNearestBarIndex(model, hitIndex, fraction)
+    if (!model) return undefined
+    if (!rect || rect.width <= 0 || rect.height <= 0) return model.categories[categoryIndex]?.bars[0]
+    return getBarAt(
+      model,
+      categoryIndex,
+      (event.clientX - rect.left) / rect.width,
+      (event.clientY - rect.top) / rect.height,
+    )
   }
 
   /** The screen point the tooltip of a focused bar hangs on, with the box it keeps clear of. */
@@ -553,14 +636,45 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   /** Reads the bar variables. Returns true when one of them changed. */
   private readBarProbes(): boolean {
     const radius = resolveLength(this.el, '--_bar-chart-bar-radius', BAR_RADIUS_FALLBACK)
-    const gap = resolveLength(this.el, '--_bar-chart-bar-gap', BAR_GAP_FALLBACK)
     const maxSize = resolveLength(this.el, '--bar-chart-bar-max-size', BAR_MAX_SIZE_FALLBACK)
-    if (radius === this.barRadius && gap === this.barGap && maxSize === this.barMaxSize) return false
+    const ratio = this.readBarRatio()
+    const tones = this.readLabelTones()
+    if (
+      radius === this.barRadius &&
+      ratio === this.barRatio &&
+      maxSize === this.barMaxSize &&
+      tones.default === this.labelTones.default &&
+      tones.inverted === this.labelTones.inverted
+    ) {
+      return false
+    }
     this.barRadius = radius
-    this.barGap = gap
+    this.barRatio = ratio
     this.barMaxSize = maxSize
+    this.labelTones = tones
     return true
   }
+
+  /** The ratio has no unit, so a width probe cannot read it. */
+  private readBarRatio(): number {
+    if (!Build.isBrowser) return BAR_RATIO_FALLBACK
+    const ratio = parseFloat(getComputedStyle(this.el).getPropertyValue('--_bar-chart-bar-ratio'))
+    return Number.isFinite(ratio) && ratio > 0 && ratio <= 1 ? ratio : BAR_RATIO_FALLBACK
+  }
+
+  /** The two text colors of a data label inside a bar, as computed colors for the contrast check. */
+  private readLabelTones(): Record<BarChartLabelTone, string> {
+    const read = (tone: BarChartLabelTone, variable: string) => {
+      const color = resolveColor(this.el, `var(${variable})`)
+      return color.startsWith('var(') ? LABEL_TONE_FALLBACKS[tone] : color
+    }
+    return {
+      default: read('default', '--_bar-chart-tick-color'),
+      inverted: read('inverted', '--_bar-chart-data-label-inverted-color'),
+    }
+  }
+
+  private resolveFill = (color: string): string => this.chart.colors.resolve(color)
 
   private get horizontal(): boolean {
     return this.orientation === 'horizontal'
@@ -571,12 +685,16 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
       {
         ...this.chart.getBaseModelInput(),
         ...pickAxisInput(this),
-        items: this.parsedItems,
+        series: this.parsedSeries,
+        multi: this.multi,
+        variant: this.variant === 'stacked' ? 'stacked' : 'grouped',
         orientation: this.horizontal ? 'horizontal' : 'vertical',
         scaleMax: this.scaleMax,
         showDataLabel: this.showDataLabel,
         dataLabelFormatting: this.dataLabelFormatting,
-        barGap: this.barGap,
+        barRatio: this.barRatio,
+        resolveColor: this.resolveFill,
+        labelTones: this.labelTones,
         barMaxSize: this.barMaxSize,
         barRadius: this.barRadius,
       },
@@ -593,6 +711,7 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
     if (!this.tooltipFormatting) return undefined
     const context: BarChartTooltipContext = {
       name: bar.name,
+      ...(this.multi ? { series: bar.series } : {}),
       value: bar.value,
       formattedValue: this.formatValue(bar.value),
       color: this.chart.colors.resolve(bar.color),
@@ -603,7 +722,8 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   private getCellName(bar: BarChartBar): string {
     const custom = this.getCustomTooltip(bar)
     if (custom !== undefined) return toCellName(custom)
-    return `${bar.name}, ${this.formatValue(bar.value)}`
+    const names = this.multi ? [bar.series, bar.name] : [bar.name]
+    return [...names, this.formatValue(bar.value)].join(', ')
   }
 
   private getSummary(model: BarChartModel): string {
@@ -634,11 +754,11 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
       title: bar.name,
       rows: [
         {
-          series: bar.name,
+          series: this.multi ? bar.series : bar.name,
           color: bar.color,
-          marker: 'square',
+          marker: 'circle',
           markerFilled: true,
-          text: this.formatValue(bar.value),
+          text: this.multi ? `${bar.series}: ${this.formatValue(bar.value)}` : this.formatValue(bar.value),
         },
       ],
       custom: this.getCustomTooltip(bar),
@@ -652,8 +772,20 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
     return {
       caption: [chartName, categoryLabel, valueLabel].filter(Boolean).join(', '),
       cornerHeader: categoryLabel || (this.horizontal ? strings.yAxis : strings.xAxis),
-      columnHeaders: [valueLabel || (this.horizontal ? strings.xAxis : strings.yAxis)],
-      rows: () => model.bars.map(bar => ({ header: bar.name, cells: [this.formatValue(bar.value)] })),
+      columnHeaders: this.multi
+        ? this.parsedSeries.map(entry => entry.name)
+        : [valueLabel || (this.horizontal ? strings.xAxis : strings.yAxis)],
+      rows: () =>
+        model.categories.map(category => {
+          const bars = category.bars.map(index => model.bars[index])
+          const cellOf = (bar: BarChartBar | undefined) => (bar ? this.formatValue(bar.value) : '')
+          return {
+            header: category.name,
+            cells: this.multi
+              ? this.parsedSeries.map((_, seriesIndex) => cellOf(bars.find(bar => bar.seriesIndex === seriesIndex)))
+              : [cellOf(bars[0])],
+          }
+        }),
     }
   }
 
@@ -670,10 +802,11 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
             key={`bar-${bar.index}`}
             class={{
               'ds-bar-chart__bar': true,
-              'is-active': isActive(this.active, bar.name),
-              'is-inactive': isInactive(this.active, bar.name),
+              'is-active': isActive(this.active, bar.activeName),
+              'is-inactive': isInactive(this.active, bar.activeName),
             }}
             data-name={bar.name}
+            data-series={this.multi ? bar.series : undefined}
             d={bar.path}
             style={{ '--_c': bar.color }}
           />
@@ -683,9 +816,12 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
             bar.label && (
               <text
                 key={`label-${bar.index}`}
-                class="ds-bar-chart__data-label"
-                x={bar.label.x}
-                y={bar.label.y}
+                class={{
+                  'ds-bar-chart__data-label': true,
+                  'is-inside': bar.label.inside,
+                  'is-inverted': bar.label.tone === 'inverted',
+                }}
+                transform={`translate(${bar.label.x},${bar.label.y})${bar.label.rotated ? ' rotate(-90)' : ''}`}
                 text-anchor={bar.label.anchor}
                 dominant-baseline={bar.label.baseline}
               >
@@ -700,19 +836,19 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
   private renderHitAreas(model: BarChartModel) {
     return (
       <g key="hits" aria-hidden="true">
-        {model.bars.map(bar => (
+        {model.categories.map(category => (
           <rect
-            key={`hit-${bar.index}`}
+            key={`hit-${category.index}`}
             class="ds-bar-chart__hit"
-            data-index={bar.index}
-            x={bar.hit.x}
-            y={bar.hit.y}
-            width={bar.hit.width}
-            height={bar.hit.height}
-            onPointerMove={event => this.handlePointerMove(bar.index, event)}
-            onPointerDown={event => this.handlePointerMove(bar.index, event)}
+            data-index={category.index}
+            x={category.hit.x}
+            y={category.hit.y}
+            width={category.hit.width}
+            height={category.hit.height}
+            onPointerMove={event => this.handlePointerMove(category.index, event)}
+            onPointerDown={event => this.handlePointerMove(category.index, event)}
             onPointerLeave={this.chart.tooltip.scheduleHide}
-            onClick={event => this.handleClick(bar.index, event)}
+            onClick={event => this.handleClick(category.index, event)}
           />
         ))}
       </g>
@@ -721,34 +857,47 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
 
   private renderGrid(model: BarChartModel, roving: number | undefined) {
     if (roving === undefined) return null
+    const headerColumns = model.multi ? 1 : 0
     return (
       <ChartCellGrid
         label={fillTemplate(this.chart.strings.dataPoints, { name: this.chart.getName().name })}
         hintId={`${this.chart.baseId}-hint`}
-        rowCount={1}
-        colCount={model.bars.length}
+        rowCount={model.rows.length}
+        colCount={model.categories.length + headerColumns}
         onKeyDown={this.handleGridKeyDown}
       >
-        <g role="row" aria-rowindex={1}>
-          {model.bars.map(bar => (
-            <rect
-              key={`cell-${bar.index}`}
-              role="gridcell"
-              class="ds-bar-chart__cell"
-              data-cell={bar.index}
-              data-name={bar.name}
-              aria-colindex={bar.index + 1}
-              aria-label={this.getCellName(bar)}
-              tabindex={roving === bar.index ? 0 : -1}
-              x={bar.rect.x}
-              y={bar.rect.y}
-              width={Math.max(bar.rect.width, MIN_CELL_SIZE)}
-              height={Math.max(bar.rect.height, MIN_CELL_SIZE)}
-              onFocus={event => this.handleCellFocus(bar, event)}
-              onBlur={() => this.chart.blurCell()}
-            />
-          ))}
-        </g>
+        {model.rows.map((row, rowIndex) => (
+          <g key={`row-${row.seriesIndex}`} role="row" aria-rowindex={rowIndex + 1}>
+            {model.multi && (
+              <text role="rowheader" class="ds-bar-chart__rowheader" aria-colindex={1}>
+                {row.series}
+              </text>
+            )}
+            {row.bars.map((barIndex, cellIndex) => {
+              const bar = model.bars[barIndex]
+              return (
+                <rect
+                  key={`cell-${bar.index}`}
+                  role="gridcell"
+                  class="ds-bar-chart__cell"
+                  data-row={rowIndex}
+                  data-cell={cellIndex}
+                  data-name={bar.name}
+                  data-series={model.multi ? bar.series : undefined}
+                  aria-colindex={bar.categoryIndex + 1 + headerColumns}
+                  aria-label={this.getCellName(bar)}
+                  tabindex={roving === bar.index ? 0 : -1}
+                  x={bar.rect.x}
+                  y={bar.rect.y}
+                  width={Math.max(bar.rect.width, MIN_CELL_SIZE)}
+                  height={Math.max(bar.rect.height, MIN_CELL_SIZE)}
+                  onFocus={event => this.handleCellFocus(bar, event)}
+                  onBlur={event => this.handleCellBlur(event)}
+                />
+              )
+            })}
+          </g>
+        ))}
       </ChartCellGrid>
     )
   }
@@ -798,6 +947,14 @@ export class BarChart implements DsComponentInterface, ResizeObserver {
               yAxisLabel={this.yAxisLabel}
             />
             {this.renderBars(model)}
+            <ChartAxisLines
+              block="ds-bar-chart"
+              model={model}
+              xAxis={this.xAxis}
+              yAxis={this.yAxis}
+              xLineY={this.horizontal ? undefined : model.zero}
+              yLineX={this.horizontal ? model.zero : undefined}
+            />
             {this.renderHitAreas(model)}
             {this.renderGrid(model, roving)}
             {this.renderFocusRing(model)}

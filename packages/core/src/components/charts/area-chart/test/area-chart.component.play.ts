@@ -87,15 +87,15 @@ test.describe('rendering', () => {
     expect(style.stroke).toBe('none')
   })
 
-  test('fills the areas at the area opacity token', async ({ page }) => {
+  test('fills the areas opaque, at the area opacity token', async ({ page }) => {
     await page.mount(mount())
     const chart = new DsAreaChart(page.locator('ds-area-chart'))
 
     const opacity = await chart.area('Germany').evaluate(path => getComputedStyle(path).fillOpacity)
-    expect(Number(opacity)).toBeCloseTo(0.8)
+    expect(Number(opacity)).toBe(1)
   })
 
-  test('draws no line, no range band, no always-on markers and no grid lines by default', async ({ page }) => {
+  test('draws grid lines but no line, no range band and no always-on markers by default', async ({ page }) => {
     const data = [
       {
         name: 'A',
@@ -110,8 +110,8 @@ test.describe('rendering', () => {
 
     await expect(chart.areas).toHaveCount(1)
     await expect(chart.el.locator('.ds-area-chart__line, .ds-area-chart__range, .ds-area-chart__marker')).toHaveCount(0)
-    await expect(chart.gridLines).toHaveCount(0)
     await expect(chart.yTickTexts.first()).toBeVisible()
+    await expect(chart.gridLines).toHaveCount(await chart.yTickTexts.count())
   })
 
   test('show-grid-lines draws the grid lines', async ({ page }) => {
@@ -219,16 +219,16 @@ test.describe('rendering', () => {
 })
 
 test.describe('legend and colors', () => {
-  test('legend shows a filled square swatch per series, a title and sits right', async ({ page }) => {
+  test('legend shows a round swatch per series, a title and sits right', async ({ page }) => {
     await page.mount(mount('legend legend-position="right" legend-title="Country"'))
     const chart = new DsAreaChart(page.locator('ds-area-chart'))
 
     await expect(chart.legendItems).toHaveCount(3)
     await expect(chart.legendTitle).toHaveText('Country')
     await expect(chart.figure).toHaveClass(/is-legend-right/)
-    await expect(chart.el.locator('.ds-area-chart__swatch-box')).toHaveCount(3)
+    await expect(chart.el.locator('.ds-area-chart__swatch-dot')).toHaveCount(3)
     await expect(chart.el.locator('.ds-area-chart__swatch-line, .ds-area-chart__swatch-marker')).toHaveCount(0)
-    const box = (await chart.el.locator('.ds-area-chart__swatch-box').first().boundingBox())!
+    const box = (await chart.el.locator('.ds-area-chart__swatch-dot').first().boundingBox())!
     expect(box.width).toBeGreaterThan(8)
     expect(box.width).toBeCloseTo(box.height, 0)
   })
@@ -323,7 +323,7 @@ test.describe('tooltip and hover', () => {
     await expect(chart.tooltip).toContainText('Small: 400')
     await expect(chart.crosshair).toHaveCount(1)
     await expect(chart.hoverMarkers).toHaveCount(3)
-    await expect(chart.el.locator('.ds-area-chart__tooltip .ds-area-chart__swatch-box')).toHaveCount(3)
+    await expect(chart.el.locator('.ds-area-chart__tooltip .ds-area-chart__swatch-dot')).toHaveCount(3)
   })
 
   test('the point of a small series under a larger area is reachable with the pointer', async ({ page }) => {

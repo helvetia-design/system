@@ -80,23 +80,31 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   the color only. `markers` (`always` by default, `hover`, `none`) only decides where markers are
   drawn; the legend and tooltip swatches always show them.
 - **Colors.** The palette is `--_line-chart-color-1` to `-8`, with built-in fallbacks in
-  `CHART_DEFAULT_COLORS`. `schemeType` `linear` and `quantile` map the y value domain to
+  `CHART_DEFAULT_COLORS`. `scheme` also takes a preset name (`green`, `purple`, `yellow`, `red`,
+  `CHART_SCHEME_PRESETS`): the color families of the Helvetia chart guideline as fixed hex values.
+  Their light colors stay below 3:1 on white (WCAG 1.4.11), so the default palette stays the eight
+  dark colors and the docs tell consumers to pair a preset with labels, legend and data table. `schemeType` `linear` and `quantile` map the y value domain to
   `scheme.domain` (or the resolved palette). The line is one userSpaceOnUse gradient
   (`getValueColorStops`), markers use the color of their own value, and the legend and tooltip use
   the color of the series maximum. A custom color keeps a solid line.
-- **Highlight.** The active series doubles its line width and fills the area down to the plot
+- **Highlight.** The active series draws its line 1.5 times as thick and fills the area down to the plot
   bottom with its color, fading to transparent (`--line-chart-highlight-opacity`, like the
   ngx-charts line highlight). The area is decorative and has no fill in forced colors. The inactive opacity token
   `--line-chart-inactive-opacity` is `Opacity.Full` on purpose, so the highlight is the thicker
   line and nothing dims. A consumer may lower it. Then the consumer owns the contrast of the dimmed
   lines (WCAG 1.4.11, 3:1 on the chart background).
-- **Line colors.** Grid lines use `Border.Color.Grey`. The chart draws no axis lines. Reference
+- **Line colors.** The charts follow the Helvetia chart guideline: grid lines (1px), axis lines (2px,
+  `Chart.AxisLine.*`) and tick marks use `Border.Color.Primary`. Every tick label has a 4 unit tick
+  mark. `ChartAxisLines` draws the two axis lines after the data, so a bar or an area does not cover
+  them. A hidden axis loses its line and its tick marks. The series line is 3px (`Chart.Line.Width`),
+  the marker outline is half of it. Reference
   line and crosshair use `Border.Color.GreyDarker` (Global Grey.5, 4.67:1 on white). The reference label has the tick text
   color. The timeline selection border and the chart button border use `Border.Color.PrimaryActive`.
 - **Grid and legend.** Grid lines are horizontal only (`showGridLines` switches them). Legend
   entries are 24 px targets, separated by `--line-chart-legend-row-gap` (the list items are
-  `display: flex`, so the inline button adds no line-box space). The legend is a filled box, like the ngx-charts legend. It sits below by default with the entries
-  in a row. `legendPosition="right"` gives it a column of 2/12 of the host width, and the plot
+  `display: flex`, so the inline button adds no line-box space). The legend has no background and
+  its entries are stacked in a column, as in the guideline. It sits below by default.
+  `legendPosition="right"` gives it a column of 2/12 of the host width, and the plot
   shrinks by that width, also with `view`. The title is a translated "Legend" unless `legendTitle`
   is set; `legend-title=""` hides it. Long names end with an ellipsis; the button keeps the full
   name as its accessible name and `title`, and keyboard focus shows it in full.
@@ -126,8 +134,13 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
 
 ## Bar chart
 
-- **Data in.** `data` is `[{ name, value }]`, one bar per item, as a property or a JSON string.
-  `isBarItemList` checks the shape. Grouped and stacked bars do not exist.
+- **Data in.** `data` is `[{ name, value }]`, one bar per item, or `[{ name, series: [{ name, value }] }]`,
+  as a property or a JSON string. `isBarItemList` and `isBarSeriesList` check the shape. In series
+  data the outer name is the series and the inner name is the category. An item list becomes one
+  series internally and keeps one category per item, so two items with one name keep their own bar.
+- **Variant.** With series data `variant` is `grouped` (default, the bars of a category side by
+  side) or `stacked` (positive values stack up from zero, negative values down). Only the outer
+  bar of a stack gets the rounded value end.
 - **Orientation.** `orientation` is `vertical` (default) or `horizontal`. It swaps the category
   axis and the value axis. `xAxis`, `yAxis`, `xAxisLabel` and the tick props keep their screen
   meaning, so with horizontal bars the x axis is the value axis.
@@ -136,30 +149,41 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
   zero line. With data labels and a negative value, the value range starts one label in from the
   plot edge, so the label of the lowest bar does not cover its category label.
 - **Band scale.** `buildBandScale` takes a count, not names, so two bars with one name keep their
-  own band. `--bar-chart-bar-gap` is the gap. The bars fill their band, as in the pattern library.
-  `--bar-chart-bar-max-size` is unset by default; a consumer sets it to cap the thickness, and the
-  bars then stay centered in their band.
+  own band. The bars of a category take `--bar-chart-bar-ratio` of the band (two thirds, as in the
+  guideline) and stay centered. The ratio is a CSS custom property without a token, because no
+  token layer holds a unitless ratio. `--bar-chart-bar-max-size` is unset by default; a consumer
+  sets it to cap the thickness.
 - **Bar shape.** `getBarPath` rounds only the value end with `--bar-chart-bar-radius`.
-- **Colors.** One palette color per bar, in data order. `scheme` replaces the palette,
-  `customColors` wins for its name. Color is never the only cue, because the category name is on
-  the axis. Without a category axis and without a legend a development build warns.
-- **Legend.** One entry per bar with a square swatch. It sits below by default.
-- **Highlight.** The active bar gets a stroke in the tick color. Bars outside `activeEntries` are
+- **Colors.** One palette color per series, in data order, so the bars of an item list share the
+  first color. `scheme` replaces the palette. `customColors` matches the category name first, then
+  the series name, so a consumer can make one bar stand out. With series data and no legend a
+  development build warns, because the series then differ by color only.
+- **Data labels.** The label sits inside the bar at its value end, bold, and rotated in vertical
+  bars. `pickTextTone` (`chart.contrast`) picks white or navy, whichever reaches 4.5:1 on the
+  resolved fill. A label that does not fit, or whose bar fill gives neither tone 4.5:1, sits past
+  the bar end. The layout reserves room at the plot edge only for labels that end up outside.
+- **Legend.** One entry per series with a round dot swatch. An item list has one series and no
+  legend entries. It sits below by default.
+- **Highlight.** The active bar gets a stroke in the tick color. With series data the highlight is
+  per series: every bar of the active series is active. Bars outside `activeEntries` are
   inactive. The stroke exists only on the active bar, because a transparent stroke would enlarge
   the bounding box of every bar.
-- **Pointer target.** The whole band is the target, at least 24 units wide, so a short bar is as
-  easy to hit as a long one. The targets of bands thinner than 24 units overlap, so the component
-  picks the bar whose band center is nearest to the pointer (`getNearestBarIndex`).
-- **Accessibility.** The bars are an ARIA `grid` with one row and one `gridcell` per bar. Arrow
-  keys move to the next or previous bar in both orientations, Home and End jump, PageUp and
-  PageDown move ten bars. The focus ring is two rects (ring and halo) around the bar.
+- **Pointer target.** The whole category band is the target, at least 24 units wide, so a short bar
+  is as easy to hit as a long one. `getBarAt` picks the bar inside the band from the pointer
+  position: the nearest bar of a group, or the segment of a stack under the pointer. Known gap:
+  the bars of a group with many series on a narrow chart are thinner than 24 units (WCAG 2.5.8).
+  The keyboard and the data table reach every bar.
+- **Accessibility.** The bars are an ARIA `grid` with one row per series and one `gridcell` per bar.
+  With series data each row has a `rowheader` with the series name. ArrowLeft and ArrowRight move to the next or previous bar of the series, ArrowUp and ArrowDown
+  change the series (`getNearestBarCell` keeps the category when a series has no value there). Home and End jump,
+  PageUp and PageDown move ten bars. The focus ring is two rects (ring and halo) around the bar.
 - **Budget.** The chart warns above 50 bars. The number is an assumption, not a
   measurement.
 
 ## Area chart
 
 - **Data in.** The data shape and nearly all props and events of `ds-line-chart`. The API delta:
-  `showGridLines` defaults to `false`, `markers` is `hover` (default) or `none`, `rangeFillOpacity`
+  `markers` is `hover` (default) or `none`, `rangeFillOpacity`
   does not exist, and `min` and `max` of a point are ignored (the model drops them, so they reach
   neither the y domain nor the texts). `baseValue`, `gradient`, `showXAxisLabel`, `showYAxisLabel`
   and `showRefLines` of ngx-charts are not taken: a label shows when it is set, reference lines
@@ -171,14 +195,15 @@ modules and Stencil SVG is [ADR 0057](../../../../../docs/adr/0057-charts-use-d3
 - **Draw order.** Data order, later series on top. The chart does not reorder by size. A small
   series drawn before a larger one is nearly hidden, so the docs say to put the largest series
   first. Stacked and normalized areas do not exist.
-- **Opacity.** `--area-chart-area-opacity` (`Chart.Area.Opacity`, 0.8) is applied as
-  `fill-opacity`, so the focus ring is not dimmed. The active series is fully opaque. Inactive
-  series multiply the area opacity by `--area-chart-inactive-opacity`, which is 1 by default, so
-  the highlight is 0.8 against 1 and nothing dims further. A consumer who lowers it owns the
+- **Opacity.** The areas are opaque, as in the guideline: `--area-chart-area-opacity`
+  (`Chart.Area.Opacity`, 1) is applied as `fill-opacity`, so the focus ring is not dimmed. An area
+  in front hides the ones behind it where they overlap. The active series gets an outline in the
+  tick color (`--area-chart-active-line-width`). Inactive series multiply the area opacity by
+  `--area-chart-inactive-opacity`, which is 1 by default, so nothing dims. A consumer who lowers it owns the
   contrast of the dimmed areas (WCAG 1.4.11).
 - **Colors.** The palette, `scheme`, `customColors` and `schemeType` work as in the line chart.
   With `linear` or `quantile` the area is filled with the vertical value gradient.
-- **Legend and tooltip** use the filled box swatch of the bar chart. Hover markers use the series
+- **Legend and tooltip** use the round dot swatch of the bar chart. Hover markers use the series
   marker shape.
 - **Pointer.** The hit test looks at every series in the hovered column, also one under a larger
   area, so the point of a small series stays reachable.

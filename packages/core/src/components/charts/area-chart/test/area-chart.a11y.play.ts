@@ -966,9 +966,7 @@ test.describe('color, contrast and forced colors', () => {
     await chart.legendItem('Revenue').hover()
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
     const background = await systemColor(page, 'Canvas')
-    await expect
-      .poll(() => chart.area('Costs').evaluate(path => Number(getComputedStyle(path).fillOpacity)))
-      .toBeCloseTo(0.8)
+    await expect.poll(() => chart.area('Costs').evaluate(path => Number(getComputedStyle(path).fillOpacity))).toBe(1)
     const [ratio] = await areaContrasts(chart.area('Costs'), background)
     test.info().annotations.push({
       type: 'contrast',
@@ -984,7 +982,7 @@ test.describe('color, contrast and forced colors', () => {
     await expect(chart.seriesGroup('Costs')).toHaveClass(/is-inactive/)
     await expect
       .poll(() => chart.area('Costs').evaluate(path => Number(getComputedStyle(path).fillOpacity)))
-      .toBeCloseTo(0.32)
+      .toBeCloseTo(0.4)
   })
 
   test('forced colors: areas keep a fill and get a CanvasText outline', async ({ page }) => {

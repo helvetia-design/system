@@ -324,7 +324,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   readonly maxYAxisTickLength: number = 16
 
   /**
-   * Rotates x tick labels by 30 degrees when they overlap.
+   * Turns x tick labels upright when they overlap. They then read from bottom to top.
    */
   @Prop()
   @Type('boolean')
@@ -372,7 +372,7 @@ export class LineChart implements DsComponentInterface, ResizeObserver {
   }
 
   /**
-   * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
+   * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table. Markers and dashes stay.
    */
   @Prop()
   readonly scheme?: ChartColorScheme | string

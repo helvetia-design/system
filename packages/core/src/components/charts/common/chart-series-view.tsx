@@ -4,7 +4,7 @@ import { fillTemplate } from './chart.i18n'
 import { SERIES_POINT_RADIUS, SERIES_TIMELINE_HIT_SIZE, type SeriesChartController } from './chart.series-controller'
 import { formatTimelineValue, type SeriesTextContext } from './chart.series-text'
 import type { SeriesModel } from './chart.series-model'
-import { ChartAxes } from './chart-axes'
+import { ChartAxes, ChartAxisLines } from './chart-axes'
 import { ChartSeriesFocusRing, ChartSeriesGrid, getSeriesRoving, type SeriesRoving } from './chart-series-grid'
 import {
   ChartHitArea,
@@ -27,6 +27,8 @@ export interface ChartSeriesViewProps {
   renderSeries: (index: number) => VNode | (VNode | false)[]
   /** Drawn above the reference lines and below the hover markers, for example markers on every point. */
   overlay?: VNode
+  /** Position of the x axis line, when it is not the plot bottom. */
+  xLineY?: number
 }
 
 /** The paint of a series: the value gradient, or the series color when the series keeps a solid color. */
@@ -123,6 +125,7 @@ export const ChartSeriesView: FunctionalComponent<ChartSeriesViewProps> = ({
   defs,
   renderSeries,
   overlay,
+  xLineY,
 }) => {
   const { block, host, tooltipId } = chart
   const text = chart.getTextContext(model)
@@ -182,6 +185,7 @@ export const ChartSeriesView: FunctionalComponent<ChartSeriesViewProps> = ({
             </g>
           ))}
         </g>
+        <ChartAxisLines block={block} model={model} xAxis={host.xAxis} yAxis={host.yAxis} xLineY={xLineY} />
         <ChartReferenceLines
           block={block}
           model={model}

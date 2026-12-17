@@ -163,7 +163,7 @@ export const getXTickHeight = (
 ): number => {
   if (!input.show) return 0
   const labels = layout.angle
-    ? Math.max(0, ...layout.labels.map(input.measure)) * Math.sin(Math.PI / 6) + input.fontSize
+    ? Math.max(0, ...layout.labels.map(input.measure))
     : Math.max(...layout.lines.map(lines => lines.length), 1) * input.lineHeight
   return TICK_MARK + CHART_TICK_GAP + labels
 }

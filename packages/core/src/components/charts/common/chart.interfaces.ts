@@ -35,6 +35,11 @@ export interface ChartBarItem {
   value: number
 }
 
+export interface ChartBarSeries {
+  name: string
+  series: ChartBarItem[]
+}
+
 export interface ChartSeries {
   name: string
   series: ChartDataItem[]

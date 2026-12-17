@@ -13,7 +13,7 @@
  * @prop --line-chart-color-6: Sixth categorical series color.
  * @prop --line-chart-color-7: Seventh categorical series color.
  * @prop --line-chart-color-8: Eighth categorical series color.
- * @prop --line-chart-line-width: Stroke width of the series lines and markers.
+ * @prop --line-chart-line-width: Stroke width of the series lines. Markers use half of it.
  * @prop --line-chart-inactive-opacity: Opacity of series that are not highlighted while another one is.
  * @prop --line-chart-range-opacity: Fill opacity of the min/max range band.
  * @prop --line-chart-highlight-opacity: Opacity of the fading area under the highlighted series.
@@ -21,6 +21,8 @@
  * @prop --line-chart-guide-line-width: Stroke width of the crosshair, reference lines and timeline.
  * @prop --line-chart-grid-line-color: Color of the grid lines.
  * @prop --line-chart-grid-line-width: Width of the grid lines.
+ * @prop --line-chart-axis-line-color: Color of the two axis lines.
+ * @prop --line-chart-axis-line-width: Width of the two axis lines.
  * @prop --line-chart-tick-font-family: Font family of the tick labels.
  * @prop --line-chart-tick-font-size: Font size of the tick labels.
  * @prop --line-chart-tick-font-weight: Font weight of the tick labels.
@@ -61,10 +63,6 @@
  * @prop --line-chart-legend-item-letter-spacing: Letter spacing of the legend entries.
  * @prop --line-chart-legend-item-text-decoration: Text decoration of the legend entries.
  * @prop --line-chart-legend-item-text-transform: Text transform of the legend entries.
- * @prop --line-chart-legend-bg: Background color of the legend box.
- * @prop --line-chart-legend-padding-x: Horizontal padding of the legend box.
- * @prop --line-chart-legend-padding-y: Vertical padding of the legend box.
- * @prop --line-chart-legend-radius: Corner radius of the legend box.
  * @prop --line-chart-gap: Gap between the plot and the legend, and below the header.
  * @prop --line-chart-heading-font-family: Font family of the heading.
  * @prop --line-chart-heading-font-size: Font size of the heading.

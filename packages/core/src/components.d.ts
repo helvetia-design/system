@@ -15,7 +15,7 @@ import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./co
 import { AreaChartCurve, AreaChartLegendPosition, AreaChartMarkers, AreaChartScaleType, AreaChartSchemeType, AreaChartSeries } from "./components/charts/area-chart/area-chart.interfaces";
 import { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 import { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
-import { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartTickFormatter, BarChartTooltipContext } from "./components/charts/bar-chart/bar-chart.interfaces";
+import { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartSeries, BarChartTickFormatter, BarChartTooltipContext, BarChartVariant } from "./components/charts/bar-chart/bar-chart.interfaces";
 import { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 import { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 import { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
@@ -71,7 +71,7 @@ export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./co
 export { AreaChartCurve, AreaChartLegendPosition, AreaChartMarkers, AreaChartScaleType, AreaChartSchemeType, AreaChartSeries } from "./components/charts/area-chart/area-chart.interfaces";
 export { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 export { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
-export { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartTickFormatter, BarChartTooltipContext } from "./components/charts/bar-chart/bar-chart.interfaces";
+export { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartSeries, BarChartTickFormatter, BarChartTooltipContext, BarChartVariant } from "./components/charts/bar-chart/bar-chart.interfaces";
 export { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 export { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 export { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
@@ -431,7 +431,7 @@ export namespace Components {
          */
         "referenceLines"?: ChartReferenceLine[] | string;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks": boolean;
@@ -441,7 +441,7 @@ export namespace Components {
          */
         "roundDomains": boolean | 'y';
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
          */
         "scheme"?: ChartColorScheme | string;
         /**
@@ -460,7 +460,7 @@ export namespace Components {
         "showDataTable": boolean;
         /**
           * Draws horizontal grid lines at the y axis ticks.
-          * @default false
+          * @default true
          */
         "showGridLines": boolean;
         /**
@@ -601,12 +601,12 @@ export namespace Components {
         "value"?: number | string;
     }
     /**
-     * Bar chart compares the values of categories as bars, upright or lying.
+     * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
      * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
      */
     interface DsBarChart {
         /**
-          * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
+          * Bars to highlight from outside, as a list or a JSON string. With series data the name is a series name, else a category name. Hover and keyboard focus highlight more bars and never drop these.
           * @default []
          */
         "activeEntries": BarChartActiveEntry[] | string;
@@ -617,16 +617,16 @@ export namespace Components {
         "animations": boolean;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Color per bar name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+          * Color per category name or series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A category name wins over a series name, so one bar can stand out. A function is a JS property only.
          */
         "customColors"?: BarChartCustomColor[] | string | ((name: string) => string);
         /**
-          * The data as a list of `{ name, value }` items, or as a JSON string when set through an attribute. Each item is one bar.
+          * The data, or its JSON string when set through an attribute. A list of `{ name, value }` items draws one bar per item. A list of `{ name, series: [{ name, value }] }` draws one bar per series in every category, arranged by `variant`.
           * @default []
          */
-        "data": BarChartItem[] | string;
+        "data": BarChartItem[] | BarChartSeries[] | string;
         /**
-          * Formats the value at the end of each bar. JS property only.
+          * Formats the value label of each bar. JS property only.
          */
         "dataLabelFormatting"?: (value: number) => string;
         /**
@@ -640,7 +640,7 @@ export namespace Components {
          */
         "headingLevel": HeadingTag;
         /**
-          * Shows the legend with one entry per bar.
+          * Shows the legend with one entry per series. A plain item list has no series, so it has no legend.
           * @default false
          */
         "legend": boolean;
@@ -669,7 +669,7 @@ export namespace Components {
          */
         "orientation": BarChartOrientation;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks": boolean;
@@ -683,11 +683,11 @@ export namespace Components {
          */
         "scaleMax"?: number;
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
          */
         "scheme"?: BarChartColorScheme | string;
         /**
-          * Shows the value at the end of each bar.
+          * Shows the value inside each bar, at its value end. A value that does not fit, or that has too little contrast on the bar color, sits past the bar end. In a stack it is left out.
           * @default false
          */
         "showDataLabel": boolean;
@@ -698,7 +698,7 @@ export namespace Components {
         "showDataTable": boolean;
         /**
           * Draws grid lines at the ticks of the value axis. They need that axis to be shown.
-          * @default false
+          * @default true
          */
         "showGridLines": boolean;
         /**
@@ -725,6 +725,11 @@ export namespace Components {
           * @default true
          */
         "trimYAxisTicks": boolean;
+        /**
+          * How the bars of one category are arranged with series data: side by side (`grouped`) or on top of each other (`stacked`). A plain item list ignores it.
+          * @default 'grouped'
+         */
+        "variant": BarChartVariant;
         /**
           * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
          */
@@ -2549,7 +2554,7 @@ export namespace Components {
          */
         "referenceLines"?: ChartReferenceLine[] | string;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks": boolean;
@@ -2559,7 +2564,7 @@ export namespace Components {
          */
         "roundDomains": boolean | 'y';
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table. Markers and dashes stay.
          */
         "scheme"?: ChartColorScheme | string;
         /**
@@ -5023,7 +5028,7 @@ declare global {
         "dsDeactivate": BarChartActivateDetail;
     }
     /**
-     * Bar chart compares the values of categories as bars, upright or lying.
+     * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
      * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
      */
     interface HTMLDsBarChartElement extends Components.DsBarChart, HTMLStencilElement {
@@ -6656,7 +6661,7 @@ declare namespace LocalJSX {
          */
         "referenceLines"?: ChartReferenceLine[] | string;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks"?: boolean;
@@ -6666,7 +6671,7 @@ declare namespace LocalJSX {
          */
         "roundDomains"?: boolean | 'y';
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
          */
         "scheme"?: ChartColorScheme | string;
         /**
@@ -6685,7 +6690,7 @@ declare namespace LocalJSX {
         "showDataTable"?: boolean;
         /**
           * Draws horizontal grid lines at the y axis ticks.
-          * @default false
+          * @default true
          */
         "showGridLines"?: boolean;
         /**
@@ -6825,12 +6830,12 @@ declare namespace LocalJSX {
         "value"?: number | string;
     }
     /**
-     * Bar chart compares the values of categories as bars, upright or lying.
+     * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
      * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
      */
     interface DsBarChart {
         /**
-          * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
+          * Bars to highlight from outside, as a list or a JSON string. With series data the name is a series name, else a category name. Hover and keyboard focus highlight more bars and never drop these.
           * @default []
          */
         "activeEntries"?: BarChartActiveEntry[] | string;
@@ -6840,16 +6845,16 @@ declare namespace LocalJSX {
          */
         "animations"?: boolean;
         /**
-          * Color per bar name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+          * Color per category name or series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A category name wins over a series name, so one bar can stand out. A function is a JS property only.
          */
         "customColors"?: BarChartCustomColor[] | string | ((name: string) => string);
         /**
-          * The data as a list of `{ name, value }` items, or as a JSON string when set through an attribute. Each item is one bar.
+          * The data, or its JSON string when set through an attribute. A list of `{ name, value }` items draws one bar per item. A list of `{ name, series: [{ name, value }] }` draws one bar per series in every category, arranged by `variant`.
           * @default []
          */
-        "data"?: BarChartItem[] | string;
+        "data"?: BarChartItem[] | BarChartSeries[] | string;
         /**
-          * Formats the value at the end of each bar. JS property only.
+          * Formats the value label of each bar. JS property only.
          */
         "dataLabelFormatting"?: (value: number) => string;
         /**
@@ -6863,7 +6868,7 @@ declare namespace LocalJSX {
          */
         "headingLevel"?: HeadingTag;
         /**
-          * Shows the legend with one entry per bar.
+          * Shows the legend with one entry per series. A plain item list has no series, so it has no legend.
           * @default false
          */
         "legend"?: boolean;
@@ -6904,7 +6909,7 @@ declare namespace LocalJSX {
          */
         "orientation"?: BarChartOrientation;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks"?: boolean;
@@ -6918,11 +6923,11 @@ declare namespace LocalJSX {
          */
         "scaleMax"?: number;
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
          */
         "scheme"?: BarChartColorScheme | string;
         /**
-          * Shows the value at the end of each bar.
+          * Shows the value inside each bar, at its value end. A value that does not fit, or that has too little contrast on the bar color, sits past the bar end. In a stack it is left out.
           * @default false
          */
         "showDataLabel"?: boolean;
@@ -6933,7 +6938,7 @@ declare namespace LocalJSX {
         "showDataTable"?: boolean;
         /**
           * Draws grid lines at the ticks of the value axis. They need that axis to be shown.
-          * @default false
+          * @default true
          */
         "showGridLines"?: boolean;
         /**
@@ -6960,6 +6965,11 @@ declare namespace LocalJSX {
           * @default true
          */
         "trimYAxisTicks"?: boolean;
+        /**
+          * How the bars of one category are arranged with series data: side by side (`grouped`) or on top of each other (`stacked`). A plain item list ignores it.
+          * @default 'grouped'
+         */
+        "variant"?: BarChartVariant;
         /**
           * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
          */
@@ -8936,7 +8946,7 @@ declare namespace LocalJSX {
          */
         "referenceLines"?: ChartReferenceLine[] | string;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks"?: boolean;
@@ -8946,7 +8956,7 @@ declare namespace LocalJSX {
          */
         "roundDomains"?: boolean | 'y';
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table. Markers and dashes stay.
          */
         "scheme"?: ChartColorScheme | string;
         /**
@@ -11389,7 +11399,8 @@ declare namespace LocalJSX {
         "heading": string;
         "headingLevel": HeadingTag;
         "subheading": string;
-        "data": BarChartItem[] | string;
+        "data": BarChartItem[] | BarChartSeries[] | string;
+        "variant": BarChartVariant;
         "orientation": BarChartOrientation;
         "view": [number, number] | string;
         "legend": boolean;
@@ -12347,7 +12358,7 @@ declare module "@stencil/core" {
              */
             "ds-badge": LocalJSX.IntrinsicElements["ds-badge"] & JSXBase.HTMLAttributes<HTMLDsBadgeElement>;
             /**
-             * Bar chart compares the values of categories as bars, upright or lying.
+             * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
              * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
              */
             "ds-bar-chart": LocalJSX.IntrinsicElements["ds-bar-chart"] & JSXBase.HTMLAttributes<HTMLDsBarChartElement>;

@@ -7,7 +7,21 @@ const ITEMS = [
   { name: 'France', value: 65 },
 ]
 
-const MANY = Array.from({ length: 9 }, (_, index) => ({ name: `Region ${index + 1}`, value: 10 + index * 7 }))
+const SERIES = ITEMS.map(item => ({
+  name: item.name,
+  series: [
+    { name: '2020', value: item.value },
+    { name: '2021', value: item.value + 10 },
+  ],
+}))
+
+const MANY_SERIES = Array.from({ length: 9 }, (_, index) => ({
+  name: `Region ${index + 1}`,
+  series: [
+    { name: '2020', value: 10 + index * 7 },
+    { name: '2021', value: 12 + index * 7 },
+  ],
+}))
 
 const mount = (attributes: string, items: unknown = ITEMS, width = '600px') =>
   `<div style="width: ${width}"><ds-bar-chart ${attributes} style="--bar-chart-height: 360px" data='${JSON.stringify(items)}'></ds-bar-chart></div>`
@@ -45,7 +59,7 @@ test.describe('axe scans', () => {
   })
 
   test('legend with title and legend position right', async ({ page, a11y }) => {
-    await page.mount(mount('aria-label="Population" legend legend-title="Country" legend-position="right"'))
+    await page.mount(mount('aria-label="Population" legend legend-title="Country" legend-position="right"', SERIES))
     await a11y('ds-bar-chart')
   })
 
@@ -60,8 +74,8 @@ test.describe('axe scans', () => {
     await a11y('ds-bar-chart')
   })
 
-  test('nine bars with legend', async ({ page, a11y }) => {
-    await page.mount(mount('aria-label="Regions" legend', MANY))
+  test('nine series with legend', async ({ page, a11y }) => {
+    await page.mount(mount('aria-label="Regions" legend', MANY_SERIES))
     await a11y('ds-bar-chart')
   })
 
@@ -183,8 +197,8 @@ test.describe('semantics and ARIA', () => {
     await expect(chart.summary).toHaveText('No data')
   })
 
-  test('the legend is a named list of native buttons with the category name as text', async ({ page }) => {
-    await page.mount(mount('aria-label="Population" legend legend-title="Country"'))
+  test('the legend is a named list of native buttons with the series name as text', async ({ page }) => {
+    await page.mount(mount('aria-label="Population" legend legend-title="Country"', SERIES))
     const chart = chartOf(page)
     await expect(chart.legendList).toHaveAttribute('aria-label', 'Country')
     await expect(chart.legendItems).toHaveCount(3)
@@ -321,7 +335,7 @@ test.describe('keyboard', () => {
   })
 
   test('legend entries and the table toggle work with Enter and Space', async ({ page }) => {
-    await page.mount(mount('aria-label="Population" legend'))
+    await page.mount(mount('aria-label="Population" legend', SERIES))
     const chart = chartOf(page)
     const select = await chart.el.spyOnEvent('dsSelect')
     await chart.legendItem('USA').focus()
@@ -358,7 +372,12 @@ test.describe('focus visibility', () => {
     await page.keyboard.press('ArrowRight')
     await expect.poll(async () => (await chart.focusRing.boundingBox())!.x).toBeGreaterThan(first.x)
     const ring = (await chart.focusRing.boundingBox())!
-    const bar = (await chart.bar('USA').boundingBox())!
+    // The fill box: Chrome adds the miter limit of the active outline to the bounding box of a stroked path.
+    const bar = await chart.bar('USA').evaluate((el: SVGPathElement) => {
+      const box = el.getBBox()
+      const matrix = el.getScreenCTM()!
+      return { x: matrix.e + box.x * matrix.a, y: matrix.f + box.y * matrix.d, width: box.width * matrix.a }
+    })
     expect(ring.x).toBeLessThan(bar.x)
     expect(ring.x + ring.width).toBeGreaterThan(bar.x + bar.width)
     expect(ring.y).toBeLessThan(bar.y)
@@ -398,7 +417,7 @@ test.describe('focus visibility', () => {
 
   test('legend entries and the toggle show a visible focus indicator, also in forced colors', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' })
-    await page.mount(mount('aria-label="Population" legend'))
+    await page.mount(mount('aria-label="Population" legend', SERIES))
     const chart = chartOf(page)
     for (const locator of [chart.legendItem('USA'), chart.tableToggle]) {
       await locator.focus()
@@ -485,7 +504,7 @@ test.describe('target size (2.5.8)', () => {
   })
 
   test('legend entries, also at 320px', async ({ page }) => {
-    await page.mount(mount('aria-label="Regions" legend', MANY, '320px'))
+    await page.mount(mount('aria-label="Regions" legend', MANY_SERIES, '320px'))
     const chart = chartOf(page)
     for (let index = 1; index <= 9; index++) await expectMinTargetSize(chart.legendItem(`Region ${index}`).first())
   })

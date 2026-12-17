@@ -116,10 +116,10 @@ export const AxisLabels = Story({
 })
 AxisLabels.storyName = '🧩 Axis labels'
 
-export const GridLines = Story({
-  args: { showGridLines: true },
+export const WithoutGridLines = Story({
+  args: { showGridLines: false },
 })
-GridLines.storyName = '🧩 Grid lines'
+WithoutGridLines.storyName = '🧩 Without grid lines'
 
 export const NegativeValues = Story({
   args: {
@@ -227,3 +227,11 @@ export const CustomScheme = Story({
   },
 })
 CustomScheme.storyName = '🧩 Custom scheme'
+
+export const SchemePreset = Story({
+  args: {
+    ariaLabel: 'Premium income per line of business in CHF million with the purple scheme',
+    scheme: 'purple',
+  },
+})
+SchemePreset.storyName = '🧩 Scheme preset purple'

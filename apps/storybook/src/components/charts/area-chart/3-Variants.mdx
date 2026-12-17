@@ -60,11 +60,11 @@ A set `xAxisLabel` or `yAxisLabel` shows when its axis is on. Both axes are on b
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={AreaChartStories.GridLines}></StoryHeading>
+<StoryHeading of={AreaChartStories.WithoutGridLines}></StoryHeading>
 
-`showGridLines` draws horizontal grid lines at the y axis ticks. They are off by default.
+Grid lines are on by default. They are horizontal lines at the y axis ticks, behind the areas. `showGridLines="false"` turns them off, and the axis lines and tick marks stay.
 
-<CanvasWithCodePen of={AreaChartStories.GridLines} sourceState="shown" />
+<CanvasWithCodePen of={AreaChartStories.WithoutGridLines} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
@@ -161,6 +161,14 @@ The default palette has eight colors. After eight series the colors repeat. See 
 `scheme` with a `domain` list replaces the palette.
 
 <CanvasWithCodePen of={AreaChartStories.CustomScheme} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.SchemePreset}></StoryHeading>
+
+`scheme` also takes a preset name: `green`, `purple`, `yellow` or `red`. The presets contain light colors that stay below 3:1 contrast against a white surface (WCAG 1.4.11). Pair a preset with the legend and the data table. The areas are opaque, so a series in front hides the ones behind it. Put the largest series first. An unknown name keeps the default palette.
+
+<CanvasWithCodePen of={AreaChartStories.SchemePreset} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 

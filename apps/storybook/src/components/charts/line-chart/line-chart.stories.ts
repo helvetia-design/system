@@ -203,3 +203,11 @@ export const CustomScheme = Story({
   },
 })
 CustomScheme.storyName = '🧩 Custom scheme'
+
+export const SchemePreset = Story({
+  args: {
+    ariaLabel: 'Premium income per line of business in CHF million with the red scheme',
+    scheme: 'red',
+  },
+})
+SchemePreset.storyName = '🧩 Scheme preset red'

@@ -19,6 +19,20 @@ export const CHART_DEFAULT_COLORS = [
   '#ff596f',
 ] as const
 
+/** Color families of the Helvetia chart guideline. The light colors stay below 3:1 against a white surface. */
+export const CHART_SCHEME_NAMES = ['green', 'purple', 'yellow', 'red'] as const
+export type ChartSchemeName = (typeof CHART_SCHEME_NAMES)[number]
+
+export const CHART_SCHEME_PRESETS: Record<ChartSchemeName, ChartColorScheme> = {
+  green: { domain: ['#1b5951', '#94e3d4', '#00b28f', '#21d9ac'] },
+  purple: { domain: ['#6c2273', '#b8b2ff', '#9f52cc', '#be82fa'] },
+  yellow: { domain: ['#fa9319', '#fae052', '#b24a00', '#ffbe19'] },
+  red: { domain: ['#99172d', '#ffaca6', '#d9304c', '#ff596f'] },
+}
+
+export const isSchemeName = (value: unknown): value is ChartSchemeName =>
+  CHART_SCHEME_NAMES.includes(value as ChartSchemeName)
+
 export interface ChartSeriesStyle {
   marker: ChartMarker
   markerFilled: boolean

@@ -51,7 +51,7 @@ Function props have no attribute form and are set through JavaScript: `tooltipFo
 
 ### Overlap
 
-The areas overlap in data order. The last series draws on top of the earlier ones. The chart does not stack series. Put the largest series first, or a smaller series behind a larger one is nearly hidden. See Usage.
+The areas overlap in data order. The last series draws on top of the earlier ones. The areas are opaque by default, so an area in front hides the ones behind it where they overlap. The chart does not stack series. Order the series so the smallest is drawn last, lower `--area-chart-area-opacity`, or use `ds-line-chart` when the series cross. See Usage.
 
 ### Baseline
 

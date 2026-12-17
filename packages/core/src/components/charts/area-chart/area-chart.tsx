@@ -59,7 +59,7 @@ export class AreaChart implements DsComponentInterface, ResizeObserver {
   private chart = new SeriesChartController<AreaModel>(this, {
     name: 'area-chart',
     fallbackName: 'areaChartFallbackName',
-    swatchKind: 'box',
+    swatchKind: 'dot',
     build: buildAreaChartModel,
     summaryTemplate: getAreaSummaryTemplate,
   })
@@ -248,7 +248,7 @@ export class AreaChart implements DsComponentInterface, ResizeObserver {
    */
   @Prop()
   @Type('boolean')
-  readonly showGridLines: boolean = false
+  readonly showGridLines: boolean = true
 
   /**
    * Fits the y domain to the data instead of including zero. The areas then grow from the plot edge nearer
@@ -319,7 +319,7 @@ export class AreaChart implements DsComponentInterface, ResizeObserver {
   readonly maxYAxisTickLength: number = 16
 
   /**
-   * Rotates x tick labels by 30 degrees when they overlap.
+   * Turns x tick labels upright when they overlap. They then read from bottom to top.
    */
   @Prop()
   @Type('boolean')
@@ -367,7 +367,7 @@ export class AreaChart implements DsComponentInterface, ResizeObserver {
   }
 
   /**
-   * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+   * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
    */
   @Prop()
   readonly scheme?: ChartColorScheme | string
@@ -563,6 +563,7 @@ export class AreaChart implements DsComponentInterface, ResizeObserver {
         <ChartSeriesView
           chart={this.chart}
           model={model}
+          xLineY={model.baseline}
           renderSeries={index => (
             <path
               key="area"

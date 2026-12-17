@@ -136,9 +136,9 @@ describe('axis layout helpers', () => {
     expect(getXTickHeight(flat, { show: true, fontSize: 10, lineHeight: 12, measure })).toBe(
       TICK_MARK + CHART_TICK_GAP + 24,
     )
-    const rotated = { labels: ['ABCD'], lines: [['ABCD']], angle: -30 as const }
-    expect(getXTickHeight(rotated, { show: true, fontSize: 10, lineHeight: 12, measure })).toBeCloseTo(
-      TICK_MARK + CHART_TICK_GAP + 20 * 0.5 + 10,
+    const rotated = { labels: ['ABCD'], lines: [['ABCD']], angle: -90 as const }
+    expect(getXTickHeight(rotated, { show: true, fontSize: 10, lineHeight: 12, measure })).toBe(
+      TICK_MARK + CHART_TICK_GAP + 20,
     )
     expect(getXTickHeight(flat, { show: false, fontSize: 10, lineHeight: 12, measure })).toBe(0)
   })

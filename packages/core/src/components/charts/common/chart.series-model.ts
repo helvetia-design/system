@@ -20,7 +20,14 @@ import {
   getValueColorStops,
 } from './chart.colors'
 import { createXLabelFormatter, type TryFormat } from './chart.format'
-import { getTickCount, getTickStep, getTickValues, layoutXTicks, type TextMeasurer } from './chart.ticks'
+import {
+  getTickCount,
+  getTickStep,
+  getTickValues,
+  layoutXTicks,
+  type ChartTickAngle,
+  type TextMeasurer,
+} from './chart.ticks'
 import { CHART_MARGIN, computeLayout, TIMELINE_PADDING } from './chart.layout'
 import {
   buildValueAxis,
@@ -44,6 +51,9 @@ import type {
   ChartXValue,
   ChartYFormatter,
 } from './chart.interfaces'
+
+// ds-token-check: intentional — dash lengths in SVG user units, sized for the 3px series line
+const DASH_UNIT = 3
 
 export interface ModelItem extends ChartDataItem {
   /** The x value as the consumer passed it, before a time scale parsed it. */
@@ -101,7 +111,7 @@ export interface SeriesModel {
   plotLeft: number
   plotTop: number
   xTicks: { x: number; lines: string[] }[]
-  xAngle: 0 | -30
+  xAngle: ChartTickAngle
   yTicks: { y: number; label: string }[]
   xLabelY: number
   yLabelX: number
@@ -299,7 +309,10 @@ export const buildSeriesModel = (input: SeriesModelInput, timelinePath: Timeline
     ? getTickValues<ChartXValue>(
         xScale as { domain(): ChartXValue[]; ticks?(count?: number): ChartXValue[] },
         input.xTicks?.map(tick => toXValue(tick, scaleType)),
-        getTickCount('x', plotWidth),
+        // Upright labels need one line of width each, so an ordinal axis that may rotate keeps more of them.
+        scaleType === 'ordinal' && input.rotateXAxisTicks
+          ? Math.max(2, Math.floor(plotWidth / (fontSize * 2)))
+          : getTickCount('x', plotWidth),
       )
     : []
   const numericTicks = xTickValues.map(xNumber)
@@ -403,7 +416,7 @@ export const buildSeriesModel = (input: SeriesModelInput, timelinePath: Timeline
       }),
       marker: style.marker,
       markerFilled: style.markerFilled,
-      dashArray: getDashArray(style.dash, 2),
+      dashArray: getDashArray(style.dash, DASH_UNIT),
     }
   })
 

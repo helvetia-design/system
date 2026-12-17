@@ -19,6 +19,8 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-inactive-opacity, var(--ds-chart-inactive-opacity));
   @include vars.local(#{$name}-grid-line-color, var(--ds-chart-grid-line-color));
   @include vars.local(#{$name}-grid-line-width, var(--ds-chart-grid-line-width));
+  @include vars.local(#{$name}-axis-line-color, var(--ds-chart-axis-line-color));
+  @include vars.local(#{$name}-axis-line-width, var(--ds-chart-axis-line-width));
   @include typo.local(#{$name}-tick, 'chart-tick-typo');
   @include vars.local(#{$name}-tick-color, var(--ds-chart-tick-color-text));
   @include typo.local(#{$name}-axis-label, 'chart-axis-label-typo');
@@ -29,10 +31,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-legend-row-gap, var(--ds-chart-legend-row-gap));
   @include typo.local(#{$name}-legend-title, 'chart-legend-title-typo');
   @include typo.local(#{$name}-legend-item, 'chart-legend-item-typo');
-  @include vars.local(#{$name}-legend-bg, var(--ds-chart-legend-color-background));
-  @include vars.local(#{$name}-legend-padding-x, var(--ds-chart-legend-padding-x));
-  @include vars.local(#{$name}-legend-padding-y, var(--ds-chart-legend-padding-y));
-  @include vars.local(#{$name}-legend-radius, var(--ds-chart-legend-radius));
   @include vars.local(#{$name}-gap, var(--ds-chart-gap));
   @include typo.local(#{$name}-heading, 'chart-heading-typo');
   @include vars.local(#{$name}-heading-color, var(--ds-chart-heading-color-text));
@@ -220,6 +218,18 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     stroke-width: var(--_#{$name}-grid-line-width);
   }
 
+  #{$root}__tick-mark {
+    stroke: var(--_#{$name}-grid-line-color);
+    stroke-width: var(--_#{$name}-grid-line-width);
+  }
+
+  #{$root}__axis-line {
+    stroke: var(--_#{$name}-axis-line-color);
+    stroke-width: var(--_#{$name}-axis-line-width);
+    stroke-linecap: square;
+    pointer-events: none;
+  }
+
   #{$root}__tick-text {
     @include typo.apply(#{$name}-tick);
     font-variant-numeric: tabular-nums;
@@ -242,10 +252,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     flex-direction: column;
     gap: var(--_#{$name}-legend-gap);
     box-sizing: border-box;
-    padding: var(--_#{$name}-legend-padding-y) var(--_#{$name}-legend-padding-x);
     color: var(--_#{$name}-legend-color);
-    background-color: var(--_#{$name}-legend-bg);
-    border-radius: var(--_#{$name}-legend-radius);
   }
 
   #{$root}__legend-title {
@@ -295,11 +302,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   #{$root}__legend-item:focus-visible span {
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-
-  #{$root}.is-legend-below #{$root}__legend-list {
-    flex-flow: row wrap;
-    column-gap: var(--_#{$name}-gap);
   }
 
   #{$root}__legend,
@@ -449,6 +451,11 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
       stroke: GrayText;
     }
 
+    #{$root}__tick-mark,
+    #{$root}__axis-line {
+      stroke: CanvasText;
+    }
+
     #{$root}__focus-ring {
       stroke: Highlight;
     }
@@ -493,7 +500,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   }
 
   #{$root}__marker {
-    stroke-width: var(--_#{$name}-line-width);
+    stroke-width: calc(var(--_#{$name}-line-width) / 2);
   }
 
   #{$root}__ref-line {
@@ -650,7 +657,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   }
 
   #{$root}__series.is-active #{$root}__line {
-    stroke-width: calc(var(--_#{$name}-line-width) * 2);
+    stroke-width: calc(var(--_#{$name}-line-width) * 1.5);
   }
 
   #{$root}__highlight {
@@ -667,7 +674,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
 
   #{$root}__swatch-marker {
     stroke: var(--_c);
-    stroke-width: var(--_#{$name}-line-width);
+    stroke-width: calc(var(--_#{$name}-line-width) / 2);
     fill: var(--_#{$name}-marker-bg);
   }
 

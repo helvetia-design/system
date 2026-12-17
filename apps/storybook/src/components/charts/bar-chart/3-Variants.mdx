@@ -22,7 +22,7 @@ import { BAR_CHART_DOC_CONFIG, getBarChartTabs } from './bar-chart.doc-config'
 
 <StoryHeading of={BarChartStories.Basic}></StoryHeading>
 
-Vertical bars with the categories on the x axis, the value axis on the left and both axes. The bars fill their band, and the value axis ends at the largest value.
+Vertical bars with the categories on the x axis, the value axis on the left and both axes. Each bar takes two thirds of its band, and the value axis ends at the largest value.
 
 <CanvasWithCodePen of={BarChartStories.Basic} sourceState="shown" />
 
@@ -46,7 +46,7 @@ Vertical bars with the categories on the x axis, the value axis on the left and 
 
 <StoryHeading of={BarChartStories.LegendRight}></StoryHeading>
 
-`legendPosition="right"` puts the legend beside the plot. Below 30rem host width the legend moves below. `legendTitle` replaces the default title "Legend", and an empty `legendTitle` hides it.
+`legendPosition="right"` puts the legend beside the plot, with its entries in a column. Below 30rem host width the legend moves below. `legendTitle` replaces the default title "Legend", and an empty `legendTitle` hides it. This story uses series data, because a plain list has no legend entries.
 
 <CanvasWithCodePen of={BarChartStories.LegendRight} sourceState="shown" />
 
@@ -54,15 +54,39 @@ Vertical bars with the categories on the x axis, the value axis on the left and 
 
 <StoryHeading of={BarChartStories.LegendBelow}></StoryHeading>
 
-`legend` lists one entry per bar, with a square color swatch and the category name. The default position is `below`. Hovering or focusing an entry highlights its bar, and a click selects it.
+`legend` lists one entry per series, with a round dot swatch in the series color and the series name. The default position is `below`. Hovering or focusing an entry highlights the bars of its series, and a click selects it.
 
 <CanvasWithCodePen of={BarChartStories.LegendBelow} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={BarChartStories.SeriesGrouped}></StoryHeading>
+
+With series data, `variant="grouped"` (default) places the bars of one category side by side, one per series. The outer `name` of each item is the series, and the inner `name` is the category on the x axis.
+
+<CanvasWithCodePen of={BarChartStories.SeriesGrouped} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.SeriesStacked}></StoryHeading>
+
+`variant="stacked"` places the bars of one category on top of each other. The stack height is the sum of the series values of that category.
+
+<CanvasWithCodePen of={BarChartStories.SeriesStacked} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={BarChartStories.SeriesStackedHorizontal}></StoryHeading>
+
+`variant="stacked"` with `orientation="horizontal"` stacks the bars from the left. The value axis is the x axis.
+
+<CanvasWithCodePen of={BarChartStories.SeriesStackedHorizontal} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={BarChartStories.DataLabels}></StoryHeading>
 
-`showDataLabel` prints the value at the end of each bar. `dataLabelFormatting` formats that value and is a JavaScript property.
+`showDataLabel` prints the value inside each bar, at its value end. The label is bold and turns 90 degrees in vertical bars. Its color is white or navy, whichever reaches 4.5:1 against the bar fill. When the label does not fit inside the bar, or neither color reaches 4.5:1, the label sits past the bar end instead. In a stack the labels are left out. `dataLabelFormatting` formats the value and is a JavaScript property.
 
 <CanvasWithCodePen of={BarChartStories.DataLabels} sourceState="shown" />
 
@@ -76,17 +100,17 @@ A set `xAxisLabel` or `yAxisLabel` shows when its axis is on. The x axis label n
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={BarChartStories.GridLines}></StoryHeading>
+<StoryHeading of={BarChartStories.WithoutGridLines}></StoryHeading>
 
-`showGridLines` draws a grid line at every tick of the value axis. Grid lines need the value axis to be shown.
+Grid lines are on by default. They are navy, 1 px wide, and sit behind the bars. `showGridLines="false"` turns them off. The axis lines and tick marks stay.
 
-<CanvasWithCodePen of={BarChartStories.GridLines} sourceState="shown" />
+<CanvasWithCodePen of={BarChartStories.WithoutGridLines} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
 <StoryHeading of={BarChartStories.WithoutAxes}></StoryHeading>
 
-`xAxis="false"` and `yAxis="false"` hide the axes and their tick labels. The bars and the legend stay.
+`xAxis="false"` and `yAxis="false"` hide the axes, their tick labels, their axis lines and their tick marks. The bars stay.
 
 <CanvasWithCodePen of={BarChartStories.WithoutAxes} sourceState="shown" />
 
@@ -94,7 +118,7 @@ A set `xAxisLabel` or `yAxisLabel` shows when its axis is on. The x axis label n
 
 <StoryHeading of={BarChartStories.NegativeValues}></StoryHeading>
 
-A negative value grows from the zero line to the other side of the plot. The value axis always includes zero.
+A negative value grows from the zero line to the other side of the plot. The value axis always includes zero. The category axis line sits on the zero line, so the bars start at the axis.
 
 <CanvasWithCodePen of={BarChartStories.NegativeValues} sourceState="shown" />
 
@@ -110,15 +134,23 @@ A negative value grows from the zero line to the other side of the plot. The val
 
 <StoryHeading of={BarChartStories.CustomScheme}></StoryHeading>
 
-`scheme` with a `domain` list replaces the palette. The bars take the colors in order.
+`scheme` with a `domain` list replaces the palette. The series take the colors in order.
 
 <CanvasWithCodePen of={BarChartStories.CustomScheme} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={BarChartStories.SchemePreset}></StoryHeading>
+
+`scheme` also takes a preset name: `green`, `purple`, `yellow` or `red`. The presets contain light colors that stay below 3:1 contrast against a white surface (WCAG 1.4.11). Pair a preset with data labels, a legend and the data table. Prefer the default palette when color alone must carry the reading. An unknown name keeps the default palette.
+
+<CanvasWithCodePen of={BarChartStories.SchemePreset} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={BarChartStories.CustomColors}></StoryHeading>
 
-`customColors` replaces the color of the named bar only. The other bars keep their palette color.
+`customColors` sets the color of one bar. Here the USA bar takes a red, and the other bars keep the palette color. The entry matches a category name first and then a series name, so the same list works with series data.
 
 <CanvasWithCodePen of={BarChartStories.CustomColors} sourceState="shown" />
 
@@ -142,7 +174,7 @@ A negative value grows from the zero line to the other side of the plot. The val
 
 <StoryHeading of={BarChartStories.DataTable}></StoryHeading>
 
-The data table sits behind a "Data table" button and is closed by default. `showDataTable` opens it from the start, also in server-rendered markup.
+The data table sits behind a "Data table" button and is closed by default. `showDataTable` opens it from the start, also in server-rendered markup. With series data the table has one column per series.
 
 <CanvasWithCodePen of={BarChartStories.DataTable} sourceState="shown" />
 

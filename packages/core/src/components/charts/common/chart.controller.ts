@@ -60,7 +60,7 @@ export interface ChartControllerOptions {
   /** Component name without the `ds-` prefix, for example `bar-chart`. */
   name: string
   fallbackName: keyof Pick<I18nChart, 'lineChartFallbackName' | 'areaChartFallbackName' | 'barChartFallbackName'>
-  /** `box` gives a square swatch, `line` a wide one with the series marker. */
+  /** `dot` gives a square swatch, `line` a wide one with the series marker. */
   swatchKind: ChartSwatchKind
   /** Reads the CSS probes only this chart has. Returns true when a value its model uses changed. */
   readProbes?: () => boolean
@@ -339,7 +339,7 @@ export class ChartController<TModel extends { entries: ChartLegendEntry[] }, THo
   }
 
   private getSwatch(width: number, height: number, marker: number): ChartSwatchSize {
-    return { width: this.options.swatchKind === 'box' ? height : width, height, marker }
+    return { width: this.options.swatchKind === 'dot' ? height : width, height, marker }
   }
 
   /** Resolves the entry colors up front, so formatter contexts on hover read them from the cache. */

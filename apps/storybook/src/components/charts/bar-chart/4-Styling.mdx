@@ -27,7 +27,7 @@ import { BAR_CHART_DOC_CONFIG, getBarChartTabs } from './bar-chart.doc-config'
 
 ### Default palette
 
-The bars take the colors `--ds-chart-color-1` to `--ds-chart-color-8` in order. When a token is missing, the chart uses a built-in color, so it always renders with eight colors.
+The bars take the colors `--ds-chart-color-1` to `--ds-chart-color-8` in order, one color per series. A plain list is one series, so all its bars take the first color. When a token is missing, the chart uses a built-in color, so it always renders with eight colors.
 
 Color never carries a bar alone. Name each bar on its axis or in the legend.
 
@@ -35,7 +35,7 @@ Color never carries a bar alone. Name each bar on its axis or in the legend.
 
 ### Custom colors
 
-`customColors` sets the color of single bars by name. Pass a list as attribute or property, or a function as property.
+`customColors` sets the color of single bars by name. The name matches a category first and then a series name. Pass a list as attribute or property, or a function as property.
 
 ```html
 <ds-bar-chart
@@ -50,7 +50,7 @@ chart.customColors = (name: string) => (name === 'USA' ? '#c31622' : '')
 
 A function that returns an empty string leaves the bar on its palette color. You are responsible for the contrast of custom colors. Check each against 3:1 on the chart background.
 
-`scheme` with `{ domain: [...] }` replaces the palette. It takes a `domain` list only. An unknown value logs a message and falls back to the default palette.
+`scheme` with `{ domain: [...] }` replaces the palette. It takes a `domain` list or its JSON string. An unknown value logs a message and falls back to the default palette.
 
 ```html
 <ds-bar-chart scheme='{"domain":["#00818f","#8861a9","#c31622"]}'></ds-bar-chart>
@@ -58,16 +58,36 @@ A function that returns an empty string leaves the bar on its palette color. You
 
 <CanvasWithCodePen of={BarChartStories.CustomColors} sourceState="shown" />
 
+### Scheme presets
+
+`scheme` also takes a preset name: `green`, `purple`, `yellow` or `red`. The presets follow the color families of the Helvetia chart guideline. Their exact values are in `CHART_SCHEME_PRESETS` in the core package.
+
+```html
+<ds-bar-chart scheme="green"></ds-bar-chart>
+```
+
+The presets contain light colors that stay below 3:1 contrast against a white surface (WCAG 1.4.11). Pair a preset with data labels, a legend and the data table. Prefer the default palette when color alone must carry the reading.
+
+<CanvasWithCodePen of={BarChartStories.SchemePreset} sourceState="shown" />
+
 ### Highlight
 
 A highlighted bar gets an outline in `--bar-chart-tick-color` with the width of `--bar-chart-active-line-width`. The other bars drop to `--bar-chart-inactive-opacity` while one bar is highlighted. You may lower the opacity. Then you are responsible for the contrast of the dimmed bars against the chart background.
 
+### Data labels
+
+The data label of a bar is drawn in `--bar-chart-tick-color` when it sits past the bar end. Inside a bar it takes white or navy, whichever reaches 4.5:1 against the fill. `--bar-chart-data-label-inverted-color` sets the light option.
+
 ## Bars and size
 
-`--bar-chart-height` sets the plot height when no `view` is set. The bars fill their band by default. `--bar-chart-bar-max-size` caps the thickness of a bar, and `--bar-chart-bar-gap` sets the gap between two bars. `--bar-chart-bar-radius` rounds the corners at the value end of a bar.
+`--bar-chart-height` sets the plot height when no `view` is set. Each bar takes `--bar-chart-bar-ratio` of its band. The ratio is a unitless number from 0 to 1, and its default is 0.6667. A value of 1 fills the band. `--bar-chart-bar-max-size` caps the thickness of a bar. `--bar-chart-bar-radius` rounds the corners at the value end of a bar.
 
 ## Grid lines
 
-Grid lines use `--bar-chart-grid-line-color` and `--bar-chart-grid-line-width`. The chart draws grid lines only at the ticks of the value axis.
+Grid lines are on by default. They use `--bar-chart-grid-line-color` and `--bar-chart-grid-line-width`, and the default color is the primary border color of the design system, 1 px wide. Grid lines sit behind the bars. The chart draws them only at the ticks of the value axis.
+
+## Axis lines
+
+Both axes draw an axis line in `--bar-chart-axis-line-color`, 2 px wide by default (`--bar-chart-axis-line-width`). Each tick label has a short tick mark. A hidden axis loses its line and its tick marks. With negative values, the category axis line sits on the zero line.
 
 <Footer />
