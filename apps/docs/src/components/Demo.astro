@@ -1,0 +1,41 @@
+---
+import { Code } from '@astrojs/starlight/components'
+
+interface Props {
+  /** HTML shown as the live demo and as the code block. */
+  code: string
+}
+const { code } = Astro.props
+---
+
+<div class="demo" set:html={code} />
+<Code code={code} lang="html" />
+
+<script>
+  // shortcut: registers only ds-badge. Load per component (or all.js) when more pages exist.
+  import { defineCustomElement } from '@helvetia-design/core/components/ds-badge.js'
+  defineCustomElement()
+</script>
+
+<style>
+  .demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 1.5rem;
+    margin-block: 1rem 0;
+    border: 1px solid var(--sl-color-gray-5);
+    border-bottom: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--sl-color-bg);
+  }
+  .demo + :global(.expressive-code) {
+    margin-top: 0;
+  }
+  .demo + :global(.expressive-code .frame),
+  .demo + :global(.expressive-code pre) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+</style>

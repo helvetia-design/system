@@ -34,3 +34,5 @@ story-paths.json
 
 # Orca plugin generated types
 .orca/
+
+apps/docs/.astro

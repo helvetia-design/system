@@ -1,0 +1,31 @@
+/* Starlight takes its look from the design system tokens. Only tokens, no resets. */
+@import '@helvetia-design/tokens/css/base';
+
+:root {
+  /* shortcut: system font. The brand webfont is not loaded yet; load it before launch. */
+  --ds-global-font-family-text: system-ui, sans-serif;
+  --ds-global-font-family-heading: system-ui, sans-serif;
+  --sl-color-accent-low: var(--ds-global-color-primary-6);
+  --sl-color-accent: var(--ds-global-color-primary-3);
+  --sl-color-accent-high: var(--ds-global-color-primary-2);
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: var(--ds-global-color-primary-1);
+  --sl-color-accent: var(--ds-global-color-primary-4);
+  --sl-color-accent-high: var(--ds-global-color-primary-6);
+}
+
+/* The welcome page has its own hero. Keep the page h1 for screen readers, drop it visually. */
+body:has(.welcome) h1#_top {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body:has(.welcome) .content-panel:first-of-type {
+  padding: 0;
+  border: 0;
+}

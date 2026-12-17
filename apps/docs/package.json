@@ -1,0 +1,24 @@
+{
+  "name": "docs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@astrojs/starlight": "catalog:",
+    "@helvetia-design/core": "workspace:*",
+    "@helvetia-design/styles": "workspace:*",
+    "@helvetia-design/tokens": "workspace:*",
+    "astro": "catalog:",
+    "starlight-llms-txt": "catalog:"
+  },
+  "devDependencies": {
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

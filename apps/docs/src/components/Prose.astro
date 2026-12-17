@@ -1,0 +1,14 @@
+---
+import { getEntry } from 'astro:content'
+
+interface Props {
+  id: string
+  field: 'overview' | 'usage' | 'accessibility'
+}
+const { id, field } = Astro.props
+const entry = await getEntry('componentDocs', id)
+if (!entry) throw new Error(`No componentDocs entry "${id}"`)
+const paragraphs = entry.data[field].split(/\n{2,}/)
+---
+
+{paragraphs.map(text => <p>{text}</p>)}

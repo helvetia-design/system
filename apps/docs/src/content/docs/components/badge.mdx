@@ -1,0 +1,32 @@
+---
+title: Badge
+description: A badge shows a number, a dot or an icon.
+---
+
+import Prose from '../../../components/Prose.astro'
+import Demo from '../../../components/Demo.astro'
+import ApiTable from '../../../components/ApiTable.astro'
+
+## Introduction
+
+<Prose id="badge" field="overview" />
+
+## Usage
+
+<Prose id="badge" field="usage" />
+
+## Demo
+
+<Demo
+  code={`<ds-badge value="3" label="3 unread messages"></ds-badge>
+<ds-badge value="120" max="99" label="More than 99 unread messages"></ds-badge>
+<ds-badge label="New activity"></ds-badge>`}
+/>
+
+## API
+
+<ApiTable tag="ds-badge" />
+
+## Accessibility
+
+<Prose id="badge" field="accessibility" />

@@ -1,0 +1,126 @@
+{
+  "title": "design system",
+  "tagline": "Pieces that fit together.",
+  "intro": "Built with accessibility and simplicity in mind, the Helvetia Design System provides UI components and a clearly defined visual style for building web applications.",
+  "tiles": [
+    {
+      "title": "Tokens",
+      "text": "Named values that store every visual design decision in one place.",
+      "href": "https://helvetia-design.vercel.app/?path=/docs/tokens-all-tokens--docs",
+      "color": "green"
+    },
+    {
+      "title": "CSS Utilities",
+      "text": "Pre-built classes to style elements without writing custom CSS.",
+      "href": "https://helvetia-design.vercel.app/?path=/docs/css-utilities--docs",
+      "color": "red"
+    },
+    {
+      "title": "Foundations",
+      "text": "Core visual principles that shape layouts and user experiences.",
+      "href": "https://helvetia-design.vercel.app/?path=/docs/foundation--docs",
+      "color": "yellow"
+    },
+    {
+      "title": "Components",
+      "text": "Over 50 accessible, framework-agnostic UI building blocks.",
+      "href": "/components/badge/",
+      "color": "purple"
+    }
+  ],
+  "actions": [
+    {
+      "label": "Getting Started",
+      "href": "https://helvetia-design.vercel.app/?path=/docs/development-getting-started--docs",
+      "primary": true
+    },
+    {
+      "label": "Follow on GitHub",
+      "href": "https://github.com/helvetia-design/system",
+      "primary": false
+    },
+    {
+      "label": "Report an Issue",
+      "href": "https://github.com/helvetia-design/system/issues",
+      "primary": false
+    }
+  ],
+  "advantages": {
+    "title": "Advantages",
+    "intro": "In this section key advantages of the library are listed which are part of the Helvetia Design System.",
+    "items": [
+      {
+        "icon": "📦",
+        "title": "Angular or React",
+        "text": "Built on Web Components, the Design System works with Angular, React, or any other framework — even plain HTML without a framework at all."
+      },
+      {
+        "icon": "🎨",
+        "title": "Theming",
+        "text": "Built on CSS Variables, the Design System supports multiple brands out of the box. Switching themes or creating a new one requires no code changes."
+      },
+      {
+        "icon": "🔮",
+        "title": "Future Proof",
+        "text": "All components meet WCAG 2.2 accessibility standards and align with the EU Accessibility Act, keeping your applications compliant and inclusive by default."
+      },
+      {
+        "icon": "🛠️",
+        "title": "Rich Features",
+        "text": "From CSS utilities and ready-to-use templates to testing helpers and Sass mixins — everything you need to build and ship faster."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Guides",
+    "intro": "Important guides in a design system encompass vital information on its purpose, development workflow, recent updates, support channels, and guidelines for contributions, providing a comprehensive resource for both users and contributors.",
+    "items": [
+      {
+        "title": "Development",
+        "text": "Getting Started with HTML, Angular or React",
+        "href": "https://helvetia-design.vercel.app/?path=/docs/development-getting-started--docs"
+      },
+      {
+        "title": "Versions",
+        "text": "What's new?",
+        "href": "https://helvetia-design.vercel.app/?path=/docs/versions--docs"
+      },
+      {
+        "title": "Support",
+        "text": "Ask a question, report a bug or request a feature",
+        "href": "https://helvetia-design.vercel.app/?path=/docs/support--docs"
+      },
+      {
+        "title": "Contributing",
+        "text": "Be part of the Design System Community",
+        "href": "https://helvetia-design.vercel.app/?path=/docs/contributing--docs"
+      },
+      {
+        "title": "Architecture",
+        "text": "Why we built the Design System and how it works",
+        "href": "https://github.com/helvetia-design/system/blob/main/docs/ARCHITECTURE.md"
+      }
+    ]
+  },
+  "frameworks": {
+    "title": "Supported Frameworks",
+    "intro": "Our components are built as native Web Components, so they work anywhere HTML runs. We officially recommend and maintain integrations for React, Angular, and vanilla HTML. Every release is verified with visual and functional tests to catch regressions before they reach you.",
+    "items": [
+      {
+        "icon": "react",
+        "name": "React",
+        "text": "Typed components and hooks, fully tested."
+      },
+      {
+        "icon": "angular",
+        "name": "Angular",
+        "text": "Typed standalone components, fully tested."
+      },
+      {
+        "icon": "html",
+        "name": "Vanilla HTML",
+        "text": "Native Web Components, fully tested."
+      }
+    ]
+  }
+}

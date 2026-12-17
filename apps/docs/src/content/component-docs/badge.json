@@ -1,0 +1,6 @@
+{
+  "tag": "ds-badge",
+  "overview": "A badge shows a number, a dot or an icon. It answers \"how many\" or \"look here\".\n\nUse it next to a label or an icon, for example a count of unread messages. For textual status, use the status label instead.",
+  "usage": "Use a badge for counts and for pointing at something new.\n\nKeep the number short. A larger number shows as 99+. Give the badge a label, so screen readers hear what the number counts.",
+  "accessibility": "A badge needs a text alternative. Set the label property, for example \"3 unread messages\". The label is visually hidden and read by screen readers.\n\nColor never carries the meaning alone. The number or the label does."
+}

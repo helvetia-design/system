@@ -1,0 +1,102 @@
+---
+import { getEntry } from 'astro:content'
+
+interface Props {
+  tag: string
+}
+const { tag } = Astro.props
+const api = await getEntry('apiDocs', tag)
+if (!api) throw new Error(`No docs-json entry for "${tag}"`)
+const { props, slots, parts, styles, events } = api.data
+---
+
+{
+  props.length > 0 && (
+    <>
+      <h3 id="properties">Properties</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            {props.map(p => (
+              <tr>
+                <td><code>{p.attr ?? p.name}</code>{p.required && ' *'}</td>
+                <td><code>{p.type}</code></td>
+                <td>{p.default ? <code>{p.default}</code> : '–'}</td>
+                <td>{p.docs}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+{
+  events.length > 0 && (
+    <>
+      <h3 id="events">Events</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Event</th><th>Description</th></tr></thead>
+          <tbody>
+            {events.map(e => <tr><td><code>{e.event}</code></td><td>{e.docs}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+{
+  slots.length > 0 && (
+    <>
+      <h3 id="slots">Slots</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Slot</th><th>Description</th></tr></thead>
+          <tbody>
+            {slots.map(s => <tr><td><code>{s.name || 'default'}</code></td><td>{s.docs}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+{
+  parts.length > 0 && (
+    <>
+      <h3 id="parts">Parts</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Part</th><th>Description</th></tr></thead>
+          <tbody>
+            {parts.map(p => <tr><td><code>{p.name}</code></td><td>{p.docs}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+{
+  styles.length > 0 && (
+    <>
+      <h3 id="css-variables">CSS variables</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+          <tbody>
+            {styles.map(s => <tr><td><code>{s.name}</code></td><td>{s.docs}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
+<style>
+  .table-wrap {
+    overflow-x: auto;
+  }
+</style>
