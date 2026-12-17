@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parsePOFile } from './docs-json-no-timestamp'
+import { parsePOClass, parsePOFile, resolvePOInheritance, type ParsedPageObject } from './docs-json-no-timestamp'
 
 const BUTTON_PO = `
 import { expect } from '@playwright/test'
@@ -131,5 +131,49 @@ export class DsTag extends PageObject {
 `
     const result = parsePOFile(content)
     expect(result?.actions.find(a => a.name === 'remove')?.docs).toBe('Removes the tag from the DOM.')
+  })
+})
+
+const CHART_PO = `
+export abstract class DsChart extends PageObject {
+  readonly legend: Locator
+  readonly tooltip: Locator
+
+  async hoverLegend(name: string) {
+    await this.legend.hover()
+  }
+}
+`
+
+const BAR_CHART_PO = `
+export class DsBarChart extends DsChart {
+  readonly bars: Locator
+
+  async hoverBar(name: string) {
+    await this.bars.hover()
+  }
+}
+`
+
+describe('resolvePOInheritance', () => {
+  const parse = (content: string): ParsedPageObject => parsePOClass(content)!
+
+  it('reads a page object that extends another Ds page object', () => {
+    expect(parsePOFile(BAR_CHART_PO)?.class).toBe('DsBarChart')
+    expect(parse(BAR_CHART_PO).base).toBe('DsChart')
+    expect(parse(CHART_PO).abstract).toBe(true)
+  })
+
+  it('adds the locators and methods of the base and leaves the abstract base out', () => {
+    const map = resolvePOInheritance(
+      new Map([
+        ['chart', parse(CHART_PO)],
+        ['bar-chart', parse(BAR_CHART_PO)],
+      ]),
+    )
+    expect([...map.keys()]).toEqual(['bar-chart'])
+    const barChart = map.get('bar-chart')!
+    expect(barChart.locators.map(l => l.name)).toEqual(['legend', 'tooltip', 'bars'])
+    expect(barChart.actions.map(a => a.name)).toEqual(['hoverLegend', 'hoverBar'])
   })
 })

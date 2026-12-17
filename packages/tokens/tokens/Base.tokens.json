@@ -28361,6 +28361,18 @@
           }
         }
       },
+      "Bar": {
+        "Radius": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.🔵 Radius.Base}",
+          "$description": "Corner radius at the value end of a bar."
+        },
+        "Gap": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
+          "$description": "Gap between two bars."
+        }
+      },
       "GuideLine": {
         "Width": {
           "$type": "dimension",
@@ -28671,6 +28683,13 @@
               "ALL_SCOPES"
             ]
           }
+        }
+      },
+      "FocusHalo": {
+        "Color": {
+          "$type": "color",
+          "$value": "{🔗 Alias.🎨 Surface.White}",
+          "$description": "Outer ring around the focus ring of a bar, so the ring stays visible on any bar color."
         }
       },
       "Tooltip": {

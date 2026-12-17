@@ -2,6 +2,10 @@ import { I18n } from '../../../interfaces'
 
 export interface I18nChart {
   lineChartFallbackName: string
+  barChartFallbackName: string
+  barSummary: string
+  barSummaryOne: string
+  barKeyboardHint: string
   legend: string
   dataPoints: string
   keyboardHint: string
@@ -25,6 +29,10 @@ export interface I18nChart {
 export const i18nChart: I18n<I18nChart> = {
   en: {
     lineChartFallbackName: 'Line chart',
+    barChartFallbackName: 'Bar chart',
+    barSummary: '{count} bars. {valueAxis} from {min} to {max}.',
+    barSummaryOne: '{count} bar. {valueAxis} from {min} to {max}.',
+    barKeyboardHint: 'Use arrow keys to move between bars. Press Enter to select.',
     legend: 'Legend',
     dataPoints: '{name}, data points',
     keyboardHint: 'Use arrow keys to move between data points and series. Press Enter to select.',
@@ -46,6 +54,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   de: {
     lineChartFallbackName: 'Liniendiagramm',
+    barChartFallbackName: 'Balkendiagramm',
+    barSummary: '{count} Balken. {valueAxis} von {min} bis {max}.',
+    barSummaryOne: '{count} Balken. {valueAxis} von {min} bis {max}.',
+    barKeyboardHint: 'Mit den Pfeiltasten zwischen den Balken wechseln. Mit Enter auswählen.',
     legend: 'Legende',
     dataPoints: '{name}, Datenpunkte',
     keyboardHint: 'Mit den Pfeiltasten zwischen Datenpunkten und Reihen wechseln. Mit Enter auswählen.',
@@ -67,6 +79,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   fr: {
     lineChartFallbackName: 'Graphique linéaire',
+    barChartFallbackName: 'Graphique à barres',
+    barSummary: '{count} barres. {valueAxis} de {min} à {max}.',
+    barSummaryOne: '{count} barre. {valueAxis} de {min} à {max}.',
+    barKeyboardHint: 'Utilisez les flèches pour passer d’une barre à l’autre. Entrée pour sélectionner.',
     legend: 'Légende',
     dataPoints: '{name}, points de données',
     keyboardHint:
@@ -89,6 +105,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   it: {
     lineChartFallbackName: 'Grafico a linee',
+    barChartFallbackName: 'Grafico a barre',
+    barSummary: '{count} barre. {valueAxis} da {min} a {max}.',
+    barSummaryOne: '{count} barra. {valueAxis} da {min} a {max}.',
+    barKeyboardHint: 'Usa le frecce per spostarti tra le barre. Premi Invio per selezionare.',
     legend: 'Legenda',
     dataPoints: '{name}, punti dati',
     keyboardHint: 'Usa le frecce per spostarti tra punti dati e serie. Premi Invio per selezionare.',
@@ -110,6 +130,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   nl: {
     lineChartFallbackName: 'Lijndiagram',
+    barChartFallbackName: 'Staafdiagram',
+    barSummary: '{count} staven. {valueAxis} van {min} tot {max}.',
+    barSummaryOne: '{count} staaf. {valueAxis} van {min} tot {max}.',
+    barKeyboardHint: 'Gebruik de pijltoetsen om tussen staven te wisselen. Druk op Enter om te selecteren.',
     legend: 'Legenda',
     dataPoints: '{name}, gegevenspunten',
     keyboardHint:
@@ -132,6 +156,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   es: {
     lineChartFallbackName: 'Gráfico de líneas',
+    barChartFallbackName: 'Gráfico de barras',
+    barSummary: '{count} barras. {valueAxis} de {min} a {max}.',
+    barSummaryOne: '{count} barra. {valueAxis} de {min} a {max}.',
+    barKeyboardHint: 'Use las flechas para moverse entre barras. Pulse Intro para seleccionar.',
     legend: 'Leyenda',
     dataPoints: '{name}, puntos de datos',
     keyboardHint: 'Use las flechas para moverse entre puntos de datos y series. Pulse Intro para seleccionar.',
@@ -153,6 +181,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   pl: {
     lineChartFallbackName: 'Wykres liniowy',
+    barChartFallbackName: 'Wykres słupkowy',
+    barSummary: 'Liczba słupków: {count}. {valueAxis} od {min} do {max}.',
+    barSummaryOne: 'Liczba słupków: {count}. {valueAxis} od {min} do {max}.',
+    barKeyboardHint: 'Użyj strzałek, aby przechodzić między słupkami. Naciśnij Enter, aby wybrać.',
     legend: 'Legenda',
     dataPoints: '{name}, punkty danych',
     keyboardHint: 'Użyj strzałek, aby przechodzić między punktami danych i seriami. Naciśnij Enter, aby wybrać.',
@@ -174,6 +206,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   pt: {
     lineChartFallbackName: 'Gráfico de linhas',
+    barChartFallbackName: 'Gráfico de barras',
+    barSummary: '{count} barras. {valueAxis} de {min} a {max}.',
+    barSummaryOne: '{count} barra. {valueAxis} de {min} a {max}.',
+    barKeyboardHint: 'Use as setas para mover entre barras. Prima Enter para selecionar.',
     legend: 'Legenda',
     dataPoints: '{name}, pontos de dados',
     keyboardHint: 'Use as setas para mover entre pontos de dados e séries. Prima Enter para selecionar.',
@@ -195,6 +231,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   sv: {
     lineChartFallbackName: 'Linjediagram',
+    barChartFallbackName: 'Stapeldiagram',
+    barSummary: '{count} staplar. {valueAxis} från {min} till {max}.',
+    barSummaryOne: '{count} stapel. {valueAxis} från {min} till {max}.',
+    barKeyboardHint: 'Använd piltangenterna för att flytta mellan staplar. Tryck på Retur för att välja.',
     legend: 'Förklaring',
     dataPoints: '{name}, datapunkter',
     keyboardHint: 'Använd piltangenterna för att flytta mellan datapunkter och serier. Tryck på Retur för att välja.',
@@ -216,6 +256,10 @@ export const i18nChart: I18n<I18nChart> = {
   },
   fi: {
     lineChartFallbackName: 'Viivakaavio',
+    barChartFallbackName: 'Pylväskaavio',
+    barSummary: '{count} pylvästä. {valueAxis} {min}–{max}.',
+    barSummaryOne: '{count} pylväs. {valueAxis} {min}–{max}.',
+    barKeyboardHint: 'Siirry pylväiden välillä nuolinäppäimillä. Valitse painamalla Enteriä.',
     legend: 'Selite',
     dataPoints: '{name}, datapisteet',
     keyboardHint: 'Siirry datapisteiden ja sarjojen välillä nuolinäppäimillä. Valitse painamalla Enteriä.',
@@ -240,8 +284,13 @@ export const i18nChart: I18n<I18nChart> = {
 export const fillTemplate = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
 
+const pickPlural = (language: keyof typeof i18nChart, count: number, one: string, other: string): string =>
+  new Intl.PluralRules(language).select(count) === 'one' ? one : other
+
 /** The summary text for a number of series, using the plural rules of the language. */
-export const getSummaryTemplate = (language: keyof typeof i18nChart, count: number): string => {
-  const strings = i18nChart[language]
-  return new Intl.PluralRules(language).select(count) === 'one' ? strings.summaryOne : strings.summary
-}
+export const getSummaryTemplate = (language: keyof typeof i18nChart, count: number): string =>
+  pickPlural(language, count, i18nChart[language].summaryOne, i18nChart[language].summary)
+
+/** The summary text for a number of bars, using the plural rules of the language. */
+export const getBarSummaryTemplate = (language: keyof typeof i18nChart, count: number): string =>
+  pickPlural(language, count, i18nChart[language].barSummaryOne, i18nChart[language].barSummary)

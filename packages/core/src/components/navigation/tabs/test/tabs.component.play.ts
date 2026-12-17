@@ -587,3 +587,13 @@ test.describe('navigation variant — label', () => {
     await expect(tabs.el.locator('nav')).toHaveAttribute('aria-label', 'Sections')
   })
 })
+
+test.describe('anatomy parts', () => {
+  test('exposes the indicator and the scroll buttons as parts', async ({ page }) => {
+    await page.mount(`<ds-tabs>${PANELS}</ds-tabs>`)
+    const tabs = new DsTabs(page.locator('ds-tabs'))
+
+    await expect(tabs.el.locator('[part="indicator"]')).toHaveCount(1)
+    await expect(tabs.el.locator('[part="scroll-button"]')).toHaveCount(2)
+  })
+})

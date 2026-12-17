@@ -17,6 +17,7 @@ export function asOpaqueSsrMarkup(html: string): ReactNode {
 }
 
 const JSON_ATTRIBUTE_PROPS: Record<string, readonly string[]> = {
+  'ds-bar-chart': ['data', 'view', 'scheme', 'customColors', 'activeEntries'],
   'ds-line-chart': [
     'data',
     'view',
