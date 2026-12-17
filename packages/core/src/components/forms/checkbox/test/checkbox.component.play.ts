@@ -10,6 +10,14 @@ import {
   test,
 } from '@helvetia-design/playwright'
 
+const collectTypeErrors = (page: DsPage) => {
+  const errors: string[] = []
+  page.on('console', message => {
+    if (message.type() === 'error' && message.text().includes('must be of type')) errors.push(message.text())
+  })
+  return errors
+}
+
 const GROUP = `
   <ds-checkbox-group control name="heroes" label="Label">
     <ds-checkbox value="steve-rogers">Steve Rogers</ds-checkbox>
@@ -483,10 +491,7 @@ test.describe('native form', () => {
   })
 
   test('checkbox should submit a numeric value as string without a type error', async ({ page }) => {
-    const errors: string[] = []
-    page.on('console', message => {
-      if (message.type() === 'error') errors.push(message.text())
-    })
+    const errors = collectTypeErrors(page)
     await page.mount(`<form></form>`)
 
     await page.locator('form').evaluate((form: HTMLFormElement) => {
@@ -498,7 +503,7 @@ test.describe('native form', () => {
     })
     await page.waitForChanges()
 
-    expect(errors.filter(error => error.includes('must be of type'))).toEqual([])
+    expect(errors).toEqual([])
     expect(await getFormEntries(page)).toEqual([['field', '1']])
   })
 
@@ -644,50 +649,47 @@ test.describe('native form', () => {
 })
 
 test.describe('tile color', () => {
-  const bg = (page: any, nth: number) =>
+  const bg = (page: any, value: string) =>
     page
-      .locator('ds-checkbox >> nth=' + nth)
+      .locator(`ds-checkbox[value="${value}"]`)
       .locator('label')
       .evaluate((el: HTMLElement) => getComputedStyle(el).backgroundColor)
 
   for (const state of ['invalid', 'disabled', 'invalid checked', 'disabled checked']) {
     test(`should not show the tile color when ${state}`, async ({ page }) => {
       await page.mount(`
-        <ds-checkbox tile ${state}>Plain</ds-checkbox>
-        <ds-checkbox tile tile-color="purple" ${state}>Purple</ds-checkbox>
-        <ds-checkbox tile tile-color="green" ${state}>Green</ds-checkbox>
-        <ds-checkbox tile tile-color="yellow" ${state}>Yellow</ds-checkbox>
+        <ds-checkbox tile value="plain" ${state}>Plain</ds-checkbox>
+        <ds-checkbox tile tile-color="purple" value="purple" ${state}>Purple</ds-checkbox>
+        <ds-checkbox tile tile-color="green" value="green" ${state}>Green</ds-checkbox>
+        <ds-checkbox tile tile-color="yellow" value="yellow" ${state}>Yellow</ds-checkbox>
       `)
 
-      const plain = await bg(page, 0)
-      expect(await bg(page, 1)).toBe(plain)
-      expect(await bg(page, 2)).toBe(plain)
-      expect(await bg(page, 3)).toBe(plain)
+      const plain = await bg(page, 'plain')
+      expect(await bg(page, 'purple')).toBe(plain)
+      expect(await bg(page, 'green')).toBe(plain)
+      expect(await bg(page, 'yellow')).toBe(plain)
     })
   }
 
   for (const action of ['hover', 'active'] as const) {
     test(`should not show the tile color on ${action} when invalid`, async ({ page }) => {
       await page.mount(`
-        <ds-checkbox tile invalid>Plain</ds-checkbox>
-        <ds-checkbox tile tile-color="purple" invalid checked>Purple</ds-checkbox>
-        <ds-checkbox tile tile-color="green" invalid>Green</ds-checkbox>
-        <ds-checkbox tile tile-color="yellow" invalid checked>Yellow</ds-checkbox>
+        <ds-checkbox tile invalid value="plain">Plain</ds-checkbox>
+        <ds-checkbox tile tile-color="purple" invalid checked value="purple">Purple</ds-checkbox>
+        <ds-checkbox tile tile-color="green" invalid value="green">Green</ds-checkbox>
+        <ds-checkbox tile tile-color="yellow" invalid checked value="yellow">Yellow</ds-checkbox>
       `)
 
-      const plainLabel = page.locator('ds-checkbox >> nth=0').locator('label')
+      const plainLabel = page.locator('ds-checkbox[value="plain"]').locator('label')
       await plainLabel.hover()
       if (action === 'active') await page.mouse.down()
-      const plain = await bg(page, 0)
+      const plain = await bg(page, 'plain')
       await page.mouse.up()
 
-      for (const nth of [1, 2, 3]) {
-        await page
-          .locator('ds-checkbox >> nth=' + nth)
-          .locator('label')
-          .hover()
+      for (const value of ['purple', 'green', 'yellow']) {
+        await page.locator(`ds-checkbox[value="${value}"]`).locator('label').hover()
         if (action === 'active') await page.mouse.down()
-        expect(await bg(page, nth)).toBe(plain)
+        expect(await bg(page, value)).toBe(plain)
         await page.mouse.up()
       }
     })
@@ -934,5 +936,60 @@ test.describe('native validation (group without control)', () => {
     await page.waitForChanges()
 
     expect(await isFormValid(page)).toBe(false)
+  })
+})
+
+test.describe('host accessibility semantics', () => {
+  test('should not put aria-checked, aria-disabled or aria-invalid on the role-less host', async ({ page }) => {
+    await page.mount(`<ds-checkbox value="option-1" checked disabled invalid>Option 1</ds-checkbox>`)
+    const host = page.locator('ds-checkbox')
+
+    await expect(host).not.toHaveAttribute('aria-checked', /.*/)
+    await expect(host).not.toHaveAttribute('aria-disabled', /.*/)
+    await expect(host).not.toHaveAttribute('aria-invalid', /.*/)
+  })
+
+  test('should keep the state on the native input', async ({ page }) => {
+    await page.mount(`<ds-checkbox value="option-1" checked invalid>Option 1</ds-checkbox>`)
+    const checkbox = new DsCheckbox(page.locator('ds-checkbox'))
+
+    await expect(checkbox.nativeInput).toBeChecked()
+    await expect(checkbox.nativeInput).toHaveAttribute('aria-invalid', 'true')
+  })
+})
+
+test.describe('checkbox-group value type', () => {
+  test('should accept a comma-separated value attribute and an array property without a type error', async ({
+    page,
+  }) => {
+    const errors = collectTypeErrors(page)
+    await page.mount(`
+      <ds-checkbox-group control name="heroes" label="Label" value="steve-rogers,tony-stark">
+        <ds-checkbox value="steve-rogers">Steve Rogers</ds-checkbox>
+        <ds-checkbox value="tony-stark">Tony Stark</ds-checkbox>
+        <ds-checkbox value="black-widow">Black Widow</ds-checkbox>
+      </ds-checkbox-group>
+    `)
+
+    await page.locator('ds-checkbox-group').evaluate((el: HTMLDsCheckboxGroupElement) => {
+      el.value = ['black-widow']
+    })
+    await page.waitForChanges()
+
+    expect(errors).toEqual([])
+    await expect(page.locator('ds-checkbox[value="black-widow"]')).toHaveJSProperty('checked', true)
+    await expect(page.locator('ds-checkbox[value="steve-rogers"]')).toHaveJSProperty('checked', false)
+  })
+
+  test('should report a type error for a value that is neither an array nor a string', async ({ page }) => {
+    const errors = collectTypeErrors(page)
+    await page.mount(GROUP)
+
+    await page.locator('ds-checkbox-group').evaluate((el: HTMLDsCheckboxGroupElement) => {
+      Object.assign(el, { value: {} })
+    })
+    await page.waitForChanges()
+
+    expect(errors.some(error => error.includes('must be of type "array" or "string"'))).toBe(true)
   })
 })

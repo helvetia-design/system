@@ -70,8 +70,8 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
 
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
-  @State() private internalValue: any[] = []
-  private initialValue: any[] = []
+  @State() private internalValue: (string | number)[] = []
+  private initialValue: (string | number)[] = []
   private validityQueued = false
   @State() hasInvalidTextSlotContent = false
   @State() private fieldsetDisabled = false
@@ -226,7 +226,9 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   /**
    * The value of the control.
    */
-  @Prop() readonly value: any[] = []
+  @Prop()
+  @Type(['array', 'string'])
+  readonly value: (string | number)[] | string = []
 
   @Watch('value')
   valueChanged() {
@@ -424,7 +426,7 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
    * ─────────────────────────────────────────────────────
    */
 
-  private formatValueToArray(value: any): any[] {
+  private formatValueToArray(value: (string | number)[] | string): (string | number)[] {
     if (Array.isArray(value)) {
       return value
     } else if (value !== undefined && value !== null && value !== '') {
@@ -488,7 +490,7 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   }
 
   private updateValues() {
-    const newValue: any[] = []
+    const newValue: (string | number)[] = []
     this.getCheckboxes().forEach(cb => {
       if (cb.checked) {
         newValue.push(cb.value)

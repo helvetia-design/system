@@ -25,7 +25,7 @@ export interface CheckboxGroupCustomEvent<T> extends CustomEvent<T> {
   target: HTMLDsCheckboxGroupElement
 }
 
-export type CheckboxGroupChangeDetail = any[]
+export type CheckboxGroupChangeDetail = (string | number)[]
 export type CheckboxGroupChange = CheckboxGroupCustomEvent<CheckboxGroupChangeDetail>
 
 export type CheckboxGroupFocusDetail = FocusEvent

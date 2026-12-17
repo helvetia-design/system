@@ -49,3 +49,12 @@ test.describe('state classes', () => {
     await expect(label.el).toHaveClass(/is-invalid/)
   })
 })
+
+test.describe('html-for', () => {
+  test('should set the for attribute of the inner label', async ({ page }) => {
+    await page.mount(`<ds-label html-for="my-input">Label</ds-label>`)
+    const label = new DsLabel(page.locator('ds-label'))
+
+    await expect(label.el.locator('label')).toHaveAttribute('for', 'my-input')
+  })
+})

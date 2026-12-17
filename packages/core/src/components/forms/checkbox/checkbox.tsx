@@ -378,9 +378,6 @@ export class Checkbox implements DsComponentInterface {
   render() {
     return (
       <Host
-        aria-disabled={this.isDisabled ? 'true' : null}
-        aria-checked={`${this.checked}`}
-        aria-invalid={this.invalid ? 'true' : null}
         class={{
           'is-disabled': this.isDisabled || this.isReadonly,
           'is-invalid': this.invalid,

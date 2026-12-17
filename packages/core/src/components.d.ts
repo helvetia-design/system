@@ -1260,7 +1260,7 @@ export namespace Components {
           * The value of the control.
           * @default []
          */
-        "value": any[];
+        "value": (string | number)[] | string;
         /**
           * Displays the checkboxes vertically
           * @default false
@@ -1723,7 +1723,7 @@ export namespace Components {
          */
         "color": InputColor;
         /**
-          * LISTENERS ------------------------------------------------------
+          * PUBLIC LISTENERS ─────────────────────────────────────────────────────
          */
         "configChanged": (state: { language: DsLanguage; region: DsRegion; }) => Promise<void>;
         /**
@@ -7324,7 +7324,7 @@ declare namespace LocalJSX {
           * The value of the control.
           * @default []
          */
-        "value"?: any[];
+        "value"?: (string | number)[] | string;
         /**
           * Displays the checkboxes vertically
           * @default false
@@ -11067,6 +11067,7 @@ declare namespace LocalJSX {
         "tile": boolean;
         "hideTrigger": boolean;
         "tileColor": CheckboxTileColor;
+        "value": (string | number)[] | string;
         "vertical": boolean;
     }
     interface DsCloseAttributes {
