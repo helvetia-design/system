@@ -153,6 +153,17 @@ Snapshots are stored in `e2e/snapshots/` and tracked in git:
 - **Compare** — New screenshots are compared to baseline
 - **Update** — Run `/update-screenshots` bot command to re-baseline after intentional changes
 
+**One section at a time.** `expectScreenshot(locator)` hides every other `main > section` of the
+test page (`display: none`) while it captures a locator inside one, then shows them again
+(`src/lib/page/isolate-section.ts`). Stacked sections often start on a fractional pixel, and
+Chrome rounds box edges and text separately, so without isolation a height change in one section
+moved borders and labels in the screenshots below it by ±1px. Now the captured section always
+starts at the same position. A `Page`, `body`, `main` or any locator outside a section is captured
+as before, so overlay screenshots against `page.locator('body')` still see the whole page. A
+hover the test set up survives: when the pointer was over the section, it moves along with it.
+Opt out with `expectScreenshot(el, name, { isolateSection: false })` when a screenshot needs the
+other sections in place.
+
 **A new component has no baseline, and that is not a failure to investigate.** Its first visual
 run reports `snapshot doesn't exist` for every variant and writes the PNGs to disk. That is
 expected — do not re-run the suite hoping for green, and **do not let those auto-written PNGs

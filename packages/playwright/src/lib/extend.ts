@@ -14,24 +14,44 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { a11y } from './functions/a11y'
 import { initPageEvents } from './page/event-spy'
+import { isolateSection, trackPointer } from './page/isolate-section'
 import { gotoPage, locator, LocatorOptions, mount, spyOnEvent, waitForChanges } from './page/utils'
 import { DsPage, DsPageOptions } from './types'
 
 export { expect } from '@playwright/test'
 
+export type ExpectScreenshotOptions = PageAssertionsToHaveScreenshotOptions & {
+  /**
+   * Hide the other `main > section` blocks of the test page while a locator inside one is
+   * captured, so the section always starts at the same position. Defaults to `true`; no effect
+   * for a `Page` or a locator outside a section.
+   */
+  isolateSection?: boolean
+}
+
 /**
- * Custom screenshot assertion that waits for changes before taking the screenshot
+ * Custom screenshot assertion that waits for changes before taking the screenshot.
+ * A locator inside a `main > section` is captured with the other sections hidden (see `isolateSection`).
  */
 export async function expectScreenshot(
   received: Locator | Page,
   name?: string | string[],
-  options?: PageAssertionsToHaveScreenshotOptions,
+  options?: ExpectScreenshotOptions,
 ) {
+  const isolate = options?.isolateSection ?? true
+  const screenshotOptions: ExpectScreenshotOptions = { ...options }
+  delete screenshotOptions.isolateSection
+  const isLocator = 'page' in received
   // Get page from received (either it's a Page or a Locator with .page())
-  const page = 'page' in received ? received.page() : received
-  await waitForChanges(page as DsPage)
+  const page = isLocator ? received.page() : received
 
-  await expect(received).toHaveScreenshot(name as string | string[], options)
+  const restore = isLocator && isolate ? await isolateSection(page, received) : async () => undefined
+  try {
+    await waitForChanges(page as DsPage)
+    await expect(received).toHaveScreenshot(name as string | string[], screenshotOptions)
+  } finally {
+    await restore()
+  }
 }
 
 type CustomTestArgs = PlaywrightTestArgs &
@@ -63,6 +83,8 @@ async function extendPageFixture(page: DsPage): Promise<DsPage> {
       }
     })
   })
+
+  await page.addInitScript(trackPointer)
 
   // Overridden Playwright methods
   page.goto = (url: string, options?: DsPageOptions) => gotoPage(page, url, originalGoto, options)
