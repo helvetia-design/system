@@ -407,6 +407,308 @@ test.describe('unknown and mis-cased languages', () => {
   })
 })
 
+test.describe('grid overlay', () => {
+  const OVERLAY_CLASS = /\bds-root--grid-overlay\b/
+  const appRoot = (page: DsPage) => page.locator('body > ds-root')
+
+  test('renders with defaults — no overlay class', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+
+    await expect(appRoot(page)).toHaveAttribute('ready')
+    await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+    const before = await page.evaluate(
+      () => getComputedStyle(document.querySelector('body > ds-root')!, '::before').content,
+    )
+    expect(before).toBe('none')
+  })
+
+  test('?ds-grid in the URL turns the overlay on and persists it to sessionStorage', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+    await page.goto(page.url().replace('#', '?ds-grid#'))
+
+    await expect(appRoot(page)).toHaveAttribute('ready')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+    expect(await page.evaluate(() => sessionStorage.getItem('ds-grid-overlay'))).toBe('true')
+  })
+
+  test('Ctrl+Alt+G toggles the overlay on and off, and a held (repeated) chord does not flicker it', async ({
+    page,
+  }) => {
+    await page.mount(`<div>content</div>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.keyboard.press('Control+Alt+G')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+
+    // a repeated keydown (held chord) must be ignored
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { ctrlKey: true, altKey: true, code: 'KeyG', repeat: true }))
+    })
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+
+    await page.keyboard.press('Control+Alt+G')
+    await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+  })
+
+  test('Meta+Alt+G (mac chord) also toggles', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.keyboard.press('Meta+Alt+G')
+
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+  })
+
+  test('Alt+G without Ctrl/Meta does nothing', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.keyboard.press('Alt+G')
+
+    await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+  })
+
+  test('reload with sessionStorage set keeps the overlay on', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.evaluate(() => sessionStorage.setItem('ds-grid-overlay', 'true'))
+    await page.reload({ waitUntil: 'domcontentloaded' })
+
+    await expect(appRoot(page)).toHaveAttribute('ready')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+  })
+
+  for (const field of [
+    { name: 'input', markup: `<input id="field" type="text" />`, editable: false },
+    { name: 'textarea', markup: `<textarea id="field"></textarea>`, editable: false },
+    { name: 'contenteditable', markup: `<div id="field" contenteditable="true"></div>`, editable: true },
+  ]) {
+    test(`the chord inside a focused ${field.name} never toggles the overlay and typing still works`, async ({
+      page,
+    }) => {
+      await page.mount(field.markup)
+      await expect(appRoot(page)).toHaveAttribute('ready')
+
+      await page.locator('#field').focus()
+      await page.keyboard.press('Control+Alt+G')
+      await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+
+      await page.keyboard.type('a')
+      // value for input/textarea, textContent for contenteditable — read uniformly
+      await expect
+        .poll(() =>
+          page
+            .locator('#field')
+            .evaluate(el => ('value' in el ? (el as HTMLInputElement).value : el.textContent) ?? ''),
+        )
+        .toContain('a')
+    })
+  }
+
+  test('the chord inside a focused shadow-DOM field (ds-input) never toggles the overlay', async ({ page }) => {
+    await page.mount(`<ds-input label="Label"></ds-input>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.locator('ds-input input').focus()
+    await page.keyboard.press('Control+Alt+G')
+    await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+
+    await page.keyboard.type('a')
+    await expect(page.locator('ds-input input')).toHaveValue(/a/)
+  })
+
+  test('AltGr+G (AltGraph modifier) never toggles the overlay', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { ctrlKey: true, altKey: true, code: 'KeyG', modifierAltGraph: true }),
+      )
+    })
+
+    await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+  })
+
+  test('the chord writes sessionStorage so the state survives a reload, on and off', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.keyboard.press('Control+Alt+G')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(appRoot(page)).toHaveAttribute('ready')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+
+    await page.keyboard.press('Control+Alt+G')
+    await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(appRoot(page)).toHaveAttribute('ready')
+    await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+  })
+
+  test('a nested ds-root never draws the overlay or reacts to the chord', async ({ page }) => {
+    await page.mount(`<ds-root id="inner"><div>content</div></ds-root>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.keyboard.press('Control+Alt+G')
+
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+    await expect(page.locator('#inner')).not.toHaveClass(OVERLAY_CLASS)
+  })
+
+  test('removing the root detaches the chord listener', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    const errors: string[] = []
+    page.on('pageerror', e => errors.push(e.message))
+    await page.evaluate(() => document.querySelector('body > ds-root')!.remove())
+    await page.keyboard.press('Control+Alt+G')
+
+    expect(await page.evaluate(() => sessionStorage.getItem('ds-grid-overlay'))).toBeNull()
+    expect(errors).toEqual([])
+  })
+
+  test('the active overlay never intercepts clicks', async ({ page }) => {
+    // the button sits inside the default container's first column, under the tinted stripes
+    await page.mount(
+      `<div class="ds-container"><div class="ds-grid"><div class="ds-col is-12"><button id="target">Click me</button></div></div></div>`,
+    )
+    await expect(appRoot(page)).toHaveAttribute('ready')
+
+    await page.keyboard.press('Control+Alt+G')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+
+    // precondition: the hit test at the button's center resolves to the button, not the overlay
+    const hit = await page.evaluate(() => {
+      const rect = document.querySelector('#target')!.getBoundingClientRect()
+      return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.id
+    })
+    expect(hit).toBe('target')
+
+    await page.evaluate(() => {
+      document
+        .querySelector('#target')!
+        .addEventListener('click', () => ((window as any).__clicks = ((window as any).__clicks ?? 0) + 1))
+    })
+    await page.locator('#target').click()
+    expect(await page.evaluate(() => (window as any).__clicks)).toBe(1)
+  })
+
+  test('a tap passes through the active overlay', { tag: '@touch' }, async ({ page }) => {
+    await page.mount(
+      `<div class="ds-container"><div class="ds-grid"><div class="ds-col is-12"><button id="target">Tap me</button></div></div></div>`,
+    )
+    // no keyboard on touch — enable via the URL parameter
+    await page.goto(page.url().replace('#', '?ds-grid#'))
+    await expect(appRoot(page)).toHaveAttribute('ready')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+
+    await page.evaluate(() => {
+      document
+        .querySelector('#target')!
+        .addEventListener('click', () => ((window as any).__clicks = ((window as any).__clicks ?? 0) + 1))
+    })
+    await page.locator('#target').tap()
+    expect(await page.evaluate(() => (window as any).__clicks)).toBe(1)
+  })
+
+  for (const viewport of [
+    { name: 'md+', width: 1280 },
+    { name: 'sm', width: 500 },
+  ]) {
+    test(`overlay column edges align with the real grid columns on a scrollable page @ ${viewport.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: viewport.width, height: 720 })
+      const cols = Array.from({ length: 12 }, (_, i) => `<div class="ds-col is-1" id="col-${i + 1}"></div>`).join('')
+      await page.mount(`
+        <div class="ds-container"><div class="ds-grid" id="grid">${cols}</div></div>
+        <div style="height: 3000px"></div>
+      `)
+      await expect(appRoot(page)).toHaveAttribute('ready')
+      await page.keyboard.press('Control+Alt+G')
+      await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+
+      const m = await page.evaluate(() => {
+        const root = document.querySelector('body > ds-root')!
+        const gap = 16 // mirrors --_grid-overlay-gap: 1rem and the ds-col 1rem padding
+        const overlayWidth = parseFloat(getComputedStyle(root, '::before').width)
+        // the fixed overlay is centered in its containing block, which excludes the scrollbar
+        const center = document.documentElement.clientWidth / 2
+        const col1 = document.querySelector('#col-1')!.getBoundingClientRect()
+        const col12 = document.querySelector('#col-12')!.getBoundingClientRect()
+        return {
+          overlayLeft: center - overlayWidth / 2,
+          overlayRight: center + overlayWidth / 2,
+          // content edges of the first and last column (ds-col has 1rem padding each side)
+          col1ContentLeft: col1.left + gap,
+          col12ContentRight: col12.right - gap,
+          gap,
+        }
+      })
+
+      // shortcut: headless Chromium runs with --hide-scrollbars, so clientWidth === innerWidth
+      // here and a `100vw` regression is indistinguishable from `100%`; upgrade if the
+      // Playwright config ever shows classic scrollbars. CI screenshots are the backstop.
+      // the first tinted stripe starts at column 1's content edge, the last ends at column 12's
+      expect(Math.abs(m.overlayLeft + m.gap - m.col1ContentLeft)).toBeLessThan(1)
+      expect(Math.abs(m.overlayRight - m.gap - m.col12ContentRight)).toBeLessThan(1)
+    })
+  }
+
+  test('badge shows the breakpoint name and viewport width and updates on resize', async ({ page }) => {
+    await page.mount(`<div>content</div>`)
+    await expect(appRoot(page)).toHaveAttribute('ready')
+    await page.keyboard.press('Control+Alt+G')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+
+    const badge = () =>
+      page.evaluate(() => {
+        const style = getComputedStyle(document.querySelector('body > ds-root')!, '::after')
+        return { content: style.content, counterReset: style.counterReset, width: window.innerWidth }
+      })
+
+    // includes the 1599/1600 xl boundary and an sm width; the counter assertion matches
+    // only the value, not the internal counter name
+    for (const [width, bp] of [
+      [500, 'sm'],
+      [800, 'md'],
+      [1200, 'lg'],
+      [1599, 'lg'],
+      [1600, 'xl'],
+    ] as const) {
+      await page.setViewportSize({ width, height: 720 })
+      const state = await badge()
+      expect(state.content).toContain(`"${bp}`)
+      expect(state.counterReset).toMatch(new RegExp(`\\b${state.width}$`))
+    }
+  })
+
+  test('a throwing sessionStorage leaves the root working with the overlay off', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'sessionStorage', {
+        get() {
+          throw new Error('storage blocked')
+        },
+      })
+    })
+    await page.mount(`<div>content</div>`)
+
+    await expect(appRoot(page)).toHaveAttribute('ready')
+    await expect(appRoot(page)).not.toHaveClass(OVERLAY_CLASS)
+
+    // the write path must not throw either: the chord still toggles, just unpersisted
+    const errors: string[] = []
+    page.on('pageerror', e => errors.push(e.message))
+    await page.keyboard.press('Control+Alt+G')
+    await expect(appRoot(page)).toHaveClass(OVERLAY_CLASS)
+    expect(errors).toEqual([])
+  })
+})
+
 test.describe('focus handling', () => {
   test('setFocus marks the given elements as focused', async ({ page }) => {
     await page.mount(`<ds-root data-testid="target-root"><button id="target">Target</button></ds-root>`)

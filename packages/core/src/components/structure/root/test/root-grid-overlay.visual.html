@@ -1,0 +1,50 @@
+<!doctype html>
+<html dir="ltr" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+    <style>
+      .ds-col > div {
+        background: rgba(0, 120, 255, 0.12);
+        min-height: 3rem;
+      }
+    </style>
+  </head>
+  <body>
+    <ds-root animated="false">
+      <main>
+        <section data-testid="overlay">
+          <div class="ds-container">
+            <h1>Grid overlay</h1>
+            <div class="ds-grid">
+              <div class="ds-col is-1"><div>1</div></div>
+              <div class="ds-col is-1"><div>2</div></div>
+              <div class="ds-col is-1"><div>3</div></div>
+              <div class="ds-col is-1"><div>4</div></div>
+              <div class="ds-col is-1"><div>5</div></div>
+              <div class="ds-col is-1"><div>6</div></div>
+              <div class="ds-col is-1"><div>7</div></div>
+              <div class="ds-col is-1"><div>8</div></div>
+              <div class="ds-col is-1"><div>9</div></div>
+              <div class="ds-col is-1"><div>10</div></div>
+              <div class="ds-col is-1"><div>11</div></div>
+              <div class="ds-col is-1"><div>12</div></div>
+            </div>
+            <div class="ds-grid">
+              <div class="ds-col is-6"><div>half</div></div>
+              <div class="ds-col is-6"><div>half</div></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </ds-root>
+  </body>
+</html>

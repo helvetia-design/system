@@ -7065,6 +7065,25 @@
     }
   },
   "🧩 Component": {
+    "Root": {
+      "GridOverlay": {
+        "Fill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9176470637321472, 0.0941176488995552, 0],
+            "alpha": 0.1,
+            "hex": "#EA1800"
+          },
+          "$description": "Translucent column fill of the developer layout-grid overlay. Intentionally a raw literal (danger-red at 10%), brand-invariant debug chrome — not tied to the palette."
+        },
+        "ZIndex": {
+          "$type": "number",
+          "$value": "{🔗 Alias.🗂️ ZIndex.Tooltip}",
+          "$description": "Stack order of the developer layout-grid overlay."
+        }
+      }
+    },
     "Backdrop": {
       "Opacity": {
         "$type": "number",

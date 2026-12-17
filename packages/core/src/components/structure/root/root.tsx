@@ -1,5 +1,5 @@
 import isEqual from 'lodash/isEqual'
-import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, Watch } from '@stencil/core'
+import { Component, Element, Event, EventEmitter, h, Host, Method, Prop, State, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import {
   areArraysEqual,
@@ -60,6 +60,10 @@ export class Root implements DsComponentInterface, DsConfigObserver {
   private lastConfigState?: DsConfigState
 
   @Element() el!: HTMLStencilElement
+
+  /** Developer layout-grid overlay (debug affordance, no public API). */
+  @State() gridOverlayActive = false
+  private isNestedRoot = false
 
   log!: LogInstance
 
@@ -321,6 +325,19 @@ export class Root implements DsComponentInterface, DsConfigObserver {
     if (dsBrowser.hasWindow) {
       window.addEventListener('resize', this.debouncedNotify)
       this.debouncedNotify()
+
+      // Only the outermost root drives the grid overlay — nested roots (fixtures, docs
+      // pages) must not stack overlays or listeners.
+      this.isNestedRoot = !!this.el.parentElement?.closest('ds-root')
+      if (!this.isNestedRoot) {
+        if (new URLSearchParams(window.location.search).has('ds-grid')) {
+          this.gridOverlayActive = true
+          this.writeGridOverlayStorage(true)
+        } else {
+          this.gridOverlayActive = this.readGridOverlayStorage()
+        }
+        window.addEventListener('keydown', this.handleGridOverlayKey)
+      }
     }
   }
 
@@ -354,6 +371,7 @@ export class Root implements DsComponentInterface, DsConfigObserver {
   disconnectedCallback() {
     if (dsBrowser.hasWindow) {
       window.removeEventListener('resize', this.debouncedNotify)
+      window.removeEventListener('keydown', this.handleGridOverlayKey)
     }
     this.focusVisible?.destroy()
     this.focusVisible = undefined
@@ -432,6 +450,28 @@ export class Root implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
+  handleGridOverlayKey = (event: KeyboardEvent) => {
+    if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.code !== 'KeyG') return
+    if (event.repeat) return
+    // AltGr+G types a character on some Windows layouts (Ctrl+Alt is AltGr there).
+    if (event.getModifierState('AltGraph')) return
+    // composedPath()[0], not target: a keydown from a shadow-DOM field (ds-input, ds-textarea)
+    // arrives with the shadow host as target on window, so target.tagName would be DS-INPUT.
+    const target = event.composedPath()[0] as HTMLElement | null
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    )
+      return
+
+    event.preventDefault()
+    this.gridOverlayActive = !this.gridOverlayActive
+    this.writeGridOverlayStorage(this.gridOverlayActive)
+  }
+
   notifyResize = async () => {
     if (dsBrowser.hasDocument && dsBrowser.hasWindow) {
       const doc = document.documentElement
@@ -445,6 +485,23 @@ export class Root implements DsComponentInterface, DsConfigObserver {
    * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
+
+  // Blocked storage (sandboxed iframe, privacy mode) means "off / not persisted", never a throw.
+  private readGridOverlayStorage(): boolean {
+    try {
+      return window.sessionStorage.getItem('ds-grid-overlay') === 'true'
+    } catch {
+      return false
+    }
+  }
+
+  private writeGridOverlayStorage(active: boolean) {
+    try {
+      window.sessionStorage.setItem('ds-grid-overlay', String(active))
+    } catch {
+      // not persisted
+    }
+  }
 
   private parseLanguage(value?: string): DsLanguage | undefined {
     if (!value) return undefined
@@ -475,6 +532,7 @@ export class Root implements DsComponentInterface, DsConfigObserver {
           'ds-app--safari': dsBrowser.isSafari,
           'ds-root--touch': dsDevice.hasTouchScreen,
           'ds-app--touch': dsDevice.hasTouchScreen,
+          'ds-root--grid-overlay': this.gridOverlayActive,
         }}
       >
         <slot></slot>
