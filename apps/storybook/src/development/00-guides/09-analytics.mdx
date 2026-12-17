@@ -128,7 +128,7 @@ trackDsEvents({ adapters: [ga4({ gtag: true })] }) // gtag('event', …), falls 
 trackDsEvents({ adapters: [record => window._paq.push(['trackEvent', record.component, record.action, record.trackingId])] })
 ```
 
-- **Adobe** pushes `{ event: 'ds:click', eventInfo: { component, trackingId, path, ...context, ...data } }`.
+- **Adobe** pushes `{ event: 'ds:click', eventInfo: { ...context, ...data, component, trackingId, path } }`.
 - **GA4** pushes `{ event: 'ds_click', ds_component, ds_tracking_id, ds_path, ds_<context key> }`. Picked values become `ds_*` parameters too. Keys are snake_case, `path` is joined with `>` and values are cut at 100 characters, the GA4 limit.
 - `component`, `trackingId` and `path` always win over a context attribute with the same name.
 

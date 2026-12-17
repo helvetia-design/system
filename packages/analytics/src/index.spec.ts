@@ -26,6 +26,23 @@ describe('default map', () => {
 })
 
 describe('trackDsEvents', () => {
+  it('keeps calling the other adapters when one throws', () => {
+    document.body.innerHTML = '<ds-button data-tracking-id="cta"></ds-button>'
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    stop = trackDsEvents({
+      adapters: [
+        () => {
+          throw new Error('boom')
+        },
+        r => records.push(r),
+      ],
+    })
+    fire(document.querySelector('ds-button')!, 'dsClick')
+    expect(records).toHaveLength(1)
+    expect(error).toHaveBeenCalledOnce()
+    error.mockRestore()
+  })
+
   it('records nothing without data-tracking-id', () => {
     document.body.innerHTML = '<ds-button></ds-button>'
     start()

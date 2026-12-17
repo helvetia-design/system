@@ -73,7 +73,14 @@ export function trackDsEvents({ adapters, events = {}, pick = {} }: TrackDsEvent
     }
     const data = pick[event.type]?.((event as CustomEvent).detail)
     if (data) record.data = data
-    for (const adapter of adapters) adapter(record)
+    for (const adapter of adapters) {
+      try {
+        adapter(record)
+      } catch (error) {
+        // One broken adapter must not starve the others or break the page's event handling.
+        console.error('[ds-analytics] adapter failed', error)
+      }
+    }
   }
 
   const names = Object.keys(map)
