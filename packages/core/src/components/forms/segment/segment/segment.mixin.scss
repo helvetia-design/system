@@ -77,6 +77,11 @@ $_max-items: 8;
       padding-inline: var(--_segment-item-px);
       padding-block: calc(var(--_segment-item-py));
       min-height: var(--_segment-item-height);
+
+      // Three items must fit a 320px screen: halve the inline padding there.
+      @media (max-width: 22.5rem) {
+        padding-inline: calc(var(--_segment-item-px) / 2);
+      }
       border-radius: inherit;
       cursor: pointer;
       user-select: none;

@@ -22,6 +22,7 @@ test.describe('style', () => {
 
   STYLE_VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
+      if (variant === 'narrow') await page.setViewportSize({ width: 320, height: 640 })
       const el = page.getByTestId(variant)
       await expectScreenshot(el, image(`style-${variant}`))
     })
@@ -35,6 +36,7 @@ test.describe('host', () => {
 
   HOST_VARIANTS.forEach(variant => {
     test(variant, async ({ page }) => {
+      if (variant === 'narrow') await page.setViewportSize({ width: 320, height: 640 })
       const el = page.getByTestId(variant)
       await expectScreenshot(el, image(variant))
     })
