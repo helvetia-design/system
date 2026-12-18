@@ -226,14 +226,14 @@ All components must follow a **mobile-first** approach: define styles for mobile
   font-size: var(--ds-alias-text-size-sm);
 }
 
-// Then enhance for tablet (≥ tablet breakpoint)
-@include media('>tablet') {
+// Then enhance from md (≥ 768px)
+@include from-md {
   padding: var(--ds-alias-space-md);
   font-size: var(--ds-alias-text-size-base);
 }
 
-// Further enhance for desktop (≥ desktop breakpoint)
-@include media('>desktop') {
+// Further enhance from lg (≥ 1024px)
+@include from-lg {
   padding: var(--ds-alias-space-lg);
 }
 ```

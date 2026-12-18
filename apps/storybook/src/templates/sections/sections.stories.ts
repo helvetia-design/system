@@ -36,7 +36,7 @@ const Story = StoryFactory<Args>(meta)
 export const AccordionSection = Story({
   ...withRender(
     () => `<section class="ds-container ds-stack py-2xl align-stretch">
-  <div class="ds-grid is-desktop row-gap-3xl">
+  <div class="ds-grid row-gap-3xl">
     <div class="ds-col @lg:is-one-third">
       <h2 class="ds-title has-space-none">Dangers in everyday life</h2>
     </div>
@@ -66,7 +66,7 @@ export const SummarySection = Story({
   },
   ...withRender(
     ({ color }) => `<section class="ds-container ds-stack py-2xl align-stretch" aria-labelledby="summary-title">
-  <div class="ds-grid is-desktop row-gap-3xl">
+  <div class="ds-grid row-gap-3xl">
     <div class="ds-col @lg:is-one-third">
       <h2 id="summary-title" class="ds-title has-space-none">Summary</h2>
     </div>
@@ -89,7 +89,7 @@ SummarySection.storyName = 'Summary Section'
 export const TeaserCarouselSection = Story({
   ...withRender(
     () => `<section class="ds-container ds-stack py-2xl align-stretch" aria-labelledby="teaser-carousel-title">
-  <div class="ds-grid is-desktop row-gap-xl">
+  <div class="ds-grid row-gap-xl">
     <div class="ds-col @lg:is-one-third">
       <h2 id="teaser-carousel-title" class="ds-title has-space-none">Teaser Gallery Slider</h2>
     </div>

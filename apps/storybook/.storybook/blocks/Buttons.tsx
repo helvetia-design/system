@@ -180,7 +180,7 @@ export const GridComponent = ({
         : 'justify-content-center align-items-center'
 
   return (
-    <div className="ds-col mobile:is-12 tablet:is-6 desktop:is-4">
+    <div className="ds-col is-12 @md:is-6 @lg:is-4">
       <div className="h-full">
         <div
           role="button"

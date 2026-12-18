@@ -138,42 +138,34 @@ const preview: Preview = {
     },
     viewport: {
       options: {
-        small: {
-          name: 'Small (Mobile) from 420px to 768px',
+        sm: {
+          name: 'sm (below 768px)',
           styles: {
             width: '420px',
             height: '667px',
           },
           type: 'mobile',
         },
-        medium: {
-          name: 'Medium (Tablet)',
+        md: {
+          name: 'md (from 768px)',
           styles: {
-            width: '1023px',
+            width: '768px',
             height: '834px',
           },
           type: 'tablet',
         },
-        large: {
-          name: 'Large (Desktop)',
+        lg: {
+          name: 'lg (from 1024px)',
           styles: {
-            width: '1216px',
+            width: '1024px',
             height: '801px',
           },
           type: 'desktop',
         },
-        widescreen: {
-          name: 'Widescreen (Desktop)',
+        xl: {
+          name: 'xl (from 1600px)',
           styles: {
-            width: '1440px',
-            height: '801px',
-          },
-          type: 'desktop',
-        },
-        fullhd: {
-          name: 'FullHD (Desktop)',
-          styles: {
-            width: '1920px',
+            width: '1600px',
             height: '801px',
           },
           type: 'desktop',

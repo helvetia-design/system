@@ -79,12 +79,12 @@ the class on the semantic element (`section`, `div`, `ul`) instead of `<ds-stack
 web component only when no class version exists or behaviour needs it. `ds-grid` is CSS-only
 anyway.
 
-| Source layout                                                            | DS building block                                                                                                                                                                              |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| columns (`grid`/`col is-one-quarter`, CSS grid, flex row of equal parts) | `ds-grid` + `ds-col` with grid modifiers: `is-one-quarter`, `tablet:is-half`, `desktop:is-one-third`, `gap-md`, `is-multiline` (`packages/core/src/components/structure/grid/grid.style.scss`) |
-| a stack of blocks with even spacing, row or column                       | `ds-stack` — `direction`, `space`, `space-row`/`space-column`, `align`, `use-wrap`, `p`/`px`/`py`                                                                                              |
-| text-ish content grouped with small spacing (heading + text + link)      | `ds-content` — `direction`, `space`, `align`, `text-align`                                                                                                                                     |
-| outer spacing between siblings (margins)                                 | the parent's `space` on `ds-stack`/`ds-content`, not a margin on the child                                                                                                                     |
+| Source layout                                                            | DS building block                                                                                                                                                                       |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| columns (`grid`/`col is-one-quarter`, CSS grid, flex row of equal parts) | `ds-grid` + `ds-col` with grid modifiers: `is-one-quarter`, `@md:is-half`, `@lg:is-one-third`, `gap-md`, `is-multiline` (`packages/core/src/components/structure/grid/grid.style.scss`) |
+| a stack of blocks with even spacing, row or column                       | `ds-stack` — `direction`, `space`, `space-row`/`space-column`, `align`, `use-wrap`, `p`/`px`/`py`                                                                                       |
+| text-ish content grouped with small spacing (heading + text + link)      | `ds-content` — `direction`, `space`, `align`, `text-align`                                                                                                                              |
+| outer spacing between siblings (margins)                                 | the parent's `space` on `ds-stack`/`ds-content`, not a margin on the child                                                                                                              |
 
 Snap each measured gap/padding to the matching `space` / `gap-*` value of that block (use the
 token from `snap`, then pick the prop value that resolves to it). If no prop value fits, it is a
