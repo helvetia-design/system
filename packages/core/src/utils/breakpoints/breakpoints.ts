@@ -55,7 +55,6 @@ export class DsBreakpointsUtil {
     if (this.win) {
       this.breakpoints = (Object.keys(BREAKPOINTS_MAP) as DsBreakpoint[]).filter(p => BREAKPOINTS_MAP[p](this.win))
       this.win.DesignSystem.breakpoints = this.breakpoints
-      this.win.DesignSystem.platforms = this.breakpoints
     }
     return this.breakpoints
   }

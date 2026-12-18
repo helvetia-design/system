@@ -61,7 +61,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
 
   @Element() el!: HTMLStencilElement
 
-  @State() isMobile = !dsBreakpoints.isMd
+  @State() isBelowMd = !dsBreakpoints.isMd
   @State() language: DsLanguage = defaultConfig.language
 
   /**
@@ -192,7 +192,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    this.isMobile = !breakpoints.md
+    this.isBelowMd = !breakpoints.md
   }
 
   /**
@@ -309,7 +309,7 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
             'is-primary': isActive,
             'is-ghost': !isActive,
             'is-disabled': this.disabled,
-            'is-sm': this.isMobile || hasValue(this.size),
+            'is-sm': this.isBelowMd || hasValue(this.size),
           }}
           aria-current={isActive ? 'page' : undefined}
           aria-label={pageLabel}
@@ -328,10 +328,10 @@ export class Pagination implements DsComponentInterface, DsBreakpointObserver {
    */
 
   render() {
-    const items = this.isMobile ? this.getItems(1) : this.getItems(this.pageRange)
+    const items = this.isBelowMd ? this.getItems(1) : this.getItems(this.pageRange)
 
     const isVariantDots = hasValue(this.variant)
-    const buttonSize = isVariantDots || hasValue(this.size) || this.isMobile ? 'is-sm' : ''
+    const buttonSize = isVariantDots || hasValue(this.size) || this.isBelowMd ? 'is-sm' : ''
 
     const labelControlTitle = this.label || i18nControlLabel[this.language].label
     const leftControlTitle = this.textPrevious || i18nControlLabel[this.language].left
