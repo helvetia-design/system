@@ -332,7 +332,7 @@ test.describe('dismiss', () => {
         <ds-modal-body>${hintMarkup}</ds-modal-body>
       </ds-modal>
     `)
-    const modalDialog = page.getByRole('dialog', { name: 'M' })
+    const modalDialog = page.getByRole('dialog', { name: 'M', exact: true })
     const dsHint = new DsHint(page.locator('ds-hint'))
     await expect(modalDialog).toBeVisible()
     await dsHint.clickTrigger()
