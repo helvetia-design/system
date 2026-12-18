@@ -15,7 +15,7 @@ test.describe('1.4.4 resize text', () => {
     expect(clamps.length).toBeGreaterThan(0)
     for (const [, name, args] of clamps) {
       // px anywhere would stop the bound from following the browser font size
-      const match = /^([\d.]+)rem, ([\d.]+)rem \+ ([\d.]+)vw, ([\d.]+)rem$/.exec(args)
+      const match = /^([\d.]+)rem, (-?[\d.]+)rem \+ ([\d.]+)vw, ([\d.]+)rem$/.exec(args)
       expect(match, `${name}: ${args}`).not.toBeNull()
       // 1.4.4 covers text only (brief gate decision 8); space and gutters may scale further
       if (!name.includes('text-size')) continue
