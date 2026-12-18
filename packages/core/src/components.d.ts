@@ -818,9 +818,6 @@ export namespace Components {
          */
         "visualLevel"?: HeadingVisualLevel;
     }
-    /**
-     * Carousel coordinates ds-carousel-item children into a scrollable, accessible slide interface. Supports an image slider and a product tile strip.
-     */
     interface DsCarousel {
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
@@ -832,7 +829,7 @@ export namespace Components {
           * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1
           * @md :2
           * @lg :3
-          * @xl :4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major.
+          * @xl :4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width.
           * @default 'auto'
          */
         "itemsPerView": number | 'auto' | string;
@@ -929,10 +926,6 @@ export namespace Components {
          */
         "colsMobile": CheckboxGroupColumns;
         /**
-          * @default 1
-         */
-        "colsTablet": CheckboxGroupColumns;
-        /**
           * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
           * @default false
          */
@@ -1027,12 +1020,6 @@ export namespace Components {
           * @default 1
          */
         "colsMobile": CheckboxGroupColumns;
-        /**
-          * Defines the column size for tablet and bigger like the grid.
-          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
-          * @default 1
-         */
-        "colsTablet": CheckboxGroupColumns;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * If `true` it acts as the main form control
@@ -2661,10 +2648,6 @@ export namespace Components {
          */
         "colsMobile": RadioGroupColumns;
         /**
-          * @default 1
-         */
-        "colsTablet": RadioGroupColumns;
-        /**
           * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
           * @default false
          */
@@ -2773,12 +2756,6 @@ export namespace Components {
           * @default 1
          */
         "colsMobile": RadioGroupColumns;
-        /**
-          * Defines the column size for tablet and bigger like the grid.
-          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
-          * @default 1
-         */
-        "colsTablet": RadioGroupColumns;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
           * The description of the input, which is displayed below the input field.
@@ -4537,9 +4514,6 @@ declare global {
     interface HTMLDsCarouselElementEventMap {
         "dsChange": CarouselChangeDetail;
     }
-    /**
-     * Carousel coordinates ds-carousel-item children into a scrollable, accessible slide interface. Supports an image slider and a product tile strip.
-     */
     interface HTMLDsCarouselElement extends Components.DsCarousel, HTMLStencilElement {
         addEventListener<K extends keyof HTMLDsCarouselElementEventMap>(type: K, listener: (this: HTMLDsCarouselElement, ev: DsCarouselCustomEvent<HTMLDsCarouselElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
         addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
@@ -6425,9 +6399,6 @@ declare namespace LocalJSX {
          */
         "visualLevel"?: HeadingVisualLevel;
     }
-    /**
-     * Carousel coordinates ds-carousel-item children into a scrollable, accessible slide interface. Supports an image slider and a product tile strip.
-     */
     interface DsCarousel {
         /**
           * Control style. `dots` shows dot pagination with prev/next arrows (image variant). `large` shows large side arrows (product variant). `large-below` shows large round arrow buttons centered below the track. `none` hides all controls.
@@ -6438,7 +6409,7 @@ declare namespace LocalJSX {
           * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1
           * @md :2
           * @lg :3
-          * @xl :4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major.
+          * @xl :4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width.
           * @default 'auto'
          */
         "itemsPerView"?: number | 'auto' | string;
@@ -6542,10 +6513,6 @@ declare namespace LocalJSX {
           * @default 1
          */
         "colsMobile"?: CheckboxGroupColumns;
-        /**
-          * @default 1
-         */
-        "colsTablet"?: CheckboxGroupColumns;
         /**
           * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
           * @default false
@@ -6658,12 +6625,6 @@ declare namespace LocalJSX {
           * @default 1
          */
         "colsMobile"?: CheckboxGroupColumns;
-        /**
-          * Defines the column size for tablet and bigger like the grid.
-          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
-          * @default 1
-         */
-        "colsTablet"?: CheckboxGroupColumns;
         /**
           * If `true` it acts as the main form control
           * @default false
@@ -8402,10 +8363,6 @@ declare namespace LocalJSX {
          */
         "colsMobile"?: RadioGroupColumns;
         /**
-          * @default 1
-         */
-        "colsTablet"?: RadioGroupColumns;
-        /**
           * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
           * @default false
          */
@@ -8520,12 +8477,6 @@ declare namespace LocalJSX {
           * @default 1
          */
         "colsMobile"?: RadioGroupColumns;
-        /**
-          * Defines the column size for tablet and bigger like the grid.
-          * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
-          * @default 1
-         */
-        "colsTablet"?: RadioGroupColumns;
         /**
           * The description of the input, which is displayed below the input field.
           * @default ''
@@ -10227,7 +10178,6 @@ declare namespace LocalJSX {
         "tile": boolean;
         "hideTrigger": boolean;
         "cols": CheckboxGroupColumns;
-        "colsTablet": CheckboxGroupColumns;
         "colsMd": CheckboxGroupColumns;
         "colsLg": CheckboxGroupColumns;
         "colsMobile": CheckboxGroupColumns;
@@ -10237,7 +10187,6 @@ declare namespace LocalJSX {
         "color": InputColor;
         "cols": CheckboxGroupColumns;
         "colsMobile": CheckboxGroupColumns;
-        "colsTablet": CheckboxGroupColumns;
         "colsMd": CheckboxGroupColumns;
         "colsLg": CheckboxGroupColumns;
         "control": boolean;
@@ -10558,7 +10507,6 @@ declare namespace LocalJSX {
         "checked": boolean;
         "cols": RadioGroupColumns;
         "colsMobile": RadioGroupColumns;
-        "colsTablet": RadioGroupColumns;
         "colsMd": RadioGroupColumns;
         "colsLg": RadioGroupColumns;
         "disabled": boolean;
@@ -10581,7 +10529,6 @@ declare namespace LocalJSX {
         "color": InputColor;
         "cols": RadioGroupColumns;
         "colsMobile": RadioGroupColumns;
-        "colsTablet": RadioGroupColumns;
         "colsMd": RadioGroupColumns;
         "colsLg": RadioGroupColumns;
         "description": string;
@@ -11025,9 +10972,6 @@ declare module "@stencil/core" {
              * Card title renders a semantic heading for card titles with flexible visual styling independent of heading level.
              */
             "ds-card-title": LocalJSX.IntrinsicElements["ds-card-title"] & JSXBase.HTMLAttributes<HTMLDsCardTitleElement>;
-            /**
-             * Carousel coordinates ds-carousel-item children into a scrollable, accessible slide interface. Supports an image slider and a product tile strip.
-             */
             "ds-carousel": LocalJSX.IntrinsicElements["ds-carousel"] & JSXBase.HTMLAttributes<HTMLDsCarouselElement>;
             /**
              * Carousel Item is a single slide or product tile inside a ds-carousel.

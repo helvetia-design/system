@@ -801,39 +801,6 @@ test.describe('colsMd / colsLg', () => {
     expect(await ratio(page)).toBeLessThan(35)
   })
 
-  test('cols-tablet still works (deprecated)', async ({ page }) => {
-    await mountTiles(page, 'cols-tablet="2"')
-    await page.setViewportSize({ width: 800, height: 800 })
-    expect(await ratio(page)).toBeLessThan(52)
-  })
-
-  test('cols-md wins over cols-tablet', async ({ page }) => {
-    await mountTiles(page, 'cols-tablet="3" cols-md="2"')
-    await page.setViewportSize({ width: 800, height: 800 })
-    expect(await ratio(page)).toBeGreaterThan(45)
-    expect(await ratio(page)).toBeLessThan(52)
-  })
-
-  test('cols-tablet warns once per instance', async ({ page }) => {
-    const warnings: string[] = []
-    page.on('console', msg => msg.type() === 'warning' && warnings.push(msg.text()))
-    await mountTiles(page, 'cols-tablet="2"')
-    await page.waitForChanges()
-    expect(warnings.filter(w => w.includes('colsTablet'))).toHaveLength(1)
-    expect(warnings.find(w => w.includes('colsTablet'))).toContain('colsMd')
-  })
-
-  test('cols-tablet set at runtime warns once', async ({ page }) => {
-    const warnings: string[] = []
-    page.on('console', msg => msg.type() === 'warning' && warnings.push(msg.text()))
-    await mountTiles(page, '')
-    await page.locator('ds-radio-group').evaluate((el: any) => (el.colsTablet = 2))
-    await page.waitForChanges()
-    await page.locator('ds-radio-group').evaluate((el: any) => (el.colsTablet = 3))
-    await page.waitForChanges()
-    expect(warnings.filter(w => w.includes('colsTablet'))).toHaveLength(1)
-  })
-
   test('standalone tile maps cols-md / cols-lg to host classes', async ({ page }) => {
     await page.mount(`<ds-radio tile cols-md="2" cols-lg="3" value="1">One</ds-radio>`)
     const el = page.locator('ds-radio')

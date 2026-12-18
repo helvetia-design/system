@@ -1,23 +1,24 @@
 import { Markdown, Meta } from '@storybook/addon-docs/blocks'
-import { Banner, Code, Footer, InfoQuote, Lead, LinkCard, LinkCards, WarningQuote } from '../../../.storybook/blocks'
+import { Banner, Code, Footer, Lead, LinkCard, LinkCards, WarningQuote } from '../../../.storybook/blocks'
 
 <Meta title="Development/Migrations/Breakpoints and Fluid" name="Breakpoints and Fluid" />
 
 <Banner label="Breakpoints and Fluid" section="Development/Migrations">
   <Lead>
-    New breakpoints (md, lg, xl), fluid type and space, container variants, container-width prefixes (`@md:`) and `colsMd` on checkbox and radio groups. Everything old
-    keeps working. Move over at your own pace before the next major release removes it.
+    New breakpoints (md, lg, xl), fluid type and space, container variants, container-width prefixes (`@md:`) and `colsMd` on checkbox and radio groups. The old
+    breakpoint names are removed. The old container names still work until the next major release.
   </Lead>
 </Banner>
 
 <br />
 
-<InfoQuote>
-**Nothing breaks in this release**
+<WarningQuote>
+**The old breakpoint names are removed**
 
-Every old name below is deprecated, not removed. Deprecated props and carousel prefixes log one console warning, classes, mixins, tokens
-and flags do not. The next major release removes them all.
-</InfoQuote>
+The old breakpoint mixins, utility prefixes, tokens, JavaScript and Angular flags, the grid, form and carousel prefixes and `colsTablet` are gone. Code that still uses them stops working: a class with an old prefix no longer applies, a Sass mixin or token no longer compiles, and a carousel ignores an old `items-per-view` prefix with one console warning. Move to the names in the tables below.
+
+The container variants and the `-mobile`, `-tablet` and `-desktop` token suffixes are only deprecated. They keep working until the next major release.
+</WarningQuote>
 
 ## What changes on screen
 
@@ -42,12 +43,12 @@ Check these first. They change how existing pages look even if you touch no code
 <WarningQuote>
 **Container versus viewport**
 
-The `@` decides what is measured. `md:`, `lg:` and `xl:` follow the viewport, in utility classes such as `md:p-lg`. `@md:`, `@lg:` and `@xl:` follow the width of the component, in the `ds-grid`, `ds-form-col` and `ds-carousel`. The old `tablet:` and `desktop:` always follow the viewport, everywhere.
+The `@` decides what is measured. `md:`, `lg:` and `xl:` follow the viewport, in utility classes such as `md:p-lg`. `@md:`, `@lg:` and `@xl:` follow the width of the component, in the `ds-grid`, `ds-form-col` and `ds-carousel`. The removed `tablet:` and `desktop:` prefixes followed the viewport everywhere, so a grid, form or carousel can switch at a different point after the move.
 </WarningQuote>
 
 ## Breakpoints
 
-Four breakpoints named by size replace the old names. The 1280px and 1920px steps are dropped. See CSS Utilities/Mixins/Breakpoints for the full reference.
+Four breakpoints named by size replace the old names. The 1280px, 1440px and 1920px steps are dropped. See CSS Utilities/Mixins/Breakpoints for the full reference.
 
 <Markdown>
   {`
@@ -58,7 +59,7 @@ Four breakpoints named by size replace the old names. The 1280px and 1920px step
 | \`touch\` | \`until-lg\` | below 1024px |
 | \`desktop\` | \`lg\` | 1024px |
 | \`desktop-lg\` (1280px), \`high-definition\` | \`lg\`, no exact match | 1280px falls inside lg |
-| \`desktop-xl\`, \`widescreen\` | \`xl\`, no exact match | old 1440px keeps working, \`xl\` is 1600px |
+| \`desktop-xl\`, \`widescreen\` | \`xl\`, no exact match | the 1440px step is dropped, \`xl\` is 1600px |
 | \`desktop-2xl\`, \`fullhd\` | \`xl\`, no exact match | 1920px is dropped |
 `}
 </Markdown>
@@ -73,6 +74,7 @@ Sizes and names of the tokens:
 | \`--ds-alias-breakpoint-desktop\` | \`--ds-alias-breakpoint-lg\` |
 | \`--ds-alias-breakpoint-desktop-xl\` | \`--ds-alias-breakpoint-xl\` |
 | \`--ds-alias-breakpoint-desktop-lg\`, \`--ds-alias-breakpoint-desktop-2xl\` | \`--ds-alias-breakpoint-xl\`, no exact match |
+| \`--ds-global-dimension-breakpoint-1\`, \`-3\`, \`-5\` (769, 1280, 1920px) | none, use the Alias tokens above |
 | \`DsAliasBreakpointTablet\`, \`Desktop\`, \`DesktopLg\`, \`DesktopXl\`, \`Desktop2Xl\` (JS) | \`DsAliasBreakpointMd\`, \`Lg\`, \`Xl\` |
 `}
 </Markdown>
@@ -113,7 +115,7 @@ The new `container-md`, `container-lg` and `container-xl` mixins query the width
 
 ### JavaScript and Angular
 
-The breakpoint utility and the Angular service gain the flags `md`, `lg` and `xl`. They are true from 768px, 1024px and 1600px.
+The breakpoint utility and the Angular service have the flags `md`, `lg` and `xl`. They are true from 768px, 1024px and 1600px. The old flags and the `isMobile`, `isTablet`, `isTouch` and `isDesktop*` getters are removed.
 
 <Markdown>
   {`
@@ -216,7 +218,7 @@ The component tokens that carried these values, such as `--ds-app-footer-padding
 
 ## Grid, form and carousel prefixes
 
-The new prefixes `@md:`, `@lg:` and `@xl:` switch at 48em, 64em and 100em of the component's own width, not of the viewport. The old prefixes keep their viewport behaviour and are deprecated.
+The prefixes `@md:`, `@lg:` and `@xl:` switch at 48em, 64em and 100em of the component's own width, not of the viewport. The old viewport prefixes are removed.
 
 <Markdown>
   {`
@@ -224,7 +226,7 @@ The new prefixes `@md:`, `@lg:` and `@xl:` switch at 48em, 64em and 100em of the
 | --------- | --- | --- |
 | \`ds-grid\` / \`ds-col\` | \`mobile:\`, \`tablet:\`, \`touch:\`, \`desktop:\`, \`widescreen:\`, \`fullhd:\` and \`is-desktop\` | \`@md:\`, \`@lg:\`, \`@xl:\` |
 | \`ds-form\` / \`ds-form-col\` | \`tablet:\`, \`desktop:\` | \`@md:\`, \`@lg:\`, \`@xl:\` |
-| \`ds-carousel\` \`items-per-view\` | \`tablet:\`, \`desktop:\` (warns once) | \`@md:\`, \`@lg:\`, \`@xl:\` |
+| \`ds-carousel\` \`items-per-view\` | \`tablet:\`, \`desktop:\` (now ignored, warns once) | \`@md:\`, \`@lg:\`, \`@xl:\` |
 `}
 </Markdown>
 
@@ -239,17 +241,30 @@ The new prefixes `@md:`, `@lg:` and `@xl:` switch at 48em, 64em and 100em of the
 <ds-carousel variant="tile" items-per-view="1 @md:2 @lg:3">…</ds-carousel>`}
 />
 
-A grid or form that uses any `@md:`, `@lg:` or `@xl:` class becomes a size container. A size container needs a definite inline width and cannot shrink to fit its content, so a grid in a flex row or an inline-sized parent can collapse to zero width. Set a width on the parent or keep the old prefixes there. Grids and forms that only use the old prefixes are untouched.
+A grid or form that uses any `@md:`, `@lg:` or `@xl:` class becomes a size container. A size container needs a definite inline width and cannot shrink to fit its content, so a grid in a flex row or an inline-sized parent can collapse to zero width. Set a width on the parent, or drop the prefix and give the column a fixed size such as `is-6`.
 
-Only an `items-per-view` value that uses `@md:`, `@lg:` or `@xl:` makes the carousel track respond to its own width. A value with the legacy `tablet:` or `desktop:` prefixes still follows the viewport.
+A column now switches on the width of its grid, so a column in a narrow grid stays full width where the old viewport prefix made it narrower. Check a grid or form inside a sidebar or a narrow container after the move. Below md there is no column prefix: the old `mobile:` and `touch:` column classes have no replacement, and `is-mobile` on the grid lays out the columns from 0px. The grid's `is-desktop` is removed too; a grid lays out its columns from 768px.
 
 An `em` in a container query is relative to the container's font size, so a grid inside a smaller text region switches earlier.
 
-Prefixed utility classes such as `md:p-lg` gain `md:`, `lg:` and `xl:` without the `@`. Those read the viewport, so they replace the old viewport names one to one. `mobile:`, `tablet:`, `touch:`, `desktop:`, `desktop-lg:`, `desktop-xl:`, `desktop-2xl:` and the `-only` variants are deprecated.
+Prefixed utility classes such as `md:p-lg` use `md:`, `lg:` and `xl:` without the `@`. Those read the viewport and replace the old viewport names. For styles below a breakpoint, use `until-md:`, `until-lg:` and `until-xl:`, such as `until-md:hidden`.
+
+<Markdown>
+  {`
+| Old utility prefix | New |
+| ------------------ | --- |
+| \`mobile:\` | \`until-md:\` |
+| \`tablet:\` | \`md:\` |
+| \`touch:\` | \`until-lg:\` |
+| \`desktop:\`, \`desktop-lg:\` | \`lg:\` |
+| \`desktop-xl:\`, \`desktop-2xl:\` | \`xl:\` |
+| \`tablet-only:\`, \`desktop-only:\` | none, combine \`md:\` and \`until-lg:\` classes |
+`}
+</Markdown>
 
 ## Checkbox and radio columns
 
-`ds-checkbox-group` and `ds-radio-group` get `colsMd` and `colsLg` for tile columns from 768px and 1024px of the viewport. `colsTablet` on the groups is deprecated, warns once and is removed in the next major. When both are set, `colsMd` wins.
+`ds-checkbox-group` and `ds-radio-group` have `colsMd` and `colsLg` for tile columns from 768px and 1024px of the viewport. `colsTablet` is removed. Use `colsMd` instead.
 
 <Code
   language="html"
@@ -264,7 +279,7 @@ Prefixed utility classes such as `md:p-lg` gain `md:`, `lg:` and `xl:` without t
   <LinkCards>
     <LinkCard
       pageTitle="CSS Utilities/Mixins/Breakpoints"
-      description="Sass mixins for the new breakpoints, and what each deprecated mixin becomes."
+      description="Sass mixins for the new breakpoints, and what each removed mixin becomes."
     />
     <LinkCard pageTitle="CSS Utilities/Layout/Container" description="The page, narrow and full containers." />
     <LinkCard

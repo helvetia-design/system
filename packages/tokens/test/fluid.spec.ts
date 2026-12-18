@@ -80,7 +80,7 @@ describe('S4 · fluid emit in built CSS', () => {
     }
     expect(css).toContain('--ds-device-space-lg: clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem);')
     expect(css).toContain('--ds-device-text-size-md: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);')
-    expect(css).toContain('--ds-device-container-gutter-page: clamp(1rem, 0rem + 4.4444vw, 4rem);')
+    expect(css).toContain('--ds-device-container-gutter-page: clamp(1rem, -0.6667rem + 7.4074vw, 6rem);')
   })
 
   it.each(CSS_FILES)('%s: S3 container widths page/narrow/full', file => {

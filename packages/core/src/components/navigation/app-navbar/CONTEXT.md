@@ -30,7 +30,7 @@ only ids.
 
 The navbar is in sidebar mode (`is-sidebar-mode` host class) when either is true:
 
-- the viewport is at the touch breakpoint (`@ListenToBreakpoints()`, `breakpoints.touch`), or
+- the viewport is at the touch breakpoint (`@ListenToBreakpoints()`, `!breakpoints.lg`), or
 - the inline content overflows `#container` (`@ListenToResize()`).
 
 Overflow uses a 100px hysteresis. The navbar stores the width at which the content first

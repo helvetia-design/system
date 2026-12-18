@@ -372,7 +372,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
     const wasTouch = this.isTouch
-    this.isTouch = breakpoints.touch
+    this.isTouch = !breakpoints.lg
     // the options move between the page and a drawer: close them, the picker is rebuilt on the new node
     if (wasTouch !== this.isTouch) {
       // the open drawer or list is about to be removed with focus inside it: put focus back on the trigger

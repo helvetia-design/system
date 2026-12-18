@@ -107,7 +107,7 @@ export class MyComponent {
 }
 ```
 
-The signals `md`, `lg` and `xl` are true from 768px, 1024px and 1600px. `mobile`, `tablet`, `touch`, `desktop`, `desktopLg`, `desktopXl` and `desktop2Xl` are deprecated.
+The signals `md`, `lg` and `xl` are true from 768px, 1024px and 1600px. The older `mobile`, `tablet`, `touch`, `desktop`, `desktopLg`, `desktopXl` and `desktop2Xl` signals are removed. Use `!md` for `mobile` and `!lg` for `touch`.
 
 ```html
 <p *ngIf="!breakpoint.md()">This text is only visible below 768px.</p>

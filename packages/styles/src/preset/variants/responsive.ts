@@ -1,14 +1,5 @@
 import type { VariantObject } from 'unocss'
-import {
-  DsAliasBreakpointMd,
-  DsAliasBreakpointLg,
-  DsAliasBreakpointXl,
-  DsAliasBreakpointTablet,
-  DsAliasBreakpointDesktop,
-  DsAliasBreakpointDesktopLg,
-  DsAliasBreakpointDesktopXl,
-  DsAliasBreakpointDesktop2Xl,
-} from '@helvetia-design/tokens'
+import { DsAliasBreakpointMd, DsAliasBreakpointLg, DsAliasBreakpointXl } from '@helvetia-design/tokens'
 import { ROOT_FONT_SIZE_PX } from '@helvetia-design/tokens/constants'
 
 interface BreakpointDef {
@@ -19,20 +10,13 @@ interface BreakpointDef {
 // Token px -> em, so queries follow the user's default font size (same as the SCSS bp() function).
 const em = (px: number) => `${px / ROOT_FONT_SIZE_PX}em`
 
-// md/lg/xl are the size-named prefixes. The rest is deprecated, removed in next major.
 export const breakpoints: Record<string, BreakpointDef> = {
   'md': { min: em(DsAliasBreakpointMd) },
   'lg': { min: em(DsAliasBreakpointLg) },
   'xl': { min: em(DsAliasBreakpointXl) },
-  'mobile': { max: em(DsAliasBreakpointTablet) },
-  'tablet': { min: em(DsAliasBreakpointTablet) },
-  'tablet-only': { min: em(DsAliasBreakpointTablet), max: em(DsAliasBreakpointDesktop) },
-  'touch': { max: em(DsAliasBreakpointDesktop) },
-  'desktop': { min: em(DsAliasBreakpointDesktop) },
-  'desktop-only': { min: em(DsAliasBreakpointDesktop), max: em(DsAliasBreakpointDesktopLg) },
-  'desktop-lg': { min: em(DsAliasBreakpointDesktopLg) },
-  'desktop-xl': { min: em(DsAliasBreakpointDesktopXl) },
-  'desktop-2xl': { min: em(DsAliasBreakpointDesktop2Xl) },
+  'until-md': { max: em(DsAliasBreakpointMd) },
+  'until-lg': { max: em(DsAliasBreakpointLg) },
+  'until-xl': { max: em(DsAliasBreakpointXl) },
 }
 
 function mediaQuery({ min, max }: BreakpointDef): string {

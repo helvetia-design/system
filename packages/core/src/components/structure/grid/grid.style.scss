@@ -3,15 +3,12 @@
  * Columns default to equal width and wrap in a flex row; add sizing, offset, and behaviour modifiers to
  * control column widths, gaps, alignment, and responsiveness per breakpoint.
  *
- * Deprecated, removed in next major: the viewport-based `mobile:`, `tablet:`, `touch:`, `desktop:`, `widescreen:`, `fullhd:` prefixes and `is-desktop`. Use the container-based `@md:`, `@lg:`, `@xl:`.
- *
  * @variant is-multiline - Allows columns to wrap onto multiple lines instead of a single row.
  * @variant is-gapless - Removes the gap between columns.
  * @variant is-centered - Centers columns horizontally within the grid.
  * @variant is-vcentered - Vertically centers columns within the grid.
  * @variant @md:is-* - Using any `@md:`/`@lg:`/`@xl:` class makes the grid a size container, so it needs a definite inline width (not shrink-to-fit). Column size and offset once the grid's own width reaches the `md` breakpoint (`@lg:` and `@xl:` likewise). Accepts every `is-*` size, offset and `narrow` modifier.
- * @variant is-mobile - Forces the grid to behave as flex from the smallest breakpoint up, instead of only from tablet.
- * @variant is-desktop - Only switches to flex layout from the desktop breakpoint up, instead of tablet.
+ * @variant is-mobile - Forces the grid to behave as flex from the smallest breakpoint up, instead of only from md.
  * @variant is-narrow - Column shrinks to fit its content instead of stretching to fill available space.
  * @variant is-full - Column takes the full width (100%) of the grid.
  * @variant is-half - Column takes 50% of the grid width (6 out of 12 columns).
@@ -71,7 +68,7 @@
 }
 
 // Only grids that use @md:/@lg:/@xl: become a size container (inline-size containment needs a definite
-// inline size). Legacy-only grids stay untouched, so shrink-to-fit parents keep working.
+// inline size). Grids without them stay untouched, so shrink-to-fit parents keep working.
 .ds-grid:has(> .ds-col:is([class*='@md:'], [class*='@lg:'], [class*='@xl:'])) {
   container: ds-grid / inline-size;
 }
@@ -207,518 +204,84 @@ $_col-sizes: (
       @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
     }
   }
-  @include mobile {
-    &.mobile\:is-narrow {
+  @include from-md {
+    &.is-narrow {
       flex: none;
       width: unset;
     }
-    &.mobile\:is-full {
+    &.is-full {
       flex: none;
       width: 100%;
     }
-    &.mobile\:is-three-quarters {
+    &.is-three-quarters {
       flex: none;
       width: 75%;
     }
-    &.mobile\:is-two-thirds {
+    &.is-two-thirds {
       flex: none;
       width: 66.6666%;
     }
-    &.mobile\:is-half {
+    &.is-half {
       flex: none;
       width: 50%;
     }
-    &.mobile\:is-one-third {
+    &.is-one-third {
       flex: none;
       width: 33.3333%;
     }
-    &.mobile\:is-one-quarter {
+    &.is-one-quarter {
       flex: none;
       width: 25%;
     }
-    &.mobile\:is-one-fifth {
+    &.is-one-fifth {
       flex: none;
       width: 20%;
     }
-    &.mobile\:is-two-fifths {
+    &.is-two-fifths {
       flex: none;
       width: 40%;
     }
-    &.mobile\:is-three-fifths {
+    &.is-three-fifths {
       flex: none;
       width: 60%;
     }
-    &.mobile\:is-four-fifths {
+    &.is-four-fifths {
       flex: none;
       width: 80%;
     }
-    &.mobile\:is-offset-three-quarters {
+    &.is-offset-three-quarters {
       @include ltr-property('margin', 75%, false);
     }
-    &.mobile\:is-offset-two-thirds {
+    &.is-offset-two-thirds {
       @include ltr-property('margin', 66.6666%, false);
     }
-    &.mobile\:is-offset-half {
+    &.is-offset-half {
       @include ltr-property('margin', 50%, false);
     }
-    &.mobile\:is-offset-one-third {
+    &.is-offset-one-third {
       @include ltr-property('margin', 33.3333%, false);
     }
-    &.mobile\:is-offset-one-quarter {
+    &.is-offset-one-quarter {
       @include ltr-property('margin', 25%, false);
     }
-    &.mobile\:is-offset-one-fifth {
+    &.is-offset-one-fifth {
       @include ltr-property('margin', 20%, false);
     }
-    &.mobile\:is-offset-two-fifths {
+    &.is-offset-two-fifths {
       @include ltr-property('margin', 40%, false);
     }
-    &.mobile\:is-offset-three-fifths {
+    &.is-offset-three-fifths {
       @include ltr-property('margin', 60%, false);
     }
-    // TODO(#457): remove the deprecated mobile-offset-four-fifths selector in 1.0.0
-    &.mobile\:is-offset-four-fifths,
-    &.mobile\-offset-four-fifths {
+    &.is-offset-four-fifths {
       @include ltr-property('margin', 80%, false);
     }
     @for $i from 0 through 12 {
-      &.mobile\:is-#{$i} {
+      &.is-#{$i} {
         flex: none;
         width: math.percentage(math.div($i, 12));
       }
-      &.mobile\:is-offset-#{$i} {
-        @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
-      }
-    }
-  }
-  @include tablet {
-    &.is-narrow,
-    &.tablet\:is-narrow {
-      flex: none;
-      width: unset;
-    }
-    &.is-full,
-    &.tablet\:is-full {
-      flex: none;
-      width: 100%;
-    }
-    &.is-three-quarters,
-    &.tablet\:is-three-quarters {
-      flex: none;
-      width: 75%;
-    }
-    &.is-two-thirds,
-    &.tablet\:is-two-thirds {
-      flex: none;
-      width: 66.6666%;
-    }
-    &.is-half,
-    &.tablet\:is-half {
-      flex: none;
-      width: 50%;
-    }
-    &.is-one-third,
-    &.tablet\:is-one-third {
-      flex: none;
-      width: 33.3333%;
-    }
-    &.is-one-quarter,
-    &.tablet\:is-one-quarter {
-      flex: none;
-      width: 25%;
-    }
-    &.is-one-fifth,
-    &.tablet\:is-one-fifth {
-      flex: none;
-      width: 20%;
-    }
-    &.is-two-fifths,
-    &.tablet\:is-two-fifths {
-      flex: none;
-      width: 40%;
-    }
-    &.is-three-fifths,
-    &.tablet\:is-three-fifths {
-      flex: none;
-      width: 60%;
-    }
-    &.is-four-fifths,
-    &.tablet\:is-four-fifths {
-      flex: none;
-      width: 80%;
-    }
-    &.is-offset-three-quarters,
-    &.tablet\:is-offset-three-quarters {
-      @include ltr-property('margin', 75%, false);
-    }
-    &.is-offset-two-thirds,
-    &.tablet\:is-offset-two-thirds {
-      @include ltr-property('margin', 66.6666%, false);
-    }
-    &.is-offset-half,
-    &.tablet\:is-offset-half {
-      @include ltr-property('margin', 50%, false);
-    }
-    &.is-offset-one-third,
-    &.tablet\:is-offset-one-third {
-      @include ltr-property('margin', 33.3333%, false);
-    }
-    &.is-offset-one-quarter,
-    &.tablet\:is-offset-one-quarter {
-      @include ltr-property('margin', 25%, false);
-    }
-    &.is-offset-one-fifth,
-    &.tablet\:is-offset-one-fifth {
-      @include ltr-property('margin', 20%, false);
-    }
-    &.is-offset-two-fifths,
-    &.tablet\:is-offset-two-fifths {
-      @include ltr-property('margin', 40%, false);
-    }
-    &.is-offset-three-fifths,
-    &.tablet\:is-offset-three-fifths {
-      @include ltr-property('margin', 60%, false);
-    }
-    &.is-offset-four-fifths,
-    &.tablet\:is-offset-four-fifths {
-      @include ltr-property('margin', 80%, false);
-    }
-    @for $i from 0 through 12 {
-      &.is-#{$i},
-      &.tablet\:is-#{$i} {
-        flex: none;
-        width: math.percentage(math.div($i, 12));
-      }
-      &.is-offset-#{$i},
-      &.tablet\:is-offset-#{$i} {
-        @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
-      }
-    }
-  }
-  @include touch {
-    &.touch\:is-narrow {
-      flex: none;
-      width: unset;
-    }
-    &.touch\:is-full {
-      flex: none;
-      width: 100%;
-    }
-    &.touch\:is-three-quarters {
-      flex: none;
-      width: 75%;
-    }
-    &.touch\:is-two-thirds {
-      flex: none;
-      width: 66.6666%;
-    }
-    &.touch\:is-half {
-      flex: none;
-      width: 50%;
-    }
-    &.touch\:is-one-third {
-      flex: none;
-      width: 33.3333%;
-    }
-    &.touch\:is-one-quarter {
-      flex: none;
-      width: 25%;
-    }
-    &.touch\:is-one-fifth {
-      flex: none;
-      width: 20%;
-    }
-    &.touch\:is-two-fifths {
-      flex: none;
-      width: 40%;
-    }
-    &.touch\:is-three-fifths {
-      flex: none;
-      width: 60%;
-    }
-    &.touch\:is-four-fifths {
-      flex: none;
-      width: 80%;
-    }
-    &.touch\:is-offset-three-quarters {
-      @include ltr-property('margin', 75%, false);
-    }
-    &.touch\:is-offset-two-thirds {
-      @include ltr-property('margin', 66.6666%, false);
-    }
-    &.touch\:is-offset-half {
-      @include ltr-property('margin', 50%, false);
-    }
-    &.touch\:is-offset-one-third {
-      @include ltr-property('margin', 33.3333%, false);
-    }
-    &.touch\:is-offset-one-quarter {
-      @include ltr-property('margin', 25%, false);
-    }
-    &.touch\:is-offset-one-fifth {
-      @include ltr-property('margin', 20%, false);
-    }
-    &.touch\:is-offset-two-fifths {
-      @include ltr-property('margin', 40%, false);
-    }
-    &.touch\:is-offset-three-fifths {
-      @include ltr-property('margin', 60%, false);
-    }
-    &.touch\:is-offset-four-fifths {
-      @include ltr-property('margin', 80%, false);
-    }
-    @for $i from 0 through 12 {
-      &.touch\:is-#{$i} {
-        flex: none;
-        width: math.percentage(math.div($i, 12));
-      }
-      &.touch\:is-offset-#{$i} {
-        @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
-      }
-    }
-  }
-  @include desktop {
-    &.desktop\:is-narrow {
-      flex: none;
-      width: unset;
-    }
-    &.desktop\:is-full {
-      flex: none;
-      width: 100%;
-    }
-    &.desktop\:is-three-quarters {
-      flex: none;
-      width: 75%;
-    }
-    &.desktop\:is-two-thirds {
-      flex: none;
-      width: 66.6666%;
-    }
-    &.desktop\:is-half {
-      flex: none;
-      width: 50%;
-    }
-    &.desktop\:is-one-third {
-      flex: none;
-      width: 33.3333%;
-    }
-    &.desktop\:is-one-quarter {
-      flex: none;
-      width: 25%;
-    }
-    &.desktop\:is-one-fifth {
-      flex: none;
-      width: 20%;
-    }
-    &.desktop\:is-two-fifths {
-      flex: none;
-      width: 40%;
-    }
-    &.desktop\:is-three-fifths {
-      flex: none;
-      width: 60%;
-    }
-    &.desktop\:is-four-fifths {
-      flex: none;
-      width: 80%;
-    }
-    &.desktop\:is-offset-three-quarters {
-      @include ltr-property('margin', 75%, false);
-    }
-    &.desktop\:is-offset-two-thirds {
-      @include ltr-property('margin', 66.6666%, false);
-    }
-    &.desktop\:is-offset-half {
-      @include ltr-property('margin', 50%, false);
-    }
-    &.desktop\:is-offset-one-third {
-      @include ltr-property('margin', 33.3333%, false);
-    }
-    &.desktop\:is-offset-one-quarter {
-      @include ltr-property('margin', 25%, false);
-    }
-    &.desktop\:is-offset-one-fifth {
-      @include ltr-property('margin', 20%, false);
-    }
-    &.desktop\:is-offset-two-fifths {
-      @include ltr-property('margin', 40%, false);
-    }
-    &.desktop\:is-offset-three-fifths {
-      @include ltr-property('margin', 60%, false);
-    }
-    &.desktop\:is-offset-four-fifths {
-      @include ltr-property('margin', 80%, false);
-    }
-    @for $i from 0 through 12 {
-      &.desktop\:is-#{$i} {
-        flex: none;
-        width: math.percentage(math.div($i, 12));
-      }
-      &.desktop\:is-offset-#{$i} {
-        @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
-      }
-    }
-  }
-  @include widescreen {
-    &.widescreen\:is-narrow {
-      flex: none;
-      width: unset;
-    }
-    &.widescreen\:is-full {
-      flex: none;
-      width: 100%;
-    }
-    &.widescreen\:is-three-quarters {
-      flex: none;
-      width: 75%;
-    }
-    &.widescreen\:is-two-thirds {
-      flex: none;
-      width: 66.6666%;
-    }
-    &.widescreen\:is-half {
-      flex: none;
-      width: 50%;
-    }
-    &.widescreen\:is-one-third {
-      flex: none;
-      width: 33.3333%;
-    }
-    &.widescreen\:is-one-quarter {
-      flex: none;
-      width: 25%;
-    }
-    &.widescreen\:is-one-fifth {
-      flex: none;
-      width: 20%;
-    }
-    &.widescreen\:is-two-fifths {
-      flex: none;
-      width: 40%;
-    }
-    &.widescreen\:is-three-fifths {
-      flex: none;
-      width: 60%;
-    }
-    &.widescreen\:is-four-fifths {
-      flex: none;
-      width: 80%;
-    }
-    &.widescreen\:is-offset-three-quarters {
-      @include ltr-property('margin', 75%, false);
-    }
-    &.widescreen\:is-offset-two-thirds {
-      @include ltr-property('margin', 66.6666%, false);
-    }
-    &.widescreen\:is-offset-half {
-      @include ltr-property('margin', 50%, false);
-    }
-    &.widescreen\:is-offset-one-third {
-      @include ltr-property('margin', 33.3333%, false);
-    }
-    &.widescreen\:is-offset-one-quarter {
-      @include ltr-property('margin', 25%, false);
-    }
-    &.widescreen\:is-offset-one-fifth {
-      @include ltr-property('margin', 20%, false);
-    }
-    &.widescreen\:is-offset-two-fifths {
-      @include ltr-property('margin', 40%, false);
-    }
-    &.widescreen\:is-offset-three-fifths {
-      @include ltr-property('margin', 60%, false);
-    }
-    &.widescreen\:is-offset-four-fifths {
-      @include ltr-property('margin', 80%, false);
-    }
-    @for $i from 0 through 12 {
-      &.widescreen\:is-#{$i} {
-        flex: none;
-        width: math.percentage(math.div($i, 12));
-      }
-      &.widescreen\:is-offset-#{$i} {
-        @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
-      }
-    }
-  }
-  @include fullhd {
-    &.fullhd\:is-narrow {
-      flex: none;
-      width: unset;
-    }
-    &.fullhd\:is-full {
-      flex: none;
-      width: 100%;
-    }
-    &.fullhd\:is-three-quarters {
-      flex: none;
-      width: 75%;
-    }
-    &.fullhd\:is-two-thirds {
-      flex: none;
-      width: 66.6666%;
-    }
-    &.fullhd\:is-half {
-      flex: none;
-      width: 50%;
-    }
-    &.fullhd\:is-one-third {
-      flex: none;
-      width: 33.3333%;
-    }
-    &.fullhd\:is-one-quarter {
-      flex: none;
-      width: 25%;
-    }
-    &.fullhd\:is-one-fifth {
-      flex: none;
-      width: 20%;
-    }
-    &.fullhd\:is-two-fifths {
-      flex: none;
-      width: 40%;
-    }
-    &.fullhd\:is-three-fifths {
-      flex: none;
-      width: 60%;
-    }
-    &.fullhd\:is-four-fifths {
-      flex: none;
-      width: 80%;
-    }
-    &.fullhd\:is-offset-three-quarters {
-      @include ltr-property('margin', 75%, false);
-    }
-    &.fullhd\:is-offset-two-thirds {
-      @include ltr-property('margin', 66.6666%, false);
-    }
-    &.fullhd\:is-offset-half {
-      @include ltr-property('margin', 50%, false);
-    }
-    &.fullhd\:is-offset-one-third {
-      @include ltr-property('margin', 33.3333%, false);
-    }
-    &.fullhd\:is-offset-one-quarter {
-      @include ltr-property('margin', 25%, false);
-    }
-    &.fullhd\:is-offset-one-fifth {
-      @include ltr-property('margin', 20%, false);
-    }
-    &.fullhd\:is-offset-two-fifths {
-      @include ltr-property('margin', 40%, false);
-    }
-    &.fullhd\:is-offset-three-fifths {
-      @include ltr-property('margin', 60%, false);
-    }
-    &.fullhd\:is-offset-four-fifths {
-      @include ltr-property('margin', 80%, false);
-    }
-    @for $i from 0 through 12 {
-      &.fullhd\:is-#{$i} {
-        flex: none;
-        width: math.percentage(math.div($i, 12));
-      }
-      &.fullhd\:is-offset-#{$i} {
+      &.is-offset-#{$i} {
         @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
       }
     }
@@ -770,15 +333,8 @@ $_col-sizes: (
   &.is-vcentered {
     align-items: center;
   }
-  @include tablet {
-    &:not(.is-desktop) {
-      display: flex;
-    }
-  }
-  @include desktop {
-    &.is-desktop {
-      display: flex;
-    }
+  @include from-md {
+    display: flex;
   }
 }
 

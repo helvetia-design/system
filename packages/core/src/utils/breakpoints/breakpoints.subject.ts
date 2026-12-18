@@ -31,6 +31,10 @@ export class DsBreakpointSubject extends Subject<DsBreakpointObserver> {
     if (!this.isEqual(newState)) {
       this.state = newState
       this.debouncedNotify()
+    } else {
+      // the detected state can equal the all-false initial one (viewport below md), so the
+      // newcomer is told the current state directly instead of waiting for a change
+      observer.listenToBreakpoint(this.state)
     }
   }
 

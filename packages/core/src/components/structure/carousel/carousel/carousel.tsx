@@ -37,6 +37,8 @@ import { i18nDsCarousel } from './carousel.i18n'
  * @slot - ds-carousel-item children.
  * @part track - The scrollable item track.
  */
+const VIEWPORT_TO_CONTAINER: Record<string, string> = { md: '@md', lg: '@lg', xl: '@xl', tablet: '@md', desktop: '@lg' }
+
 @Component({
   tag: 'ds-carousel',
   styleUrl: 'carousel.host.scss',
@@ -58,7 +60,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   @State() private itemCount = 0
   @State() private canScrollLeft = false
   @State() private canScrollRight = false
-  // only `@md:`/`@lg:`/`@xl:` values need the track as size container; legacy-only values stay viewport-based
+  // only `@md:`/`@lg:`/`@xl:` values need the track as size container
   @State() private containerWidths = false
 
   /**
@@ -92,7 +94,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
-   * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1 @md:2 @lg:3 @xl:4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated, removed in next major.
+   * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `@md:`-style prefixes, e.g. `"1 @md:2 @lg:3 @xl:4"`; `@md:`, `@lg:` and `@xl:` follow the carousel's width.
    */
   @Prop()
   readonly itemsPerView: number | 'auto' | string = 'auto'
@@ -430,30 +432,24 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     const items = this.getItems()
     this.itemCount = items.length
 
-    // "1 @md:2 @lg:3": bare token = base, `@md:`/`@lg:`/`@xl:` = from that container width up (legacy `tablet:`/`desktop:` = viewport)
+    // "1 @md:2 @lg:3": bare token = base, `@md:`/`@lg:`/`@xl:` = from that container width up
     const widths: Record<string, string | undefined> = {
       '': undefined,
       '-md': undefined,
       '-lg': undefined,
       '-xl': undefined,
-      '-tablet': undefined,
-      '-desktop': undefined,
     }
     for (const token of String(this.itemsPerView).trim().split(/\s+/)) {
-      const [, bp = '', n] = token.match(/^(?:(@md|@lg|@xl|md|lg|xl|tablet|desktop):)?(\d+(?:\.\d+)?)$/) ?? []
+      const [, bp = '', n] = token.match(/^(?:([@\w-]+):)?(\d+(?:\.\d+)?)$/) ?? []
       if (!n) continue
-      const legacy = bp === 'tablet' || bp === 'desktop'
-      if (bp && !bp.startsWith('@') && !legacy) {
-        // bare md:/lg:/xl: mean viewport elsewhere; here only container width exists, so ignore instead of guessing
-        this.warnPrefix(`items-per-view "${bp}:" is ignored. Use "@${bp}:" (container width).`)
+      if (bp && !['@md', '@lg', '@xl'].includes(bp)) {
+        // viewport prefixes (md:, tablet:, …) have no meaning here; only container width exists, so ignore instead of guessing
+        this.warnPrefix(
+          `items-per-view "${bp}:" is ignored. Use "${VIEWPORT_TO_CONTAINER[bp] ?? '@md'}:" (container width).`,
+        )
         continue
       }
       widths[bp && `-${bp.replace('@', '')}`] = n
-      if (legacy) {
-        this.warnPrefix(
-          `items-per-view "${bp}:" is deprecated. Use "${bp === 'tablet' ? '@md' : '@lg'}:". Removed in next major.`,
-        )
-      }
     }
 
     this.containerWidths = ['-md', '-lg', '-xl'].some(k => widths[k])

@@ -38,62 +38,6 @@ export class DsBreakpointsUtil {
   }
 
   /**
-   * Is true when mobile breakpoint is active
-   * @deprecated Use `!isMd`. Removed in next major.
-   */
-  public get isMobile(): boolean {
-    return this.includes('mobile')
-  }
-
-  /**
-   * Is true when tablet breakpoint is active
-   * @deprecated Use `isMd`. Removed in next major.
-   */
-  public get isTablet(): boolean {
-    return this.includes('tablet')
-  }
-
-  /**
-   * Is true when mobile or tablet breakpoint is active
-   * @deprecated Use `!isLg`. Removed in next major.
-   */
-  public get isTouch(): boolean {
-    return this.includes('touch')
-  }
-
-  /**
-   * Is true when desktop, desktopLg, desktopXl or desktop2Xl breakpoint is active
-   * @deprecated Use `isLg`. Removed in next major.
-   */
-  public get isDesktop(): boolean {
-    return this.includes('desktop')
-  }
-
-  /**
-   * Is true when desktopLg breakpoint is active
-   * @deprecated Use `isLg` (no exact 1280 equivalent). Removed in next major.
-   */
-  public get isDesktopLg(): boolean {
-    return this.includes('desktopLg')
-  }
-
-  /**
-   * Is true when desktopXl breakpoint is active
-   * @deprecated Use `isXl`. Removed in next major.
-   */
-  public get isDesktopXl(): boolean {
-    return this.includes('desktopXl')
-  }
-
-  /**
-   * Is true when desktop2Xl breakpoint is active
-   * @deprecated Use `isXl`. Removed in next major.
-   */
-  public get isDesktop2Xl(): boolean {
-    return this.includes('desktop2Xl')
-  }
-
-  /**
    * Verifies if given breakpoint is active
    * @param breakpoint
    * @returns boolean: True if breakpoint is active
@@ -125,13 +69,6 @@ export class DsBreakpointsUtil {
       md: this.breakpoints.includes('md'),
       lg: this.breakpoints.includes('lg'),
       xl: this.breakpoints.includes('xl'),
-      mobile: this.breakpoints.includes('mobile'),
-      tablet: this.breakpoints.includes('tablet'),
-      touch: this.breakpoints.includes('touch'),
-      desktop: this.breakpoints.includes('desktop'),
-      desktopLg: this.breakpoints.includes('desktopLg'),
-      desktopXl: this.breakpoints.includes('desktopXl'),
-      desktop2Xl: this.breakpoints.includes('desktop2Xl'),
     }
   }
 }

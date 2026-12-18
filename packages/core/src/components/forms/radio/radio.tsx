@@ -27,8 +27,6 @@ import {
   setFormValue,
   setFormValidity,
   hasDefaultSlotContent,
-  resolveColsMd,
-  warnDeprecatedColsTablet,
   isSlottedInteractiveClick,
 } from '@utils'
 import {
@@ -116,18 +114,6 @@ export class Radio implements DsComponentInterface {
   @Prop()
   @OneOf(RADIO_GROUP_COLUMNS)
   readonly colsMobile: RadioGroupColumns = 1
-
-  /**
-   * @internal
-   */
-  @Prop()
-  @OneOf(RADIO_GROUP_COLUMNS)
-  readonly colsTablet: RadioGroupColumns = 1
-
-  @Watch('colsTablet')
-  colsTabletChanged(value?: number) {
-    if (!this.el.closest('ds-radio-group')) warnDeprecatedColsTablet(this.el, 'ds-radio', value)
-  }
 
   /**
    * @internal
@@ -276,7 +262,6 @@ export class Radio implements DsComponentInterface {
   }
 
   componentWillLoad() {
-    if (!this.el.closest('ds-radio-group')) warnDeprecatedColsTablet(this.el, 'ds-radio', this.colsTablet)
     this.updateFormValue()
     this.inheritedAttributes = inheritAttributes(this.el, ['aria-label', 'tabindex', 'title'])
   }
@@ -476,8 +461,7 @@ export class Radio implements DsComponentInterface {
           'has-label-left': this.labelPosition === 'left',
           'has-label-top': this.labelPosition === 'top',
           [`has-cols-${this.cols}`]: this.tile && this.cols > 1,
-          [`has-cols-${resolveColsMd(this.colsMd, this.colsTablet)}-md`]:
-            this.tile && resolveColsMd(this.colsMd, this.colsTablet) > 1,
+          [`has-cols-${this.colsMd ?? 1}-md`]: this.tile && (this.colsMd ?? 1) > 1,
           [`has-cols-${this.colsLg}-lg`]: this.tile && (this.colsLg ?? 1) > 1,
           [`has-cols-${this.colsMobile}-mobile`]: this.tile && this.colsMobile > 1,
         }}

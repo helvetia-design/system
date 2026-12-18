@@ -141,7 +141,7 @@ section of it, not a skill of its own.
 
 Recipes, stories, `visual.html`, scout briefs: no CSS utility classes (`m-*`, `p-*`, `bg-*`,
 `flex`…). Columns are `ds-grid` / `ds-col` with its modifiers (`is-one-quarter`,
-`tablet:is-half`, `gap-md`); spacing and alignment from `ds-stack` / `ds-content` props. Where a
+`@md:is-half`, `gap-md`); spacing and alignment from `ds-stack` / `ds-content` props. Where a
 layout component has a CSS-class version (its 🌍 HTML story), use the class on a semantic
 element (`<section class="ds-stack has-space-lg">`). Nothing fits → a component or token gap,
 never a utility class.

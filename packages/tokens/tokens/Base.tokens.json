@@ -1208,61 +1208,6 @@
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}",
         "$description": "Viewport width where fluid tokens reach their max value."
-      },
-      "Tablet": {
-        "$type": "dimension",
-        "$value": "{🔗 Alias.📐 Breakpoint.MD}",
-        "$description": "Deprecated — use MD. Removed in next major.",
-        "$extensions": {
-          "com.figma.variableId": "VariableID:13:169",
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
-      },
-      "Desktop": {
-        "$type": "dimension",
-        "$value": "{🔗 Alias.📐 Breakpoint.LG}",
-        "$description": "Deprecated — use LG. Removed in next major.",
-        "$extensions": {
-          "com.figma.variableId": "VariableID:13:170",
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
-      },
-      "DesktopLG": {
-        "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.3}",
-        "$description": "Deprecated — use XL (1280 step dropped). Removed in next major.",
-        "$extensions": {
-          "com.figma.variableId": "VariableID:13:171",
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
-      },
-      "DesktopXL": {
-        "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.4}",
-        "$description": "Deprecated — use XL. Removed in next major.",
-        "$extensions": {
-          "com.figma.variableId": "VariableID:13:172",
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
-      },
-      "Desktop2XL": {
-        "$type": "dimension",
-        "$value": "{🌐 Global.📏 Dimension.Breakpoint.5}",
-        "$description": "Deprecated — use XL (1920 step dropped). Removed in next major.",
-        "$extensions": {
-          "com.figma.variableId": "VariableID:13:173",
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
       }
     },
     "🗃️ Container": {
@@ -29668,20 +29613,6 @@
             "unit": "px"
           }
         },
-        "1": {
-          "$type": "dimension",
-          "$value": {
-            "value": 769,
-            "unit": "px"
-          },
-          "$description": "Deprecated — use Breakpoint.6 (768). Removed in next major.",
-          "$extensions": {
-            "com.figma.variableId": "VariableID:13:3487",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        },
         "2": {
           "$type": "dimension",
           "$value": {
@@ -29695,19 +29626,6 @@
             ]
           }
         },
-        "3": {
-          "$type": "dimension",
-          "$value": {
-            "value": 1280,
-            "unit": "px"
-          },
-          "$extensions": {
-            "com.figma.variableId": "VariableID:13:3489",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        },
         "4": {
           "$type": "dimension",
           "$value": {
@@ -29716,19 +29634,6 @@
           },
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3490",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        },
-        "5": {
-          "$type": "dimension",
-          "$value": {
-            "value": 1920,
-            "unit": "px"
-          },
-          "$extensions": {
-            "com.figma.variableId": "VariableID:13:3491",
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]

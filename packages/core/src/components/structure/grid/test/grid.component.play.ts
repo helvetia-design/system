@@ -33,7 +33,7 @@ test.describe('grid row gap', () => {
 const widthOf = (page: any, sel: string) =>
   page.locator(sel).evaluate((el: Element) => el.getBoundingClientRect().width)
 
-// S10 — @md:/@lg:/@xl: follow the grid's container width, tablet: stays viewport-based
+// S10 — @md:/@lg:/@xl: follow the grid's container width
 test.describe('grid container queries', () => {
   test.use({ viewport: { width: 1440, height: 800 } })
 
@@ -53,22 +53,14 @@ test.describe('grid container queries', () => {
     expect(await widthOf(page, '#c')).toBeCloseTo(600 + 32, 0)
   })
 
-  test('@lg:is-4 and @xl:is-3 switch at 64em and 90em of container width', async ({ page }) => {
+  test('@lg:is-4 and @xl:is-3 switch at 64em and 100em of container width', async ({ page }) => {
     await page.mount(`
       <div style="width:1000px"><div class="ds-grid is-multiline">
         <div class="ds-col is-12 @lg:is-4 @xl:is-3" id="c">A</div>
       </div></div>`)
     expect(await widthOf(page, '#c')).toBeCloseTo((1000 + 32) / 3, 0)
-    await page.locator('#c').evaluate(el => ((el.closest('div[style]') as HTMLElement).style.width = '1500px'))
-    expect(await widthOf(page, '#c')).toBeCloseTo((1500 + 32) / 4, 0)
-  })
-
-  test('tablet:is-6 is still viewport-based in a narrow grid', async ({ page }) => {
-    await page.mount(`
-      <div style="width:400px"><div class="ds-grid is-multiline">
-        <div class="ds-col tablet:is-6" id="c">A</div>
-      </div></div>`)
-    expect(await widthOf(page, '#c')).toBeCloseTo((400 + 32) / 2, 0)
+    await page.locator('#c').evaluate(el => ((el.closest('div[style]') as HTMLElement).style.width = '1700px'))
+    expect(await widthOf(page, '#c')).toBeCloseTo((1700 + 32) / 4, 0)
   })
 
   test('auto-width columns in nested grids still share the row', async ({ page }) => {
@@ -93,23 +85,8 @@ test.describe('grid reflow at 320px', () => {
   })
 })
 
-// non-breaking: a legacy-only grid is not a size container, so it keeps its content width in a shrink-to-fit parent
-test.describe('grid legacy shrink-to-fit', () => {
-  const mountRow = (page: any, col: string) =>
-    page.mount(
-      `<div style="display:inline-flex"><div class="ds-grid" id="g"><div class="${col}">Some content here</div></div></div>`,
-    )
-
-  test('tablet:/desktop: grid in an inline-flex row has the same width as one without responsive classes', async ({
-    page,
-  }) => {
-    await mountRow(page, 'ds-col is-narrow')
-    const plain = await widthOf(page, '#g')
-    await mountRow(page, 'ds-col is-narrow tablet:is-6 desktop:is-4')
-    expect(plain).toBeGreaterThan(50)
-    expect(await widthOf(page, '#g')).toBeCloseTo(plain, 0)
-  })
-
+// non-breaking: a grid without @md:/@lg:/@xl: is not a size container, so it keeps its content width in a shrink-to-fit parent
+test.describe('grid shrink-to-fit', () => {
   test('an outer grid keeps its width when a nested grid uses @md:', async ({ page }) => {
     const row = (nestedCol: string) => `
       <div style="display:inline-flex"><div class="ds-grid" id="g"><div class="ds-col is-narrow">
@@ -131,17 +108,9 @@ test.describe('mobile offset', () => {
       .locator(sel)
       .evaluate((el: HTMLElement) => parseFloat(getComputedStyle(el).marginLeft) / el.parentElement!.clientWidth)
 
-  test('should offset the column by 80% with mobile:is-offset-four-fifths', async ({ page }) => {
+  test('should offset the column by 80% with is-offset-four-fifths in an is-mobile grid', async ({ page }) => {
     await page.mount(
-      `<div class="ds-grid is-mobile"><div class="ds-col is-narrow mobile:is-offset-four-fifths" id="c">A</div></div>`,
-    )
-    await expect(page.locator('#c')).toBeVisible()
-    expect(await offsetRatio(page, '#c')).toBeCloseTo(0.8, 2)
-  })
-
-  test('should keep the deprecated mobile-offset-four-fifths working', async ({ page }) => {
-    await page.mount(
-      `<div class="ds-grid is-mobile"><div class="ds-col is-narrow mobile-offset-four-fifths" id="c">A</div></div>`,
+      `<div class="ds-grid is-mobile"><div class="ds-col is-narrow is-offset-four-fifths" id="c">A</div></div>`,
     )
     await expect(page.locator('#c')).toBeVisible()
     expect(await offsetRatio(page, '#c')).toBeCloseTo(0.8, 2)

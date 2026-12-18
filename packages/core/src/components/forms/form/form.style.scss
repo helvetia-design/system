@@ -12,8 +12,6 @@
  * @variant @md:is-* - Using any `@md:`/`@lg:`/`@xl:` class makes the form a size container, so it needs a definite inline width. Sizing variants for form columns once the form's own width reaches the `md` breakpoint.
  * @variant @lg:is-* - Sizing variants for form columns once the form's own width reaches the `lg` breakpoint.
  * @variant @xl:is-* - Sizing variants for form columns once the form's own width reaches the `xl` breakpoint.
- * @variant tablet:is-* - Deprecated, removed in next major. Viewport-based, use `@md:is-*`.
- * @variant desktop:is-* - Deprecated, removed in next major. Viewport-based, use `@lg:is-*`.
  */
 
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
@@ -182,14 +180,6 @@ $semantic-col-sizes: (
     padding-inline: 1rem;
 
     @include col-sizes();
-
-    @include tablet() {
-      @include col-sizes('tablet\\:');
-    }
-
-    @include desktop() {
-      @include col-sizes('desktop\\:');
-    }
 
     // @md:/@lg:/@xl: follow the width of the surrounding `.ds-form`, not the viewport
     @include container-md(ds-form) {

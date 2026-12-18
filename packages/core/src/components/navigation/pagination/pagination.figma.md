@@ -232,8 +232,8 @@ totalPages=20`; PaginationDotsRow `value=2, totalPages=3`.
 
 - **Ellipsis width (user decision 19.11.2026):** static per size — `base` → `Size/Base/Ellipsis/Width`
   (48), `sm` → `Size/SM/Ellipsis/Width` (32). Code switches to the SM token on mobile
-  (`@include tablet` only), and on mobile JS (`isMobile`) also renders every Button `sm` with
-  `pageRange=1`, so Figma `base` = tablet / desktop and mobile looks like `sm` (except the 8px gap).
+  (below `@include from-md`), and on mobile JS (`isMobile`, `!breakpoints.md`) also renders every Button `sm` with
+  `pageRange=1`, so Figma `base` = md and up, and below md looks like `sm` (except the 8px gap).
   No `…/Ellipsis/Width/Device` routing variable exists in Foundation; no `device:` section.
 - **Measured** on the dev server (:4011), 1280px and 375px viewports; every measured value matches its token.
 - **Findings (not fixed):** JSDoc declares `@slot -` but `render()` has no `<slot>`; dot markers are

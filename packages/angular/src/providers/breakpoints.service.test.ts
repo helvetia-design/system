@@ -6,13 +6,6 @@ const all = (v: boolean): DsBreakpoints => ({
   md: v,
   lg: v,
   xl: v,
-  mobile: v,
-  tablet: v,
-  touch: v,
-  desktop: v,
-  desktopLg: v,
-  desktopXl: v,
-  desktop2Xl: v,
 })
 
 const create = (initial: DsBreakpoints) => {
@@ -23,25 +16,15 @@ const create = (initial: DsBreakpoints) => {
 }
 
 describe('DsBreakpointsService', () => {
-  test('exposes md/lg/xl and the deprecated signals from the initial state', () => {
-    const { service } = create({ ...all(false), md: true, tablet: true, mobile: true })
+  test('exposes md/lg/xl from the initial state', () => {
+    const { service } = create({ ...all(false), md: true })
     expect([service.md(), service.lg(), service.xl()]).toEqual([true, false, false])
-    expect([service.tablet(), service.mobile(), service.desktop()]).toEqual([true, true, false])
   })
 
   test('listenToBreakpoint updates every signal', () => {
     const { service } = create(all(false))
     service.listenToBreakpoint(all(true))
     expect([service.md(), service.lg(), service.xl()]).toEqual([true, true, true])
-    expect([
-      service.mobile(),
-      service.tablet(),
-      service.touch(),
-      service.desktop(),
-      service.desktopLg(),
-      service.desktopXl(),
-      service.desktop2Xl(),
-    ]).toEqual(Array(7).fill(true))
     expect(service.state()).toEqual(all(true))
   })
 

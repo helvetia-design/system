@@ -75,11 +75,11 @@ sidebar and on a full page. Resize the window to see the columns change.
 <CanvasWithCodePen of={GridSystemStories.Responsive} />
 
 Using any `@md:`, `@lg:` or `@xl:` class makes the grid a size container. A size container needs a definite inline width and cannot
-shrink to fit its content, so a grid in a flex row or an inline-sized parent can collapse. Give the parent a width, or keep the
-old prefixes there. The `em` in a container query is relative to the container's font size.
+shrink to fit its content, so a grid in a flex row or an inline-sized parent can collapse. Give the parent a width, or use the
+base `is-*` classes there. The `em` in a container query is relative to the container's font size.
 
-The prefixes `mobile:`, `tablet:`, `touch:`, `desktop:`, `widescreen:`, `fullhd:` and the `is-desktop` class still work, but they
-follow the viewport and are deprecated. They are removed in the next major release. See the migration page for the new names.
+The viewport prefixes `mobile:`, `tablet:`, `touch:`, `desktop:`, `widescreen:`, `fullhd:` and the `is-desktop` class are removed.
+See the migration page for the new names.
 
 ### Utility classes
 

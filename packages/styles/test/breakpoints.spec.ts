@@ -13,28 +13,24 @@ describe('S1 · SCSS mixins emit em range syntax', () => {
   it.each([
     ['from-md', '(width >= 48em)'],
     ['from-lg', '(width >= 64em)'],
-    ['from-xl', '(width >= 90em)'],
+    ['from-xl', '(width >= 100em)'],
     ['until-md', '(width < 48em)'],
     ['until-lg', '(width < 64em)'],
-    ['until-xl', '(width < 90em)'],
+    ['until-xl', '(width < 100em)'],
     ['md-only', '(width >= 48em) and (width < 64em)'],
-    ['lg-only', '(width >= 64em) and (width < 90em)'],
-    // deprecated mixins keep working, now em (tablet starts at 768, was 769)
-    ['tablet', '(width >= 48em)'],
-    ['mobile', '(width < 48em)'],
-    ['touch', '(width < 64em)'],
-    ['desktop', '(width >= 64em)'],
-    ['tablet-only', '(width >= 48em) and (width < 64em)'],
-    ['desktop-xl', '(width >= 90em)'],
-    ['high-definition', '(width >= 80em)'],
+    ['lg-only', '(width >= 64em) and (width < 100em)'],
   ])('@include %s -> %s', (mixin, query) => {
     expect(scss(`a { @include ${mixin} { color: red; } }`)).toContain(`@media screen and ${query}`)
   })
 
-  it('from/until/between/bp() convert px to em', () => {
-    expect(scss(`a { @include from(768px) { b: c } }`)).toContain('(width >= 48em)')
-    expect(scss(`a { @include until(1024px) { b: c } }`)).toContain('(width < 64em)')
-    expect(scss(`a { @include between(768px, 1024px) { b: c } }`)).toContain('(width >= 48em) and (width < 64em)')
+  it.each(['mobile', 'tablet', 'touch', 'desktop', 'widescreen', 'fullhd'])(
+    'removed mixin @include %s no longer compiles',
+    mixin => {
+      expect(() => scss(`a { @include ${mixin} { color: red; } }`)).toThrow()
+    },
+  )
+
+  it('bp() converts px to em', () => {
     expect(scss(`a { width: bp(1440px) }`)).toContain('width: 90em')
   })
 })
@@ -49,17 +45,24 @@ describe('S1 · UnoCSS responsive variants emit em range syntax', () => {
   it.each([
     ['md:hidden', '(width >= 48em)'],
     ['lg:hidden', '(width >= 64em)'],
-    ['xl:hidden', '(width >= 90em)'],
-    ['mobile:hidden', '(width < 48em)'],
-    ['tablet:hidden', '(width >= 48em)'],
-    ['tablet-only:hidden', '(width >= 48em) and (width < 64em)'],
-    ['touch:hidden', '(width < 64em)'],
-    ['desktop:hidden', '(width >= 64em)'],
-    ['desktop-lg:hidden', '(width >= 80em)'],
-    ['desktop-2xl:hidden', '(width >= 120em)'],
+    ['xl:hidden', '(width >= 100em)'],
+    ['until-md:hidden', '(width < 48em)'],
+    ['until-lg:hidden', '(width < 64em)'],
+    ['until-xl:hidden', '(width < 100em)'],
   ])('%s -> %s', async (cls, query) => {
     const out = await css(cls)
     expect(out).toContain(`@media screen and ${query}`)
     expect(out).not.toMatch(/\d+px\)/)
+  })
+
+  it.each([
+    'mobile:hidden',
+    'tablet:hidden',
+    'touch:hidden',
+    'desktop:hidden',
+    'tablet-only:hidden',
+    'desktop-2xl:hidden',
+  ])('removed variant %s emits no media query', async cls => {
+    expect(await css(cls)).not.toContain('@media')
   })
 })

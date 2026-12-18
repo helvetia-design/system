@@ -29,7 +29,6 @@ import {
   shallowReady,
   Type,
   watchInvalidTextSlot,
-  warnDeprecatedColsTablet,
 } from '@utils'
 import { INPUT_COLORS, InputColor } from '../../input/input.interfaces'
 import {
@@ -113,19 +112,6 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   @Prop()
   @OneOf(CHECKBOX_GROUP_COLUMNS)
   readonly colsMobile: CheckboxGroupColumns = 1
-
-  /**
-   * Defines the column size for tablet and bigger like the grid.
-   * @deprecated Use `colsMd`. Removed in next major. When both are set, `colsMd` wins.
-   */
-  @Prop()
-  @OneOf(CHECKBOX_GROUP_COLUMNS)
-  readonly colsTablet: CheckboxGroupColumns = 1
-
-  @Watch('colsTablet')
-  colsTabletChanged(value?: number) {
-    warnDeprecatedColsTablet(this.el, 'ds-checkbox-group', value)
-  }
 
   /**
    * Defines the column size from the `md` breakpoint and bigger like the grid.
@@ -300,7 +286,6 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   }
 
   componentWillLoad() {
-    warnDeprecatedColsTablet(this.el, 'ds-checkbox-group', this.colsTablet)
     // Re-derives `internalValue` from the current `value` prop (rather than re-running `handleValueChange()`
     // against whatever `internalValue` already holds): a consumer that assigns `.value` as a JS property
     // right after inserting the element (e.g. Angular's `ControlValueAccessor.writeValue()`, called as soon
@@ -504,7 +489,6 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
       checkbox.hideTrigger = this.hideTrigger
       checkbox.tileColor = (checkbox.getAttribute('tile-color') as CheckboxTileColor) ?? this.tileColor
       checkbox.cols = this.cols
-      checkbox.colsTablet = this.colsTablet
       checkbox.colsMd = this.colsMd
       checkbox.colsLg = this.colsLg
       checkbox.colsMobile = this.colsMobile

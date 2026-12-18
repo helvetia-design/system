@@ -46,7 +46,7 @@ describe('S1 · stepped device blocks use em range syntax', () => {
 })
 
 describe('S2 · breakpoint tokens in sass and JS', () => {
-  const expected = { sm: 0, md: 768, lg: 1024, xl: 1600, tablet: 768, desktop: 1024 }
+  const expected = { sm: 0, md: 768, lg: 1024, xl: 1600 }
 
   it('sass resolves $ds-alias-breakpoint-* to px', () => {
     const scss = dist('sass/base.tokens.scss')
@@ -67,9 +67,16 @@ describe('S2 · breakpoint tokens in sass and JS', () => {
       md: js.DsAliasBreakpointMd,
       lg: js.DsAliasBreakpointLg,
       xl: js.DsAliasBreakpointXl,
-      tablet: js.DsAliasBreakpointTablet,
-      desktop: js.DsAliasBreakpointDesktop,
     }).toEqual(expected)
+  })
+
+  it('no longer ships the removed tablet/desktop breakpoint tokens', async () => {
+    const js = await import('../dist/js/base.tokens.js')
+    for (const name of ['Tablet', 'Desktop', 'DesktopLg', 'DesktopXl', 'Desktop2Xl']) {
+      expect((js as Record<string, unknown>)[`DsAliasBreakpoint${name}`], name).toBeUndefined()
+    }
+    expect(dist('sass/base.tokens.scss')).not.toMatch(/\$ds-alias-breakpoint-(tablet|desktop)/)
+    expect(dist('css/base.tokens.css')).not.toMatch(/--ds-alias-breakpoint-(tablet|desktop)/)
   })
 })
 

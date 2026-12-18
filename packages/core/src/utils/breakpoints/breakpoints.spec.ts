@@ -1,4 +1,5 @@
 import { DsBreakpointsUtil } from './breakpoints'
+import { DsBreakpointSubject } from './breakpoints.subject'
 
 // Fake matchMedia: parses `(width >= Nem)` against a viewport width (1em = 16px).
 function setViewport(width: number, withMatchMedia = true) {
@@ -13,40 +14,50 @@ function setViewport(width: number, withMatchMedia = true) {
 const detect = () => new DsBreakpointsUtil().toObject()
 
 describe('breakpoints', () => {
-  test('767px is mobile, not md', () => {
+  test('767px is below md', () => {
     setViewport(767)
-    expect(detect()).toMatchObject({ md: false, lg: false, xl: false, mobile: true, tablet: false, touch: true })
+    expect(detect()).toEqual({ md: false, lg: false, xl: false })
   })
 
-  test('768px is md and tablet', () => {
+  test('768px is md', () => {
     setViewport(768)
-    expect(detect()).toMatchObject({ md: true, lg: false, mobile: false, tablet: true, touch: true, desktop: false })
+    expect(detect()).toEqual({ md: true, lg: false, xl: false })
   })
 
-  test('1024px is lg and desktop', () => {
+  test('1024px is lg', () => {
     setViewport(1024)
-    expect(detect()).toMatchObject({ md: true, lg: true, xl: false, tablet: false, touch: false, desktop: true })
+    expect(detect()).toEqual({ md: true, lg: true, xl: false })
   })
 
-  test('1440px is deprecated desktopXl but not yet xl', () => {
-    setViewport(1440)
-    expect(detect()).toMatchObject({ md: true, lg: true, xl: false, desktopXl: true })
+  test('1599px is not yet xl', () => {
+    setViewport(1599)
+    expect(detect()).toEqual({ md: true, lg: true, xl: false })
   })
 
   test('1600px is xl', () => {
     setViewport(1600)
-    expect(detect()).toMatchObject({ md: true, lg: true, xl: true, desktopXl: true })
+    expect(detect()).toEqual({ md: true, lg: true, xl: true })
   })
 
   test('falls back to innerWidth without matchMedia', () => {
     setViewport(1024, false)
     expect(() => detect()).not.toThrow()
-    expect(detect()).toMatchObject({ md: true, lg: true, xl: false })
+    expect(detect()).toEqual({ md: true, lg: true, xl: false })
   })
 
   test('falls back to innerWidth when matchMedia never matches (Stencil SSR mock window)', () => {
     setViewport(1366, false)
     window.matchMedia = (() => ({ matches: false })) as any
-    expect(detect()).toMatchObject({ md: true, lg: true, xl: false, touch: false, desktop: true })
+    expect(detect()).toEqual({ md: true, lg: true, xl: false })
+  })
+})
+
+describe('DsBreakpointSubject.attach', () => {
+  test('tells an observer attached below md the current all-false state at once', () => {
+    setViewport(767)
+    const subject = new DsBreakpointSubject()
+    const observer = { listenToBreakpoint: vi.fn() }
+    subject.attach(observer)
+    expect(observer.listenToBreakpoint).toHaveBeenCalledWith({ md: false, lg: false, xl: false })
   })
 })

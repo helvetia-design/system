@@ -400,14 +400,14 @@ test.describe('tile variant — keyboard selection', () => {
 test.describe('tile variant — itemsPerView string', () => {
   test('sets per-breakpoint item widths and updates on change', async ({ page }) => {
     await page.mount(`
-      <ds-carousel variant="tile" items-per-view="1 tablet:2 desktop:3">
+      <ds-carousel variant="tile" items-per-view="1 @md:2 @lg:3">
         <ds-carousel-item name="p1">Item 1</ds-carousel-item>
         <ds-carousel-item name="p2">Item 2</ds-carousel-item>
       </ds-carousel>
     `)
     const item = page.locator('ds-carousel-item').first()
     const vars = () =>
-      item.evaluate(el => ['', '-tablet', '-desktop'].map(s => el.style.getPropertyValue(`--carousel-item-width${s}`)))
+      item.evaluate(el => ['', '-md', '-lg'].map(s => el.style.getPropertyValue(`--carousel-item-width${s}`)))
     expect(await vars()).toEqual(['calc(100% / 1)', 'calc(100% / 2)', 'calc(100% / 3)'])
 
     await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.itemsPerView = 2))
@@ -601,7 +601,7 @@ test.describe('image variant — alt text', () => {
   })
 })
 
-// S11 — @md:/@lg:/@xl: follow the carousel's container width; legacy tablet:/desktop: stay viewport-based
+// S11 — @md:/@lg:/@xl: follow the carousel's container width
 test.describe('tile variant — container queries', () => {
   test.use({ viewport: { width: 1440, height: 800 } })
 
@@ -643,14 +643,11 @@ test.describe('tile variant — container queries', () => {
     expect(warnings.filter(w => w.includes('@md:'))).toHaveLength(1)
   })
 
-  test('legacy "1 tablet:2 desktop:3" at a 1440 viewport with a 900px track shows 3 (no container rule overrides it)', async ({
-    page,
-  }) => {
+  test('a removed viewport prefix such as "tablet:" is ignored and warns once pointing to "@md:"', async ({ page }) => {
     const warnings: string[] = []
     page.on('console', m => m.type() === 'warning' && warnings.push(m.text()))
-    const shown = await tileWidth(page, 900, '1 tablet:2 desktop:3')
-    expect(shown).toBeGreaterThan(2.8)
-    expect(shown).toBeLessThan(3.4)
+    expect(await tileWidth(page, 900, '1 tablet:2')).toBeLessThan(1.2)
+    expect(warnings.filter(w => w.includes('"tablet:"') && w.includes('@md:'))).toHaveLength(1)
   })
 
   test('changing items-per-view from "@md:3" to "2" clears stale container vars', async ({ page }) => {
@@ -664,13 +661,6 @@ test.describe('tile variant — container queries', () => {
     await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.itemsPerView = 2))
     await page.waitForChanges()
     expect(await md()).toBe('')
-  })
-
-  test('legacy "1 tablet:2" stays viewport-based and warns once', async ({ page }) => {
-    const warnings: string[] = []
-    page.on('console', m => m.type() === 'warning' && warnings.push(m.text()))
-    expect(await tileWidth(page, 400, '1 tablet:2')).toBeGreaterThan(1.8)
-    expect(warnings.filter(w => w.includes('tablet:'))).toHaveLength(1)
   })
 })
 

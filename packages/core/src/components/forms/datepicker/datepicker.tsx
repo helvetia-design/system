@@ -521,7 +521,7 @@ export class DsDatepicker
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
     const wasTouch = this.isTouch
-    this.isTouch = breakpoints.touch
+    this.isTouch = !breakpoints.lg
     // the popup moves between the page and a drawer: close it, the picker is rebuilt on the new host
     if (wasTouch !== this.isTouch) {
       if (this.isOpen) {

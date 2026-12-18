@@ -300,7 +300,7 @@ Common categories in the Alias layer:
 - **Opacity** (hidden, half, disabled, backdrop, full)
 - **Z-Index** (deep, masked, sticky, navigation, popup, modal, toast, tooltip)
 - **Shadow** (box, text)
-- **Breakpoint** (tablet, desktop, desktop-lg, etc.)
+- **Breakpoint** (sm, md, lg, xl, fluid-min, fluid-max)
 - **Motion** (`Duration` instant/fast/base/moderate/slow/slower as DTCG `duration`, `Easing` enter/exit/move/linear as DTCG `cubicBezier`; Global + Alias only). Durations output as `ms` (`ds/duration` transform). **Not synced to Figma** — the sync skips `duration`/`cubicBezier`/`transition` by type. See [Reduced-motion switch](#reduced-motion-switch).
 
 ### JSON Structure

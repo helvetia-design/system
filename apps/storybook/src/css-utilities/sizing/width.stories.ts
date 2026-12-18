@@ -68,7 +68,7 @@ export const Responsive = Story({
   ...withRender(
     () => `<div class="flex flex-wrap align-items-center justify-content-center">
   <div class="radius bg-red-2 w-20rem p-sm m-sm">
-    <div class="w-min tablet:w-full radius bg-red-4 p-sm flex align-items-center justify-content-center">w-min on small screen</div>
+    <div class="w-min md:w-full radius bg-red-4 p-sm flex align-items-center justify-content-center">w-min on small screen</div>
   </div>
 </div>`,
   ),

@@ -62,13 +62,13 @@ The class prefixes follow the same split. `md:`, `lg:` and `xl:` on a utility cl
 
 The file `@helvetia-design/styles/scss/mixins` provides the mixins without any styles.
 
-### Deprecated mixins
+### Removed mixins
 
-The named mixins `mobile`, `tablet`, `touch`, `desktop`, `desktop-lg`, `desktop-xl`, `desktop-2xl`, their `-only` and `until-*` variants, `high-definition`, `widescreen`, `fullhd`, and the generic `from()`, `until()` and `between()` still work and are removed in the next major. Move to the new mixins:
+The named mixins `mobile`, `tablet`, `touch`, `desktop`, `desktop-lg`, `desktop-xl`, `desktop-2xl`, their `-only` and `until-*` variants, `high-definition`, `widescreen`, `fullhd`, and the generic `from()`, `until()` and `between()` are removed. A stylesheet that still includes one fails to compile. Use the new mixins:
 
 <Markdown>
   {`
-| Deprecated                                   | Use instead                       |
+| Removed                                      | Use instead                       |
 | -------------------------------------------- | --------------------------------- |
 | \`mobile\`                                     | \`until-md\`                        |
 | \`tablet\`                                     | \`from-md\`                         |
@@ -81,7 +81,7 @@ The named mixins `mobile`, `tablet`, `touch`, `desktop`, `desktop-lg`, `desktop-
 `}
 </Markdown>
 
-The 1280px (High-Definition) and 1920px (FullHD) steps are dropped from the new set. `lg-only` ends at 1600px, `desktop-only` ended at 1280px. `tablet` now starts at exactly 768px, it was 769px.
+The 1280px (High-Definition) and 1920px (FullHD) steps are dropped from the new set. `lg-only` ends at 1600px, `desktop-only` ended at 1280px. `from-md` starts at exactly 768px, `tablet` started at 769px.
 
 <Footer>
   <LinkCards>

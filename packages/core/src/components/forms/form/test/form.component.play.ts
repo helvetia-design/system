@@ -3,7 +3,7 @@ import { expect, test } from '@helvetia-design/playwright'
 const widthOf = (page: any, sel: string) =>
   page.locator(sel).evaluate((el: Element) => el.getBoundingClientRect().width)
 
-// S10 (form) — @md:/@lg:/@xl: follow the form's container width, tablet: stays viewport-based
+// S10 (form) — @md:/@lg:/@xl: follow the form's container width
 test.describe('form container queries', () => {
   test.use({ viewport: { width: 1440, height: 800 } })
 
@@ -21,14 +21,6 @@ test.describe('form container queries', () => {
         <div class="ds-form-col @md:is-6" id="c">A</div>
       </div></div>`)
     expect(await widthOf(page, '#c')).toBeCloseTo(600 + 32, 0)
-  })
-
-  test('tablet:is-6 is still viewport-based in a narrow form', async ({ page }) => {
-    await page.mount(`
-      <div style="width:400px"><div class="ds-form">
-        <div class="ds-form-col tablet:is-6" id="c">A</div>
-      </div></div>`)
-    expect(await widthOf(page, '#c')).toBeCloseTo((400 + 32) / 2, 0)
   })
 })
 

@@ -101,8 +101,8 @@ props:
     figmaOptions: ['false', 'true']
   - name: '[excluded]'
     figmaPropertyType: excluded
-    props: [name, value, required, autoInvalidOff, cols, colsTablet, colsMobile, groupDisabled, groupReadonly]
-    note: 'name / value / required / autoInvalidOff: form behavior, no visual effect. cols / colsTablet / colsMobile / groupDisabled / groupReadonly: @internal, set by ds-checkbox-group (deferred); groupDisabled / groupReadonly give the same `is-disabled` look as disabled / readonly (added by #408, found in the Phase 4 coverage check 02.12.2026).'
+    props: [name, value, required, autoInvalidOff, cols, colsMobile, colsMd, colsLg, groupDisabled, groupReadonly]
+    note: 'name / value / required / autoInvalidOff: form behavior, no visual effect. cols / colsMobile / colsMd / colsLg / groupDisabled / groupReadonly: @internal, set by ds-checkbox-group (deferred); groupDisabled / groupReadonly give the same `is-disabled` look as disabled / readonly (added by #408, found in the Phase 4 coverage check 02.12.2026).'
   - name: '[events]'
     figmaPropertyType: excluded
     props: [dsFocus, dsBlur, dsChange]
