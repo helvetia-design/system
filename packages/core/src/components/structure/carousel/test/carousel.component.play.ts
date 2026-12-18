@@ -254,8 +254,8 @@ test.describe('slide variant — keyboard', () => {
     await page.keyboard.press('ArrowRight')
 
     await carousel.assertItemSelected('s1')
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
   })
 
   test('wraps from the first item to the last on ArrowLeft', async ({ page }) => {
@@ -267,8 +267,8 @@ test.describe('slide variant — keyboard', () => {
     await page.keyboard.press('ArrowLeft')
 
     await carousel.assertItemSelected('s3')
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 's3' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's3' })
   })
 
   test('selects the first item on Home and the last item on End', async ({ page }) => {
@@ -280,13 +280,13 @@ test.describe('slide variant — keyboard', () => {
     await page.keyboard.press('Home')
 
     await carousel.assertItemSelected('s1')
-    expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
 
     await page.keyboard.press('End')
 
     await carousel.assertItemSelected('s3')
-    expect(spy).toHaveReceivedEventTimes(2)
-    expect(spy).toHaveReceivedEventDetail({ value: 's3' })
+    await expect(spy).toHaveReceivedEventTimes(2)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's3' })
   })
 })
 
