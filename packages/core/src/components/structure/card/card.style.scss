@@ -153,23 +153,32 @@ $host-selector: ('#card');
     transform: translate(50%, -50%);
   }
 
+  // The label position is set through custom properties on `#card`: Stencil's scoped CSS turns
+  // `.label-center ::slotted(...)` into a descendant selector that never matches `#card` itself.
+  #card {
+    --_card-label-start: var(--_card-pl);
+    --_card-label-end: auto;
+    --_card-label-transform: translateY(-50%);
+  }
+
+  #card.label-center {
+    --_card-label-start: 50%;
+    --_card-label-transform: translate(-50%, -50%);
+  }
+
+  #card.label-right {
+    --_card-label-start: auto;
+    --_card-label-end: var(--_card-pr);
+  }
+
   ::slotted([slot='label']) {
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: var(--_card-pl);
+    inset-inline-start: var(--_card-label-start);
+    inset-inline-end: var(--_card-label-end);
     // Truncates instead of overflowing on narrow cards
     max-width: calc(100% - var(--_card-pl) - var(--_card-pr));
-    transform: translateY(-50%);
-  }
-
-  .label-center ::slotted([slot='label']) {
-    inset-inline-start: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .label-right ::slotted([slot='label']) {
-    inset-inline-start: auto;
-    inset-inline-end: var(--_card-pr);
+    transform: var(--_card-label-transform);
   }
 }
 
