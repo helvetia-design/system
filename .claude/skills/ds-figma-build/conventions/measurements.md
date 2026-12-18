@@ -226,3 +226,17 @@ Run on a clone of the default instance in a test wrapper, so the page under test
 
 Only the outcome goes into `measurements:` (`width: hug`, `overflow: truncate`); the probe's raw numbers
 don't.
+
+**Probe every set, not only the default one.** A top-level split (`tile`, `vertical`) often changes
+the width behavior: `ds-checkbox` hugs, its `tile` fills its container. Run the probe once per set
+on that set's default instance and record `behavior` per set name
+(`Checkbox: { width: hug, overflow: wrap }`, `CheckboxTile: { width: fill, overflow: wrap }`). The
+flat form (`width:` / `overflow:` directly under `behavior`) is only for a family with one set.
+CheckboxTile was first built hug from the owner's probe and had to be rebuilt (Figma review,
+17.12.2026).
+
+**How the build uses it** (`../PHASE-3-BUILD-DEFAULT.md` step 3): `width: fill` → the variant root
+is `FIXED` at the representation width (the probe wrapper width, 320 px for form controls; record
+it as a `bind: false` literal row in `tokens:`), height `HUG`, and the text node that wraps is
+`FILL` with `textAutoResize = 'HEIGHT'`, so a designer who narrows the instance sees the text
+wrap. A component master can't be `FILL` itself; `Fill container` is set on the instance.

@@ -279,23 +279,39 @@ transition: null }` (instant). Both triggers revert by themselves on mouse-leave
 
 ## Variations
 
-The second section of the `Documentation` column, right after Copy me, shows every `show <name>` layer turned on, so
-Phase 4 can check it against the visual test snapshots. Built from the mapping file's confirmed
-`variations:`, after the labeled sets and their text properties, booleans and reactions are final.
+The second section of the `Documentation` column, right after Copy me, holds two kinds of entry,
+so Phase 4 can check them against the visual test snapshots:
+
+- **Set defaults — one copyable instance of every other set.** Copy me holds the owner's default
+  only, so each further set a designer places on its own shows its default variant here, as the
+  first entry of its card (caption `default`, no property set). Covered: every top-level split
+  except an `…Inverted` or `…Vertical` twin (`CheckboxTile`, `RadioTile`, `BrandIconButton`), and
+  every **wrapping** sub-component set (`CheckboxGroup`, `RadioGroup`). Not covered: the owner's
+  default set (that is Copy me), `…Inverted` / `…Vertical` sets, and **contained** sub-components
+  (`Step` in `Steps`, `Tab` in `Tabs`, a list `Item`), which a designer uses only inside the owner.
+  Decided 17.12.2026 after a Figma review comment (no copyable CheckboxTile).
+- **Variations — every `show <name>` layer turned on**, per covered set (PHASE-1 step 4a).
+
+Built from the mapping file's confirmed `variations:`, after the labeled sets and their text
+properties, booleans and reactions are final.
 
 1. Find the cloned frame's `Section` whose `Title` is `kind=variations`. 🛑 **Hard stop** if it's
    missing — never build the chrome.
-2. **No `show` boolean defaulting to `false` anywhere in the family** (empty `variations:`):
-   delete the placeholder and skip the rest.
+2. **Empty `variations:`** (one set, or only excluded sets, and no `show` boolean defaulting to
+   `false` anywhere in the family): delete the placeholder and skip the rest.
 3. **One nested `Default` `Preview` per covered set**, in build order: clone the template's
    `Preview` (with its `variations-set` card) for each set, delete the unused ones, set
    `layoutSizingHorizontal = 'FILL'` on each (`conventions/document-sections.md` → "Sizing"). Set
    the card's `title` to the set name.
-4. **One `entry` per variation**: clone the card's first `entry`, delete the unused ones. Replace
-   its `Component` with `variant.createInstance()` of the set's default variant, named after the
-   set, then `setProperties` with the entry's `props` (booleans and dependent-axis options) —
-   nothing else. Never place a variant node, never `detachInstance()`. Set `caption` to the
-   entry's caption (`show label · bottom`, `all on`).
+4. **One `entry` per entry in `variations:`**, the set default first: clone the card's first
+   `entry`, delete the unused ones. Replace its `Component` with `variant.createInstance()` of
+   the set's default variant, named after the set, then `setProperties` with the entry's `props`
+   (booleans and dependent-axis options; none for the set default) — nothing else. Never place a
+   variant node, never `detachInstance()`. Set `caption` to the entry's caption (`default`,
+   `show label · bottom`, `all on`). A set whose `measurements.behavior` is `width: fill` gets its
+   instance `layoutSizingHorizontal = 'FILL'`, as in Copy me (`PHASE-6-DOCUMENT-COPY-ME.md`), and
+   so do that card's `entries` and `entry` frames: they hug by default, and a FILL instance in a
+   hugging parent collapses (CheckboxTile rendered 42 px wide until both were FILL, 17.12.2026).
 5. Fixes found later go on the master variant, never on these instances
    (`PHASE-5-REPAIR.md`).
 
@@ -319,8 +335,9 @@ Phase 4 can check it against the visual test snapshots. Built from the mapping f
   never directly to one of the three per-breakpoint variables; no variable was created.
 - `sets:` (every set, default first), `figmaPage` and `figmaDocFrameNodeId` are written back into
   every family member's mapping file.
-- The Variations section holds one `Preview` per covered set and one instance per confirmed
-  variation (or its placeholder was deleted), and its node ids are in `variations:`.
+- The Variations section holds one `Preview` per covered set, its set-default instance first where
+  one is due, and one instance per confirmed variation (or its placeholder was deleted), and its
+  node ids are in `variations:`.
 - Every `slots:` entry is a native `SLOT` on every variant, with its preferred instances and
   default fill.
 - For a family: every sub-component set was built before the sets that instantiate it, each with

@@ -75,7 +75,7 @@ export function goneProps(mapProps, codeProps) {
 
 /**
  * An enum prop's code values against its mapping row.
- * - absent: a code value in neither `options` nor `figmaOptions` (Figma names the implicit default `base`).
+ * - absent: a code value in neither `options` nor `figmaOptions` (Figma names the implicit default `default` on a colour axis, `base` on a size axis).
  * - stale: an option code no longer has and Figma still shows. A value dropped from `figmaOptions`
  *   but kept in `options` is a deprecated one that already left Figma (ds-figma-review → Drift mode).
  */

@@ -66,7 +66,7 @@ props:
       drivenBy: ds-steps.color,
       figmaProperty: color,
       figmaPropertyType: variant,
-      figmaOptions: [base, purple, green, red, yellow],
+      figmaOptions: [default, purple, green, red, yellow],
     } # inherited custom props (steps.host.scss:91-113)
   - {
       name: label,

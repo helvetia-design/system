@@ -82,7 +82,7 @@ props:
     default: '(unset)'
     figmaProperty: tile color
     figmaPropertyType: variant # RadioTile only; full cross (gate Q2, 420 variants)
-    figmaOptions: [base, purple, green, yellow, red] # base = unset
+    figmaOptions: [default, purple, green, yellow, red] # default = unset
   - name: hideTrigger
     type: boolean
     default: false
@@ -217,7 +217,7 @@ figmaStructure: # Radio default variant as built
   tile: 'RadioTile: same row + padding Radio/Tile/Padding (all sides), INSIDE stroke Radio/Tile/Border/Width, cornerRadius Radio/Tile/Radius, width fixed 320; slot FILL (right/left), HUG centered (top); with a hint the slot gets inline-end padding Radio/Tile/Hint/Reserve (2rem = 24px trigger + 8px gap; code token --ds-radio-tile-hint-reserve, no Figma variable id yet — pending figma-sync, bind then); hint ABSOLUTE, constraints right/top, x/y = 320 − 16 − 24 / 16 (Tile/Padding value as a literal position — x/y are not bindable); hide trigger=true → input visible=false (structural, no property)'
   dot: 'FRAME `dot` in `input` (layoutMode NONE), x/y centered, constraints CENTER/CENTER'
   tileStroke: 'hover/active stroke = Tile/Color/Border/Hover|Active (Invalid/Tile/… when invalid) for checked tiles too — label:hover border-color overrides the checked base border (radio.host.scss:85-95)'
-  tileFill: 'checked + (tile color≠base or hide trigger) → that color fill, enabled only. disabled / invalid cells ignore tile color and the hide-trigger default fill (radio.host.scss:136-145, `:not(.is-disabled, .is-invalid)`): label fill + stroke = the `tile color=base, hide trigger=false` cell with the same checked / label position / state / disabled / invalid. hide trigger still hides the input'
+  tileFill: 'checked + (tile color≠default or hide trigger) → that color fill, enabled only. disabled / invalid cells ignore tile color and the hide-trigger default fill (radio.host.scss:136-145, `:not(.is-disabled, .is-invalid)`): label fill + stroke = the `tile color=default, hide trigger=false` cell with the same checked / label position / state / disabled / invalid. hide trigger still hides the input'
 
 figmaCheck:
   conditionalLayers:
@@ -623,7 +623,7 @@ tokens: # ids from css-token-lookup.mjs (03.12.2026); libraryKey = DS - Foundati
       figmaVariable: '🧩 Component/Radio/Tile/Default/Color/Background',
       variableId: 'VariableID:13:2702',
       libraryKey: b3c7e7060bdb461fe504a4d98b1eaad0af3eb5bc,
-      binds: 'RadioTile label.fill @ checked, hide trigger=true, tile color=base',
+      binds: 'RadioTile label.fill @ checked, hide trigger=true, tile color=default',
       resolved: true,
     }
   - {
@@ -763,7 +763,7 @@ measurements: # measured 03.12.2026 on the dev server (localhost:4000, radio.vis
   drawnState: default # no state shows the row box (no fill/border on label in any state) — Checkbox precedent (7114:511) draws default; see Notes
   behavior:
     Radio: { width: hug, overflow: wrap } # 600px wrapper → 72.77 (hug); 0px → 72.77 (min = control + gap + longest word); long label in 160px → 160 × 128, slot wraps
-    RadioTile: { width: fill } # host display block, flex 0 0 100% (cols in a group set the basis)
+    RadioTile: { width: fill, overflow: wrap } # host display block, flex 0 0 100% (cols in a group set the basis). 17.12.2026: the 140 `label position=top` variants had `slot` HUG / auto width and did not wrap; now FILL + auto height like the other positions and CheckboxTile (Figma review comment 2048283760)
     note: 'show label=false keeps the 8px gap (empty #slot is still a flex child) → 32 × 48 no-label radio'
   rows:
     - {

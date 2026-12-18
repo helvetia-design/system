@@ -47,7 +47,10 @@ inside `review`, then end the dispatch at step 4: the playbook gate confirms the
    - **Insert a plain structural frame named `review`** as the first child of `Sets`:
      `fills = []`, `layoutMode = 'VERTICAL'`, both axes `HUG`, no padding, gap or stroke. The
      default variant is its only child, so the link you send shows nothing else.
-   - The component's shape/layout.
+   - The component's shape/layout. Width follows this set's `measurements.behavior` entry
+     (`conventions/measurements.md` → "Behavior probe"): `width: fill` → root `FIXED` at the
+     representation width, height `HUG`, wrapping text `FILL` + `textAutoResize = 'HEIGHT'`.
+     Every split set's default variant reads its own entry.
    - Every value bound per [Binding rules](#binding-rules) below.
 4. **Stop and have the user confirm this one variant directly in Figma** — give them the link to
    the `review` frame (`https://www.figma.com/design/<fileKey>?node-id=<id>`) and wait. Don't send a screenshot as

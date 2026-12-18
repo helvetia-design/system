@@ -34,7 +34,7 @@ Build this right after [`PHASE-4-VALIDATE.md`](PHASE-4-VALIDATE.md) returns `pas
 finished component-set variant — never the variant node itself. Override nothing: every property,
 `show <name>` booleans and text properties included (they show their sentence-case defaults), keeps the set's default, so Copy me shows exactly what the
 component renders with no props set — the same variant as the set's top-left cell.
-**Exception — width:** when the mapping file's `measurements.behavior.width` is `fill`, set the
+**Exception — width:** when the mapping file's `measurements.behavior.width` (per set: `measurements.behavior.<Set>.width`) is `fill`, set the
 instance's `layoutSizingHorizontal = 'FILL'` so it spans the `Preview` like in code (user decision
 19.11.2026, `ds-accordion`). This is a layout setting, not a property override.
 
@@ -42,7 +42,10 @@ Then delete the template's example instance (`Component`) from the slot, so the 
 its only visible content.
 
 For a family, this is the **owner's** default variant only (its slots keep their default fill);
-sub-components get no Copy me (`conventions/families.md` §2).
+sub-components get no Copy me (`conventions/families.md` §2). The default of every other set a
+designer places on its own (a split like `CheckboxTile`, a wrapping sub-component like
+`CheckboxGroup`) is copyable from the Variations section instead (`PHASE-3-BUILD-SET.md` →
+"Variations").
 
 Iterate on it with the user in Figma before moving on, same discipline as every other section. An isolated run follows `SKILL.md` → "Isolated run": write the checkpoint line to `<name>.figma.md` and go on; the playbook gate **approve the Figma sections** approves.
 

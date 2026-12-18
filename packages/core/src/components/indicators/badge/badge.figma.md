@@ -34,7 +34,7 @@ props:
     default: '(unset → Badge/Default tokens, same look as danger)'
     figmaProperty: color
     figmaPropertyType: variant
-    figmaOptions: [base, info, success, warning, danger, disabled] # user-confirmed order (Phase 1, 24.11.2026)
+    figmaOptions: [default, info, success, warning, danger, disabled] # user-confirmed order (Phase 1, 24.11.2026)
   - name: '(default slot)'
     type: text-only slot
     figmaProperty: label

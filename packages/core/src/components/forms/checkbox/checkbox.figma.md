@@ -1,10 +1,9 @@
 # checkbox → Figma mapping
 
 > **Status: Phases 1–8 built (02.12.2026)** — Phase 3, Copy me, Anatomy confirmed by the user; Measurements built, awaiting confirmation. Phase 4 verdict `blocked` (snapshot older than the live component, see `checkbox.figma-validation.md`) — family `ds-checkbox` (owner). Scope decision 01.12.2026
-> (user): **B** — this run covers `ds-checkbox` only (sets `Checkbox` + `CheckboxTile`);
-> `ds-checkbox-group` (a `Field` wrapper: label, description, invalid text, loading, columns) is
-> deferred until the `Field` wrapper exists in Figma and is mapped as `excluded` in
-> `checkbox-group/checkbox-group.figma.md`. Anatomy and measurements triage confirmed by the user.
+> (user): **B** — that run covered `ds-checkbox` only (sets `Checkbox` + `CheckboxTile`).
+> `ds-checkbox-group` followed on 17.12.2026 as set `CheckboxGroup` (6 variants, `columns` dropped),
+> see `checkbox-group/checkbox-group.figma.md`. Anatomy and measurements triage confirmed by the user.
 
 ```yaml
 sets: # default set first
@@ -21,7 +20,26 @@ figmaDocFrameNodeId: '7114:504' # "Checkbox Documentation"
 checkpoints: # one line per documentation section
   copy-me: confirmed # node 7114:508, one default-variant instance, no override
   anatomy: confirmed # node 7114:510, markers A input · B slot; C label is legend only (no visual box); the instance keeps the default text `Label`
-  measurements: built # node 7114:511, drawing (rows 1–7 on the default instance), sizes table (one column `Checkbox`, 10 rows: 7 drawn + 3 CheckboxTile rows without marker), behavior card (hug, wraps); awaiting confirmation
+  measurements: built # node 7114:511, drawing (rows 1–7 on the default instance), sizes table (one column `Checkbox`, 13 rows: 7 drawn + 3 CheckboxTile + 3 CheckboxGroup rows 11–13 (9120:652, 9120:660, 9120:668), table-only rows without marker), behavior card (hug, wraps); awaiting confirmation
+  variations: confirmed # node 9139:3319, CheckboxTile + CheckboxGroup set defaults (17.12.2026)
+
+variations:
+  figmaSectionNodeId: '9139:3319' # the kind=variations Section in the Documentation column
+  sets:
+    - set: CheckboxTile
+      previewNodeId: 'I9139:3319;2192:7515;2192:5066;9139:3321'
+      entries:
+        - caption: default
+          props: {}
+          snapshot: missing # test/checkbox.visual.html renders the tile only through ds-checkbox-group, no `ds-checkbox tile` case
+          nodeId: 'I9139:3319;2192:7515;2192:5066;9139:3321;2192:7499;9139:3384'
+    - set: CheckboxGroup
+      previewNodeId: 'I9139:3319;2192:7515;2192:5066;9139:3376'
+      entries:
+        - caption: default
+          props: {}
+          snapshot: group-cols-1-default
+          nodeId: 'I9139:3319;2192:7515;2192:5066;9139:3376;2192:7499;9139:3403'
 
 family:
   owner: ds-checkbox
@@ -30,7 +48,7 @@ family:
         tag: ds-checkbox-group,
         file: checkbox-group/checkbox-group.figma.md,
         relation: wrapping,
-        status: deferred (user decision 01.12.2026),
+        status: 'set CheckboxGroup built and reviewed 17.12.2026, master 9116:163 (see checkbox-group/checkbox-group.figma.md)',
       }
 
 anatomy: # final letters follow the drawing, left to right (Phase 7, 02.12.2026)
@@ -92,7 +110,7 @@ props:
     options: [purple, green, yellow, red]
     figmaProperty: tile color
     figmaPropertyType: variant # CheckboxTile only, effect only when checked
-    figmaOptions: [none, purple, green, yellow, red]
+    figmaOptions: [default, purple, green, yellow, red]
   - name: hideTrigger
     type: boolean
     default: false
@@ -102,7 +120,7 @@ props:
   - name: '[excluded]'
     figmaPropertyType: excluded
     props: [name, value, required, autoInvalidOff, cols, colsTablet, colsMobile, groupDisabled, groupReadonly]
-    note: 'name / value / required / autoInvalidOff: form behavior, no visual effect. cols / colsTablet / colsMobile / groupDisabled / groupReadonly: @internal, set by ds-checkbox-group (deferred); groupDisabled / groupReadonly give the same `is-disabled` look as disabled / readonly (added by #408, found in the Phase 4 coverage check 02.12.2026).'
+    note: 'name / value / required / autoInvalidOff: form behavior, no visual effect. cols / colsTablet / colsMobile / groupDisabled / groupReadonly: @internal, set by ds-checkbox-group; groupDisabled / groupReadonly give the same `is-disabled` look as disabled / readonly (added by #408, found in the Phase 4 coverage check 02.12.2026).'
   - name: '[events]'
     figmaPropertyType: excluded
     props: [dsFocus, dsBlur, dsChange]
@@ -148,7 +166,7 @@ nested:
     childMappingFile: checkbox-group/checkbox-group.figma.md
     subComponent: true
     relation: wrapping
-    figmaComponentKey: null # deferred — excluded in its own mapping file
+    figmaComponentKey: 2a2aa034bc4702db6d3abff6b2d1b52b8c45e682 # set CheckboxGroup 9116:163, built 17.12.2026
 
 slots: [] # default slot is a text prop (label); `hint` is excluded
 
@@ -277,6 +295,12 @@ tokens:
       resolved: true,
       modeled: false,
     } # focus ignored
+  - {
+      value: 320,
+      binds: 'CheckboxTile variant root width',
+      bind: false,
+      reason: 'no token: code is display block / flex 0 0 100% (fills its container); 320 is the representation width, designers stretch the instance (same as RadioTile)',
+    }
 
 # No device: section — no breakpoint mixin in the checkbox styles.
 
@@ -305,9 +329,9 @@ measurements: # confirmed by the user 01.12.2026, measured on the dev server (ch
   drawnOption: base
   drawnState: default
   options: [] # no size axis → one column headed `Checkbox`
-  behavior:
-    width: hug # probe: label shrinks to content (72.8 px for "Label"); the tile fills its container
-    overflow: wrap # 240 px wrapper: label text wraps, box stays 24 × 24
+  behavior: # one entry per set, like radio.figma.md
+    Checkbox: { width: hug, overflow: wrap } # probe: label shrinks to content (72.8 px for "Label"); 240 px wrapper: label wraps, box stays 24 × 24
+    CheckboxTile: { width: fill, overflow: wrap } # host display block, flex 0 0 100%, label width 100% (checkbox.host.scss:69-75). Built 17.12.2026 like RadioTile: variant root FIXED 320, `slot` FILL + auto height (Figma review comment 2048283760)
   rows:
     - {
         property: Box size,
@@ -416,6 +440,36 @@ measurements: # confirmed by the user 01.12.2026, measured on the dev server (ch
         source: checkbox.host.scss:80,
         values: { base: { px: 4, token: 🧩 Component/Checkbox/Tile/Radius } },
       }
+    - {
+        property: Gap (stacked),
+        set: CheckboxGroup,
+        kind: spacing,
+        group: inner spacing,
+        show: table,
+        reason: 'wrapping sub-component (user-confirmed 17.12.2026)',
+        source: checkbox-group.host.scss:47 + checkbox-group.mixin.scss:6,
+        values: { base: { px: 4, token: 🧩 Component/Checkbox/Group/Gap/Stacked } },
+      }
+    - {
+        property: Gap (inline),
+        set: CheckboxGroup,
+        kind: spacing,
+        group: inner spacing,
+        show: table,
+        reason: 'wrapping sub-component; tablet/desktop layout (mobile: stacked 4)',
+        source: checkbox-group.mixin.scss:10,
+        values: { base: { px: 16, token: 🧩 Component/Checkbox/Group/Gap/Inline } },
+      }
+    - {
+        property: Gap (description),
+        set: CheckboxGroup,
+        kind: spacing,
+        group: inner spacing,
+        show: table,
+        reason: 'wrapping sub-component; alert icon → invalid text',
+        source: form.mixin.scss:154,
+        values: { base: { px: 4, token: 🧩 Component/Form/Description/Gap } },
+      }
 ```
 
 ## Notes
@@ -442,7 +496,7 @@ in the doc frame: `Checkbox`, `CheckboxTile`, each with a `sub-label`.
 | `disabled`                                                            | variant `disabled`, blocked: `true` only with `state=default`; `readonly` excluded                                    |
 | `invalid`                                                             | variant `invalid`, interactive: `true` crossed with every `state`; `invalid` + `disabled` not crossed (disabled wins) |
 | `tile`                                                                | top-level split → `CheckboxTile`                                                                                      |
-| `tileColor`                                                           | `CheckboxTile` only: variant `tile color`: `none · purple · green · yellow · red`                                     |
+| `tileColor`                                                           | `CheckboxTile` only: variant `tile color`: `default · purple · green · yellow · red`                                  |
 | `hideTrigger`                                                         | `CheckboxTile` only: variant `hide trigger`: `false · true`                                                           |
 | nested check glyph                                                    | `IconCheck` (library, key 282d3a14…) nested directly, ~16 px, fill `Checked/Color/Icon/Base`                          |
 | `hint` slot, `name`, `value`, `required`, `readonly`, `cols*`, events | excluded (see props)                                                                                                  |
@@ -462,7 +516,7 @@ checked=true   right · left · top   (3 rows, same columns)
 
 ```
 CheckboxTile — rows: checked > hide trigger > label position > tile color; columns: state (same 7)
-checked=false  hide trigger=false   label position: right · left · top      (tile color: none only)   3 rows
+checked=false  hide trigger=false   label position: right · left · top      (tile color: default only)   3 rows
                hide trigger=true    label position: right only               (box hidden)               1 row
 checked=true   hide trigger=false   label position (3) × tile color (5)                                 15 rows
                hide trigger=true    label position: right only × tile color (5)                         5 rows
@@ -470,7 +524,7 @@ checked=true   hide trigger=false   label position (3) × tile color (5)        
 
 **Count `CheckboxTile`:** 24 rows × 7 columns = **168** (sparse on purpose, see below). **Total 210 ≤ 500.**
 
-**Variations:** none (no `show` boolean in the family) → the Variations placeholder is deleted.
+**Variations:** the set defaults of `CheckboxTile` and `CheckboxGroup` are shown since 17.12.2026 (no `show` boolean in the family, so no further entries).
 **Snapshots:** nothing to add.
 
 ### Gate questions
