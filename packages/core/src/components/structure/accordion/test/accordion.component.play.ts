@@ -61,6 +61,111 @@ test.describe('component', () => {
     await expect(a.el).not.toHaveAttribute('open', '')
   })
 
+  test('should not toggle when a slotted button in the summary is clicked', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion>
+        <button slot="summary" type="button">Action</button>
+        <span slot="content">Content</span>
+      </ds-accordion>
+    `)
+
+    const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+    const spy = await dsAccordion.el.spyOnEvent('dsToggle')
+
+    await page.locator('ds-accordion button[slot="summary"]').click()
+
+    await dsAccordion.assertToBeClosed()
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should not toggle when a slotted checkbox in the summary is clicked', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion>
+        <ds-checkbox slot="summary" label="Accept"></ds-checkbox>
+        <span slot="content">Content</span>
+      </ds-accordion>
+    `)
+
+    const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+    const spy = await dsAccordion.el.spyOnEvent('dsToggle')
+
+    await page.locator('ds-accordion ds-checkbox').click()
+
+    await dsAccordion.assertToBeClosed()
+    expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should keep an ungrouped accordion open when a grouped accordion opens', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion id="ungrouped" open>
+        <span slot="summary">Ungrouped</span>
+        <span slot="content">Content</span>
+      </ds-accordion>
+      <ds-accordion id="a" group="g">
+        <span slot="summary">A</span>
+        <span slot="content">Content A</span>
+      </ds-accordion>
+      <ds-accordion id="b" group="g">
+        <span slot="summary">B</span>
+        <span slot="content">Content B</span>
+      </ds-accordion>
+    `)
+
+    const ungrouped = new DsAccordion(page.locator('#ungrouped'))
+    const a = new DsAccordion(page.locator('#a'))
+    const b = new DsAccordion(page.locator('#b'))
+
+    await a.clickSummary()
+
+    await a.assertToBeOpen()
+    await ungrouped.assertToBeOpen()
+
+    await b.clickSummary()
+
+    await b.assertToBeOpen()
+    await a.assertToBeClosed()
+    await ungrouped.assertToBeOpen()
+  })
+
+  test('should keep an ungrouped accordion open when another ungrouped accordion opens', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion id="first" open>
+        <span slot="summary">First</span>
+        <span slot="content">Content</span>
+      </ds-accordion>
+      <ds-accordion id="second">
+        <span slot="summary">Second</span>
+        <span slot="content">Content</span>
+      </ds-accordion>
+    `)
+
+    const first = new DsAccordion(page.locator('#first'))
+    const second = new DsAccordion(page.locator('#second'))
+
+    await second.clickSummary()
+
+    await second.assertToBeOpen()
+    await first.assertToBeOpen()
+  })
+
+  test('should show the open and close label on the button summary', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion button button-label-open="Close details" button-label-close="Show details">
+        <p slot="content">Content</p>
+      </ds-accordion>
+    `)
+
+    const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+
+    await expect(dsAccordion.summary).toHaveText('Show details')
+
+    await dsAccordion.clickSummary()
+    await expect(dsAccordion.summary).toHaveText('Close details')
+
+    await dsAccordion.clickSummary()
+    await expect(dsAccordion.summary).toHaveText('Show details')
+  })
+
   test('should fire dsOpened event', async ({ page }) => {
     await page.mount(`
       <ds-accordion>
@@ -156,6 +261,47 @@ test.describe('component', () => {
         <p slot="content">Content</p>
       </ds-accordion>
     `)
+    const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+
+    await expect(dsAccordion.summary).toBeVisible()
+    await expect(dsAccordion.marker).toHaveCount(0)
+  })
+
+  for (const [marker, closedIcon, openIcon] of [
+    ['', 'caret-down', 'caret-down'],
+    ['plus', 'plus', 'plus'],
+    ['plus-minus', 'plus', 'minus'],
+  ] as const) {
+    test(`should show the ${closedIcon} marker closed and the ${openIcon} marker open for marker "${marker}"`, async ({
+      page,
+    }) => {
+      await page.mount(`
+        <ds-accordion${marker ? ` marker="${marker}"` : ''}>
+          <span slot="summary">Title</span>
+          <span slot="content">Content</span>
+        </ds-accordion>
+      `)
+
+      const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
+
+      await expect(dsAccordion.marker).toHaveAttribute('name', closedIcon)
+      await dsAccordion.clickSummary()
+      await dsAccordion.assertToBeOpen()
+      await expect(dsAccordion.marker).toHaveAttribute('name', openIcon)
+      await dsAccordion.clickSummary()
+      await dsAccordion.assertToBeClosed()
+      await expect(dsAccordion.marker).toHaveAttribute('name', closedIcon)
+    })
+  }
+
+  test('should hide the marker when marker is none outside button mode', async ({ page }) => {
+    await page.mount(`
+      <ds-accordion marker="none">
+        <span slot="summary">Title</span>
+        <span slot="content">Content</span>
+      </ds-accordion>
+    `)
+
     const dsAccordion = new DsAccordion(page.locator('ds-accordion'))
 
     await expect(dsAccordion.summary).toBeVisible()
