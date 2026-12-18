@@ -14,7 +14,7 @@ internal until the follow-up PR adds the remaining light-surface resets.
 ## Context
 
 Toast, the hint panel and the dark notification are dark surfaces inside the light theme
-(ADR 0044). DS components slotted into them kept their light-background look unless the consumer
+(ADR 0055). DS components slotted into them kept their light-background look unless the consumer
 set `inverted` on every child. ADR 0038 made inverted a state of the surface; the consumer should
 not have to repeat it. Brief: `docs/plans/components/surface-inverted-brief.md`.
 

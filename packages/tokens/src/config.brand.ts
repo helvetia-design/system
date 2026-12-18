@@ -38,7 +38,7 @@ export function mergeTokenTree(base: Record<string, unknown>, brand: Record<stri
     }
     if ('$value' in (brandVal as Record<string, unknown>)) {
       // Token leaf — the brand's own node wins outright, except Base's reduced-motion switch
-      // carries over unless the brand sets its own (ADR 0043), so an overridden duration keeps it.
+      // carries over unless the brand sets its own (ADR 0053), so an overridden duration keeps it.
       result[key] = withBaseReducedMotion(baseVal, brandVal as Record<string, unknown>)
     } else {
       // Group node — recurse so every sibling token, changed or not, ends up in the result.
