@@ -583,7 +583,7 @@ test.describe('disabled fieldset', () => {
     await page.waitForChanges()
 
     expect(fileChoosers).toBe(0)
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should reject a drop', async ({ page }) => {
@@ -594,8 +594,8 @@ test.describe('disabled fieldset', () => {
 
     await dropFiles(page, component, 'dropped.txt')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
-    expect(addedSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(addedSpy).toHaveReceivedEventTimes(0)
     await component.assertHasNoFileList()
   })
 
@@ -608,7 +608,7 @@ test.describe('disabled fieldset', () => {
     await page.waitForChanges()
     await dropFiles(page, component, 'dropped.txt')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
     await expect(component.fileList).toContainText('dropped.txt')
   })
 
@@ -620,7 +620,7 @@ test.describe('disabled fieldset', () => {
 
     await Promise.all([page.waitForEvent('filechooser'), component.dropZone.dispatchEvent('click')])
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 })
 

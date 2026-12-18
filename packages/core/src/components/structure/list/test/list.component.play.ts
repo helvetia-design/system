@@ -186,7 +186,7 @@ test.describe('component', () => {
 
     await dsItem.item.dispatchEvent('click')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should apply --list-item-border-color to the bottom border of a ds-item', async ({ page }) => {

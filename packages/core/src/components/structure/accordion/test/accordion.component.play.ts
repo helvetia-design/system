@@ -75,7 +75,7 @@ test.describe('component', () => {
     await page.locator('ds-accordion button[slot="summary"]').click()
 
     await dsAccordion.assertToBeClosed()
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should not toggle when a slotted checkbox in the summary is clicked', async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe('component', () => {
     await page.locator('ds-accordion ds-checkbox').click()
 
     await dsAccordion.assertToBeClosed()
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should keep an ungrouped accordion open when a grouped accordion opens', async ({ page }) => {

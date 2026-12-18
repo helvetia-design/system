@@ -85,7 +85,7 @@ test.describe('component', () => {
 
     await dsButton.click()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
     expect(new URL(page.url()).hash).toBe('#target')
   })
 
@@ -100,8 +100,8 @@ test.describe('component', () => {
 
     await dsButton.click()
 
-    expect(clickSpy).toHaveReceivedEventTimes(1)
-    expect(navigateSpy).toHaveReceivedEventTimes(0)
+    await expect(clickSpy).toHaveReceivedEventTimes(1)
+    await expect(navigateSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should emit dsFocus and dsBlur', async ({ page }) => {
@@ -117,8 +117,8 @@ test.describe('component', () => {
     await nativeButton.focus()
     await nativeButton.blur()
 
-    expect(focusSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should reset the form on click with element-type=reset', async ({ page }) => {

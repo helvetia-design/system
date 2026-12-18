@@ -77,8 +77,8 @@ test.describe('dsChange — next() method', () => {
 
     await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.next())
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(4)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(4)
   })
 
   test('should not fire dsChange via next() when on last page', async ({ page }) => {
@@ -88,7 +88,7 @@ test.describe('dsChange — next() method', () => {
 
     await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.next())
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -100,8 +100,8 @@ test.describe('dsChange — previous() method', () => {
 
     await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.previous())
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(2)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(2)
   })
 
   test('should not fire dsChange via previous() when on first page', async ({ page }) => {
@@ -111,7 +111,7 @@ test.describe('dsChange — previous() method', () => {
 
     await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.previous())
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 

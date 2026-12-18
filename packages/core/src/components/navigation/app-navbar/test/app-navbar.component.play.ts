@@ -112,7 +112,7 @@ test('should close sidebar when backdrop is clicked', async ({ page }) => {
   await navbar.sidebarBackdrop.click({ position: { x: 10, y: 10 } })
 
   await navbar.assertSidebarIsClosed()
-  expect(closeEndSpy).toHaveReceivedEventTimes(1)
+  await expect(closeEndSpy).toHaveReceivedEventTimes(1)
 })
 
 test('should keep sidebar open when a non-link element inside it is clicked', async ({ page }) => {
