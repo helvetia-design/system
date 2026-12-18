@@ -57,19 +57,19 @@ device:
       routingVariable: 🧩 Component/Logo/Size/Base/Device # sync-managed (DS - Foundation › Design Responsive Tokens), key 53459788b7594d6b705fdd6cb0f49f89e1210bad
       modes:
         mobile: 🧩 Component/Logo/Size/Base/Mobile # 24
-        tablet: 🧩 Component/Logo/Size/Base/Tablet # synced alias; same value as Mobile (code has no @include tablet) # no @include tablet → falls through to mobile
+        tablet: 🧩 Component/Logo/Size/Base/Tablet # synced alias; same value as Mobile (the token has no md step)
         desktop: 🧩 Component/Logo/Size/Base/Desktop # 32
     - cssVar: [--ds-logo-size-sm-mobile, --ds-logo-size-sm-desktop]
       routingVariable: 🧩 Component/Logo/Size/SM/Device # sync-managed (DS - Foundation › Design Responsive Tokens), key bf3f1260dd7d4a98adde1a4e7734be2b1a35dbfc
       modes:
         mobile: 🧩 Component/Logo/Size/SM/Mobile # 24
-        tablet: 🧩 Component/Logo/Size/SM/Tablet # synced alias; same value as Mobile (code has no @include tablet)
+        tablet: 🧩 Component/Logo/Size/SM/Tablet # synced alias; same value as Mobile (the token has no md step)
         desktop: 🧩 Component/Logo/Size/SM/Desktop # 24
     - cssVar: [--ds-logo-size-lg-mobile, --ds-logo-size-lg-desktop]
       routingVariable: 🧩 Component/Logo/Size/LG/Device # sync-managed (DS - Foundation › Design Responsive Tokens), key 1956abd58bddf8e0bc4b73db0e544745da935463
       modes:
         mobile: 🧩 Component/Logo/Size/LG/Mobile # 32
-        tablet: 🧩 Component/Logo/Size/LG/Tablet # synced alias; same value as Mobile (code has no @include tablet)
+        tablet: 🧩 Component/Logo/Size/LG/Tablet # synced alias; same value as Mobile (the token has no md step)
         desktop: 🧩 Component/Logo/Size/LG/Desktop # 48
   risk: none — emitted by scripts/figma-sync (Device-eligible path), not hand-created
 

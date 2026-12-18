@@ -451,7 +451,7 @@
  * ─────────────────────────────────────────────────────
  * Right-side sidebar that slides in from the right on mobile/tablet.
  * Includes backdrop overlay, panel with menu content, and close button.
- * Hidden on desktop (≥tablet breakpoint).
+ * Hidden from lg up, unless the inline menu overflows.
  * @part sidebar - The sidebar aside element
  */
 

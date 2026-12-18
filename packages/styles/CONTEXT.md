@@ -63,18 +63,21 @@ Examples:
 Breakpoints are mobile-first, sourced from the Alias breakpoint tokens (px) and written in
 `em` range syntax (`@media (width >= 48em)`) so they follow the user's default font size.
 
-| Breakpoint | Width     | em     | Utility prefix | SCSS mixin             |
-| ---------- | --------- | ------ | -------------- | ---------------------- |
-| **SM**     | `0`       | `0`    | none (default) | none                   |
-| **MD**     | `≥768px`  | `48em` | `md:`          | `from-md` / `until-md` |
-| **LG**     | `≥1024px` | `64em` | `lg:`          | `from-lg` / `until-lg` |
-| **XL**     | `≥1440px` | `90em` | `xl:`          | `from-xl` / `until-xl` |
+| Breakpoint | Width     | em      | Utility prefix | SCSS mixin             |
+| ---------- | --------- | ------- | -------------- | ---------------------- |
+| **SM**     | `0`       | `0`     | none (default) | none                   |
+| **MD**     | `≥768px`  | `48em`  | `md:`          | `from-md` / `until-md` |
+| **LG**     | `≥1024px` | `64em`  | `lg:`          | `from-lg` / `until-lg` |
+| **XL**     | `≥1600px` | `100em` | `xl:`          | `from-xl` / `until-xl` |
 
 Example: `.md:p-lg` applies padding-lg from 768px; base rules apply below.
 
-Deprecated, removed in next major: prefixes and mixins `mobile`, `tablet`, `touch`, `desktop`,
-`desktop-lg` (1280), `desktop-xl` (= xl), `desktop-2xl` (1920), `high-definition`, `widescreen`,
-`fullhd`. `tablet` now starts at 768 (was 769).
+Range mixins: `md-only` (768–1023) and `lg-only` (1024–1599). Container queries:
+`container-md|lg|xl($name)`.
+
+Removed: the legacy prefixes and mixins `mobile`, `tablet`, `touch`, `desktop`, `desktop-lg`,
+`desktop-xl`, `desktop-2xl`, `high-definition`, `widescreen` and `fullhd` no longer compile or
+emit CSS.
 
 ### Motion mixins
 
@@ -145,7 +148,7 @@ Utilities are generated from `packages/tokens/dist/json/tokens.json` via a build
 
 1. Reads token definitions
 2. Creates utility classes for each token
-3. Generates responsive variants (tablet:, desktop:, etc.)
+3. Generates responsive variants (`md:`, `lg:`, `xl:`, `until-md:`, etc.)
 4. Outputs a single CSS file
 
 ## Key Constraints

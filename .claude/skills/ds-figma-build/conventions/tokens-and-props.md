@@ -46,7 +46,7 @@ variable collection of the component file.
   binding to the routing variable `<path>/Device` in `../PHASE-3-BUILD-DEFAULT.md` → "Responsive
   bindings". The routing variable comes from the token sync (`scripts/figma-sync`, run by
   `ds-figma-tokens-sync`), never from this skill; a missing one is the stop-and-list case above.
-  `ds-icon` is a known, not-yet-fixed gap (a real `@include tablet` override predates this
+  `ds-icon` is a known, not-yet-fixed gap (it had a real tablet override, now `from-md`, before this
   formalization) — revisit in a dedicated run, not opportunistically.
 
 ## Verifying a claimed value or behavior before trusting it

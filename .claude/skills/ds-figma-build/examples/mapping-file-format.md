@@ -149,8 +149,8 @@ device: # omit entirely if Phase 1 step 5a found no breakpoint-driven token diff
       routingVariable: 🧩 Component/Logo/Size/Base/Device
       modes: # the real scripts/figma-sync-managed variable each mode's alias points at
         mobile: 🧩 Component/Logo/Size/Base/Mobile
-        # Tablet falls through to Mobile's token — code has no @include tablet override for this
-        # property, so Tablet renders the same as Mobile.
+        # Tablet falls through to Mobile's token — the token has no md step (and code has no
+        # @include from-md override), so Tablet renders the same as Mobile.
         tablet: 🧩 Component/Logo/Size/Base/Mobile
         desktop: 🧩 Component/Logo/Size/Base/Desktop
       exists: true # false → listed for the token pipeline, the component waits
