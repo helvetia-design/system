@@ -164,14 +164,18 @@ let pushSoon: ReturnType<typeof setTimeout> | undefined
 let terminals: Record<string, string> = {}
 let launches: Pending[] = []
 
-const APP_CLI = '/Applications/Orca.app/Contents/Resources/bin/orca'
+// The app's own CLI on macOS and Windows; ORCA_CLI_COMMAND is only set in Orca's terminals.
+const APP_CLIS = [
+  '/Applications/Orca.app/Contents/Resources/bin/orca',
+  join(process.env.LOCALAPPDATA ?? '', 'Programs', 'orca', 'resources', 'bin', 'orca.exe'),
+]
 
 /**
  * Starts `claude` as a chat through Orca's CLI: the plugin host's `agent.launch` has no chat option and always
  * opens a terminal. Answers the chat's handle, or null when the CLI is missing or refuses (the caller falls back).
  */
 async function chatLaunch(dir: string, prompt: string): Promise<string | null> {
-  const cli = process.env.ORCA_CLI_COMMAND || (existsSync(APP_CLI) ? APP_CLI : null)
+  const cli = process.env.ORCA_CLI_COMMAND || APP_CLIS.find(p => existsSync(p))
   if (!cli) return null
   return new Promise(resolve =>
     execFile(
@@ -216,9 +220,12 @@ export default function activate(orca: OrcaWorkerApi): void {
   launches = []
 
   /** Starts a Claude session as a chat; falls back to the host's terminal launch. Answers its terminal id or chat handle. */
-  const launchClaude = async (workspaceId: string, dir: string, prompt: string): Promise<string> =>
-    (await agentShell.chat(dir, prompt)) ??
-    (await orca.host.call('agent.launch', { workspaceId, agent: 'claude', prompt })).terminalId
+  const launchClaude = async (workspaceId: string, dir: string, prompt: string): Promise<string> => {
+    const chat = await agentShell.chat(dir, prompt)
+    if (chat) return chat
+    orca.log('launch: the chat launch failed (no Orca CLI or it refused), starting Claude in a terminal')
+    return (await orca.host.call('agent.launch', { workspaceId, agent: 'claude', prompt })).terminalId
+  }
 
   const push = () => {
     const boards = readBoards(root)
