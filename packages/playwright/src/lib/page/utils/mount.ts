@@ -31,7 +31,7 @@ export const mount = async (page: DsPage, content: string, testInfo: TestInfo) =
         })
       } else {
         // Allow all other requests to pass through
-        route.continue()
+        route.fallback()
       }
     })
 
