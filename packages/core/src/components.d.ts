@@ -38,6 +38,7 @@ import { LabelSize } from "./components/forms/label/label.interfaces";
 import { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
 import { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
+import { MenuDismissDetail, MenuFocusTarget, MenuItemSelectDetail, MenuPlacement, MenuPresentDetail } from "./components/navigation/menu/menu.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
 import { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/indicators/notification/notification.interfaces";
 import { NumberInputBlurDetail, NumberInputChangeDetail, NumberInputClickDetail, NumberInputFocusDetail, NumberInputInputDetail, NumberInputKeyPressDetail } from "./components/forms/number-input/number-input.interfaces";
@@ -93,6 +94,7 @@ export { LabelSize } from "./components/forms/label/label.interfaces";
 export { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
 export { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
+export { MenuDismissDetail, MenuFocusTarget, MenuItemSelectDetail, MenuPlacement, MenuPresentDetail } from "./components/navigation/menu/menu.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
 export { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/indicators/notification/notification.interfaces";
 export { NumberInputBlurDetail, NumberInputChangeDetail, NumberInputClickDetail, NumberInputFocusDetail, NumberInputInputDetail, NumberInputKeyPressDetail } from "./components/forms/number-input/number-input.interfaces";
@@ -782,7 +784,7 @@ export namespace Components {
          */
         "rel": string;
         /**
-          * Sets focus on the native button or link. Use this method instead of the global `button.focus()`.
+          * Sets focus on the native button or link. Same as calling `focus()` on the host.
          */
         "setFocus": () => Promise<void>;
         /**
@@ -2516,6 +2518,100 @@ export namespace Components {
           * Size of the logo svg
          */
         "size"?: LogoSize;
+    }
+    /**
+     * Menu displays a list of actions in an overlay anchored to a trigger element.
+     */
+    interface DsMenu {
+        "configChanged": (state: DsConfigState) => Promise<void>;
+        /**
+          * Closes the menu and every submenu below it.
+         */
+        "dismiss": () => Promise<void>;
+        /**
+          * Accessible label for the menu. Defaults to the trigger's `aria-label` or text, and for a submenu to the text of its item.
+          * @default ''
+         */
+        "label": string;
+        /**
+          * If `true` the menu is open.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Preferred placement of the menu relative to its trigger. Submenus always open to the side.
+          * @default 'bottom-start'
+         */
+        "placement": MenuPlacement;
+        /**
+          * Opens the menu and moves focus to the given item, or to the first item by default.
+         */
+        "present": (focus?: MenuFocusTarget) => Promise<void>;
+        /**
+          * Set by the parent menu on touch viewports once its list has made room for this submenu.
+          * @default false
+         */
+        "revealed": boolean;
+        /**
+          * Set by ds-menu-item. When `true`, this menu is a submenu of the item it is slotted into.
+          * @default false
+         */
+        "submenu": boolean;
+        /**
+          * Toggles the menu open or closed.
+         */
+        "toggle": () => Promise<void>;
+        /**
+          * The trigger element. Setting this wires up aria-haspopup and aria-expanded automatically. Alternatively give the trigger a `data-menu` attribute matching this menu's `id`.
+          * @default undefined
+         */
+        "trigger": HTMLElement | undefined;
+    }
+    /**
+     * Menu item renders a single action inside a ds-menu.
+     * With a `ds-menu` in the `submenu` slot the item opens a nested menu to the side instead of
+     * emitting a selection.
+     */
+    interface DsMenuItem {
+        /**
+          * Closes the submenu, if there is one.
+         */
+        "closeSubmenu": () => Promise<void>;
+        /**
+          * If `true`, the item is not actionable and keyboard navigation skips it.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Set by the submenu on touch viewports while it replaces the list: the item itself hides and only its submenu shows.
+          * @default false
+         */
+        "drilled": boolean;
+        /**
+          * `true` while a `ds-menu` is slotted into the `submenu` slot.
+          * @default false
+         */
+        "hasSubmenu": boolean;
+        /**
+          * Renders the item as a link to this URL.
+         */
+        "href"?: string;
+        /**
+          * Opens the submenu, if there is one and the item is not disabled.
+         */
+        "openSubmenu": (focus?: MenuFocusTarget) => Promise<void>;
+        /**
+          * Moves focus to the item.
+         */
+        "setFocus": () => Promise<void>;
+        /**
+          * Browsing context of the link, e.g. `_blank`. Only applies together with `href`.
+         */
+        "target"?: string;
+        /**
+          * Value reported in the `dsMenuItemSelect` event payload.
+         */
+        "value"?: string;
     }
     /**
      * Modal displays content in a dialog overlay using the native dialog element.
@@ -4571,6 +4667,14 @@ export interface DsLineChartCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsLineChartElement;
 }
+export interface DsMenuCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsMenuElement;
+}
+export interface DsMenuItemCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsMenuItemElement;
+}
 export interface DsModalCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsModalElement;
@@ -5323,6 +5427,51 @@ declare global {
         prototype: HTMLDsLogoElement;
         new (): HTMLDsLogoElement;
     };
+    interface HTMLDsMenuElementEventMap {
+        "dsWillPresent": MenuPresentDetail;
+        "dsDidPresent": MenuPresentDetail;
+        "dsWillDismiss": MenuDismissDetail;
+        "dsDidDismiss": MenuDismissDetail;
+    }
+    /**
+     * Menu displays a list of actions in an overlay anchored to a trigger element.
+     */
+    interface HTMLDsMenuElement extends Components.DsMenu, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsMenuElementEventMap>(type: K, listener: (this: HTMLDsMenuElement, ev: DsMenuCustomEvent<HTMLDsMenuElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsMenuElementEventMap>(type: K, listener: (this: HTMLDsMenuElement, ev: DsMenuCustomEvent<HTMLDsMenuElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsMenuElement: {
+        prototype: HTMLDsMenuElement;
+        new (): HTMLDsMenuElement;
+    };
+    interface HTMLDsMenuItemElementEventMap {
+        "dsMenuItemSelect": MenuItemSelectDetail;
+    }
+    /**
+     * Menu item renders a single action inside a ds-menu.
+     * With a `ds-menu` in the `submenu` slot the item opens a nested menu to the side instead of
+     * emitting a selection.
+     */
+    interface HTMLDsMenuItemElement extends Components.DsMenuItem, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsMenuItemElementEventMap>(type: K, listener: (this: HTMLDsMenuItemElement, ev: DsMenuItemCustomEvent<HTMLDsMenuItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsMenuItemElementEventMap>(type: K, listener: (this: HTMLDsMenuItemElement, ev: DsMenuItemCustomEvent<HTMLDsMenuItemElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsMenuItemElement: {
+        prototype: HTMLDsMenuItemElement;
+        new (): HTMLDsMenuItemElement;
+    };
     interface HTMLDsModalElementEventMap {
         "dsWillPresent": ModalPresentDetail;
         "dsDidPresent": ModalPresentDetail;
@@ -6035,6 +6184,8 @@ declare global {
         "ds-line-chart": HTMLDsLineChartElement;
         "ds-list": HTMLDsListElement;
         "ds-logo": HTMLDsLogoElement;
+        "ds-menu": HTMLDsMenuElement;
+        "ds-menu-item": HTMLDsMenuItemElement;
         "ds-modal": HTMLDsModalElement;
         "ds-modal-body": HTMLDsModalBodyElement;
         "ds-modal-header": HTMLDsModalHeaderElement;
@@ -8653,6 +8804,86 @@ declare namespace LocalJSX {
           * Size of the logo svg
          */
         "size"?: LogoSize;
+    }
+    /**
+     * Menu displays a list of actions in an overlay anchored to a trigger element.
+     */
+    interface DsMenu {
+        /**
+          * Accessible label for the menu. Defaults to the trigger's `aria-label` or text, and for a submenu to the text of its item.
+          * @default ''
+         */
+        "label"?: string;
+        "onDsDidDismiss"?: (event: DsMenuCustomEvent<MenuDismissDetail>) => void;
+        "onDsDidPresent"?: (event: DsMenuCustomEvent<MenuPresentDetail>) => void;
+        "onDsWillDismiss"?: (event: DsMenuCustomEvent<MenuDismissDetail>) => void;
+        /**
+          * EVENTS ───────────────────────────────────────────────────── Dispatched by the inner ds-popup and re-targeted to this element's own DOM node as it bubbles out of the popup's shadow tree, so these declarations carry no `.emit()` of their own — they exist to type the framework wrappers (React, Angular) and HTMLDsMenuElement's event map.
+         */
+        "onDsWillPresent"?: (event: DsMenuCustomEvent<MenuPresentDetail>) => void;
+        /**
+          * If `true` the menu is open.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Preferred placement of the menu relative to its trigger. Submenus always open to the side.
+          * @default 'bottom-start'
+         */
+        "placement"?: MenuPlacement;
+        /**
+          * Set by the parent menu on touch viewports once its list has made room for this submenu.
+          * @default false
+         */
+        "revealed"?: boolean;
+        /**
+          * Set by ds-menu-item. When `true`, this menu is a submenu of the item it is slotted into.
+          * @default false
+         */
+        "submenu"?: boolean;
+        /**
+          * The trigger element. Setting this wires up aria-haspopup and aria-expanded automatically. Alternatively give the trigger a `data-menu` attribute matching this menu's `id`.
+          * @default undefined
+         */
+        "trigger"?: HTMLElement | undefined;
+    }
+    /**
+     * Menu item renders a single action inside a ds-menu.
+     * With a `ds-menu` in the `submenu` slot the item opens a nested menu to the side instead of
+     * emitting a selection.
+     */
+    interface DsMenuItem {
+        /**
+          * If `true`, the item is not actionable and keyboard navigation skips it.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Set by the submenu on touch viewports while it replaces the list: the item itself hides and only its submenu shows.
+          * @default false
+         */
+        "drilled"?: boolean;
+        /**
+          * `true` while a `ds-menu` is slotted into the `submenu` slot.
+          * @default false
+         */
+        "hasSubmenu"?: boolean;
+        /**
+          * Renders the item as a link to this URL.
+         */
+        "href"?: string;
+        /**
+          * Emitted when the user selects the item. Items that open a submenu do not emit it.
+         */
+        "onDsMenuItemSelect"?: (event: DsMenuItemCustomEvent<MenuItemSelectDetail>) => void;
+        /**
+          * Browsing context of the link, e.g. `_blank`. Only applies together with `href`.
+         */
+        "target"?: string;
+        /**
+          * Value reported in the `dsMenuItemSelect` event payload.
+         */
+        "value"?: string;
     }
     /**
      * Modal displays content in a dialog overlay using the native dialog element.
@@ -11321,6 +11552,21 @@ declare namespace LocalJSX {
         "size": LogoSize;
         "a11yLabel": string;
     }
+    interface DsMenuAttributes {
+        "open": boolean;
+        "placement": MenuPlacement;
+        "label": string;
+        "submenu": boolean;
+        "revealed": boolean;
+    }
+    interface DsMenuItemAttributes {
+        "disabled": boolean;
+        "href": string;
+        "target": string;
+        "value": string;
+        "hasSubmenu": boolean;
+        "drilled": boolean;
+    }
     interface DsModalAttributes {
         "open": boolean;
         "closable": boolean;
@@ -11761,6 +12007,8 @@ declare namespace LocalJSX {
         "ds-line-chart": Omit<DsLineChart, keyof DsLineChartAttributes> & { [K in keyof DsLineChart & keyof DsLineChartAttributes]?: DsLineChart[K] } & { [K in keyof DsLineChart & keyof DsLineChartAttributes as `attr:${K}`]?: DsLineChartAttributes[K] } & { [K in keyof DsLineChart & keyof DsLineChartAttributes as `prop:${K}`]?: DsLineChart[K] };
         "ds-list": Omit<DsList, keyof DsListAttributes> & { [K in keyof DsList & keyof DsListAttributes]?: DsList[K] } & { [K in keyof DsList & keyof DsListAttributes as `attr:${K}`]?: DsListAttributes[K] } & { [K in keyof DsList & keyof DsListAttributes as `prop:${K}`]?: DsList[K] };
         "ds-logo": Omit<DsLogo, keyof DsLogoAttributes> & { [K in keyof DsLogo & keyof DsLogoAttributes]?: DsLogo[K] } & { [K in keyof DsLogo & keyof DsLogoAttributes as `attr:${K}`]?: DsLogoAttributes[K] } & { [K in keyof DsLogo & keyof DsLogoAttributes as `prop:${K}`]?: DsLogo[K] };
+        "ds-menu": Omit<DsMenu, keyof DsMenuAttributes> & { [K in keyof DsMenu & keyof DsMenuAttributes]?: DsMenu[K] } & { [K in keyof DsMenu & keyof DsMenuAttributes as `attr:${K}`]?: DsMenuAttributes[K] } & { [K in keyof DsMenu & keyof DsMenuAttributes as `prop:${K}`]?: DsMenu[K] };
+        "ds-menu-item": Omit<DsMenuItem, keyof DsMenuItemAttributes> & { [K in keyof DsMenuItem & keyof DsMenuItemAttributes]?: DsMenuItem[K] } & { [K in keyof DsMenuItem & keyof DsMenuItemAttributes as `attr:${K}`]?: DsMenuItemAttributes[K] } & { [K in keyof DsMenuItem & keyof DsMenuItemAttributes as `prop:${K}`]?: DsMenuItem[K] };
         "ds-modal": Omit<DsModal, keyof DsModalAttributes> & { [K in keyof DsModal & keyof DsModalAttributes]?: DsModal[K] } & { [K in keyof DsModal & keyof DsModalAttributes as `attr:${K}`]?: DsModalAttributes[K] } & { [K in keyof DsModal & keyof DsModalAttributes as `prop:${K}`]?: DsModal[K] };
         "ds-modal-body": DsModalBody;
         "ds-modal-header": DsModalHeader;
@@ -12003,6 +12251,16 @@ declare module "@stencil/core" {
              * Logo displays animated Baloise or Helvetia brand logos with customizable size, responsive sizing, and an inverted variant for dark backgrounds.
              */
             "ds-logo": LocalJSX.IntrinsicElements["ds-logo"] & JSXBase.HTMLAttributes<HTMLDsLogoElement>;
+            /**
+             * Menu displays a list of actions in an overlay anchored to a trigger element.
+             */
+            "ds-menu": LocalJSX.IntrinsicElements["ds-menu"] & JSXBase.HTMLAttributes<HTMLDsMenuElement>;
+            /**
+             * Menu item renders a single action inside a ds-menu.
+             * With a `ds-menu` in the `submenu` slot the item opens a nested menu to the side instead of
+             * emitting a selection.
+             */
+            "ds-menu-item": LocalJSX.IntrinsicElements["ds-menu-item"] & JSXBase.HTMLAttributes<HTMLDsMenuItemElement>;
             /**
              * Modal displays content in a dialog overlay using the native dialog element.
              * @attachment ds-close top-right - Close button rendered when `closable` is true, inset by the modal padding from the top-right corner.

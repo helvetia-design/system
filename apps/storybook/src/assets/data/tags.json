@@ -42,6 +42,8 @@
   "ds-line-chart",
   "ds-list",
   "ds-logo",
+  "ds-menu",
+  "ds-menu-item",
   "ds-modal",
   "ds-modal-body",
   "ds-modal-header",

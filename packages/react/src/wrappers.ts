@@ -2,7 +2,7 @@
  * Public generated wrappers.
  *
  * Overlay wrappers with hand-authored replacements, and the renamed `ds-app`
- * root wrapper, stay public but are marked `@deprecated`. Prefer `Modal`,
+ * root wrapper, stay public but are marked `@deprecated`. Prefer `Menu`, `Modal`,
  * `useToast`, `useSnackbar`, and `DsRoot`.
  */
 export {
@@ -49,6 +49,7 @@ export {
   DsLineChart,
   DsList,
   DsLogo,
+  DsMenuItem,
   DsModalBody,
   DsModalHeader,
   DsNotification,
@@ -89,6 +90,12 @@ export {
  * internal overlay host those hooks already manage.
  */
 export { DsAlertContainer } from './generated/components'
+
+/**
+ * @deprecated Use `Menu` instead. The generated wrapper does not keep React
+ * `open` state in sync when the menu self-opens or self-dismisses.
+ */
+export { DsMenu } from './generated/components'
 
 /**
  * @deprecated Use `Modal` instead. The generated wrapper does not keep React

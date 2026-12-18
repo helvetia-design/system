@@ -1,4 +1,4 @@
-import { arrow, autoUpdate, flip, hide, limitShift, offset, shift } from '@floating-ui/dom'
+import { arrow, autoUpdate, flip, hide, limitShift, offset, shift, size } from '@floating-ui/dom'
 import { cornerRadius, tetherOffset } from '../popup-tether'
 import {
   Component,
@@ -51,6 +51,19 @@ const openPopups: Popup[] = []
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]):not([tabindex^="-"]),input:not([type=hidden]):not([disabled]):not([tabindex^="-"]),select:not([disabled]):not([tabindex^="-"]),textarea:not([disabled]):not([tabindex^="-"]),a[href]:not([tabindex^="-"]),[tabindex]:not([tabindex^="-"])'
+
+// The panel corner nearest its trigger, after flipping: a composing component scales the panel
+// out of it (via ::part(panel)) so it unfolds from the trigger, like ds-select's dropdown.
+const transformOrigin = (placement: string): string => {
+  const [side, align] = placement.split('-')
+  const along = align === 'start' ? 'start' : align === 'end' ? 'end' : 'center'
+  if (side === 'bottom' || side === 'top') {
+    const x = along === 'start' ? 'left' : along === 'end' ? 'right' : 'center'
+    return `${x} ${side === 'bottom' ? 'top' : 'bottom'}`
+  }
+  const y = along === 'start' ? 'top' : along === 'end' ? 'bottom' : 'center'
+  return `${side === 'right' ? 'left' : 'right'} ${y}`
+}
 
 /**
  * Popup displays anchored overlay content positioned relative to a trigger element.
@@ -404,9 +417,13 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
   private isFocusInside(): boolean {
     let active = document.activeElement
     if (!active || active === document.body) return true
-    while (active) {
-      if (this.el.contains(active)) return true
-      active = active.shadowRoot?.activeElement ?? null
+    while (active.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
+    // Walk the rendered tree, not the DOM tree: a composing component (ds-menu) slots its own
+    // children through this popup, so their DOM parent is that component, not this popup.
+    let node: Node | null = active
+    while (node) {
+      if (node === this.el) return true
+      node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null
     }
     return false
   }
@@ -528,22 +545,26 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
 
   private async updatePosition(trigger: HTMLElement): Promise<void> {
     if (!this.panelEl) return
-    const { middlewareData } = await positionFloating(trigger, this.panelEl, {
+    const { middlewareData, placement } = await positionFloating(trigger, this.panelEl, {
       placement: this.placement,
       middleware: [
-        // floating-ui order: offset → flip → shift → arrow → hide
+        // floating-ui order: offset → flip → shift → size → arrow → hide
         offset(this.offset ?? (this.tokenOffset ??= this.resolveTokenOffset())),
         flip(),
         // limitShift keeps the panel tethered to the trigger, so it never slides away from its arrow
         dsBrowser.hasWindow && !window.frameElement
           ? shift({ limiter: limitShift({ offset: tetherOffset(this.panelEl, this.arrowEl) }) })
           : undefined,
+        size({
+          apply: ({ availableHeight, elements }) => this.exposeAvailableHeight(elements.floating, availableHeight),
+        }),
         this.arrow && this.arrowEl ? arrow({ element: this.arrowEl, padding: cornerRadius(this.panelEl) }) : undefined,
         hide(),
       ],
     })
     // trigger scrolled out of view or clipped: hide the panel instead of leaving it floating alone
     this.panelEl.style.visibility = middlewareData.hide?.referenceHidden ? 'hidden' : ''
+    this.panelEl.style.setProperty('--popup-transform-origin', transformOrigin(placement))
 
     if (this.arrow && this.arrowEl && middlewareData.arrow) {
       const { x: ax, y: ay } = middlewareData.arrow
@@ -552,6 +573,18 @@ export class Popup implements DsComponentInterface, DsConfigObserver {
         top: ay != null ? `${ay}px` : '',
       })
     }
+  }
+
+  /**
+   * Publishes the height left for the slotted content, without the panel's own padding and
+   * border, as --popup-available-height. It inherits into the slotted content, so a composing
+   * component can cap and scroll its own list. The panel itself stays unconstrained.
+   */
+  private exposeAvailableHeight(panel: HTMLElement, availableHeight: number): void {
+    const style = getComputedStyle(panel)
+    const chrome = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'] as const
+    const content = chrome.reduce((height, prop) => height - (parseFloat(style[prop]) || 0), availableHeight)
+    panel.style.setProperty('--popup-available-height', `${Math.max(0, content)}px`)
   }
 
   private focusPanel(): void {

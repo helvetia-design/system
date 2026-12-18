@@ -1,0 +1,197 @@
+@use '../../../reset';
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../vars' as vars;
+@use '../../../typography' as typo;
+
+/**
+ * @prop --menu-background: Background color of the menu panel.
+ * @prop --menu-border: Border of the menu panel.
+ * @prop --menu-radius: Border radius of the menu panel.
+ * @prop --menu-shadow: Box shadow of the menu panel.
+ * @prop --menu-p: Padding inside the menu panel.
+ * @prop --menu-min-width: Minimum width of the menu panel.
+ */
+
+:host {
+  @include vars.local(menu-background, var(--ds-menu-panel-color-background));
+  @include vars.local(menu-border, var(--ds-menu-panel-border));
+  @include vars.local(menu-radius, var(--ds-menu-panel-radius));
+  @include vars.local(menu-shadow, var(--ds-menu-panel-shadow));
+  @include vars.local(menu-p, var(--ds-menu-panel-padding));
+  @include vars.local(menu-min-width, var(--ds-menu-panel-min-width));
+
+  display: contents;
+
+  // The panel itself is ds-popup's; these cross into its shadow root through the inherited
+  // --mod- layer, so the menu keeps its own tokens without ds-popup knowing about menus.
+  --mod-popup-background: var(--_menu-background);
+  --mod-popup-border: var(--_menu-border);
+  --mod-popup-radius: var(--_menu-radius);
+  --mod-popup-shadow: var(--_menu-shadow);
+  --mod-popup-p: var(--_menu-p);
+  --mod-popup-min-width: var(--_menu-min-width);
+}
+
+// ds-popup sets --popup-available-height on its panel; it inherits into this slotted list, so a
+// menu taller than the space next to its trigger scrolls instead of running off-screen.
+.list {
+  max-height: var(--popup-available-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+// ─── Touch drill-down ────────────────────────────────────────────────────────
+// On touch a submenu replaces its parent's list inside the same drawer. Like Material's shared
+// axis, one level slides out before the next slides in: the drawer changes height while nothing
+// shows, and the two levels never overlap.
+
+.list.is-drilled ::slotted(:not(.is-drilled)) {
+  display: none;
+}
+
+// Levels travel in from beyond the drawer's edge; without the clip they add a scrollbar. The
+// drawer scrolls the list, so in there the list is no scroll container of its own.
+.clip {
+  overflow: clip;
+
+  > .list {
+    overflow: visible;
+  }
+}
+
+.back {
+  @include unselectable();
+  @include typo.local(menu-back, 'menu-item-typo');
+  @include typo.apply(menu-back);
+
+  display: flex;
+  align-items: center;
+  gap: var(--ds-menu-item-gap);
+  box-sizing: border-box;
+  width: 100%;
+  margin-block-end: var(--ds-alias-space-gap-2xs);
+  padding: var(--ds-menu-item-padding-y) var(--ds-menu-item-padding-x);
+  border: none;
+  border-radius: var(--ds-menu-item-radius);
+  background: var(--ds-menu-item-color-background-base);
+  color: var(--ds-menu-item-color-text-base);
+  text-align: start;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+    background: var(--ds-menu-item-color-background-hover);
+  }
+
+  &:active {
+    background: var(--ds-menu-item-color-background-active);
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.list.is-leaving {
+  animation: menu-level-out-to-start var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit) forwards;
+}
+
+.level.is-animated {
+  animation: menu-level-in-from-end var(--ds-alias-motion-duration-slow) var(--ds-alias-motion-easing-enter);
+}
+
+.level.is-leaving {
+  animation: menu-level-out-to-end var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit) forwards;
+}
+
+.list.is-returning {
+  animation: menu-level-in-from-start var(--ds-alias-motion-duration-slow) var(--ds-alias-motion-easing-enter);
+}
+
+// Reduced motion: nothing travels, the levels only cross-fade.
+@include reduced-motion {
+  .level.is-animated,
+  .list.is-returning {
+    animation-name: menu-level-fade-in;
+  }
+
+  .list.is-leaving,
+  .level.is-leaving {
+    animation-name: menu-level-fade-out;
+  }
+}
+
+@keyframes menu-level-in-from-end {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes menu-level-in-from-start {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes menu-level-out-to-start {
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes menu-level-out-to-end {
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes menu-level-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes menu-level-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+// The item highlight is rounded: a full-width divider would leave a notch at its corners.
+::slotted(ds-divider) {
+  width: auto;
+  margin-inline: var(--menu-item-radius, var(--ds-menu-item-radius));
+}
+
+// Like ds-select and ds-datepicker, the panel unfolds from the edge next to its trigger.
+// ds-popup publishes that edge as --popup-transform-origin; the timing stays ds-popup's, so its
+// focus and dsDidPresent/dsDidDismiss still land when the motion ends.
+ds-popup.is-animated::part(panel) {
+  // ds-token-check: intentional — closed state of the unfold, not a themeable size
+  transform: scaleY(0);
+  transform-origin: var(--popup-transform-origin, top);
+  transition:
+    opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit),
+    visibility var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit),
+    transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-exit);
+}
+
+ds-popup.is-animated.is-open::part(panel) {
+  transform: scaleY(1);
+  transition-timing-function: var(--ds-alias-motion-easing-enter);
+}
+
+// Reduced motion: no unfold, only ds-popup's short fade.
+@include reduced-motion {
+  ds-popup.is-animated::part(panel),
+  ds-popup.is-animated.is-open::part(panel) {
+    transform: none;
+  }
+}
