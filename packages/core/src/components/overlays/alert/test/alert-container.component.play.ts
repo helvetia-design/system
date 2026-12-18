@@ -290,17 +290,20 @@ test.describe('container', () => {
   // max-width of the wrapper vs the token it should resolve to (probe resolves the token in the same host)
   const widths = (el: HTMLElement, token: string) => {
     const probe = document.createElement('div')
-    probe.style.maxWidth = `var(${token})`
+    probe.style.maxWidth = token.startsWith('--') ? `var(${token})` : token
     el.shadowRoot!.appendChild(probe)
     const expected = getComputedStyle(probe).maxWidth
     probe.remove()
     return { expected, actual: getComputedStyle(el.shadowRoot!.querySelector('#wrapper')!).maxWidth }
   }
 
+  const PAGE_WIDTH = 'calc(var(--ds-container-width-page) + 2 * var(--ds-container-gutter-page))'
+  const FULL_WIDTH = 'calc(var(--ds-container-width-full) + 2 * var(--ds-container-gutter-full))'
   const CASES = [
-    { attr: '', token: '--ds-alias-container-width-default' },
-    { attr: 'container="default"', token: '--ds-alias-container-width-default' },
-    { attr: 'container="fluid"', token: '--ds-alias-container-width-fluid' },
+    // page and full wrappers are the content width plus both gutters
+    { attr: '', token: PAGE_WIDTH },
+    { attr: 'container="default"', token: PAGE_WIDTH },
+    { attr: 'container="fluid"', token: FULL_WIDTH },
     { attr: 'container="compact"', token: '--ds-alias-container-width-compact' },
   ]
 

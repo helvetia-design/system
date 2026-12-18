@@ -227,7 +227,7 @@ test.describe('container values', () => {
   }
 
   for (const [value, px] of [
-    ['page', '64px'],
+    ['page', '96px'],
     ['narrow', '48px'],
     ['full', '32px'],
   ] as const) {
@@ -252,7 +252,7 @@ test.describe('container values', () => {
 
   test('should apply the container gutter when --app-footer-px is unset', async ({ page }) => {
     await page.mount(`<ds-app-footer><p>Content</p></ds-app-footer>`)
-    await expect(page.locator('ds-app-footer footer')).toHaveCSS('padding-left', '64px')
+    await expect(page.locator('ds-app-footer footer')).toHaveCSS('padding-left', '96px')
   })
 })
 

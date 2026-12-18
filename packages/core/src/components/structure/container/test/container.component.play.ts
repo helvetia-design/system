@@ -2,8 +2,8 @@ import { expect, test } from '@helvetia-design/playwright'
 
 // [class, max-width@360, padding@360, max-width@1440, padding@1440]; full max-width is `calc(100% + 2 * gutter)`
 const CASES: [string, string, string, string, string][] = [
-  ['ds-container', '1432px', '16px', '1528px', '64px'],
-  ['ds-container is-page', '1432px', '16px', '1528px', '64px'],
+  ['ds-container', '1432px', '16px', '1592px', '96px'],
+  ['ds-container is-page', '1432px', '16px', '1592px', '96px'],
   ['ds-container is-narrow', '832px', '16px', '896px', '48px'],
   ['ds-container is-compact', '832px', '16px', '896px', '48px'],
   ['ds-container is-full', 'calc(100% + 32px)', '16px', 'calc(100% + 64px)', '32px'],
@@ -33,7 +33,7 @@ for (const [cls, max360, px360, max1440, px1440] of CASES) {
 for (const [cls, width, max, px] of [
   ['ds-container is-narrow', 768, '856px', '28px'],
   ['ds-container is-narrow', 1023, '872px', '36px'],
-  ['ds-container', 1024, '1488px', '44px'],
+  ['ds-container', 1024, '1528px', '64px'],
 ] as const) {
   test.describe(`container "${cls}" @${width}`, () => {
     test.use({ viewport: { width, height: 800 } })

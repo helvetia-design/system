@@ -426,7 +426,7 @@ test.describe('--drawer-p', () => {
   test('should use the container gutter when unset', async ({ page }) => {
     await page.mount(`<ds-drawer label="Drawer"><p>Content</p></ds-drawer>`)
     await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
-    await expect(page.locator('ds-drawer .ds-container')).toHaveCSS('padding-left', '64px')
+    await expect(page.locator('ds-drawer .ds-container')).toHaveCSS('padding-left', '96px')
   })
 })
 
