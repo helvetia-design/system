@@ -242,6 +242,98 @@ test.describe('image variant — page scroll', () => {
   })
 })
 
+test.describe('slide variant — keyboard', () => {
+  const focusTrack = (page: Page) => page.locator('ds-carousel .carousel-track').focus()
+
+  test('wraps from the last item to the first on ArrowRight', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px" value="s3">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await focusTrack(page)
+    await page.keyboard.press('ArrowRight')
+
+    await carousel.assertItemSelected('s1')
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+  })
+
+  test('wraps from the first item to the last on ArrowLeft', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await focusTrack(page)
+    await page.keyboard.press('ArrowLeft')
+
+    await carousel.assertItemSelected('s3')
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's3' })
+  })
+
+  test('selects the first item on Home and the last item on End', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px" value="s2">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await focusTrack(page)
+    await page.keyboard.press('Home')
+
+    await carousel.assertItemSelected('s1')
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+
+    await page.keyboard.press('End')
+
+    await carousel.assertItemSelected('s3')
+    await expect(spy).toHaveReceivedEventTimes(2)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's3' })
+  })
+})
+
+test.describe('slide and tile variant — steps', () => {
+  test('next scrolls the slide track by two widths when steps is 2', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const slides = [1, 2, 3, 4, 5, 6, 7, 8]
+      .map(i => `<ds-carousel-item name="s${i}"><div style="height:150px">Slide ${i}</div></ds-carousel-item>`)
+      .join('')
+    await page.mount(`<ds-carousel controls="large-below" steps="2" style="width:300px">${slides}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const track = page.locator('ds-carousel .carousel-track')
+    await settle(page)
+    await track.evaluate(el => el.scrollTo({ left: 0, behavior: 'instant' }))
+    await settle(page)
+    const width = await track.evaluate(el => el.clientWidth)
+    const start = await track.evaluate(el => el.scrollLeft)
+
+    await carousel.scrollBtnBelow('next').click()
+
+    await expect.poll(async () => (await track.evaluate(el => el.scrollLeft)) - start).toBeCloseTo(width * 2, 0)
+  })
+
+  test('next brings the third tile to the start when steps is 2', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const tiles = [1, 2, 3, 4, 5, 6]
+      .map(i => `<ds-carousel-item name="t${i}"><div style="height:100px">Item ${i}</div></ds-carousel-item>`)
+      .join('')
+    await page.mount(
+      `<ds-carousel variant="tile" controls="large" items-per-view="2" steps="2" style="width:300px">${tiles}</ds-carousel>`,
+    )
+    const track = page.locator('ds-carousel .carousel-track')
+    await settle(page)
+
+    const left = (name: string) =>
+      page.locator(`ds-carousel-item[name="${name}"]`).evaluate(el => el.getBoundingClientRect().left)
+
+    await page.locator('ds-carousel .scroll-btn--next').click()
+
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await settle(page)
+    const trackLeft = await track.evaluate(el => el.getBoundingClientRect().left)
+    expect(await left('t2')).toBeLessThan(trackLeft)
+    expect(await left('t3')).toBeGreaterThanOrEqual(trackLeft - 2)
+  })
+})
+
 test.describe('image variant — dsChange event', () => {
   test('emits dsChange when dot is clicked', async ({ page }) => {
     await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)

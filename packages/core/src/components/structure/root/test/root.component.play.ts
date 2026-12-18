@@ -856,3 +856,89 @@ test.describe('runtime animated and logger changes', () => {
     })
   })
 })
+
+test.describe('focus-visible', () => {
+  test('marks a focusable element as ds-focused when it is focused by the keyboard', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.keyboard.press('Tab')
+
+    await expect(page.locator('#target')).toBeFocused()
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+  })
+
+  test('does not mark an element as ds-focused when it is focused by a mouse click', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.locator('#target').click()
+
+    await expect(page.locator('#target')).toBeFocused()
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+  })
+
+  test('removes ds-focused when a key outside the focus keys is pressed', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+
+    await page.keyboard.press('a')
+
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+  })
+})
+
+test.describe('app lifecycle', () => {
+  const RESIZE_DELTA_PX = 37
+
+  const rootStyleProperty = (page: DsPage, name: string) =>
+    page.evaluate(prop => document.documentElement.style.getPropertyValue(prop), name)
+
+  const resizeViewport = async (page: DsPage) => {
+    const height = (await page.evaluate(() => window.innerHeight)) + RESIZE_DELTA_PX
+    await page.setViewportSize({ width: 800, height })
+    return height
+  }
+
+  test('emits dsAppReady once and sets lcp-ready on the document', async ({ page }) => {
+    await page.addInitScript(() => {
+      ;(window as any).dsAppReadyCount = 0
+      window.addEventListener('dsAppReady', () => (window as any).dsAppReadyCount++)
+    })
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+
+    await expect(page.locator('html')).toHaveClass(/\blcp-ready\b/)
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 300)))
+    expect(await page.evaluate(() => (window as any).dsAppReadyCount)).toBe(1)
+  })
+
+  test('updates the root and app height properties on viewport resize', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+
+    const height = await resizeViewport(page)
+
+    await expect.poll(() => rootStyleProperty(page, '--ds-root-height')).toBe(`${height}px`)
+    await expect.poll(() => rootStyleProperty(page, '--ds-app-height')).toBe(`${height}px`)
+  })
+
+  test('stops updating the height properties after the root is removed', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await expect.poll(() => rootStyleProperty(page, '--ds-root-height')).not.toBe('')
+    await page.evaluate(() => {
+      document.querySelector('body > ds-root')!.remove()
+      document.documentElement.style.setProperty('--ds-root-height', 'sentinel')
+    })
+
+    const height = await resizeViewport(page)
+    // The resize handler is debounced by 100ms; wait well past it before asserting nothing ran.
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 300)))
+
+    expect(await page.evaluate(() => window.innerHeight)).toBe(height)
+    expect(await rootStyleProperty(page, '--ds-root-height')).toBe('sentinel')
+  })
+})

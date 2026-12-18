@@ -111,7 +111,7 @@ test.describe('keyboard', () => {
 
   ;['Enter', 'Space'].forEach(key => {
     test(`${key} on a loading submit button activates nothing`, async ({ page }) => {
-      await page.mount(`<form><ds-button type="submit" loading>Save</ds-button></form>`)
+      await page.mount(`<form><ds-button element-type="submit" loading>Save</ds-button></form>`)
       const clickSpy = await new DsButton(page.locator('ds-button')).el.spyOnEvent('dsClick')
       const submitSpy = await page.locator('form').spyOnEvent('submit')
 
