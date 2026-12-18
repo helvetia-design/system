@@ -1,6 +1,6 @@
 # List accordion
 
-Migrate the removed accordion use case of `ds-item` and `ds-list`. There is no deprecation period and no shim: every accordion row of a list becomes a `ds-accordion-list` row. The source of truth is the `ds-accordion-list` component source in `@helvetia-design/core` and ADR 0042.
+Migrate the removed accordion use case of `ds-item` and `ds-list`. There is no deprecation period and no shim: every accordion row of a list becomes a `ds-accordion-list` row. The source of truth is the `ds-accordion-list` component source in `@helvetia-design/core` and ADR 0052.
 
 Nothing warns at build time. A `ds-item variant="accordion"` no longer opens, and its `accordion-content` slot is not rendered.
 
