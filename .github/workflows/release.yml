@@ -145,6 +145,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.DS_BOT_RELEASE_TOKEN }}
 
+      # Vercel's Production Branch is `latest`, so this push is what publishes the docs of the
+      # released version. `main` (ahead of the last release) only gets the Dev deployment.
+      # Force: `latest` is a moving pointer, always set to the tag just created.
+      - name: Move latest to release tag
+        if: ${{ !inputs.dry-run }}
+        run: git push --force origin "refs/tags/$TAG:refs/heads/latest"
+        env:
+          TAG: v${{ steps.package-version.outputs.current-version }}
+
       # The release notes are the version's block of packages/core/CHANGELOG.md (bare `## <version>`
       # heading), without the heading. Skipped when the release exists, so a re-run stays safe.
       - name: Create GitHub Release

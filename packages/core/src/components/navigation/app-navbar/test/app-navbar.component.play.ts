@@ -79,7 +79,7 @@ test('should open sidebar when hamburger is clicked', async ({ page }) => {
   await navbar.assertSidebarIsOpen()
 })
 
-test('should close sidebar when backdrop is clicked', async ({ page }) => {
+test('should close sidebar on Escape', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 600 })
 
   await page.mount(`
@@ -94,6 +94,43 @@ test('should close sidebar when backdrop is clicked', async ({ page }) => {
   await page.keyboard.press('Escape')
 
   await navbar.assertSidebarIsClosed()
+})
+
+test('should close sidebar when backdrop is clicked', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 600 })
+
+  await page.mount(`
+      <ds-app-navbar open>
+        <a href="/" slot="brand">Logo</a>
+        <a href="/about" slot="menu-start">About</a>
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+  const closeEndSpy = await navbar.el.spyOnEvent('dsMenuCloseEnd')
+
+  await navbar.sidebarBackdrop.click({ position: { x: 10, y: 10 } })
+
+  await navbar.assertSidebarIsClosed()
+  await expect(closeEndSpy).toHaveReceivedEventTimes(1)
+})
+
+test('should keep sidebar open when a non-link element inside it is clicked', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 600 })
+
+  await page.mount(`
+      <ds-app-navbar open>
+        <a href="/" slot="brand">Logo</a>
+        <a href="/about" slot="menu-start">About</a>
+        <span slot="menu-end">Version 1.0</span>
+      </ds-app-navbar>
+    `)
+
+  const navbar = new DsAppNavbar(page.locator('ds-app-navbar'))
+
+  await page.locator('ds-app-navbar span[slot="menu-end"]').click()
+
+  await navbar.assertSidebarIsOpen()
 })
 
 test('should release scroll lock and focus trap when breakpoint changes to desktop', async ({ page }) => {

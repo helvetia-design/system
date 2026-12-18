@@ -75,6 +75,66 @@ test.describe('component', () => {
     await expect(spy).toHaveReceivedEventTimes(1)
   })
 
+  test('should emit dsNavigate with an href', async ({ page }) => {
+    await page.mount(`
+      <ds-button href="#target">Open</ds-button>
+    `)
+
+    const dsButton = new DsButton(page.locator('ds-button'))
+    const spy = await dsButton.el.spyOnEvent('dsNavigate')
+
+    await dsButton.click()
+
+    await expect(spy).toHaveReceivedEventTimes(1)
+    expect(new URL(page.url()).hash).toBe('#target')
+  })
+
+  test('should not emit dsNavigate without an href', async ({ page }) => {
+    await page.mount(`
+      <ds-button>Save</ds-button>
+    `)
+
+    const dsButton = new DsButton(page.locator('ds-button'))
+    const clickSpy = await dsButton.el.spyOnEvent('dsClick')
+    const navigateSpy = await dsButton.el.spyOnEvent('dsNavigate')
+
+    await dsButton.click()
+
+    await expect(clickSpy).toHaveReceivedEventTimes(1)
+    await expect(navigateSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should emit dsFocus and dsBlur', async ({ page }) => {
+    await page.mount(`
+      <ds-button>Save</ds-button>
+    `)
+
+    const dsButton = new DsButton(page.locator('ds-button'))
+    const nativeButton = page.locator('ds-button button')
+    const focusSpy = await dsButton.el.spyOnEvent('dsFocus')
+    const blurSpy = await dsButton.el.spyOnEvent('dsBlur')
+
+    await nativeButton.focus()
+    await nativeButton.blur()
+
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
+  })
+
+  test('should reset the form on click with element-type=reset', async ({ page }) => {
+    await page.mount(`
+      <form>
+        <input name="name" value="default" />
+        <ds-button element-type="reset">Reset</ds-button>
+      </form>
+    `)
+
+    await page.locator('input').fill('changed')
+    await new DsButton(page.locator('ds-button')).click()
+
+    await expect(page.locator('input')).toHaveValue('default')
+  })
+
   test('should not fire dsClick when a disabled button is clicked', async ({ page }) => {
     await page.mount(`
       <ds-button disabled>Disabled</ds-button>
@@ -416,12 +476,12 @@ test.describe('component', () => {
   })
 
   test('should not emit dsClick or submit the form when loading', async ({ page }) => {
-    await page.mount(`<form><ds-button type="submit" loading>Save</ds-button></form>`)
+    await page.mount(`<form><ds-button element-type="submit" loading>Save</ds-button></form>`)
     const dsButton = new DsButton(page.locator('ds-button'))
     const clickSpy = await dsButton.el.spyOnEvent('dsClick')
     const submitSpy = await page.locator('form').spyOnEvent('submit')
 
-    await page.locator('ds-button button').click({ force: true })
+    await page.locator('ds-button button').dispatchEvent('click')
 
     await expect(clickSpy).toHaveReceivedEventTimes(0)
     await expect(submitSpy).toHaveReceivedEventTimes(0)

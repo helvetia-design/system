@@ -10,6 +10,8 @@ export interface TimelinePath {
 }
 
 export interface ChartTimelineProps {
+  /** BEM block of the chart that renders this part, for example `ds-line-chart`. */
+  block: string
   width: number
   height: number
   /** Selection in px along the track. */
@@ -34,12 +36,12 @@ const HANDLE_WIDTH = 6
 const FOCUS_OFFSET = 3
 
 export const ChartTimeline: FunctionalComponent<ChartTimelineProps> = props => {
-  const { width, height, startX, endX, paths, labels, values, valueText, hitSize } = props
+  const { block, width, height, startX, endX, paths, labels, values, valueText, hitSize } = props
   const handle = (kind: TimelineHandle, x: number) => {
     const isStart = kind === 'start'
     return (
       <g
-        class="ds-line-chart__timeline-thumb"
+        class={`${block}__timeline-thumb`}
         data-handle={kind}
         role="slider"
         tabindex={0}
@@ -56,23 +58,17 @@ export const ChartTimeline: FunctionalComponent<ChartTimelineProps> = props => {
         onKeyDown={(event: KeyboardEvent) => props.onHandleKeyDown(kind, event)}
       >
         <rect
-          class="ds-line-chart__timeline-hit"
+          class={`${block}__timeline-hit`}
           fill="transparent"
           x={isStart ? x - hitSize : x}
           y={0}
           width={hitSize}
           height={height}
         />
-        <rect
-          class="ds-line-chart__timeline-handle"
-          x={x - HANDLE_WIDTH / 2}
-          y={0}
-          width={HANDLE_WIDTH}
-          height={height}
-        />
-        {['ds-line-chart__focus-ring-halo', 'ds-line-chart__focus-ring'].map(ring => (
+        <rect class={`${block}__timeline-handle`} x={x - HANDLE_WIDTH / 2} y={0} width={HANDLE_WIDTH} height={height} />
+        {[`${block}__focus-ring-halo`, `${block}__focus-ring`].map(ring => (
           <rect
-            class={`ds-line-chart__timeline-focus ${ring}`}
+            class={`${block}__timeline-focus ${ring}`}
             aria-hidden="true"
             x={x - HANDLE_WIDTH / 2 - FOCUS_OFFSET}
             y={-FOCUS_OFFSET}
@@ -85,18 +81,13 @@ export const ChartTimeline: FunctionalComponent<ChartTimelineProps> = props => {
   }
 
   return (
-    <g class="ds-line-chart__timeline" role="group" aria-label={labels.group}>
-      <rect
-        class="ds-line-chart__timeline-track"
-        width={width}
-        height={height}
-        onPointerDown={props.onTrackPointerDown}
-      />
+    <g class={`${block}__timeline`} role="group" aria-label={labels.group}>
+      <rect class={`${block}__timeline-track`} width={width} height={height} onPointerDown={props.onTrackPointerDown} />
       {paths.map(path => (
-        <path class="ds-line-chart__timeline-line" d={path.d} style={{ '--_c': path.color }} aria-hidden="true" />
+        <path class={`${block}__timeline-line`} d={path.d} style={{ '--_c': path.color }} aria-hidden="true" />
       ))}
       <rect
-        class="ds-line-chart__timeline-selection"
+        class={`${block}__timeline-selection`}
         x={startX}
         y={0}
         width={Math.max(0, endX - startX)}

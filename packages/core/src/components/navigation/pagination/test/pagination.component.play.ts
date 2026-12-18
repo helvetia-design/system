@@ -69,51 +69,51 @@ test.describe('dsChange — previous button', () => {
   })
 })
 
-// test.describe('dsChange — next() method', () => {
-//   test('should fire dsChange and advance page via next() method', async ({ page }) => {
-//     await page.mount(`<ds-pagination page-range="2" total-pages="20" value="3"></ds-pagination>`)
-//     const pagination = new DsPagination(page.locator('ds-pagination'))
-//     const changeSpy = await pagination.el.spyOnEvent('dsChange')
+test.describe('dsChange — next() method', () => {
+  test('should fire dsChange and advance page via next() method', async ({ page }) => {
+    await page.mount(`<ds-pagination page-range="2" total-pages="20" value="3"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
 
-//     await pagination.el.callMethod('next')
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.next())
 
-//     expect(changeSpy).toHaveReceivedEventTimes(1)
-//     expect(changeSpy).toHaveReceivedEventDetail(4)
-//   })
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(4)
+  })
 
-//   test('should not fire dsChange via next() when on last page', async ({ page }) => {
-//     await page.mount(`<ds-pagination page-range="2" total-pages="5" value="5"></ds-pagination>`)
-//     const pagination = new DsPagination(page.locator('ds-pagination'))
-//     const changeSpy = await pagination.el.spyOnEvent('dsChange')
+  test('should not fire dsChange via next() when on last page', async ({ page }) => {
+    await page.mount(`<ds-pagination page-range="2" total-pages="5" value="5"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
 
-//     await pagination.el.callMethod('next')
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.next())
 
-//     expect(changeSpy).toHaveReceivedEventTimes(0)
-//   })
-// })
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
 
-// test.describe('dsChange — previous() method', () => {
-//   test('should fire dsChange and go back via previous() method', async ({ page }) => {
-//     await page.mount(`<ds-pagination page-range="2" total-pages="20" value="3"></ds-pagination>`)
-//     const pagination = new DsPagination(page.locator('ds-pagination'))
-//     const changeSpy = await pagination.el.spyOnEvent('dsChange')
+test.describe('dsChange — previous() method', () => {
+  test('should fire dsChange and go back via previous() method', async ({ page }) => {
+    await page.mount(`<ds-pagination page-range="2" total-pages="20" value="3"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
 
-//     await pagination.el.callMethod('previous')
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.previous())
 
-//     expect(changeSpy).toHaveReceivedEventTimes(1)
-//     expect(changeSpy).toHaveReceivedEventDetail(2)
-//   })
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(2)
+  })
 
-//   test('should not fire dsChange via previous() when on first page', async ({ page }) => {
-//     await page.mount(`<ds-pagination page-range="2" total-pages="20" value="1"></ds-pagination>`)
-//     const pagination = new DsPagination(page.locator('ds-pagination'))
-//     const changeSpy = await pagination.el.spyOnEvent('dsChange')
+  test('should not fire dsChange via previous() when on first page', async ({ page }) => {
+    await page.mount(`<ds-pagination page-range="2" total-pages="20" value="1"></ds-pagination>`)
+    const pagination = new DsPagination(page.locator('ds-pagination'))
+    const changeSpy = await pagination.el.spyOnEvent('dsChange')
 
-//     await pagination.el.callMethod('previous')
+    await pagination.el.evaluate((el: HTMLDsPaginationElement) => el.previous())
 
-//     expect(changeSpy).toHaveReceivedEventTimes(0)
-//   })
-// })
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
+  })
+})
 
 test.describe('disabled', () => {
   test('should hide navigation buttons when disabled', async ({ page }) => {

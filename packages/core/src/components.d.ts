@@ -12,12 +12,13 @@ import { Alert, AlertComponent, AlertContainerSize, AlertType } from "./componen
 import { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 import { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
 import { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
+import { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartTickFormatter, BarChartTooltipContext } from "./components/charts/bar-chart/bar-chart.interfaces";
 import { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 import { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 import { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
 import { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 import { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardLabelPosition, CardSpace } from "./components/structure/card/card.interfaces";
-import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
 import { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 import { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 import { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
@@ -66,12 +67,13 @@ export { Alert, AlertComponent, AlertContainerSize, AlertType } from "./componen
 export { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 export { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
 export { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
+export { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartTickFormatter, BarChartTooltipContext } from "./components/charts/bar-chart/bar-chart.interfaces";
 export { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 export { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 export { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
 export { TooltipDidAnimateDetail, TooltipPlacement, TooltipWillAnimateDetail } from "./components/overlays/tooltip/tooltip.interfaces";
 export { CardActionsAlignment, CardAlignment, CardColor, CardHeaderDirection, CardImageTeaser, CardLabelPosition, CardSpace } from "./components/structure/card/card.interfaces";
-export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
 export { CarouselChangeDetail, CarouselControls, CarouselVariant } from "./components/structure/carousel/carousel.interfaces";
 export { CheckboxBlurDetail, CheckboxChangeDetail, CheckboxFocusDetail, CheckboxGroupBlurDetail, CheckboxGroupChangeDetail, CheckboxGroupColumns, CheckboxGroupFocusDetail, CheckboxLabelPosition, CheckboxTileColor } from "./components/forms/checkbox/checkbox.interfaces";
 export { InputAutocomplete, InputAutocorrect, InputBlurDetail, InputChangeDetail, InputClickDetail, InputColor, InputFocusDetail, InputInputDetail, InputInputMode, InputInputType, InputKeyPressDetail, InputMask } from "./components/forms/input/input.interfaces";
@@ -387,6 +389,167 @@ export namespace Components {
         "value"?: number | string;
     }
     /**
+     * Bar chart compares the values of categories as bars, upright or lying.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface DsBarChart {
+        /**
+          * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
+          * @default []
+         */
+        "activeEntries": BarChartActiveEntry[] | string;
+        /**
+          * Reveals the bars with a short animation. Off on the server and under reduced motion.
+          * @default true
+         */
+        "animations": boolean;
+        "configChanged": (state: DsConfigState) => Promise<void>;
+        /**
+          * Color per bar name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+         */
+        "customColors"?: BarChartCustomColor[] | string | ((name: string) => string);
+        /**
+          * The data as a list of `{ name, value }` items, or as a JSON string when set through an attribute. Each item is one bar.
+          * @default []
+         */
+        "data": BarChartItem[] | string;
+        /**
+          * Formats the value at the end of each bar. JS property only.
+         */
+        "dataLabelFormatting"?: (value: number) => string;
+        /**
+          * Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.
+          * @default ''
+         */
+        "heading": string;
+        /**
+          * Defines the heading element. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
+        /**
+          * Shows the legend with one entry per bar.
+          * @default false
+         */
+        "legend": boolean;
+        /**
+          * Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.
+          * @default 'below'
+         */
+        "legendPosition": BarChartLegendPosition;
+        /**
+          * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
+         */
+        "legendTitle"?: string;
+        /**
+          * Maximum length of an x tick label when trimmed.
+          * @default 16
+         */
+        "maxXAxisTickLength": number;
+        /**
+          * Maximum length of a y tick label when trimmed.
+          * @default 16
+         */
+        "maxYAxisTickLength": number;
+        /**
+          * Direction of the bars. `vertical` draws upright bars with the categories on the x axis, `horizontal` draws lying bars with the categories on the y axis.
+          * @default 'vertical'
+         */
+        "orientation": BarChartOrientation;
+        /**
+          * Rotates x tick labels by 30 degrees when they overlap.
+          * @default true
+         */
+        "rotateXAxisTicks": boolean;
+        /**
+          * Rounds the value axis to nice values, so it ends on a round tick at or above the largest value.
+          * @default false
+         */
+        "roundDomains": boolean;
+        /**
+          * Upper bound of the value axis. Bars with a larger value end at the edge of the plot.
+         */
+        "scaleMax"?: number;
+        /**
+          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+         */
+        "scheme"?: BarChartColorScheme | string;
+        /**
+          * Shows the value at the end of each bar.
+          * @default false
+         */
+        "showDataLabel": boolean;
+        /**
+          * Renders the data table open from the start. The toggle still opens and closes it.
+          * @default false
+         */
+        "showDataTable": boolean;
+        /**
+          * Draws grid lines at the ticks of the value axis. They need that axis to be shown.
+          * @default false
+         */
+        "showGridLines": boolean;
+        /**
+          * Subheading below the heading.
+          * @default ''
+         */
+        "subheading": string;
+        /**
+          * Turns the tooltip off.
+          * @default false
+         */
+        "tooltipDisabled": boolean;
+        /**
+          * Returns plain text for the tooltip of a bar. Replaces the default content. JS property only.
+         */
+        "tooltipFormatting"?: (context: BarChartTooltipContext) => string;
+        /**
+          * Shortens x tick labels to `maxXAxisTickLength` characters.
+          * @default true
+         */
+        "trimXAxisTicks": boolean;
+        /**
+          * Shortens y tick labels to `maxYAxisTickLength` characters.
+          * @default true
+         */
+        "trimYAxisTicks": boolean;
+        /**
+          * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
+         */
+        "view"?: [number, number] | string;
+        /**
+          * Wraps x tick labels onto two lines when they overlap.
+          * @default false
+         */
+        "wrapTicks": boolean;
+        /**
+          * Shows the x axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "xAxis": boolean;
+        /**
+          * Text of the x axis label, the axis at the bottom in both orientations. Shows when the x axis is shown.
+         */
+        "xAxisLabel"?: string;
+        /**
+          * Formats x tick labels: category names for vertical bars, values for horizontal bars. JS property only.
+         */
+        "xAxisTickFormatting"?: BarChartTickFormatter;
+        /**
+          * Shows the y axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "yAxis": boolean;
+        /**
+          * Text of the y axis label, the axis at the left in both orientations. Shows when the y axis is shown.
+         */
+        "yAxisLabel"?: string;
+        /**
+          * Formats y tick labels: values for vertical bars, category names for horizontal bars. It shapes the axis ticks only. JS property only.
+         */
+        "yAxisTickFormatting"?: BarChartTickFormatter;
+    }
+    /**
      * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
      */
     interface DsBrandButton {
@@ -666,7 +829,7 @@ export namespace Components {
          */
         "align"?: ButtonGroupAlignment;
         /**
-          * `auto` will position the button items vertical and full width. `row` will force that the buttons are also horizontal on mobile.
+          * `auto` stacks the buttons vertically at full width on mobile and places them in a row from tablet up. `row` keeps the buttons horizontal on mobile too. `column` stacks the buttons vertically at every breakpoint.
           * @default 'auto'
          */
         "direction": ButtonGroupDirection;
@@ -4352,6 +4515,10 @@ export interface DsAppNavbarCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsAppNavbarElement;
 }
+export interface DsBarChartCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsBarChartElement;
+}
 export interface DsBrandButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsBrandButtonElement;
@@ -4610,6 +4777,29 @@ declare global {
     var HTMLDsBadgeElement: {
         prototype: HTMLDsBadgeElement;
         new (): HTMLDsBadgeElement;
+    };
+    interface HTMLDsBarChartElementEventMap {
+        "dsSelect": BarChartSelectDetail;
+        "dsActivate": BarChartActivateDetail;
+        "dsDeactivate": BarChartActivateDetail;
+    }
+    /**
+     * Bar chart compares the values of categories as bars, upright or lying.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface HTMLDsBarChartElement extends Components.DsBarChart, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsBarChartElementEventMap>(type: K, listener: (this: HTMLDsBarChartElement, ev: DsBarChartCustomEvent<HTMLDsBarChartElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsBarChartElementEventMap>(type: K, listener: (this: HTMLDsBarChartElement, ev: DsBarChartCustomEvent<HTMLDsBarChartElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsBarChartElement: {
+        prototype: HTMLDsBarChartElement;
+        new (): HTMLDsBarChartElement;
     };
     interface HTMLDsBrandButtonElementEventMap {
         "dsClick": BrandButtonClickDetail;
@@ -5808,6 +5998,7 @@ declare global {
         "ds-app-footer": HTMLDsAppFooterElement;
         "ds-app-navbar": HTMLDsAppNavbarElement;
         "ds-badge": HTMLDsBadgeElement;
+        "ds-bar-chart": HTMLDsBarChartElement;
         "ds-brand-button": HTMLDsBrandButtonElement;
         "ds-brand-icon": HTMLDsBrandIconElement;
         "ds-button": HTMLDsButtonElement;
@@ -6173,6 +6364,178 @@ declare namespace LocalJSX {
         "value"?: number | string;
     }
     /**
+     * Bar chart compares the values of categories as bars, upright or lying.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface DsBarChart {
+        /**
+          * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
+          * @default []
+         */
+        "activeEntries"?: BarChartActiveEntry[] | string;
+        /**
+          * Reveals the bars with a short animation. Off on the server and under reduced motion.
+          * @default true
+         */
+        "animations"?: boolean;
+        /**
+          * Color per bar name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+         */
+        "customColors"?: BarChartCustomColor[] | string | ((name: string) => string);
+        /**
+          * The data as a list of `{ name, value }` items, or as a JSON string when set through an attribute. Each item is one bar.
+          * @default []
+         */
+        "data"?: BarChartItem[] | string;
+        /**
+          * Formats the value at the end of each bar. JS property only.
+         */
+        "dataLabelFormatting"?: (value: number) => string;
+        /**
+          * Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.
+          * @default ''
+         */
+        "heading"?: string;
+        /**
+          * Defines the heading element. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
+        /**
+          * Shows the legend with one entry per bar.
+          * @default false
+         */
+        "legend"?: boolean;
+        /**
+          * Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.
+          * @default 'below'
+         */
+        "legendPosition"?: BarChartLegendPosition;
+        /**
+          * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
+         */
+        "legendTitle"?: string;
+        /**
+          * Maximum length of an x tick label when trimmed.
+          * @default 16
+         */
+        "maxXAxisTickLength"?: number;
+        /**
+          * Maximum length of a y tick label when trimmed.
+          * @default 16
+         */
+        "maxYAxisTickLength"?: number;
+        /**
+          * Emits when a bar gets highlighted: pointer hover, keyboard focus, or hover or focus on its legend entry.
+         */
+        "onDsActivate"?: (event: DsBarChartCustomEvent<BarChartActivateDetail>) => void;
+        /**
+          * Emits when the highlight of a bar ends.
+         */
+        "onDsDeactivate"?: (event: DsBarChartCustomEvent<BarChartActivateDetail>) => void;
+        /**
+          * Emits when a bar or a legend entry is selected.
+         */
+        "onDsSelect"?: (event: DsBarChartCustomEvent<BarChartSelectDetail>) => void;
+        /**
+          * Direction of the bars. `vertical` draws upright bars with the categories on the x axis, `horizontal` draws lying bars with the categories on the y axis.
+          * @default 'vertical'
+         */
+        "orientation"?: BarChartOrientation;
+        /**
+          * Rotates x tick labels by 30 degrees when they overlap.
+          * @default true
+         */
+        "rotateXAxisTicks"?: boolean;
+        /**
+          * Rounds the value axis to nice values, so it ends on a round tick at or above the largest value.
+          * @default false
+         */
+        "roundDomains"?: boolean;
+        /**
+          * Upper bound of the value axis. Bars with a larger value end at the edge of the plot.
+         */
+        "scaleMax"?: number;
+        /**
+          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+         */
+        "scheme"?: BarChartColorScheme | string;
+        /**
+          * Shows the value at the end of each bar.
+          * @default false
+         */
+        "showDataLabel"?: boolean;
+        /**
+          * Renders the data table open from the start. The toggle still opens and closes it.
+          * @default false
+         */
+        "showDataTable"?: boolean;
+        /**
+          * Draws grid lines at the ticks of the value axis. They need that axis to be shown.
+          * @default false
+         */
+        "showGridLines"?: boolean;
+        /**
+          * Subheading below the heading.
+          * @default ''
+         */
+        "subheading"?: string;
+        /**
+          * Turns the tooltip off.
+          * @default false
+         */
+        "tooltipDisabled"?: boolean;
+        /**
+          * Returns plain text for the tooltip of a bar. Replaces the default content. JS property only.
+         */
+        "tooltipFormatting"?: (context: BarChartTooltipContext) => string;
+        /**
+          * Shortens x tick labels to `maxXAxisTickLength` characters.
+          * @default true
+         */
+        "trimXAxisTicks"?: boolean;
+        /**
+          * Shortens y tick labels to `maxYAxisTickLength` characters.
+          * @default true
+         */
+        "trimYAxisTicks"?: boolean;
+        /**
+          * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
+         */
+        "view"?: [number, number] | string;
+        /**
+          * Wraps x tick labels onto two lines when they overlap.
+          * @default false
+         */
+        "wrapTicks"?: boolean;
+        /**
+          * Shows the x axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "xAxis"?: boolean;
+        /**
+          * Text of the x axis label, the axis at the bottom in both orientations. Shows when the x axis is shown.
+         */
+        "xAxisLabel"?: string;
+        /**
+          * Formats x tick labels: category names for vertical bars, values for horizontal bars. JS property only.
+         */
+        "xAxisTickFormatting"?: BarChartTickFormatter;
+        /**
+          * Shows the y axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "yAxis"?: boolean;
+        /**
+          * Text of the y axis label, the axis at the left in both orientations. Shows when the y axis is shown.
+         */
+        "yAxisLabel"?: string;
+        /**
+          * Formats y tick labels: values for vertical bars, category names for horizontal bars. It shapes the axis ticks only. JS property only.
+         */
+        "yAxisTickFormatting"?: BarChartTickFormatter;
+    }
+    /**
      * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
      */
     interface DsBrandButton {
@@ -6491,7 +6854,7 @@ declare namespace LocalJSX {
          */
         "align"?: ButtonGroupAlignment;
         /**
-          * `auto` will position the button items vertical and full width. `row` will force that the buttons are also horizontal on mobile.
+          * `auto` stacks the buttons vertically at full width on mobile and places them in a row from tablet up. `row` keeps the buttons horizontal on mobile too. `column` stacks the buttons vertically at every breakpoint.
           * @default 'auto'
          */
         "direction"?: ButtonGroupDirection;
@@ -10519,6 +10882,37 @@ declare namespace LocalJSX {
         "color": BadgeColor;
         "pulse": boolean;
     }
+    interface DsBarChartAttributes {
+        "heading": string;
+        "headingLevel": HeadingTag;
+        "subheading": string;
+        "data": BarChartItem[] | string;
+        "orientation": BarChartOrientation;
+        "view": [number, number] | string;
+        "legend": boolean;
+        "legendTitle": string;
+        "legendPosition": BarChartLegendPosition;
+        "xAxis": boolean;
+        "yAxis": boolean;
+        "xAxisLabel": string;
+        "yAxisLabel": string;
+        "showDataTable": boolean;
+        "showGridLines": boolean;
+        "showDataLabel": boolean;
+        "roundDomains": boolean;
+        "scaleMax": number;
+        "trimXAxisTicks": boolean;
+        "trimYAxisTicks": boolean;
+        "maxXAxisTickLength": number;
+        "maxYAxisTickLength": number;
+        "rotateXAxisTicks": boolean;
+        "wrapTicks": boolean;
+        "scheme": BarChartColorScheme | string;
+        "customColors": BarChartCustomColor[] | string | ((name: string) => string);
+        "animations": boolean;
+        "tooltipDisabled": boolean;
+        "activeEntries": BarChartActiveEntry[] | string;
+    }
     interface DsBrandButtonAttributes {
         "color": BrandButtonColor;
         "icon": string;
@@ -11330,6 +11724,7 @@ declare namespace LocalJSX {
         "ds-app-footer": Omit<DsAppFooter, keyof DsAppFooterAttributes> & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes]?: DsAppFooter[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `attr:${K}`]?: DsAppFooterAttributes[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `prop:${K}`]?: DsAppFooter[K] };
         "ds-app-navbar": Omit<DsAppNavbar, keyof DsAppNavbarAttributes> & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes]?: DsAppNavbar[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `attr:${K}`]?: DsAppNavbarAttributes[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `prop:${K}`]?: DsAppNavbar[K] };
         "ds-badge": Omit<DsBadge, keyof DsBadgeAttributes> & { [K in keyof DsBadge & keyof DsBadgeAttributes]?: DsBadge[K] } & { [K in keyof DsBadge & keyof DsBadgeAttributes as `attr:${K}`]?: DsBadgeAttributes[K] } & { [K in keyof DsBadge & keyof DsBadgeAttributes as `prop:${K}`]?: DsBadge[K] };
+        "ds-bar-chart": Omit<DsBarChart, keyof DsBarChartAttributes> & { [K in keyof DsBarChart & keyof DsBarChartAttributes]?: DsBarChart[K] } & { [K in keyof DsBarChart & keyof DsBarChartAttributes as `attr:${K}`]?: DsBarChartAttributes[K] } & { [K in keyof DsBarChart & keyof DsBarChartAttributes as `prop:${K}`]?: DsBarChart[K] };
         "ds-brand-button": Omit<DsBrandButton, keyof DsBrandButtonAttributes> & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes]?: DsBrandButton[K] } & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes as `attr:${K}`]?: DsBrandButtonAttributes[K] } & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes as `prop:${K}`]?: DsBrandButton[K] };
         "ds-brand-icon": Omit<DsBrandIcon, keyof DsBrandIconAttributes> & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes]?: DsBrandIcon[K] } & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes as `attr:${K}`]?: DsBrandIconAttributes[K] } & { [K in keyof DsBrandIcon & keyof DsBrandIconAttributes as `prop:${K}`]?: DsBrandIcon[K] };
         "ds-button": Omit<DsButton, keyof DsButtonAttributes> & { [K in keyof DsButton & keyof DsButtonAttributes]?: DsButton[K] } & { [K in keyof DsButton & keyof DsButtonAttributes as `attr:${K}`]?: DsButtonAttributes[K] } & { [K in keyof DsButton & keyof DsButtonAttributes as `prop:${K}`]?: DsButton[K] };
@@ -11442,6 +11837,11 @@ declare module "@stencil/core" {
              * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
              */
             "ds-badge": LocalJSX.IntrinsicElements["ds-badge"] & JSXBase.HTMLAttributes<HTMLDsBadgeElement>;
+            /**
+             * Bar chart compares the values of categories as bars, upright or lying.
+             * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+             */
+            "ds-bar-chart": LocalJSX.IntrinsicElements["ds-bar-chart"] & JSXBase.HTMLAttributes<HTMLDsBarChartElement>;
             /**
              * Brand button is a brand-colored tile with a brand icon above its label, for triggering actions, submitting forms or navigating.
              */

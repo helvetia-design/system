@@ -1,4 +1,4 @@
-# 43. Tag, status label and badge do one job each
+# 58. Tag, status label and badge do one job each
 
 Package: `packages/core`, `packages/tokens`, `packages/skills`
 

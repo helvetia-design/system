@@ -360,6 +360,8 @@ export class Tooltip implements DsComponentInterface {
   }
 
   private scheduleHoverPresent(): void {
+    // Touch has no hover: the emulated mouseenter of a tap must not present (keyboard focus and `open` still do)
+    if (window.matchMedia?.('(hover: none)').matches) return
     this.clearDismissTimer()
     // Re-entering while already presented (during the dismiss grace period) keeps it open without a new delay.
     if (this.presented) return

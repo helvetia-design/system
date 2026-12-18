@@ -323,7 +323,15 @@ function fixManagerTitle() {
   // up with two `<title>` tags. Browsers use the first one for `document.title`,
   // which makes the Storybook default ("storybook - Storybook") win over ours until
   // manager.ts's JS overwrites it on story render — too late for link previews/crawlers.
-  const fixed = html.replace('<title>storybook - Storybook</title>\n', '')
+  let fixed = html.replace('<title>storybook - Storybook</title>\n', '')
+
+  // Only the production deployment (built from the `latest` branch) is the public docs site.
+  // Every other Vercel build (main = unreleased "dev" docs, PR previews) is marked and kept out of search.
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') {
+    fixed = fixed
+      .replace('<title>Helvetia Design System</title>', '<title>Helvetia Design System (Dev)</title>')
+      .replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">')
+  }
 
   writeFileSync(indexPath, fixed)
   console.log('\x1b[32m✔\x1b[0m Manager page title fixed')

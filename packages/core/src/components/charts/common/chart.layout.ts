@@ -31,6 +31,10 @@ export interface ChartLayout {
 }
 
 export const TIMELINE_PADDING = 10
+// ds-token-check: intentional — SVG plot geometry in user units, the same in every brand
+export const DEFAULT_VIEW: [number, number] = [600, 400]
+export const CHART_MARGIN: ChartMargin = { top: 10, right: 20, bottom: 10, left: 20 }
+export const CHART_TICK_GAP = 4
 
 export const computeLayout = (input: ChartLayoutInput): ChartLayout => {
   const { width, height, margin } = input

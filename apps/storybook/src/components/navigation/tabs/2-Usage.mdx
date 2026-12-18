@@ -23,10 +23,11 @@ import { TABS_DOC_CONFIG, getTabsTabs } from './tabs.doc-config'
 
 ## When NOT to Use
 
-- When content needs to be compared side by side — use a layout instead
+- When content needs to be compared side by side — place it in columns with the `ds-grid` layout classes instead
 - When there are fewer than two tabs — just show the content directly
 - When tab content is deeply nested or requires its own navigation
-- When the sequence of content matters — use a stepper or accordion instead
+- When users go through the content in a fixed order — use `ds-steps` instead
+- When users may want several sections open at once — use `ds-accordion` instead
 
 ## Do's and Don'ts
 
@@ -39,12 +40,12 @@ import { TABS_DOC_CONFIG, getTabsTabs } from './tabs.doc-config'
       title: 'Correct: Short, descriptive labels',
       content: (
         <ds-tabs>
-          <ds-tab name="a">Overview</ds-tab>
-          <ds-tab name="b">Details</ds-tab>
-          <ds-tab name="c">History</ds-tab>
-          <ds-tab-panel for="a">Overview content</ds-tab-panel>
-          <ds-tab-panel for="b">Details content</ds-tab-panel>
-          <ds-tab-panel for="c">History content</ds-tab-panel>
+          <ds-tab name="coverage">Coverage</ds-tab>
+          <ds-tab name="documents">Documents</ds-tab>
+          <ds-tab name="claims">Claims</ds-tab>
+          <ds-tab-panel for="coverage">Your household insurance covers fire, water and theft.</ds-tab-panel>
+          <ds-tab-panel for="documents">Policy and invoices from the last 3 years.</ds-tab-panel>
+          <ds-tab-panel for="claims">You have no open claims.</ds-tab-panel>
         </ds-tabs>
       ),
       description: 'Use concise labels (1–3 words) that clearly describe the panel content.',
@@ -54,10 +55,10 @@ import { TABS_DOC_CONFIG, getTabsTabs } from './tabs.doc-config'
       title: 'Incorrect: Lengthy labels',
       content: (
         <ds-tabs>
-          <ds-tab name="a">General Overview Information</ds-tab>
-          <ds-tab name="b">Detailed Technical Specifications</ds-tab>
-          <ds-tab-panel for="a">Overview content</ds-tab-panel>
-          <ds-tab-panel for="b">Details content</ds-tab-panel>
+          <ds-tab name="coverage">What your household insurance covers</ds-tab>
+          <ds-tab name="documents">All documents for your policy</ds-tab>
+          <ds-tab-panel for="coverage">Your household insurance covers fire, water and theft.</ds-tab-panel>
+          <ds-tab-panel for="documents">Policy and invoices from the last 3 years.</ds-tab-panel>
         </ds-tabs>
       ),
       description: 'Avoid long labels that cause the tablist to overflow or wrap awkwardly.',
@@ -67,31 +68,32 @@ import { TABS_DOC_CONFIG, getTabsTabs } from './tabs.doc-config'
 
 ### Panels vs. Navigation
 
+A tab group is either panels or links. One `ds-tab-panel` child switches the whole group to panels, and the links in it stop navigating.
+
 <UsageExamples
   items={[
     {
       type: 'correct',
-      title: 'Correct: Panels for toggled content',
+      title: 'Correct: Links only, for page sections',
       content: (
-        <ds-tabs>
-          <ds-tab name="a">Tab A</ds-tab>
-          <ds-tab name="b">Tab B</ds-tab>
-          <ds-tab-panel for="a">Content A</ds-tab-panel>
-          <ds-tab-panel for="b">Content B</ds-tab-panel>
+        <ds-tabs label="Policy sections">
+          <ds-tab name="coverage"><a href="#coverage" aria-current="page">Coverage</a></ds-tab>
+          <ds-tab name="documents"><a href="#documents">Documents</a></ds-tab>
         </ds-tabs>
       ),
-      description: 'Use ds-tab-panel children when the content is managed in place.',
+      description: 'Use link children without ds-tab-panel when each tab goes to another page or section.',
     },
     {
-      type: 'correct',
-      title: 'Correct: Navigation for anchor links',
+      type: 'incorrect',
+      title: 'Incorrect: Links mixed with panels',
       content: (
-        <ds-tabs label="Page sections">
-          <ds-tab name="overview"><a href="#overview" aria-current="page">Overview</a></ds-tab>
-          <ds-tab name="details"><a href="#details">Details</a></ds-tab>
+        <ds-tabs label="Policy sections">
+          <ds-tab name="coverage"><a href="#coverage">Coverage</a></ds-tab>
+          <ds-tab name="documents"><a href="#documents">Documents</a></ds-tab>
+          <ds-tab-panel for="coverage">Your household insurance covers fire, water and theft.</ds-tab-panel>
         </ds-tabs>
       ),
-      description: 'Use anchor link children (without ds-tab-panel) when tabs navigate to page sections.',
+      description: 'With a panel present, clicking a link only switches the tab. Use either panels or links in one group.',
     },
   ]}
 />

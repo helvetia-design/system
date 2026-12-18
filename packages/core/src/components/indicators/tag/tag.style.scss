@@ -23,7 +23,6 @@ $host-selector: ('#tag');
   @include vars.local(tag-px-end, var(--_tag-px));
   @include vars.local(tag-height, var(--ds-tag-size-base-height));
   @include vars.local(tag-icon-size, var(--ds-tag-size-base-icon));
-  @include vars.local(tag-close-icon-size, var(--ds-tag-size-base-close-icon));
   @include vars.local(tag-radius, var(--ds-tag-size-base-radius));
   @include vars.local(tag-color, var(--ds-tag-grey-color-text));
   @include vars.local(tag-bg, var(--ds-tag-grey-color-background));
@@ -165,8 +164,9 @@ $host-selector: ('#tag');
     display: flex;
     align-self: stretch;
     flex-shrink: 0;
-    --close-size-icon: var(--_tag-close-icon-size);
-    --close-p: 0px;
+    // same icon as the standalone close button
+    --close-size-icon: var(--ds-close-size-base);
+    --close-p: var(--ds-close-padding-base);
     // ds-token-check: intentional — transparent is a fixed CSS keyword, not a themeable value
     --close-color-background: transparent;
     --close-color-background-hover: var(--_tag-count-bg);
@@ -174,10 +174,11 @@ $host-selector: ('#tag');
   }
 
   ds-close::part(button) {
-    box-sizing: content-box;
-    width: auto;
-    height: auto;
-    padding-inline: var(--_tag-count-px);
+    // square: as wide as the tag is high
+    box-sizing: border-box;
+    width: var(--_tag-height);
+    height: var(--_tag-height);
+    padding: 0;
     // All four corners: hover/active fill and the box-shadow focus ring follow the tag's radius
     border-radius: var(--_tag-radius);
   }
