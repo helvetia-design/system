@@ -39,8 +39,10 @@ $_max-items: 8;
     @include vars.local(segment-item-selected-color-hover, var(--ds-segment-item-color-selected-hover));
     @include vars.local(segment-item-selected-color-active, var(--ds-segment-item-color-selected-active));
     @include vars.local(segment-item-selected-background, var(--ds-segment-item-selected-background));
-    @include vars.local(segment-divider-color, var(--ds-segment-divider-color));
-    @include vars.local(segment-divider-radius, var(--ds-segment-divider-radius));
+    @include vars.local(segment-item-selected-border-width, var(--ds-segment-item-selected-border-width));
+    @include vars.local(segment-item-selected-border-color-base, var(--ds-segment-item-selected-border-color-base));
+    @include vars.local(segment-item-selected-border-color-hover, var(--ds-segment-item-selected-border-color-hover));
+    @include vars.local(segment-item-selected-border-color-active, var(--ds-segment-item-selected-border-color-active));
   }
 }
 
@@ -72,9 +74,7 @@ $_max-items: 8;
       text-align: center;
       position: relative;
       z-index: 2;
-      // Symmetric wider padding keeps text centred while reserving space
-      // on the left for the icon (which is position:absolute).
-      padding-inline: calc(var(--_segment-item-px) + var(--_segment-item-icon-size) + var(--_segment-item-icon-gap));
+      padding-inline: var(--_segment-item-px);
       padding-block: calc(var(--_segment-item-py));
       min-height: var(--_segment-item-height);
       border-radius: inherit;
@@ -113,7 +113,11 @@ $_max-items: 8;
         --badge-icon-color: currentColor;
       }
 
-      // Icon-only has no text: the badge floats at the end
+      // Icon-only has no text: the badge floats at the end, in space reserved on both sides to keep the icon centred
+      &:has(ds-badge.is-floating) {
+        padding-inline: calc(var(--_segment-item-px) + var(--_segment-item-icon-size) + var(--_segment-item-icon-gap));
+      }
+
       ds-badge.is-floating {
         position: absolute;
         inset-inline-end: var(--_segment-item-px);
@@ -200,22 +204,6 @@ $_max-items: 8;
         }
       }
 
-      // Divider line between non-selected items — hidden adjacent to the selection.
-      &:not(:last-of-type)::after {
-        content: '';
-        position: absolute;
-        right: calc(var(--_segment-gap) * -0.5 - 1px);
-        top: 0;
-        bottom: 0;
-        width: 2px;
-        border-radius: var(--_segment-divider-radius);
-        background-color: var(--_segment-divider-color);
-        // ds-token-check: intentional — binary visibility toggle, not a themeable opacity
-        opacity: 1;
-        transition: opacity var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
-        z-index: -1;
-      }
-
       // CSS-only pill: last label hosts the sliding ::after element and sits one
       // z-level below so sibling selectors targeting it work correctly.
       @if $include-pill {
@@ -236,11 +224,15 @@ $_max-items: 8;
           inset: 0;
           z-index: -1;
           background-color: var(--_segment-item-selected-background);
+          box-shadow: inset
+            0
+            0
+            0
+            var(--_segment-item-selected-border-width)
+            var(--_segment-item-selected-border-color-base);
           border-radius: inherit;
           clip-path: inset(0 round var(--_segment-radius));
-          transition:
-            transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move),
-            clip-path var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+          transition: transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
 
           @include reduced-motion {
             transition: none;
@@ -264,11 +256,23 @@ $_max-items: 8;
           }
         }
 
-        // Press effect: clip the pill inward by 2px — pure visual, no geometry change,
-        // so translateX keeps working correctly.
+        // Border follows the text color on hover and press of the checked item.
+        @include hover {
+          &:has(input:checked):hover ~ label:last-of-type::after,
+          &:last-of-type:has(input:checked):hover::after {
+            box-shadow: inset 0 0 0 var(--_segment-item-selected-border-width)
+              var(--_segment-item-selected-border-color-hover);
+          }
+        }
+
         &:has(input:checked):active ~ label:last-of-type::after,
         &:last-of-type:has(input:checked):active::after {
-          clip-path: inset(2px round var(--_segment-radius));
+          box-shadow: inset
+            0
+            0
+            0
+            var(--_segment-item-selected-border-width)
+            var(--_segment-item-selected-border-color-active);
         }
       }
     }
@@ -319,16 +323,6 @@ $_max-items: 8;
       // Description span — smaller text on a new line below the label
       span + span {
         font-size: var(--_segment-description-font-size);
-      }
-
-      // Vertical divider: horizontal bar at the bottom of each non-last item.
-      &:not(:last-of-type)::after {
-        right: 0;
-        top: auto;
-        bottom: calc(var(--_segment-gap) * -0.5 - 1px);
-        width: auto;
-        left: 0;
-        height: 2px;
       }
 
       @if $include-pill {
@@ -394,7 +388,7 @@ $_max-items: 8;
   --mod-segment-item-unselected-color-hover: var(--ds-segment-invalid-item-color-unselected-hover);
   --mod-segment-item-unselected-color-active: var(--ds-segment-invalid-item-color-unselected-active);
 
-  // Item text — selected (white on danger pill)
+  // Item text — selected (danger text on white pill)
   --mod-segment-item-selected-color-base: var(--ds-segment-invalid-item-color-selected-base);
   --mod-segment-item-selected-color-hover: var(--ds-segment-invalid-item-color-selected-hover);
   --mod-segment-item-selected-color-active: var(--ds-segment-invalid-item-color-selected-active);
@@ -402,6 +396,9 @@ $_max-items: 8;
   // Sliding pill
   --mod-segment-background: var(--ds-segment-invalid-background);
   --mod-segment-item-selected-background: var(--ds-segment-invalid-item-selected-background);
+  --mod-segment-item-selected-border-color-base: var(--ds-segment-invalid-item-selected-border-color);
+  --mod-segment-item-selected-border-color-hover: var(--ds-segment-invalid-item-selected-border-color);
+  --mod-segment-item-selected-border-color-active: var(--ds-segment-invalid-item-selected-border-color);
 }
 
 @mixin _disabled-vars() {
@@ -421,7 +418,10 @@ $_max-items: 8;
   --mod-segment-item-selected-color-active: var(--ds-alias-text-color-disabled);
 
   // Sliding pill
-  --mod-segment-item-selected-background: var(--ds-alias-surface-grey-dark);
+  --mod-segment-item-selected-background: var(--ds-segment-disabled-item-selected-background);
+  --mod-segment-item-selected-border-color-base: var(--ds-segment-disabled-item-selected-border-color);
+  --mod-segment-item-selected-border-color-hover: var(--ds-segment-disabled-item-selected-border-color);
+  --mod-segment-item-selected-border-color-active: var(--ds-segment-disabled-item-selected-border-color);
 }
 
 // Field applies `is-danger` (not `is-invalid`) and `is-disabled`.
@@ -442,6 +442,34 @@ $_max-items: 8;
 
     #{$wrapper}.is-disabled {
       @include _disabled-vars();
+    }
+  }
+}
+
+// Forced colors strip box-shadow and background: draw the selected pill as an outline instead.
+@mixin forced-colors($selector: '#container', $include-pill: true) {
+  @media (forced-colors: active) {
+    #{$selector} {
+      @if $include-pill {
+        label:last-of-type::after {
+          box-shadow: none;
+          outline: var(--_segment-item-selected-border-width) solid Highlight;
+          outline-offset: calc(var(--_segment-item-selected-border-width) * -1);
+        }
+      } @else {
+        #pill,
+        &:not(.has-pill) label.is-selected {
+          box-shadow: none;
+          outline: var(--_segment-item-selected-border-width) solid Highlight;
+          outline-offset: calc(var(--_segment-item-selected-border-width) * -1);
+        }
+      }
+
+      // box-shadow focus ring is stripped in forced colors
+      input:focus-visible {
+        outline: 2px solid CanvasText;
+        outline-offset: 2px;
+      }
     }
   }
 }

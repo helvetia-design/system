@@ -3,6 +3,7 @@ import { HOST_VARIANTS, TAG } from './segment.variants'
 
 const STYLE_VARIANTS = [
   'basic',
+  'narrow',
   'description',
   'long-content',
   'vertical',

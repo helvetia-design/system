@@ -86,3 +86,44 @@ test.describe('badge', () => {
     await expect(page.getByRole('radio', { name: 'Inbox 3' })).toBeVisible()
   })
 })
+
+test.describe('selected item cue', () => {
+  test('axe: invalid with a selected item (danger text on white pill)', async ({ page, a11y }) => {
+    await page.mount(
+      `<ds-segment name="fruits" label="Fruits" value="apple" invalid invalid-text="Please select a fruit">${ITEMS}</ds-segment>`,
+    )
+    await a11y('ds-segment')
+  })
+
+  test('axe: invalid selected item with badge', async ({ page, a11y }) => {
+    await page.mount(
+      `<ds-segment name="mail" label="Mail" value="inbox" invalid invalid-text="Please select">
+        <ds-segment-item value="inbox" label="Inbox" badge="3" badge-label="3 unread"></ds-segment-item>
+        <ds-segment-item value="sent" label="Sent"></ds-segment-item>
+      </ds-segment>`,
+    )
+    await a11y('ds-segment')
+  })
+
+  test('forced colors: the selected item still has a visible outline', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(`<ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment>`)
+    const outline = await page
+      .locator('ds-segment')
+      .evaluate(el => getComputedStyle(el.shadowRoot!.querySelector('#pill')!).outlineStyle)
+    expect(outline).toBe('solid')
+  })
+
+  test('forced colors: the CSS-only selected item still has a visible outline', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(`<fieldset class="ds-field"><legend class="ds-label">Fruits</legend>
+      <div class="ds-segment">
+        <label><input type="radio" name="f" value="apple" checked /><span>Apple</span></label>
+        <label><input type="radio" name="f" value="banana" /><span>Banana</span></label>
+      </div></fieldset>`)
+    const outline = await page
+      .locator('.ds-segment label:last-of-type')
+      .evaluate(el => getComputedStyle(el, '::after').outlineStyle)
+    expect(outline).toBe('solid')
+  })
+})

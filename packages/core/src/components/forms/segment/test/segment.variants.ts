@@ -2,6 +2,7 @@ export const TAG = 'segment'
 
 export const HOST_VARIANTS = [
   'basic',
+  'narrow',
   'description',
   'icon',
   'long-content',
