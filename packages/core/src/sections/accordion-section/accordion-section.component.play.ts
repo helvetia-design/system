@@ -32,8 +32,8 @@ for (const width of [1440, 400]) {
 }
 
 test.describe('grid breakpoint', () => {
-  test('should stack the columns below 1024px', async ({ page }) => {
-    await page.setViewportSize({ width: 1023, height: 900 })
+  test('should stack the columns below md (768px)', async ({ page }) => {
+    await page.setViewportSize({ width: 767, height: 900 })
     await page.goto(URL)
     const cols = section(page, 'default').locator('.ds-col')
     await expect(cols.nth(1)).toBeVisible()
@@ -42,8 +42,8 @@ test.describe('grid breakpoint', () => {
     expect(Math.abs(b.left - a.left)).toBeLessThanOrEqual(1)
   })
 
-  test('should place the columns side by side from 1024px', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 900 })
+  test('should place the columns side by side once the grid reaches md', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 })
     await page.goto(URL)
     const cols = section(page, 'default').locator('.ds-col')
     await expect(cols.nth(1)).toBeVisible()
