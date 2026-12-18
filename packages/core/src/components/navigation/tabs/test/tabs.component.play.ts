@@ -597,3 +597,21 @@ test.describe('anatomy parts', () => {
     await expect(tabs.el.locator('[part="scroll-button"]')).toHaveCount(2)
   })
 })
+
+test.describe('vertical layout', () => {
+  const gapOf = (page: Page) => page.locator('ds-tabs').evaluate(el => getComputedStyle(el).columnGap)
+
+  test('keeps 24px between the tablist and the panel on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.mount(`<ds-tabs vertical>${PANELS}</ds-tabs>`)
+
+    expect(await gapOf(page)).toBe('24px')
+  })
+
+  test('keeps 16px between the tablist and the panel on mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 })
+    await page.mount(`<ds-tabs vertical>${PANELS}</ds-tabs>`)
+
+    expect(await gapOf(page)).toBe('16px')
+  })
+})

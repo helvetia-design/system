@@ -27306,20 +27306,14 @@
       "Vertical": {
         "Gap": {
           "$type": "dimension",
-          "$value": "{🔗 Alias.↔️ Space.Gap.LG}",
-          "$extensions": {
-            "com.figma.variableId": "VariableID:13:3120",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        },
-        "GapMobile": {
-          "$type": "dimension",
           "$value": "{🔗 Alias.↔️ Space.Gap.Base}",
-          "$description": "Gap between a vertical tablist and its panel on mobile.",
+          "$description": "Gap between a vertical tablist and its panel.",
           "$extensions": {
-            "com.figma.variableId": "VariableID:13:3121",
+            "com.helvetia.responsive": {
+              "mobile": "{🔗 Alias.↔️ Space.Gap.Base}",
+              "tablet": "{🔗 Alias.↔️ Space.Gap.LG}",
+              "desktop": "{🔗 Alias.↔️ Space.Gap.LG}"
+            },
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
