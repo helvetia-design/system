@@ -28,3 +28,30 @@ export const renderSsr = async (renderToString: RenderToString, html: string, ur
   }
   return rendered.html
 }
+
+const withoutBlocks = (html: string, open: string, close: string) => {
+  let result = ''
+  let position = 0
+  while (position < html.length) {
+    const start = html.indexOf(open, position)
+    if (start === -1) {
+      return result + html.slice(position)
+    }
+    result += html.slice(position, start)
+    const end = html.indexOf(close, start)
+    if (end === -1) {
+      return result
+    }
+    position = end + close.length
+  }
+  return result
+}
+
+/** Renders one component with `renderToString` and returns its markup without `<style>` blocks and comments, for assertions on the server markup. */
+export const renderSsrMarkup = async (renderToString: RenderToString, html: string) => {
+  const rendered = await renderToString(html, { fullDocument: false, serializeShadowRoot: 'declarative-shadow-dom' })
+  if (!('diagnostics' in rendered)) {
+    throw new Error('renderSsrMarkup: renderToString unexpectedly returned a stream')
+  }
+  return withoutBlocks(withoutBlocks(rendered.html ?? '', '<style', '</style>'), '<!--', '-->')
+}

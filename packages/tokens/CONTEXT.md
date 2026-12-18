@@ -136,7 +136,7 @@ variant":
 
 - The middle step of a size scale — `SM` / `Base` / `MD` / `LG` / `XL`.
 - The idle/resting state within an interaction-state group — `Base` / `Hover` / `Active` /
-  `Disabled` (e.g. `Component.Button.Color.Primary.{Base,Hover,Active}`).
+  `Disabled` (`Highlight` is also a state: an option marked by mouse or keyboard) (e.g. `Component.Button.Color.Primary.{Base,Hover,Active}`).
 
 When naming the neutral option among a set of **variants** (as opposed to a size step or an
 interaction state), don't use `Base` — use:
@@ -145,10 +145,6 @@ interaction state), don't use `Base` — use:
   (sibling to `Primary`, `Success`, `Danger`, …).
 - **Primary** — when the variant set expresses an emphasis hierarchy (`Primary`/`Secondary`/
   `Tertiary`), e.g. `Component.Button.Color.Primary`.
-
-`Component.Select.Label.Color.Base` and `Component.FileUpload.Description.Text.Color.Base` are
-existing examples of the anti-pattern — both sit alongside semantic variants (`Success`,
-`Warning`, `Danger`) and should read `Default`, not `Base`.
 
 ### Figma Integration
 

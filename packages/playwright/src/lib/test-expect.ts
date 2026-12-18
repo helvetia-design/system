@@ -1,20 +1,21 @@
 /* eslint-disable @typescript-eslint/no-namespace */
 interface CustomMatchers<R = unknown> {
   /**
-   * Will check if the event spy received the expected event.
+   * Waits until the event spy received the expected event.
    */
-  toHaveReceivedEvent(): R
+  toHaveReceivedEvent(): Promise<R>
 
   /**
-   * Will check if the event spy received the expected event with the expected detail.
+   * Waits until the last event the spy received has the expected detail.
    * @param eventDetail The expected detail of the event.
    */
-  toHaveReceivedEventDetail(eventDetail: any): R
+  toHaveReceivedEventDetail(eventDetail: any): Promise<R>
 
   /**
-   * Will check how many times the event has been received.
+   * Waits until the event has been received the expected number of times.
+   * A count of 0 checks once, so let the page settle before asserting it.
    */
-  toHaveReceivedEventTimes(count: number): R
+  toHaveReceivedEventTimes(count: number): Promise<R>
 }
 
 declare global {

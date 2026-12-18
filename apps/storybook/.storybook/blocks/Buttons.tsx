@@ -164,6 +164,7 @@ export const GridComponent = ({
   pageTitle,
   label,
   description,
+  status,
   component,
   scale = '1',
   position = 'center',
@@ -193,7 +194,20 @@ export const GridComponent = ({
             }
           }}
           className={`flex flex-direction-column gap-base justify-content-center align-items-center bg-white p-base h-full radius-lg shadow doc-shadow-large-hover cursor-pointer`}
+          style={{ position: 'relative' }}
         >
+          {status ? (
+            // same placement as ds-card's label slot with label-position="right": top edge, inset by the padding
+            <ds-status-label
+              color="warning"
+              size="sm"
+              style={{ position: 'absolute', top: 0, right: '1rem', transform: 'translateY(-50%)', zIndex: 2001 }}
+            >
+              {status}
+            </ds-status-label>
+          ) : (
+            ''
+          )}
           <div
             className={`bg-purple-1 radius w-full flex ${flexPosition} ${fullscreen ? '' : 'p-sm'}`}
             style={{ height: '200px', minHeight: '200px', maxWidth: '200%', overflow: 'hidden', position: 'relative' }}

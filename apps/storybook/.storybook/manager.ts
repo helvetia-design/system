@@ -18,10 +18,7 @@ addons.setConfig({
       cssOnly: item => !item.name.startsWith('🌍'),
       // Component sub-pages are reached through the banner tabs; keep them out of search and sidebar
       componentSubPages: item =>
-        !(
-          item.type === 'docs' &&
-          /^Components\/.+\/(Usage|Variants(\/Overview)?|Styling|Accessibility|Testing)$/.test(item.title)
-        ),
+        !(item.type === 'docs' && /^Components\/.+\/(Usage|Variants|Styling|Accessibility|Testing)$/.test(item.title)),
     },
   },
 })

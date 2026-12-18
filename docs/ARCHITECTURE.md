@@ -417,7 +417,8 @@ Post this comment in the PR to trigger `snapshot.yml`. The resulting version fol
    ↓
 6. release.yml publishes all packages to npm with GitHub provenance
    ↓
-7. Docs automatically redeploy to helvetia-design.vercel.app
+7. release.yml moves the `latest` branch to the new tag; Vercel redeploys
+   helvetia-design.vercel.app from it (main only updates the Dev docs)
 ```
 
 ### Branch and PR Workflow
@@ -539,23 +540,26 @@ These commands can be posted as a PR comment to trigger workflows:
 
 ## Deployment
 
-The design system documentation site is automatically deployed to **Vercel** whenever changes are pushed.
+The design system documentation site is deployed to **Vercel**. The public site shows the last
+**released** version only. Unreleased work on `main` is on a separate Dev site.
 
 ### Deployment Domains
 
-| Domain                                                           | Branch                  | Purpose                                                                     |
-| ---------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------- |
-| [helvetia-design.vercel.app](https://helvetia-design.vercel.app) | `main` (latest release) | Production domain serving the latest published version                      |
-| `design-system-*.vercel.app`                                     | Every PR                | Each pull request gets a unique preview URL (linked in Vercel's PR comment) |
+| Domain                                                           | Branch                | Purpose                                                                                                     |
+| ---------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [helvetia-design.vercel.app](https://helvetia-design.vercel.app) | `latest` (Production) | Last released version, the commit of the newest `vX.Y.Z` tag                                                |
+| `dev.helvetia-design.vercel.app`                                 | `main` (Preview)      | Current `main`, including unreleased features. Titled "(Dev)" and `noindex`. For testing, not for consumers |
+| `design-system-*.vercel.app`                                     | Pull requests         | Opt-in per PR with the `/preview` comment (see CONTRIBUTING.md)                                             |
 
 ### How It Works
 
-Vercel watches the repository for changes and automatically rebuilds and deploys when:
+Vercel's **Production Branch** is `latest`, not `main`. Each `vercel.json` enables Git deployments for `main` and `latest` only.
 
-- Changes are pushed to `main` → rebuilds production docs at `helvetia-design.vercel.app`
-- A pull request is opened or updated → builds a preview at a unique Vercel URL and comments with the link
+- Push to `main` → Vercel builds a Preview deployment, served at the Dev domain (the domain is assigned to the `main` branch in the Vercel project settings).
+- Release PR merged → `release.yml` publishes to npm, tags `vX.Y.Z`, then force-pushes that tag to the `latest` branch → Vercel builds Production.
+- Rollback or hotfix: point `latest` at an older tag, `git push --force origin refs/tags/vX.Y.Z:refs/heads/latest`.
 
-This allows reviewers to see documentation changes live before merging.
+`scripts/build-docs.mjs` adds the "(Dev)" title and `noindex` for every Vercel build whose `VERCEL_ENV` is not `production`.
 
 ## Key Dependencies
 
@@ -572,6 +576,10 @@ This allows reviewers to see documentation changes live before merging.
 | `filesize.js`      | ^2.0           | Formats raw byte counts into human-readable file sizes (file upload component) |
 | `contactjs`        | ^2.1           | Touch and gesture event handling for swipe/drag interactions                   |
 | `lodash`           | ^4.18          | General-purpose utility functions                                              |
+| `d3-shape`         | 3.2.1 (pinned) | Line and area path generators and curves for charts (ADR 0057)                 |
+| `d3-scale`         | 4.0.3 (pinned) | Linear, time, point and colour scales for charts (ADR 0057)                    |
+| `d3-array`         | 3.2.5 (pinned) | `bisector` for the nearest data point in charts (ADR 0057)                     |
+| `d3-time`          | 3.1.1 (pinned) | Time ticks and floors for chart axes (ADR 0057)                                |
 
 > **Note:** `lottie-web` is pinned to `5.8.1` — do not upgrade without testing all animations.
 

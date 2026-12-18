@@ -8,14 +8,16 @@
  * Exit code: Playwright's; 2 = bad arguments or no test file, 3 = no server on :4000 (DS_PORT),
  * 4 = the dev build failed, 5 = waited too long for the build or another run, 124 = hard timeout.
  */
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { decideWait, newestSourceMtime, readState } from './dev-server-state.mjs'
+import { pnpm } from './pnpm-command.mjs'
 
 const coreRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../packages/core')
+const win = process.platform === 'win32'
 const serverUrl = `http://localhost:${process.env.DS_PORT ?? '4000'}`
 const globalTimeoutMs = 4 * 60_000
 const hardTimeoutMs = globalTimeoutMs + 30_000
@@ -128,9 +130,10 @@ const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const { component, grep, suite, list } = parseArgs(process.argv.slice(2))
 
 // A file over the plan's size rule is split by seam group into <name>.<group>.<suite>.play.ts.
+// Playwright reads file arguments as regular expressions, so Windows backslashes must become slashes.
 const files = globSync([`src/**/${component}.${suite}.play.ts`, `src/**/${component}.*.${suite}.play.ts`], {
   cwd: coreRoot,
-})
+}).map(file => file.replaceAll('\\', '/'))
 if (files.length === 0) fail(2, `no src/**/${component}.${suite}.play.ts in packages/core`)
 
 // The build wait comes first: a dev server that is still on its first build does not listen yet.
@@ -169,13 +172,18 @@ const args = [
 ]
 
 // Own process group, so the hard timeout also stops Playwright and its browsers, not only pnpm.
-const child = spawn('pnpm', args, {
+// Windows has no process groups (and a detached child gets its own console): taskkill /T stops the tree.
+const child = spawn(...pnpm(args), {
   cwd: coreRoot,
   stdio: 'inherit',
-  detached: true,
+  detached: !win,
   env: { ...process.env, CI: '1' },
 })
 const stopGroup = signal => {
+  if (win) {
+    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' })
+    return
+  }
   try {
     process.kill(-child.pid, signal)
   } catch (err) {

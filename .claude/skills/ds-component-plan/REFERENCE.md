@@ -3,13 +3,14 @@
 ## External references
 
 Five references, three questions. **Material answers what it must do; shadcn/ui answers what
-it looks like; Porsche, Swiss Post and Ionic answer how to build it on Stencil. Never swap them.**
+it looks like; Porsche, Swiss Post and Ionic answer how to build it on Stencil — and Ionic, how
+it behaves on touch. Never swap them.**
 
 | Reference                                                              | Answers                                                 | Why it fits                                                                                                          | Where it doesn't                                         |
 | ---------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | [Angular Material](https://material.angular.dev/components/categories) | **What it must do** — interface, features, a11y         | What our consumers migrate from — every missing feature or API difference is migration cost (ADR 0040)               | Material Design look. **Never a visual reference.**      |
 | [shadcn/ui](https://ui.shadcn.com/docs/components)                     | **What it looks like** — visual design, anatomy, states | Desktop-oriented UX, like this system                                                                                | React/Radix/Tailwind stack — nothing to copy technically |
-| [Ionic](https://github.com/ionic-team/ionic-framework)                 | **How to build it**                                     | The largest production Stencil codebase there is — deep runtime mechanics                                            | Mobile-first UX. **Never a design reference.**           |
+| [Ionic](https://github.com/ionic-team/ionic-framework)                 | **How to build it**, and **how it behaves on touch**    | The largest production Stencil codebase there is — deep runtime mechanics, and the best open model for mobile        | Its look and density. **Never a visual reference.**      |
 | [Swiss Post DS](https://github.com/swisspost/design-system)            | **How to build it**                                     | The nearest peer — a Swiss enterprise _design system_ on Stencil, desktop web, multi-framework                       | Its own brand and UX. **Never a design reference.**      |
 | [Porsche DS](https://designsystem.porsche.com/)                        | **How to build it**                                     | An enterprise _design system_ on Stencil with Angular/React/Vue wrappers, strict a11y, SSR, and well-structured docs | Its own brand and UX. **Never a design reference.**      |
 
@@ -50,7 +51,7 @@ no utility-class styling, no `asChild`, no hook-based API, no copy-paste source.
 Stencil web components styled through the token cascade — a prop named after a Tailwind
 concept is a bug.
 
-#### Ionic — Stencil implementation patterns
+#### Ionic — Stencil implementation patterns and touch behavior
 
 Ionic is the largest production Stencil codebase in the open. When a component needs a
 Stencil mechanism this repo has no precedent for, look at how Ionic solved it before
@@ -61,9 +62,14 @@ participation (`formAssociated`, value accessors), overlay/portal and scroll-loc
 framework output-target behavior for React/Angular, SSR and hydration edge cases, and
 `@Method()` design on an async boundary.
 
-**Never read it for design.** Ionic is mobile-first — its sizing, touch targets, density,
-gestures, navigation model and visual language are built for phones. This system is desktop-
-oriented and covers 320px–2560px. Take the Stencil mechanism, never the UX.
+**Read it for touch too.** Ionic is the strongest of the five on mobile, and this system covers
+320px upward. For anything a finger operates — an overlay, sheet or drawer, a picker, a gesture
+(swipe to dismiss, drag, long-press), the on-screen keyboard over an input, scroll lock, safe
+areas, touch-target size — read how the matching `ion-*` component behaves before the plan's
+`## Touch` section is written. Take the behavior and the mechanism behind it.
+
+**Never read it for looks.** Its visual language, density, navigation model and `ios`/`md` styling
+are an app framework's, not ours.
 
 Also skip: Ionic's theming system (we have the token cascade), its CSS custom-property
 conventions, its mode/platform switching (`ios`/`md`), and its component API naming.
@@ -105,6 +111,18 @@ and the external one is not mentioned again. Consistency with the components tha
 consistency with another library.
 
 **Popups:** `docs/agents/ds-rules.md` → External references (ADR 0041, model `ds-hint`).
+
+#### In the plan: `## References`
+
+Reading them is not optional and leaves a trace. The plan (in a `ds-feature` run without a plan:
+the `ds-component-modify` report) gets one row per reference:
+
+| Reference | Counterpart (link to its source or docs) | Taken | Deliberately not taken |
+
+Rows: Angular Material, Ionic, Swiss Post, Porsche; shadcn/ui when the change is visible. Read
+the counterpart's source, not only its docs page — the three Stencil ones are the same stack, so
+their `.tsx` answers directly. No counterpart → the row says `none`. A row is never left empty.
+With a `<name>-material-gap.md`, the Material row links to it.
 
 Cite any of them as a **reference**, never as a justification on its own. "shadcn does X" and
 "Ionic does Y" are not reasons; "X, because this component needs a loading state and

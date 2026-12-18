@@ -7,6 +7,7 @@ test.describe('component', () => {
       <ds-toast heading="My Toast" action="Action" closable>This is a Toast content!</ds-toast>
       <button id="outside">Outside</button>
     `)
+    await expect(page.locator('ds-toast')).toHaveClass(/is-visible/)
   })
 
   test('Should have content', async ({ page }) => {
@@ -23,7 +24,7 @@ test.describe('component', () => {
 
     await component.clickClose()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('Should fire dsActionClick event', async ({ page }) => {
@@ -32,7 +33,7 @@ test.describe('component', () => {
 
     await component.clickAction()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('Should pause on focus and resume when focus leaves', async ({ page }) => {
@@ -42,11 +43,61 @@ test.describe('component', () => {
 
     await component.action.locator('button').focus()
     await expect(component.el).toHaveClass(/is-paused/)
-    expect(pauseSpy).toHaveReceivedEventTimes(1)
+    await expect(pauseSpy).toHaveReceivedEventTimes(1)
 
     await page.locator('#outside').focus()
     await expect(component.el).not.toHaveClass(/is-paused/)
-    expect(resumeSpy).toHaveReceivedEventTimes(1)
+    await expect(resumeSpy).toHaveReceivedEventTimes(1)
+  })
+
+  test('should pause on hover and resume when the pointer leaves', async ({ page }) => {
+    const component = new DsToast(page.locator('ds-toast'))
+    const pauseSpy = await component.el.spyOnEvent('dsDidPause')
+    const resumeSpy = await component.el.spyOnEvent('dsDidResume')
+
+    await component.el.hover()
+    await expect(component.el).toHaveClass(/is-paused/)
+    await expect(pauseSpy).toHaveReceivedEventTimes(1)
+
+    await page.locator('#outside').hover()
+    await expect(component.el).not.toHaveClass(/is-paused/)
+    await expect(resumeSpy).toHaveReceivedEventTimes(1)
+  })
+
+  test('should stay paused when the pointer leaves while focus is inside', async ({ page }) => {
+    const component = new DsToast(page.locator('ds-toast'))
+    const resumeSpy = await component.el.spyOnEvent('dsDidResume')
+
+    await component.action.locator('button').focus()
+    await component.el.hover()
+    await page.locator('#outside').hover()
+
+    await expect(component.el).toHaveClass(/is-paused/)
+    await expect(resumeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should stay paused when focus leaves while the pointer hovers', async ({ page }) => {
+    const component = new DsToast(page.locator('ds-toast'))
+    const resumeSpy = await component.el.spyOnEvent('dsDidResume')
+
+    await component.el.hover()
+    await component.action.locator('button').focus()
+    await page.locator('#outside').focus()
+
+    await expect(component.el).toHaveClass(/is-paused/)
+    await expect(resumeSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should stay paused when focus moves from the action to the close button', async ({ page }) => {
+    const component = new DsToast(page.locator('ds-toast'))
+    const resumeSpy = await component.el.spyOnEvent('dsDidResume')
+
+    await component.action.locator('button').focus()
+    await component.close.el.locator('button').focus()
+
+    await expect(component.el).toHaveClass(/is-paused/)
+    await expect(component.close.el.locator('button')).toBeFocused()
+    await expect(resumeSpy).toHaveReceivedEventTimes(0)
   })
 })
 

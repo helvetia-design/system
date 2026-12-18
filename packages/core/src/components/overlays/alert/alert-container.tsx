@@ -1,4 +1,4 @@
-import { Element, Component, Method, h, Host, Prop, State } from '@stencil/core'
+import { Element, Component, Method, h, Host, Prop, State, Watch } from '@stencil/core'
 import {
   raf,
   wait,
@@ -53,7 +53,7 @@ export class AlertContainer implements DsComponentInterface {
    */
 
   /**
-   * If `true`, alerts animate in and out.
+   * @deprecated Has no effect; alert motion follows the global motion config. Removed in 1.0.0.
    */
   @Prop()
   @Type('boolean')
@@ -73,6 +73,23 @@ export class AlertContainer implements DsComponentInterface {
   @Required()
   @OneOf(ALERT_TYPES)
   readonly type: AlertType = 'toast'
+
+  private warnedDeprecations = new Set<string>()
+
+  @Watch('animated')
+  animatedChanged() {
+    if (this.animated) this.warnDeprecatedProp('animated')
+  }
+
+  componentWillLoad() {
+    this.animatedChanged()
+  }
+
+  private warnDeprecatedProp(prop: string) {
+    if (this.warnedDeprecations.has(prop)) return
+    this.warnedDeprecations.add(prop)
+    console.warn(`[ds-alert-container] \`${prop}\` is deprecated and has no effect. Removed in 1.0.0.`)
+  }
 
   /**
    * PUBLIC METHODS

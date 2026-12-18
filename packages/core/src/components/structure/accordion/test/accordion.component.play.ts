@@ -34,7 +34,7 @@ test.describe('component', () => {
 
     await dsAccordion.clickSummary()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should emit dsToggle and dsClosed when closed by another accordion in the group', async ({ page }) => {
@@ -56,8 +56,8 @@ test.describe('component', () => {
 
     await b.clickSummary()
 
-    expect(toggleSpy).toHaveReceivedEventTimes(1)
-    expect(closedSpy).toHaveReceivedEventTimes(1)
+    await expect(toggleSpy).toHaveReceivedEventTimes(1)
+    await expect(closedSpy).toHaveReceivedEventTimes(1)
     await expect(a.el).not.toHaveAttribute('open', '')
   })
 
@@ -74,7 +74,7 @@ test.describe('component', () => {
 
     await dsAccordion.clickSummary()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should assert open and closed state', async ({ page }) => {
@@ -108,7 +108,7 @@ test.describe('component', () => {
     await dsAccordion.clickSummary() // open
     await dsAccordion.clickSummary() // close
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should not close on click once disabled', async ({ page }) => {
@@ -130,7 +130,7 @@ test.describe('component', () => {
     await dsAccordion.summary.dispatchEvent('click')
 
     await dsAccordion.assertToBeOpen()
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should paint the icon of an inverted button in the button text color', async ({ page }) => {

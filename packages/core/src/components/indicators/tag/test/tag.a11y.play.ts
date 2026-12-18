@@ -135,13 +135,13 @@ test.describe('keyboard: selectable', () => {
     await page.keyboard.press('Space')
     await expect(button).toHaveAttribute('aria-pressed', 'true')
     await expect(button).toBeFocused()
-    expect(spy).toHaveReceivedEventDetail(true)
+    await expect(spy).toHaveReceivedEventDetail(true)
 
     await page.keyboard.press('Enter')
     await expect(button).toHaveAttribute('aria-pressed', 'false')
     await expect(button).toBeFocused()
-    expect(spy).toHaveReceivedEventDetail(false)
-    expect(spy).toHaveReceivedEventTimes(2)
+    await expect(spy).toHaveReceivedEventDetail(false)
+    await expect(spy).toHaveReceivedEventTimes(2)
   })
 
   test('selected check icon is hidden; state lives on aria-pressed', async ({ page }) => {
@@ -188,7 +188,7 @@ test.describe('keyboard: closable', () => {
     await expect(close).toBeFocused()
     await page.keyboard.press('Enter')
     await page.keyboard.press('Space')
-    expect(spy).toHaveReceivedEventTimes(2)
+    await expect(spy).toHaveReceivedEventTimes(2)
   })
 
   test('remove names are unique in a group (2.4.6)', async ({ page }) => {

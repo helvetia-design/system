@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks'
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 import { Banner, BannerTabs, Footer, UsageExamples } from '../../../../.storybook/blocks'
 import * as HintStories from './hint.stories'
 import { HINT_DOC_CONFIG, getHintTabs } from './hint.doc-config'
@@ -33,11 +33,15 @@ clicked.
 - **Trigger is something else** (`reference`, e.g. a disabled button): the panel shows the state icon, so the state is
   clear — danger when fields must be fixed first, warning when the user lacks permission.
 
+<Markdown>
+  {`
 | Alert        | Job                                                       | Triggered by                                 | Stays                                     |
 | ------------ | --------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
 | **Toast**    | Answer to something the user just did                     | The system, after an action                  | A few seconds; errors until closed        |
 | **Snackbar** | General news or a promotion, not linked to the action     | Helvetia: a campaign, season, service update | Until the user acts on it or closes it    |
 | **Hint**     | Help before an action, like a tooltip with richer content | The user, hovering or tapping an icon        | While open; closes when the user moves on |
+`}
+</Markdown>
 
 ## When NOT to Use
 

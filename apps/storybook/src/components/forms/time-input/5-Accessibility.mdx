@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks'
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 import {
   A11yGuidelines,
   Banner,
@@ -75,10 +75,14 @@ import { TIME_INPUT_DOC_CONFIG, getTimeInputTabs } from './time-input.doc-config
 
 The time input is CSS for a native `<input type="time">`. It adds no key handling, so keyboard behaviour is the browser's and differs between browsers.
 
+<Markdown>
+  {`
 | Key | Action |
 | --- | --- |
-| `Tab` / `Shift+Tab` | Moves focus into and out of the input. A `disabled` input is skipped. |
+| \`Tab\` / \`Shift+Tab\` | Moves focus into and out of the input. A \`disabled\` input is skipped. |
 | Arrow keys, digits | Native time segment editing, as implemented by the browser. |
+`}
+</Markdown>
 
 ## References
 

@@ -51,6 +51,7 @@ export const PLAYBOOK_ICONS = {
   'ds-ci-fix': '🚦',
   'ds-audit-component': '🧹',
   'ds-spec': '📝',
+  'ds-apl-transform': '🔄',
 }
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.cwd()

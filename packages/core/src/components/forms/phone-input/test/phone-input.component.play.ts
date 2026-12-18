@@ -49,8 +49,8 @@ test.describe('component', () => {
 
     await phone.fill('791234567')
 
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail({
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail({
       value: '+41791234567',
       country: 'CH',
       nationalNumber: '791234567',
@@ -67,8 +67,8 @@ test.describe('component', () => {
     await phone.assertNationalNumber('79 12')
     await phone.type('34567')
 
-    expect(inputSpy).toHaveReceivedEventTimes(9)
-    expect(inputSpy).toHaveReceivedEventDetail({
+    await expect(inputSpy).toHaveReceivedEventTimes(9)
+    await expect(inputSpy).toHaveReceivedEventDetail({
       value: '+41791234567',
       country: 'CH',
       nationalNumber: '791234567',
@@ -85,8 +85,8 @@ test.describe('component', () => {
     await phone.assertNationalNumber('079 123 45 67')
     await phone.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail({
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail({
       value: '+41791234567',
       country: 'CH',
       nationalNumber: '791234567',
@@ -117,10 +117,10 @@ test.describe('component', () => {
     const blurSpy = await phone.el.spyOnEvent('dsBlur')
 
     await phone.nativeInput.focus()
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
 
     await phone.blur()
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should not fire dsChange on blur without a change', async ({ page }) => {
@@ -131,7 +131,7 @@ test.describe('component', () => {
     await phone.nativeInput.focus()
     await phone.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not fire dsChange on blur of a readonly input', async ({ page }) => {
@@ -142,7 +142,7 @@ test.describe('component', () => {
     await phone.nativeInput.focus()
     await phone.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not fire dsChange on blur after a programmatic value set while focused', async ({ page }) => {
@@ -158,7 +158,7 @@ test.describe('component', () => {
     await phone.blur()
 
     await phone.assertNationalNumber('79 123 45 67')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should fire dsChange once on blur after typing', async ({ page }) => {
@@ -171,7 +171,7 @@ test.describe('component', () => {
     await phone.nativeInput.focus()
     await phone.blur()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -219,8 +219,8 @@ test.describe('country picker', () => {
 
     await phone.selectCountry('DE')
 
-    expect(countrySpy).toHaveReceivedEventTimes(1)
-    expect(countrySpy).toHaveReceivedEventDetail({ country: 'DE' })
+    await expect(countrySpy).toHaveReceivedEventTimes(1)
+    await expect(countrySpy).toHaveReceivedEventDetail({ country: 'DE' })
     await phone.assertClosed()
   })
 
@@ -245,12 +245,16 @@ test.describe('country picker', () => {
     const changeSpy = await phone.el.spyOnEvent('dsChange')
 
     await phone.selectCountry('DE')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail({ value: '+49791234567', country: 'DE', nationalNumber: '791234567' })
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail({
+      value: '+49791234567',
+      country: 'DE',
+      nationalNumber: '791234567',
+    })
 
     await phone.nativeInput.focus()
     await phone.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should restrict picker options to the countries allow-list', async ({ page }) => {
@@ -276,7 +280,7 @@ test.describe('country picker', () => {
 
     await phone.filter.fill('FR')
     await phone.filter.press('Enter')
-    expect(countrySpy).toHaveReceivedEventDetail({ country: 'FR' })
+    await expect(countrySpy).toHaveReceivedEventDetail({ country: 'FR' })
     await phone.assertClosed()
     await expect(phone.trigger).toBeFocused()
 
@@ -368,9 +372,9 @@ test.describe('paste', () => {
 
     await phone.paste('+33612345678')
 
-    expect(countrySpy).toHaveReceivedEventTimes(0)
-    expect(inputSpy).toHaveReceivedEventTimes(1)
-    expect(inputSpy).toHaveReceivedEventDetail({
+    await expect(countrySpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(1)
+    await expect(inputSpy).toHaveReceivedEventDetail({
       value: '+33612345678',
       country: 'FR',
       nationalNumber: '612345678',
@@ -396,7 +400,7 @@ test.describe('international calling code input', () => {
 
     await phone.fill('+41795012122')
 
-    expect(countrySpy).toHaveReceivedEventTimes(0)
+    await expect(countrySpy).toHaveReceivedEventTimes(0)
     await expect.poll(() => phone.el.evaluate(el => (el as HTMLDsPhoneInputElement).country)).toBe('CH')
     await phone.assertNationalNumber('79 501 21 22')
     await phone.assertValue('+41795012122')
@@ -425,7 +429,7 @@ test.describe('disabled', () => {
 
     await phone.assertToBeDisabled()
     await expect(phone.nativeInput).toHaveValue('')
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {

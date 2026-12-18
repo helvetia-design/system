@@ -60,7 +60,7 @@ test.describe('value assigned after load', () => {
     await page.waitForChanges()
 
     await date.assertValue('13.07.2026')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not emit dsChange for an initial value on mount', async ({ page }) => {
@@ -95,7 +95,7 @@ test.describe('value assigned after load', () => {
     await page.waitForChanges()
 
     await date.assertValue('13.07.2026')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should display an out-of-range value that is set programmatically', async ({ page }) => {
@@ -110,7 +110,7 @@ test.describe('value assigned after load', () => {
 
     await date.assertValue('25.07.2026')
     await expect(date.el).toHaveJSProperty('value', '2026-07-25')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -135,8 +135,8 @@ test.describe('type', () => {
     await date.blur()
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
   })
 
   test('should emit dsChange when a short date is expanded on blur', async ({ page }) => {
@@ -148,8 +148,8 @@ test.describe('type', () => {
     await date.blur()
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
     await date.assertValue('13.07.2026')
   })
 
@@ -163,8 +163,8 @@ test.describe('type', () => {
     await page.waitForChanges()
 
     await date.assertValue('03.01.2026')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-01-03')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-01-03')
   })
 
   test('should clear value when only the year is deleted and the field is blurred', async ({ page }) => {
@@ -182,7 +182,7 @@ test.describe('type', () => {
     await page.waitForChanges()
 
     await date.assertValue('__.__.____')
-    expect(changeSpy).toHaveReceivedEventDetail(null)
+    await expect(changeSpy).toHaveReceivedEventDetail(null)
   })
 })
 
@@ -196,8 +196,8 @@ test.describe('min / max', () => {
     await date.blur()
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-15')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-15')
     await date.assertValue('15.07.2026')
   })
 
@@ -210,7 +210,7 @@ test.describe('min / max', () => {
     await date.blur()
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await date.assertValue('')
   })
 
@@ -223,7 +223,7 @@ test.describe('min / max', () => {
     await date.blur()
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await date.assertValue('')
   })
 
@@ -235,8 +235,8 @@ test.describe('min / max', () => {
     await date.pick('2026-07-15')
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-15')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-15')
     await date.assertValue('15.07.2026')
   })
 })
@@ -251,7 +251,7 @@ test.describe('runtime prop changes', () => {
     await date.blur()
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventDetail('2023-01-01')
+    await expect(changeSpy).toHaveReceivedEventDetail('2023-01-01')
     await date.assertValue('01.01.2023')
   })
 
@@ -277,7 +277,7 @@ test.describe('runtime prop changes', () => {
     await date.blur()
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await date.assertValue('')
   })
 
@@ -288,7 +288,7 @@ test.describe('runtime prop changes', () => {
     await date.blur()
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-21')
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-21')
     await date.assertValue('21.07.2026')
   })
 
@@ -317,8 +317,8 @@ test.describe('pick', () => {
     await date.pick('2026-07-13')
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
     await date.assertValue('13.07.2026')
   })
 })
@@ -332,8 +332,8 @@ test.describe('inline', () => {
     await date.pick('2026-07-13')
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-13')
     await date.assertValue('2026-07-13')
   })
 
@@ -346,8 +346,8 @@ test.describe('inline', () => {
     await date.pick('2026-07-13')
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should not emit dsInput when picking a date', async ({ page }) => {
@@ -358,7 +358,7 @@ test.describe('inline', () => {
     await date.pick('2026-07-13')
     await page.waitForChanges()
 
-    expect(inputSpy).toHaveReceivedEventTimes(0)
+    await expect(inputSpy).toHaveReceivedEventTimes(0)
   })
 
   test.describe('min / max', () => {
@@ -370,8 +370,8 @@ test.describe('inline', () => {
       await date.pick('2026-07-15')
       await page.waitForChanges()
 
-      expect(changeSpy).toHaveReceivedEventTimes(1)
-      expect(changeSpy).toHaveReceivedEventDetail('2026-07-15')
+      await expect(changeSpy).toHaveReceivedEventTimes(1)
+      await expect(changeSpy).toHaveReceivedEventDetail('2026-07-15')
       await date.assertValue('2026-07-15')
     })
 
@@ -389,7 +389,7 @@ test.describe('inline', () => {
       await disabledCell.click({ force: true })
       await page.waitForChanges()
 
-      expect(changeSpy).toHaveReceivedEventTimes(0)
+      await expect(changeSpy).toHaveReceivedEventTimes(0)
     })
   })
 
@@ -485,8 +485,8 @@ test.describe('moved in the DOM', () => {
     await date.pick('2026-07-20')
     await page.waitForChanges()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('2026-07-20')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('2026-07-20')
     await date.assertValue('20.07.2026')
   })
 })

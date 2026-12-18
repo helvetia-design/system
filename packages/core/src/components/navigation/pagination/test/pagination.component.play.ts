@@ -9,8 +9,8 @@ test.describe('dsChange — page click', () => {
 
     await pagination.clickPage(12)
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(12)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(12)
   })
 
   test('should not fire dsChange when clicking the active page', async ({ page }) => {
@@ -20,7 +20,7 @@ test.describe('dsChange — page click', () => {
 
     await pagination.clickPage(10)
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await pagination.assertCurrentPage(10)
   })
 })
@@ -33,8 +33,8 @@ test.describe('dsChange — next button', () => {
 
     await pagination.clickNext()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(6)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(6)
   })
 
   test('should not fire dsChange when already on last page', async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('dsChange — next button', () => {
     const changeSpy = await pagination.el.spyOnEvent('dsChange')
 
     await pagination.assertNextToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -55,8 +55,8 @@ test.describe('dsChange — previous button', () => {
 
     await pagination.clickPrevious()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(4)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(4)
   })
 
   test('should not fire dsChange when already on first page', async ({ page }) => {
@@ -65,7 +65,7 @@ test.describe('dsChange — previous button', () => {
     const changeSpy = await pagination.el.spyOnEvent('dsChange')
 
     await pagination.assertPreviousToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -134,7 +134,7 @@ test.describe('disabled', () => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('Enter')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await pagination.assertCurrentPage(5)
   })
 })
@@ -193,8 +193,8 @@ test.describe('dots variant', () => {
 
     await pagination.pageButtons.nth(2).click()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(3)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(3)
   })
 
   test('should render counter text instead of a list when there are more than 5 dots', async ({ page }) => {
@@ -212,8 +212,8 @@ test.describe('dots variant', () => {
 
     await pagination.clickNext()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(2)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(2)
   })
 
   test('should expose the localised "x of y" counter text to assistive tech', async ({ page }) => {
@@ -328,8 +328,8 @@ test.describe('value out of range', () => {
     await pagination.assertCurrentPage(3)
     await pagination.clickPrevious()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(2)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(2)
     await pagination.assertCurrentPage(2)
   })
 
@@ -343,13 +343,13 @@ test.describe('value out of range', () => {
     })
 
     await pagination.assertCurrentPage(3)
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(3)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(3)
 
     await pagination.clickPrevious()
 
-    expect(changeSpy).toHaveReceivedEventTimes(2)
-    expect(changeSpy).toHaveReceivedEventDetail(2)
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventDetail(2)
   })
 
   test('should clamp a value below 1 to the first page and emit dsChange once', async ({ page }) => {
@@ -363,8 +363,8 @@ test.describe('value out of range', () => {
 
     await pagination.assertCurrentPage(1)
     await pagination.assertPreviousToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(1)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(1)
   })
 
   test('should not emit dsChange for a value in range', async ({ page }) => {
@@ -377,7 +377,7 @@ test.describe('value out of range', () => {
     })
 
     await pagination.assertCurrentPage(3)
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not clamp or emit dsChange when totalPages is 0', async ({ page }) => {

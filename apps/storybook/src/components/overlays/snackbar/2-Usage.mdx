@@ -1,4 +1,4 @@
-import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks'
 import {
   AngularFramework,
   Banner,
@@ -132,11 +132,15 @@ hint last.
 - Use an illustrated brand icon (`svg`) only for news and promotions. Status messages use the system icon that `color`
   picks.
 
+<Markdown>
+  {`
 | Alert        | Job                                                       | Triggered by                                 | Stays                                     |
 | ------------ | --------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
 | **Toast**    | Answer to something the user just did                     | The system, after an action                  | A few seconds; errors until closed        |
 | **Snackbar** | General news or a promotion, not linked to the action     | Helvetia: a campaign, season, service update | Until the user acts on it or closes it    |
 | **Hint**     | Help before an action, like a tooltip with richer content | The user, hovering or tapping an icon        | While open; closes when the user moves on |
+`}
+</Markdown>
 
 ## When NOT to Use
 

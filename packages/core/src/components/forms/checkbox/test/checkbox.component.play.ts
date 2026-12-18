@@ -26,8 +26,8 @@ test.describe('dsChange', () => {
 
     await checkbox.check()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(true)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(true)
   })
 
   test('should fire dsChange with false when unchecked', async ({ page }) => {
@@ -37,8 +37,8 @@ test.describe('dsChange', () => {
 
     await checkbox.uncheck()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(false)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(false)
   })
 })
 
@@ -61,7 +61,7 @@ test.describe('dsFocus and dsBlur', () => {
 
     await checkbox.nativeInput.focus()
 
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsBlur on blur', async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe('dsFocus and dsBlur', () => {
     await checkbox.nativeInput.focus()
     await checkbox.nativeInput.blur()
 
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -83,7 +83,7 @@ test.describe('disabled', () => {
     const changeSpy = await checkbox.el.spyOnEvent('dsChange')
 
     await checkbox.assertToBeDisabled()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not fire dsFocus or dsBlur when focus and blur events reach a disabled native input', async ({
@@ -98,8 +98,8 @@ test.describe('disabled', () => {
     await checkbox.nativeInput.dispatchEvent('blur')
     await page.waitForChanges()
 
-    expect(focusSpy).toHaveReceivedEventTimes(0)
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(focusSpy).toHaveReceivedEventTimes(0)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit its value when disabled is set as property', async ({ page }) => {
@@ -149,8 +149,8 @@ test.describe('readonly', () => {
     await checkbox.nativeInput.dispatchEvent('blur')
     await page.waitForChanges()
 
-    expect(focusSpy).toHaveReceivedEventTimes(0)
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(focusSpy).toHaveReceivedEventTimes(0)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -197,8 +197,8 @@ test.describe('checkbox-group', () => {
 
     await steve.check()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(['steve-rogers'])
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(['steve-rogers'])
   })
 
   test('should accumulate values when multiple checkboxes are checked', async ({ page }) => {
@@ -211,8 +211,8 @@ test.describe('checkbox-group', () => {
     await steve.check()
     await tony.check()
 
-    expect(changeSpy).toHaveReceivedEventTimes(2)
-    expect(changeSpy).toHaveReceivedEventDetail(['steve-rogers', 'tony-stark'])
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventDetail(['steve-rogers', 'tony-stark'])
   })
 
   test('should remove value from array when a checkbox is unchecked', async ({ page }) => {
@@ -228,8 +228,8 @@ test.describe('checkbox-group', () => {
 
     await steve.uncheck()
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail(['tony-stark'])
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail(['tony-stark'])
   })
 
   test('should pass disabled down to child checkboxes', async ({ page }) => {
@@ -263,7 +263,7 @@ test.describe('checkbox-group', () => {
 
     await tony.el.dispatchEvent('click')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await tony.assertToBeUnchecked()
   })
 
@@ -306,7 +306,7 @@ test.describe('checkbox-group', () => {
 
     await tony.el.dispatchEvent('click')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await tony.assertToBeUnchecked()
   })
 
@@ -354,22 +354,22 @@ test.describe('checkbox-group', () => {
 
     await page.getByTestId('before').focus()
     await page.keyboard.press('Tab')
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
 
     await page.keyboard.press('Tab')
     await expect(tony.nativeInput).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(widow.nativeInput).toBeFocused()
-    expect(focusSpy).toHaveReceivedEventTimes(1)
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
 
     await page.keyboard.press('Tab')
     await expect(page.getByTestId('after')).toBeFocused()
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
 
     await page.keyboard.press('Shift+Tab')
     await expect(widow.nativeInput).toBeFocused()
-    expect(focusSpy).toHaveReceivedEventTimes(2)
+    await expect(focusSpy).toHaveReceivedEventTimes(2)
   })
 
   test('should not swallow dsChange of a nested non-checkbox control', async ({ page }) => {
@@ -385,13 +385,13 @@ test.describe('checkbox-group', () => {
 
     await input.fill('Peter')
     await input.blur()
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('Peter')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('Peter')
     await expect(page.locator('ds-checkbox-group')).toHaveJSProperty('value', [])
 
     await steve.check()
-    expect(changeSpy).toHaveReceivedEventTimes(2)
-    expect(changeSpy).toHaveReceivedEventDetail(['steve-rogers'])
+    await expect(changeSpy).toHaveReceivedEventTimes(2)
+    await expect(changeSpy).toHaveReceivedEventDetail(['steve-rogers'])
   })
 })
 
@@ -746,7 +746,7 @@ test.describe('links in the label', () => {
     await page.locator('ds-checkbox strong').click()
 
     expect(await page.evaluate(() => location.hash)).toBe('#terms')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not toggle when a slotted button is clicked', async ({ page }) => {
@@ -756,7 +756,7 @@ test.describe('links in the label', () => {
 
     await page.locator('ds-checkbox button').click()
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await checkbox.assertToBeUnchecked()
   })
 
@@ -768,7 +768,7 @@ test.describe('links in the label', () => {
     await page.locator('a[href="#more"]').click()
 
     expect(await page.evaluate(() => location.hash)).toBe('#more')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await checkbox.assertToBeUnchecked()
   })
 

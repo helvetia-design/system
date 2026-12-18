@@ -52,6 +52,11 @@ const config: StorybookConfig = {
       },
     }),
 
+  features: {
+    // Search lists docs headings, e.g. every variant on a Variants page
+    experimentalSearchDocsHeadings: true,
+  },
+
   core: {
     disableWhatsNewNotifications: true,
   },

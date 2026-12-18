@@ -119,8 +119,8 @@ test.describe('keyboard', () => {
       await expect(page.getByRole('button')).toBeFocused()
       await page.keyboard.press(key)
 
-      expect(clickSpy).toHaveReceivedEventTimes(0)
-      expect(submitSpy).toHaveReceivedEventTimes(0)
+      await expect(clickSpy).toHaveReceivedEventTimes(0)
+      await expect(submitSpy).toHaveReceivedEventTimes(0)
     })
   })
 })

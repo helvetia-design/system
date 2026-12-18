@@ -18,6 +18,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <a href="/">SSR</a>
             {' · '}
             <a href="/overlays">Overlays</a>
+            {' · '}
+            <a href="/chart">Chart RSC</a>
+            {' · '}
+            <a href="/chart-csr">Chart CSR</a>
           </nav>
           {children}
         </DsRootSSRProvider>

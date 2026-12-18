@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { stillOurs, urlOf } from './serve.mjs'
 import { fileURLToPath } from 'node:url'
 import {
   applyHook,
@@ -84,7 +85,7 @@ test('every playbook skill in the repo parses', () => {
       return false
     }
   })
-  assert.equal(playbooks.length, 13, playbooks.join())
+  assert.equal(playbooks.length, 14, playbooks.join())
   for (const p of playbooks) {
     assert.ok(parsePlaybook(readFileSync(join(skills, p, 'SKILL.md'), 'utf8')).length > 3, p)
     assert.ok(PLAYBOOK_ICONS[p], `${p} has an icon`)
@@ -545,4 +546,19 @@ test('preflight refuses a checkout without node_modules and names a busy dev-ser
     preflight(project, 'No dev server.', () => true),
     {},
   )
+})
+
+test('urlOf finds the ready URL of Stencil, Storybook and Next, and nothing else', () => {
+  assert.equal(urlOf('[12:00.1]  dev server started: http://localhost:4001/ in 5 ms'), 'http://localhost:4001/')
+  assert.equal(urlOf('│   - Local:                http://localhost:6007/   │'), 'http://localhost:6007/')
+  assert.equal(urlOf('\x1b[1m   - Local:\x1b[22m         http://localhost:3000'), 'http://localhost:3000')
+  assert.equal(urlOf('Storybook on http://localhost:6006'), undefined)
+})
+
+test('stillOurs closes the started tab only while it shows the server', () => {
+  const tab = url => [{ browserPageId: 'p1', url }]
+  assert.equal(stillOurs(tab('http://localhost:6006/?path=/docs/x'), 'p1', 'http://localhost:6006/'), true)
+  assert.equal(stillOurs(tab('https://www.google.com/'), 'p1', 'http://localhost:6006/'), false)
+  assert.equal(stillOurs(tab('http://localhost:4000/'), 'p1', 'http://localhost:6006/'), false)
+  assert.equal(stillOurs(tab('http://localhost:6006/'), 'p2', 'http://localhost:6006/'), false)
 })

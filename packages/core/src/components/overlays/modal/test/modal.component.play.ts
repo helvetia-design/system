@@ -74,8 +74,8 @@ test.describe('component', () => {
       return modal.present()
     })
 
-    expect(willPresent).toHaveReceivedEventTimes(1)
-    expect(didPresent).toHaveReceivedEventTimes(1)
+    await expect(willPresent).toHaveReceivedEventTimes(1)
+    await expect(didPresent).toHaveReceivedEventTimes(1)
   })
 
   test('should emit dsWillDismiss and dsDidDismiss on close', async ({ page }) => {
@@ -94,8 +94,8 @@ test.describe('component', () => {
       return modal.dismiss()
     })
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
   })
 
   test('should close on close button click when closable=true', async ({ page }) => {
@@ -286,8 +286,8 @@ test.describe('component', () => {
       return modal.dismiss({ confirmed: true }, 'confirm')
     })
 
-    expect(willDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
-    expect(didDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
+    await expect(willDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
   })
 
   test('a later close via the open prop does not replay a previous dismiss payload', async ({ page }) => {
@@ -333,9 +333,9 @@ test.describe('component', () => {
     })
     await dsModal.assertToBeClosed()
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
   })
 
   test('dismissing via Escape emits role "escape"', async ({ page }) => {
@@ -350,7 +350,7 @@ test.describe('component', () => {
 
     await page.keyboard.press('Escape')
 
-    expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'escape' })
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'escape' })
   })
 
   test('dismissing via backdrop click emits role "backdrop"', async ({ page }) => {
@@ -367,7 +367,7 @@ test.describe('component', () => {
     // area (outside the centred modal box). ev.target === dialogEl triggers close.
     await page.mouse.click(5, 5)
 
-    expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'backdrop' })
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'backdrop' })
   })
 
   test('dismissing via the close button emits role "close"', async ({ page }) => {
@@ -382,7 +382,7 @@ test.describe('component', () => {
 
     await dsModal.clickClose()
 
-    expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'close' })
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'close' })
   })
 
   test('ModalController.create() mounts a string component ref into the body slot (no-delegate fallback)', async ({
@@ -794,5 +794,88 @@ test.describe('motion', () => {
     expect(dismiss).toBeGreaterThanOrEqual(100 - FRAME_SLACK)
     expect(await modal.dialogOpen()).toBe(false)
     expect(await modal.dialogIsModal()).toBe(false)
+  })
+})
+
+test.describe('ModalController', () => {
+  const twoModals = `
+    <ds-modal id="a" open>
+      <ds-modal-header>A</ds-modal-header>
+      <ds-modal-body>Body A</ds-modal-body>
+    </ds-modal>
+    <ds-modal id="b" open>
+      <ds-modal-header>B</ds-modal-header>
+      <ds-modal-body>Body B</ds-modal-body>
+    </ds-modal>
+  `
+
+  test('create() rejects and removes the modal when the delegate fails to attach', async ({ page }) => {
+    await page.mount(`<div></div>`)
+
+    const message = await page.evaluate(async () => {
+      const controller = (window as any).DesignSystem.modalController
+      try {
+        await controller.create({
+          component: 'test-modal-failing',
+          delegate: {
+            attachViewToDom: () => Promise.reject(new Error('boom')),
+            removeViewFromDom: () => Promise.resolve(),
+          },
+        })
+        return 'resolved'
+      } catch (error) {
+        return (error as Error).message
+      }
+    })
+
+    expect(message).toBe('boom')
+    await expect(page.locator('ds-modal')).toHaveCount(0)
+  })
+
+  test('dismiss(id, data, role) closes only that modal and emits the payload', async ({ page }) => {
+    await page.mount(twoModals)
+    const modalA = new DsModal(page.locator('ds-modal#a'))
+    const modalB = new DsModal(page.locator('ds-modal#b'))
+    await modalA.assertToBeOpen()
+    await modalB.assertToBeOpen()
+    const didDismissA = await modalA.el.spyOnEvent('dsDidDismiss')
+    const didDismissB = await modalB.el.spyOnEvent('dsDidDismiss')
+
+    await page.evaluate(() => (window as any).DesignSystem.modalController.dismiss('b', { x: 1 }, 'confirm'))
+
+    await modalB.assertToBeClosed()
+    await modalA.assertToBeOpen()
+    await expect(didDismissB).toHaveReceivedEventDetail({ data: { x: 1 }, role: 'confirm' })
+    await expect(didDismissA).toHaveReceivedEventTimes(0)
+  })
+
+  test('dismissAll() closes every open modal', async ({ page }) => {
+    await page.mount(twoModals)
+    const modalA = new DsModal(page.locator('ds-modal#a'))
+    const modalB = new DsModal(page.locator('ds-modal#b'))
+    await modalA.assertToBeOpen()
+    await modalB.assertToBeOpen()
+
+    await page.evaluate(() => (window as any).DesignSystem.modalController.dismissAll())
+
+    await modalA.assertToBeClosed()
+    await modalB.assertToBeClosed()
+  })
+
+  test('create() passes closable, fullscreen and modalWidth to the modal', async ({ page }) => {
+    await page.mount(`<div></div>`)
+
+    await page.evaluate(() =>
+      (window as any).DesignSystem.modalController.create({ closable: false, fullscreen: true, modalWidth: 400 }),
+    )
+
+    const modal = new DsModal(page.locator('ds-modal'))
+    await modal.assertToBeOpen()
+    const props = await modal.el.evaluate((el: HTMLDsModalElement) => ({
+      closable: el.closable,
+      fullscreen: el.fullscreen,
+      modalWidth: el.modalWidth,
+    }))
+    expect(props).toEqual({ closable: false, fullscreen: true, modalWidth: 400 })
   })
 })

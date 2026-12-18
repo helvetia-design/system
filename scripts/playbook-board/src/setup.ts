@@ -1,6 +1,6 @@
 // The setup dialog's checklist: what CONTRIBUTING.md ("Getting Started", "Claude Code Setup") asks of a
 // contributor's machine, how the worker checks each item and the command that fixes it.
-import { execFile } from 'node:child_process'
+import { exec, execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -34,9 +34,16 @@ export const PLUGINS: { name: string; id: string; marketplace?: string }[] = [
 /**
  * Runs a command in the person's login shell (so nvm, uv and ~/.local/bin are on PATH); null when it fails.
  * A `git …` command skips the login files: git is on the default PATH, and a login zsh costs ~0.7 s of CPU.
+ * Windows has no login shell and no /bin/zsh: cmd.exe runs it with the PATH Orca already has.
  */
 export function sh(command: string, cwd: string): Promise<string | null> {
   return new Promise(resolve => {
+    if (process.platform === 'win32') {
+      exec(command, { cwd, timeout: 20000, maxBuffer: 8 * 1024 * 1024 }, (error, stdout) =>
+        resolve(error ? null : stdout.trim()),
+      )
+      return
+    }
     execFile(
       process.env.SHELL || '/bin/zsh',
       [command.startsWith('git ') ? '-c' : '-lc', command],
@@ -136,7 +143,7 @@ export async function runChecks(root: string, run = sh): Promise<Check[]> {
       group: 'Repository',
       state: /^v24\./.test(node ?? '') ? 'ok' : 'missing',
       detail: found(node, 'not found'),
-      fix: 'nvm install && nvm use',
+      fix: 'nvm install ; nvm use',
     },
     {
       id: 'pnpm',
@@ -169,7 +176,7 @@ export async function runChecks(root: string, run = sh): Promise<Check[]> {
       detail: enabled.has(p.name) ? 'enabled' : plugins === null ? 'claude not found' : 'not installed',
       fix: [p.marketplace && `claude plugin marketplace add ${p.marketplace}`, `claude plugin install ${p.id}`]
         .filter(Boolean)
-        .join(' && '),
+        .join(' ; '),
     })),
     {
       id: 'graphify',

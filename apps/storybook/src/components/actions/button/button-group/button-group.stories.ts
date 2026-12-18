@@ -39,3 +39,23 @@ export const BasicHtml = Story({
   ),
 })
 BasicHtml.storyName = '🌍 Basic'
+
+export const Direction = Story({
+  ...withRender(
+    () => `<div class="ds-stack">
+  <ds-button-group direction="auto">
+    <ds-button color="secondary">Back</ds-button>
+    <ds-button color="primary">Next</ds-button>
+  </ds-button-group>
+  <ds-button-group direction="row">
+    <ds-button color="secondary">Back</ds-button>
+    <ds-button color="primary">Next</ds-button>
+  </ds-button-group>
+  <ds-button-group direction="column">
+    <ds-button color="secondary">Back</ds-button>
+    <ds-button color="primary">Next</ds-button>
+  </ds-button-group>
+</div>`,
+  ),
+})
+Direction.storyName = '🧩 Direction'

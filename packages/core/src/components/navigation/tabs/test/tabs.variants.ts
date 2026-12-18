@@ -10,8 +10,10 @@ export const VARIANTS = [
   'badge-inverted',
   'brand-icons',
   'vertical',
+  'vertical-inverted',
   'vertical-cols',
   'navigation',
   'navigation-vertical',
+  'navigation-inverted',
   'carousel',
 ] as const

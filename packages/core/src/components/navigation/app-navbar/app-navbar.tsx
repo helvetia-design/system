@@ -367,6 +367,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
         <nav
           ref={el => (this.navEl = el as HTMLElement | null)}
           id="nav"
+          part="nav"
           role="navigation"
           aria-label={i18n.mainNavigation}
         >
@@ -408,6 +409,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
                   <button
                     ref={el => (this.burgerButton = el as HTMLButtonElement | null)}
                     id="hamburger"
+                    part="hamburger"
                     type="button"
                     title={isMenuOpen ? i18n.closeMenu : i18n.openMenu}
                     aria-label={isMenuOpen ? i18n.closeMenu : i18n.openMenu}
@@ -427,6 +429,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
           {isSidebarMode && (
             <aside
               id="sidebar"
+              part="sidebar"
               role="dialog"
               aria-modal="true"
               aria-label={i18n.navigationMenu}

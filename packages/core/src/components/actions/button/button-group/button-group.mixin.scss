@@ -62,6 +62,25 @@
   }
 
   //
+  // Direction Auto: stacked and full width on mobile, row from tablet up
+  // --------------------------------
+  &.as-auto {
+    @include mobile {
+      --mod-buttons-direction: column;
+      --mod-buttons-align-items: stretch;
+
+      ::slotted(.ds-button),
+      .ds-button,
+      ::slotted(ds-button),
+      ds-button,
+      ::slotted(ds-brand-button),
+      ds-brand-button {
+        width: 100%;
+      }
+    }
+  }
+
+  //
   // Direction Column
   // --------------------------------
   &.as-col,

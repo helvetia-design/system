@@ -58,7 +58,7 @@ test('keeps focus on previous when the first page is reached by keyboard', async
 
   // a second activation at the bound must do nothing
   await page.keyboard.press('Enter')
-  expect(changeSpy).toHaveReceivedEventTimes(1)
+  await expect(changeSpy).toHaveReceivedEventTimes(1)
 })
 
 test('announces the counter of the dots variant as a status', async ({ page }) => {
