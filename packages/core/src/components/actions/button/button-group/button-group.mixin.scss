@@ -62,10 +62,10 @@
   }
 
   //
-  // Direction Auto: stacked and full width on mobile, row from tablet up
+  // Direction Auto: stacked and full width below md, row from md up
   // --------------------------------
   &.as-auto {
-    @include mobile {
+    @include until-md {
       --mod-buttons-direction: column;
       --mod-buttons-align-items: stretch;
 
