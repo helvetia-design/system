@@ -149,7 +149,7 @@
   z-index: 0;
 }
 
-@include mobile {
+@include until-md {
   :host(.is-vertical) #steplist::before {
     inset-inline-start: calc(var(--_steps-circle-size-sm) / 2 - var(--_steps-connector-height) / 2);
     top: calc(var(--_steps-circle-size-sm) / 2);

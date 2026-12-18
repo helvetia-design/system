@@ -1,0 +1,1093 @@
+<!doctype html>
+<html dir="ltr" lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <title>Fluid – auto page</title>
+    <link rel="stylesheet" href="/assets/section.css" />
+    <link rel="stylesheet" href="/assets/tokens/base.tokens.css" />
+    <link rel="stylesheet" href="/assets/css/design-system.local.min.css" />
+    <link rel="stylesheet" href="/assets/css/utilities.min.css" />
+    <script type="module" src="/build/design-system.esm.js"></script>
+    <script nomodule src="/build/design-system.js"></script>
+    <style>
+      /* Fixture-only custom CSS: no DS equivalent for these parts. Tokens only. */
+      .page-topbar {
+        background: var(--ds-alias-surface-sky);
+        min-block-size: var(--_topbar-h);
+        display: grid;
+        place-items: center;
+        padding-inline: var(--ds-device-container-gutter-page);
+      }
+      .page-top {
+        position: relative;
+        --_topbar-h: var(--ds-alias-size-control-sm);
+        --_meta-h: var(--ds-alias-size-control-base);
+      }
+      .page-meta {
+        display: none;
+      }
+      .page-nav ds-app-navbar {
+        --app-navbar-background: var(--ds-alias-surface-white);
+        --app-navbar-button-color-text: var(--ds-alias-text-color-primary);
+        --app-navbar-button-color-background: var(--ds-alias-surface-grey);
+      }
+      .nav-search {
+        --button-color-text: var(--ds-alias-text-color-primary);
+        --button-color-background: var(--ds-alias-surface-grey);
+        --button-color-border: var(--ds-alias-surface-grey);
+      }
+      .page-nav a[slot='menu-end'] {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ds-device-space-3xs);
+        padding-inline: var(--ds-device-space-xs);
+        color: var(--ds-alias-text-color-primary);
+        font-weight: var(--ds-alias-text-weight-bold);
+        text-decoration: none;
+      }
+      .hero {
+        position: relative;
+        margin-block-end: var(--ds-device-space-2xl);
+        --_hero-unit: var(--ds-device-space-4xl); /* 128 at 1440: hero = 4.5 units, nav clearance = 1.25 */
+        --_shape: var(--ds-device-space-3xl);
+      }
+      .hero-media picture {
+        --picture-radius: var(--ds-alias-radius-none);
+      }
+      .hero-media img {
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+      }
+      .hero-panel {
+        background: var(--ds-alias-surface-green);
+        padding: var(--ds-device-space-lg) var(--ds-device-container-gutter-page) var(--ds-device-space-md);
+      }
+      .hero-back {
+        display: none;
+        color: var(--ds-alias-text-color-primary);
+        text-decoration: none;
+        font-weight: var(--ds-alias-text-weight-bold);
+        align-items: center;
+        gap: var(--ds-device-space-2xs);
+      }
+      .hero-shape {
+        position: absolute;
+        inset-inline-end: var(--ds-device-container-gutter-page);
+        inset-block-end: calc(var(--_shape) / -3);
+        inline-size: var(--_shape);
+      }
+      .hero-shape ds-shape {
+        --shape-size: var(--_shape);
+      }
+      /* Wide teaser: the card pulls up over the photo like the source. */
+      .teaser ul {
+        margin: 0;
+        padding: 0;
+      }
+      .teaser li {
+        margin-inline-start: var(--ds-device-space-md);
+      }
+      .products-wrap ds-carousel {
+        --carousel-item-width: 10rem;
+      }
+      .products-wrap ds-carousel-item > a {
+        inline-size: var(--carousel-item-width);
+      }
+      .teaser picture img {
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        inline-size: 100%;
+        block-size: auto;
+      }
+      .text-image img {
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: 2 / 1;
+        object-fit: cover;
+        border-radius: var(--ds-alias-radius-base);
+      }
+      .assist-card img {
+        inline-size: calc(var(--ds-device-space-4xl) * 1.5);
+        max-inline-size: 100%;
+      }
+      .section-title {
+        display: block;
+        margin-block-end: var(--ds-device-space-xl);
+      }
+      .advice img {
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        inline-size: 100%;
+      }
+
+      /* Footer: rounded card inset in the page gutter, share tab hanging from its top edge. */
+      .footer-card {
+        position: relative;
+        background: var(--ds-alias-surface-primary);
+        color: var(--ds-alias-text-color-white);
+        border-radius: var(--ds-alias-radius-lg);
+        padding: var(--ds-device-space-md);
+        --_footer-pad: var(--ds-device-space-md);
+      }
+      .footer-share {
+        overflow: hidden;
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: var(--_footer-pad);
+        background: var(--ds-alias-surface-white);
+        border-radius: 0 0 var(--ds-alias-radius-base) var(--ds-alias-radius-base);
+      }
+      .footer-share ds-button {
+        --button-color-background: var(
+          --ds-alias-surface-white
+        ); /* white tab like the source, tertiary is light grey */
+        --button-radius: 0 0 var(--ds-alias-radius-base) var(--ds-alias-radius-base);
+      }
+      .footer-logo {
+        display: block;
+        inline-size: fit-content; /* keeps the logo link out from under the share tab */
+        padding-block: var(--ds-device-space-xl) var(--ds-device-space-lg);
+      }
+      .footer-links {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .footer-links li {
+        border-block-end: var(--ds-alias-border-width-base) solid var(--ds-alias-border-color-white-subtle);
+      }
+      .footer-links a,
+      .footer-meta a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .footer-links a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: var(--ds-device-space-md);
+        font-weight: var(--ds-alias-text-weight-bold);
+      }
+      .footer-card .footer-cols {
+        display: none;
+      }
+      .footer-bottom {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--ds-device-space-lg);
+        padding-block: var(--ds-device-space-lg) var(--ds-device-space-md);
+      }
+      .footer-social,
+      .footer-meta {
+        display: flex;
+        align-items: center;
+        gap: var(--ds-device-space-lg);
+      }
+      .footer-social a {
+        color: inherit;
+      }
+      .footer-meta {
+        flex-direction: column;
+        gap: var(--ds-device-space-md);
+      }
+      .footer-meta a {
+        font-weight: var(--ds-alias-text-weight-regular);
+      }
+
+      /* Testing aids: viewport badge + fluid/stepped toggle. */
+      .test-aids {
+        position: fixed;
+        inset-block-end: var(--ds-alias-space-gap-xs);
+        inset-inline-start: var(--ds-alias-space-gap-xs);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: var(--ds-alias-space-gap-xs);
+        padding: var(--ds-alias-space-padding-2xs) var(--ds-alias-space-padding-xs);
+        border-radius: var(--ds-alias-radius-base);
+        background: var(--ds-alias-surface-primary);
+        color: var(--ds-alias-text-color-white);
+        font: var(--ds-alias-text-weight-bold) var(--ds-alias-text-size-sm) / 1.25 monospace;
+      }
+      .test-aids button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: var(--ds-alias-border-width-base) solid currentcolor;
+        border-radius: var(--ds-alias-radius-xs);
+        padding-inline: var(--ds-alias-space-padding-xs);
+        cursor: pointer;
+      }
+      .test-aids button[aria-pressed='true'] {
+        background: var(--ds-alias-surface-white);
+        color: var(--ds-alias-text-color-primary);
+      }
+      .test-aids[hidden] {
+        display: none;
+      }
+      @media (width >= 48em) {
+        .hero-panel {
+          padding-block: var(--ds-device-space-xl);
+        }
+        .text-image img {
+          aspect-ratio: 3 / 2;
+        }
+        .teaser picture img {
+          aspect-ratio: 3 / 2;
+        }
+        .teaser ds-card {
+          --card-pl: var(--ds-device-space-xl);
+          --card-pr: var(--ds-device-space-xl);
+          --card-pt: var(--ds-device-space-xl);
+          --card-pb: var(--ds-device-space-xl);
+        }
+        .teaser ds-card::part(card) {
+          max-inline-size: none;
+          margin-block-start: calc(var(--ds-device-space-3xl) * -2);
+          margin-inline-end: var(--ds-device-space-2xl);
+        }
+        .footer-card {
+          padding: var(--ds-device-space-md) var(--ds-device-space-xl) var(--ds-device-space-xl);
+          --_footer-pad: var(--ds-device-space-xl);
+        }
+      }
+      @container ds-grid (width >= 48em) {
+        .md-last {
+          order: 2;
+        }
+      }
+      @media (width >= 64em) {
+        .page-nav {
+          position: absolute;
+          inset-inline: var(--ds-device-space-base);
+          inset-block-start: calc(var(--_topbar-h) + var(--_meta-h) + var(--ds-device-space-base));
+          z-index: 10;
+        }
+        .page-meta {
+          position: absolute;
+          inset-inline: 0;
+          inset-block-start: var(--_topbar-h);
+          z-index: 10; /* the meta bar overlays the top of the hero like the source */
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: var(--ds-alias-surface-primary);
+          color: var(--ds-alias-text-color-white);
+          min-block-size: var(--_meta-h);
+          padding-inline: var(--ds-device-container-gutter-page);
+          gap: var(--ds-device-space-lg);
+        }
+        .page-meta a {
+          color: inherit;
+          text-decoration: none;
+        }
+        .page-meta a[aria-current] {
+          border-block-end: var(--ds-alias-border-width-base) solid var(--ds-alias-border-color-white);
+        }
+        .nav-search {
+          display: none;
+        }
+        .page-nav ds-app-navbar {
+          border-radius: var(--ds-alias-radius-lg);
+          box-shadow: var(--ds-alias-shadow-box-base);
+          overflow: hidden;
+        }
+        .hero {
+          display: grid;
+          grid-template-columns: 5fr 7fr;
+          block-size: calc(var(--_hero-unit) * 4.5);
+        }
+        .hero-media {
+          order: 2;
+        }
+        .hero-media picture {
+          block-size: 100%;
+        }
+        .hero-media img {
+          block-size: 100%;
+          aspect-ratio: auto;
+        }
+        .hero-panel {
+          order: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: var(--ds-device-space-lg);
+          padding-block: calc(var(--_hero-unit) * 1.25) var(--ds-device-space-xl);
+        }
+        .hero-back {
+          display: inline-flex;
+        }
+        .hero-shape {
+          --_shape: calc(var(--ds-device-space-4xl) * 1.5);
+        }
+        .footer-card .footer-cols {
+          display: flex;
+        }
+        .footer-acc {
+          display: none;
+        }
+        .footer-bottom {
+          flex-direction: row;
+          justify-content: space-between;
+        }
+        .footer-meta {
+          flex-direction: row;
+          gap: var(--ds-device-space-lg);
+        }
+      }
+      /* Product tiles are white on desktop like the source; DS tiles are tinted. Overrides the brand-button component tokens. */
+      @media (width >= 64em) {
+        .products-wrap {
+          --ds-button-color-brand-purple-base-background: var(--ds-alias-surface-white);
+          --ds-button-color-brand-purple-base-border: var(--ds-alias-surface-white);
+          --ds-button-color-brand-yellow-base-background: var(--ds-alias-surface-white);
+          --ds-button-color-brand-yellow-base-border: var(--ds-alias-surface-white);
+          --ds-button-color-brand-red-base-background: var(--ds-alias-surface-white);
+          --ds-button-color-brand-red-base-border: var(--ds-alias-surface-white);
+          --ds-button-color-brand-green-base-background: var(--ds-alias-surface-white);
+          --ds-button-color-brand-green-base-border: var(--ds-alias-surface-white);
+        }
+      }
+      @media (width >= 90em) {
+        .teaser picture img {
+          aspect-ratio: 21 / 9;
+        }
+      }
+      /* Stepped mode: legacy mobile/tablet/desktop device values via the same breakpoints (testing aid). */
+      :root[data-stepped],
+      :root[data-stepped] [data-theme] {
+        --ds-device-text-size-none: var(--ds-device-text-size-none-mobile);
+        --ds-device-text-size-xs: var(--ds-device-text-size-xs-mobile);
+        --ds-device-text-size-sm: var(--ds-device-text-size-sm-mobile);
+        --ds-device-text-size-base: var(--ds-device-text-size-base-mobile);
+        --ds-device-text-size-md: var(--ds-device-text-size-md-mobile);
+        --ds-device-text-size-lg: var(--ds-device-text-size-lg-mobile);
+        --ds-device-text-size-xl: var(--ds-device-text-size-xl-mobile);
+        --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-mobile);
+        --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-mobile);
+        --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-mobile);
+        --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-mobile);
+        --ds-device-space-none: var(--ds-device-space-none-mobile);
+        --ds-device-space-3xs: var(--ds-device-space-3xs-mobile);
+        --ds-device-space-2xs: var(--ds-device-space-2xs-mobile);
+        --ds-device-space-xs: var(--ds-device-space-xs-mobile);
+        --ds-device-space-sm: var(--ds-device-space-sm-mobile);
+        --ds-device-space-base: var(--ds-device-space-base-mobile);
+        --ds-device-space-md: var(--ds-device-space-md-mobile);
+        --ds-device-space-lg: var(--ds-device-space-lg-mobile);
+        --ds-device-space-xl: var(--ds-device-space-xl-mobile);
+        --ds-device-space-2xl: var(--ds-device-space-2xl-mobile);
+        --ds-device-space-3xl: var(--ds-device-space-3xl-mobile);
+        --ds-device-space-4xl: var(--ds-device-space-4xl-mobile);
+        --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-mobile);
+        --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-mobile);
+        --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-mobile);
+        --ds-device-container-space: var(--ds-device-container-space-mobile);
+      }
+      @media (width >= 48em) {
+        :root[data-stepped],
+        :root[data-stepped] [data-theme] {
+          --ds-device-text-size-none: var(--ds-device-text-size-none-tablet);
+          --ds-device-text-size-xs: var(--ds-device-text-size-xs-tablet);
+          --ds-device-text-size-sm: var(--ds-device-text-size-sm-tablet);
+          --ds-device-text-size-base: var(--ds-device-text-size-base-tablet);
+          --ds-device-text-size-md: var(--ds-device-text-size-md-tablet);
+          --ds-device-text-size-lg: var(--ds-device-text-size-lg-tablet);
+          --ds-device-text-size-xl: var(--ds-device-text-size-xl-tablet);
+          --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-tablet);
+          --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-tablet);
+          --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-tablet);
+          --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-tablet);
+          --ds-device-space-none: var(--ds-device-space-none-tablet);
+          --ds-device-space-3xs: var(--ds-device-space-3xs-tablet);
+          --ds-device-space-2xs: var(--ds-device-space-2xs-tablet);
+          --ds-device-space-xs: var(--ds-device-space-xs-tablet);
+          --ds-device-space-sm: var(--ds-device-space-sm-tablet);
+          --ds-device-space-base: var(--ds-device-space-base-tablet);
+          --ds-device-space-md: var(--ds-device-space-md-tablet);
+          --ds-device-space-lg: var(--ds-device-space-lg-tablet);
+          --ds-device-space-xl: var(--ds-device-space-xl-tablet);
+          --ds-device-space-2xl: var(--ds-device-space-2xl-tablet);
+          --ds-device-space-3xl: var(--ds-device-space-3xl-tablet);
+          --ds-device-space-4xl: var(--ds-device-space-4xl-tablet);
+          --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-tablet);
+          --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-tablet);
+          --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-tablet);
+          --ds-device-container-space: var(--ds-device-container-space-tablet);
+        }
+      }
+      @media (width >= 64em) {
+        :root[data-stepped],
+        :root[data-stepped] [data-theme] {
+          --ds-device-text-size-none: var(--ds-device-text-size-none-desktop);
+          --ds-device-text-size-xs: var(--ds-device-text-size-xs-desktop);
+          --ds-device-text-size-sm: var(--ds-device-text-size-sm-desktop);
+          --ds-device-text-size-base: var(--ds-device-text-size-base-desktop);
+          --ds-device-text-size-md: var(--ds-device-text-size-md-desktop);
+          --ds-device-text-size-lg: var(--ds-device-text-size-lg-desktop);
+          --ds-device-text-size-xl: var(--ds-device-text-size-xl-desktop);
+          --ds-device-text-size-2xl: var(--ds-device-text-size-2xl-desktop);
+          --ds-device-text-size-3xl: var(--ds-device-text-size-3xl-desktop);
+          --ds-device-text-size-4xl: var(--ds-device-text-size-4xl-desktop);
+          --ds-device-text-size-5xl: var(--ds-device-text-size-5xl-desktop);
+          --ds-device-space-none: var(--ds-device-space-none-desktop);
+          --ds-device-space-3xs: var(--ds-device-space-3xs-desktop);
+          --ds-device-space-2xs: var(--ds-device-space-2xs-desktop);
+          --ds-device-space-xs: var(--ds-device-space-xs-desktop);
+          --ds-device-space-sm: var(--ds-device-space-sm-desktop);
+          --ds-device-space-base: var(--ds-device-space-base-desktop);
+          --ds-device-space-md: var(--ds-device-space-md-desktop);
+          --ds-device-space-lg: var(--ds-device-space-lg-desktop);
+          --ds-device-space-xl: var(--ds-device-space-xl-desktop);
+          --ds-device-space-2xl: var(--ds-device-space-2xl-desktop);
+          --ds-device-space-3xl: var(--ds-device-space-3xl-desktop);
+          --ds-device-space-4xl: var(--ds-device-space-4xl-desktop);
+          --ds-device-container-gutter-full: var(--ds-device-container-gutter-full-desktop);
+          --ds-device-container-gutter-narrow: var(--ds-device-container-gutter-narrow-desktop);
+          --ds-device-container-gutter-page: var(--ds-device-container-gutter-page-desktop);
+          --ds-device-container-space: var(--ds-device-container-space-desktop);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <ds-root>
+      <header class="page-top">
+        <div class="page-topbar">
+          <ds-text size="sm" bold align="center">Wij maken deel uit van de Helvetia Baloise Group</ds-text>
+        </div>
+        <div class="page-meta">
+          <nav class="ds-stack as-row gap-lg" aria-label="Sitesecties">
+            <a href="#" aria-current="page"><strong>Privé</strong></a
+            ><a href="#">Professioneel</a><a href="#">Over ons</a><a href="#">Contact &amp; Service</a
+            ><a href="#">Jobs</a>
+          </nav>
+          <div class="ds-stack as-row gap-xs">
+            <ds-button square size="sm" color="tertiary" inverted href="#" aria-label="NL, Nederlands">NL</ds-button>
+            <ds-button
+              square
+              size="sm"
+              color="tertiary"
+              inverted
+              icon="search"
+              href="#"
+              aria-label="Zoeken"
+            ></ds-button>
+          </div>
+        </div>
+        <div class="page-nav">
+          <ds-app-navbar container="page">
+            <a href="/" slot="brand"><ds-logo></ds-logo></a>
+            <a href="#" slot="menu-end">Voertuigen</a>
+            <a href="#" slot="menu-end">Woning</a>
+            <a href="#" slot="menu-end">Gezin</a>
+            <a href="#" slot="menu-end">Sparen, beleggen &amp; beschermen</a>
+            <ds-button class="nav-search" slot="actions" icon="search" square href="#" aria-label="Zoeken"></ds-button>
+          </ds-app-navbar>
+        </div>
+      </header>
+
+      <main>
+        <div class="hero">
+          <div class="hero-media">
+            <picture><img src="/assets/images/landscape-coast.jpg" alt="" /></picture>
+          </div>
+          <div class="hero-panel">
+            <a class="hero-back" href="#"><ds-icon name="caret-left"></ds-icon> Privé</a>
+            <ds-heading level="h1" visual-level="2xl">Voertuigen</ds-heading>
+          </div>
+          <div class="hero-shape"><ds-shape color="green" rotation="180"></ds-shape></div>
+        </div>
+
+        <div class="ds-container">
+          <div class="py-2xl">
+            <div class="ds-grid">
+              <div class="ds-col @lg:is-two-thirds">
+                <ds-text size="xl" bold>Verzekeringsoplossingen van Baloise</ds-text>
+              </div>
+            </div>
+          </div>
+
+          <div class="products-wrap py-2xl">
+            <ds-carousel variant="tile" controls="large" steps="3">
+              <ds-carousel-item name="p0" navigation>
+                <a href="#" class="ds-stack align-top gap-xs ds-button is-brand-purple">
+                  <ds-brand-icon
+                    src="/assets/images/brand-icons/electric-car-ins-purple.svg"
+                    color="purple"
+                  ></ds-brand-icon>
+                  <span class="ds-stack align-center h-full w-full">Elektrische autoverzekering</span>
+                </a>
+              </ds-carousel-item>
+              <ds-carousel-item name="p1" navigation>
+                <a href="#" class="ds-stack align-top gap-xs ds-button is-brand-yellow">
+                  <ds-brand-icon
+                    src="/assets/images/brand-icons/car-insurance-youngo-tangerine.svg"
+                    color="yellow"
+                  ></ds-brand-icon>
+                  <span class="ds-stack align-center h-full w-full">Autoverzekering</span>
+                </a>
+              </ds-carousel-item>
+              <ds-carousel-item name="p2" navigation>
+                <a href="#" class="ds-stack align-top gap-xs ds-button is-brand-red">
+                  <ds-brand-icon src="/assets/images/brand-icons/motorbike-red.svg" color="red"></ds-brand-icon>
+                  <span class="ds-stack align-center h-full w-full">Motorverzekering</span>
+                </a>
+              </ds-carousel-item>
+              <ds-carousel-item name="p3" navigation>
+                <a href="#" class="ds-stack align-top gap-xs ds-button is-brand-green">
+                  <ds-brand-icon src="/assets/images/brand-icons/camper-green.svg" color="green"></ds-brand-icon>
+                  <span class="ds-stack align-center h-full w-full">Verzekering mobilhome</span>
+                </a>
+              </ds-carousel-item>
+              <ds-carousel-item name="p4" navigation>
+                <a href="#" class="ds-stack align-top gap-xs ds-button is-brand-purple">
+                  <ds-brand-icon
+                    src="/assets/images/brand-icons/delivery-vehicle-purple.svg"
+                    color="purple"
+                  ></ds-brand-icon>
+                  <span class="ds-stack align-center h-full w-full">Verzekering lichte vracht</span>
+                </a>
+              </ds-carousel-item>
+              <ds-carousel-item name="p5" navigation>
+                <a href="#" class="ds-stack align-top gap-xs ds-button is-brand-yellow">
+                  <ds-brand-icon
+                    src="/assets/images/brand-icons/bicycle-insurance-tangerine.svg"
+                    color="yellow"
+                  ></ds-brand-icon>
+                  <span class="ds-stack align-center h-full w-full">Fietsverzekering</span>
+                </a>
+              </ds-carousel-item>
+              <ds-carousel-item name="p6" navigation>
+                <a href="#" class="ds-stack align-top gap-xs ds-button is-brand-red">
+                  <ds-brand-icon src="/assets/images/brand-icons/e-bike-insurance-red.svg" color="red"></ds-brand-icon>
+                  <span class="ds-stack align-center h-full w-full">Elektrische fietsverzekering</span>
+                </a>
+              </ds-carousel-item>
+            </ds-carousel>
+          </div>
+
+          <div class="benefits py-2xl">
+            <div class="ds-grid">
+              <div class="ds-col @lg:is-one-third">
+                <ds-heading level="h2" visual-level="2xl">Verzekeringsoplossingen op maat</ds-heading>
+              </div>
+              <div class="ds-col @lg:is-half">
+                <ds-text
+                  >Op welke manier ga jij de baan op? Of je nu kiest voor een wagen, een motor, een camionette of voor
+                  een private lease-oplossing, met onze verzekeringsoplossingen krijg je meteen een stukje gemoedsrust
+                  bij.</ds-text
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="teaser py-2xl">
+            <ds-card image-teaser="wide-right">
+              <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                ><picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture
+              ></a>
+              <ds-card-header
+                ><h3><span class="ds-title">Bereken je autopremie</span></h3></ds-card-header
+              >
+              <ds-card-content>
+                <ul class="unordered-list has-icon-check">
+                  <li>Korting voor veiligheidsopties</li>
+                  <li>Extra service via erkende herstellers</li>
+                  <li>Premie op basis van factuurprijs i.p.v. cataloguswaarde</li>
+                </ul>
+              </ds-card-content>
+              <ds-card-actions><ds-button color="primary" href="#">Bereken je premie</ds-button></ds-card-actions>
+            </ds-card>
+          </div>
+
+          <div class="py-2xl">
+            <ds-card>
+              <ds-card-content
+                ><blockquote class="m-none">
+                  <ds-heading level="p" visual-level="xl"
+                    >"Wij geloven in klanten die veilig en ecologisch rijden."</ds-heading
+                  >
+                </blockquote></ds-card-content
+              >
+            </ds-card>
+          </div>
+
+          <div class="text-image py-2xl">
+            <div class="ds-grid is-vcentered">
+              <div class="ds-col @md:is-4 @lg:is-5">
+                <picture><img src="/assets/images/landscape-rainforest.jpg" alt="" /></picture>
+              </div>
+              <div class="ds-col @md:is-8 @lg:is-7">
+                <ds-stack space="lg" align="start">
+                  <ds-heading level="h2" visual-level="2xl">Bescherm je bonus-malusgraad</ds-heading>
+                  <ds-text
+                    >Bereik je bonus-malus -2? Dan geniet je bij Baloise levenslang het voordeligste tarief op je
+                    autoverzekering.</ds-text
+                  >
+                  <ds-button color="secondary" href="#">Lees meer</ds-button>
+                </ds-stack>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-image py-2xl">
+            <div class="ds-grid is-vcentered">
+              <div class="ds-col md-last @md:is-4 @lg:is-5">
+                <picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture>
+              </div>
+              <div class="ds-col @md:is-8 @lg:is-7">
+                <ds-stack space="lg" align="start">
+                  <ds-heading level="h2" visual-level="2xl">Bijstand Baloise</ds-heading>
+                  <ds-text
+                    >Heb je pech of een auto-ongeval? Dan kun je 24/7 een beroep doen op onze gratis bijstandsservice.
+                    Wij brengen jou en jouw auto in veiligheid. Ook in het buitenland.</ds-text
+                  >
+                  <ds-text
+                    >De contactgegevens vind je terug op jouw groene kaart of bel rechtstreeks naar +32 3 870 95
+                    70.</ds-text
+                  >
+                  <ds-text
+                    >Waarop heb je recht? Lees alles over
+                    <a class="ds-link" href="#"><strong>Baloise Assistance</strong></a
+                    >.</ds-text
+                  >
+                </ds-stack>
+              </div>
+            </div>
+          </div>
+
+          <div class="py-2xl">
+            <div class="ds-grid">
+              <div class="ds-col @md:is-half">
+                <ds-heading class="section-title" level="h2" visual-level="2xl">Schadeservice Baloise</ds-heading>
+              </div>
+            </div>
+            <div class="ds-grid">
+              <div class="ds-col @md:is-half assist-card">
+                <ds-card color="yellow" align="center">
+                  <img src="/assets/images/brand-icons/car-tangerine.svg" alt="" />
+                  <ds-card-header
+                    ><h3><span class="ds-title">In Omnium verzekerd of niet aansprakelijk?</span></h3></ds-card-header
+                  >
+                  <ds-card-content
+                    >Geniet van het comfort en de service bij een Premium Plus-hersteller</ds-card-content
+                  >
+                  <ds-card-actions><ds-button color="primary" href="#">Vind een hersteller</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+            </div>
+          </div>
+
+          <div class="advice py-2xl">
+            <ds-heading class="section-title" level="h2" visual-level="2xl">Advies van Baloise</ds-heading>
+            <div class="ds-grid is-multiline">
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-coast.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Fiets</ds-tag>
+                  <p class="ds-text is-xs">17 augustus 2026</p>
+                  <ds-card-header
+                    ><h3><a class="ds-title" href="#">Op avontuur met Weg van Nowak</a></h3></ds-card-header
+                  >
+                  <ds-card-content>Bij Baloise houden we ook onderweg graag je veiligheid in de gaten.</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-rainforest.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">10 juli 2026</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#"
+                        >Goed verzekerd achter het stuur? Dat risico zien veel ondernemers over het …</a
+                      >
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content
+                    >Wat gebeurt er als je als ondernemer een schadegeval hebt met de bedrijfswagen?</ds-card-content
+                  >
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">10 juli 2026</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#"
+                        >Zorgeloos op vakantie met de auto? Deze praktische gids voor bijstand helpt …</a
+                      >
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Een pechgeval tijdens de vakantie? Met deze gids ben je voorbereid.</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-coast.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Fiets</ds-tag>
+                  <p class="ds-text is-xs">11 mei 2026</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#">MyBike: een kleine sticker die een groot verschil maakt</a>
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content
+                    >Met een kleine sticker op je fiets maak je diefstal een stuk moeilijker.</ds-card-content
+                  >
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-rainforest.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Fiets</ds-tag>
+                  <p class="ds-text is-xs">8 januari 2026</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#">Voorkom valpartijen met je fiets in de winter</a>
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Een gladde weg en koude vingers: zo blijf je veilig overeind.</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">8 januari 2026</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#">Hoe vermijd ik dat mijn auto begint te slippen op een gladde weg?</a>
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Zo reageer je het best wanneer je auto begint te slippen.</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-coast.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">4 juni 2025</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#"
+                        >Fietsdiefstal voorkomen: hoe vermijd ik dat mijn fiets gestolen wordt?</a
+                      >
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Praktische tips om je fiets goed te beveiligen.</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-rainforest.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">7 januari 2025</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#">Nieuwe auto kopen? Kies voor actieve rijhulpsystemen.</a>
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Actieve rijhulpsystemen verhogen je veiligheid op de weg.</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">5 september 2024</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#">Autoruit vervangen? Wat dekt je autoverzekering?</a>
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Een gebroken autoruit is snel gebeurd. Wat is gedekt?</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-coast.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">28 november 2023</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#">Zijn winterbanden verplicht in België bij koud weer?</a>
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Winterbanden zijn niet verplicht, maar wel aan te raden.</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-rainforest.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Fiets</ds-tag>
+                  <p class="ds-text is-xs">31 maart 2023</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#"
+                        >Voldoet mijn fiets aan de verplichte uitrusting volgens het verkeersreglement?</a
+                      >
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Dit moet je fiets minstens hebben om in orde te zijn.</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+              <div class="ds-col @md:is-6 @lg:is-4">
+                <ds-card image-teaser="wide-left" space="sm">
+                  <a slot="picture" class="ds-image-link" href="#" aria-hidden="true" tabindex="-1"
+                    ><picture><img src="/assets/images/landscape-mountain.jpg" alt="" /></picture
+                  ></a>
+                  <ds-tag size="sm">Mobiliteit</ds-tag>
+                  <p class="ds-text is-xs">22 maart 2023</p>
+                  <ds-card-header
+                    ><h3>
+                      <a class="ds-title" href="#">Regels en wetgeving rond de elektrische step in België</a>
+                    </h3></ds-card-header
+                  >
+                  <ds-card-content>Wat mag en wat mag niet met je elektrische step?</ds-card-content>
+                  <ds-card-actions><ds-button color="secondary" wide href="#">Lees bericht</ds-button></ds-card-actions>
+                </ds-card>
+              </div>
+            </div>
+            <div class="ds-stack align-center pt-xl">
+              <ds-button color="secondary" href="#">Laat meer zien</ds-button>
+            </div>
+          </div>
+        </div>
+        <div class="test-aids" role="group" aria-label="Testing aids">
+          <span id="vp-badge">0px · sm</span>
+          <button type="button" id="mode-toggle" aria-pressed="false">Stepped sizes</button>
+          <button type="button" id="aids-hide" aria-label="Hide testing aids">×</button>
+        </div>
+      </main>
+
+      <div class="ds-container pb-md">
+        <footer class="footer-card">
+          <div class="footer-share"><ds-button color="tertiary" icon="share">Pagina delen</ds-button></div>
+          <a class="footer-logo" href="/" aria-label="Baloise startpagina"><ds-logo inverted></ds-logo></a>
+          <div class="footer-cols ds-grid">
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Tot je dienst</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Contact &amp; Service</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Makelaar zoeken</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Algemene Voorwaarden</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Klachten</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Legal</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+              </ul>
+            </div>
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Over ons</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Jobs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Over Baloise</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Helvetia Baloise Group</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Blogs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Baloise News</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Integrity Line</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+              </ul>
+            </div>
+            <div class="ds-col @lg:is-4">
+              <ds-heading level="h2" visual-level="xl" inverted>Legal</ds-heading>
+              <ul class="footer-links">
+                <li>
+                  <a href="#"><span>Jouw rechten</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Privacy</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Disclaimer</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"><span>Cookie Policy</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                </li>
+                <li>
+                  <a href="#"
+                    ><span>EID's, IPID's en Rentetarieven</span><ds-icon name="caret-right" inverted></ds-icon
+                  ></a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="footer-acc">
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Tot je dienst</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Contact &amp; Service</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Makelaar zoeken</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Algemene Voorwaarden</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Klachten</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Legal</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Over ons</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Jobs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Over Baloise</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Helvetia Baloise Group</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Blogs</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Baloise News</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Integrity Line</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+            <ds-accordion-list inverted summary-level="h2" marker="plus-minus"
+              ><span slot="summary">Legal</span>
+              <div slot="content">
+                <ul class="footer-links">
+                  <li>
+                    <a href="#"><span>Jouw rechten</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Privacy</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Disclaimer</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"><span>Cookie Policy</span><ds-icon name="caret-right" inverted></ds-icon></a>
+                  </li>
+                  <li>
+                    <a href="#"
+                      ><span>EID's, IPID's en Rentetarieven</span><ds-icon name="caret-right" inverted></ds-icon
+                    ></a>
+                  </li>
+                </ul></div
+            ></ds-accordion-list>
+          </div>
+          <div class="footer-bottom">
+            <div class="footer-social">
+              <a href="#" aria-label="Facebook"><ds-icon name="facebook" inverted></ds-icon></a>
+              <a href="#" aria-label="Instagram"><ds-icon name="instagram" inverted></ds-icon></a>
+              <a href="#" aria-label="LinkedIn"><ds-icon name="linkedin" inverted></ds-icon></a>
+              <a href="#" aria-label="YouTube"><ds-icon name="youtube" inverted></ds-icon></a>
+            </div>
+            <nav class="footer-meta" aria-label="Juridisch">
+              <a href="#">Privacy</a>
+              <a href="#">Disclaimer</a>
+              <a href="#">Cookie policy</a>
+            </nav>
+          </div>
+        </footer>
+      </div>
+      <script>
+        ;(function () {
+          var badge = document.getElementById('vp-badge')
+          var toggle = document.getElementById('mode-toggle')
+          // Breakpoints come from the token CSS (--ds-alias-breakpoint-*), so the badge never drifts from them.
+          var rootCss = getComputedStyle(document.documentElement)
+          var steps = ['xl', 'lg', 'md'].map(function (name) {
+            return [name, rootCss.getPropertyValue('--ds-alias-breakpoint-' + name).trim()]
+          })
+          function bp() {
+            for (var i = 0; i < steps.length; i++) {
+              if (matchMedia('(width >= ' + steps[i][1] + ')').matches) return steps[i][0]
+            }
+            return 'sm'
+          }
+          function update() {
+            badge.textContent = window.innerWidth + 'px · ' + bp(window.innerWidth)
+          }
+          update()
+          window.addEventListener('resize', update)
+          toggle.addEventListener('click', function () {
+            var stepped = document.documentElement.toggleAttribute('data-stepped')
+            toggle.setAttribute('aria-pressed', String(stepped))
+          })
+          document.getElementById('aids-hide').addEventListener('click', function () {
+            document.querySelector('.test-aids').hidden = true
+          })
+        })()
+      </script>
+    </ds-root>
+  </body>
+</html>

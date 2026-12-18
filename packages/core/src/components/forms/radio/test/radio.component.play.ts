@@ -766,6 +766,49 @@ test.describe('label prop', () => {
   })
 })
 
+test.describe('colsMd / colsLg', () => {
+  const mountTiles = async (page: DsPage, attrs: string) => {
+    await page.mount(`
+      <div style="width: 100%">
+        <ds-radio-group label="Label" tile ${attrs}>
+          <ds-radio value="1">One</ds-radio>
+          <ds-radio value="2">Two</ds-radio>
+          <ds-radio value="3">Three</ds-radio>
+        </ds-radio-group>
+      </div>
+    `)
+  }
+  const ratio = (page: DsPage) =>
+    page.locator('ds-radio >> nth=0').evaluate((el: HTMLElement) => {
+      const parent = el.parentElement as HTMLElement
+      return Math.round((el.getBoundingClientRect().width / parent.getBoundingClientRect().width) * 100)
+    })
+
+  test('cols-md applies from 768px', async ({ page }) => {
+    await mountTiles(page, 'cols-md="2"')
+    await page.setViewportSize({ width: 767, height: 800 })
+    expect(await ratio(page)).toBeGreaterThan(90)
+    await page.setViewportSize({ width: 768, height: 800 })
+    expect(await ratio(page)).toBeLessThan(52)
+  })
+
+  test('cols-lg applies from 1024px on top of cols-md', async ({ page }) => {
+    await mountTiles(page, 'cols-md="2" cols-lg="3"')
+    await page.setViewportSize({ width: 1023, height: 800 })
+    expect(await ratio(page)).toBeLessThan(52)
+    expect(await ratio(page)).toBeGreaterThan(45)
+    await page.setViewportSize({ width: 1024, height: 800 })
+    expect(await ratio(page)).toBeLessThan(35)
+  })
+
+  test('standalone tile maps cols-md / cols-lg to host classes', async ({ page }) => {
+    await page.mount(`<ds-radio tile cols-md="2" cols-lg="3" value="1">One</ds-radio>`)
+    const el = page.locator('ds-radio')
+    await expect(el).toHaveClass(/has-cols-2-md/)
+    await expect(el).toHaveClass(/has-cols-3-lg/)
+  })
+})
+
 test.describe('links in the label', () => {
   test('radio should follow a link when nested content inside the link is clicked', async ({ page }) => {
     await page.mount(`<ds-radio value="a">I accept the <a href="#terms"><strong>terms</strong></a></ds-radio>`)

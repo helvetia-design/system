@@ -11,6 +11,8 @@ import {
   ListenToResize,
   type ResizeObserver,
   OneOf,
+  resolveContainer,
+  warnDeprecatedContainer,
   Type,
   ariaBooleanToString,
 } from '@utils'
@@ -57,7 +59,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   @State() language: DsLanguage = defaultConfig.language
 
-  @State() isTouch = dsBreakpoints.isTouch
+  @State() isBelowLg = !dsBreakpoints.isLg
   @State() isSidebarOpen = false
   @State() isOverflowing = false
 
@@ -100,12 +102,18 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
   readonly light: boolean = false
 
   /**
-   * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.
+   * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.
    * Matches the `ds-container` sizing variants.
+   * The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
    */
   @Prop()
   @OneOf(APP_NAVBAR_CONTAINERS)
   readonly container?: AppNavbarContainer
+
+  @Watch('container')
+  containerChanged(value?: string) {
+    warnDeprecatedContainer(this.el, 'ds-app-navbar', value)
+  }
 
   /**
    * Emitted when the sidebar menu starts opening
@@ -137,10 +145,14 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
     this.focusHandler.connect()
   }
 
+  componentWillLoad(): void {
+    warnDeprecatedContainer(this.el, 'ds-app-navbar', this.container)
+  }
+
   componentDidLoad(): void {
     this.checkAppNavbarOverflow()
     if (!this.open) return
-    if (this.isTouch || !this.isOverflowing) {
+    if (this.isBelowLg || !this.isOverflowing) {
       this.openSidebar()
     } else {
       this.isInitialOpenPending = true
@@ -168,8 +180,8 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    this.isTouch = breakpoints.touch
-    const isSidebarMode = this.isTouch || this.isOverflowing
+    this.isBelowLg = !breakpoints.lg
+    const isSidebarMode = this.isBelowLg || this.isOverflowing
     if (!isSidebarMode && this.isSidebarOpen) {
       this.setIsSidebarOpen(false)
     }
@@ -294,7 +306,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
       if (clientWidth > this.burgerModeThresholdWidth + hysteresisMargin) {
         this.isOverflowing = false
         this.burgerModeThresholdWidth = null
-        if (!this.isTouch && this.isSidebarOpen) {
+        if (!this.isBelowLg && this.isSidebarOpen) {
           this.setIsSidebarOpen(false)
         }
       }
@@ -308,7 +320,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
       this.dsMenuOpenStart.emit()
       this.isSidebarOpen = true
       this.open = true
-      if (this.isTouch || this.isOverflowing) {
+      if (this.isBelowLg || this.isOverflowing) {
         this.attachKeyboardListener()
         this.attachSidebarClickListener()
         this.focusHandler.enable({ target: this.navEl, restoreElement: this.burgerButton })
@@ -339,9 +351,9 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
    */
 
   render() {
-    const isTouch = this.isTouch
+    const isBelowLg = this.isBelowLg
     const isMenuOpen = this.isSidebarOpen
-    const isSidebarMode = isTouch || this.isOverflowing
+    const isSidebarMode = isBelowLg || this.isOverflowing
     const i18n = i18nDsAppNavbar[this.language]
 
     return (
@@ -362,8 +374,7 @@ export class AppNavbar implements DsComponentInterface, DsBreakpointObserver, Ds
           <div
             id="container"
             class={{
-              'is-fluid': this.container === 'fluid',
-              'is-compact': this.container === 'compact',
+              [`is-${resolveContainer(this.container)}`]: !!this.container,
             }}
             ref={el => (this.containerEl = el as HTMLDivElement | null)}
           >

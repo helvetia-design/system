@@ -45,7 +45,7 @@ Utility classes provide single-purpose CSS rules for common styling needs:
 - **Spacing utilities** — `.p-lg`, `.m-md`, `.gap-sm`
 - **Typography utilities** — `.text-lg`, `.text-bold`, `.line-height-tight`, `.letter-spacing-text`, `.text-decoration-none`, `.text-transform-none`
 - **Display utilities** — `.d-flex`, `.d-grid`, `.hidden`
-- **Responsive utilities** — `.tablet:p-lg`, `.desktop:text-xl`
+- **Responsive utilities** — `.md:p-lg`, `.lg:text-xl`, `.until-md:hidden`
 
 ### Naming Convention
 
@@ -60,18 +60,24 @@ Examples:
 
 ### Responsive Breakpoints
 
-Breakpoints follow a mobile-first approach:
+Breakpoints are mobile-first, sourced from the Alias breakpoint tokens (px) and written in
+`em` range syntax (`@media (width >= 48em)`) so they follow the user's default font size.
 
-| Breakpoint      | Width     | Usage                   |
-| --------------- | --------- | ----------------------- |
-| **Mobile**      | `<768px`  | Default (no prefix)     |
-| **Tablet**      | `≥769px`  | `.tablet:property`      |
-| **Desktop**     | `≥1024px` | `.desktop:property`     |
-| **Desktop LG**  | `≥1408px` | `.desktop-lg:property`  |
-| **Desktop XL**  | `≥1856px` | `.desktop-xl:property`  |
-| **Desktop 2XL** | `≥2560px` | `.desktop-2xl:property` |
+| Breakpoint | Width     | em      | Utility prefix | SCSS mixin             |
+| ---------- | --------- | ------- | -------------- | ---------------------- |
+| **SM**     | `0`       | `0`     | none (default) | none                   |
+| **MD**     | `≥768px`  | `48em`  | `md:`          | `from-md` / `until-md` |
+| **LG**     | `≥1024px` | `64em`  | `lg:`          | `from-lg` / `until-lg` |
+| **XL**     | `≥1600px` | `100em` | `xl:`          | `from-xl` / `until-xl` |
 
-Example: `.tablet:p-lg` applies padding-lg on tablet and up; base rules apply on mobile.
+Example: `.md:p-lg` applies padding-lg from 768px; base rules apply below.
+
+Range mixins: `md-only` (768–1023) and `lg-only` (1024–1599). Container queries:
+`container-md|lg|xl($name)`.
+
+Removed: the legacy prefixes and mixins `mobile`, `tablet`, `touch`, `desktop`, `desktop-lg`,
+`desktop-xl`, `desktop-2xl`, `high-definition`, `widescreen` and `fullhd` no longer compile or
+emit CSS.
 
 ### Motion mixins
 
@@ -142,7 +148,7 @@ Utilities are generated from `packages/tokens/dist/json/tokens.json` via a build
 
 1. Reads token definitions
 2. Creates utility classes for each token
-3. Generates responsive variants (tablet:, desktop:, etc.)
+3. Generates responsive variants (`md:`, `lg:`, `xl:`, `until-md:`, etc.)
 4. Outputs a single CSS file
 
 ## Key Constraints

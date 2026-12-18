@@ -9,7 +9,9 @@ import {
   motionDurationMs,
   OneOf,
   Type,
+  resolveContainer,
   resolveDialogName,
+  warnDeprecatedContainer,
   queueTransition,
 } from '@utils'
 import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerContainer } from './drawer.interfaces'
@@ -87,12 +89,18 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
   readonly label: string = ''
 
   /**
-   * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.
+   * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.
    * Matches the `ds-container` sizing variants.
+   * The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
    */
   @Prop()
   @OneOf(DRAWER_CONTAINERS)
-  readonly container: DrawerContainer = 'default'
+  readonly container?: DrawerContainer
+
+  @Watch('container')
+  containerChanged(value?: string) {
+    warnDeprecatedContainer(this.el, 'ds-drawer', value)
+  }
 
   /** Emitted before the drawer opens. */
   @Event() dsWillPresent!: EventEmitter<DrawerPresentDetail>
@@ -113,6 +121,10 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
 
   connectedCallback(): void {
     this.scrollHandler.connect()
+  }
+
+  componentWillLoad(): void {
+    warnDeprecatedContainer(this.el, 'ds-drawer', this.container)
   }
 
   componentDidLoad(): void {
@@ -252,8 +264,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
           <div
             class={{
               'ds-container': true,
-              'is-fluid': this.container === 'fluid',
-              'is-compact': this.container === 'compact',
+              [`is-${resolveContainer(this.container)}`]: !!this.container,
             }}
           >
             {this.closable && <ds-close part="close" onClick={this.handleCloseClick} />}

@@ -20,3 +20,91 @@
   visibility: hidden;
   display: none;
 }
+
+/**
+ * Developer layout-grid overlay (toggled with Ctrl/Cmd+Alt+G or ?ds-grid).
+ * Pure CSS: two pseudo-elements on the host, invisible to assistive technology
+ * and to pointers. Mirrors the default page container and the 12-column grid.
+ */
+
+// typed so `tan(atan2(100vw, 1px))` resolves to a plain integer usable in counter-reset
+@property --_grid-overlay-width {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+
+.ds-root--grid-overlay {
+  // ds-token-check: intentional — mirrors .ds-grid { --ds-column-gap: 1rem } (grid.style.scss); no grid gap token exists
+  --_grid-overlay-gap: 1rem;
+  --_grid-overlay-bp: 'sm';
+
+  @include from-md {
+    --_grid-overlay-bp: 'md';
+  }
+  @include from-lg {
+    --_grid-overlay-bp: 'lg';
+  }
+  @include from-xl {
+    --_grid-overlay-bp: 'xl';
+  }
+
+  // the 12 columns: the box spans the default page container's content width plus the
+  // 1rem the grid bleeds on each side; each 1/12 period is tinted minus its gutters.
+  // `100%`, not `100vw`: a fixed element's containing block excludes the scrollbar.
+  &::before {
+    content: '';
+    position: fixed;
+    inset-block: 0;
+    left: 50%;
+    translate: -50% 0;
+    width: calc(
+      min(100% - 2 * var(--ds-container-gutter-page), var(--ds-container-width-page)) + 2 * var(--_grid-overlay-gap)
+    );
+    // below md the grid stacks to a single column, so the 12-col pattern would
+    // degenerate to zero-width stripes — show the one content column instead.
+    background: linear-gradient(
+      to right,
+      transparent var(--_grid-overlay-gap),
+      var(--ds-root-grid-overlay-fill) var(--_grid-overlay-gap),
+      var(--ds-root-grid-overlay-fill) calc(100% - var(--_grid-overlay-gap)),
+      transparent calc(100% - var(--_grid-overlay-gap))
+    );
+
+    @include from-md {
+      background: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent var(--_grid-overlay-gap),
+        var(--ds-root-grid-overlay-fill) var(--_grid-overlay-gap),
+        var(--ds-root-grid-overlay-fill) calc(100% / 12 - var(--_grid-overlay-gap)),
+        transparent calc(100% / 12 - var(--_grid-overlay-gap)),
+        transparent calc(100% / 12)
+      );
+    }
+    pointer-events: none;
+    z-index: var(--ds-root-grid-overlay-z-index);
+  }
+
+  // the badge: breakpoint name + viewport width in px. The `/ ''` alternative text
+  // keeps it out of the accessibility tree.
+  &::after {
+    --_grid-overlay-width: tan(atan2(100vw, 1px));
+
+    counter-reset: grid-overlay-width var(--_grid-overlay-width);
+    content: var(--_grid-overlay-bp) ' · ' counter(grid-overlay-width) 'px' / '';
+    position: fixed;
+    // safe-area insets keep the badge clear of the iOS notch and home indicator
+    bottom: calc(var(--ds-alias-space-padding-xs) + env(safe-area-inset-bottom, 0px));
+    left: calc(var(--ds-alias-space-padding-xs) + env(safe-area-inset-left, 0px));
+    padding: var(--ds-alias-space-padding-xs);
+    background: var(--ds-alias-surface-primary);
+    color: var(--ds-alias-text-color-white);
+    font-family: var(--ds-alias-text-family-text);
+    font-size: var(--ds-alias-text-size-xs);
+    line-height: var(--ds-alias-text-line-height-single);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    z-index: var(--ds-root-grid-overlay-z-index);
+  }
+}

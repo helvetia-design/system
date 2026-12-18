@@ -41,7 +41,7 @@ Drawer.storyName = '🧩 Basic'
 export const RichContent = Story({
   args: {
     label: 'Filter options',
-    container: 'compact',
+    container: 'narrow',
   },
   ...withRender(
     ({ slot, ...args }) => `
@@ -66,7 +66,7 @@ RichContent.storyName = '🧩 Rich Content'
 export const Container = Story({
   args: {
     label: 'Container sizes',
-    container: 'fluid',
+    container: 'full',
     slot: 'This drawer uses different container widths. Change the container prop to see the effect.',
   },
   ...withRender(

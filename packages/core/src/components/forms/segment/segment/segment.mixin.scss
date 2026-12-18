@@ -350,8 +350,8 @@ $_max-items: 8;
       @include _vertical-layout($selector, $include-pill);
     }
 
-    // Vertical only on mobile (below tablet breakpoint)
-    @include mobile() {
+    // Vertical only below the md breakpoint
+    @include until-md() {
       :host(.is-vertical-on-mobile) {
         @include _vertical-layout($selector, $include-pill);
       }
@@ -360,8 +360,8 @@ $_max-items: 8;
     // CSS-only: always vertical
     @include _vertical-layout('#{$selector}.is-vertical', $include-pill);
 
-    // CSS-only: vertical on mobile
-    @include mobile() {
+    // CSS-only: vertical below md
+    @include until-md() {
       @include _vertical-layout('#{$selector}.is-vertical-on-mobile', $include-pill);
     }
   }

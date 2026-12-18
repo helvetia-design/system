@@ -64,7 +64,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   @Element() el!: HTMLStencilElement
 
   @State() isOpen = false
-  @State() isTouch = false
+  @State() isBelowLg = false
   /** Reference mode: a touch tap swaps the tooltip for the drawer until it is closed again. */
   @State() referenceDrawer = false
   @State() animated = true
@@ -168,9 +168,9 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    const wasTouch = this.isTouch
-    this.isTouch = breakpoints.touch
-    if (wasTouch !== this.isTouch) {
+    const wasBelowLg = this.isBelowLg
+    this.isBelowLg = !breakpoints.lg
+    if (wasBelowLg !== this.isBelowLg) {
       this.isOpen = false
     }
   }
@@ -183,11 +183,11 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   /** Opens the hint panel. */
   @Method()
   async present(): Promise<void> {
-    if (this.reference && this.isTouch) {
+    if (this.reference && this.isBelowLg) {
       this.openReferenceDrawer()
     } else if (this.reference) {
       await this.tooltipEl?.present()
-    } else if (this.isTouch) {
+    } else if (this.isBelowLg) {
       await this.drawerEl?.present()
     } else {
       await this.popupEl?.present()
@@ -200,7 +200,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
     if (this.reference) {
       await this.tooltipEl?.dismiss()
       await this.drawerEl?.dismiss()
-    } else if (this.isTouch) {
+    } else if (this.isBelowLg) {
       await this.drawerEl?.dismiss()
     } else {
       await this.popupEl?.dismiss()
@@ -257,7 +257,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   // iOS focuses nothing and hovers nothing on tap, so reference mode listens for the click itself.
   // A touch tap or any click at the touch breakpoint opens the drawer; elsewhere mouse and keyboard keep the tooltip.
   private handleReferenceClick = (): void => {
-    if (this.isTouch || this.lastPointerType === 'touch') {
+    if (this.isBelowLg || this.lastPointerType === 'touch') {
       this.openReferenceDrawer()
     } else {
       this.tooltipEl?.present()
@@ -347,7 +347,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
   }
 
   private wirePopupTrigger(): void {
-    if (!this.isTouch && this.popupEl && this.triggerButtonEl) {
+    if (!this.isBelowLg && this.popupEl && this.triggerButtonEl) {
       this.popupEl.trigger = this.triggerButtonEl
     }
   }
@@ -386,7 +386,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
     return (
       <Host class={{ [`is-${this.color}`]: true, 'is-reference': true }}>
         {/* touch breakpoint: no hover/focus tooltip, a click opens the drawer like the trigger mode */}
-        {!this.isTouch && (
+        {!this.isBelowLg && (
           <ds-tooltip
             ref={el => (this.tooltipEl = el as HTMLDsTooltipElement)}
             reference={this.reference}
@@ -447,7 +447,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
       <div class="hint-content">
         <div class="hint-header">
           <div class="hint-title">
-            {(this.isTouch || this.referenceDrawer) && (
+            {(this.isBelowLg || this.referenceDrawer) && (
               <ds-icon name={alertStateIcon(this.color)} size="md" aria-hidden="true" />
             )}
             <span>{this.label || <slot name="title" />}</span>
@@ -478,7 +478,7 @@ export class Hint implements DsComponentInterface, DsConfigObserver, DsBreakpoin
         >
           <ds-icon name={alertStateIcon(this.color)} aria-hidden="true" />
         </button>
-        {this.isTouch ? (
+        {this.isBelowLg ? (
           <ds-drawer
             ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
             closable={false}

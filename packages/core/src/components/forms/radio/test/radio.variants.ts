@@ -15,6 +15,7 @@ export const HOST_VARIANTS = [
   'tile-basic',
   'tile-hide-trigger',
   'tile-columns',
+  'tile-columns-md-lg',
   'tile-invalid',
   'tile-disabled',
   'tile-stack',

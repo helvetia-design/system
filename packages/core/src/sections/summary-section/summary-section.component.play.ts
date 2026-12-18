@@ -59,8 +59,8 @@ test.describe('structure', () => {
 })
 
 test.describe('layout', () => {
-  test('should stack the title above the box below 1024px', async ({ page }) => {
-    await page.setViewportSize({ width: 1023, height: 900 })
+  test('should stack the title above the box below md (768px)', async ({ page }) => {
+    await page.setViewportSize({ width: 767, height: 900 })
     await page.goto(URL)
     const cols = section(page, 'default').locator('.ds-col')
     await expect(cols.nth(1)).toBeVisible()
@@ -69,8 +69,8 @@ test.describe('layout', () => {
     expect(Math.abs(b.left - a.left)).toBeLessThanOrEqual(1)
   })
 
-  test('should place the title left of the box from 1024px at 1/3 and 1/2', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 900 })
+  test('should place the title left of the box once the grid reaches md at 1/3 and 1/2', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 })
     await page.goto(URL)
     const cols = section(page, 'default').locator('.ds-col')
     await expect(cols.nth(1)).toBeVisible()

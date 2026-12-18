@@ -37,7 +37,7 @@ import StyleDictionaryLogo from './assets/images/style-dictionary-logo.png'
       >
         <div className="text-align-right">
           <h2 className="ds-title text-xl mb-xs">Tokens</h2>
-          <span className="ds-text mobile:hidden">
+          <span className="ds-text until-md:hidden">
             Named values that store every visual design decision in one place.
           </span>
         </div>
@@ -48,14 +48,14 @@ import StyleDictionaryLogo from './assets/images/style-dictionary-logo.png'
       >
         <div className="text-align-right">
           <h2 className="ds-title text-xl mb-xs">CSS Utilities</h2>
-          <span className="ds-text mobile:hidden">Pre-built classes to style elements without writing custom CSS.</span>
+          <span className="ds-text until-md:hidden">Pre-built classes to style elements without writing custom CSS.</span>
         </div>
       </button>
     </div>
-    <div className="flex justify-content-center desktop:hidden mobile:hidden">
+    <div className="flex justify-content-center until-md:hidden lg:hidden">
       <img src={Logo} style={{ width: '100px' }} />
     </div>
-    <div className="flex justify-content-center touch:hidden">
+    <div className="flex justify-content-center until-lg:hidden">
       <img src={Logo} style={{ width: '180px' }} />
     </div>
     <div className="flex-1 flex flex-direction-column gap-base">
@@ -65,7 +65,7 @@ import StyleDictionaryLogo from './assets/images/style-dictionary-logo.png'
       >
         <div className="text-align-left">
           <h2 className="ds-title text-xl mb-xs">Foundations</h2>
-          <span className="ds-text mobile:hidden">Core visual principles that shape layouts and user experiences.</span>
+          <span className="ds-text until-md:hidden">Core visual principles that shape layouts and user experiences.</span>
         </div>
       </button>
       <button
@@ -74,7 +74,7 @@ import StyleDictionaryLogo from './assets/images/style-dictionary-logo.png'
       >
         <div className="text-align-left">
           <h2 className="ds-title text-xl mb-xs">Components</h2>
-          <span className="ds-text mobile:hidden">Over 50 accessible, framework-agnostic UI building blocks.</span>
+          <span className="ds-text until-md:hidden">Over 50 accessible, framework-agnostic UI building blocks.</span>
         </div>
       </button>
     </div>
@@ -383,7 +383,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
 
 <Unstyled>
   <div className="ds-grid is-multiline mt-lg" style={{ '--ds-column-gap': '.5rem', '--ds-row-gap': '1rem' }}>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://stenciljs.io/"
         target="_blank"
@@ -397,7 +397,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">Stencil.js</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://angular.io/"
         target="_blank"
@@ -439,7 +439,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">Angular</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://react.dev/"
         target="_blank"
@@ -460,7 +460,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">React</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         onClick={() => navigate({ title: 'CSS Utilities' })}
         className="ds-button is-secondary flex gap-base flex-direction-column w-full justify-content-center align-items-center p-base h-full "
@@ -485,7 +485,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">UnoCSS</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://playwright.dev/"
         target="_blank"
@@ -499,7 +499,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">Playwright</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://sass-lang.com/"
         target="_blank"
@@ -518,7 +518,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">Sass</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://www.typescriptlang.org/"
         target="_blank"
@@ -532,7 +532,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">TypeScript</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://turbo.build/"
         target="_blank"
@@ -549,7 +549,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">Turborepo</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://github.com/changesets/changesets"
         target="_blank"
@@ -603,7 +603,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">Changesets</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://amzn.github.io/style-dictionary/"
         target="_blank"
@@ -617,7 +617,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">Style Dictionary</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://storybook.js.org/"
         target="_blank"
@@ -672,7 +672,7 @@ Built with modern web standards and frameworks, the Helvetia Design System lever
         <div className="ds-tech-name">Storybook</div>
       </a>
     </div>
-    <div className="ds-col tablet:is-6 desktop:is-3">
+    <div className="ds-col is-6 @md:is-3">
       <a
         href="https://www.figma.com/"
         target="_blank"

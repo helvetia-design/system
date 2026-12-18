@@ -4,6 +4,7 @@ import { readFile } from 'fs/promises'
 import { resolve } from 'path'
 
 import { validateTypographyDeviceSize } from './validate-typography.js'
+import { validateFluid } from './validate-fluid.js'
 
 console.log(`
 \x1b[35m┃\x1b[0m
@@ -30,6 +31,14 @@ if (typographyViolations.length > 0) {
   for (const { tokenPath, fontSize } of typographyViolations) {
     console.error(`  - ${tokenPath}.fontSize: ${JSON.stringify(fontSize)}`)
   }
+  process.exit(1)
+}
+
+// CONTEXT.md "Fluid tokens": fluid min/max must match mobile/desktop, stay ≤ 2.5× (WCAG 1.4.4), snap to step.
+const fluidViolations = validateFluid(baseTokens)
+if (fluidViolations.length > 0) {
+  console.error('\x1b[31m✖ Invalid com.helvetia.fluid tokens:\x1b[0m')
+  for (const message of fluidViolations) console.error(`  - ${message}`)
   process.exit(1)
 }
 

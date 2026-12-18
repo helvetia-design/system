@@ -10,7 +10,7 @@ const meta: Meta<Args> = {
   ...withRender(
     () => `
 <div class="ds-container bg-purple-2 p-base">
-  <p>Default container — constrained to <code>--ds-alias-container-width-default</code> on desktop.</p>
+  <p>Page container (default) — content up to <code>--ds-alias-container-width-page</code> (1400px), gutter 16px to 64px.</p>
 </div>
     `,
   ),
@@ -27,26 +27,26 @@ const Story = StoryFactory<Args>(meta)
  */
 
 export const Basic = Story({})
-Basic.storyName = '🌍 Default'
+Basic.storyName = '🌍 Page'
 
-export const Fluid = Story({
+export const Narrow = Story({
   ...withRender(
     () => `
-<div class="ds-container is-fluid bg-purple-2 p-base">
-  <p>Fluid container — expands to <code>--ds-alias-container-width-fluid</code>.</p>
+<div class="ds-container is-narrow bg-purple-2 p-base">
+  <p>Narrow container — content up to <code>--ds-alias-container-width-narrow</code> (800px), gutter 16px to 48px.</p>
 </div>
     `,
   ),
 })
-Fluid.storyName = '🌍 Fluid'
+Narrow.storyName = '🌍 Narrow'
 
-export const Compact = Story({
+export const Full = Story({
   ...withRender(
     () => `
-<div class="ds-container is-compact bg-purple-2 p-base">
-  <p>Compact container — constrained to <code>--ds-alias-container-width-compact</code>.</p>
+<div class="ds-container is-full bg-purple-2 p-base">
+  <p>Full container — no maximum width, gutter 16px to 32px.</p>
 </div>
     `,
   ),
 })
-Compact.storyName = '🌍 Compact'
+Full.storyName = '🌍 Full'

@@ -226,7 +226,14 @@ export class Checkbox implements DsComponentInterface {
    */
   @Prop()
   @OneOf(CHECKBOX_GROUP_COLUMNS)
-  readonly colsTablet: CheckboxGroupColumns = 1
+  readonly colsMd?: CheckboxGroupColumns
+
+  /**
+   * @internal
+   */
+  @Prop()
+  @OneOf(CHECKBOX_GROUP_COLUMNS)
+  readonly colsLg?: CheckboxGroupColumns
 
   /**
    * @internal
@@ -391,7 +398,8 @@ export class Checkbox implements DsComponentInterface {
           'has-label-left': this.labelPosition === 'left',
           'has-label-top': this.labelPosition === 'top',
           [`has-cols-${this.cols}`]: this.tile && this.cols > 1,
-          [`has-cols-${this.colsTablet}-tablet`]: this.tile && this.colsTablet > 1,
+          [`has-cols-${this.colsMd ?? 1}-md`]: this.tile && (this.colsMd ?? 1) > 1,
+          [`has-cols-${this.colsLg}-lg`]: this.tile && (this.colsLg ?? 1) > 1,
           [`has-cols-${this.colsMobile}-mobile`]: this.tile && this.colsMobile > 1,
         }}
         onClick={this.handleClick}

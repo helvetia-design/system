@@ -56,7 +56,7 @@ dl.description-list {
   grid-template-columns: 1fr;
   row-gap: var(--_description-list-grid-row-gap);
 
-  @include tablet() {
+  @include from-md() {
     grid-template-columns: var(--_description-list-grid-term) var(--_description-list-grid-detail);
     column-gap: var(--_description-list-grid-column-gap);
   }
@@ -74,7 +74,7 @@ dl.description-list {
     color: var(--_description-list-detail-color);
     @include typography.apply(description-list-detail);
 
-    @include mobile() {
+    @include until-md() {
       &:not(:last-child) {
         margin-bottom: var(--_description-list-detail-mb);
       }

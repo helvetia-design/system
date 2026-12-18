@@ -1,4 +1,4 @@
-import { expectScreenshot, screenshot, test } from '@helvetia-design/playwright'
+import { expectScreenshot, fluidViewportTests, screenshot, test } from '@helvetia-design/playwright'
 import { TAG, VARIANTS } from './app-footer.variants'
 
 const image = screenshot(TAG)
@@ -13,3 +13,5 @@ VARIANTS.forEach(variant => {
     await expectScreenshot(el, image(variant))
   })
 })
+
+fluidViewportTests(VARIANTS, image)

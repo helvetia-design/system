@@ -34,7 +34,7 @@ removal in the next major.
 9. **Container queries:** card, carousel, grid, form layout switch on their own width.
    Navbar, hint, snackbar, pagination stay on viewport (JS breakpoint helper).
 10. **JS breakpoint helper** (`packages/core/src/utils/breakpoints`) reads values from token output, no own list.
-11. **Container:** `page` content max 1400, gutter 16→64 · `narrow` content max 800, gutter 16→48 ·
+11. **Container:** `page` content max 1400, gutter 16→96 · `narrow` content max 800, gutter 16→48 ·
     `full` no max, gutter 16→32 · modal stays 640. Names replace default/compact/fluid (old names
     deprecated aliases). App header/footer use the same gutter as their container.
 12. **Visual tests** at 360, 768, 1024, 1440 + a 200 % zoom check.
@@ -52,3 +52,20 @@ removal in the next major.
 - Which components use `tablet:`/`desktop:` prefixes today (full list).
 - Migration order and release slicing (how many minors).
 - Component tokens that switch per breakpoint today (shape, brand icon tile, logo, modal margin, popup padding): stay stepped at md/lg or go fluid.
+
+## Gate decisions
+
+Plan approved 2026-12-04 (`docs/plans/components/breakpoints-plan.md`), all recommendations:
+
+1. `Text.Size.MD` fluid 16→18 — the one exception to "text ≤ 18 px fixed".
+2. Ownership: token-engineer → `packages/tokens/src`, `scripts/figma-sync`; component-engineer → `packages/styles/src`, `packages/core/src/utils`.
+3. `md:` = container width in grid/form/carousel, viewport width in utility classes. Accepted.
+4. Add `xl:` prefix replacing `widescreen:`/`desktop-xl:`.
+5. Shape, logo, brand icon tile, modal margin, popup padding stay stepped at md/lg.
+6. Figma moves to two modes only in the next major.
+7. (S2, 2026-12-04) Component tokens that reference a fluid Device token go fluid (same endpoints as their old steps). Exception: the decision-5 list stays stepped — `Popup.Padding` gets its own stepped value matching `Popup.Closable.PaddingEnd`.
+8. (S3, 2026-12-04, orchestrator — confirm in PR) The 2.5× max/min rule (WCAG 1.4.4) applies to fluid **text** tokens only; container gutters 16→64 / 16→48 are space, not text.
+9. (S4, 2026-12-04) Checkbox/radio (+ groups) get `colsMd` / `colsLg`; `colsTablet` deprecated, maps to `colsMd`.
+10. (S4, 2026-12-04) Overrides decision 3: `md:`/`lg:`/`xl:` = viewport (utility classes, any viewport API); `@md:`/`@lg:`/`@xl:` = container width (grid `.ds-col`, form `.ds-form-col`, carousel `items-per-view`). Tailwind v4 convention; fixes "same prefix, two meanings". Unreleased, so plain rename.
+11. (2026-12-16) Overrides decision on xl: `xl` moves 1440 → 1600 (100em). Adobe Analytics (12 months, 6.3M PVs) shows 1200–1599 is one content cluster with the best conversion; 1600–1899 is a traffic gap, so the edge goes there. FluidMin/FluidMax stay 360/1440, Figma frames stay 360/1440, container `page` max stays 1400. Deprecated `desktop-xl`/`widescreen`/`desktopXl` keep their old 1440 edge. Unreleased, so plain value change.
+12. (2026-12-17) Page container gutter max 64 → 96 (fluid 16→96 over the 360–1440 ramp, step 4px). Narrow and full gutters unchanged. Unreleased, so plain value change.

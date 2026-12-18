@@ -10,10 +10,16 @@ export const mount = async (page: DsPage, content: string, testInfo: TestInfo) =
   const baseUrl = testInfo.project.use.baseURL
 
   if (baseUrl) {
-    await page.route(baseUrl + '**', route => {
+    // A RegExp, not a glob: Playwright globs only match a query string when the
+    // glob itself contains a `?`, and tests navigate to the mounted content with
+    // URL parameters (e.g. ?ds-grid).
+    const escapedBaseUrl = baseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    await page.route(new RegExp(`^${escapedBaseUrl}([/?#]|$)`), route => {
       const url = route.request().url()
-      // Match both http://localhost:4000/ and http://localhost:4000# (with or without trailing slash)
-      if (url === `${baseUrl}/` || url === `${baseUrl}/#` || url === `${baseUrl}#` || url === baseUrl) {
+      // Match the empty page with or without trailing slash, fragment or query
+      // (e.g. http://localhost:4000, …/, …/#, …?ds-grid#).
+      const plain = url.replace(/[?#].*$/, '')
+      if (plain === baseUrl || plain === `${baseUrl}/`) {
         /**
          * Intercepts the empty page request and returns the
          * HTML content that was passed in.
@@ -25,7 +31,7 @@ export const mount = async (page: DsPage, content: string, testInfo: TestInfo) =
         })
       } else {
         // Allow all other requests to pass through
-        route.continue()
+        route.fallback()
       }
     })
 

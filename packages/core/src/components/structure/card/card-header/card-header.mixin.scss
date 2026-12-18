@@ -23,7 +23,7 @@
   --tags-display: flex;
   --tags-mt: var(--ds-card-header-tags-margin-top);
 
-  @include tablet() {
+  @include from-md() {
     --buttons-wrap: nowrap;
     --tags-display: inline-flex;
     --tags-mt: 0;

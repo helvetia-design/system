@@ -466,7 +466,7 @@ describe('field migration.md', () => {
     }
   })
 
-  it('pairs each legacy size with its desktop column class per table row', () => {
+  it('pairs each legacy size with its @lg column class per table row', () => {
     const migration = readFileSync(join(SKILL_DIR, 'components/field/migration.md'), 'utf8')
 
     for (const [size, columns] of [
@@ -476,7 +476,7 @@ describe('field migration.md', () => {
       ['one-quarter', 3],
       ['three-quarters', 9],
     ] as const) {
-      expect(migration, size).toMatch(new RegExp(`size="${size}"[^\\n]*desktop:is-${columns}\\b`))
+      expect(migration, size).toMatch(new RegExp(`size="${size}"[^\\n]*@lg:is-${columns}\\b`))
     }
   })
 

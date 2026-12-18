@@ -9,4 +9,5 @@ export const VARIANTS = [
   'product-with-dots',
   'product-with-below-controls',
   'brand-icons',
+  'responsive-items-per-view',
 ] as const

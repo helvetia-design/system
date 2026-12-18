@@ -19,8 +19,8 @@ export const Examples = Story({
 })
 export const Responsive = Story({
   ...withRender(
-    () => `<p class="mobile:text-align-right">mobile right</p>
-<p class="tablet:text-align-right">tablet right</p>
-<p class="desktop:text-align-right">desktop right</p>`,
+    () => `<p class="until-md:text-align-right">right until md</p>
+<p class="md:text-align-right">right from md</p>
+<p class="lg:text-align-right">right from lg</p>`,
   ),
 })

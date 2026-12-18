@@ -121,7 +121,14 @@ export class Radio implements DsComponentInterface {
    */
   @Prop()
   @OneOf(RADIO_GROUP_COLUMNS)
-  readonly colsTablet: RadioGroupColumns = 1
+  readonly colsMd?: RadioGroupColumns
+
+  /**
+   * @internal
+   */
+  @Prop()
+  @OneOf(RADIO_GROUP_COLUMNS)
+  readonly colsLg?: RadioGroupColumns
 
   /**
    * If `true`, the element is not mutable, focusable, or even submitted with the form. The user can neither edit nor focus on the control, nor its form control descendants.
@@ -455,7 +462,8 @@ export class Radio implements DsComponentInterface {
           'has-label-left': this.labelPosition === 'left',
           'has-label-top': this.labelPosition === 'top',
           [`has-cols-${this.cols}`]: this.tile && this.cols > 1,
-          [`has-cols-${this.colsTablet}-tablet`]: this.tile && this.colsTablet > 1,
+          [`has-cols-${this.colsMd ?? 1}-md`]: this.tile && (this.colsMd ?? 1) > 1,
+          [`has-cols-${this.colsLg}-lg`]: this.tile && (this.colsLg ?? 1) > 1,
           [`has-cols-${this.colsMobile}-mobile`]: this.tile && this.colsMobile > 1,
         }}
         onClick={this.handleClick}

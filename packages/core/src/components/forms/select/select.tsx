@@ -85,7 +85,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
 
   private focused = false
   // Touch viewports (< 1024 px) open the options in a bottom ds-drawer instead of under the field (ADR 0041).
-  @State() isTouch = false
+  @State() isBelowLg = false
   @State() language: DsLanguage = defaultConfig.language
   @State() region: DsRegion = defaultConfig.region
   @State() slottedOptions: SelectOption[] = []
@@ -371,10 +371,10 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    const wasTouch = this.isTouch
-    this.isTouch = breakpoints.touch
+    const wasBelowLg = this.isBelowLg
+    this.isBelowLg = !breakpoints.lg
     // the options move between the page and a drawer: close them, the picker is rebuilt on the new node
-    if (wasTouch !== this.isTouch) {
+    if (wasBelowLg !== this.isBelowLg) {
       // the open drawer or list is about to be removed with focus inside it: put focus back on the trigger
       if (this.el.shadowRoot?.querySelector('.ss-main[aria-expanded="true"]')) this.refocusTriggerAfterSwap = true
       this.picker?.close()
@@ -467,7 +467,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
 
   // The picker drives open and close, the drawer follows it; Esc, backdrop and × end in handleDrawerDidDismiss.
   private handleOpenChange = (open: boolean) => {
-    if (!this.isTouch) return
+    if (!this.isBelowLg) return
     if (open) this.drawerEl?.present()
     else this.drawerEl?.dismiss()
   }
@@ -521,7 +521,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
 
     this.pickerPopupEl = this.popupEl
     this.picker = new SelectPickerController({
-      touch: this.isTouch,
+      touch: this.isBelowLg,
       onOpenChange: this.handleOpenChange,
       selectEl: this.selectEl,
       popupEl: this.popupEl,
@@ -621,7 +621,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
         id="popup"
         class={{
           'is-multiple': this.multiple,
-          'is-touch': this.isTouch,
+          'is-touch': this.isBelowLg,
         }}
         ref={el => (this.popupEl = el as HTMLDivElement)}
       >
@@ -657,7 +657,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
           ref={el => (this.selectEl = el as HTMLSelectElement)}
         />
         {/* Slim-select mounts its dropdown content here via contentLocation */}
-        {this.isTouch ? (
+        {this.isBelowLg ? (
           <ds-drawer
             ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
             closable

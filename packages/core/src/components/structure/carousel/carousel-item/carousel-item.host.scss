@@ -35,12 +35,20 @@
   outline: none;
   transition: box-shadow var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 
-  @include tablet {
-    flex-basis: var(--carousel-item-width-tablet, var(--carousel-item-width, auto));
+  // md/lg/xl follow the width of the carousel track.
+  @include container-md(ds-carousel) {
+    flex-basis: var(--carousel-item-width-md, var(--carousel-item-width, auto));
   }
 
-  @include desktop {
-    flex-basis: var(--carousel-item-width-desktop, var(--carousel-item-width-tablet, var(--carousel-item-width, auto)));
+  @include container-lg(ds-carousel) {
+    flex-basis: var(--carousel-item-width-lg, var(--carousel-item-width-md, var(--carousel-item-width, auto)));
+  }
+
+  @include container-xl(ds-carousel) {
+    flex-basis: var(
+      --carousel-item-width-xl,
+      var(--carousel-item-width-lg, var(--carousel-item-width-md, var(--carousel-item-width, auto)))
+    );
   }
 }
 

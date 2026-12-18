@@ -114,11 +114,18 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
   readonly colsMobile: CheckboxGroupColumns = 1
 
   /**
-   * Defines the column size for tablet and bigger like the grid.
+   * Defines the column size from the `md` breakpoint and bigger like the grid.
    */
   @Prop()
   @OneOf(CHECKBOX_GROUP_COLUMNS)
-  readonly colsTablet: CheckboxGroupColumns = 1
+  readonly colsMd?: CheckboxGroupColumns
+
+  /**
+   * Defines the column size from the `lg` breakpoint and bigger like the grid.
+   */
+  @Prop()
+  @OneOf(CHECKBOX_GROUP_COLUMNS)
+  readonly colsLg?: CheckboxGroupColumns
 
   /**
    * If `true` it acts as the main form control
@@ -482,7 +489,8 @@ export class CheckboxGroup implements DsComponentInterface, FieldInterface {
       checkbox.hideTrigger = this.hideTrigger
       checkbox.tileColor = (checkbox.getAttribute('tile-color') as CheckboxTileColor) ?? this.tileColor
       checkbox.cols = this.cols
-      checkbox.colsTablet = this.colsTablet
+      checkbox.colsMd = this.colsMd
+      checkbox.colsLg = this.colsLg
       checkbox.colsMobile = this.colsMobile
     })
   }

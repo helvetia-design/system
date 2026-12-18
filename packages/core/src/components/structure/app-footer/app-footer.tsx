@@ -1,6 +1,6 @@
-import { Component, Element, Event, EventEmitter, Method, Prop, State, h, Host } from '@stencil/core'
+import { Component, Element, Event, EventEmitter, Method, Prop, State, Watch, h, Host } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
-import { Logger, type LogInstance, OneOf, Type } from '@utils'
+import { Logger, type LogInstance, OneOf, Type, resolveContainer, warnDeprecatedContainer } from '@utils'
 import {
   DsComponentInterface,
   DsConfigObserver,
@@ -64,12 +64,18 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
   private slotObserver?: MutationObserver
 
   /**
-   * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.
+   * Sets the inner content container width. Accepts `'page'` (default), `'narrow'` or `'full'`.
    * Matches the `ds-container` sizing variants.
+   * The values `'default'`, `'compact'` and `'fluid'` are deprecated, use `'page'`, `'narrow'` and `'full'`. Removed in next major.
    */
   @Prop()
   @OneOf(APP_FOOTER_CONTAINERS)
   readonly container?: AppFooterContainer
+
+  @Watch('container')
+  containerChanged(value?: string) {
+    warnDeprecatedContainer(this.el, 'ds-app-footer', value)
+  }
 
   /**
    * If `true` the language selection will be hidden.
@@ -111,6 +117,10 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
    * LIFECYCLE
    * ─────────────────────────────────────────────────────
    */
+
+  componentWillLoad(): void {
+    warnDeprecatedContainer(this.el, 'ds-app-footer', this.container)
+  }
 
   connectedCallback() {
     this.syncSlots()
@@ -234,8 +244,7 @@ export class AppFooter implements DsComponentInterface, DsConfigObserver {
       <Host>
         <footer
           class={{
-            'is-fluid': this.container === 'fluid',
-            'is-compact': this.container === 'compact',
+            [`is-${resolveContainer(this.container)}`]: !!this.container,
           }}
         >
           <div id="top">

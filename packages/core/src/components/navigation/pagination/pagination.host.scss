@@ -15,7 +15,7 @@
  * @prop --pagination-dots-background: Background color of the ellipsis dots.
  * @prop --pagination-dots-radius: Border radius of the ellipsis dots.
  * @prop --pagination-dots-gap: Gap between the ellipsis dots.
- * @prop --pagination-ellipsis-width: Width of the ellipsis item from tablet up.
+ * @prop --pagination-ellipsis-width: Width of the ellipsis item from md up.
  * @prop --pagination-dots-marker-size: Width and height of a dot marker.
  * @prop --pagination-dots-min-width: Minimum width of the "x of y" counter badge.
  * @prop --pagination-dots-max-width: Maximum width of the "x of y" counter badge.
@@ -120,7 +120,7 @@
     color: var(--_pagination-ellipsis-color);
     @include typo.apply(pagination-ellipsis);
 
-    @include tablet {
+    @include from-md {
       width: var(--_pagination-ellipsis-width);
     }
   }

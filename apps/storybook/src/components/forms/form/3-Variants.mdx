@@ -46,7 +46,7 @@ Form fields with validation errors. The `is-invalid` class highlights fields wit
 
 <StoryHeading of={FormStories.NumericSizes}></StoryHeading>
 
-Demonstrates numeric grid column sizing: full width (12), half (6), third (4), and quarter (3) columns. Use responsive breakpoint prefixes like `tablet:is-6` to apply different sizes at different screen widths.
+Demonstrates numeric grid column sizing: full width (12), half (6), third (4), and quarter (3) columns. Use the prefixes `@md:`, `@lg:` and `@xl:`, like `@md:is-6`, to apply different sizes from 48em, 64em and 90em of the form's own width. A form that uses them becomes a size container and needs a definite width. The viewport-based `tablet:` and `desktop:` prefixes are deprecated.
 
 <CanvasWithCodePen of={FormStories.NumericSizes} sourceState="closed"/>
 
@@ -70,7 +70,7 @@ Uses semantic sizing classes (`is-full`, `is-half`, `is-one-third`, `is-one-quar
 
 <StoryHeading of={FormStories.ResponsiveThirds}></StoryHeading>
 
-Demonstrates multi-breakpoint responsive layouts where columns change width at different screen sizes (e.g., `tablet:is-6 desktop:is-4`). This enables adaptive layouts that look good on all devices.
+Demonstrates multi-breakpoint responsive layouts where columns change width at different screen sizes (e.g., `@md:is-6 @lg:is-4`). This enables adaptive layouts that look good on all devices.
 
 <CanvasWithCodePen of={FormStories.ResponsiveThirds} sourceState="closed"/>
 

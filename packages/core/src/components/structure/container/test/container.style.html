@@ -20,27 +20,38 @@
   </head>
   <body>
     <main>
-      <!-- Default -->
-      <section data-testid="default">
-        <span>Default</span>
+      <section data-testid="page">
+        <span>Page (default)</span>
         <div class="ds-container">
-          <p>Default container — constrained to <code>--ds-alias-container-width-default</code> on desktop.</p>
+          <p>Page container — max content width 1400px, gutter 16→64px.</p>
         </div>
       </section>
 
-      <!-- Fluid -->
-      <section data-testid="fluid">
-        <span>Fluid</span>
-        <div class="ds-container is-fluid">
-          <p>Fluid container — expands to <code>--ds-alias-container-width-fluid</code>.</p>
+      <section data-testid="narrow">
+        <span>Narrow</span>
+        <div class="ds-container is-narrow">
+          <p>Narrow container — max content width 800px, gutter 16→48px.</p>
         </div>
       </section>
 
-      <!-- Compact -->
+      <section data-testid="full">
+        <span>Full</span>
+        <div class="ds-container is-full">
+          <p>Full container — no max width, gutter 16→32px.</p>
+        </div>
+      </section>
+
       <section data-testid="compact">
-        <span>Compact</span>
+        <span>Compact (deprecated)</span>
         <div class="ds-container is-compact">
-          <p>Compact container — constrained to <code>--ds-alias-container-width-compact</code>.</p>
+          <p>Deprecated alias of <code>is-narrow</code>.</p>
+        </div>
+      </section>
+
+      <section data-testid="fluid">
+        <span>Fluid (deprecated)</span>
+        <div class="ds-container is-fluid">
+          <p>Deprecated alias of <code>is-full</code>.</p>
         </div>
       </section>
     </main>

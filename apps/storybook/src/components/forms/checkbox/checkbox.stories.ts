@@ -230,7 +230,7 @@ TileBasic.storyName = '🧩 Tile Basic'
 export const TileColumns = Story({
   ...withRender(
     () => `
-<ds-checkbox-group control label="Label" description="Description" tile tile-color="purple" cols="3" cols-tablet="2" value="2">
+<ds-checkbox-group control label="Label" description="Description" tile tile-color="purple" cols="3" cols-md="2" value="2">
   <ds-checkbox name="tile-columns" value="1">Value 1</ds-checkbox>
   <ds-checkbox name="tile-columns" value="2">Value 2</ds-checkbox>
   <ds-checkbox name="tile-columns" value="3">Value 3</ds-checkbox>

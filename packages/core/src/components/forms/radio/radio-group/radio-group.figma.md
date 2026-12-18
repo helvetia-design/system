@@ -99,7 +99,7 @@ props:
     figmaPropertyType: excluded # pass-down
   - name: '[cols]'
     figmaPropertyType: excluded
-    props: [cols, colsMobile, colsTablet]
+    props: [cols, colsMobile, colsMd, colsLg]
     note: 'numeric per breakpoint; designer sets tile widths in the wrap layout (gate Q6)'
   - name: '[excluded]'
     figmaPropertyType: excluded

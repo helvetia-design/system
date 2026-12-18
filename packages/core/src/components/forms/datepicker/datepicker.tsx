@@ -97,7 +97,7 @@ export class DsDatepicker
   @State() region: DsRegion = defaultConfig.region
   @State() isOpen = false
   // Touch viewports (< 1024 px) open the calendar in a bottom ds-drawer instead of the anchored popup (ADR 0041).
-  @State() isTouch = false
+  @State() isBelowLg = false
   @State() hasInvalidTextSlotContent = false
 
   // The native input's display text (e.g. `"01.01.200_"` mid-edit). Deliberately its own state rather
@@ -115,7 +115,7 @@ export class DsDatepicker
   @Watch('isOpen')
   protected isOpenChanged(open: boolean) {
     if (open) {
-      if (this.isTouch) {
+      if (this.isBelowLg) {
         this.drawerEl?.present()
       } else {
         this.focusHandler.enable({ target: this.popupHostEl, restoreElement: this.triggerEl ?? null })
@@ -123,7 +123,7 @@ export class DsDatepicker
       this.datePicker?.open()
     } else {
       this.datePicker?.close()
-      if (this.isTouch) {
+      if (this.isBelowLg) {
         this.drawerEl?.dismiss()
       } else {
         this.focusHandler.disable()
@@ -507,7 +507,7 @@ export class DsDatepicker
 
     // Close popup on outside-click using composedPath for shadow-DOM awareness.
     // On touch the drawer owns backdrop and close-button dismissal (handleDrawerDidDismiss).
-    if (this.isOpen && !this.isTouch) {
+    if (this.isOpen && !this.isBelowLg) {
       const path = ev.composedPath() as EventTarget[]
       const insideCalendar = path.includes(this.popupHostEl ?? this.el)
       if (!insideCalendar) {
@@ -520,14 +520,14 @@ export class DsDatepicker
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    const wasTouch = this.isTouch
-    this.isTouch = breakpoints.touch
+    const wasBelowLg = this.isBelowLg
+    this.isBelowLg = !breakpoints.lg
     // the popup moves between the page and a drawer: close it, the picker is rebuilt on the new host
-    if (wasTouch !== this.isTouch) {
+    if (wasBelowLg !== this.isBelowLg) {
       if (this.isOpen) {
         // the open drawer or popup is about to be removed with focus inside it: put focus back on the trigger
         this.refocusTriggerAfterSwap = true
-        if (wasTouch) this.drawerEl?.dismiss()
+        if (wasBelowLg) this.drawerEl?.dismiss()
       }
       this.isOpen = false
     }
@@ -825,7 +825,7 @@ export class DsDatepicker
             {/* Calendar popup host                      */}
             {/* ---------------------------------------- */}
             {!this.freeSolo &&
-              (this.isTouch ? (
+              (this.isBelowLg ? (
                 <ds-drawer
                   ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
                   closable

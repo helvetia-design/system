@@ -1,7 +1,7 @@
-import { Component, Element, h, Host, Prop } from '@stencil/core'
+import { Component, Element, h, Host, Prop, Watch } from '@stencil/core'
 import { HTMLStencilElement } from '@stencil/core/internal'
 import { DsComponentInterface } from '@global'
-import { Logger, type LogInstance, OneOf } from '@utils'
+import { Logger, type LogInstance, OneOf, resolveContainer, warnDeprecatedContainer } from '@utils'
 import { SHEET_CONTAINER_SIZES, SheetContainerSize } from './sheet.interfaces'
 
 /**
@@ -32,12 +32,27 @@ export class Sheet implements DsComponentInterface {
    */
 
   /**
-   * Defines the content width of the sheet. Leave unset for the default width,
-   * or use `'fluid'` for full width, or `'compact'` for a narrow layout.
+   * Defines the content width of the sheet. Leave unset or use `'page'` for the default width,
+   * `'full'` for full width, or `'narrow'` for a narrow layout.
+   * The values `'fluid'` and `'compact'` are deprecated, use `'full'` and `'narrow'`. Removed in next major.
    */
   @Prop()
   @OneOf(SHEET_CONTAINER_SIZES)
   readonly containerSize?: SheetContainerSize
+
+  @Watch('containerSize')
+  containerSizeChanged(value?: string) {
+    warnDeprecatedContainer(this.el, 'ds-sheet', value)
+  }
+
+  /**
+   * LIFECYCLE
+   * ─────────────────────────────────────────────────────
+   */
+
+  componentWillLoad(): void {
+    warnDeprecatedContainer(this.el, 'ds-sheet', this.containerSize)
+  }
 
   /**
    * RENDER
@@ -45,16 +60,12 @@ export class Sheet implements DsComponentInterface {
    */
 
   render() {
-    const isFluid = this.containerSize === 'fluid'
-    const isCompact = this.containerSize === 'compact'
-
     return (
       <Host>
         <div
           class={{
             'ds-container': true,
-            'is-fluid': isFluid,
-            'is-compact': isCompact,
+            [`is-${resolveContainer(this.containerSize)}`]: !!this.containerSize,
           }}
         >
           <slot />

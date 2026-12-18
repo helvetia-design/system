@@ -36,6 +36,25 @@ import { ROOT_DOC_CONFIG, getRootTabs } from './root.doc-config'
 - Each of these props has a matching `ds*Change` event (`dsBrandChange`, `dsRegionChange`, `dsLanguageChange`, `dsAllowedLanguagesChange`, `dsFallbackLanguageChange`, `dsAnimatedChange`) emitted whenever the value changes in the shared config — whether that change came from `ds-root`'s own props or from elsewhere in the app.
 - Changing a prop at runtime (e.g. `document.querySelector('ds-root').language = 'it'`) updates the config immediately, no reload needed.
 
+## Debugging the layout grid
+
+Every `ds-root` ships a layout grid overlay for development. It draws the default page
+container with its 12 columns, gutters and fluid side margins over the running app, plus a
+badge in the bottom-left corner showing the current breakpoint and viewport width — so you can
+check that a page lines up with the design grid.
+
+- Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd> to toggle it. The same
+  shortcut turns it off again — useful to know if you ever hit it by accident.
+- Or open the page with `?ds-grid` in the URL to turn it on.
+- The state is kept per browser tab (`sessionStorage`), so it survives reloads but not a new
+  tab.
+
+The overlay is purely visual: it never captures clicks or keyboard focus and is invisible to
+assistive technology. Below the `md` breakpoint it shows the single stacked content column
+instead of 12.
+
+<Code noPreview code={'https://your-app.example/page?ds-grid'} />
+
 ## Legacy alias
 
 `ds-app` is a deprecated compatibility alias of `ds-root`. Existing markup keeps working; new code should use `ds-root`.

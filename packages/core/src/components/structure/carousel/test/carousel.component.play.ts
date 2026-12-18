@@ -492,14 +492,14 @@ test.describe('tile variant — keyboard selection', () => {
 test.describe('tile variant — itemsPerView string', () => {
   test('sets per-breakpoint item widths and updates on change', async ({ page }) => {
     await page.mount(`
-      <ds-carousel variant="tile" items-per-view="1 tablet:2 desktop:3">
+      <ds-carousel variant="tile" items-per-view="1 @md:2 @lg:3">
         <ds-carousel-item name="p1">Item 1</ds-carousel-item>
         <ds-carousel-item name="p2">Item 2</ds-carousel-item>
       </ds-carousel>
     `)
     const item = page.locator('ds-carousel-item').first()
     const vars = () =>
-      item.evaluate(el => ['', '-tablet', '-desktop'].map(s => el.style.getPropertyValue(`--carousel-item-width${s}`)))
+      item.evaluate(el => ['', '-md', '-lg'].map(s => el.style.getPropertyValue(`--carousel-item-width${s}`)))
     expect(await vars()).toEqual(['calc(100% / 1)', 'calc(100% / 2)', 'calc(100% / 3)'])
 
     await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.itemsPerView = 2))
@@ -690,6 +690,81 @@ test.describe('image variant — alt text', () => {
     await expect(page.locator('ds-carousel-item img')).toHaveCount(0)
     await page.waitForChanges()
     expect(warnings).toHaveLength(0)
+  })
+})
+
+// S11 — @md:/@lg:/@xl: follow the carousel's container width
+test.describe('tile variant — container queries', () => {
+  test.use({ viewport: { width: 1440, height: 800 } })
+
+  const tileWidth = async (page: any, containerWidth: number, itemsPerView: string) => {
+    await page.mount(`
+      <div style="width:${containerWidth}px">
+        <ds-carousel variant="tile" items-per-view="${itemsPerView}" style="--ds-carousel-gap:0px">
+          <ds-carousel-item name="p1">1</ds-carousel-item><ds-carousel-item name="p2">2</ds-carousel-item>
+          <ds-carousel-item name="p3">3</ds-carousel-item><ds-carousel-item name="p4">4</ds-carousel-item>
+        </ds-carousel>
+      </div>`)
+    await settle(page)
+    const ratio = await page
+      .locator('ds-carousel-item')
+      .first()
+      .evaluate((el: Element) => {
+        const track = el.parentElement!.shadowRoot!.querySelector('.carousel-track')!
+        return track.clientWidth / el.getBoundingClientRect().width
+      })
+    return Math.round(ratio * 100) / 100
+  }
+
+  for (const [w, n] of [
+    [600, 1],
+    [900, 2],
+    [1200, 3],
+  ] as const) {
+    test(`items-per-view="1 @md:2 @lg:3" shows ${n} item(s) at container ${w}px`, async ({ page }) => {
+      const shown = await tileWidth(page, w, '1 @md:2 @lg:3')
+      expect(shown).toBeGreaterThan(n - 0.2)
+      expect(shown).toBeLessThan(n + 0.4)
+    })
+  }
+
+  test('bare "md:" is ignored and warns once pointing to "@md:"', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', m => m.type() === 'warning' && warnings.push(m.text()))
+    expect(await tileWidth(page, 900, '1 md:2')).toBeLessThan(1.2)
+    expect(warnings.filter(w => w.includes('@md:'))).toHaveLength(1)
+  })
+
+  test('a removed viewport prefix such as "tablet:" is ignored and warns once pointing to "@md:"', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', m => m.type() === 'warning' && warnings.push(m.text()))
+    expect(await tileWidth(page, 900, '1 tablet:2')).toBeLessThan(1.2)
+    expect(warnings.filter(w => w.includes('"tablet:"') && w.includes('@md:'))).toHaveLength(1)
+  })
+
+  test('changing items-per-view from "@md:3" to "2" clears stale container vars', async ({ page }) => {
+    await page.mount(`
+      <ds-carousel variant="tile" items-per-view="@md:3">
+        <ds-carousel-item name="p1">1</ds-carousel-item>
+      </ds-carousel>`)
+    const item = page.locator('ds-carousel-item').first()
+    const md = () => item.evaluate(el => el.style.getPropertyValue('--carousel-item-width-md'))
+    expect(await md()).toBe('calc(100% / 3)')
+    await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.itemsPerView = 2))
+    await page.waitForChanges()
+    expect(await md()).toBe('')
+  })
+})
+
+// S12 — 1.4.10 reflow
+test.describe('carousel reflow at 320px', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  test('carousel page has no horizontal overflow', async ({ page }) => {
+    await page.goto('/components/structure/carousel/test/carousel.visual.html')
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true)
   })
 })
 

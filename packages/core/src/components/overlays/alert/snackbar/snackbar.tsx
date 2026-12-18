@@ -65,7 +65,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
 
   @Element() el!: HTMLStencilElement
 
-  @State() isMobile = dsBreakpoints.isMobile
+  @State() isBelowMd = !dsBreakpoints.isMd
   @State() mobileOpenState = false
   @State() didLoad = false
   @State() language: DsLanguage = defaultConfig.language
@@ -235,7 +235,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    this.isMobile = breakpoints.mobile
+    this.isBelowMd = !breakpoints.md
   }
 
   /**
@@ -301,8 +301,8 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
           [`is-ready`]: this.didLoad,
           [`is-visible`]: this.visible,
           [`is-closable`]: this.closable,
-          [`is-mobile-open`]: this.isMobile && this.mobileOpenState,
-          [`is-mobile-closed`]: this.isMobile && !this.mobileOpenState,
+          [`is-mobile-open`]: this.isBelowMd && this.mobileOpenState,
+          [`is-mobile-closed`]: this.isBelowMd && !this.mobileOpenState,
           [`is-${this.color}`]: hasValue(this.color),
         }}
         {...pauseHandlers(this.el, this.pause, this.resume)}
@@ -310,7 +310,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
         {/* --------------------------------------*/}
         {/* Mobile                                */}
         {/* --------------------------------------*/}
-        {this.isMobile && !this.mobileOpenState && (
+        {this.isBelowMd && !this.mobileOpenState && (
           <button
             id="mobile-button"
             type="button"

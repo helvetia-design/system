@@ -20,7 +20,7 @@ export function extractClasses(css) {
   for (const selector of selectors(css)) {
     for (const match of selector.matchAll(/\.((?:\\.|[\w-])+)/g)) {
       const name = match[1].replace(/\\(.)/g, '$1')
-      if (/^-?[A-Za-z_]/.test(name)) classes.add(name)
+      if (/^(-?[A-Za-z_]|@)/.test(name)) classes.add(name)
     }
   }
   return [...classes].sort()

@@ -202,24 +202,22 @@ export const Stretch = Story({
 })
 export const Responsive = Story({
   ...withRender(
-    () => `<div class="ds-grid is-mobile">
-    <div class="ds-col mobile:is-three-quarters tablet:is-two-thirds desktop:is-half widescreen:is-one-third fullhd:is-one-quarter">
+    () => `<div class="ds-grid is-multiline">
+    <div class="ds-col is-12 @md:is-6 @lg:is-4 @xl:is-3">
       <div class="bg-red p-sm radius">
-        is-three-quarters-mobile<br>
-        is-two-thirds-tablet<br>
-        is-half-desktop<br>
-        is-one-third-widescreen<br>
-        is-one-quarter-fullhd
+        @md:is-6<br>
+        @lg:is-4<br>
+        @xl:is-3
       </div>
     </div>
-    <div class="ds-col">
-      <div class="bg-red p-sm radius">auto</div>
+    <div class="ds-col is-12 @md:is-6 @lg:is-4 @xl:is-3">
+      <div class="bg-red p-sm radius">same</div>
     </div>
-    <div class="ds-col">
-      <div class="bg-red p-sm radius">auto</div>
+    <div class="ds-col is-12 @md:is-12 @lg:is-4 @xl:is-3">
+      <div class="bg-red p-sm radius">same</div>
     </div>
-    <div class="ds-col">
-      <div class="bg-red p-sm radius">auto</div>
+    <div class="ds-col is-12 @md:is-12 @lg:is-12 @xl:is-3">
+      <div class="bg-red p-sm radius">same</div>
     </div>
   </div>`,
   ),

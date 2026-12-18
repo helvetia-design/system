@@ -161,8 +161,8 @@
     grid-area: action;
     align-self: center;
 
-    // mobile: the action and the close button share the row 50/50; tablet up they fit their content
-    @include mobile {
+    // mobile: the action and the close button share the row 50/50; md up they fit their content
+    @include until-md {
       ds-button,
       ds-close {
         flex: 1 1 0;

@@ -1,3 +1,4 @@
+import { ROOT_FONT_SIZE_PX } from './constants.js'
 import { tokenNameToCssVar } from './css-naming.js'
 
 /**
@@ -361,6 +362,50 @@ export const responsiveDimensionValueToCss = (value: unknown): ResponsiveDimensi
   const cssDesktop = dimensionValueToCss(desktop)
   if (cssMobile === null || cssTablet === null || cssDesktop === null) return null
   return { mobile: cssMobile, tablet: cssTablet, desktop: cssDesktop }
+}
+
+export { ROOT_FONT_SIZE_PX }
+
+/** A px or rem literal in px, or null for any other unit. */
+export const toPx = (value: number, unit: unknown): number | null =>
+  unit === 'px' ? value : unit === 'rem' ? value * ROOT_FONT_SIZE_PX : null
+
+// The $extensions key of a fluid dimension token (see CONTEXT.md "Fluid tokens"). `$value` stays
+// min, so DTCG tools that ignore the extension degrade to it.
+export const FLUID_EXTENSION_KEY = 'com.helvetia.fluid'
+
+/** Shape of `$extensions["com.helvetia.fluid"]`; min/max are `{references}` to px/rem tokens. */
+export interface FluidExtension {
+  min: unknown
+  max: unknown
+  step: { value: number; unit: string }
+}
+
+export interface FluidRange {
+  min: number
+  max: number
+}
+
+// 4 decimals keeps the clamp exact to well under 1px at any viewport, without float noise.
+const toCssNumber = (n: number) => `${Number(n.toFixed(4))}`
+
+/**
+ * Linear `clamp()` from `minPx` at viewport `range.min` to `maxPx` at `range.max` (all px, root
+ * font size `ROOT_FONT_SIZE_PX`). rem + vw, never px, so text zoom still scales (WCAG 1.4.4). `rounded` snaps the result to
+ * `step`; it is only safe behind `@supports (width: round(1px, 1px))` — an invalid `round()` in a
+ * custom property is not dropped at parse time, so it can't fall back on its own.
+ */
+export const fluidValueToCss = (
+  minPx: number,
+  maxPx: number,
+  range: FluidRange,
+  step: FluidExtension['step'],
+): { clamp: string; rounded: string } => {
+  const slope = (maxPx - minPx) / (range.max - range.min)
+  const intercept = minPx - slope * range.min
+  const rem = (px: number) => `${toCssNumber(px / ROOT_FONT_SIZE_PX)}rem`
+  const clamp = `clamp(${rem(minPx)}, ${rem(intercept)} + ${toCssNumber(slope * 100)}vw, ${rem(maxPx)})`
+  return { clamp, rounded: `round(${clamp}, ${step.value}${step.unit})` }
 }
 
 export const REDUCED_MOTION_EXTENSION_KEY = 'com.helvetia.reducedMotion'

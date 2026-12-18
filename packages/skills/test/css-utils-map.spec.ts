@@ -12,7 +12,7 @@ type CssUtilsMap = {
     renamed: Record<string, string>
     lost: string[]
     unchanged: string[]
-    identical: Group[]
+    container: { variants: Record<string, string>; bases: string[] }
     unsupported: Group[]
   }
   structure: Record<string, string>
@@ -144,11 +144,12 @@ describe('css-utils-map.json', () => {
     }
   })
 
-  it('lists only real tokens under identical and unsupported', () => {
-    for (const { variants, bases } of map.variants.identical) {
-      for (const token of variants.flatMap(v => bases.map(b => `${v}:${b}`))) {
-        expect(baloise, token).toContain(token)
-        expect(helvetia.has(token), token).toBe(true)
+  it('lists only real tokens under container and unsupported', () => {
+    for (const [from, to] of Object.entries(map.variants.container.variants)) {
+      for (const base of map.variants.container.bases) {
+        expect(baloise, `${from}:${base}`).toContain(`${from}:${base}`)
+        expect(helvetia.has(`${from}:${base}`), `${from}:${base}`).toBe(false)
+        expect(helvetia.has(`${to}:${base}`), `${to}:${base}`).toBe(true)
       }
     }
     for (const { variants, bases } of map.variants.unsupported) {
@@ -160,7 +161,8 @@ describe('css-utils-map.json', () => {
   })
 
   it('leaves every class that Helvetia ships with the same name unchanged', () => {
-    const changed = baloise.filter(name => helvetia.has(name) && mapToken(name, index) !== null)
+    const renamed = (name: string) => Object.hasOwn(map.variants.renamed, name.split(':')[0])
+    const changed = baloise.filter(name => helvetia.has(name) && !renamed(name) && mapToken(name, index) !== null)
     expect(changed).toEqual([])
   })
 
@@ -176,9 +178,10 @@ describe('css-utils-map.json', () => {
 
   it('lists every structure modifier the Helvetia counterpart lacks, and only those', () => {
     const counterpart = new Set(helvetiaCss.flatMap(css => extractModifiers(css, Object.values(structures))))
+    // A modifier the scan moves on its own, such as `tablet:is-half` to `@md:is-half`, is no pair.
     const missing = baloiseModifiers.filter(pair => {
       const [structure, modifier] = pair.split(' ')
-      return !counterpart.has(`${structures[structure]} ${modifier}`)
+      return !counterpart.has(`${structures[structure]} ${modifier}`) && mapToken(modifier, index) === null
     })
     expect([...structureLost].sort()).toEqual(missing.sort())
   })

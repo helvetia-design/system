@@ -17,52 +17,24 @@ export class DsBreakpointsUtil {
   }
 
   /**
-   * Is true when mobile breakpoint is active
+   * Is true when viewport is at least md (768px)
    */
-  public get isMobile(): boolean {
-    return this.includes('mobile')
+  public get isMd(): boolean {
+    return this.includes('md')
   }
 
   /**
-   * Is true when tablet breakpoint is active
+   * Is true when viewport is at least lg (1024px)
    */
-  public get isTablet(): boolean {
-    return this.includes('tablet')
+  public get isLg(): boolean {
+    return this.includes('lg')
   }
 
   /**
-   * Is true when mobile or tablet breakpoint is active
+   * Is true when viewport is at least xl (1600px)
    */
-  public get isTouch(): boolean {
-    return this.includes('touch')
-  }
-
-  /**
-   * Is true when desktop, desktopLg, desktopXl or desktop2Xl breakpoint is active
-   */
-  public get isDesktop(): boolean {
-    return this.includes('desktop')
-  }
-
-  /**
-   * Is true when desktopLg breakpoint is active
-   */
-  public get isDesktopLg(): boolean {
-    return this.includes('desktopLg')
-  }
-
-  /**
-   * Is true when desktopXl breakpoint is active
-   */
-  public get isDesktopXl(): boolean {
-    return this.includes('desktopXl')
-  }
-
-  /**
-   * Is true when desktop2Xl breakpoint is active
-   */
-  public get isDesktop2Xl(): boolean {
-    return this.includes('desktop2Xl')
+  public get isXl(): boolean {
+    return this.includes('xl')
   }
 
   /**
@@ -83,7 +55,6 @@ export class DsBreakpointsUtil {
     if (this.win) {
       this.breakpoints = (Object.keys(BREAKPOINTS_MAP) as DsBreakpoint[]).filter(p => BREAKPOINTS_MAP[p](this.win))
       this.win.DesignSystem.breakpoints = this.breakpoints
-      this.win.DesignSystem.platforms = this.breakpoints
     }
     return this.breakpoints
   }
@@ -94,13 +65,9 @@ export class DsBreakpointsUtil {
    */
   public toObject(): DsBreakpoints {
     return {
-      mobile: this.breakpoints.includes('mobile'),
-      tablet: this.breakpoints.includes('tablet'),
-      touch: this.breakpoints.includes('touch'),
-      desktop: this.breakpoints.includes('desktop'),
-      desktopLg: this.breakpoints.includes('desktopLg'),
-      desktopXl: this.breakpoints.includes('desktopXl'),
-      desktop2Xl: this.breakpoints.includes('desktop2Xl'),
+      md: this.breakpoints.includes('md'),
+      lg: this.breakpoints.includes('lg'),
+      xl: this.breakpoints.includes('xl'),
     }
   }
 }

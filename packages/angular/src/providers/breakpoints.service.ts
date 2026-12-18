@@ -5,23 +5,15 @@ import { DsTokenBreakpointSubject, DsTokenBreakpoints } from '../utils/token'
 @Injectable({ providedIn: 'root' })
 export class DsBreakpointsService implements DsBreakpointObserver, OnDestroy {
   private readonly _state = signal<DsBreakpoints>({
-    mobile: false,
-    tablet: false,
-    touch: false,
-    desktop: false,
-    desktopLg: false,
-    desktopXl: false,
-    desktop2Xl: false,
+    md: false,
+    lg: false,
+    xl: false,
   })
 
   readonly state = computed(() => this._state())
-  readonly mobile = computed(() => this._state().mobile)
-  readonly tablet = computed(() => this._state().tablet)
-  readonly touch = computed(() => this._state().touch)
-  readonly desktop = computed(() => this._state().desktop)
-  readonly desktopLg = computed(() => this._state().desktopLg)
-  readonly desktopXl = computed(() => this._state().desktopXl)
-  readonly desktop2Xl = computed(() => this._state().desktop2Xl)
+  readonly md = computed(() => this._state().md)
+  readonly lg = computed(() => this._state().lg)
+  readonly xl = computed(() => this._state().xl)
 
   constructor(
     @Inject(DsTokenBreakpoints) private breakpoints: DsBreakpointsUtil,

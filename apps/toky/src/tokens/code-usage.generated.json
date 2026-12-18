@@ -1022,23 +1022,11 @@
     "count": 0,
     "locations": []
   },
-  "🌐 Global.📏 Dimension.Breakpoint.1": {
-    "count": 0,
-    "locations": []
-  },
   "🌐 Global.📏 Dimension.Breakpoint.2": {
     "count": 0,
     "locations": []
   },
-  "🌐 Global.📏 Dimension.Breakpoint.3": {
-    "count": 0,
-    "locations": []
-  },
   "🌐 Global.📏 Dimension.Breakpoint.4": {
-    "count": 0,
-    "locations": []
-  },
-  "🌐 Global.📏 Dimension.Breakpoint.5": {
     "count": 0,
     "locations": []
   },
@@ -4811,26 +4799,6 @@
     "locations": []
   },
   "🔗 Alias.🎬 Action.Warning.Text.Hover": {
-    "count": 0,
-    "locations": []
-  },
-  "🔗 Alias.📐 Breakpoint.Desktop": {
-    "count": 0,
-    "locations": []
-  },
-  "🔗 Alias.📐 Breakpoint.Desktop2XL": {
-    "count": 0,
-    "locations": []
-  },
-  "🔗 Alias.📐 Breakpoint.DesktopLG": {
-    "count": 0,
-    "locations": []
-  },
-  "🔗 Alias.📐 Breakpoint.DesktopXL": {
-    "count": 0,
-    "locations": []
-  },
-  "🔗 Alias.📐 Breakpoint.Tablet": {
     "count": 0,
     "locations": []
   },

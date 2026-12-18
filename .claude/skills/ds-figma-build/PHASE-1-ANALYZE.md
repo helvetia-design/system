@@ -194,26 +194,28 @@ the measurements triage (6) are presented **once for the whole family** (`conven
      and ask the user to pick an existing token or explicitly accept a one-off hardcoded value —
      never silently build it with an assumed or Figma-default value.
    - 5a. **Detect responsive (device-mode) bindings.** Scan `<name>.host.scss` for breakpoint
-     mixins — `@include mobile`, `tablet`, `desktop`, `touch`, `from(...)`, `until(...)`,
-     `between(...)`, `desktop-only`, etc. (the full set lives in
+     mixins — `@include from-md`, `from-lg`, `from-xl`, `until-*`, `md-only`, `lg-only`,
+     `container-*` (the full set lives in
      `packages/styles/src/scss/mixins/breakpoint.mixin.scss`). For each one found, check whether it
      reassigns a custom property (`--mod-*`, `--_*`, or a bare `--ds-*`) that is **also set to a
      different `--ds-*` token outside the block** (its unconditional/base value, or another
-     breakpoint's value) — e.g. `logo.host.scss`'s `:host { @include vars.local(logo-height,
-var(--ds-logo-size-base-mobile)); @include desktop { --mod-logo-height:
-var(--ds-logo-size-base-desktop); } }`. **Only flag this when the token genuinely differs
+     breakpoint's value) — e.g. `:host { @include vars.local(x-gap, var(--ds-x-gap-sm)); @include from-lg {
+--mod-x-gap: var(--ds-x-gap-lg); } }`. A Device token that switches by itself (like
+     `--ds-logo-size-base`, which has `-mobile`/`-tablet`/`-desktop` steps) is a responsive binding
+     too, with no mixin in the component. **Only flag this when the token genuinely differs
      across the breakpoint** — a breakpoint block that doesn't touch a `--ds-*`-bound value (pure
      layout: grid columns, flex direction, etc.) is not a responsiveness case, skip it. This check
      applies to **any** property kind, not just size — width, height, padding, gap, radius, color,
      whatever the breakpoint actually overrides.
-     - **Only `mobile`/`tablet`/`desktop` map onto real Figma modes** — the `Design Responsive
-Tokens` collection has exactly those three. Any other mixin (`desktop-lg`, `desktop-xl`,
-       `touch`, `from`/`until`/`between` at an arbitrary breakpoint, etc.) is a **hard stop**, same
+     - **Only three code ranges map onto real Figma modes** — the `Design Responsive Tokens`
+       collection has exactly the modes Mobile (base, below md), Tablet (`from-md`) and Desktop
+       (`from-lg`). Any other mixin (`from-xl`, `md-only`, `lg-only`, `container-*`, etc.) is a
+       **hard stop**, same
        as a missing token above: report it and ask the user to collapse it into the nearest of the
        3 modes, accept a static value for that breakpoint, or extend the Figma collection with a
        4th mode — never guess or silently collapse it yourself.
-     - If code only overrides one breakpoint (e.g. `logo.host.scss` only has `@include desktop` —
-       no `@include tablet`), the token for the mode that was never explicitly overridden falls
+     - If code only overrides one breakpoint (e.g. only `@include from-lg`,
+       no `@include from-md`), the token for the mode that was never explicitly overridden falls
        through to the next-lower breakpoint's real value (here, Tablet uses the same token as
        Mobile) — record it as such, matching actual rendered behavior; don't invent a distinct
        Tablet-specific token that doesn't exist in code.

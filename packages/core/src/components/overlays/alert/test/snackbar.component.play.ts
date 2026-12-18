@@ -304,6 +304,22 @@ test.describe('live region', () => {
   })
 })
 
+// S13 — collapsed (mobile) layout flips at md (768px)
+test.describe('breakpoint', () => {
+  for (const [width, collapsed] of [
+    [767, true],
+    [768, false],
+  ] as const) {
+    test(`should ${collapsed ? '' : 'not '}render the collapsed button at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.mount(`<ds-snackbar heading="My Snackbar">Content</ds-snackbar>`)
+
+      const button = page.getByRole('button', { name: 'My Snackbar' })
+      await (collapsed ? expect(button).toBeVisible() : expect(button).toHaveCount(0))
+    })
+  }
+})
+
 test.describe('mobile expand', () => {
   test('should not render the collapsed button on desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })

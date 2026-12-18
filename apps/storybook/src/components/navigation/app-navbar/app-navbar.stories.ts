@@ -50,7 +50,7 @@ Basic.storyName = '🧩 Basic'
 export const BasicMobile = Story({
   globals: {
     viewport: {
-      value: 'small',
+      value: 'sm',
     },
   },
   ...withRender(

@@ -226,14 +226,14 @@ All components must follow a **mobile-first** approach: define styles for mobile
   font-size: var(--ds-alias-text-size-sm);
 }
 
-// Then enhance for tablet (≥ tablet breakpoint)
-@include media('>tablet') {
+// Then enhance from md (≥ 768px)
+@include from-md {
   padding: var(--ds-alias-space-md);
   font-size: var(--ds-alias-text-size-base);
 }
 
-// Further enhance for desktop (≥ desktop breakpoint)
-@include media('>desktop') {
+// Further enhance from lg (≥ 1024px)
+@include from-lg {
   padding: var(--ds-alias-space-lg);
 }
 ```
@@ -247,9 +247,12 @@ All components must follow a **mobile-first** approach: define styles for mobile
 
 Use the design system breakpoint tokens from `packages/tokens`:
 
-- `--ds-alias-breakpoint-mobile` (default, no media query needed)
-- `--ds-alias-breakpoint-tablet` (≥ 960px)
-- `--ds-alias-breakpoint-desktop` (≥ 1440px)
+- `sm` (default from 0, no media query needed)
+- `--ds-alias-breakpoint-md` (≥ 768px)
+- `--ds-alias-breakpoint-lg` (≥ 1024px)
+- `--ds-alias-breakpoint-xl` (≥ 1600px)
+
+In SCSS, use the `from-md`/`from-lg`/`from-xl`, `until-*` and `container-*` mixins from `breakpoint.mixin.scss`; they convert the px tokens to `em`.
 
 Reference breakpoints via design tokens, **never hardcoded pixel values**.
 

@@ -131,11 +131,18 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
   readonly colsMobile: RadioGroupColumns = 1
 
   /**
-   * Defines the column size for tablet and bigger like the grid.
+   * Defines the column size from the `md` breakpoint and bigger like the grid.
    */
   @Prop()
   @OneOf(RADIO_GROUP_COLUMNS)
-  readonly colsTablet: RadioGroupColumns = 1
+  readonly colsMd?: RadioGroupColumns
+
+  /**
+   * Defines the column size from the `lg` breakpoint and bigger like the grid.
+   */
+  @Prop()
+  @OneOf(RADIO_GROUP_COLUMNS)
+  readonly colsLg?: RadioGroupColumns
 
   /**
    * The description of the input, which is displayed below the input field.
@@ -513,7 +520,8 @@ export class RadioGroup implements DsComponentInterface, FieldInterface {
       radio.hideTrigger = this.hideTrigger
       radio.tileColor = (radio.getAttribute('tile-color') as RadioTileColor) ?? this.tileColor
       radio.cols = this.cols
-      radio.colsTablet = this.colsTablet
+      radio.colsMd = this.colsMd
+      radio.colsLg = this.colsLg
       radio.colsMobile = this.colsMobile
     })
   }

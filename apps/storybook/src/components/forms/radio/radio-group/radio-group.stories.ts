@@ -167,7 +167,7 @@ export const TileColumns = Story({
     tile: true,
     tileColor: 'purple',
     cols: 3,
-    colsTablet: 2,
+    colsMd: 2,
   },
 })
 TileColumns.storyName = '🧩 Tile Columns'

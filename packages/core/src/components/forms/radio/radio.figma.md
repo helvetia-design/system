@@ -111,9 +111,13 @@ props:
     type: enum
     drivenBy: ds-radio-group.colsMobile
     figmaPropertyType: excluded
-  - name: colsTablet
+  - name: colsMd
     type: enum
-    drivenBy: ds-radio-group.colsTablet
+    drivenBy: ds-radio-group.colsMd
+    figmaPropertyType: excluded
+  - name: colsLg
+    type: enum
+    drivenBy: ds-radio-group.colsLg
     figmaPropertyType: excluded
   - name: groupDisabled
     type: boolean

@@ -19,7 +19,7 @@
         <a href="/" slot="brand">
           <ds-logo inverted></ds-logo>
         </a>
-        <h1 slot="title">DesktopNavbarDesktopNavbar</h1>
+        <h1 slot="title">DesktopNavbar</h1>
 
         <a href="/components/app-navbar/test/app-navbar.visual.html" slot="menu-start" aria-current="page">About</a>
         <a href="/components/app-navbar/test/app-navbar.visual.html" slot="menu-start">Features</a>
@@ -28,8 +28,8 @@
         <ds-button data-popup="popup-basic" slot="menu-end" icon="search" square></ds-button>
         <button class="ds-button" slot="menu-end">Sign In</button>
 
-        <ds-button class="touch:hidden" slot="actions" icon="call" no-wrap> 0800 123 456 </ds-button>
-        <ds-button class="desktop:hidden" slot="actions" icon="call" square></ds-button>
+        <ds-button class="until-lg:hidden" slot="actions" icon="call" no-wrap> 0800 123 456 </ds-button>
+        <ds-button class="lg:hidden" slot="actions" icon="call" square></ds-button>
       </ds-app-navbar>
     </header>
     <main class="ds-container">

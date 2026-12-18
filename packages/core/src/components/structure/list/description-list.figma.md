@@ -173,7 +173,7 @@ measurements: # triage approved by user 26.11.2026
     - { property: Row height, kind: size, show: skip, reason: 'derived from line height' }
 
 states: none
-device: 'breakpoint mixins: tablet() (two-column) and mobile() (detail margin) → Phase 1 step 5a'
+device: 'breakpoint mixins: from-md() (two-column) and until-md() (detail margin) → Phase 1 step 5a'
 ```
 
 ## Decisions (user, 25.11.2026)

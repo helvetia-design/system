@@ -7,40 +7,34 @@ export const CssResponsiveTable = ({ all = false }): React.ReactElement => {
 
   const list = [
     {
-      key: 'mobile:',
-      value: 'from 0',
+      key: 'md:',
+      value: `from ${obj.MD.$value}`,
     },
     {
-      key: 'tablet:',
-      value: `from ${obj.Tablet.$value}`,
+      key: 'lg:',
+      value: `from ${obj.LG.$value}`,
     },
-    all
-      ? {
-          key: 'touch:',
-          value: `to ${obj.Desktop.$value}`,
-        }
-      : false,
     {
-      key: 'desktop:',
-      value: `from ${obj.Desktop.$value}`,
+      key: 'xl:',
+      value: `from ${obj.XL.$value}`,
     },
-    all
-      ? {
-          key: 'high-definition:',
-          value: `from ${obj.DesktopLG.$value}`,
-        }
-      : false,
-    {
-      key: 'widescreen:',
-      value: `from ${obj.DesktopXL.$value}`,
-    },
-    all
-      ? {
-          key: 'fullhd:',
-          value: `from ${obj.Desktop2XL.$value}`,
-        }
-      : false,
-  ].filter(item => item)
+    ...(all
+      ? [
+          {
+            key: 'until-md:',
+            value: `below ${obj.MD.$value}`,
+          },
+          {
+            key: 'until-lg:',
+            value: `below ${obj.LG.$value}`,
+          },
+          {
+            key: 'until-xl:',
+            value: `below ${obj.XL.$value}`,
+          },
+        ]
+      : []),
+  ]
 
   return <CssPropertyTable keyValue={list} property={'width'} prefix={''} withoutProperty={true} />
 }

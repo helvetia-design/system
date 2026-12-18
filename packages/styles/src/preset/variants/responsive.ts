@@ -1,26 +1,28 @@
 import type { VariantObject } from 'unocss'
+import { DsAliasBreakpointMd, DsAliasBreakpointLg, DsAliasBreakpointXl } from '@helvetia-design/tokens'
+import { ROOT_FONT_SIZE_PX } from '@helvetia-design/tokens/constants'
 
 interface BreakpointDef {
   min?: string
   max?: string
 }
 
-const breakpoints: Record<string, BreakpointDef> = {
-  'mobile': { max: '768px' },
-  'tablet': { min: '769px' },
-  'tablet-only': { min: '769px', max: '1023px' },
-  'touch': { max: '1023px' },
-  'desktop': { min: '1024px' },
-  'desktop-only': { min: '1024px', max: '1279px' },
-  'desktop-lg': { min: '1280px' },
-  'desktop-xl': { min: '1440px' },
-  'desktop-2xl': { min: '1920px' },
+// Token px -> em, so queries follow the user's default font size (same as the SCSS bp() function).
+const em = (px: number) => `${px / ROOT_FONT_SIZE_PX}em`
+
+export const breakpoints: Record<string, BreakpointDef> = {
+  'md': { min: em(DsAliasBreakpointMd) },
+  'lg': { min: em(DsAliasBreakpointLg) },
+  'xl': { min: em(DsAliasBreakpointXl) },
+  'until-md': { max: em(DsAliasBreakpointMd) },
+  'until-lg': { max: em(DsAliasBreakpointLg) },
+  'until-xl': { max: em(DsAliasBreakpointXl) },
 }
 
 function mediaQuery({ min, max }: BreakpointDef): string {
-  if (min && max) return `screen and (min-width: ${min}) and (max-width: ${max})`
-  if (min) return `screen and (min-width: ${min})`
-  return `screen and (max-width: ${max})`
+  if (min && max) return `screen and (width >= ${min}) and (width < ${max})`
+  if (min) return `screen and (width >= ${min})`
+  return `screen and (width < ${max})`
 }
 
 export const responsiveVariants: VariantObject[] = Object.entries(breakpoints).map(([name, def]) => ({

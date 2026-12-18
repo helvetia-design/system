@@ -1,6 +1,7 @@
 @use '../../../reset';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
+@use '../../structure/container/container.mixin' as container;
 
 /**
  * @prop --drawer-background: Background color of the drawer panel.
@@ -11,9 +12,9 @@
  * @prop --drawer-backdrop-opacity: Opacity of the native backdrop.
  * @prop --drawer-backdrop-filter: Backdrop filter of the native backdrop.
  * @prop --drawer-close-inset: Offset of the close button from the top and end edge of the container.
- * @prop --drawer-width-default: Max width of the container for the `default` variant.
- * @prop --drawer-width-fluid: Max width of the container for the `fluid` variant.
- * @prop --drawer-width-compact: Max width of the container for the `compact` variant.
+ * @prop --drawer-width-default: @deprecated Use the container width tokens. Max width for the `page` (default) variant.
+ * @prop --drawer-width-fluid: @deprecated Use the container width tokens. Max width for the `full` (fluid) variant.
+ * @prop --drawer-width-compact: @deprecated Use the container width tokens. Max width for the `narrow` (compact) variant.
  */
 
 // ─── Variables ────────────────────────────────────────────────────────────────
@@ -22,14 +23,13 @@
   @include vars.local(drawer-background, var(--ds-drawer-color-background));
   @include vars.local(drawer-radius, var(--ds-drawer-radius));
   @include vars.local(drawer-max-height, var(--ds-drawer-max-height));
-  @include vars.local(drawer-p, var(--ds-drawer-padding));
+  // Public --drawer-p is the whole padding when set; unset → block padding + container gutter.
+  @include vars.local(drawer-p);
+  --_drawer-py: var(--ds-drawer-padding);
   @include vars.local(drawer-backdrop-background, var(--ds-drawer-backdrop-color-background));
   @include vars.local(drawer-backdrop-opacity, var(--ds-drawer-backdrop-opacity));
   @include vars.local(drawer-backdrop-filter, var(--ds-drawer-backdrop-filter));
   @include vars.local(drawer-close-inset, var(--ds-drawer-close-inset));
-  @include vars.local(drawer-width-default, var(--ds-drawer-width-default));
-  @include vars.local(drawer-width-fluid, var(--ds-drawer-width-fluid));
-  @include vars.local(drawer-width-compact, var(--ds-drawer-width-compact));
 
   display: contents;
 }
@@ -107,17 +107,15 @@
   width: 100%;
   // ds-token-check: intentional — horizontal centering of the width-limited container
   margin: 0 auto;
-  max-width: var(--_drawer-width-default);
   background: var(--_drawer-background);
   border-radius: var(--_drawer-radius) var(--_drawer-radius) 0 0;
-  padding: var(--_drawer-p);
   position: relative;
 
-  &.is-fluid {
-    max-width: var(--_drawer-width-fluid);
-  }
+  @include container.container-variants(
+    $max: '--drawer-width-default',
+    $max-narrow: '--drawer-width-compact',
+    $max-full: '--drawer-width-fluid'
+  );
 
-  &.is-compact {
-    max-width: var(--_drawer-width-compact);
-  }
+  padding: var(--_drawer-p, var(--_drawer-py) var(--_container-px));
 }

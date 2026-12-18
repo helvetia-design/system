@@ -1,132 +1,66 @@
+@use 'sass:math';
 @use '@helvetia-design/tokens/dist/sass/base.tokens.scss' as *;
 
-@mixin from($device) {
-  @media screen and (min-width: $device) {
+/// Breakpoint tokens are px; media queries use em so they follow the user's default font size.
+@function bp($px) {
+  @return math.div($px, $ds-root-font-size) * 1em;
+}
+
+// --- Size-named breakpoints (sm 0 · md 768 · lg 1024 · xl 1600) ---
+@mixin from-md {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-md)}) {
     @content;
   }
 }
-@mixin until($device) {
-  @media screen and (max-width: $device - 1px) {
+@mixin from-lg {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-lg)}) {
     @content;
   }
 }
-@mixin between($min-device, $max-device) {
-  @media screen and (min-width: $min-device) and (max-width: $max-device - 1px) {
+@mixin from-xl {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-xl)}) {
     @content;
   }
 }
-@mixin mobile {
-  @media screen and (max-width: $ds-alias-breakpoint-tablet - 1px) {
+@mixin until-md {
+  @media screen and (width < #{bp($ds-alias-breakpoint-md)}) {
     @content;
   }
 }
-@mixin tablet {
-  @media screen and (min-width: $ds-alias-breakpoint-tablet) {
+@mixin until-lg {
+  @media screen and (width < #{bp($ds-alias-breakpoint-lg)}) {
     @content;
   }
 }
-@mixin tablet-only {
-  @media screen and (min-width: $ds-alias-breakpoint-tablet) and (max-width: $ds-alias-breakpoint-desktop - 1px) {
+@mixin until-xl {
+  @media screen and (width < #{bp($ds-alias-breakpoint-xl)}) {
     @content;
   }
 }
-@mixin touch {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop - 1px) {
+@mixin md-only {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-md)}) and (width < #{bp($ds-alias-breakpoint-lg)}) {
     @content;
   }
 }
-@mixin desktop {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop) {
-    @content;
-  }
-}
-@mixin desktop-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop) and (max-width: $ds-alias-breakpoint-desktop-lg - 1px) {
-    @content;
-  }
-}
-@mixin desktop-lg {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-lg) {
-    @content;
-  }
-}
-@mixin desktop-lg-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-lg) and (max-width: $ds-alias-breakpoint-desktop-xl - 1px) {
-    @content;
-  }
-}
-@mixin until-desktop-lg {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-lg - 1px) {
-    @content;
-  }
-}
-@mixin until-desktop-xl {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-xl - 1px) {
-    @content;
-  }
-}
-@mixin desktop-xl {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-xl) {
-    @content;
-  }
-}
-@mixin desktop-xl-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-xl) and (max-width: $ds-alias-breakpoint-desktop-2xl - 1px) {
-    @content;
-  }
-}
-@mixin until-desktop-2xl {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-2xl - 1px) {
-    @content;
-  }
-}
-@mixin desktop-2xl {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-2xl) {
+@mixin lg-only {
+  @media screen and (width >= #{bp($ds-alias-breakpoint-lg)}) and (width < #{bp($ds-alias-breakpoint-xl)}) {
     @content;
   }
 }
 
-/**
-  * @deprecated Use desktop with t-shirt size breakpoints instead
-  */
-
-@mixin high-definition {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-lg) {
+// Container queries — `$name` is the `container-name` of the ancestor; omit it to query the nearest container.
+@mixin container-md($name: null) {
+  @container #{$name} (width >= #{bp($ds-alias-breakpoint-md)}) {
     @content;
   }
 }
-@mixin high-definition-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-lg) and (max-width: $ds-alias-breakpoint-desktop-xl - 1px) {
+@mixin container-lg($name: null) {
+  @container #{$name} (width >= #{bp($ds-alias-breakpoint-lg)}) {
     @content;
   }
 }
-@mixin until-high-definition {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-lg - 1px) {
-    @content;
-  }
-}
-@mixin until-widescreen {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-xl - 1px) {
-    @content;
-  }
-}
-@mixin widescreen {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-xl) {
-    @content;
-  }
-}
-@mixin widescreen-only {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-xl) and (max-width: $ds-alias-breakpoint-desktop-2xl - 1px) {
-    @content;
-  }
-}
-@mixin until-fullhd {
-  @media screen and (max-width: $ds-alias-breakpoint-desktop-2xl - 1px) {
-    @content;
-  }
-}
-@mixin fullhd {
-  @media screen and (min-width: $ds-alias-breakpoint-desktop-2xl) {
+@mixin container-xl($name: null) {
+  @container #{$name} (width >= #{bp($ds-alias-breakpoint-xl)}) {
     @content;
   }
 }

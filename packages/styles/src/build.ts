@@ -13,7 +13,9 @@ import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import { compileAsync, compileStringAsync } from 'sass'
 import { createGenerator } from 'unocss'
+import { ROOT_FONT_SIZE_PX } from '@helvetia-design/tokens/constants'
 import { allSafelist, presetDsUtilities } from './preset/index'
+import { breakpoints } from './preset/variants/responsive'
 import { buildBackgroundRules } from './preset/rules/background'
 import { buildBorderColorRules } from './preset/rules/border-color'
 import { buildElevationRules } from './preset/rules/elevation'
@@ -90,17 +92,7 @@ function banner(description: string): string {
 
 // --- Responsive breakpoints ------------------------------------------------
 // Each layout/flex/elevation class is also emitted at every breakpoint prefix.
-const breakpointPrefixes = [
-  'mobile',
-  'tablet',
-  'tablet-only',
-  'touch',
-  'desktop',
-  'desktop-only',
-  'desktop-lg',
-  'desktop-xl',
-  'desktop-2xl',
-]
+const breakpointPrefixes = Object.keys(breakpoints)
 
 // Derive the per-breakpoint class list from the safelist:
 // only classes that have a responsive counterpart in the SCSS source get prefixed
@@ -228,10 +220,10 @@ for (const entries of Object.values(docsMetadata)) {
     if (!entry.token || !tokenValueMap[entry.token]) continue
     let value = tokenValueMap[entry.token]
     // z-index tokens are incorrectly converted to rem by style-dictionary (px→rem transform on numbers).
-    // Reverse the conversion: multiply by 16 and strip the unit.
+    // Reverse the conversion: multiply by the root font size and strip the unit.
     const props = Array.isArray(entry.property) ? entry.property : [entry.property ?? '']
     if (props.includes('z-index') && value.endsWith('rem')) {
-      value = String(Math.round(parseFloat(value) * 16))
+      value = String(Math.round(parseFloat(value) * ROOT_FONT_SIZE_PX))
     }
     entry.value = value
   }

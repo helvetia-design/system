@@ -58,7 +58,7 @@ describe('scanCssUtils', () => {
 
     expect(result.total).toBe(3)
     expect(moves(result)).toEqual([
-      { file: 'index.html', line: 2, from: 'widescreen:mb-small', to: 'desktop-lg:mb-small', group: 'variant' },
+      { file: 'index.html', line: 2, from: 'widescreen:mb-small', to: 'xl:mb-small', group: 'variant' },
       { file: 'index.html', line: 2, from: 'widescreen-only:flex', to: null, group: 'lost' },
       { file: 'index.html', line: 3, from: 'grid', to: 'ds-grid', group: 'structure' },
       { file: 'index.html', line: 3, from: 'col', to: 'ds-col', group: 'structure' },
@@ -68,7 +68,7 @@ describe('scanCssUtils', () => {
     expect(result.files[0].findings[0].snippet).toBe('<div class="widescreen:mb-small widescreen-only:flex mb-small">')
   })
 
-  it('keeps a variant that the Helvetia grid shares and reports a structure class with a lost modifier as a pair', () => {
+  it('maps a viewport column prefix to its container prefix and reports a structure class with a lost modifier as a pair', () => {
     const root = createScratchDir()
     write(
       root,
@@ -88,7 +88,37 @@ describe('scanCssUtils', () => {
       { file: 'src/Page.tsx', line: 2, from: 'container is-detail-page', to: null, group: 'lost' },
       { file: 'src/Page.tsx', line: 2, from: 'radius-normal', to: 'radius', group: 'renamed' },
       { file: 'src/Page.tsx', line: 3, from: 'col', to: 'ds-col', group: 'structure' },
+      { file: 'src/Page.tsx', line: 3, from: 'widescreen:is-half', to: '@xl:is-half', group: 'approximated' },
       { file: 'src/Page.tsx', line: 4, from: 'container', to: 'ds-container', group: 'structure' },
+    ])
+  })
+
+  it('maps viewport column prefixes to container prefixes and reports below-breakpoint columns as lost', () => {
+    const root = createScratchDir()
+    write(
+      root,
+      'index.html',
+      '<div class="tablet:is-6 desktop:is-offset-2 fullhd:is-narrow mobile:is-12 touch:is-full"></div>\n',
+    )
+
+    expect(moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))).toEqual([
+      { from: 'tablet:is-6', to: '@md:is-6', group: 'approximated' },
+      { from: 'desktop:is-offset-2', to: '@lg:is-offset-2', group: 'approximated' },
+      { from: 'fullhd:is-narrow', to: '@xl:is-narrow', group: 'approximated' },
+      { from: 'mobile:is-12', to: null, group: 'lost' },
+      { from: 'touch:is-full', to: null, group: 'lost' },
+    ])
+  })
+
+  it('maps the below-breakpoint utility prefixes to until-* and reports the range prefixes as lost', () => {
+    const root = createScratchDir()
+    write(root, 'index.html', '<div class="mobile:hidden touch:flex tablet-only:hidden desktop-only:block"></div>\n')
+
+    expect(moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))).toEqual([
+      { from: 'mobile:hidden', to: 'until-md:hidden', group: 'variant' },
+      { from: 'touch:flex', to: 'until-lg:flex', group: 'variant' },
+      { from: 'tablet-only:hidden', to: null, group: 'lost' },
+      { from: 'desktop-only:block', to: null, group: 'lost' },
     ])
   })
 
@@ -101,8 +131,8 @@ describe('scanCssUtils', () => {
     )
 
     expect(moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))).toEqual([
-      { from: 'widescreen:flex', to: 'desktop-lg:flex', group: 'variant' },
-      { from: 'widescreen:shadow-small', to: 'desktop-lg:shadow', group: 'approximated' },
+      { from: 'widescreen:flex', to: 'xl:flex', group: 'variant' },
+      { from: 'widescreen:shadow-small', to: 'xl:shadow', group: 'approximated' },
       { from: 'hover:border-primary-hovered', to: 'hover:border-primary-hover', group: 'renamed' },
       { from: 'desktop:w-full', to: null, group: 'lost' },
     ])
@@ -225,7 +255,7 @@ describe('acceptance projects', () => {
     )
 
     expect(moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))).toEqual([
-      { from: 'widescreen:mb-small', to: 'desktop-lg:mb-small', group: 'variant' },
+      { from: 'widescreen:mb-small', to: 'xl:mb-small', group: 'variant' },
       { from: 'radius-normal', to: 'radius', group: 'renamed' },
       { from: 'border-primary-hovered', to: 'border-primary-hover', group: 'renamed' },
       { from: 'shadow-small', to: 'shadow', group: 'approximated' },
@@ -237,7 +267,7 @@ describe('acceptance projects', () => {
       root,
       'index.html',
       [
-        '<div class="desktop-lg:mb-small radius border-primary-hover shadow">',
+        '<div class="xl:mb-small radius border-primary-hover shadow">',
         '  <div class="ds-grid is-multiline">',
         '    <span class="is-sr-only">Hidden</span>',
         '  </div>',
@@ -270,11 +300,11 @@ describe('acceptance projects', () => {
     const result = scanCssUtils(root)
 
     expect(moves(result).map(({ file, from, to }) => ({ file, from, to }))).toEqual([
-      { file: 'src/app/app.component.html', from: 'widescreen:flex', to: 'desktop-lg:flex' },
+      { file: 'src/app/app.component.html', from: 'widescreen:flex', to: 'xl:flex' },
       { file: 'src/app/app.component.ts', from: 'radius-large', to: 'radius-lg' },
     ])
 
-    write(root, 'src/app/app.component.html', `<div [ngClass]="{ 'mb-small': cond, 'desktop-lg:flex': wide }"></div>\n`)
+    write(root, 'src/app/app.component.html', `<div [ngClass]="{ 'mb-small': cond, 'xl:flex': wide }"></div>\n`)
     write(
       root,
       'src/app/app.component.ts',

@@ -64,7 +64,7 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
 
   @Element() el!: HTMLStencilElement
 
-  @State() isTouch = dsBreakpoints.isTouch
+  @State() isBelowLg = !dsBreakpoints.isLg
   @State() doesConfigAllowAnimation = true
   @State() configBrand: LogoBrand = 'helvetia'
 
@@ -157,7 +157,7 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
 
   @ListenToBreakpoints()
   listenToBreakpoint(breakpoints: DsBreakpoints): void {
-    this.isTouch = breakpoints.touch
+    this.isBelowLg = !breakpoints.lg
   }
 
   /**
@@ -245,14 +245,14 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
 
   private getHeight() {
     if (this.size === 'sm') {
-      return this.isTouch ? DsComponentLogoSizeSmMobile : DsComponentLogoSizeSmDesktop
+      return this.isBelowLg ? DsComponentLogoSizeSmMobile : DsComponentLogoSizeSmDesktop
     }
 
     if (this.size === 'lg') {
-      return this.isTouch ? DsComponentLogoSizeLgMobile : DsComponentLogoSizeLgDesktop
+      return this.isBelowLg ? DsComponentLogoSizeLgMobile : DsComponentLogoSizeLgDesktop
     }
 
-    return this.isTouch ? DsComponentLogoSizeBaseMobile : DsComponentLogoSizeBaseDesktop
+    return this.isBelowLg ? DsComponentLogoSizeBaseMobile : DsComponentLogoSizeBaseDesktop
   }
 
   /**
