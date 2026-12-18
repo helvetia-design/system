@@ -43,7 +43,7 @@ props:
     figmaPropertyType: excluded
     props: [button, buttonColor, buttonSize]
     note: 'button, buttonColor, buttonSize — only the native <button> path is modeled.'
-  # Generated: the i18n label (`en`: "close", close.i18n.ts) is aria-label + tooltip text — fixed `close` override on the Tooltip, no property.
+  # Generated: the i18n label (`en`: "Close", close.i18n.ts) is aria-label + tooltip text — fixed `Close` override on the Tooltip, no property.
 
 states:
   figmaProperty: state
@@ -74,7 +74,7 @@ nested:
   - childTag: ds-tooltip # inside the anchor
     childMappingFile: ../../overlays/tooltip/tooltip.figma.md
     figmaComponentKey: 153b91930d626839058d24ce00415275c0f74f04
-    exposed: false # not reachable from Close (anchor not exposed); generated text, fixed `content` = close (en, lowercase as in close.i18n.ts)
+    exposed: false # not reachable from Close (anchor not exposed); generated text, fixed `content` = Close (en, as in close.i18n.ts)
   # ds-button (button path) excluded — see props.
 
 variations: # section re-added 19.11.2026 for show tooltip (cloned from Button's, same template Section)
@@ -225,7 +225,7 @@ measurements: # confirmed by the user 19.11.2026, measured on the dev server
   can't calculate that, and the per-side padding (5 / 7) isn't a token either, so the X frame is a
   literal 14 / 18. Code follow-up: a `Close/Icon/Size` token.
 - **Tooltip (user decision 19.11.2026):** `show tooltip` (default off) shows the nested `Tooltip`
-  ("close", the `en` string) below the button, centered, 8px away, through a `TooltipAnchor` instance fixed at
+  ("Close", the `en` string) below the button, centered, 8px away, through a `TooltipAnchor` instance fixed at
   `placement=bottom` and not exposed — `ds-close` has no placement prop. The
   `close-tooltip` snapshot shows it shifted left: floating-ui's `shift` against the viewport
   edge, not a different placement.
@@ -245,7 +245,7 @@ measurements: # confirmed by the user 19.11.2026, measured on the dev server
 | `inverted`           | `CloseInverted`                                        | top-level split (rule 2)  |
 | `(ds-tooltip)`       | `show tooltip` · default `false`                       | boolean (hover variants)  |
 
-Case: **top-level split**, a 2-axis grid per set. No text properties (the i18n "close" is
+Case: **top-level split**, a 2-axis grid per set. No text properties (the i18n "Close" is
 generated, `aria-label` + tooltip only). One variation: `show tooltip · hover` (Close set only).
 
 ```

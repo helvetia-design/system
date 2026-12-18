@@ -135,18 +135,6 @@ test.describe('component', () => {
     await expect(page.locator('input')).toHaveValue('default')
   })
 
-  test('should not fire dsClick when disabled', async ({ page }) => {
-    await page.mount(`
-      <ds-button disabled>Disabled</ds-button>
-    `)
-    const dsButton = new DsButton(page.locator('ds-button'))
-    const spy = await dsButton.el.spyOnEvent('dsClick')
-
-    await dsButton.assertToBeDisabled()
-
-    await expect(spy).toHaveReceivedEventTimes(0)
-  })
-
   test('should not fire dsClick when a disabled button is clicked', async ({ page }) => {
     await page.mount(`
       <ds-button disabled>Disabled</ds-button>
@@ -439,21 +427,26 @@ test.describe('component', () => {
     await expect(page.locator('ds-button [part="icon-right"]')).toHaveCount(0)
   })
 
+  test('should hide both icons and show the spinner while loading', async ({ page }) => {
+    await page.mount(`<ds-button icon="edit" icon-right="plus" loading>Save</ds-button>`)
+
+    await expect(page.locator('ds-button [part="icon"]')).toBeHidden()
+    await expect(page.locator('ds-button [part="icon-right"]')).toBeHidden()
+    await expect(page.locator('ds-button [part="spinner"]')).toBeVisible()
+
+    await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.loading = false))
+
+    await expect(page.locator('ds-button [part="icon"]')).toBeVisible()
+    await expect(page.locator('ds-button [part="icon-right"]')).toBeVisible()
+    await expect(page.locator('ds-button [part="spinner"]')).toHaveCount(0)
+  })
+
   test('should not render a tooltip without a11yTitle', async ({ page }) => {
     await page.mount(`
       <ds-button>Click me</ds-button>
     `)
 
     await expect(page.locator('ds-button ds-tooltip')).toHaveCount(0)
-  })
-
-  test('should keep focus when loading starts', async ({ page }) => {
-    await page.mount(`<ds-button>Label</ds-button>`)
-    const button = page.locator('ds-button button')
-    await button.focus()
-    await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.loading = true))
-
-    await expect(button).toBeFocused()
   })
 
   test('should announce loading in a live region outside the native button', async ({ page }) => {

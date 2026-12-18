@@ -673,7 +673,7 @@ export namespace Components {
      */
     interface DsButton {
         /**
-          * A11y attributes for the native button element.
+          * Id of the element the button controls. Maps to `aria-controls`.
           * @default ''
          */
         "a11yControls": string;
@@ -688,17 +688,17 @@ export namespace Components {
          */
         "a11yDescription": string;
         /**
-          * A11y attributes for the native button element.
+          * Type of popup the button opens. Maps to `aria-haspopup`.
           * @default ''
          */
         "a11yHaspopup": string;
         /**
-          * A11y attributes for the native button element.
+          * Accessible name of the button. Maps to `aria-label` and replaces the name built from the visible text.
           * @default ''
          */
         "a11yLabel": string;
         /**
-          * A11y attributes for the native button element.
+          * Tooltip text shown on hover and focus. Also the accessible name when the button has no visible text.
           * @default ''
          */
         "a11yTitle": string;
@@ -1306,7 +1306,7 @@ export namespace Components {
          */
         "inverted": boolean;
         /**
-          * Define the size of badge. Small is recommended for tabs.
+          * Size of the close icon.
          */
         "size"?: CloseSize;
         /**
@@ -6679,7 +6679,7 @@ declare namespace LocalJSX {
      */
     interface DsButton {
         /**
-          * A11y attributes for the native button element.
+          * Id of the element the button controls. Maps to `aria-controls`.
           * @default ''
          */
         "a11yControls"?: string;
@@ -6694,17 +6694,17 @@ declare namespace LocalJSX {
          */
         "a11yDescription"?: string;
         /**
-          * A11y attributes for the native button element.
+          * Type of popup the button opens. Maps to `aria-haspopup`.
           * @default ''
          */
         "a11yHaspopup"?: string;
         /**
-          * A11y attributes for the native button element.
+          * Accessible name of the button. Maps to `aria-label` and replaces the name built from the visible text.
           * @default ''
          */
         "a11yLabel"?: string;
         /**
-          * A11y attributes for the native button element.
+          * Tooltip text shown on hover and focus. Also the accessible name when the button has no visible text.
           * @default ''
          */
         "a11yTitle"?: string;
@@ -6790,7 +6790,7 @@ declare namespace LocalJSX {
          */
         "onDsBlur"?: (event: DsButtonCustomEvent<ButtonBlurDetail>) => void;
         /**
-          * Emitted when the link element has clicked.
+          * Emitted when the button is activated.
          */
         "onDsClick"?: (event: DsButtonCustomEvent<ButtonClickDetail>) => void;
         /**
@@ -6802,7 +6802,7 @@ declare namespace LocalJSX {
          */
         "onDsFocus"?: (event: DsButtonCustomEvent<ButtonFocusDetail>) => void;
         /**
-          * Emitted when the link element has clicked.
+          * Emitted when a button with an `href` is activated.
          */
         "onDsNavigate"?: (event: DsButtonCustomEvent<ButtonNavigateDetail>) => void;
         /**
@@ -7369,7 +7369,7 @@ declare namespace LocalJSX {
          */
         "inverted"?: boolean;
         /**
-          * Define the size of badge. Small is recommended for tabs.
+          * Size of the close icon.
          */
         "size"?: CloseSize;
         /**
