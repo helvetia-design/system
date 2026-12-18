@@ -68,7 +68,7 @@ describe('scanCssUtils', () => {
     expect(result.files[0].findings[0].snippet).toBe('<div class="widescreen:mb-small widescreen-only:flex mb-small">')
   })
 
-  it('keeps a variant that the Helvetia grid shares and reports a structure class with a lost modifier as a pair', () => {
+  it('maps a viewport column prefix to its container prefix and reports a structure class with a lost modifier as a pair', () => {
     const root = createScratchDir()
     write(
       root,
@@ -88,7 +88,37 @@ describe('scanCssUtils', () => {
       { file: 'src/Page.tsx', line: 2, from: 'container is-detail-page', to: null, group: 'lost' },
       { file: 'src/Page.tsx', line: 2, from: 'radius-normal', to: 'radius', group: 'renamed' },
       { file: 'src/Page.tsx', line: 3, from: 'col', to: 'ds-col', group: 'structure' },
+      { file: 'src/Page.tsx', line: 3, from: 'widescreen:is-half', to: '@xl:is-half', group: 'approximated' },
       { file: 'src/Page.tsx', line: 4, from: 'container', to: 'ds-container', group: 'structure' },
+    ])
+  })
+
+  it('maps viewport column prefixes to container prefixes and reports below-breakpoint columns as lost', () => {
+    const root = createScratchDir()
+    write(
+      root,
+      'index.html',
+      '<div class="tablet:is-6 desktop:is-offset-2 fullhd:is-narrow mobile:is-12 touch:is-full"></div>\n',
+    )
+
+    expect(moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))).toEqual([
+      { from: 'tablet:is-6', to: '@md:is-6', group: 'approximated' },
+      { from: 'desktop:is-offset-2', to: '@lg:is-offset-2', group: 'approximated' },
+      { from: 'fullhd:is-narrow', to: '@xl:is-narrow', group: 'approximated' },
+      { from: 'mobile:is-12', to: null, group: 'lost' },
+      { from: 'touch:is-full', to: null, group: 'lost' },
+    ])
+  })
+
+  it('maps the below-breakpoint utility prefixes to until-* and reports the range prefixes as lost', () => {
+    const root = createScratchDir()
+    write(root, 'index.html', '<div class="mobile:hidden touch:flex tablet-only:hidden desktop-only:block"></div>\n')
+
+    expect(moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))).toEqual([
+      { from: 'mobile:hidden', to: 'until-md:hidden', group: 'variant' },
+      { from: 'touch:flex', to: 'until-lg:flex', group: 'variant' },
+      { from: 'tablet-only:hidden', to: null, group: 'lost' },
+      { from: 'desktop-only:block', to: null, group: 'lost' },
     ])
   })
 

@@ -36,17 +36,17 @@ Edit each finding yourself, using the mapping below. Read the whole element when
 
 ### Grid and columns
 
-`bal-form-grid` has no props. `bal-form-col` has one prop, `size`. Legacy rendered `touch:is-12` plus `is-N`, and `touch` means below the desktop breakpoint in both systems. A column therefore stacks to full width below desktop and takes its legacy width from desktop up.
+`bal-form-grid` has no props. `bal-form-col` has one prop, `size`. Legacy rendered `touch:is-12` plus `is-N`, so a column stacked to full width below the 1024px viewport and took its width from there up. Helvetia has no viewport prefix on `ds-form-col`. `@lg:is-N` switches when the form itself is 1024px wide, so a column in a narrower form stays full width. For a form in a narrower layout, use `@md:is-N` instead (768px of form width), and say so in the report. A form that uses `@md:`, `@lg:` or `@xl:` becomes a size container and needs a definite width; it cannot shrink to fit its content.
 
 | old | new |
 | --- | --- |
 | `bal-form-grid` | `<div class="ds-form">` |
 | `bal-form-col`, `size` omitted, `full`, `fullwidth` | `<div class="ds-form-col">` |
-| `size="half"` | `<div class="ds-form-col desktop:is-6">` |
-| `size="one-third"` | `<div class="ds-form-col desktop:is-4">` |
-| `size="two-thirds"` | `<div class="ds-form-col desktop:is-8">` |
-| `size="one-quarter"` | `<div class="ds-form-col desktop:is-3">` |
-| `size="three-quarters"` | `<div class="ds-form-col desktop:is-9">` |
+| `size="half"` | `<div class="ds-form-col @lg:is-6">` |
+| `size="one-third"` | `<div class="ds-form-col @lg:is-4">` |
+| `size="two-thirds"` | `<div class="ds-form-col @lg:is-8">` |
+| `size="one-quarter"` | `<div class="ds-form-col @lg:is-3">` |
+| `size="three-quarters"` | `<div class="ds-form-col @lg:is-9">` |
 
 - Use `className` in React and `class` in Angular and HTML. Keep any `class` or `className` the element already has and add the new classes to it.
 - Rename the closing tags too.
@@ -75,7 +75,7 @@ Needs your attention when found:
 Coverage only, written to the file:
 
 3. Every `bal-form-grid` rewritten to `<div class="ds-form">`.
-4. Every `bal-form-col` rewritten to `<div class="ds-form-col">`, with its `desktop:is-N` class.
+4. Every `bal-form-col` rewritten to `<div class="ds-form-col">`, with its `@lg:is-N` class.
 
 Leave every change unstaged for the consumer to review, including `ds-migration-report.md`. Stop. Do not run `git add` or `git commit`.
 

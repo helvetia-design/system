@@ -24,10 +24,11 @@ describe('extractClasses', () => {
       '/* .commented {} */',
       '.a, .widescreen\\:mb-small:hover > .b { width: 0.5em; margin: .01em }',
       '@media (min-width: 1280px) { .c { top: 0 } }',
+      '@container (width >= 48em) { .\\@md\\:is-6 { width: 50% } }',
       '@keyframes spin { 33.3% { opacity: 0 } }',
     ].join('\n')
 
-    expect(extractClasses(css)).toEqual(['a', 'b', 'c', 'widescreen:mb-small'])
+    expect(extractClasses(css)).toEqual(['@md:is-6', 'a', 'b', 'c', 'widescreen:mb-small'])
   })
 })
 

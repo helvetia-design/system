@@ -41,7 +41,11 @@ export function loadMap(map = JSON.parse(readFileSync(MAP_PATH, 'utf8'))) {
     variantRenamed: lookup(map.variants.renamed),
     variantLost: new Set(map.variants.lost),
     variantNames: new Set([...map.variants.unchanged, ...Object.keys(map.variants.renamed), ...map.variants.lost]),
-    identical: pairs(map.variants.identical),
+    container: new Map(
+      Object.entries(map.variants.container.variants).flatMap(([v, to]) =>
+        map.variants.container.bases.map(b => [`${v}|${b}`, to]),
+      ),
+    ),
     unsupported: pairs(map.variants.unsupported),
     bases: [lookup(map.structure), lookup(map.renamed), lookup(map.approximated)],
     structureLost: new Map([
@@ -80,7 +84,8 @@ export function mapToken(token, index) {
   if (chain.length === 0 && index.core.has(base)) return { from: token, to: index.core.get(base), group: 'core' }
   if (chain.length === 0 && index.coreLost.has(base)) return { from: token, to: null, group: 'core-lost' }
   const key = `${chain.join(':')}|${base}`
-  if (chain.length > 0 && index.identical.has(key)) return null
+  // A viewport column prefix has only a container counterpart: same name, but it measures the grid, not the viewport.
+  if (index.container.has(key)) return { from: token, to: `${index.container.get(key)}:${base}`, group: 'approximated' }
   if (chain.some(v => index.variantLost.has(v)) || index.lost.has(base) || index.unsupported.has(key)) {
     return { from: token, to: null, group: 'lost' }
   }
