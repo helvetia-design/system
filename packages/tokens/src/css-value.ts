@@ -363,6 +363,47 @@ export const responsiveDimensionValueToCss = (value: unknown): ResponsiveDimensi
   return { mobile: cssMobile, tablet: cssTablet, desktop: cssDesktop }
 }
 
+// A responsive dimension token is fluid when it carries this key next to (not inside)
+// `com.helvetia.responsive`: Toky edits, the Figma pull and brand overrides rewrite that object
+// and would drop a key inside it. See docs/adr/0059-four-breakpoints-and-fluid-tokens.md.
+export const FLUID_EXTENSION_KEY = 'com.helvetia.fluid'
+
+// The viewport widths a fluid token grows between — defined once, here.
+export const FLUID_MIN_VIEWPORT_PX = 360
+export const FLUID_MAX_VIEWPORT_PX = 1440
+const FLUID_ROUND_PX = 2
+const ROOT_FONT_SIZE_PX = 16
+
+const cssSizeToPx = (size: string): number | null => {
+  const match = /^(-?\d*\.?\d+)(px|rem)$/.exec(size)
+  if (!match) return null
+  return Number(match[1]) * (match[2] === 'rem' ? ROOT_FONT_SIZE_PX : 1)
+}
+
+const trim = (n: number): string => String(Number(n.toFixed(4)))
+
+/**
+ * `clamp(min, intercept + slope·vw, max)` growing linearly from the `mobile` value at 360 px to the
+ * `desktop` value at 1440 px, fixed outside. The intercept is in `rem` so browser zoom and font-size
+ * settings keep working. `rounded` wraps it in `round(nearest, …, 2px)`; callers emit it behind
+ * `@supports (width: round(1px, 1px))` because a browser without `round()` drops the whole property.
+ * Takes literal `px`/`rem` sizes (not references) and returns null for anything else.
+ */
+export const fluidDimensionValueToCss = (
+  mobile: string,
+  desktop: string,
+): { clamp: string; rounded: string } | null => {
+  const minPx = cssSizeToPx(mobile)
+  const maxPx = cssSizeToPx(desktop)
+  if (minPx === null || maxPx === null) return null
+  if (minPx === maxPx) return { clamp: mobile, rounded: `round(nearest, ${mobile}, ${FLUID_ROUND_PX}px)` }
+  const slope = (maxPx - minPx) / (FLUID_MAX_VIEWPORT_PX - FLUID_MIN_VIEWPORT_PX)
+  const interceptRem = (minPx - slope * FLUID_MIN_VIEWPORT_PX) / ROOT_FONT_SIZE_PX
+  const [lo, hi] = minPx < maxPx ? [mobile, desktop] : [desktop, mobile]
+  const clamp = `clamp(${lo}, ${trim(interceptRem)}rem + ${trim(slope * 100)}vw, ${hi})`
+  return { clamp, rounded: `round(nearest, ${clamp}, ${FLUID_ROUND_PX}px)` }
+}
+
 export const REDUCED_MOTION_EXTENSION_KEY = 'com.helvetia.reducedMotion'
 
 /** DTCG duration `{ value, unit }` → `100ms` / `0.2s` (units kept as authored, never converted). */

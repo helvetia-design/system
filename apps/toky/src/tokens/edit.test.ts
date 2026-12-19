@@ -493,6 +493,36 @@ describe('responsive dimension extension', () => {
     expect(spaceLg.$extensions).toEqual({ 'com.helvetia.responsive': responsiveValue })
   })
 
+  it('keeps com.helvetia.fluid when a responsive value is edited', () => {
+    const fluidDoc = {
+      '🔗 Alias': {
+        SpaceLg: {
+          $type: 'dimension',
+          $value: { value: 16, unit: 'px' },
+          $extensions: { 'com.helvetia.fluid': true, 'com.helvetia.responsive': responsiveValue },
+        },
+      },
+    }
+    const edited = { ...responsiveValue, desktop: { value: 40, unit: 'px' } }
+    const result = applyDiffToDocument(fluidDoc, [
+      {
+        kind: 'update',
+        layer: 'Alias',
+        oldPath: ['🔗 Alias', 'SpaceLg'],
+        newPath: ['🔗 Alias', 'SpaceLg'],
+        type: 'dimension',
+        value: { value: 16, unit: 'px' },
+        before: fluidDoc['🔗 Alias'].SpaceLg.$value,
+        responsive: edited,
+      },
+    ])
+
+    expect(node(result, '🔗 Alias', 'SpaceLg').$extensions).toEqual({
+      'com.helvetia.fluid': true,
+      'com.helvetia.responsive': edited,
+    })
+  })
+
   it('removes $extensions.com.helvetia.responsive when a token is toggled back to fixed', () => {
     const responsiveDoc = {
       '🔗 Alias': {

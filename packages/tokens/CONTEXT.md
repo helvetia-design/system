@@ -263,6 +263,31 @@ This applies to _every_ token carrying the responsive extension, not just the th
 the Device layer — a Component-level responsive token (e.g. `Component.Logo.Size`) gets the same
 bare-name-is-auto-switching treatment from the same build-time formatter step.
 
+#### Fluid tokens
+
+A responsive token that also carries `$extensions["com.helvetia.fluid"]: true` grows linearly instead
+of switching. The key sits next to `com.helvetia.responsive`, not inside it: Toky edits, the Figma pull
+and brand overrides rewrite that object and would drop it. The bare var becomes one declaration:
+
+```css
+:root {
+  --ds-device-space-lg: clamp(1rem, 0.6667rem + 1.4815vw, 2rem);
+}
+@supports (width: round(1px, 1px)) {
+  :root {
+    --ds-device-space-lg: round(nearest, clamp(1rem, 0.6667rem + 1.4815vw, 2rem), 2px);
+  }
+}
+```
+
+- Min is the `mobile` value, max the `desktop` value, linear from 360 to 1440 px (`FLUID_MIN_VIEWPORT_PX` /
+  `FLUID_MAX_VIEWPORT_PX` in `css-value.ts`). The intercept is in `rem`, so browser zoom keeps working.
+- `round()` is behind `@supports` because a browser without it drops the whole custom property.
+- References resolve to literals (`clamp()` needs numbers), in the base and every brand file.
+- `-mobile`, `-tablet` and `-desktop` stay fixed; the bare var no longer has `@media` overrides.
+- Figma ignores the flag; Mobile and Desktop modes are the min and max. No token in `Base.tokens.json`
+  is flagged yet. See [ADR 0059](../../docs/adr/0059-four-breakpoints-and-fluid-tokens.md).
+
 ### Reduced-motion switch
 
 An alias duration token that changes under reduced motion carries

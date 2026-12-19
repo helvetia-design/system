@@ -133,6 +133,40 @@ describe('flattenTokens', () => {
   })
 })
 
+// Fluid is a build-time flag (docs/adr/0059): Figma keeps Mobile and Desktop modes either way.
+describe('com.helvetia.fluid', () => {
+  const token = (extensions: Record<string, unknown>) => ({
+    '🔗 Alias': {
+      SpaceLg: { $type: 'dimension', $value: { value: 16, unit: 'px' }, $extensions: extensions },
+    },
+  })
+  const responsive = {
+    'com.helvetia.responsive': {
+      mobile: { value: 16, unit: 'px' },
+      tablet: { value: 24, unit: 'px' },
+      desktop: { value: 32, unit: 'px' },
+    },
+  }
+
+  it('flattens to the same entries as a stepped token', () => {
+    expect(flattenTokens(token({ ...responsive, 'com.helvetia.fluid': true }))).toEqual(
+      flattenTokens(token(responsive)),
+    )
+  })
+
+  it('stays on the merged token when a brand overrides the responsive values', () => {
+    const override = token({
+      'com.helvetia.responsive': {
+        mobile: { value: 8, unit: 'px' },
+        tablet: { value: 12, unit: 'px' },
+        desktop: { value: 16, unit: 'px' },
+      },
+    })
+    const resolved = mergeBrandTree(token({ ...responsive, 'com.helvetia.fluid': true }), override)
+    expect(resolved['🔗 Alias'].SpaceLg.$extensions['com.helvetia.fluid']).toBe(true)
+  })
+})
+
 describe('mergeBrandTree', () => {
   it('overrides a leaf value while keeping the base $extensions (variableId reused, not minted)', () => {
     const resolved = mergeBrandTree(base, brandOverride)
