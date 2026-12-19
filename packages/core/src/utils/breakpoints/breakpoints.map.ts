@@ -1,4 +1,7 @@
 import {
+  DsAliasBreakpointMd,
+  DsAliasBreakpointLg,
+  DsAliasBreakpointXl,
   DsAliasBreakpointTablet,
   DsAliasBreakpointDesktop,
   DsAliasBreakpointDesktopLg,
@@ -6,6 +9,9 @@ import {
   DsAliasBreakpointDesktop2Xl,
 } from '@helvetia-design/tokens'
 
+const breakpointMd = DsAliasBreakpointMd
+const breakpointLg = DsAliasBreakpointLg
+const breakpointXl = DsAliasBreakpointXl
 const breakpointTablet = DsAliasBreakpointTablet
 const breakpointDesktop = DsAliasBreakpointDesktop
 const breakpointDesktopLg = DsAliasBreakpointDesktopLg
@@ -41,7 +47,17 @@ const isDesktop2Xl = (win: Window) => {
   return width >= breakpointDesktop2Xl
 }
 
+// t-shirt keys are min-width ("from"), like the @md: utilities and the md mixin
+const isSm = () => true
+const isMd = (win: Window) => win.innerWidth >= breakpointMd
+const isLg = (win: Window) => win.innerWidth >= breakpointLg
+const isXl = (win: Window) => win.innerWidth >= breakpointXl
+
 export const BREAKPOINTS_MAP = {
+  sm: isSm,
+  md: isMd,
+  lg: isLg,
+  xl: isXl,
   mobile: isMobile,
   tablet: isTablet,
   touch: isTouch,

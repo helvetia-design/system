@@ -1,4 +1,31 @@
+@use 'sass:math';
 @use '@helvetia-design/tokens/dist/sass/base.tokens.scss' as *;
+
+// px token -> em, so the query follows the user's default font size (1em = 16px at the default)
+@function _bp-em($px) {
+  @return math.div($px, 16px) * 1em;
+}
+
+// T-shirt breakpoints, min-width only: md 768px, lg 1024px, xl 1600px (widths from the Alias tokens)
+@mixin md {
+  @media screen and (min-width: _bp-em($ds-alias-breakpoint-md)) {
+    @content;
+  }
+}
+@mixin lg {
+  @media screen and (min-width: _bp-em($ds-alias-breakpoint-lg)) {
+    @content;
+  }
+}
+@mixin xl {
+  @media screen and (min-width: _bp-em($ds-alias-breakpoint-xl)) {
+    @content;
+  }
+}
+
+// Device mixins below: @deprecated, use md, lg or xl instead.
+// mobile -> below md | tablet -> md | tablet-only -> md until lg | touch -> below lg
+// desktop -> lg | desktop-only, desktop-lg, desktop-xl, desktop-2xl and the *-only / until-* variants -> lg or xl
 
 @mixin from($device) {
   @media screen and (min-width: $device) {
@@ -87,7 +114,7 @@
 }
 
 /**
-  * @deprecated Use desktop with t-shirt size breakpoints instead
+  * @deprecated Use md, lg or xl instead
   */
 
 @mixin high-definition {

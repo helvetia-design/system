@@ -15,4 +15,17 @@ describe('BREAKPOINTS_MAP', () => {
     expect(BREAKPOINTS_MAP.tablet(win(1023))).toBe(true)
     expect(BREAKPOINTS_MAP.desktop(win(1024))).toBe(true)
   })
+
+  it.each([
+    ['md', 768],
+    ['lg', 1024],
+    ['xl', 1600],
+  ] as const)('%s starts at %ipx', (key, width) => {
+    expect(BREAKPOINTS_MAP[key](win(width - 1))).toBe(false)
+    expect(BREAKPOINTS_MAP[key](win(width))).toBe(true)
+  })
+
+  it('sm is always on', () => {
+    expect(BREAKPOINTS_MAP.sm(win(0))).toBe(true)
+  })
 })
