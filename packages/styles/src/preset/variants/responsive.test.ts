@@ -19,7 +19,13 @@ describe('t-shirt viewport variants', () => {
     expect(await css(`${prefix}:p-lg`)).toContain(`@media screen and (min-width: ${min})`)
   })
 
-  it('keeps the device prefixes', async () => {
-    expect(await css('tablet:p-lg')).toContain('(min-width: 768px)')
+  it.each([
+    ['mobile', '(max-width: 767px)'],
+    ['tablet', '(min-width: 768px)'],
+    ['tablet-only', '(min-width: 768px) and (max-width: 1023px)'],
+    ['touch', '(max-width: 1023px)'],
+    ['desktop', '(min-width: 1024px)'],
+  ])('keeps the %s device prefix', async (prefix, query) => {
+    expect(await css(`${prefix}:p-lg`)).toContain(query)
   })
 })

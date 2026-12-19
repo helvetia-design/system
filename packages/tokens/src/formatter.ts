@@ -404,6 +404,15 @@ function reducedMotionBlock(
   )
 }
 
+/** The `md` / `lg` breakpoint token's CSS value (e.g. "768px"), so the media queries follow the tokens. */
+function breakpointCss(dictionary: Dictionary, name: 'md' | 'lg'): string {
+  const token = dictionary.allTokens.find(
+    t => t.path.some(segment => segment.includes('Breakpoint')) && t.path[t.path.length - 1].toLowerCase() === name,
+  )
+  if (!token) throw new Error(`Breakpoint token "${name}" not found`)
+  return String(token.$value ?? token.value)
+}
+
 export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
   /**
    * CSS Responsive Formatter
@@ -476,7 +485,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         fluidSupportsBlock(fluid.rounded, ':host,\n:root', dictionary, outputReferences) +
         '\n' +
         '/* Device tokens: Tablet */\n' +
-        `\n@media (min-width: 768px) {\n` +
+        `\n@media (min-width: ${breakpointCss(dictionary, 'md')}) {\n` +
         ':host,\n:root {\n' +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -487,7 +496,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         `\n}` +
         `\n}\n\n` +
         '/* Device tokens: Desktop */\n' +
-        `\n@media (min-width: 1024px) {\n` +
+        `\n@media (min-width: ${breakpointCss(dictionary, 'lg')}) {\n` +
         ':host,\n:root {\n' +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -577,7 +586,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         fluidSupportsBlock(fluid.rounded, selector, dictionary, outputReferences) +
         '\n' +
         '/* Device tokens: Tablet */\n' +
-        `\n@media (min-width: 768px) {\n` +
+        `\n@media (min-width: ${breakpointCss(dictionary, 'md')}) {\n` +
         `${selector} {\n` +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -588,7 +597,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         `\n}` +
         `\n}\n\n` +
         '/* Device tokens: Desktop */\n' +
-        `\n@media (min-width: 1024px) {\n` +
+        `\n@media (min-width: ${breakpointCss(dictionary, 'lg')}) {\n` +
         `${selector} {\n` +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,

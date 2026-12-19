@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fluidDimensionValueToCss } from '../../packages/tokens/src/css-value.js'
+import { mergeTokenTree } from '../../packages/tokens/src/config.brand.js'
 import { registerCustomFormatters } from '../../packages/tokens/src/formatter.js'
 
 const px = (value: number) => ({ value, unit: 'px' })
@@ -53,6 +54,8 @@ describe('CSS formatters with a fluid token', () => {
     formats[format]({
       dictionary: {
         allTokens: [
+          token('ds-alias-breakpoint-md', ['🔗 Alias', '📐 Breakpoint', 'Md'], '768px'),
+          token('ds-alias-breakpoint-lg', ['🔗 Alias', '📐 Breakpoint', 'Lg'], '1024px'),
           token('ds-global-dimension-space16', ['🌐 Global', 'Space16'], '1rem'),
           token('ds-device-space-lg', ['📱 Device', 'Space', 'LG'], '1rem', {
             ...(fluid && { 'com.helvetia.fluid': true }),
@@ -76,6 +79,8 @@ describe('CSS formatters with a fluid token', () => {
       expect(css).toContain('--ds-device-space-lg-mobile: 16px;')
       expect(css).toContain('--ds-device-space-lg-tablet: 24px;')
       expect(css).toContain('--ds-device-space-lg-desktop: 32px;')
+      expect(css).toContain('@media (min-width: 768px)')
+      expect(css).toContain('@media (min-width: 1024px)')
       expect(css).not.toMatch(/--ds-device-space-lg: 24px/)
       expect(css).not.toMatch(/--ds-device-space-lg: 32px/)
     })
@@ -93,4 +98,24 @@ describe('CSS formatters with a fluid token', () => {
       expect(css).toMatch(/--ds-device-space-lg: 24px/)
     })
   }
+})
+
+describe('mergeTokenTree', () => {
+  const leaf = (extensions: Record<string, unknown>) => ({ $value: '1rem', $extensions: extensions })
+
+  it("keeps Base's fluid flag when a brand overrides the responsive values", () => {
+    const base = { Space: { LG: leaf({ 'com.helvetia.fluid': true, 'com.helvetia.responsive': { mobile: 1 } }) } }
+    const brand = { Space: { LG: leaf({ 'com.helvetia.responsive': { mobile: 2 } }) } }
+    const merged = mergeTokenTree(base, brand) as any
+    expect(merged.Space.LG.$extensions).toEqual({
+      'com.helvetia.responsive': { mobile: 2 },
+      'com.helvetia.fluid': true,
+    })
+  })
+
+  it('lets the brand set its own fluid flag', () => {
+    const base = { LG: leaf({ 'com.helvetia.fluid': true }) }
+    const brand = { LG: leaf({ 'com.helvetia.fluid': false }) }
+    expect((mergeTokenTree(base, brand) as any).LG.$extensions['com.helvetia.fluid']).toBe(false)
+  })
 })
