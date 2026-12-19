@@ -10,17 +10,17 @@ Init loads the Helvetia utilities directly below the Baloise utilities line. Bot
 
 | group | meaning | handling |
 | --- | --- | --- |
-| `variant` | renamed variant prefix, same breakpoint (`widescreen:` is now `desktop-lg:`) | Write the mapped token. |
+| `variant` | renamed variant prefix (`tablet:` is now `@md:`, `desktop:` is now `@lg:`) | Write the mapped token. |
 | `structure` | grid and container classes (`grid` is now `ds-grid`, `col` is now `ds-col`) | Write the mapped token. |
 | `renamed` | same value, new name (`border-primary-hovered` is now `border-primary-hover`) | Write the mapped token. |
-| `approximated` | closest class, visibly different value (`shadow-small` to `shadow`) | Write the mapped token. Report it. |
+| `approximated` | closest class or breakpoint, visibly different value (`shadow-small` to `shadow`, `widescreen:` to `@xl:`) | Write the mapped token. Report it. |
 | `lost` | no counterpart, `to` is `null` | Leave the token. Report it. |
 | `core` | `css/core` class with a `ds-*` counterpart (`table` is now `ds-table`) | Write the mapped token. |
 | `core-lost` | `css/core` class without counterpart (`file`, `select`), `to` is `null` | Leave the token. Report it. |
 
-A token can carry a variant prefix and a base class. The scan maps both and prints one move with the whole token, such as `widescreen:shadow-small` to `desktop-lg:shadow`, under the stronger group: `lost`, then `core-lost`, `approximated`, `renamed`, `core`, `structure` and `variant`. A `css/core` class has no variant, so only a token without a variant prefix is `core` or `core-lost`. A token is `lost` when its variant prefix is lost (`widescreen-only:`, `high-definition-only:`), when its base class is lost, or when Helvetia has the base class but not that variant of it, such as `desktop:w-full`.
+A token can carry a variant prefix and a base class. The scan maps both and prints one move with the whole token, such as `widescreen:shadow-small` to `@xl:shadow`, under the stronger group: `lost`, then `core-lost`, `approximated`, `renamed`, `core`, `structure` and `variant`. A `css/core` class has no variant, so only a token without a variant prefix is `core` or `core-lost`. A token is `lost` when its variant prefix is lost (`mobile:`, `touch:`, `tablet-only:`, `desktop-only:`, `widescreen-only:`, `high-definition-only:`; the t-shirt prefixes are `min-width` only), when its base class is lost, or when Helvetia has the base class but not that variant of it, such as `desktop:w-full`.
 
-The grid modifiers stay. `is-multiline`, `is-half` and the responsive column sizes such as `widescreen:is-half` are the same on `ds-grid` and `ds-col`, so only `grid`, `col` and `container` change. `ds-container` has no `is-detail-page` and no `is-blog-page`. When one element holds `container` with one of them, in one class string or in separate class contexts such as `class` and `:class`, the scan does not rename either token and prints the pair as one `lost` move, such as `container is-detail-page`. The other tokens of that string are still mapped.
+The grid modifiers stay. `is-multiline`, `is-half` and the responsive column sizes such as `widescreen:is-half` and `tablet:is-half` are the same on `ds-grid` and `ds-col` (the column classes keep their device prefixes), so only `grid`, `col` and `container` change. `ds-container` has no `is-detail-page` and no `is-blog-page`. When one element holds `container` with one of them, in one class string or in separate class contexts such as `class` and `:class`, the scan does not rename either token and prints the pair as one `lost` move, such as `container is-detail-page`. The other tokens of that string are still mapped.
 
 The `core` classes follow the same pair rule. `table is-striped is-hoverable` becomes `ds-table is-striped is-hoverable`, because `ds-table` has both modifiers. `ds-table` has no `is-bordered`, so `table is-bordered` is one `core-lost` move. Other pairs are `button is-tertiary-red`, `field has-addons`, `field is-grouped`, `input is-danger` and `list has-bullet-check`. Helvetia sets the validation state on `ds-field`, so `input`, `textarea` and `help` with `is-danger`, `is-success`, `is-warning` or `is-disabled` are such pairs. A modifier alone, such as `class="is-selected"` on an app element, is never reported.
 

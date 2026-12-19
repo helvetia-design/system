@@ -38,9 +38,15 @@ export function loadMap(map = JSON.parse(readFileSync(MAP_PATH, 'utf8'))) {
     new Set(groups.flatMap(({ variants, bases }) => variants.flatMap(v => bases.map(b => `${v}|${b}`))))
   const lookup = record => new Map(Object.entries(record))
   return {
-    variantRenamed: lookup(map.variants.renamed),
+    variantRenamed: lookup({ ...map.variants.renamed, ...map.variants.approximated }),
+    variantApproximated: new Set(Object.keys(map.variants.approximated)),
     variantLost: new Set(map.variants.lost),
-    variantNames: new Set([...map.variants.unchanged, ...Object.keys(map.variants.renamed), ...map.variants.lost]),
+    variantNames: new Set([
+      ...map.variants.unchanged,
+      ...Object.keys(map.variants.renamed),
+      ...Object.keys(map.variants.approximated),
+      ...map.variants.lost,
+    ]),
     identical: pairs(map.variants.identical),
     unsupported: pairs(map.variants.unsupported),
     bases: [lookup(map.structure), lookup(map.renamed), lookup(map.approximated)],
@@ -88,7 +94,7 @@ export function mapToken(token, index) {
   let group = ''
   const prefixes = chain.map(v => {
     if (!index.variantRenamed.has(v)) return v
-    group = 'variant'
+    group = stronger(group || 'variant', index.variantApproximated.has(v) ? 'approximated' : 'variant')
     return index.variantRenamed.get(v)
   })
   let to = base

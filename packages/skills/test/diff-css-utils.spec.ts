@@ -54,21 +54,15 @@ describe('diffClasses', () => {
   it('splits the lists and proposes only renames whose target Helvetia ships', () => {
     const diff = diffClasses(
       ['border-primary-hovered', 'text-red-pressed', 'grid', 'widescreen:flex', 'font-family-title', 'mb-small'],
-      ['border-primary-hover', 'ds-grid', 'desktop-lg:flex', 'font-family-heading', 'mb-small', 'gap-sm'],
+      ['border-primary-hover', 'ds-grid', '@xl:flex', 'font-family-heading', 'mb-small', 'gap-sm'],
     )
 
     expect(diff.identical).toEqual(['mb-small'])
-    expect(diff.helvetiaOnly).toEqual([
-      'border-primary-hover',
-      'ds-grid',
-      'desktop-lg:flex',
-      'font-family-heading',
-      'gap-sm',
-    ])
+    expect(diff.helvetiaOnly).toEqual(['border-primary-hover', 'ds-grid', '@xl:flex', 'font-family-heading', 'gap-sm'])
     expect(diff.proposed).toEqual({
       'border-primary-hovered': 'border-primary-hover',
       'grid': 'ds-grid',
-      'widescreen:flex': 'desktop-lg:flex',
+      'widescreen:flex': '@xl:flex',
       'font-family-title': 'font-family-heading',
     })
   })
