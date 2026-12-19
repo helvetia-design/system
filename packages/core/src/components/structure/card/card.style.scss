@@ -399,7 +399,7 @@ $spaces: ('sm', 'lg');
   }
 
   &.is-wide {
-    @include tablet() {
+    @include md() {
       .ds-card {
         width: 75%;
         margin-left: calc(var(--_card-gap) * 2);
@@ -421,7 +421,7 @@ $spaces: ('sm', 'lg');
       }
     }
 
-    @include desktop() {
+    @include lg() {
       .ds-card {
         width: 50%;
       }
@@ -441,26 +441,26 @@ $spaces: ('sm', 'lg');
   :host(.is-image-teaser-wide-left) #card,
   :host(.is-image-teaser-wide-center) #card,
   :host(.is-image-teaser-wide-right) #card {
-    @include tablet() {
+    @include md() {
       width: 75%;
       margin-left: calc(var(--_card-gap) * 2);
       margin-right: calc(var(--_card-gap));
     }
 
-    @include desktop() {
+    @include lg() {
       width: 50%;
     }
   }
 
   :host(.is-image-teaser-wide-center) #card {
-    @include tablet() {
+    @include md() {
       margin-left: auto;
       margin-right: auto;
     }
   }
 
   :host(.is-image-teaser-wide-right) #card {
-    @include tablet() {
+    @include md() {
       margin-left: auto;
       margin-right: calc(var(--_card-gap) * 2);
     }

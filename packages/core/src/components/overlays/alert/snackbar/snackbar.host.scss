@@ -162,7 +162,7 @@
     align-self: center;
 
     // mobile: the action and the close button share the row 50/50; tablet up they fit their content
-    @include mobile {
+    @include until($ds-alias-breakpoint-md) {
       ds-button,
       ds-close {
         flex: 1 1 0;

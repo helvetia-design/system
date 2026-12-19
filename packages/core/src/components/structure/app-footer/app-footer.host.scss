@@ -246,7 +246,7 @@ footer {
   }
 }
 
-@include tablet {
+@include md {
   #bottom {
     align-items: start;
     grid-template-columns: 1fr;
@@ -258,7 +258,7 @@ footer {
   }
 }
 
-@include desktop {
+@include lg {
   #bottom {
     align-items: center;
     grid-template-columns: 1fr auto;

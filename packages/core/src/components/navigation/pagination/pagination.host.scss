@@ -120,7 +120,7 @@
     color: var(--_pagination-ellipsis-color);
     @include typo.apply(pagination-ellipsis);
 
-    @include tablet {
+    @include md {
       width: var(--_pagination-ellipsis-width);
     }
   }

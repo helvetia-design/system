@@ -7,7 +7,7 @@ import { maskComments } from '../skills/ds-migrate-from-baloise/scripts/source-s
 const MAP = JSON.parse(
   readFileSync(new URL('../skills/ds-migrate-from-baloise/shared/css-utils-map.json', import.meta.url), 'utf8'),
 )
-const VARIANT_RENAMES = MAP.variants.renamed
+const VARIANT_RENAMES = { ...MAP.variants.renamed, ...MAP.variants.approximated }
 const STRUCTURE_RENAMES = { ...MAP.structure, ...MAP.core.structure }
 const SUFFIX_RENAMES = [
   ['-hovered', '-hover'],
@@ -20,7 +20,7 @@ export function extractClasses(css) {
   for (const selector of selectors(css)) {
     for (const match of selector.matchAll(/\.((?:\\.|[\w-])+)/g)) {
       const name = match[1].replace(/\\(.)/g, '$1')
-      if (/^-?[A-Za-z_]/.test(name)) classes.add(name)
+      if (/^(?:-?[A-Za-z_]|@[a-z])/.test(name)) classes.add(name)
     }
   }
   return [...classes].sort()
