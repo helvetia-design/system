@@ -453,6 +453,9 @@ test.describe('form association', () => {
     await component.fileList.locator('li').first().locator('ds-button').click()
     await page.waitForChanges()
     expect(await readFileNames(page)).toEqual(['b.txt'])
+    expect(await component.input.evaluate((el: HTMLInputElement) => Array.from(el.files ?? [], f => f.name))).toEqual([
+      'b.txt',
+    ])
 
     await component.clear()
     await page.waitForChanges()

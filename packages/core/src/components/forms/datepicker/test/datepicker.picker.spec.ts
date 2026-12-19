@@ -1,6 +1,5 @@
 import { describe, test, expect, afterEach, vi } from 'vitest'
 import { checkIsWithinRange, DatepickerController } from '../datepicker.picker'
-import { nativeDateToISO as nativeIso } from '../datepicker.mask'
 
 describe('dsDate', () => {
   describe('checkIsWithinRange', () => {
@@ -108,14 +107,17 @@ describe('dsDate', () => {
         ...overrides,
       })
 
+      const dayCell = (year: number, monthIndex: number, day: number) =>
+        popupHostEl.querySelector<HTMLElement>(
+          `.air-datepicker-cell.-day-[data-year="${year}"][data-month="${monthIndex}"][data-date="${day}"]`,
+        )
+
       return {
         popupHostEl,
         getSelected: () => selected,
-        airDatepicker: () => (controller as any).airDatepicker,
+        dayCell,
         clickDay: (year: number, monthIndex: number, day: number) => {
-          const cell = popupHostEl.querySelector<HTMLElement>(
-            `.air-datepicker-cell.-day-[data-year="${year}"][data-month="${monthIndex}"][data-date="${day}"]`,
-          )
+          const cell = dayCell(year, monthIndex, day)
           if (!cell) throw new Error(`No day cell for ${year}-${monthIndex + 1}-${day}`)
           cell.click()
           return vi.waitFor(() => expect(selected).toBeDefined())
@@ -242,15 +244,21 @@ describe('dsDate', () => {
 
     // Bug: https://github.com/helvetia-design/system/issues/381
     test('an unparsable min or max is ignored by the calendar', () => {
-      const { airDatepicker } = setup(null, undefined, { min: 'garbage', max: 'nope' })
-      expect(airDatepicker().opts.minDate).toBeFalsy()
-      expect(airDatepicker().opts.maxDate).toBeFalsy()
+      const { popupHostEl, dayCell } = setup('2026-12-10', undefined, { min: 'garbage', max: 'nope' })
+      expect(dayCell(2026, 11, 1)).not.toBeNull()
+      expect(dayCell(2026, 11, 31)).not.toBeNull()
+      expect(popupHostEl.querySelectorAll('.air-datepicker-cell.-day-.-disabled-')).toHaveLength(0)
+      expect(popupHostEl.querySelector('.air-datepicker-nav--action[data-action="prev"]')?.classList).not.toContain(
+        '-disabled-',
+      )
     })
 
-    test('an ISO datetime min or max is applied by the calendar', () => {
-      const { airDatepicker } = setup(null, undefined, { min: '2026-12-07T10:00:00', max: '2026-12-20T10:00:00' })
-      expect(nativeIso(airDatepicker().opts.minDate as Date)).toBe('2026-12-07')
-      expect(nativeIso(airDatepicker().opts.maxDate as Date)).toBe('2026-12-20')
+    test('an ISO datetime min or max disables the days outside the range', () => {
+      const { dayCell } = setup('2026-12-10', undefined, { min: '2026-12-07T10:00:00', max: '2026-12-20T10:00:00' })
+      expect(dayCell(2026, 11, 6)!.classList.contains('-disabled-')).toBe(true)
+      expect(dayCell(2026, 11, 7)!.classList.contains('-disabled-')).toBe(false)
+      expect(dayCell(2026, 11, 20)!.classList.contains('-disabled-')).toBe(false)
+      expect(dayCell(2026, 11, 21)!.classList.contains('-disabled-')).toBe(true)
     })
 
     // Bug: https://github.com/helvetia-design/system/issues/381
@@ -306,22 +314,21 @@ describe('dsDate', () => {
 
     // Bug: https://github.com/helvetia-design/system/issues/381
     test('updateDefaultDate moves the view when no value is selected', () => {
-      const { airDatepicker } = setup()
+      const { shownMonth } = setup()
       controller.updateDefaultDate('2031-05-10')
-      expect((airDatepicker().viewDate as Date).getFullYear()).toBe(2031)
-      expect((airDatepicker().viewDate as Date).getMonth()).toBe(4)
+      expect(shownMonth()).toEqual({ year: 2031, monthIndex: 4 })
     })
 
     test('updateDefaultDate keeps the view on the selected value', () => {
-      const { airDatepicker } = setup('2026-01-15')
+      const { shownMonth } = setup('2026-01-15')
       controller.updateDefaultDate('2031-05-10')
-      expect((airDatepicker().viewDate as Date).getFullYear()).toBe(2026)
+      expect(shownMonth()).toEqual({ year: 2026, monthIndex: 0 })
     })
 
     test('updateDefaultDate(undefined) leaves the view unchanged', () => {
-      const { airDatepicker } = setup(null, undefined, { defaultDate: '2031-05-10' })
+      const { shownMonth } = setup(null, undefined, { defaultDate: '2031-05-10' })
       controller.updateDefaultDate(undefined)
-      expect((airDatepicker().viewDate as Date).getFullYear()).toBe(2031)
+      expect(shownMonth()).toEqual({ year: 2031, monthIndex: 4 })
     })
 
     // Bug: https://github.com/helvetia-design/system/issues/381
@@ -335,9 +342,10 @@ describe('dsDate', () => {
     })
 
     test('updateLocale translates the months view title screen reader text', () => {
-      const { popupHostEl, airDatepicker } = setup('2026-01-15')
+      const { popupHostEl } = setup('2026-01-15')
       controller.updateLocale('en', 'CH')
-      airDatepicker().setCurrentView('months')
+      popupHostEl.querySelector<HTMLElement>('.air-datepicker-nav--title')!.click()
+      expect(popupHostEl.querySelector('.air-datepicker-cell.-month-')).not.toBeNull()
       expect(popupHostEl.querySelector('.air-datepicker-nav--title .sr-only')?.textContent).toBe('Switch to year view')
     })
 

@@ -62,7 +62,7 @@ import { ClearButton } from '../input/clear-button.util'
   shadow: true,
   formAssociated: true,
 })
-export class DsDatepicker
+export class Datepicker
   implements DsComponentInterface, FieldInterface, FormControlInterface<string | null>, DsBreakpointObserver
 {
   private inheritedAttributes: { [k: string]: any } = {}
