@@ -107,8 +107,8 @@ export class MyComponent {
 ```
 
 ```html
-<p *ngIf="breakpoint.mobile()">This text is only visible on mobile.</p>
-<p *ngIf="breakpoint.desktop()">This text is only visible on desktop.</p>
+<p *ngIf="!breakpoint.md()">This text is only visible below 768px.</p>
+<p *ngIf="breakpoint.lg()">This text is only visible from 1024px.</p>
 ```
 
 ### Orientation

@@ -1193,6 +1193,42 @@
       }
     },
     "📐 Breakpoint": {
+      "Sm": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.0}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "Md": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.1}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "Lg": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.2}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "Xl": {
+        "$type": "dimension",
+        "$value": "{🌐 Global.📏 Dimension.Breakpoint.6}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
       "Tablet": {
         "$type": "dimension",
         "$value": "{🌐 Global.📏 Dimension.Breakpoint.1}",
@@ -31365,6 +31401,18 @@
         }
       },
       "Breakpoint": {
+        "0": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
         "1": {
           "$type": "dimension",
           "$value": {
@@ -31425,6 +31473,18 @@
           },
           "$extensions": {
             "com.figma.variableId": "VariableID:13:3491",
+            "com.figma.scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "6": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1600,
+            "unit": "px"
+          },
+          "$extensions": {
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
