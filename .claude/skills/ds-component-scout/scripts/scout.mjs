@@ -16,13 +16,13 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const TOKENS_JSON = join(ROOT, 'packages/tokens/dist/docs/base.tokens.json')
 const TOKENS_CSS = join(ROOT, 'packages/tokens/dist/css/base.tokens.css')
 // 320 + our breakpoints Tablet, Desktop, DesktopXL. 1280/1920 dropped, they added nothing.
-const WIDTHS = [320, 769, 1024, 1440]
+const WIDTHS = [320, 768, 1024, 1440]
 // Known consent overlays, hidden on every run so hover states aren't intercepted. Extend as sites turn up.
 // cspell:disable-next-line
 const DEFAULT_REMOVE = ['#usercentrics-cmp-ui', '#usercentrics-root', '#onetrust-consent-sdk', '#CybotCookiebotDialog']
 const BREAKPOINT_NAMES = {
   320: 'Mobile',
-  769: 'Tablet',
+  768: 'Tablet',
   1024: 'Desktop',
   1280: 'DesktopLG',
   1440: 'DesktopXL',

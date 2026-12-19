@@ -211,10 +211,10 @@ export const registerCustomTransformers = (sd: typeof StyleDictionary) => {
    * '#hex'/'rgba(...)' convention. See docs/plans/shadow-token-type-plan.md.
    */
   /**
-   * Transform dimension tokens for JS consumption: px stays a bare number (e.g. 769, not "769px")
+   * Transform dimension tokens for JS consumption: px stays a bare number (e.g. 768, not "768px")
    * so it's directly usable in JS logic (media-query math, comparisons); rem stays a string, since
    * it's only meaningful as a CSS value. Runs after the 'js' transformGroup's built-in 'size/rem',
-   * which has already turned the {value, unit} object into a "769px"/"1rem" string.
+   * which has already turned the {value, unit} object into a "768px"/"1rem" string.
    */
   sd.registerTransform({
     type: `value`,

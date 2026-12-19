@@ -19,11 +19,11 @@ export const Breakpoints = ({ _children }) => {
         <tr>
           <th style={{ width: '16.6%' }}>
             Mobile
-            <br /> up to <Pixel>768px</Pixel>
+            <br /> up to <Pixel>767px</Pixel>
           </th>
           <th style={{ width: '16.6%' }}>
             Tablet
-            <br /> between <Pixel>769px</Pixel> and <Pixel>1023px</Pixel>
+            <br /> between <Pixel>768px</Pixel> and <Pixel>1023px</Pixel>
           </th>
           <th style={{ width: '16.6%' }}>
             Desktop

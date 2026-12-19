@@ -431,7 +431,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         }) +
         '\n}\n\n' +
         '/* Device tokens: Tablet */\n' +
-        `\n@media (min-width: 769px) {\n` +
+        `\n@media (min-width: 768px) {\n` +
         ':host,\n:root {\n' +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -530,7 +530,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         }) +
         '\n}\n\n' +
         '/* Device tokens: Tablet */\n' +
-        `\n@media (min-width: 769px) {\n` +
+        `\n@media (min-width: 768px) {\n` +
         `${selector} {\n` +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,

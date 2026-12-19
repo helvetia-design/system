@@ -6,9 +6,9 @@ interface BreakpointDef {
 }
 
 const breakpoints: Record<string, BreakpointDef> = {
-  'mobile': { max: '768px' },
-  'tablet': { min: '769px' },
-  'tablet-only': { min: '769px', max: '1023px' },
+  'mobile': { max: '767px' },
+  'tablet': { min: '768px' },
+  'tablet-only': { min: '768px', max: '1023px' },
   'touch': { max: '1023px' },
   'desktop': { min: '1024px' },
   'desktop-only': { min: '1024px', max: '1279px' },

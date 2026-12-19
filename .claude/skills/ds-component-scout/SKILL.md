@@ -29,7 +29,7 @@ node .claude/skills/ds-component-scout/scripts/scout.mjs <url> "<selector>" --na
 
 `<kebab-slug>` is a working name; the final name is decided at the gate. The script prints a
 summary and writes `docs/plans/scout/<slug>/scout.json` plus one `<width>.png` per width
-(320 + our breakpoints 769/1024/1440) and `state-<id>-<hover|focus>.png`.
+(320 + our breakpoints 768/1024/1440) and `state-<id>-<hover|focus>.png`.
 
 - Known consent-tool overlays are hidden by default
   (`DEFAULT_REMOVE` in `scout.mjs`). Don't open Playwright MCP to find one.

@@ -21,7 +21,7 @@ type PreviewBreakpoint = 'mobile' | 'tablet' | 'desktop'
 
 // Mobile has no breakpoint token of its own (it's the DS's base/default layout below the Tablet
 // breakpoint) - 412 is a common device viewport width (e.g. Pixel/Android), not a DS token. Tablet
-// and Desktop are packages/tokens' 🔗 Alias/📐 Breakpoint/Tablet and /Desktop tokens (769, 1024).
+// and Desktop are packages/tokens' 🔗 Alias/📐 Breakpoint/Tablet and /Desktop tokens (768, 1024).
 // All three carry an explicit product-chosen +26 on top of their base value.
 const BREAKPOINT_WIDTH: Record<PreviewBreakpoint, number> = {
   mobile: 438,

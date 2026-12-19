@@ -31356,7 +31356,7 @@
         "1": {
           "$type": "dimension",
           "$value": {
-            "value": 769,
+            "value": 768,
             "unit": "px"
           },
           "$extensions": {
