@@ -1,0 +1,49 @@
+{
+  "name": "@helvetia-design/analytics",
+  "version": "0.2.0",
+  "description": "Turns the ds* events of Helvetia Design System components into one tracking record and hands it to adapters (Adobe, GA4, custom).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/helvetia-design/system.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://helvetia-design.vercel.app",
+  "security": "https://github.com/helvetia-design/system/security/advisories/new",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./adobe": {
+      "types": "./dist/adobe.d.ts",
+      "default": "./dist/adobe.js"
+    },
+    "./ga4": {
+      "types": "./dist/ga4.d.ts",
+      "default": "./dist/ga4.js"
+    }
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.lib.json",
+    "build:clean": "rimraf dist",
+    "lint": "eslint .",
+    "test": "vitest --run"
+  },
+  "devDependencies": {
+    "eslint": "catalog:",
+    "jsdom": "31.0.1",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

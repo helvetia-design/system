@@ -470,6 +470,7 @@ Use `major` for incompatible changes. Breaking changes include:
 - ❌ **Prop type change** — Changing `string` to `number` may break consumers
 - ❌ **Event removal** — Removing an `@Event()` breaks event listeners
 - ❌ **Event name change** — Changing `dsChange` to `dsValueChange` breaks listeners
+- ❌ **Event `detail` shape change** — Changing the payload of an event breaks listeners, including `@helvetia-design/analytics`
 - ❌ **Method removal** — Removing a public `@Method()` breaks consumers
 - ❌ **Method signature change** — Changing parameter types/count breaks callers
 - ❌ **Component removal** — Removing the component entirely
