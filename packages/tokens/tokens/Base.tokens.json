@@ -6863,6 +6863,7 @@
               "tablet": "{🌐 Global.🔤 Font.Size.18}",
               "desktop": "{🌐 Global.🔤 Font.Size.18}"
             },
+            "com.helvetia.fluid": true,
             "com.figma.variableId": {
               "mobile": "VariableID:13:792",
               "tablet": "VariableID:13:793",
@@ -6872,7 +6873,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Fluid 360-1440px. The -tablet variant is deprecated, removed in the next major."
         },
         "SM": {
           "$type": "dimension",
@@ -6903,6 +6905,7 @@
               "tablet": "{🌐 Global.🔤 Font.Size.32}",
               "desktop": "{🌐 Global.🔤 Font.Size.32}"
             },
+            "com.helvetia.fluid": true,
             "com.figma.variableId": {
               "mobile": "VariableID:13:800",
               "tablet": "VariableID:13:801",
@@ -6912,7 +6915,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Fluid 360-1440px. The -tablet variant is deprecated, removed in the next major."
         },
         "3XL": {
           "$type": "dimension",
@@ -6923,6 +6927,7 @@
               "tablet": "{🌐 Global.🔤 Font.Size.40}",
               "desktop": "{🌐 Global.🔤 Font.Size.40}"
             },
+            "com.helvetia.fluid": true,
             "com.figma.variableId": {
               "mobile": "VariableID:13:804",
               "tablet": "VariableID:13:805",
@@ -6932,7 +6937,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Fluid 360-1440px. The -tablet variant is deprecated, removed in the next major."
         },
         "4XL": {
           "$type": "dimension",
@@ -6943,6 +6949,7 @@
               "tablet": "{🌐 Global.🔤 Font.Size.48}",
               "desktop": "{🌐 Global.🔤 Font.Size.48}"
             },
+            "com.helvetia.fluid": true,
             "com.figma.variableId": {
               "mobile": "VariableID:13:808",
               "tablet": "VariableID:13:809",
@@ -6952,7 +6959,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Fluid 360-1440px. The -tablet variant is deprecated, removed in the next major."
         },
         "5XL": {
           "$type": "dimension",
@@ -6963,6 +6971,7 @@
               "tablet": "{🌐 Global.🔤 Font.Size.80}",
               "desktop": "{🌐 Global.🔤 Font.Size.80}"
             },
+            "com.helvetia.fluid": true,
             "com.figma.variableId": {
               "mobile": "VariableID:13:812",
               "tablet": "VariableID:13:813",
@@ -6972,7 +6981,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Fluid 360-1440px. The -tablet variant is deprecated, removed in the next major."
         },
         "XL": {
           "$type": "dimension",
@@ -6983,6 +6993,7 @@
               "tablet": "{🌐 Global.🔤 Font.Size.24}",
               "desktop": "{🌐 Global.🔤 Font.Size.24}"
             },
+            "com.helvetia.fluid": true,
             "com.figma.variableId": {
               "mobile": "VariableID:13:816",
               "tablet": "VariableID:13:817",
@@ -6992,7 +7003,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Fluid 360-1440px. The -tablet variant is deprecated, removed in the next major."
         },
         "LG": {
           "$type": "dimension",
