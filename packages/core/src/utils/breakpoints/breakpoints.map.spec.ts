@@ -26,6 +26,6 @@ describe('BREAKPOINTS_MAP', () => {
   })
 
   it('sm is always on', () => {
-    expect(BREAKPOINTS_MAP.sm(win(0))).toBe(true)
+    expect(BREAKPOINTS_MAP.sm()).toBe(true)
   })
 })
