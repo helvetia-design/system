@@ -280,6 +280,23 @@ test.describe('component', () => {
     await expect(nativeButton).toHaveAttribute('aria-current', 'page')
   })
 
+  test('should forward aria-expanded from the host to the native button and follow its changes', async ({ page }) => {
+    await page.mount(`
+      <ds-button aria-expanded="false">Menu</ds-button>
+    `)
+
+    const dsButton = page.locator('ds-button')
+    const nativeButton = page.locator('ds-button button')
+
+    await expect(nativeButton).toHaveAttribute('aria-expanded', 'false')
+
+    await dsButton.evaluate(el => el.setAttribute('aria-expanded', 'true'))
+    await page.waitForChanges()
+
+    await expect(nativeButton).toHaveAttribute('aria-expanded', 'true')
+    await expect(dsButton).not.toHaveAttribute('aria-expanded')
+  })
+
   test('should inherit aria-current from the host', async ({ page }) => {
     await page.mount(`
       <ds-button aria-current="page">Home</ds-button>
@@ -794,5 +811,21 @@ test.describe('form data', () => {
       await expect.poll(() => flag('#primary')).toBe('default')
       await expect.poll(() => flag('#secondary')).toBe('inverted')
     })
+  })
+})
+
+test.describe('forced colors', () => {
+  test('should draw the icon of an inverted button in the button text color', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(`<ds-button color="secondary" inverted icon="edit">Edit</ds-button>`)
+    await page.waitForChanges()
+
+    const { icon, text } = await page.evaluate(() => {
+      const root = document.querySelector('ds-button')!.shadowRoot!
+      const path = root.querySelector('ds-icon')!.shadowRoot!.querySelector('svg path')!
+      return { icon: getComputedStyle(path).fill, text: getComputedStyle(root.querySelector('button')!).color }
+    })
+
+    expect(icon).toBe(text)
   })
 })

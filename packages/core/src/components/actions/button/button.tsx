@@ -77,6 +77,9 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   @State() language: DsLanguage = defaultConfig.language
   @State() announcement = ''
   @State() hasBadge = false
+  // aria-expanded toggles at runtime (menus, accordions), so the host attribute moves to the native button on every change
+  @State() private ariaExpanded = ''
+  private expandedObserver?: MutationObserver
 
   /**
    * PUBLIC PROPERTY API
@@ -346,12 +349,28 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     }
     delete this.inheritAttributes['aria-current']
 
+    this.takeAriaExpanded()
+    this.expandedObserver = new MutationObserver(() => this.takeAriaExpanded())
+    this.expandedObserver.observe(this.el, { attributes: true, attributeFilter: ['aria-expanded'] })
+
     this.announcement = this.getAnnouncement()
     this.warnSquareWithoutName()
 
     if (this.el.hasAttribute('ds-popup') && !this.a11yHaspopup) {
       this.a11yHaspopup = 'true'
     }
+  }
+
+  disconnectedCallback() {
+    this.expandedObserver?.disconnect()
+  }
+
+  private takeAriaExpanded() {
+    const value = this.el.getAttribute('aria-expanded')
+    // our own removeAttribute fires the observer again
+    if (value === null) return
+    this.ariaExpanded = value
+    this.el.removeAttribute('aria-expanded')
   }
 
   componentDidRender() {
@@ -534,6 +553,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       'aria-controls': this.a11yControls || this.inheritAttributes['aria-controls'],
       'aria-current': this.a11yCurrent || undefined,
       'aria-haspopup': this.a11yHaspopup || this.inheritAttributes['aria-haspopup'],
+      'aria-expanded': this.ariaExpanded || undefined,
       'aria-describedby': this.a11yDescription ? 'description' : undefined,
     }
 
