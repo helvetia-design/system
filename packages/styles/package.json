@@ -1,6 +1,6 @@
 {
   "name": "@helvetia-design/styles",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "UnoCSS utility preset and pre-built CSS bundle for the Helvetia Design System.",
   "repository": {
     "type": "git",
@@ -32,11 +32,11 @@
     "test": "vitest --run"
   },
   "dependencies": {
-    "@helvetia-design/assets": "0.2.0",
-    "@helvetia-design/tokens": "0.2.0"
+    "@helvetia-design/assets": "1.0.0",
+    "@helvetia-design/tokens": "1.0.0"
   },
   "devDependencies": {
-    "@helvetia-design/tokens": "0.2.0",
+    "@helvetia-design/tokens": "1.0.0",
     "autoprefixer": "10.7.1",
     "cssnano": "10.0.1",
     "postcss": "8.5.34",

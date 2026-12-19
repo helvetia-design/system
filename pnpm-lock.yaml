@@ -486,7 +486,7 @@ importers:
         specifier: 3.1.4
         version: 3.1.4
       '@helvetia-design/tokens':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../../packages/tokens
       '@xyflow/react':
         specifier: 13.0.3
@@ -588,7 +588,7 @@ importers:
   packages/ag-grid:
     dependencies:
       '@helvetia-design/tokens':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../tokens
     devDependencies:
       ag-grid-community:
@@ -610,7 +610,7 @@ importers:
   packages/angular:
     dependencies:
       '@helvetia-design/core':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../core
       tslib:
         specifier: 'catalog:'
@@ -661,13 +661,13 @@ importers:
         specifier: 1.8.0
         version: 1.8.0
       '@helvetia-design/assets':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../assets
       '@helvetia-design/styles':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../styles
       '@helvetia-design/tokens':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../tokens
       '@stencil/core':
         specifier: 'catalog:'
@@ -725,7 +725,7 @@ importers:
         version: 2.9.1
     devDependencies:
       '@helvetia-design/playwright':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../playwright
       '@stencil/angular-output-target':
         specifier: 1.6.0
@@ -801,7 +801,7 @@ importers:
   packages/react:
     dependencies:
       '@helvetia-design/core':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../core
       '@stencil/react-output-target':
         specifier: 1.8.2
@@ -853,10 +853,10 @@ importers:
   packages/styles:
     dependencies:
       '@helvetia-design/assets':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../assets
       '@helvetia-design/tokens':
-        specifier: 0.2.0
+        specifier: 1.0.0
         version: link:../tokens
     devDependencies:
       autoprefixer:
@@ -8348,6 +8348,7 @@ packages:
 
   tw-animate-css@1.4.0:
     resolution: {integrity: sha512-7bziOlRqH0hJx80h/3mbicLW7o8qLsH5+RaLR2t+OHM3D0JlWGODQKQ4cxbK7WlvmUxpcj6Kgu6EKqjrGFe3QQ==}
+    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
