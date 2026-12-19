@@ -157,7 +157,7 @@ const preview: Preview = {
     viewport: {
       options: {
         small: {
-          name: 'Small (Mobile) from 420px to 768px',
+          name: 'Small (Mobile) from 420px to 767px',
           styles: {
             width: '420px',
             height: '667px',

@@ -64,8 +64,8 @@ Breakpoints follow a mobile-first approach:
 
 | Breakpoint      | Width     | Usage                   |
 | --------------- | --------- | ----------------------- |
-| **Mobile**      | `<768px`  | Default (no prefix)     |
-| **Tablet**      | `≥769px`  | `.tablet:property`      |
+| **Mobile**      | `≤767px`  | Default (no prefix)     |
+| **Tablet**      | `≥768px`  | `.tablet:property`      |
 | **Desktop**     | `≥1024px` | `.desktop:property`     |
 | **Desktop LG**  | `≥1408px` | `.desktop-lg:property`  |
 | **Desktop XL**  | `≥1856px` | `.desktop-xl:property`  |
