@@ -462,3 +462,34 @@ test.describe('native validation', () => {
     expect(await isFormValid(page)).toBe(true)
   })
 })
+
+test.describe('forced colors', () => {
+  test('should paint the selected item with Highlight and HighlightText', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(`<ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment>`)
+    await page.waitForChanges()
+
+    const colors = await page.evaluate(() => {
+      const probe = (prop: 'backgroundColor' | 'color', value: string) => {
+        const el = document.createElement('i')
+        el.style[prop] = value
+        document.body.append(el)
+        const resolved = getComputedStyle(el)[prop]
+        el.remove()
+        return resolved
+      }
+      const label = document.querySelector('ds-segment')!.shadowRoot!.querySelector('label:has(input:checked)')!
+      const pill = document.querySelector('ds-segment')!.shadowRoot!.querySelector('#pill, label.is-selected')!
+      const target = getComputedStyle(pill.id === 'pill' ? pill : label)
+      return {
+        highlight: probe('backgroundColor', 'Highlight'),
+        highlightText: probe('color', 'HighlightText'),
+        pillBackground: target.backgroundColor,
+        labelColor: getComputedStyle(label).color,
+      }
+    })
+
+    expect(colors.pillBackground).toBe(colors.highlight)
+    expect(colors.labelColor).toBe(colors.highlightText)
+  })
+})

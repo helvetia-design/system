@@ -123,3 +123,11 @@
 :host #group:has(label:has(input:checked):active) #pill {
   clip-path: inset(2px round var(--_segment-radius));
 }
+
+// Forced colors: the JS pill and the SSR label fill use system colors so the selection stays visible
+@media (forced-colors: active) {
+  :host #pill,
+  :host #group:not(.has-pill) label.is-selected {
+    background-color: Highlight;
+  }
+}
