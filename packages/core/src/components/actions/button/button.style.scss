@@ -161,6 +161,13 @@ $host-selector: ('#button');
   }
 }
 
+// Forced colors: an inverted icon keeps its light color on the forced button face — follow the text color instead
+@media (forced-colors: active) {
+  @include hybrid.component-element('ds-icon', $css-selector, $use-host) {
+    --icon-color: currentColor;
+  }
+}
+
 //
 // Link
 // --------------------------------
