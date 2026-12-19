@@ -32,7 +32,9 @@ Give the chart a `heading` that says what it compares, and a `subheading` for th
 
 The chart draws the bars in the order of `data`. Sort the list before it reaches the chart when the order carries meaning.
 
-Turn on `legend` to list one entry per bar. The legend sits below the chart by default, with the title "Legend". Use `legendPosition="right"` for a legend beside the plot, and `legendTitle=""` to hide the title.
+Turn on `legend` to list one entry per series. A plain list has no series, so `legend` shows nothing for it. The legend sits below the chart by default, with the title "Legend", and its entries stack in a column. Use `legendPosition="right"` for a legend beside the plot, and `legendTitle=""` to hide the title.
+
+Use series data with `variant="stacked"` when the parts of a category add up to a total. Use `variant="grouped"` (default) when the readers compare the series within each category.
 
 Open the data table by default (`showDataTable`) when the exact values matter to the reader.
 
@@ -40,7 +42,7 @@ Open the data table by default (`showDataTable`) when the exact values matter to
 
 ### Color
 
-The bars take the colors of the chart palette in order. Color alone must not carry the meaning of a bar, so name each bar on its axis or in the legend. Keep the default palette unless a brand rule asks for another.
+A plain list is one series, so all its bars share the first palette color. Color alone must not carry the meaning of a bar, so name each bar on its axis or in the legend. With series data, each series has its own color, and the legend names each one. Keep the default palette unless a brand rule asks for another. To highlight one bar, set its color with `customColors` and keep the other bars in the palette color.
 
 <UsageExamples
   items={[
@@ -105,9 +107,9 @@ The table lists each wrapper input and its counterpart. Rows marked "not support
 | \`results\` | \`data\` | Same \`{ name, value }\` items. Property or JSON attribute. |
 | \`view\` | \`view\` | Attribute form \`view="[400,240]"\`. |
 | \`orientation\` (two components) | \`orientation\` | \`vertical\` (default) or \`horizontal\`. |
-| \`scheme\` | \`scheme\` | Takes \`{ domain: [...] }\` only. Named schemes such as \`vivid\` are not supported. |
+| \`scheme\` | \`scheme\` | Takes a preset name (\`green\`, \`purple\`, \`yellow\`, \`red\`) or \`{ domain: [...] }\`. Other named schemes such as \`vivid\` are not supported. |
 | \`customColors\` | \`customColors\` | List of \`{ name, value }\`, JSON string, or function (JavaScript only). |
-| \`legend\` | \`legend\` | Default \`false\`. |
+| \`legend\` | \`legend\` | Default \`false\`. One entry per series. |
 | \`legendTitle\` | \`legendTitle\` | Default is the translated "Legend". An empty string hides the title. |
 | \`legendPosition\` | \`legendPosition\` | Default \`below\`. The pattern library demo sets \`right\`. |
 | \`xAxis\` | \`xAxis\` | Default \`true\`. |
@@ -116,7 +118,7 @@ The table lists each wrapper input and its counterpart. Rows marked "not support
 | \`xAxisLabel\` | \`xAxisLabel\` | Names the bottom axis in both orientations. |
 | \`showYAxisLabel\` | not supported | The label shows when \`yAxisLabel\` is set and the y axis is shown. |
 | \`yAxisLabel\` | \`yAxisLabel\` | Names the left axis in both orientations. |
-| \`showGridLines\` | \`showGridLines\` | Default \`false\`, as in the pattern library. Needs the value axis shown. |
+| \`showGridLines\` | \`showGridLines\` | Default \`true\`. Set \`false\` to hide them. |
 | \`showDataLabel\` | \`showDataLabel\` | Default \`false\`. |
 | \`dataLabelFormatting\` | \`dataLabelFormatting\` | JavaScript property only. |
 | \`roundDomains\` | \`roundDomains\` | Boolean, default \`false\`, so the value axis ends at the largest value. \`true\` rounds it to a tick. |
@@ -127,7 +129,7 @@ The table lists each wrapper input and its counterpart. Rows marked "not support
 | \`trimYAxisTicks\` | \`trimYAxisTicks\` | Default \`true\`. |
 | \`maxXAxisTickLength\` | \`maxXAxisTickLength\` | Default \`16\`. |
 | \`maxYAxisTickLength\` | \`maxYAxisTickLength\` | Default \`16\`. |
-| \`rotateXAxisTicks\` | \`rotateXAxisTicks\` | Default \`true\`. Rotates the labels by 30 degrees when they overlap. |
+| \`rotateXAxisTicks\` | \`rotateXAxisTicks\` | Default \`true\`. Rotates the labels by -90 degrees (vertical) when they overlap. |
 | \`wrapTicks\` | \`wrapTicks\` | Default \`false\`. Wraps the labels onto two lines when they overlap. |
 | \`xAxisTickFormatting\` | \`xAxisTickFormatting\` | JavaScript property only. |
 | \`yAxisTickFormatting\` | \`yAxisTickFormatting\` | JavaScript property only. |
@@ -140,7 +142,7 @@ The table lists each wrapper input and its counterpart. Rows marked "not support
 `}
 </Markdown>
 
-The `ds-bar-chart` props with no wrapper input are `heading`, `headingLevel`, `subheading`, `showDataTable` and `tooltipFormatting`.
+The `ds-bar-chart` props with no wrapper input are `heading`, `headingLevel`, `subheading`, `variant`, `showDataTable` and `tooltipFormatting`.
 
 The chart uses the DS chart palette for its colors. `scheme` and `customColors` replace the palette. The pattern library demo colors (`#00818f`, `#8861a9`, `#c31622`) are a `scheme` value, not a default of the chart.
 

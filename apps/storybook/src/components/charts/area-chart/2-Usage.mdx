@@ -1,0 +1,132 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  Footer,
+  UsageExamples,
+} from '../../../../.storybook/blocks'
+import * as AreaChartStories from './area-chart.stories'
+import { AREA_CHART_DOC_CONFIG, getAreaChartTabs } from './area-chart.doc-config'
+
+<Meta title="Components/Charts/Area-chart/Usage" name="Usage" />
+<Banner label={'Usage'} section={AREA_CHART_DOC_CONFIG.section} color={AREA_CHART_DOC_CONFIG.color} />
+<BannerTabs of={AreaChartStories} tabs={getAreaChartTabs('usage')} />
+
+## When to Use
+
+- Show how a quantity changes over an ordered x axis, such as years, months or days, and make its volume visible
+- Compare the volume of a few series that overlap, where the largest series is the frame for the smaller ones
+- Show a single series as a filled trend, with a target as a reference line
+
+## When NOT to Use
+
+- To compare the trend of several series of similar size. The areas hide each other. Use `ds-line-chart`
+- To show how parts add up to a total. The chart does not stack series, so the areas never add up. Stacking is not supported
+- To compare exact values between categories. Use a table, or the data table of the chart itself
+- For more than eight series. The colors repeat after eight, and the overlap gets hard to read. Split the data into several charts
+- For more than 5000 points in total, for example 5 series of 1000 points. Above that, hover and timeline drag get slow and the chart logs a warning. Aggregate the data first
+- For a single number or a status. Use `ds-badge` or `ds-progress-bar`
+- Without an accessible name. Every chart needs `aria-label`, `aria-labelledby` or `heading`
+
+## Structure
+
+Give the chart a `heading` that says what it shows, and a `subheading` for the unit or the period. Both axes show by default. Hide one with `x-axis="false"` or `y-axis="false"`. Axis labels (`xAxisLabel`, `yAxisLabel`) show when the axis is on and belong on charts whose unit is not clear from the heading. Turn on `legend` as soon as there is more than one series. The legend sits below the chart by default, with the translated title "Legend" and its entries stacked in a column. Set `legend-title=""` to hide the title.
+
+Grid lines are on by default. Set `show-grid-lines="false"` when the grid competes with the areas. Open the data table by default (`showDataTable`) when the exact values matter to the reader.
+
+## Do's and Don'ts
+
+### Series order
+
+The areas overlap in data order. The first series draws first and the last series draws on top. Put the largest series first. A small series behind a large one is nearly hidden, because the large area covers it. The areas are not stacked, so each area starts at the baseline and shows its own value.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Largest series first',
+      content: (
+        <ds-area-chart
+          aria-label="Premium income per line of business in CHF million"
+          legend
+          data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]},{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]}]'
+        ></ds-area-chart>
+      ),
+      description: 'Motor is the largest series and comes first. Household draws on top and stays visible.',
+    },
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Largest series last',
+      content: (
+        <ds-area-chart
+          aria-label="Premium income per line of business in CHF million"
+          legend
+          data='[{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]},{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]}]'
+        ></ds-area-chart>
+      ),
+      description: 'Motor draws on top of Household. The areas are opaque, so Motor hides the part of Household that lies under it.',
+    },
+  ]}
+/>
+
+### Series and color
+
+Color alone must not carry the meaning. The areas have no marker shape, so up to eight series differ by color alone. Keep `legend` on as soon as there is more than one series, and offer the data table. The hover markers use the marker shape of each series. `markers="none"` turns them off. Keep the default palette unless a brand rule asks for another.
+
+<UsageExamples
+  items={[
+    {
+      type: 'incorrect',
+      title: 'Incorrect: Several series without a legend',
+      content: (
+        <ds-area-chart
+          aria-label="Premium income per line of business in CHF million"
+          data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]},{"name":"Household","series":[{"name":2019,"value":197},{"name":2020,"value":204},{"name":2021,"value":219}]}]'
+        ></ds-area-chart>
+      ),
+      description: 'Readers cannot tell which area is which. Without a legend only the tooltip names a series.',
+    },
+  ]}
+/>
+
+### Name
+
+A chart without a name is announced as "Area chart" and logs a warning once.
+
+<UsageExamples
+  items={[
+    {
+      type: 'correct',
+      title: 'Correct: Heading that names the chart',
+      content: (
+        <ds-area-chart
+          heading="Motor premium income"
+          subheading="In CHF million"
+          data='[{"name":"Motor","series":[{"name":2019,"value":341},{"name":2020,"value":305},{"name":2021,"value":358}]}]'
+        ></ds-area-chart>
+      ),
+      description: 'The heading is visible and also names the chart for assistive technology.',
+    },
+  ]}
+/>
+
+## Coming from ngx-charts
+
+Props keep the names of the ngx-charts `ngx-charts-area-chart` inputs, except the inputs listed below. The data shape `[{ name, series: [{ name, value }] }]` is the same. These things differ on purpose.
+
+- **No stacking.** `ngx-charts-area-chart-stacked` and `ngx-charts-area-chart-normalized` have no equivalent. The areas overlap in data order.
+- **Events.** `select`, `activate` and `deactivate` become `dsSelect`, `dsActivate` and `dsDeactivate`. The legend also emits `dsSelect`, with `source: 'legend'`.
+- **`curve`** is a string such as `curve="basis"`, not a d3 curve function. Parameterized d3 curves have no equivalent. The list of names is in the Controls table.
+- **Tooltips.** There is no `ng-template`. Set `tooltipFormatting` and `seriesTooltipFormatting`. They return plain text, and a line break (`\n`) starts a new line.
+- **Color schemes.** The 15 named ngx-charts schemes (`vivid`, `cool`, and so on) do not exist. The default is an accessible palette. `scheme` takes `{ domain: [...] }`. See Styling.
+- **Legend.** The legend has no background box and no padding. It has the title "Legend" (translated), and its entries stack in a column. Each entry shows a round dot in the area color. On touch viewports long names wrap, and the entries are 48 px high. It sits below the chart by default. Use `legendPosition="right"` for a legend beside the plot. Set `legend-title=""` to hide the title.
+- **Grid lines.** `showGridLines` is `true` by default. Set it to `false` to hide the horizontal grid lines.
+- **Markers.** `markers` is `hover` (default) or `none`. There is no `always`, because an area has no markers of its own.
+- **`roundDomains`** defaults to `'y'`. Only the y axis rounds, so a year axis from 2010 to 2021 ends at 2021 at every width. Use `true` for the ngx-charts behaviour (both axes) or `false` for the raw data extent.
+- **Removed inputs.** `gradient` does not exist. `showXAxisLabel`, `showYAxisLabel` and `showRefLines` are gone too. A set `xAxisLabel` or `yAxisLabel` shows when its axis is on, and a set `referenceLines` always draws. In an Angular template, binding a removed input fails to compile with "Can't bind to". In plain HTML a leftover attribute does nothing.
+- **Axes.** `xAxis` and `yAxis` default to `true`. Set `x-axis="false"` to hide an axis. `legend` stays `false`.
+- **Heading.** `heading`, `headingLevel` and `subheading` are new. ngx-charts has no equivalent.
+- **`xScaleType`** is new. ngx-charts infers the scale only. Use `time` when x values are ISO strings.
+- **Accessibility** is new: keyboard navigation, a data table and an accessible name. See Accessibility.
+
+<Footer />

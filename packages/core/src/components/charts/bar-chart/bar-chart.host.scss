@@ -17,12 +17,15 @@
  * @prop --bar-chart-color-7: Seventh categorical bar color.
  * @prop --bar-chart-color-8: Eighth categorical bar color.
  * @prop --bar-chart-bar-radius: Corner radius at the value end of a bar.
- * @prop --bar-chart-bar-gap: Gap between two bars.
- * @prop --bar-chart-bar-max-size: Maximum thickness of a bar. Unset by default, so the bars fill their band.
+ * @prop --bar-chart-bar-ratio: Share of its slot on the category axis that a bar, or a group of bars, takes. A number from 0 to 1.
+ * @prop --bar-chart-bar-max-size: Maximum thickness of a bar. Unset by default.
+ * @prop --bar-chart-data-label-inverted-color: Text color of a data label inside a bar with a dark fill.
  * @prop --bar-chart-active-line-width: Width of the outline around a highlighted bar.
  * @prop --bar-chart-inactive-opacity: Opacity of bars that are not highlighted while another one is.
  * @prop --bar-chart-grid-line-color: Color of the grid lines.
  * @prop --bar-chart-grid-line-width: Width of the grid lines.
+ * @prop --bar-chart-axis-line-color: Color of the two axis lines.
+ * @prop --bar-chart-axis-line-width: Width of the two axis lines.
  * @prop --bar-chart-tick-font-family: Font family of the tick labels and data labels.
  * @prop --bar-chart-tick-font-size: Font size of the tick labels and data labels.
  * @prop --bar-chart-tick-font-weight: Font weight of the tick labels and data labels.
@@ -63,10 +66,6 @@
  * @prop --bar-chart-legend-item-letter-spacing: Letter spacing of the legend entries.
  * @prop --bar-chart-legend-item-text-decoration: Text decoration of the legend entries.
  * @prop --bar-chart-legend-item-text-transform: Text transform of the legend entries.
- * @prop --bar-chart-legend-bg: Background color of the legend box.
- * @prop --bar-chart-legend-padding-x: Horizontal padding of the legend box.
- * @prop --bar-chart-legend-padding-y: Vertical padding of the legend box.
- * @prop --bar-chart-legend-radius: Corner radius of the legend box.
  * @prop --bar-chart-gap: Gap between the plot and the legend, and below the header.
  * @prop --bar-chart-heading-font-family: Font family of the heading.
  * @prop --bar-chart-heading-font-size: Font size of the heading.
@@ -106,7 +105,8 @@
  * @prop --bar-chart-tooltip-title-text-decoration: Text decoration of the tooltip title.
  * @prop --bar-chart-tooltip-title-text-transform: Text transform of the tooltip title.
  * @prop --bar-chart-target-size: Minimum width and height of the legend entries and the data table button.
- * @prop --bar-chart-swatch-width: Unused by the bar chart, its swatch is a square of the swatch height.
+ * @prop --bar-chart-target-size-touch: Minimum height of the legend entries and the data table button on touch viewports.
+ * @prop --bar-chart-swatch-width: Unused by the bar chart, its swatch is a dot in a square of the swatch height.
  * @prop --bar-chart-swatch-height: Width and height of the color swatch in the legend and the tooltip.
  * @prop --bar-chart-button-padding-x: Horizontal padding of the data table button.
  * @prop --bar-chart-button-padding-y: Vertical padding of the data table button.
@@ -123,8 +123,10 @@
 :host {
   @include chart.chart-vars(bar-chart);
   @include vars.local(bar-chart-bar-radius, var(--ds-chart-bar-radius));
-  @include vars.local(bar-chart-bar-gap, var(--ds-chart-bar-gap));
-  @include vars.local(bar-chart-active-line-width, var(--ds-chart-line-width));
+  // ds-token-check: intentional — a ratio without unit, two thirds as in the Helvetia chart guideline. No token layer holds it.
+  @include vars.local(bar-chart-bar-ratio, 0.6667);
+  @include vars.local(bar-chart-active-line-width, var(--ds-chart-axis-line-width));
+  @include vars.local(bar-chart-data-label-inverted-color, var(--ds-chart-data-label-color-inverted));
   @include vars.local(bar-chart-focus-halo, var(--ds-chart-focus-halo-color));
 }
 
@@ -153,9 +155,14 @@ $root: '.ds-bar-chart';
 
 #{$root}__data-label {
   @include typo.apply(bar-chart-tick);
+  font-weight: var(--ds-alias-text-weight-bold);
   font-variant-numeric: tabular-nums;
   fill: var(--_bar-chart-tick-color);
   pointer-events: none;
+}
+
+#{$root}__data-label.is-inverted {
+  fill: var(--_bar-chart-data-label-inverted-color);
 }
 
 #{$root}__hit {
@@ -167,9 +174,8 @@ $root: '.ds-bar-chart';
   width: var(--_bar-chart-swatch-height);
 }
 
-#{$root}__swatch-box {
+#{$root}__swatch-dot {
   fill: var(--_c);
-  rx: var(--ds-alias-radius-xs);
 }
 
 /**
@@ -220,9 +226,13 @@ $root: '.ds-bar-chart';
 
 @media (forced-colors: active) {
   #{$root}__bar,
-  #{$root}__swatch-box,
+  #{$root}__swatch-dot,
   #{$root}__data-label {
     fill: CanvasText;
+  }
+
+  #{$root}__data-label.is-inside {
+    fill: Canvas;
   }
 
   #{$root}__bar.is-active {

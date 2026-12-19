@@ -57,6 +57,8 @@ The legend entries and the "Data table" button are reachable with Tab. A legend 
 
 The pointer target of a bar is its whole band across the plot, at least 24 px thick. When the bands are thinner than 24 px, the targets overlap and the bar nearest to the pointer wins, so the usable target is only as thick as the band. Legend entries are always 24 px targets and emit `dsSelect` too. Keep `legend` on, show fewer bars or give the chart more room when pointer users must reach every bar. The horizontal orientation gives the bars more room on narrow screens.
 
+With series data and `variant="grouped"`, the bars of one category share its band. Many series on a narrow chart make the bars thin, and their pointer targets get thin with them. Use `variant="stacked"` or fewer series in that case.
+
 ## Data table
 
 Every chart offers its values as a table behind the "Data table" button. The button has `aria-expanded`, and the table has a caption and column and row headers. It is closed by default and so absent from server-rendered markup. `showDataTable` opens it from the start, also in server-rendered markup.
@@ -101,7 +103,9 @@ Every chart offers its values as a table behind the "Data table" button. The but
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
           <code>customColors</code> and <code>scheme</code> replace the palette. Light bars are hard to see for people
-          with low vision. Check every color against the chart background.
+          with low vision. Check every color against the chart background. The presets <code>green</code>,{' '}
+          <code>purple</code>, <code>yellow</code> and <code>red</code> hold light colors below 3:1 on white. Use them
+          with data labels, a legend or the data table, not as the only cue.
         </p>
       ),
     },

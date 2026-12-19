@@ -10,23 +10,36 @@ export interface BarRect {
   end: BarEnd
 }
 
-/** The rectangle of a bar from the zero line to its value. `bandStart` and `band` place it on the category axis. */
+/**
+ * The rectangle of a bar from the value `from` to the value `to`, where `to` is the value end.
+ * `bandStart` and `band` place it on the category axis.
+ */
+export const getBarSpanRect = (
+  from: number,
+  to: number,
+  bandStart: number,
+  band: number,
+  scale: (value: number) => number,
+  orientation: BarOrientation,
+): BarRect => {
+  const base = scale(from)
+  const end = scale(to)
+  const start = Math.min(base, end)
+  const length = Math.abs(end - base)
+  if (orientation === 'horizontal') {
+    return { x: start, y: bandStart, width: length, height: band, end: to < from ? 'left' : 'right' }
+  }
+  return { x: bandStart, y: start, width: band, height: length, end: to < from ? 'bottom' : 'top' }
+}
+
+/** The rectangle of a bar from the zero line to its value. */
 export const getBarRect = (
   value: number,
   bandStart: number,
   band: number,
   scale: (value: number) => number,
   orientation: BarOrientation,
-): BarRect => {
-  const zero = scale(0)
-  const end = scale(value)
-  const start = Math.min(zero, end)
-  const length = Math.abs(end - zero)
-  if (orientation === 'horizontal') {
-    return { x: start, y: bandStart, width: length, height: band, end: value < 0 ? 'left' : 'right' }
-  }
-  return { x: bandStart, y: start, width: band, height: length, end: value < 0 ? 'bottom' : 'top' }
-}
+): BarRect => getBarSpanRect(0, value, bandStart, band, scale, orientation)
 
 /** SVG path of a bar with the two corners at its value end rounded. SVG `rect` can only round all four. */
 export const getBarPath = (rect: BarRect, radius: number): string => {

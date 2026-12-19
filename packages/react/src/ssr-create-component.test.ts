@@ -63,13 +63,14 @@ describe('serializeJsonProps', () => {
     })
   })
 
-  test('sets the time scale type when every x value of ds-line-chart is a Date', () => {
+  test('sets the time scale type when every x value of ds-line-chart or ds-area-chart is a Date', () => {
     const dates = [{ name: 'Revenue', series: [{ name: new Date('2026-01-01T00:00:00.000Z'), value: 120 }] }]
 
     expect(serializeJsonProps('ds-line-chart', { data: dates })['xScaleType']).toBe('time')
     expect(serializeJsonProps('ds-line-chart', { data: dates, xScaleType: 'auto' })['xScaleType']).toBe('time')
     expect(serializeJsonProps('ds-line-chart', { data: dates, xScaleType: 'ordinal' })['xScaleType']).toBe('ordinal')
     expect(serializeJsonProps('ds-line-chart', { data })).not.toHaveProperty('xScaleType')
+    expect(serializeJsonProps('ds-area-chart', { data: dates })['xScaleType']).toBe('time')
   })
 
   test('leaves the scale type unset for mixed x values and for empty series', () => {
@@ -108,6 +109,13 @@ describe('serializeJsonProps', () => {
     'serializes the %s prop of ds-bar-chart',
     name => {
       expect(serializeJsonProps('ds-bar-chart', { [name]: [1] })[name]).toBe('[1]')
+    },
+  )
+
+  test.each(['data', 'view', 'scheme', 'customColors', 'activeEntries', 'referenceLines', 'xAxisTicks', 'yAxisTicks'])(
+    'serializes the %s prop of ds-area-chart',
+    name => {
+      expect(serializeJsonProps('ds-area-chart', { [name]: [1] })[name]).toBe('[1]')
     },
   )
 

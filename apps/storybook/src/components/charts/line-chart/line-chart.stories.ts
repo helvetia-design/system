@@ -1,31 +1,18 @@
 import type { JSX } from '@helvetia-design/core'
 import type { Meta } from '@storybook/html-vite'
 import { propsWithJson, StoryFactory, withComponentControls, withRender } from '../../../utils'
+import {
+  DAILY_CLAIMS,
+  EIGHT_SERIES,
+  PREMIUMS,
+  SERIES_CHART_ARG_TYPES,
+  series,
+  type SeriesChartStoryArgs,
+} from '../series-chart.shared'
 
-type Args = JSX.DsLineChart & { ariaLabel?: string }
+type Args = JSX.DsLineChart & SeriesChartStoryArgs
 
 const tag = 'ds-line-chart'
-
-const series = (name: string, values: number[], firstYear = 2016) => ({
-  name,
-  series: values.map((value, index) => ({ name: firstYear + index, value })),
-})
-
-const PREMIUMS = [
-  series('Motor', [310, 332, 341, 305, 358, 372]),
-  series('Household', [182, 190, 197, 204, 219, 226]),
-  series('Liability', [96, 98, 104, 101, 110, 118]),
-]
-
-const DAILY_CLAIMS = [
-  {
-    name: 'Reported claims',
-    series: Array.from({ length: 30 }, (_, day) => ({
-      name: new Date(Date.UTC(2025, 0, day + 1)).toISOString().slice(0, 10),
-      value: 38 + ((day * 7) % 23) + Math.round(day / 3),
-    })),
-  },
-]
 
 const SETTLEMENT_TIME = [
   {
@@ -41,14 +28,6 @@ const SETTLEMENT_TIME = [
   },
 ]
 
-const EIGHT_SERIES = Array.from({ length: 8 }, (_, index) => ({
-  name: `Region ${index + 1}`,
-  series: Array.from({ length: 6 }, (_, point) => ({
-    name: 2016 + point,
-    value: 20 + index * 9 + ((point * (index + 3)) % 11),
-  })),
-}))
-
 const render = (args: Args) => `<ds-line-chart ${propsWithJson(args, tag)}></ds-line-chart>`
 
 const meta: Meta<Args> = {
@@ -60,13 +39,7 @@ const meta: Meta<Args> = {
   },
   argTypes: {
     ...withComponentControls({ tag }),
-    data: { control: 'object' },
-    roundDomains: { control: 'select', options: ['y', 'true', 'false'] },
-    ariaLabel: {
-      control: 'text',
-      description: 'Accessible name, set as the `aria-label` attribute on the host.',
-      table: { category: 'properties' },
-    },
+    ...SERIES_CHART_ARG_TYPES,
   },
   ...withRender(render),
 }
@@ -230,3 +203,11 @@ export const CustomScheme = Story({
   },
 })
 CustomScheme.storyName = '🧩 Custom scheme'
+
+export const SchemePreset = Story({
+  args: {
+    ariaLabel: 'Premium income per line of business in CHF million with the red scheme',
+    scheme: 'red',
+  },
+})
+SchemePreset.storyName = '🧩 Scheme preset red'

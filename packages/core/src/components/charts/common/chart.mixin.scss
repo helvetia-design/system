@@ -19,6 +19,8 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-inactive-opacity, var(--ds-chart-inactive-opacity));
   @include vars.local(#{$name}-grid-line-color, var(--ds-chart-grid-line-color));
   @include vars.local(#{$name}-grid-line-width, var(--ds-chart-grid-line-width));
+  @include vars.local(#{$name}-axis-line-color, var(--ds-chart-axis-line-color));
+  @include vars.local(#{$name}-axis-line-width, var(--ds-chart-axis-line-width));
   @include typo.local(#{$name}-tick, 'chart-tick-typo');
   @include vars.local(#{$name}-tick-color, var(--ds-chart-tick-color-text));
   @include typo.local(#{$name}-axis-label, 'chart-axis-label-typo');
@@ -29,10 +31,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-legend-row-gap, var(--ds-chart-legend-row-gap));
   @include typo.local(#{$name}-legend-title, 'chart-legend-title-typo');
   @include typo.local(#{$name}-legend-item, 'chart-legend-item-typo');
-  @include vars.local(#{$name}-legend-bg, var(--ds-chart-legend-color-background));
-  @include vars.local(#{$name}-legend-padding-x, var(--ds-chart-legend-padding-x));
-  @include vars.local(#{$name}-legend-padding-y, var(--ds-chart-legend-padding-y));
-  @include vars.local(#{$name}-legend-radius, var(--ds-chart-legend-radius));
   @include vars.local(#{$name}-gap, var(--ds-chart-gap));
   @include typo.local(#{$name}-heading, 'chart-heading-typo');
   @include vars.local(#{$name}-heading-color, var(--ds-chart-heading-color-text));
@@ -49,6 +47,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-focus, var(--ds-chart-focus-color));
   @include typo.local(#{$name}-tooltip-title, 'chart-tooltip-title-typo');
   @include vars.local(#{$name}-target-size, var(--ds-chart-target-size));
+  @include vars.local(#{$name}-target-size-touch, var(--ds-chart-target-size-touch));
   @include vars.local(#{$name}-swatch-width, var(--ds-chart-swatch-width));
   @include vars.local(#{$name}-swatch-height, var(--ds-chart-swatch-height));
   @include vars.local(#{$name}-button-padding-x, var(--ds-chart-button-padding-x));
@@ -61,11 +60,9 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-table-references-indent, var(--ds-chart-table-references-indent));
 }
 
-/// Variables of charts that draw lines: series lines, markers, range band, crosshair, reference lines and timeline.
-@mixin chart-line-vars($name) {
+/// Variables of every series chart (line, area): markers, crosshair, reference lines and timeline.
+@mixin chart-series-vars($name) {
   @include vars.local(#{$name}-line-width, var(--ds-chart-line-width));
-  @include vars.local(#{$name}-range-opacity, var(--ds-chart-range-opacity));
-  @include vars.local(#{$name}-highlight-opacity, var(--ds-chart-highlight-opacity));
   @include vars.local(#{$name}-marker-size, var(--ds-chart-marker-size));
   @include vars.local(#{$name}-guide-line-width, var(--ds-chart-guide-line-width));
   @include vars.local(#{$name}-crosshair-color, var(--ds-chart-crosshair-color));
@@ -74,6 +71,12 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   @include vars.local(#{$name}-timeline-selection-bg, var(--ds-chart-timeline-selection-color-background));
   @include vars.local(#{$name}-timeline-selection-border, var(--ds-chart-timeline-selection-color-border));
   @include vars.local(#{$name}-marker-bg, var(--ds-chart-marker-color-background));
+}
+
+/// Variables of the line chart only: range band and highlight area. Include it after `chart-series-vars`.
+@mixin chart-line-vars($name) {
+  @include vars.local(#{$name}-range-opacity, var(--ds-chart-range-opacity));
+  @include vars.local(#{$name}-highlight-opacity, var(--ds-chart-highlight-opacity));
 }
 
 /// Text button of a chart (data table toggle, reset) with the shared target size and focus ring.
@@ -97,6 +100,12 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   #{$selector}:focus-visible {
     outline: calc(var(--ds-alias-interaction-focus-size-inner) * 1px) solid var(--_#{$name}-focus);
     outline-offset: calc(var(--ds-alias-interaction-focus-size-inner) * 1px);
+  }
+
+  @include touch {
+    #{$selector} {
+      min-height: var(--_#{$name}-target-size-touch);
+    }
   }
 }
 
@@ -216,6 +225,18 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     stroke-width: var(--_#{$name}-grid-line-width);
   }
 
+  #{$root}__tick-mark {
+    stroke: var(--_#{$name}-grid-line-color);
+    stroke-width: var(--_#{$name}-grid-line-width);
+  }
+
+  #{$root}__axis-line {
+    stroke: var(--_#{$name}-axis-line-color);
+    stroke-width: var(--_#{$name}-axis-line-width);
+    stroke-linecap: square;
+    pointer-events: none;
+  }
+
   #{$root}__tick-text {
     @include typo.apply(#{$name}-tick);
     font-variant-numeric: tabular-nums;
@@ -238,10 +259,7 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     flex-direction: column;
     gap: var(--_#{$name}-legend-gap);
     box-sizing: border-box;
-    padding: var(--_#{$name}-legend-padding-y) var(--_#{$name}-legend-padding-x);
     color: var(--_#{$name}-legend-color);
-    background-color: var(--_#{$name}-legend-bg);
-    border-radius: var(--_#{$name}-legend-radius);
   }
 
   #{$root}__legend-title {
@@ -293,9 +311,16 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     overflow-wrap: anywhere;
   }
 
-  #{$root}.is-legend-below #{$root}__legend-list {
-    flex-flow: row wrap;
-    column-gap: var(--_#{$name}-gap);
+  // Touch has no hover title, so the full name wraps instead of ending in an ellipsis.
+  @include touch {
+    #{$root}__legend-item {
+      min-height: var(--_#{$name}-target-size-touch);
+    }
+
+    #{$root}__legend-item span {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   #{$root}__legend,
@@ -445,6 +470,11 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
       stroke: GrayText;
     }
 
+    #{$root}__tick-mark,
+    #{$root}__axis-line {
+      stroke: CanvasText;
+    }
+
     #{$root}__focus-ring {
       stroke: Highlight;
     }
@@ -472,69 +502,37 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
   }
 }
 
-/// Series lines, markers, range band, crosshair, reference lines and timeline. Include it after `chart-styles`.
-@mixin chart-line-styles($name) {
+/// Markers, crosshair, reference lines, hit area, timeline and reset of every series chart (line, area).
+/// Include it after `chart-styles`.
+@mixin chart-series-styles($name) {
   $root: '.ds-#{$name}';
 
-  /**
-   * Series
-   * --------------------------------
-   */
-
-  #{$root}__series {
-    transition: opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
-  }
-
-  #{$root}__series.is-inactive {
-    opacity: var(--_#{$name}-inactive-opacity);
-  }
-
-  #{$root}__line {
-    fill: none;
-    stroke: var(--_c);
-    stroke-width: var(--_#{$name}-line-width);
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    transition: stroke-width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
-  }
-
-  #{$root}__series.is-active #{$root}__line {
-    stroke-width: calc(var(--_#{$name}-line-width) * 2);
-  }
-
-  #{$root}__highlight {
-    stroke: none;
-    opacity: var(--_#{$name}-highlight-opacity);
-    pointer-events: none;
-  }
-
-  #{$root}__range {
-    fill: var(--_c);
-    stroke: none;
-    fill-opacity: var(--_#{$name}-range-opacity);
-  }
-
   #{$root}__marker,
-  #{$root}__hover-marker,
-  #{$root}__swatch-marker {
+  #{$root}__hover-marker {
     stroke: var(--_c);
     fill: var(--_#{$name}-marker-bg);
   }
 
   #{$root}__marker.is-filled,
-  #{$root}__hover-marker.is-filled,
-  #{$root}__swatch-marker.is-filled {
+  #{$root}__hover-marker.is-filled {
     fill: var(--_c);
   }
 
-  #{$root}__marker,
-  #{$root}__swatch-marker {
-    stroke-width: var(--_#{$name}-line-width);
+  #{$root}__marker {
+    stroke-width: calc(var(--_#{$name}-line-width) / 2);
   }
 
-  #{$root}__swatch-line {
-    stroke: var(--_c);
-    stroke-width: var(--_#{$name}-line-width);
+  // A ring in the background color keeps a marker visible on an area or line of its own color.
+  #{$root}__hover-marker-halo {
+    fill: none;
+    stroke: var(--_#{$name}-marker-bg);
+    stroke-width: calc(var(--_#{$name}-line-width) * 3);
+    stroke-linejoin: round;
+  }
+
+  #{$root}__empty {
+    @include typo.apply(#{$name}-tick);
+    fill: var(--_#{$name}-tick-color);
   }
 
   #{$root}__ref-line {
@@ -582,11 +580,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     :host(.is-animated) #{$root}__series-group {
       animation: none;
     }
-
-    #{$root}__series,
-    #{$root}__line {
-      transition: none;
-    }
   }
 
   /**
@@ -598,13 +591,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     fill: transparent;
     stroke: var(--_#{$name}-grid-line-color);
     stroke-width: var(--_#{$name}-grid-line-width);
-  }
-
-  #{$root}__timeline-line {
-    fill: none;
-    stroke: var(--_c);
-    stroke-width: var(--_#{$name}-guide-line-width);
-    pointer-events: none;
   }
 
   #{$root}__timeline-selection {
@@ -639,24 +625,18 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
    */
 
   @media (forced-colors: active) {
-    #{$root}__line,
     #{$root}__marker,
-    #{$root}__hover-marker,
-    #{$root}__swatch-marker,
-    #{$root}__swatch-line,
-    #{$root}__timeline-line {
+    #{$root}__hover-marker {
       stroke: CanvasText;
-    }
-
-    #{$root}__marker,
-    #{$root}__hover-marker,
-    #{$root}__swatch-marker {
       fill: Canvas;
     }
 
+    #{$root}__hover-marker-halo {
+      stroke: Canvas;
+    }
+
     #{$root}__marker.is-filled,
-    #{$root}__hover-marker.is-filled,
-    #{$root}__swatch-marker.is-filled {
+    #{$root}__hover-marker.is-filled {
       fill: CanvasText;
     }
 
@@ -667,15 +647,6 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
 
     #{$root}__ref-label {
       fill: GrayText;
-    }
-
-    #{$root}__range,
-    #{$root}__highlight {
-      fill: none;
-    }
-
-    #{$root}__series.is-active #{$root}__line {
-      stroke: Highlight;
     }
 
     #{$root}__reset:focus-visible {
@@ -695,6 +666,100 @@ $default-colors: '#000d6e', '#d9304c', '#1b5951', '#6c2273', '#b24a00', '#99172d
     #{$root}__reset {
       color: ButtonText;
       background-color: ButtonFace;
+    }
+  }
+}
+
+/// Series lines, range band, highlight area, line swatch and timeline lines of the line chart.
+/// Include it after `chart-series-styles`.
+@mixin chart-line-styles($name) {
+  $root: '.ds-#{$name}';
+
+  #{$root}__series {
+    transition: opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+  }
+
+  #{$root}__series.is-inactive {
+    opacity: var(--_#{$name}-inactive-opacity);
+  }
+
+  #{$root}__line {
+    fill: none;
+    stroke: var(--_c);
+    stroke-width: var(--_#{$name}-line-width);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: stroke-width var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+  }
+
+  #{$root}__series.is-active #{$root}__line {
+    stroke-width: calc(var(--_#{$name}-line-width) * 1.5);
+  }
+
+  #{$root}__highlight {
+    stroke: none;
+    opacity: var(--_#{$name}-highlight-opacity);
+    pointer-events: none;
+  }
+
+  #{$root}__range {
+    fill: var(--_c);
+    stroke: none;
+    fill-opacity: var(--_#{$name}-range-opacity);
+  }
+
+  #{$root}__swatch-marker {
+    stroke: var(--_c);
+    stroke-width: calc(var(--_#{$name}-line-width) / 2);
+    fill: var(--_#{$name}-marker-bg);
+  }
+
+  #{$root}__swatch-marker.is-filled {
+    fill: var(--_c);
+  }
+
+  #{$root}__swatch-line {
+    stroke: var(--_c);
+    stroke-width: var(--_#{$name}-line-width);
+  }
+
+  #{$root}__timeline-line {
+    fill: none;
+    stroke: var(--_c);
+    stroke-width: var(--_#{$name}-guide-line-width);
+    pointer-events: none;
+  }
+
+  @include reduced-motion {
+    #{$root}__series,
+    #{$root}__line {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    #{$root}__line,
+    #{$root}__swatch-marker,
+    #{$root}__swatch-line,
+    #{$root}__timeline-line {
+      stroke: CanvasText;
+    }
+
+    #{$root}__swatch-marker {
+      fill: Canvas;
+    }
+
+    #{$root}__swatch-marker.is-filled {
+      fill: CanvasText;
+    }
+
+    #{$root}__range,
+    #{$root}__highlight {
+      fill: none;
+    }
+
+    #{$root}__series.is-active #{$root}__line {
+      stroke: Highlight;
     }
   }
 }

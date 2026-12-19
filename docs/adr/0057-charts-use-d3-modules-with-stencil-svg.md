@@ -35,6 +35,16 @@ release in lockstep, so a separate package is not an option.
   `scaleBand` from `d3-scale`, the bar path is hand-written. Logic both charts need (accessible
   name, active entries, tooltip controller, metrics, value axis, header, data table) moved from the
   line chart into `common/`, and the shared functional components take the BEM block as a prop.
+- **Third chart: `ds-area-chart` (2026-12-16).** It adds no dependency: the area is `area` from
+  `d3-shape`. Before it was built, the code both series charts need moved out of the line chart:
+  the series model, the timeline controller, the pointer hit test, the text builders, the keyboard
+  grid, the overlay parts, the series styles and a Page Object base. Sharing goes through modules
+  and controllers, not a Stencil base class: no core component uses class inheritance, and it is
+  untested with the wrapper generators, the docs output and server rendering. A base class can
+  follow as its own ADR once a third series chart exists. Measured on the production build of 2026-12-16: the lazy entry
+  `dist/esm/ds-area-chart.entry.js` is 78 kB raw and 16 kB gzip, the custom element
+  `components/ds-area-chart.js` 60 kB raw and 12 kB gzip. The D3 modules and the shared chart code
+  sit in shared chunks that the line chart loads too (its entry is now 81 kB raw, 16 kB gzip).
 - **Palette fallbacks.** Series colors read `--ds-chart-color-1` to `--ds-chart-color-8`. Without
   those tokens the chart falls back to eight built-in colors.
 

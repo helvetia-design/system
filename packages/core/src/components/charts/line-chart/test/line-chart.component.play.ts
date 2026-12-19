@@ -113,7 +113,7 @@ test.describe('legend', () => {
     await expect(chart.legendList).toHaveAttribute('aria-label', 'Legende')
   })
 
-  test('the legend sits in a filled box and cuts long names with an ellipsis', async ({ page }) => {
+  test('the legend has no background and cuts long names with an ellipsis', async ({ page }) => {
     const long = 'Central African Republic and a much longer series name'
     const data = [{ name: long, series: TWO_SERIES[0].series }, TWO_SERIES[1]]
     await page.mount(
@@ -121,7 +121,7 @@ test.describe('legend', () => {
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
 
-    await expect(chart.legend).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(chart.legend).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     const label = chart.legendItem(long).locator('span')
     await expect(label).toHaveCSS('text-overflow', 'ellipsis')
     expect(await label.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
@@ -129,7 +129,7 @@ test.describe('legend', () => {
     await expect(chart.legendItem(long)).toHaveAccessibleName(long)
   })
 
-  test('the legend sits below the plot by default, left-aligned with the entries in a row', async ({ page }) => {
+  test('the legend sits below the plot by default, left-aligned with the entries stacked', async ({ page }) => {
     await page.mount(mountSized('legend', '800px'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
 
@@ -140,8 +140,8 @@ test.describe('legend', () => {
     expect(Math.abs(legendBox.x - plotBox.x)).toBeLessThanOrEqual(1)
     const first = (await chart.legendItems.nth(0).boundingBox())!
     const second = (await chart.legendItems.nth(1).boundingBox())!
-    expect(Math.abs(second.y - first.y)).toBeLessThanOrEqual(1)
-    expect(second.x).toBeGreaterThanOrEqual(first.x + first.width)
+    expect(Math.abs(second.x - first.x)).toBeLessThanOrEqual(1)
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height)
   })
 
   test('legend rows are 24 px targets 8 px apart and the swatch is centred on the text', async ({ page }) => {
@@ -741,13 +741,27 @@ test.describe('axes', () => {
     await expect(chart.chart).toBeVisible()
   })
 
-  test('the axes draw tick labels without axis lines or tick marks', async ({ page }) => {
+  test('the axes draw one tick mark per tick label and an axis line each', async ({ page }) => {
     await page.mount(mountTwoSeries(''))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     expect(await chart.xTickTexts.count()).toBeGreaterThan(1)
-    await expect(chart.xAxisGroup.locator('line')).toHaveCount(0)
-    await expect(chart.yAxisGroup.locator('line:not(.ds-line-chart__grid-line)')).toHaveCount(0)
+    await expect(chart.xAxisGroup.locator('.ds-line-chart__tick-mark')).toHaveCount(await chart.xTickTexts.count())
+    await expect(chart.yAxisGroup.locator('.ds-line-chart__tick-mark')).toHaveCount(await chart.yTickTexts.count())
     expect(await chart.gridLines.count()).toBeGreaterThan(0)
+
+    const axisLines = chart.el.locator('.ds-line-chart__axis-line')
+    await expect(axisLines).toHaveCount(2)
+    await expect(axisLines.first()).toHaveCSS('stroke-width', '2px')
+    await expect(axisLines.first()).toHaveCSS('stroke', 'rgb(0, 13, 110)')
+    await expect(chart.gridLines.first()).toHaveCSS('stroke', 'rgb(0, 13, 110)')
+    await expect(chart.gridLines.first()).toHaveCSS('stroke-width', '1px')
+  })
+
+  test('a hidden axis loses its line and its tick marks', async ({ page }) => {
+    await page.mount(mountTwoSeries('x-axis="false"'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.el.locator('.ds-line-chart__axis-line')).toHaveCount(1)
+    await expect(chart.xAxisGroup.locator('.ds-line-chart__tick-mark')).toHaveCount(0)
   })
 
   test('showGridLines draws grid lines by default and false removes them', async ({ page }) => {
@@ -944,7 +958,7 @@ test.describe('axes', () => {
       `<ds-line-chart view="[220,400]" trim-x-axis-ticks="false" data='${JSON.stringify(WIDE_RESULTS)}'></ds-line-chart>`,
     )
     const chart = new DsLineChart(page.locator('ds-line-chart'))
-    await expect(chart.xTickTexts.first()).toHaveAttribute('transform', /rotate\(-30\)/)
+    await expect(chart.xTickTexts.first()).toHaveAttribute('transform', /rotate\(-90\)/)
 
     await setAttr(chart, 'rotate-x-axis-ticks', 'false')
     await expect(chart.xTickTexts.first()).not.toHaveAttribute('transform', /rotate/)
@@ -1618,8 +1632,15 @@ test.describe('default palette cycling', () => {
     await expect(chart.seriesPath('I')).toHaveAttribute('stroke-dasharray', /.+/)
   })
 
-  test('a scheme name as string no longer selects a family palette', async ({ page }) => {
+  test('a scheme preset name selects its color family', async ({ page }) => {
     await page.mount(mountNine('scheme="red"'))
+    const chart = new DsLineChart(page.locator('ds-line-chart'))
+    await expect(chart.seriesPath('A')).toHaveCSS('stroke', 'rgb(153, 23, 45)')
+    await expect(chart.seriesPath('B')).toHaveCSS('stroke', 'rgb(255, 172, 166)')
+  })
+
+  test('an unknown scheme name keeps the default palette', async ({ page }) => {
+    await page.mount(mountNine('scheme="blue"'))
     const chart = new DsLineChart(page.locator('ds-line-chart'))
     await expect(chart.seriesPath('A')).toHaveCSS('stroke', 'rgb(0, 13, 110)')
     await expect(chart.seriesPath('B')).toHaveCSS('stroke', 'rgb(217, 48, 76)')

@@ -6,6 +6,7 @@ export const HOST_VARIANTS = [
   'heading',
   'legend-right',
   'legend-below',
+  'stacked',
   'data-labels',
   'axis-labels',
   'no-grid',

@@ -1,4 +1,5 @@
 import { FunctionalComponent, h } from '@stencil/core'
+import type { ChartTickAngle } from './chart.ticks'
 
 export interface XAxisTick {
   x: number
@@ -14,7 +15,7 @@ export interface XAxisProps {
   /** BEM block of the chart that renders this part, for example `ds-line-chart`. */
   block: string
   ticks: XAxisTick[]
-  angle: 0 | -30
+  angle: ChartTickAngle
   plotWidth: number
   plotHeight: number
   tickGap: number
@@ -48,11 +49,12 @@ export const XAxis: FunctionalComponent<XAxisProps> = props => (
       ))}
     {props.ticks.map(tick => (
       <g transform={`translate(${tick.x},${props.plotHeight})`}>
+        <line class={`${props.block}__tick-mark`} y2={TICK_MARK} />
         <text
           class={`${props.block}__tick-text`}
           transform={`translate(0,${TICK_MARK + props.tickGap})${props.angle ? ` rotate(${props.angle})` : ''}`}
           text-anchor={props.angle ? 'end' : 'middle'}
-          dominant-baseline="hanging"
+          dominant-baseline={props.angle ? 'central' : 'hanging'}
         >
           {tick.lines.map((line, index) => (
             <tspan x={0} dy={index === 0 ? 0 : props.lineHeight}>
@@ -84,6 +86,7 @@ export const YAxis: FunctionalComponent<YAxisProps> = props => (
       ))}
     {props.ticks.map(tick => (
       <g transform={`translate(0,${tick.y})`}>
+        <line class={`${props.block}__tick-mark`} x1={-TICK_MARK} />
         <text
           class={`${props.block}__tick-text`}
           x={-(TICK_MARK + props.tickGap)}
@@ -103,6 +106,29 @@ export const YAxis: FunctionalComponent<YAxisProps> = props => (
       >
         {props.label}
       </text>
+    )}
+  </g>
+)
+
+export interface AxisLinesProps {
+  /** BEM block of the chart that renders this part, for example `ds-line-chart`. */
+  block: string
+  plotWidth: number
+  plotHeight: number
+  /** Draws the line of the x axis at this y position. */
+  xLineY?: number
+  /** Draws the line of the y axis at this x position. */
+  yLineX?: number
+}
+
+/** The two axis lines. Drawn after the data, so a bar or an area does not cover half of the stroke. */
+export const AxisLines: FunctionalComponent<AxisLinesProps> = props => (
+  <g key="axis-lines" class={`${props.block}__axis-lines`} aria-hidden="true">
+    {props.yLineX !== undefined && (
+      <line class={`${props.block}__axis-line`} x1={props.yLineX} x2={props.yLineX} y1={0} y2={props.plotHeight} />
+    )}
+    {props.xLineY !== undefined && (
+      <line class={`${props.block}__axis-line`} x1={0} x2={props.plotWidth} y1={props.xLineY} y2={props.xLineY} />
     )}
   </g>
 )

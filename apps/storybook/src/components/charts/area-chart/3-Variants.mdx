@@ -1,0 +1,175 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  Footer,
+  StoryHeading,
+} from '../../../../.storybook/blocks'
+import * as AreaChartStories from './area-chart.stories'
+import { AREA_CHART_DOC_CONFIG, getAreaChartTabs } from './area-chart.doc-config'
+
+<Meta title="Components/Charts/Area-chart/Variants/Overview" name="Overview" />
+
+<StoryHeading of={AreaChartStories.Basic} hidden></StoryHeading>
+
+<Banner label={'Variants'} section={AREA_CHART_DOC_CONFIG.section} color={AREA_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={AreaChartStories} tabs={getAreaChartTabs('variants')} />
+
+{/* STORIES */}
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.PatternLibraryParity}></StoryHeading>
+
+Three series over years with a legend on the right, no grid lines, `curve="basis"` and axis labels. It reproduces the "Minimal Implementation" example of the App Pattern Library. USA is the largest series and comes first, so Germany and France draw on top of it.
+
+<CanvasWithCodePen of={AreaChartStories.PatternLibraryParity} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.StepChart}></StoryHeading>
+
+`curve="step"` draws the upper edge of each area as steps. Use it for values that hold until the next measurement. `curve` takes a name such as `basis`, `linear`, `monotone-x` or `step`. The Controls table lists all names.
+
+<CanvasWithCodePen of={AreaChartStories.StepChart} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.Heading}></StoryHeading>
+
+`heading` and `subheading` render above the chart. `headingLevel` (default `h2`) sets the element and never the size. Without `aria-label` or `aria-labelledby`, the heading names the chart.
+
+<CanvasWithCodePen of={AreaChartStories.Heading} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.LegendRight}></StoryHeading>
+
+`legendPosition="right"` puts the legend beside the plot, in a column of 2/12 of the chart width. With `view` the plot gets narrower, it does not shrink as a picture. Below 30rem host width the legend moves below. `legendTitle` replaces the default title "Legend", and an empty `legendTitle` hides it.
+
+<CanvasWithCodePen of={AreaChartStories.LegendRight} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.AxisLabels}></StoryHeading>
+
+A set `xAxisLabel` or `yAxisLabel` shows when its axis is on. Both axes are on by default.
+
+<CanvasWithCodePen of={AreaChartStories.AxisLabels} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.WithoutGridLines}></StoryHeading>
+
+Grid lines are on by default. They are horizontal lines at the y axis ticks, behind the areas. `showGridLines="false"` turns them off, and the axis lines and tick marks stay.
+
+<CanvasWithCodePen of={AreaChartStories.WithoutGridLines} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.NegativeValues}></StoryHeading>
+
+With negative values the baseline is the zero line. Areas of positive values rise above it and areas of negative values hang below it.
+
+<CanvasWithCodePen of={AreaChartStories.NegativeValues} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.AutoScale}></StoryHeading>
+
+`autoScale` fits the y domain to the data instead of including zero. The areas then grow from the bottom of the plot, so their height no longer shows the full value. Use it when the changes matter more than the volume.
+
+<CanvasWithCodePen of={AreaChartStories.AutoScale} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.Timeline}></StoryHeading>
+
+`timeline` adds a bar with small areas under the plot to zoom the x range with two thumbs. It is hidden for an ordinal x scale. ISO date strings need `xScaleType="time"`.
+
+<CanvasWithCodePen of={AreaChartStories.Timeline} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.ReferenceLines}></StoryHeading>
+
+`referenceLines` takes `[{ name, value }]` and draws horizontal lines. The y domain extends to cover them. `showRefLabels` (default on) prints each name next to its line.
+
+<CanvasWithCodePen of={AreaChartStories.ReferenceLines} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.ValueColorScheme}></StoryHeading>
+
+`schemeType="linear"` maps the y value to the colors of `scheme.domain`. The fill is one gradient, so the color of the area follows the height. The legend and the tooltip use the color of the series maximum. A series with a custom color keeps a solid fill.
+
+<CanvasWithCodePen of={AreaChartStories.ValueColorScheme} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.MarkersNone}></StoryHeading>
+
+`markers="hover"` (default) draws one marker per series at the hovered or focused x position. `markers="none"` draws none. The crosshair shows in both cases. Areas have no marker of their own, so keep the legend visible.
+
+<CanvasWithCodePen of={AreaChartStories.MarkersNone} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.TooltipDisabled}></StoryHeading>
+
+`tooltipDisabled` turns the tooltip and the crosshair off. Keyboard focus still moves between points, and the data table still lists every value.
+
+<CanvasWithCodePen of={AreaChartStories.TooltipDisabled} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.TooltipFormatters}></StoryHeading>
+
+`tooltipFormatting` formats the tooltip of a single point. `seriesTooltipFormatting` formats the tooltip that lists all series at one x position. Both are JavaScript properties and return plain text. A line break (`\n`) starts a new line. The point formatter also feeds the accessible name of each data point.
+
+<CanvasWithCodePen of={AreaChartStories.TooltipFormatters} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.DataTable}></StoryHeading>
+
+The data table sits behind a "Data table" button and is closed by default. `showDataTable` opens it from the start, also in server-rendered markup.
+
+<CanvasWithCodePen of={AreaChartStories.DataTable} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.DefaultPalette}></StoryHeading>
+
+The default palette has eight colors. After eight series the colors repeat. See Styling for the color rules.
+
+<CanvasWithCodePen of={AreaChartStories.DefaultPalette} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.CustomColors}></StoryHeading>
+
+`customColors` replaces the color of the named series only.
+
+<CanvasWithCodePen of={AreaChartStories.CustomColors} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.CustomScheme}></StoryHeading>
+
+`scheme` with a `domain` list replaces the palette.
+
+<CanvasWithCodePen of={AreaChartStories.CustomScheme} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={AreaChartStories.SchemePreset}></StoryHeading>
+
+`scheme` also takes a preset name: `green`, `purple`, `yellow` or `red`. The presets contain light colors that stay below 3:1 contrast against a white surface (WCAG 1.4.11). Pair a preset with the legend and the data table. The areas are opaque, so a series in front hides the ones behind it. Put the largest series first. An unknown name keeps the default palette.
+
+<CanvasWithCodePen of={AreaChartStories.SchemePreset} sourceState="shown" />
+
+{/* ------------------------------------------------------ */}
+
+<Footer />

@@ -1,4 +1,5 @@
 import type { ChartActiveEntry, ChartColorScheme, ChartCustomColor } from './chart.interfaces'
+import { CHART_SCHEME_PRESETS, isSchemeName } from './chart.colors'
 import { isActiveEntryList, isColorScheme, isCustomColorList, isViewTuple, parseJsonProp } from './chart.props'
 
 export type ChartWarn = (message: string) => void
@@ -11,12 +12,15 @@ export const parseView = (
 ): [number, number] | undefined =>
   parseJsonProp<[number, number] | undefined>(value, 'view', undefined, warn, isViewTuple)
 
-/** Parses the `scheme` prop: a `{ domain }` object or its JSON string. */
+/** Parses the `scheme` prop: a preset name, a `{ domain }` object or its JSON string. */
 export const parseScheme = (
   value: ChartColorScheme | string | undefined,
   warn: ChartWarn,
-): ChartColorScheme | undefined =>
-  parseJsonProp<ChartColorScheme | undefined>(value, 'scheme', undefined, warn, isColorScheme)
+): ChartColorScheme | undefined => {
+  const name = typeof value === 'string' ? value.trim() : undefined
+  if (isSchemeName(name)) return CHART_SCHEME_PRESETS[name]
+  return parseJsonProp<ChartColorScheme | undefined>(value, 'scheme', undefined, warn, isColorScheme)
+}
 
 /** Parses the `customColors` prop: a `[{ name, value }]` list, its JSON string, or a function. */
 export const parseCustomColors = (

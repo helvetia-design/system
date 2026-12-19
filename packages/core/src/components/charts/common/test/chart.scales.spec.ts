@@ -123,32 +123,30 @@ describe('large data', () => {
 })
 
 describe('buildBandScale', () => {
-  it('fills the axis with bands and a fixed gap between them', () => {
-    const scale = buildBandScale(3, 308, 4)
-    expect(scale.band).toBeCloseTo(100)
-    expect(scale.step).toBeCloseTo(104)
-    expect(scale.start(0)).toBeCloseTo(0)
-    expect(scale.start(1)).toBeCloseTo(104)
-    expect(scale.start(2) + scale.band).toBeCloseTo(308)
-    expect(scale.center(1)).toBeCloseTo(154)
+  it('gives every band the ratio of its slot and centers it', () => {
+    const scale = buildBandScale(3, 300, 0.5)
+    expect(scale.step).toBeCloseTo(100)
+    expect(scale.band).toBeCloseTo(50)
+    expect(scale.start(0)).toBeCloseTo(25)
+    expect(scale.start(1)).toBeCloseTo(125)
+    expect(scale.center(1)).toBeCloseTo(150)
   })
 
   it('caps the band and keeps it centered in its slot', () => {
-    const scale = buildBandScale(2, 408, 8, 64)
+    const scale = buildBandScale(2, 400, 0.5, 64)
     expect(scale.band).toBe(64)
     expect(scale.start(0)).toBeCloseTo(68)
     expect(scale.center(0)).toBeCloseTo(100)
   })
 
-  it('drops the gap when the bands would get thinner than a pixel', () => {
-    const scale = buildBandScale(100, 100, 8)
-    expect(scale.band).toBeCloseTo(1)
-    expect(scale.step).toBeCloseTo(1)
+  it('keeps the ratio between 0 and 1', () => {
+    expect(buildBandScale(2, 400, 2).band).toBeCloseTo(200)
+    expect(buildBandScale(2, 400, -1).band).toBe(0)
   })
 
   it('returns an empty scale without bands or space', () => {
-    expect(buildBandScale(0, 300, 8).band).toBe(0)
-    expect(buildBandScale(3, 0, 8).start(2)).toBe(0)
+    expect(buildBandScale(0, 300, 0.5).band).toBe(0)
+    expect(buildBandScale(3, 0, 0.5).start(2)).toBe(0)
   })
 })
 

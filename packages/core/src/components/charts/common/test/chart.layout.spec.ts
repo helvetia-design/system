@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeLayout, type ChartLayoutInput } from '../chart.layout'
+import { CHART_MARGIN, CHART_NARROW_WIDTH, computeLayout, getChartMargin, type ChartLayoutInput } from '../chart.layout'
 
 const BASE: ChartLayoutInput = {
   width: 600,
@@ -43,5 +43,17 @@ describe('chart layout', () => {
     const layout = computeLayout({ ...BASE, width: 30, height: 20, yAxisWidth: 40, xAxisHeight: 40 })
     expect(layout.plotWidth).toBe(0)
     expect(layout.plotHeight).toBe(0)
+  })
+})
+
+describe('getChartMargin', () => {
+  it('keeps the full margin from the narrow width up', () => {
+    expect(getChartMargin(CHART_NARROW_WIDTH)).toEqual(CHART_MARGIN)
+  })
+
+  it('drops most of the left margin below the narrow width and keeps the right one for the last tick', () => {
+    const margin = getChartMargin(CHART_NARROW_WIDTH - 1)
+    expect(margin.left).toBeLessThan(CHART_MARGIN.left)
+    expect(margin.right).toBe(CHART_MARGIN.right)
   })
 })

@@ -1,0 +1,87 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  Banner,
+  BannerTabs,
+  CanvasWithCodePen,
+  ComponentCssVariables,
+  ComponentDesignTokens,
+  ComponentParts,
+  Footer,
+} from '../../../../.storybook/blocks'
+import * as AreaChartStories from './area-chart.stories'
+import { AREA_CHART_DOC_CONFIG, getAreaChartTabs } from './area-chart.doc-config'
+
+<Meta title="Components/Charts/Area-chart/Styling" name="Styling" />
+
+<Banner label={'Styling'} section={AREA_CHART_DOC_CONFIG.section} color={AREA_CHART_DOC_CONFIG.color} />
+
+<BannerTabs of={AreaChartStories} tabs={getAreaChartTabs('styling')} />
+
+<ComponentParts component="area-chart" />
+
+<ComponentCssVariables component="area-chart" />
+
+<ComponentDesignTokens component="area-chart" />
+
+## Colors
+
+### Default palette
+
+The default palette has eight colors, taken from the brand chart guide. The tokens are `--ds-chart-color-1` to `--ds-chart-color-8`. When a token is missing, the chart uses a built-in color, so it always renders with eight colors. After eight series the colors repeat.
+
+Color never carries a series alone. The legend and the tooltip name every series, and the data table lists the values. The legend and tooltip swatch is a round dot in the area color.
+
+<CanvasWithCodePen of={AreaChartStories.DefaultPalette} sourceState="shown" />
+
+### Fill opacity
+
+The areas are opaque by default. `--area-chart-area-opacity` sets the fill opacity, and it takes the token `--ds-chart-area-opacity`, which is 1. An area in front hides the areas behind it where they overlap. To let the areas behind show through, lower the value. Lowering the opacity also dims the colors, so check the contrast again. The order of the series decides which area is on top. Put the smallest series last, or use `ds-line-chart` when the series cross.
+
+### Custom colors
+
+`customColors` sets the color of single series by name. Pass a list as attribute or property, or a function as property.
+
+```html
+<ds-area-chart
+  aria-label="Premium income per line of business in CHF million"
+  custom-colors='[{"name":"Liability","value":"#7a2e0e"}]'
+></ds-area-chart>
+```
+
+```ts
+chart.customColors = (name: string) => (name === 'Liability' ? '#7a2e0e' : '')
+```
+
+A function that returns an empty string leaves the series on its palette color. You are responsible for the contrast of custom colors. Check each against 3:1 on the chart background.
+
+<CanvasWithCodePen of={AreaChartStories.CustomColors} sourceState="shown" />
+
+`scheme` with `{ domain: [...] }` replaces the palette, and `schemeType` (`ordinal`, `linear`, `quantile`) decides how the domain maps to the series. With `linear` or `quantile` the colors follow the y value, and one gradient fills each area.
+
+```html
+<ds-area-chart scheme='{"domain":["#6d1e8e","#0a7a3b","#c2410c"]}'></ds-area-chart>
+```
+
+`scheme` also takes a preset name: `green`, `purple`, `yellow` or `red`. The presets follow the color families of the Helvetia chart guideline. They contain light colors that stay below 3:1 contrast against a white surface (WCAG 1.4.11), so pair a preset with the legend and the data table. An unknown value logs a message and falls back to the default palette.
+
+<CanvasWithCodePen of={AreaChartStories.SchemePreset} sourceState="shown" />
+
+<CanvasWithCodePen of={AreaChartStories.ValueColorScheme} sourceState="shown" />
+
+### Highlight
+
+The active area gets an outline in `--area-chart-tick-color`, with the width of `--area-chart-active-line-width`. Its fill keeps the full area opacity. The other series multiply their area opacity by `--area-chart-inactive-opacity` while one series is highlighted. You may lower the factor. Then you are responsible for the contrast of the dimmed areas against the chart background.
+
+### Forced colors
+
+In forced colors mode the areas keep their fill and get a 1 px outline in `CanvasText`. The highlighted area gets a `Highlight` outline with the width `--area-chart-line-width`. The legend and tooltip swatches get the `CanvasText` outline.
+
+## Lines and text
+
+Grid lines are on by default. They use `--area-chart-grid-line-color` and `--area-chart-grid-line-width`, and the default color is the primary border color of the design system, 1 px wide. Grid lines sit behind the areas.
+
+Both axes draw an axis line in `--area-chart-axis-line-color`, 2 px wide by default (`--area-chart-axis-line-width`). Each tick label has a short tick mark. A hidden axis loses its line and its tick marks. With negative values, the x axis line sits on the zero line.
+
+The tables above list the exact tokens per CSS variable.
+
+<Footer />

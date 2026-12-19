@@ -24,7 +24,9 @@ import { BAR_CHART_DOC_CONFIG, getBarChartTabs } from './bar-chart.doc-config'
 
 ## Data
 
-`data` is a list of items. Each item has a `name` (the category) and a `value` (the length of the bar). Each item is one bar, in the order of the list. The chart does not sort the bars.
+`data` takes one of two shapes.
+
+A plain list of items has a `name` (the category) and a `value` (the length of the bar). Each item is one bar, in the order of the list. The chart does not sort the bars. A plain list is one series, so all bars share the first palette color, and the legend has no entries for it.
 
 ```ts
 const data = [
@@ -32,6 +34,31 @@ const data = [
   { name: 'USA', value: 311 },
 ]
 ```
+
+A list of series has a `name` (the series) and a `series` list of items. The outer `name` is the series. It becomes the legend entry and sets the color. The inner `name` is the category on the axis. Each series gets its own palette color.
+
+```ts
+const data = [
+  {
+    name: 'Motor',
+    series: [
+      { name: '2019', value: 341 },
+      { name: '2020', value: 305 },
+    ],
+  },
+  {
+    name: 'Household',
+    series: [
+      { name: '2019', value: 197 },
+      { name: '2020', value: 204 },
+    ],
+  },
+]
+```
+
+With series data, `variant` sets the layout. `grouped` (default) places the bars of one category side by side. `stacked` places them on top of each other. Series data without `legend` logs a message, because the series then differ by color only.
+
+<CanvasWithCodePen of={BarChartStories.SeriesGrouped} sourceState="shown" />
 
 Set `data` as a JavaScript property, or as a JSON string in the attribute. The attribute form works in plain HTML and in server-rendered markup. The same holds for `view`, `scheme`, `customColors` and `activeEntries`. Invalid JSON renders an empty chart and logs a message.
 
@@ -67,9 +94,9 @@ Without `view` the chart fills the width of its container and measures itself wh
 
 ## Events
 
-`dsSelect` fires when a bar or a legend entry is selected. Its detail is `{ source: 'bar', name, value }` for a bar and `{ source: 'legend', name }` for a legend entry.
+`dsSelect` fires when a bar or a legend entry is selected. Its detail is `{ source: 'bar', name, value }` for a bar and `{ source: 'legend', name }` for a legend entry. With series data, a bar's detail also has `series`, the name of its series, and `name` is the category. A legend entry names its series.
 
-`dsActivate` and `dsDeactivate` fire when a bar gets or loses the highlight. A bar gets the highlight on pointer hover, on keyboard focus, and on hover or focus of its legend entry. Their detail is `{ value, entries }`. The Controls table lists the events with their detail types.
+`dsActivate` and `dsDeactivate` fire when a bar gets or loses the highlight. A bar gets the highlight on pointer hover, on keyboard focus, and on hover or focus of its legend entry. With series data, the legend entry highlights all bars of its series. Their detail is `{ value, entries }`. The Controls table lists the events with their detail types.
 
 <ComponentPublicMethods component="bar-chart" />
 
