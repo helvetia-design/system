@@ -22144,12 +22144,32 @@
         "Selected": {
           "Background": {
             "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.Selected}",
+            "$value": "{🔗 Alias.🎨 Surface.White}",
             "$extensions": {
               "com.figma.variableId": "VariableID:13:2598",
               "com.figma.scopes": [
                 "ALL_SCOPES"
               ]
+            }
+          },
+          "Border": {
+            "Width": {
+              "$type": "dimension",
+              "$value": "{🔗 Alias.▭ Border.Width.Base}"
+            },
+            "Color": {
+              "Base": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎬 Action.Primary.Text.Base}"
+              },
+              "Hover": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎬 Action.Primary.Text.Hover}"
+              },
+              "Active": {
+                "$type": "color",
+                "$value": "{🔗 Alias.🎬 Action.Primary.Text.Active}"
+              }
             }
           }
         },
@@ -22275,7 +22295,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated: the segment no longer draws dividers. Unused; will be removed in a later major release."
         },
         "Radius": {
           "$type": "dimension",
@@ -22285,7 +22306,8 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
-          }
+          },
+          "$description": "Deprecated: the segment no longer draws dividers. Unused; will be removed in a later major release."
         }
       },
       "ContentGap": {
@@ -22358,7 +22380,7 @@
             "Selected": {
               "Base": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🔤 Text.Color.White}",
+                "$value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
                 "$extensions": {
                   "com.figma.scopes": [
                     "ALL_SCOPES"
@@ -22368,7 +22390,7 @@
               },
               "Hover": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🔤 Text.Color.White}",
+                "$value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
                 "$extensions": {
                   "com.figma.scopes": [
                     "ALL_SCOPES"
@@ -22378,7 +22400,7 @@
               },
               "Active": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🔤 Text.Color.White}",
+                "$value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
                 "$extensions": {
                   "com.figma.scopes": [
                     "ALL_SCOPES"
@@ -22391,12 +22413,34 @@
           "Selected": {
             "Background": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎨 Surface.DangerDarkest}",
+              "$value": "{🔗 Alias.🎨 Surface.White}",
               "$extensions": {
                 "com.figma.scopes": [
                   "ALL_SCOPES"
                 ],
                 "com.figma.variableId": "VariableID:737:1253"
+              }
+            },
+            "Border": {
+              "Color": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.DangerActive}"
+              }
+            }
+          }
+        }
+      },
+      "Disabled": {
+        "Item": {
+          "Selected": {
+            "Background": {
+              "$type": "color",
+              "$value": "{🔗 Alias.🎨 Surface.White}"
+            },
+            "Border": {
+              "Color": {
+                "$type": "color",
+                "$value": "{🔗 Alias.▭ Border.Color.Disabled}"
               }
             }
           }

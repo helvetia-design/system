@@ -35,6 +35,28 @@
         </fieldset>
       </section>
 
+      <!-- Narrow: three items in a 320px viewport width must not clip -->
+      <section data-testid="narrow" style="width: 320px">
+        <span>Narrow</span>
+        <fieldset class="ds-field">
+          <legend class="ds-label">Fruits</legend>
+          <div class="ds-segment">
+            <label>
+              <input type="radio" name="narrow" value="apple" checked />
+              <span>Apple</span>
+            </label>
+            <label>
+              <input type="radio" name="narrow" value="strawberry" />
+              <span>Strawberry</span>
+            </label>
+            <label>
+              <input type="radio" name="narrow" value="banana" />
+              <span>Banana</span>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
       <!-- Description -->
       <section data-testid="description">
         <span>Description</span>
