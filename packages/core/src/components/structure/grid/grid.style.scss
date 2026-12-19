@@ -157,7 +157,7 @@
       @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
     }
   }
-  @include mobile {
+  @include until($ds-alias-breakpoint-md) {
     &.mobile\:is-narrow {
       flex: none;
       width: unset;
@@ -241,7 +241,7 @@
       }
     }
   }
-  @include tablet {
+  @include md {
     &.is-narrow,
     &.tablet\:is-narrow {
       flex: none;
@@ -345,7 +345,7 @@
       }
     }
   }
-  @include touch {
+  @include until($ds-alias-breakpoint-lg) {
     &.touch\:is-narrow {
       flex: none;
       width: unset;
@@ -427,7 +427,7 @@
       }
     }
   }
-  @include desktop {
+  @include lg {
     &.desktop\:is-narrow {
       flex: none;
       width: unset;
@@ -711,12 +711,12 @@
   &.is-vcentered {
     align-items: center;
   }
-  @include tablet {
+  @include md {
     &:not(.is-desktop) {
       display: flex;
     }
   }
-  @include desktop {
+  @include lg {
     &.is-desktop {
       display: flex;
     }

@@ -389,7 +389,7 @@
 
   display: none;
 
-  @include tablet() {
+  @include md() {
     display: block;
   }
 }

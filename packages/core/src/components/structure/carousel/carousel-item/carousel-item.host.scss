@@ -35,11 +35,11 @@
   outline: none;
   transition: box-shadow var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 
-  @include tablet {
+  @include md {
     flex-basis: var(--carousel-item-width-tablet, var(--carousel-item-width, auto));
   }
 
-  @include desktop {
+  @include lg {
     flex-basis: var(--carousel-item-width-desktop, var(--carousel-item-width-tablet, var(--carousel-item-width, auto)));
   }
 }

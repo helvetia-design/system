@@ -95,7 +95,7 @@
     flex-wrap: wrap;
 
     // The tile flex-basis in radio.host.scss subtracts the tile gutter, so the gap must use the same token.
-    @include tablet {
+    @include md {
       gap: var(--ds-radio-tile-gutter);
     }
   }

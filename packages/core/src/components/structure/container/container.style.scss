@@ -30,7 +30,7 @@ body {
   padding-block: var(--_container-py);
   padding-inline: var(--_container-px);
 
-  @include desktop {
+  @include lg {
     max-width: var(--_container-max-width);
   }
 
