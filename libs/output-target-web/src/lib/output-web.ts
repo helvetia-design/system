@@ -87,7 +87,7 @@ const generateDefineAllFile = (components: ComponentCompilerMeta[] = []) => {
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
     lines.push(
-      `import { Ds${component.componentClassName}, defineCustomElement as defineDs${component.componentClassName} } from './${component.tagName}'`,
+      `import { ${component.componentClassName}, defineCustomElement as define${component.componentClassName} } from './${component.tagName}'`,
     )
   }
 
@@ -95,7 +95,7 @@ const generateDefineAllFile = (components: ComponentCompilerMeta[] = []) => {
 
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
-    lines.push(`export { Ds${component.componentClassName}, defineDs${component.componentClassName} }`)
+    lines.push(`export { ${component.componentClassName}, define${component.componentClassName} }`)
   }
 
   lines.push('')
@@ -103,7 +103,7 @@ const generateDefineAllFile = (components: ComponentCompilerMeta[] = []) => {
   lines.push('export const defineAllComponents = () => {')
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
-    lines.push(`  defineDs${component.componentClassName}()`)
+    lines.push(`  define${component.componentClassName}()`)
   }
   lines.push('}')
 
@@ -117,7 +117,7 @@ const generateDefineAllDefinitionFile = (components: ComponentCompilerMeta[] = [
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
     lines.push(
-      `import { Ds${component.componentClassName}, defineCustomElement as defineDs${component.componentClassName} } from './${component.tagName}'`,
+      `import { ${component.componentClassName}, defineCustomElement as define${component.componentClassName} } from './${component.tagName}'`,
     )
   }
 
@@ -125,7 +125,7 @@ const generateDefineAllDefinitionFile = (components: ComponentCompilerMeta[] = [
 
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
-    lines.push(`export { Ds${component.componentClassName}, defineDs${component.componentClassName} }`)
+    lines.push(`export { ${component.componentClassName}, define${component.componentClassName} }`)
   }
 
   lines.push('')
