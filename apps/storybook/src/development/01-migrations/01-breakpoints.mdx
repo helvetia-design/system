@@ -64,7 +64,7 @@ The t-shirt breakpoints have no `max-width` form, so these variants are lost: `m
 `}
 </Markdown>
 
-Grid column classes such as `tablet:is-6` and `desktop:is-3` on `ds-col` and `ds-form-col` keep their names. Leave them as they are.
+Grid column classes on `ds-col` and `ds-form-col` move the same way: `tablet:is-6` becomes `@md:is-6`, `desktop:is-3` becomes `@lg:is-3`, and `widescreen:` (1440px) and `fullhd:` (1920px) become `@xl:` (1600px), approximated like the utilities above. `@sm:` sizes a column from 0 up and replaces `mobile:` column classes when the next breakpoint sets its own size, as in `@sm:is-half @md:is-one-third`. The `ds-carousel` `items-per-view` string takes the same prefixes, such as `"1 @md:2 @lg:3"`; there `@sm:` is the same as a bare number.
 
 ## Sass mixins
 

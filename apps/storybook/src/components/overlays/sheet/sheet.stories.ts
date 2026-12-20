@@ -20,7 +20,7 @@ const meta: Meta<Args> = {
       </div>
     </div>
     <!-- Desktop Variant -->
-    <div class="ds-stack as-row mobile:hidden">
+    <div class="ds-stack as-row hidden @md:flex">
       <div class="ds-stack-content">
         <h3 class="ds-title">CHF 460.60 per year</h3>
         <p class="text-sm">incl. statutory charges</p>

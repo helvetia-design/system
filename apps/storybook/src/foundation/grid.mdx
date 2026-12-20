@@ -26,8 +26,8 @@ import {
 
 <Banner label="Grid" section="Foundation" color="yellow">
   <Lead>
-    The Helvetia Design System grid system is a fully responsive and 12 column layout system with six default breakpoints
-    and five container layouts.
+    The Helvetia Design System grid system is a fully responsive and 12 column layout system with four breakpoints
+    and three container layouts.
   </Lead>
 </Banner>
 
@@ -56,33 +56,25 @@ The t-shirt breakpoints are `min-width` only. Use them as `@sm:` `@md:` `@lg:` `
 `}
 </Markdown>
 
-The device names below are deprecated. They keep working; replace them with the t-shirt names above.
+### Deprecated device names
 
-There are 6 device breakpoints:
-
-<Markdown>
-  {`
-| Breakpoint          | min-width |
-| ------------------- | --------- |
-| **Mobile**          | 0px       |
-| **Tablet**          | 768px     |
-| **Desktop**         | 1024px    |
-| **High-Definition** | 1280px    |
-| **Widescreen**      | 1440px    |
-| **FullHD**          | 1920px    |
-`}
-</Markdown>
-
-### Breakpoint Ranges
+The device names below are deprecated and removed in the next major. They keep working until then; replace them with the t-shirt names above. The [breakpoint migration guide](?path=/docs/development-migrations-breakpoints--docs) maps each one.
 
 <Markdown>
   {`
-| Breakpoint  | min-width          | Description                      |
-| ----------- | ------------------ | -------------------------------- |
-| **Touch**   | 0px to 1023px      | Combines mobile and tablet       |
-| **Desktop** | 1024px to infinity | Combines all desktop breakpoints |
+| Device prefix  | Media query               | Replace with                 |
+| -------------- | ------------------------- | ---------------------------- |
+| \`mobile:\`      | up to 767px               | write the small screen first; \`@sm:\` for grid columns |
+| \`tablet:\`      | from 768px                | \`@md:\`                       |
+| \`touch:\`       | up to 1023px              | write the small screen first |
+| \`desktop:\`     | from 1024px               | \`@lg:\`                       |
+| \`desktop-lg:\`  | from 1280px               | \`@xl:\` (1600px)              |
+| \`desktop-xl:\`  | from 1440px               | \`@xl:\` (1600px)              |
+| \`desktop-2xl:\` | from 1920px               | \`@xl:\` (1600px)              |
 `}
 </Markdown>
+
+The grid column classes on `ds-col` use the Baloise names for the large tiers: `widescreen:` (1440px) and `fullhd:` (1920px). Both become `@xl:` (1600px), so check those layouts by eye.
 
 ## Containers
 
@@ -94,19 +86,23 @@ import LayoutOverview from '../assets/images/foundations/layout/layout.svg'
   <img src={LayoutOverview} />
 </ImageCanvas>
 
+Each container has a fluid gutter: it grows with the viewport between 360px and 1440px and stays fixed outside that range.
+
 <Markdown>
   {`
-| Container   | Usage                                                       | max-width |
-| ----------- | ----------------------------------------------------------- | --------- |
-| **default** | Default container for the most use cases.                   | 1496px    |
-| **compact** | Should be used for sales funnels and small forms.           | 896px     |
-| **fluid**   | For large application to use the whole width of the screen. | 100%      |
+| Container  | Class        | Use for                                  | Content width | Gutter      |
+| ---------- | ------------ | ---------------------------------------- | ------------- | ----------- |
+| **page**   | (default)    | Marketing, product and landing pages     | 1400px        | 16px → 96px |
+| **narrow** | \`is-narrow\` | Calculators, forms and claims flows      | 800px         | 16px → 48px |
+| **full**   | \`is-full\`   | Portals, dashboards and back office      | no maximum    | 16px → 32px |
 `}
 </Markdown>
 
+The content width does not include the gutter: a page container is at most 1592px wide (1400px plus 96px on each side). `is-compact` and `is-fluid` are deprecated aliases of `is-narrow` and `is-full`.
+
 ## Grid
 
-The designs align to a 8pt based grid, which is the base unit for all viewports (mobile, tablet and desktop).
+The designs align to a 8pt based grid, which is the base unit for every viewport.
 Exceptions using a 4pt based grid can be smaller components, such as icons.
 
 The Helvetia Design System has decided for 8pt, as the most popular screen sizes are divisible by 8 on at least one axis -

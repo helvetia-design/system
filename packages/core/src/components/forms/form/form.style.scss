@@ -147,13 +147,21 @@ $semantic-col-sizes: (
     padding-inline: 1rem;
 
     @include col-sizes();
+    @include col-sizes('\\@sm\\:');
 
+    // tablet: and desktop: are deprecated, removed in the next major
     @include md() {
       @include col-sizes('tablet\\:');
+      @include col-sizes('\\@md\\:');
     }
 
     @include lg() {
       @include col-sizes('desktop\\:');
+      @include col-sizes('\\@lg\\:');
+    }
+
+    @include xl() {
+      @include col-sizes('\\@xl\\:');
     }
   }
 }

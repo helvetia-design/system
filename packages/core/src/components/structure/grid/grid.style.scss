@@ -3,6 +3,12 @@
  * Columns default to equal width and wrap in a flex row; add sizing, offset, and behaviour modifiers to
  * control column widths, gaps, alignment, and responsiveness per breakpoint.
  *
+ * Size and offset modifiers take a breakpoint prefix: `@sm:` (0), `@md:` (768px), `@lg:` (1024px), `@xl:` (1600px).
+ * `@sm:` sizes a column below 768px too. Without `is-mobile` the grid stacks its columns there, so a `@sm:is-half`
+ * column is half wide on a line of its own; add `is-mobile` to put the columns side by side.
+ * The device prefixes `mobile:`, `tablet:`, `touch:`, `desktop:`, `widescreen:` and `fullhd:` are deprecated
+ * and removed in the next major.
+ *
  * @variant is-multiline - Allows columns to wrap onto multiple lines instead of a single row.
  * @variant is-gapless - Removes the gap between columns.
  * @variant is-centered - Centers columns horizontally within the grid.
@@ -51,6 +57,55 @@
 
 @use 'sass:math';
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
+
+$col-fractions: (
+  three-quarters: 75%,
+  two-thirds: 66.6666%,
+  half: 50%,
+  one-third: 33.3333%,
+  one-quarter: 25%,
+  one-fifth: 20%,
+  two-fifths: 40%,
+  three-fifths: 60%,
+  four-fifths: 80%,
+);
+
+// Column sizes and offsets behind one breakpoint prefix, e.g. `\@md\:` → `@md:is-6`.
+// Each rule also matches inside `.ds-grid.is-mobile`, so a prefixed size beats a bare `is-*` there too.
+@mixin col-sizes($prefix) {
+  &.#{$prefix}is-narrow,
+  .ds-grid.is-mobile > &.#{$prefix}is-narrow {
+    flex: none;
+    width: unset;
+  }
+  &.#{$prefix}is-full,
+  .ds-grid.is-mobile > &.#{$prefix}is-full {
+    flex: none;
+    width: 100%;
+  }
+  @each $name, $width in $col-fractions {
+    &.#{$prefix}is-#{$name},
+    .ds-grid.is-mobile > &.#{$prefix}is-#{$name} {
+      flex: none;
+      width: $width;
+    }
+    &.#{$prefix}is-offset-#{$name},
+    .ds-grid.is-mobile > &.#{$prefix}is-offset-#{$name} {
+      @include ltr-property('margin', $width, false);
+    }
+  }
+  @for $i from 0 through 12 {
+    &.#{$prefix}is-#{$i},
+    .ds-grid.is-mobile > &.#{$prefix}is-#{$i} {
+      flex: none;
+      width: math.percentage(math.div($i, 12));
+    }
+    &.#{$prefix}is-offset-#{$i},
+    .ds-grid.is-mobile > &.#{$prefix}is-offset-#{$i} {
+      @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
+    }
+  }
+}
 
 /**
  * Variables
@@ -157,6 +212,7 @@
       @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
     }
   }
+  @include col-sizes('\\@sm\\:');
   @include until($ds-alias-breakpoint-md) {
     &.mobile\:is-narrow {
       flex: none;
@@ -344,6 +400,7 @@
         @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
       }
     }
+    @include col-sizes('\\@md\\:');
   }
   @include until($ds-alias-breakpoint-lg) {
     &.touch\:is-narrow {
@@ -508,6 +565,7 @@
         @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
       }
     }
+    @include col-sizes('\\@lg\\:');
   }
   @include widescreen {
     &.widescreen\:is-narrow {
@@ -672,6 +730,9 @@
         @include ltr-property('margin', math.percentage(math.div($i, 12)), false);
       }
     }
+  }
+  @include xl {
+    @include col-sizes('\\@xl\\:');
   }
 }
 .ds-grid {

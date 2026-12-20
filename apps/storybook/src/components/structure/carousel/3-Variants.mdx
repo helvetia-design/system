@@ -60,8 +60,8 @@ product tiles with brand icons. Use `steps` to control how many items scroll per
 <StoryHeading of={CarouselStories.ItemsPerView}></StoryHeading>
 
 In the `tile` variant, `items-per-view` divides the width equally. A number applies at every width. A string sets it per
-breakpoint with the same prefixes as `ds-col`: `"1 tablet:2 desktop:3"` shows one item, two from the tablet and three
-from the desktop breakpoint. Resize the window to see it change.
+breakpoint with the same prefixes as `ds-col`: `"1 @md:2 @lg:3"` shows one item, two from `md` (768px) and three
+from `lg` (1024px). Add `@xl:` for 1600px and up. Resize the window to see it change.
 
 <CanvasTabs htmlOf={CarouselStories.ItemsPerViewHtml} of={CarouselStories.ItemsPerView} />
 

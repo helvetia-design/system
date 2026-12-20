@@ -89,7 +89,7 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
-   * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
+   * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint, separated by spaces: a bare number is the base, and `@md:2`, `@lg:3` or `@xl:4` set the count from that breakpoint up. `tablet:` and `desktop:` are deprecated aliases of `@md:` and `@lg:`.
    */
   @Prop()
   readonly itemsPerView: number | 'auto' | string = 'auto'
@@ -423,11 +423,26 @@ export class Carousel implements DsComponentInterface, DsConfigObserver {
     const items = this.getItems()
     this.itemCount = items.length
 
-    // "1 tablet:2 desktop:3": bare token = base, `tablet:`/`desktop:` = from that breakpoint up
-    const widths: Record<string, string | undefined> = { '': undefined, '-tablet': undefined, '-desktop': undefined }
+    // "1 @md:2 @lg:3": bare token or `@sm:` = base, `@md:`/`@lg:`/`@xl:` = from that breakpoint up.
+    // `tablet:` and `desktop:` are deprecated aliases of `@md:` and `@lg:`.
+    const widths: Record<string, string | undefined> = {
+      '': undefined,
+      '-md': undefined,
+      '-lg': undefined,
+      '-xl': undefined,
+    }
+    const suffix: Record<string, string> = {
+      '': '',
+      'sm': '',
+      'md': '-md',
+      'lg': '-lg',
+      'xl': '-xl',
+      'tablet': '-md',
+      'desktop': '-lg',
+    }
     for (const token of String(this.itemsPerView).trim().split(/\s+/)) {
-      const [, bp = '', n] = token.match(/^(?:(tablet|desktop):)?(\d+(?:\.\d+)?)$/) ?? []
-      if (n) widths[bp && `-${bp}`] = n
+      const [, size, device, n] = token.match(/^(?:@(sm|md|lg|xl):|(tablet|desktop):)?(\d+(?:\.\d+)?)$/) ?? []
+      if (n) widths[suffix[size ?? device ?? '']] = n
     }
 
     items.forEach((item, i) => {

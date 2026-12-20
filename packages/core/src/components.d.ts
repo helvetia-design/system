@@ -996,7 +996,7 @@ export namespace Components {
          */
         "controls": CarouselControls;
         /**
-          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
+          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint, separated by spaces: a bare number is the base, and `@md:2`, `@lg:3` or `@xl:4` set the count from that breakpoint up. `tablet:` and `desktop:` are deprecated aliases of `@md:` and `@lg:`.
           * @default 'auto'
          */
         "itemsPerView": number | 'auto' | string;
@@ -7020,7 +7020,7 @@ declare namespace LocalJSX {
          */
         "controls"?: CarouselControls;
         /**
-          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint with `ds-col` prefixes, e.g. `"1 tablet:2 desktop:3"`.
+          * Number of items visible at once. `auto` sizes items by content. A number divides the container width equally. A string sets it per breakpoint, separated by spaces: a bare number is the base, and `@md:2`, `@lg:3` or `@xl:4` set the count from that breakpoint up. `tablet:` and `desktop:` are deprecated aliases of `@md:` and `@lg:`.
           * @default 'auto'
          */
         "itemsPerView"?: number | 'auto' | string;

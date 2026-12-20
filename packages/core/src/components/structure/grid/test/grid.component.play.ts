@@ -54,3 +54,76 @@ test.describe('mobile offset', () => {
     expect(await offsetRatio(page, '#c')).toBeCloseTo(0.8, 2)
   })
 })
+
+test.describe('t-shirt column prefixes', () => {
+  const widthRatio = (page: DsPage, sel: string) =>
+    page
+      .locator(sel)
+      .evaluate((el: HTMLElement) => el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width)
+  const offsetRatio = (page: DsPage, sel: string) =>
+    page
+      .locator(sel)
+      .evaluate((el: HTMLElement) => parseFloat(getComputedStyle(el).marginLeft) / el.parentElement!.clientWidth)
+
+  for (const [width, ratio, offset] of [
+    [767, 1, 0],
+    [768, 1 / 2, 1 / 4],
+    [1023, 1 / 2, 1 / 4],
+    [1024, 1 / 3, 1 / 6],
+    [1599, 1 / 3, 1 / 6],
+    [1600, 1 / 4, 1 / 12],
+  ] as const) {
+    test(`should size and offset the column at ${width}px with @md:, @lg: and @xl:`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.mount(`
+        <div class="ds-grid is-multiline">
+          <div class="ds-col @md:is-6 @lg:is-4 @xl:is-3" id="w">A</div>
+          <div class="ds-col is-narrow @md:is-offset-one-quarter @lg:is-offset-2 @xl:is-offset-1" id="o">B</div>
+        </div>`)
+      await expect(page.locator('#w')).toBeVisible()
+      expect(await widthRatio(page, '#w')).toBeCloseTo(ratio, 2)
+      expect(await offsetRatio(page, '#o')).toBeCloseTo(offset, 2)
+    })
+  }
+})
+
+test.describe('@sm: column prefix', () => {
+  test('should beat a bare size inside is-mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 800 })
+    await page.mount(`<div class="ds-grid is-mobile"><div class="ds-col is-6 @lg:is-3" id="c">A</div></div>`)
+    await expect(page.locator('#c')).toBeVisible()
+    const r = await page
+      .locator('#c')
+      .evaluate((el: HTMLElement) => el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width)
+    expect(r).toBeCloseTo(1 / 4, 2)
+  })
+
+  test('should keep the columns stacked below 768px without is-mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 800 })
+    await page.mount(
+      `<div class="ds-grid"><div class="ds-col @sm:is-half" id="a">A</div><div class="ds-col @sm:is-half" id="b">B</div></div>`,
+    )
+    await expect(page.locator('#b')).toBeVisible()
+    const [a, b] = await Promise.all(['#a', '#b'].map(s => page.locator(s).boundingBox()))
+    expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height - 1)
+  })
+
+  for (const [width, ratio] of [
+    [400, 3 / 4],
+    [800, 1 / 2],
+  ] as const) {
+    test(`should size the column from 0 up and let @md: take over at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.mount(
+        `<div class="ds-grid is-mobile"><div class="ds-col @sm:is-three-quarters @md:is-half" id="c">A</div></div>`,
+      )
+      await expect(page.locator('#c')).toBeVisible()
+      const r = await page
+        .locator('#c')
+        .evaluate(
+          (el: HTMLElement) => el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width,
+        )
+      expect(r).toBeCloseTo(ratio, 2)
+    })
+  }
+})

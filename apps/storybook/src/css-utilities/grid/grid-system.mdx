@@ -69,7 +69,7 @@ To stretch the inner element of a column use the CSS class `h-full`.
 ## Responsive
 
 Tailored responsive options are at your disposal for customizations according to screen size.
-Simply append a responsive breakpoint keyword with a dash, like `tablet:align-content-start`, to apply the corresponding responsive class.
+Put a breakpoint prefix with a colon in front of the class, like `@md:is-half` or `@lg:align-content-start`. A prefixed class applies from that breakpoint up: `@sm:` from 0, `@md:` from 768px, `@lg:` from 1024px, `@xl:` from 1600px.
 
 <CssResponsiveTable all />
 

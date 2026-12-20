@@ -27,7 +27,7 @@ const meta: Meta<Args> = {
     </fieldset>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field">
       <label class="ds-label" for="fname">First Name</label>
       <div class="ds-control">
@@ -37,7 +37,7 @@ const meta: Meta<Args> = {
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field">
       <label class="ds-label" for="lname">Last Name</label>
       <div class="ds-control">
@@ -95,7 +95,7 @@ export const Disabled = Story({
     </fieldset>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field is-disabled">
       <label class="ds-label" for="fname">First Name</label>
       <div class="ds-control">
@@ -105,7 +105,7 @@ export const Disabled = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field is-disabled">
       <label class="ds-label" for="lname">Last Name</label>
       <div class="ds-control">
@@ -141,7 +141,7 @@ export const Invalid = Story({
     </fieldset>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field is-invalid">
       <label class="ds-label" for="fname">First Name</label>
       <div class="ds-control">
@@ -151,7 +151,7 @@ export const Invalid = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field is-invalid">
       <label class="ds-label" for="lname">Last Name</label>
       <div class="ds-control">
@@ -179,7 +179,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field">
       <label class="ds-label">Half Width (6)</label>
       <div class="ds-control">
@@ -188,7 +188,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field">
       <label class="ds-label">Half Width (6)</label>
       <div class="ds-control">
@@ -197,7 +197,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-4">
+  <div class="ds-form-col @md:is-4">
     <div class="ds-field">
       <label class="ds-label">Third Width (4)</label>
       <div class="ds-control">
@@ -206,7 +206,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-4">
+  <div class="ds-form-col @md:is-4">
     <div class="ds-field">
       <label class="ds-label">Third Width (4)</label>
       <div class="ds-control">
@@ -215,7 +215,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-4">
+  <div class="ds-form-col @md:is-4">
     <div class="ds-field">
       <label class="ds-label">Third Width (4)</label>
       <div class="ds-control">
@@ -224,7 +224,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-3">
+  <div class="ds-form-col @md:is-3">
     <div class="ds-field">
       <label class="ds-label">Quarter (3)</label>
       <div class="ds-control">
@@ -233,7 +233,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-3">
+  <div class="ds-form-col @md:is-3">
     <div class="ds-field">
       <label class="ds-label">Quarter (3)</label>
       <div class="ds-control">
@@ -242,7 +242,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-3">
+  <div class="ds-form-col @md:is-3">
     <div class="ds-field">
       <label class="ds-label">Quarter (3)</label>
       <div class="ds-control">
@@ -251,7 +251,7 @@ export const NumericSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-3">
+  <div class="ds-form-col @md:is-3">
     <div class="ds-field">
       <label class="ds-label">Quarter (3)</label>
       <div class="ds-control">
@@ -269,7 +269,7 @@ export const NumericMixed = Story({
   ...withRender(
     () => `
 <div class="ds-form">
-  <div class="ds-form-col tablet:is-3">
+  <div class="ds-form-col @md:is-3">
     <div class="ds-field">
       <label class="ds-label">PLZ (3)</label>
       <div class="ds-control">
@@ -278,7 +278,7 @@ export const NumericMixed = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-9">
+  <div class="ds-form-col @md:is-9">
     <div class="ds-field">
       <label class="ds-label">City (9)</label>
       <div class="ds-control">
@@ -287,7 +287,7 @@ export const NumericMixed = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-6">
+  <div class="ds-form-col @md:is-6">
     <div class="ds-field">
       <label class="ds-label">Street (6)</label>
       <div class="ds-control">
@@ -296,7 +296,7 @@ export const NumericMixed = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-3">
+  <div class="ds-form-col @md:is-3">
     <div class="ds-field">
       <label class="ds-label">Number (3)</label>
       <div class="ds-control">
@@ -305,7 +305,7 @@ export const NumericMixed = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-3">
+  <div class="ds-form-col @md:is-3">
     <div class="ds-field">
       <label class="ds-label">Suffix (3)</label>
       <div class="ds-control">
@@ -323,7 +323,7 @@ export const SemanticSizes = Story({
   ...withRender(
     () => `
 <div class="ds-form">
-  <div class="ds-form-col tablet:is-full">
+  <div class="ds-form-col @md:is-full">
     <div class="ds-field">
       <label class="ds-label">Full Width</label>
       <div class="ds-control">
@@ -332,7 +332,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-half">
+  <div class="ds-form-col @md:is-half">
     <div class="ds-field">
       <label class="ds-label">Half Width</label>
       <div class="ds-control">
@@ -341,7 +341,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-half">
+  <div class="ds-form-col @md:is-half">
     <div class="ds-field">
       <label class="ds-label">Half Width</label>
       <div class="ds-control">
@@ -350,7 +350,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-one-third">
+  <div class="ds-form-col @md:is-one-third">
     <div class="ds-field">
       <label class="ds-label">One Third</label>
       <div class="ds-control">
@@ -359,7 +359,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-one-third">
+  <div class="ds-form-col @md:is-one-third">
     <div class="ds-field">
       <label class="ds-label">One Third</label>
       <div class="ds-control">
@@ -368,7 +368,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-one-third">
+  <div class="ds-form-col @md:is-one-third">
     <div class="ds-field">
       <label class="ds-label">One Third</label>
       <div class="ds-control">
@@ -377,7 +377,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-one-quarter">
+  <div class="ds-form-col @md:is-one-quarter">
     <div class="ds-field">
       <label class="ds-label">Quarter</label>
       <div class="ds-control">
@@ -386,7 +386,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-one-quarter">
+  <div class="ds-form-col @md:is-one-quarter">
     <div class="ds-field">
       <label class="ds-label">Quarter</label>
       <div class="ds-control">
@@ -395,7 +395,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-one-quarter">
+  <div class="ds-form-col @md:is-one-quarter">
     <div class="ds-field">
       <label class="ds-label">Quarter</label>
       <div class="ds-control">
@@ -404,7 +404,7 @@ export const SemanticSizes = Story({
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-one-quarter">
+  <div class="ds-form-col @md:is-one-quarter">
     <div class="ds-field">
       <label class="ds-label">Quarter</label>
       <div class="ds-control">
@@ -422,56 +422,56 @@ export const ResponsiveThirds = Story({
   ...withRender(
     () => `
 <div class="ds-form">
-  <div class="ds-form-col tablet:is-6 desktop:is-4">
+  <div class="ds-form-col @md:is-6 @lg:is-4">
     <div class="ds-field">
       <label class="ds-label" for="col1">Column 1</label>
       <div class="ds-control">
-        <input id="col1" class="ds-input" placeholder="tablet:is-6 desktop:is-4" />
+        <input id="col1" class="ds-input" placeholder="@md:is-6 @lg:is-4" />
       </div>
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-6 desktop:is-4">
+  <div class="ds-form-col @md:is-6 @lg:is-4">
     <div class="ds-field">
       <label class="ds-label" for="col2">Column 2</label>
       <div class="ds-control">
-        <input id="col2" class="ds-input" placeholder="tablet:is-6 desktop:is-4" />
+        <input id="col2" class="ds-input" placeholder="@md:is-6 @lg:is-4" />
       </div>
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-12 desktop:is-4">
+  <div class="ds-form-col @md:is-12 @lg:is-4">
     <div class="ds-field">
       <label class="ds-label" for="col3">Column 3</label>
       <div class="ds-control">
-        <input id="col3" class="ds-input" placeholder="tablet:is-12 desktop:is-4" />
+        <input id="col3" class="ds-input" placeholder="@md:is-12 @lg:is-4" />
       </div>
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-4 desktop:is-3">
+  <div class="ds-form-col @md:is-4 @lg:is-3">
     <div class="ds-field">
       <label class="ds-label" for="col4">Column 4</label>
       <div class="ds-control">
-        <input id="col4" class="ds-input" placeholder="tablet:is-4 desktop:is-3" />
+        <input id="col4" class="ds-input" placeholder="@md:is-4 @lg:is-3" />
       </div>
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-4 desktop:is-3">
+  <div class="ds-form-col @md:is-4 @lg:is-3">
     <div class="ds-field">
       <label class="ds-label" for="col5">Column 5</label>
       <div class="ds-control">
-        <input id="col5" class="ds-input" placeholder="tablet:is-4 desktop:is-3" />
+        <input id="col5" class="ds-input" placeholder="@md:is-4 @lg:is-3" />
       </div>
     </div>
   </div>
 
-  <div class="ds-form-col tablet:is-4 desktop:is-6">
+  <div class="ds-form-col @md:is-4 @lg:is-6">
     <div class="ds-field">
       <label class="ds-label" for="col6">Column 6</label>
       <div class="ds-control">
-        <input id="col6" class="ds-input" placeholder="tablet:is-4 desktop:is-6" />
+        <input id="col6" class="ds-input" placeholder="@md:is-4 @lg:is-6" />
       </div>
     </div>
   </div>
@@ -485,15 +485,15 @@ export const WebComponents = Story({
   ...withRender(
     () => `
 <div class="ds-form">
-  <div class="ds-form-col desktop:is-3">
+  <div class="ds-form-col @lg:is-3">
     <ds-input label="PLZ" placeholder="4000"></ds-input>
   </div>
 
-  <div class="ds-form-col desktop:is-9">
+  <div class="ds-form-col @lg:is-9">
     <ds-input label="Ort" placeholder="Basel"></ds-input>
   </div>
 
-  <div class="ds-form-col desktop:is-6">
+  <div class="ds-form-col @lg:is-6">
     <ds-select label="Country" description="Select your country">
       <ds-select-option value="ch">Switzerland</ds-select-option>
       <ds-select-option value="de">Germany</ds-select-option>
@@ -501,7 +501,7 @@ export const WebComponents = Story({
     </ds-select>
   </div>
 
-  <div class="ds-form-col desktop:is-6">
+  <div class="ds-form-col @lg:is-6">
     <ds-datepicker label="Date of birth"></ds-datepicker>
   </div>
 
