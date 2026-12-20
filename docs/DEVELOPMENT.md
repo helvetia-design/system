@@ -251,6 +251,10 @@ corepack enable
 pnpm install --frozen-lockfile
 ```
 
+### Packed tarball still contains `catalog:` dependencies
+
+`npm pack` copies `package.json` as is and leaves `catalog:` (and `workspace:`) specifiers unresolved. Only `pnpm pack` and `pnpm publish` replace them with real versions. The release workflow uses pnpm, so published packages are fine. To inspect a tarball locally, run `pnpm pack`, not `npm pack`.
+
 ### Dependencies won't install
 
 ```bash
