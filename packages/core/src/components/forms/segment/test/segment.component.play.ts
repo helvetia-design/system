@@ -405,6 +405,17 @@ test.describe('item badge', () => {
   })
 })
 
+test.describe('layout', () => {
+  test('three short items stay horizontal at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.mount(`<ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+
+    await expect(segment.el).not.toHaveClass(/is-auto-vertical/)
+    expect(await segment.el.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  })
+})
+
 test.describe('motion', () => {
   test('focus ring uses the move easing', async ({ page }) => {
     await page.mount(`<ds-segment name="fruits" label="Fruits">${ITEMS}</ds-segment>`)

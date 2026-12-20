@@ -15,6 +15,11 @@
  * @prop --segment-color-text-selected: Text color of the selected item.
  * @prop --segment-border-radius: Border radius of the segment container.
  * @prop --segment-border-width: Border width of the segment.
+ * @prop --segment-item-selected-border-width: Border width of the selected item.
+ * @prop --segment-item-selected-border-color-base: Border color of the selected item.
+ * @prop --segment-item-selected-border-color-hover: Border color of the selected item on hover.
+ * @prop --segment-item-selected-border-color-active: Border color of the selected item while pressed.
+ * @prop --segment-item-selected-shadow: Drop shadow of the selected item.
  * @prop --segment-gap: Gap between segment items.
  * @prop --segment-p: Padding inside the segment.
  * @prop --form-label-color: Text color of the field label.
@@ -74,22 +79,13 @@
 @include segment.vertical('#group', ':host', $include-pill: false);
 @include segment.wide('#group', ':host');
 @include segment.states(':host');
+@include segment.forced-colors('#group', $include-pill: false);
 
 // The pill is a positioned child of #group so offsetLeft/offsetTop of labels
 // are measured relative to the same origin.
 :host #group {
   position: relative;
   isolation: isolate;
-
-  // Labels must not form their own stacking context here, otherwise their
-  // negative z-index divider (::after) gets trapped inside it and always
-  // paints above the JS-driven #pill sibling — even mid-slide. Dropping to
-  // z-index: auto lets the divider escape into #group's isolated context,
-  // where it correctly sorts below #pill (z-index: 0) while label content
-  // (auto-tier, later in DOM than #pill) still paints on top of it.
-  label {
-    z-index: auto;
-  }
 }
 
 :host #pill {
@@ -98,16 +94,17 @@
   left: 0;
   display: none;
   background-color: var(--_segment-item-selected-background);
+  box-shadow:
+    inset 0 0 0 var(--_segment-item-selected-border-width) var(--_segment-item-selected-border-color-base),
+    var(--_segment-item-selected-shadow);
   border-radius: inherit;
   z-index: 0;
   pointer-events: none;
-  clip-path: inset(0 round var(--_segment-radius));
   transition:
     left var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move),
     top var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move),
     width var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move),
-    height var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move),
-    clip-path var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+    height var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
 
   @include reduced-motion {
     transition: none;
@@ -117,11 +114,24 @@
 // SSR / pre-hydration: no layout to measure, so the selected label paints the pill itself.
 :host #group:not(.has-pill) label.is-selected {
   background-color: var(--_segment-item-selected-background);
+  box-shadow:
+    inset 0 0 0 var(--_segment-item-selected-border-width) var(--_segment-item-selected-border-color-base),
+    var(--_segment-item-selected-shadow);
 }
 
-// Press effect on the JS pill — only fire when the already-selected label is pressed.
+// The border follows the text color on hover and press of the checked item.
+@include hover {
+  :host #group:has(label:has(input:checked):hover) #pill {
+    box-shadow:
+      inset 0 0 0 var(--_segment-item-selected-border-width) var(--_segment-item-selected-border-color-hover),
+      var(--_segment-item-selected-shadow);
+  }
+}
+
 :host #group:has(label:has(input:checked):active) #pill {
-  clip-path: inset(2px round var(--_segment-radius));
+  box-shadow:
+    inset 0 0 0 var(--_segment-item-selected-border-width) var(--_segment-item-selected-border-color-active),
+    var(--_segment-item-selected-shadow);
 }
 
 // Forced colors: the JS pill and the SSR label fill use system colors so the selection stays visible
