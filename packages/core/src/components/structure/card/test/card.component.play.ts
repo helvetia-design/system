@@ -188,7 +188,7 @@ test.describe('component', () => {
 
     test('should prefer a11yLabel over the card title', async ({ page }) => {
       await page.mount(`
-        <ds-card href="/target" a-1-1y-label="Open offer">
+        <ds-card href="/target" a11y-label="Open offer">
           <ds-card-title>My Title</ds-card-title>
         </ds-card>
       `)
@@ -241,7 +241,7 @@ test.describe('component', () => {
       })
 
       await page.mount(
-        `<ds-card href="/target" a-1-1y-label="Open offer"><ds-card-content>Content</ds-card-content></ds-card>`,
+        `<ds-card href="/target" a11y-label="Open offer"><ds-card-content>Content</ds-card-content></ds-card>`,
       )
       await expect(page.getByRole('link', { name: 'Open offer' })).toBeVisible()
       await page.waitForChanges()

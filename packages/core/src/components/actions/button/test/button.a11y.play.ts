@@ -6,7 +6,7 @@ test('basic', async ({ page, a11y }) => {
 })
 
 test('icon only with a11yTitle', async ({ page, a11y }) => {
-  await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>`)
+  await page.mount(`<ds-button icon="edit" square a11y-title="Edit"></ds-button>`)
   await a11y('ds-button')
 })
 
@@ -45,7 +45,7 @@ test.describe('loading', () => {
   })
 
   test('icon only with a11yTitle', async ({ page, a11y }) => {
-    await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit" loading></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a11y-title="Edit" loading></ds-button>`)
 
     await expect(page.getByRole('button')).toHaveAccessibleName('Edit')
     await a11y('ds-button')
@@ -81,7 +81,7 @@ test.describe('live region', () => {
   })
 
   test('icon only with a11yTitle prefixes the title', async ({ page }) => {
-    await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a11y-title="Edit"></ds-button>`)
     const host = page.locator('ds-button')
 
     await host.evaluate((el: HTMLDsButtonElement) => (el.loading = true))
@@ -171,12 +171,12 @@ test.describe('inline badge', () => {
   })
 
   test('square button with a11yTitle and a badge is named by the title', async ({ page }) => {
-    await page.mount(`<ds-button square icon="edit" a-1-1y-title="Notifications">${BADGE}</ds-button>`)
+    await page.mount(`<ds-button square icon="edit" a11y-title="Notifications">${BADGE}</ds-button>`)
     await expect(page.getByRole('button')).toHaveAccessibleName('Notifications')
   })
 
   test('a11y-label replaces the name (badge excluded, documented)', async ({ page }) => {
-    await page.mount(`<ds-button a-1-1y-label="Nachrichten, 3 neu">Nachrichten${BADGE}</ds-button>`)
+    await page.mount(`<ds-button a11y-label="Nachrichten, 3 neu">Nachrichten${BADGE}</ds-button>`)
     await expect(page.getByRole('button')).toHaveAccessibleName('Nachrichten, 3 neu')
   })
 

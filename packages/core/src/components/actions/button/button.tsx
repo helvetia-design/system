@@ -249,21 +249,21 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   /**
    * Id of the element the button controls. Maps to `aria-controls`.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-controls' })
   @Type('string')
   readonly a11yControls: string = ''
 
   /**
    * A11y attributes for the native button element. Maps to `aria-current`, e.g. `page` for the current navigation entry.
    */
-  @Prop({ mutable: true })
+  @Prop({ attribute: 'a11y-current', mutable: true })
   @Type('string')
   a11yCurrent: string = ''
 
   /**
    * Tooltip text shown on hover and focus. Also the accessible name when the button has no visible text.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-title' })
   @Type('string')
   readonly a11yTitle: string = ''
 
@@ -277,14 +277,14 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   /**
    * Accessible name of the button. Maps to `aria-label` and replaces the name built from the visible text.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-label' })
   @Type('string')
   readonly a11yLabel: string = ''
 
   /**
    * Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-description' })
   @Type('string')
   readonly a11yDescription: string = ''
 
@@ -297,7 +297,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   /**
    * Type of popup the button opens. Maps to `aria-haspopup`.
    */
-  @Prop({ mutable: true })
+  @Prop({ attribute: 'a11y-haspopup', mutable: true })
   @Type('string')
   a11yHaspopup: string = ''
 

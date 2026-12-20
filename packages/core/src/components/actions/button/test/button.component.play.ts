@@ -251,7 +251,7 @@ test.describe('component', () => {
 
   test('should forward a11yCurrent as aria-current to the native button', async ({ page }) => {
     await page.mount(`
-      <ds-button a-1-1y-current="page">Home</ds-button>
+      <ds-button a11y-current="page">Home</ds-button>
     `)
 
     await expect(page.locator('ds-button button')).toHaveAttribute('aria-current', 'page')
@@ -259,7 +259,7 @@ test.describe('component', () => {
 
   test('should update aria-current when a11yCurrent changes', async ({ page }) => {
     await page.mount(`
-      <ds-button a-1-1y-current="page">Home</ds-button>
+      <ds-button a11y-current="page">Home</ds-button>
     `)
 
     const dsButton = page.locator('ds-button')
@@ -332,7 +332,7 @@ test.describe('component', () => {
 
   test('should forward a11yCurrent to the native link', async ({ page }) => {
     await page.mount(`
-      <ds-button href="/home" a-1-1y-current="page">Home</ds-button>
+      <ds-button href="/home" a11y-current="page">Home</ds-button>
     `)
 
     await expect(page.locator('ds-button a')).toHaveAttribute('aria-current', 'page')
@@ -365,7 +365,7 @@ test.describe('component', () => {
 
   test('should show a11yTitle as tooltip instead of native title', async ({ page }) => {
     await page.mount(`
-      <ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>
+      <ds-button icon="edit" square a11y-title="Edit"></ds-button>
     `)
 
     const nativeButton = page.locator('ds-button button')
@@ -382,7 +382,7 @@ test.describe('component', () => {
 
   test('should not derive aria-label from a11yTitle when the button has text', async ({ page }) => {
     await page.mount(`
-      <ds-button a-1-1y-title="Extra hint">Save</ds-button>
+      <ds-button a11y-title="Extra hint">Save</ds-button>
     `)
 
     const nativeButton = page.locator('ds-button button')
@@ -405,7 +405,7 @@ test.describe('component', () => {
 
   test('should let a11yLabel win over the text', async ({ page }) => {
     await page.mount(`
-      <ds-button a-1-1y-label="Save document" a-1-1y-title="Extra hint">Save</ds-button>
+      <ds-button a11y-label="Save document" a11y-title="Extra hint">Save</ds-button>
     `)
 
     await expect(page.locator('ds-button button')).toHaveAccessibleName('Save document')
@@ -413,7 +413,7 @@ test.describe('component', () => {
 
   test('should forward tooltipPlacement to the tooltip', async ({ page }) => {
     await page.mount(`
-      <ds-button icon="edit" square a-1-1y-title="Edit" tooltip-placement="top"></ds-button>
+      <ds-button icon="edit" square a11y-title="Edit" tooltip-placement="top"></ds-button>
     `)
 
     await expect(page.locator('ds-button ds-tooltip')).toHaveJSProperty('placement', 'top')
@@ -429,8 +429,8 @@ test.describe('component', () => {
     await expect.poll(() => warnings.length).toBeGreaterThan(0)
 
     warnings.length = 0
-    await page.mount(`<ds-button icon="edit" square a-1-1y-label="Edit"></ds-button>`)
-    await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a11y-label="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a11y-title="Edit"></ds-button>`)
     await page.mount(`<ds-button icon="edit" square title="Edit"></ds-button>`)
     await page.mount(`<ds-button icon="edit" square aria-label="Edit"></ds-button>`)
     await page.waitForChanges()
@@ -438,7 +438,7 @@ test.describe('component', () => {
   })
 
   test('should not render iconRight when square', async ({ page }) => {
-    await page.mount(`<ds-button icon="edit" icon-right="plus" square a-1-1y-label="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" icon-right="plus" square a11y-label="Edit"></ds-button>`)
 
     await expect(page.locator('ds-button button [part="icon"]')).toHaveCount(1)
     await expect(page.locator('ds-button [part="icon-right"]')).toHaveCount(0)
@@ -487,7 +487,7 @@ test.describe('component', () => {
   })
 
   test('should announce the text instead of a11yTitle when loading', async ({ page }) => {
-    await page.mount(`<ds-button a-1-1y-title="Extra hint" loading>Save</ds-button>`)
+    await page.mount(`<ds-button a11y-title="Extra hint" loading>Save</ds-button>`)
 
     await expect(page.locator('ds-button .live-region')).toHaveText(/^Save, \S+$/)
   })
