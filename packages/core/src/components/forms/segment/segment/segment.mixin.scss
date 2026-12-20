@@ -119,6 +119,11 @@ $_max-items: 8;
         --badge-icon-color: currentColor;
       }
 
+      // The muted unselected text fails 4.5:1 on the badge fill: the badge keeps the full action color.
+      &:not(:has(input:checked)):not(:hover):not(:active) ds-badge {
+        color: var(--_segment-item-selected-color-base);
+      }
+
       // Icon-only has no text: the badge floats at the end, in space reserved on both sides to keep the icon centred
       &:has(ds-badge.is-floating) {
         padding-inline: calc(var(--_segment-item-px) + var(--_segment-item-icon-size) + var(--_segment-item-icon-gap));
