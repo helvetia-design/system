@@ -30343,6 +30343,11 @@
           ]
         }
       },
+      "UnderlineOffset": {
+        "$type": "dimension",
+        "$value": "{🔗 Alias.🔤 Text.UnderlineOffset}",
+        "$description": "Offset of the link underline from the text baseline."
+      },
       "UnderlineWidth": {
         "$type": "dimension",
         "$value": "{🔗 Alias.▭ Border.Width.Base}",

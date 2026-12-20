@@ -166,7 +166,7 @@ export class Card implements DsComponentInterface {
    * Accessible name of the card link. Defaults to the text of the `ds-card-title`.
    * Only applies when an `href` is provided.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-label' })
   @Type('string')
   readonly a11yLabel: string = ''
 

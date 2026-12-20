@@ -181,6 +181,23 @@ $_max-items: 8;
         --icon-color: var(--_segment-item-selected-color-base);
       }
 
+      // Forced colors drop the pill and check mask colors: paint them with system colors so the selection stays visible
+      @media (forced-colors: active) {
+        &:has(input:checked),
+        &:has(input:checked):is(:hover, :active) {
+          color: HighlightText;
+          --icon-color: HighlightText;
+
+          &::before {
+            background-color: HighlightText;
+          }
+        }
+
+        &:last-of-type::after {
+          background-color: Highlight;
+        }
+      }
+
       input[type='radio'] {
         appearance: none;
         position: absolute;

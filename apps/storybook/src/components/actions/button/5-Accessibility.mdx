@@ -60,7 +60,7 @@ import { BUTTON_DOC_CONFIG, getButtonTabs } from './button.doc-config'
       title: 'Current Navigation Entry',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          When buttons form a navigation, give each entry an <code>href</code> so <code>ds-button</code> renders a link. Set <code>a11yCurrent="page"</code> on the entry for the current route. <code>ds-button</code> forwards it as <code>aria-current</code> to the native element, so screen readers announce the current page. A host <code>aria-current</code> attribute is read once on load, so use it only in static markup. For a value that changes, set the <code>a11yCurrent</code> property or the <code>a-1-1y-current</code> attribute. Inside <code>ds-tabs</code> or <code>ds-steps</code> in navigation mode, put <code>aria-current</code> on the slotted <code>&lt;a&gt;</code> instead, because <code>ds-button</code> moves it into its shadow DOM where those components cannot see it.
+          When buttons form a navigation, give each entry an <code>href</code> so <code>ds-button</code> renders a link. Set <code>a11yCurrent="page"</code> on the entry for the current route. <code>ds-button</code> forwards it as <code>aria-current</code> to the native element, so screen readers announce the current page. A host <code>aria-current</code> attribute is read once on load, so use it only in static markup. For a value that changes, set the <code>a11yCurrent</code> property or the <code>a11y-current</code> attribute. Inside <code>ds-tabs</code> or <code>ds-steps</code> in navigation mode, put <code>aria-current</code> on the slotted <code>&lt;a&gt;</code> instead, because <code>ds-button</code> moves it into its shadow DOM where those components cannot see it.
         </p>
       ),
     },
