@@ -2766,6 +2766,51 @@
           "passive": false
         }
       ],
+      "pageObject": {
+        "class": "DsAccordionList",
+        "import": "@helvetia-design/playwright",
+        "locators": [
+          {
+            "name": "header",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "summary",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "marker",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "content",
+            "type": "Locator",
+            "docs": ""
+          }
+        ],
+        "actions": [
+          {
+            "name": "clickSummary",
+            "params": [],
+            "docs": ""
+          }
+        ],
+        "assertions": [
+          {
+            "name": "assertToBeOpen",
+            "params": [],
+            "docs": ""
+          },
+          {
+            "name": "assertToBeClosed",
+            "params": [],
+            "docs": ""
+          }
+        ]
+      },
       "type": "web-component"
     },
     {
@@ -2791,14 +2836,19 @@
           "mutable": false,
           "attr": "animated",
           "reflectToAttr": false,
-          "docs": "If `true`, alerts animate in and out.",
+          "docs": "",
           "docsTags": [
+            {
+              "name": "deprecated",
+              "text": "Has no effect; alert motion follows the global motion config. Removed in 1.0.0."
+            },
             {
               "name": "default",
               "text": "false"
             }
           ],
           "default": "false",
+          "deprecation": "Has no effect; alert motion follows the global motion config. Removed in 1.0.0.",
           "values": [
             {
               "type": "boolean"
@@ -11232,6 +11282,218 @@
           "passive": true
         }
       ],
+      "pageObject": {
+        "class": "DsBarChart",
+        "import": "@helvetia-design/playwright",
+        "locators": [
+          {
+            "name": "chart",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "plot",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "figure",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "summary",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "heading",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "subheading",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "legend",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "legendItems",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "legendTitle",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "legendList",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "tooltip",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "xAxisGroup",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "yAxisGroup",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "xTickTexts",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "yTickTexts",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "gridLines",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "axisLabels",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "grid",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "cells",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "focusRing",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "tableToggle",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "table",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "tableRegion",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "bars",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "dataLabels",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "hitAreas",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "swatches",
+            "type": "Locator",
+            "docs": ""
+          }
+        ],
+        "actions": [
+          {
+            "name": "tapAt",
+            "params": [
+              {
+                "name": "xFraction",
+                "type": "number"
+              },
+              {
+                "name": "yFraction = 0.5",
+                "type": "unknown"
+              }
+            ],
+            "docs": "Locators every chart shares. `block` is the BEM block of the chart, for example `ds-line-chart`. */ export abstract class DsChart extends PageObject { readonly chart: Locator readonly plot: Locator readonly figure: Locator readonly summary: Locator readonly heading: Locator readonly subheading: Locator readonly legend: Locator readonly legendItems: Locator readonly legendTitle: Locator readonly legendList: Locator readonly tooltip: Locator readonly xAxisGroup: Locator readonly yAxisGroup: Locator readonly xTickTexts: Locator readonly yTickTexts: Locator readonly gridLines: Locator readonly axisLabels: Locator readonly grid: Locator readonly cells: Locator readonly focusRing: Locator readonly tableToggle: Locator readonly table: Locator readonly tableRegion: Locator constructor(el: E2ELocator, block: string) { super(el) this.chart = el.locator('svg[part=\"chart\"]') this.plot = el.locator(`.${block}__plot`) this.figure = el.locator(`figure.${block}`) this.summary = el.locator(`.${block}__summary`) this.heading = el.locator(`.${block}__heading`) this.subheading = el.locator(`.${block}__subheading`) this.legend = el.locator('[part=\"legend\"]') this.legendItems = el.locator('[part=\"legend-item\"]') this.legendTitle = el.locator(`.${block}__legend-title`) this.legendList = el.locator(`.${block}__legend-list`) this.tooltip = el.locator('[part=\"tooltip\"]') this.xAxisGroup = el.locator(`.${block}__x-axis`) this.yAxisGroup = el.locator(`.${block}__y-axis`) this.xTickTexts = el.locator(`.${block}__x-axis .${block}__tick-text`) this.yTickTexts = el.locator(`.${block}__y-axis .${block}__tick-text`) this.gridLines = el.locator(`.${block}__grid-line`) this.axisLabels = el.locator(`.${block}__axis-label`) this.grid = el.locator('[role=\"grid\"]') this.cells = el.locator('[role=\"gridcell\"]') this.focusRing = el.locator(`.${block}__focus-ring`) this.tableToggle = el.locator(`.${block}__table-toggle`) this.table = el.locator(`table.${block}__table`) this.tableRegion = el.locator(`.${block}__table-wrap`) } legendItem(name: string): Locator { return this.legendItems.filter({ hasText: name }) } /** Taps a fraction (0 to 1) of the chart box. Needs a context with `hasTouch`."
+          },
+          {
+            "name": "hoverAt",
+            "params": [
+              {
+                "name": "xFraction",
+                "type": "number"
+              },
+              {
+                "name": "yFraction = 0.5",
+                "type": "unknown"
+              }
+            ],
+            "docs": "Locators every chart shares. `block` is the BEM block of the chart, for example `ds-line-chart`. */ export abstract class DsChart extends PageObject { readonly chart: Locator readonly plot: Locator readonly figure: Locator readonly summary: Locator readonly heading: Locator readonly subheading: Locator readonly legend: Locator readonly legendItems: Locator readonly legendTitle: Locator readonly legendList: Locator readonly tooltip: Locator readonly xAxisGroup: Locator readonly yAxisGroup: Locator readonly xTickTexts: Locator readonly yTickTexts: Locator readonly gridLines: Locator readonly axisLabels: Locator readonly grid: Locator readonly cells: Locator readonly focusRing: Locator readonly tableToggle: Locator readonly table: Locator readonly tableRegion: Locator constructor(el: E2ELocator, block: string) { super(el) this.chart = el.locator('svg[part=\"chart\"]') this.plot = el.locator(`.${block}__plot`) this.figure = el.locator(`figure.${block}`) this.summary = el.locator(`.${block}__summary`) this.heading = el.locator(`.${block}__heading`) this.subheading = el.locator(`.${block}__subheading`) this.legend = el.locator('[part=\"legend\"]') this.legendItems = el.locator('[part=\"legend-item\"]') this.legendTitle = el.locator(`.${block}__legend-title`) this.legendList = el.locator(`.${block}__legend-list`) this.tooltip = el.locator('[part=\"tooltip\"]') this.xAxisGroup = el.locator(`.${block}__x-axis`) this.yAxisGroup = el.locator(`.${block}__y-axis`) this.xTickTexts = el.locator(`.${block}__x-axis .${block}__tick-text`) this.yTickTexts = el.locator(`.${block}__y-axis .${block}__tick-text`) this.gridLines = el.locator(`.${block}__grid-line`) this.axisLabels = el.locator(`.${block}__axis-label`) this.grid = el.locator('[role=\"grid\"]') this.cells = el.locator('[role=\"gridcell\"]') this.focusRing = el.locator(`.${block}__focus-ring`) this.tableToggle = el.locator(`.${block}__table-toggle`) this.table = el.locator(`table.${block}__table`) this.tableRegion = el.locator(`.${block}__table-wrap`) } legendItem(name: string): Locator { return this.legendItems.filter({ hasText: name }) } /** Taps a fraction (0 to 1) of the chart box. Needs a context with `hasTouch`. */ async tapAt(xFraction: number, yFraction = 0.5) { const box = (await this.chart.boundingBox())! await this.el.page().touchscreen.tap(box.x + box.width * xFraction, box.y + box.height * yFraction) } /** Moves the pointer to a fraction (0 to 1) of the chart box."
+          },
+          {
+            "name": "barCenter",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "hoverBar",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "clickBar",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "tapBar",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "docs": "The grid cell of a bar, the element that takes keyboard focus. */ cell(name: string): Locator { return this.el.locator(`[role=\"gridcell\"][data-name=\"${name}\"]`) } private async barCenter(name: string) { const box = (await this.bar(name).boundingBox())! return { x: box.x + box.width / 2, y: box.y + box.height / 2 } } async hoverBar(name: string) { const { x, y } = await this.barCenter(name) await this.el.page().mouse.move(x, y) } async clickBar(name: string) { const { x, y } = await this.barCenter(name) await this.el.page().mouse.click(x, y) } /** Taps the middle of a bar. Needs a context with `hasTouch`."
+          }
+        ],
+        "assertions": []
+      },
       "type": "web-component"
     },
     {
@@ -19977,7 +20239,7 @@
           "mutable": false,
           "attr": "direction",
           "reflectToAttr": false,
-          "docs": "`auto` will position the button items vertical and full width.\n`row` will force that the buttons are also horizontal on mobile.",
+          "docs": "`auto` stacks the buttons vertically at full width on mobile and places them in a row from tablet up.\n`row` keeps the buttons horizontal on mobile too.\n`column` stacks the buttons vertically at every breakpoint.",
           "docsTags": [
             {
               "name": "default",
@@ -28341,10 +28603,6 @@
         {
           "name": "slot",
           "text": "- The content children (text, images, other elements)."
-        },
-        {
-          "name": "part",
-          "text": "content - The content container element."
         }
       ],
       "encapsulation": "none",
@@ -28660,12 +28918,7 @@
           "docs": "The content children (text, images, other elements)."
         }
       ],
-      "parts": [
-        {
-          "name": "content",
-          "docs": "The content container element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "tokens": [
@@ -33552,12 +33805,7 @@
       "overview": "Divider renders a visual separator line for grouping or distinguishing content sections.",
       "usage": {},
       "docs": "Divider renders a visual separator line for grouping or distinguishing content sections.",
-      "docsTags": [
-        {
-          "name": "part",
-          "text": "divider - The divider line element."
-        }
-      ],
+      "docsTags": [],
       "encapsulation": "shadow",
       "dependents": [
         "ds-app-footer"
@@ -33829,12 +34077,7 @@
         }
       ],
       "slots": [],
-      "parts": [
-        {
-          "name": "divider",
-          "docs": "The divider line element."
-        }
-      ],
+      "parts": [],
       "customStates": [],
       "listeners": [],
       "tokens": [
@@ -36259,7 +36502,7 @@
         {
           "name": "🧩 Component / FileUpload / Label / Text / Color",
           "cssVarName": "--ds-fileupload-label-text-color",
-          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "value": "{🧩 Component.FileUpload.Label.Color.Text}",
           "nativeValue": "#000D6E",
           "inheritance": [
             {
@@ -36269,6 +36512,10 @@
             {
               "cssVar": "--ds-text-color-primary",
               "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-label-color-text",
+              "figmaName": "Component / FileUpload / Label / Color / Text"
             },
             {
               "cssVar": "--ds-fileupload-label-text-color",
@@ -36284,9 +36531,36 @@
           ]
         },
         {
+          "name": "🧩 Component / FileUpload / Label / Color / Text",
+          "cssVarName": "--ds-fileupload-label-color-text",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-label-color-text",
+              "figmaName": "Component / FileUpload / Label / Color / Text"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "Label",
+            "Color",
+            "Text"
+          ]
+        },
+        {
           "name": "🧩 Component / FileUpload / DropZone / Border / Color / Base",
           "cssVarName": "--ds-fileupload-dropzone-border-color-base",
-          "value": "{🔗 Alias.▭ Border.Color.Grey}",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Border.Base}",
           "nativeValue": "#D0D0D0",
           "inheritance": [
             {
@@ -36296,6 +36570,10 @@
             {
               "cssVar": "--ds-border-color-grey",
               "figmaName": "Alias / Border / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-base",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Base"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-border-color-base",
@@ -36314,7 +36592,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Border / Color / Hover",
           "cssVarName": "--ds-fileupload-dropzone-border-color-hover",
-          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Border.Hover}",
           "nativeValue": "#000D6E",
           "inheritance": [
             {
@@ -36324,6 +36602,10 @@
             {
               "cssVar": "--ds-border-color-primary",
               "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-hover",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Hover"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-border-color-hover",
@@ -36342,7 +36624,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Border / Color / Active",
           "cssVarName": "--ds-fileupload-dropzone-border-color-active",
-          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Border.Active}",
           "nativeValue": "#000D6E",
           "inheritance": [
             {
@@ -36352,6 +36634,10 @@
             {
               "cssVar": "--ds-border-color-primary",
               "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-active",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Active"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-border-color-active",
@@ -36370,7 +36656,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Border / Color / Focus",
           "cssVarName": "--ds-fileupload-dropzone-border-color-focus",
-          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Border.Focus}",
           "nativeValue": "#000D6E",
           "inheritance": [
             {
@@ -36380,6 +36666,10 @@
             {
               "cssVar": "--ds-border-color-primary",
               "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-focus",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Focus"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-border-color-focus",
@@ -36398,7 +36688,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Border / Color / Danger",
           "cssVarName": "--ds-fileupload-dropzone-border-color-danger",
-          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
+          "value": "{🧩 Component.FileUpload.DropZone.Danger.Color.Border}",
           "nativeValue": "#CB1501",
           "inheritance": [
             {
@@ -36408,6 +36698,10 @@
             {
               "cssVar": "--ds-text-color-danger",
               "figmaName": "Alias / Text / Color / Danger"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-danger-color-border",
+              "figmaName": "Component / FileUpload / DropZone / Danger / Color / Border"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-border-color-danger",
@@ -36426,7 +36720,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Border / Color / Success",
           "cssVarName": "--ds-fileupload-dropzone-border-color-success",
-          "value": "{🔗 Alias.🔤 Text.Color.Success}",
+          "value": "{🧩 Component.FileUpload.DropZone.Success.Color.Border}",
           "nativeValue": "#116B34",
           "inheritance": [
             {
@@ -36436,6 +36730,10 @@
             {
               "cssVar": "--ds-text-color-success",
               "figmaName": "Alias / Text / Color / Success"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-success-color-border",
+              "figmaName": "Component / FileUpload / DropZone / Success / Color / Border"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-border-color-success",
@@ -36454,7 +36752,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Border / Color / Warning",
           "cssVarName": "--ds-fileupload-dropzone-border-color-warning",
-          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
+          "value": "{🧩 Component.FileUpload.DropZone.Warning.Color.Border}",
           "nativeValue": "#7D4A0D",
           "inheritance": [
             {
@@ -36464,6 +36762,10 @@
             {
               "cssVar": "--ds-text-color-warning",
               "figmaName": "Alias / Text / Color / Warning"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-warning-color-border",
+              "figmaName": "Component / FileUpload / DropZone / Warning / Color / Border"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-border-color-warning",
@@ -36482,7 +36784,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Border / Color / Disabled",
           "cssVarName": "--ds-fileupload-dropzone-border-color-disabled",
-          "value": "{🧩 Component.Button.Color.Disabled.Base.Text}",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Border.Disabled}",
           "nativeValue": "#313131",
           "inheritance": [
             {
@@ -36500,6 +36802,10 @@
             {
               "cssVar": "--ds-button-color-disabled-base-text",
               "figmaName": "Component / Button / Color / Disabled / Base / Text"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-disabled",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Disabled"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-border-color-disabled",
@@ -36646,7 +36952,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Text / Color / Hover",
           "cssVarName": "--ds-fileupload-dropzone-text-color-hover",
-          "value": "{🔗 Alias.🎬 Action.Primary.Text.Hover}",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Text.Hover}",
           "nativeValue": "#0014AA",
           "inheritance": [
             {
@@ -36656,6 +36962,10 @@
             {
               "cssVar": "--ds-action-primary-text-hover",
               "figmaName": "Alias / Action / Primary / Text / Hover"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-text-hover",
+              "figmaName": "Component / FileUpload / DropZone / Color / Text / Hover"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-text-color-hover",
@@ -36674,7 +36984,7 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Text / Color / Active",
           "cssVarName": "--ds-fileupload-dropzone-text-color-active",
-          "value": "{🔗 Alias.🎬 Action.Primary.Text.Active}",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Text.Active}",
           "nativeValue": "#000739",
           "inheritance": [
             {
@@ -36684,6 +36994,10 @@
             {
               "cssVar": "--ds-action-primary-text-active",
               "figmaName": "Alias / Action / Primary / Text / Active"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-text-active",
+              "figmaName": "Component / FileUpload / DropZone / Color / Text / Active"
             },
             {
               "cssVar": "--ds-fileupload-dropzone-text-color-active",
@@ -36702,6 +37016,286 @@
         {
           "name": "🧩 Component / FileUpload / DropZone / Text / Color / Disabled",
           "cssVarName": "--ds-fileupload-dropzone-text-color-disabled",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Text.Disabled}",
+          "nativeValue": "#313131",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-6",
+              "figmaName": "Global / Color / Grey / 6"
+            },
+            {
+              "cssVar": "--ds-text-color-disabled",
+              "figmaName": "Alias / Text / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-action-disabled-onsurface-base",
+              "figmaName": "Alias / Action / Disabled / OnSurface / Base"
+            },
+            {
+              "cssVar": "--ds-button-color-disabled-base-text",
+              "figmaName": "Component / Button / Color / Disabled / Base / Text"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-text-disabled",
+              "figmaName": "Component / FileUpload / DropZone / Color / Text / Disabled"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-text-color-disabled",
+              "figmaName": "Component / FileUpload / DropZone / Text / Color / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Text",
+            "Color",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Background / Color / Base",
+          "cssVarName": "--ds-fileupload-dropzone-background-color-base",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Background.Base}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-neutral",
+              "figmaName": "Global / Color / Neutral"
+            },
+            {
+              "cssVar": "--ds-surface-transparent",
+              "figmaName": "Alias / Surface / Transparent"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-background-base",
+              "figmaName": "Component / FileUpload / DropZone / Color / Background / Base"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-background-color-base",
+              "figmaName": "Component / FileUpload / DropZone / Background / Color / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Background",
+            "Color",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Background / Color / Hover",
+          "cssVarName": "--ds-fileupload-dropzone-background-color-hover",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Background.Hover}",
+          "nativeValue": "#FAFAFA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-0",
+              "figmaName": "Global / Color / Grey / 0"
+            },
+            {
+              "cssVar": "--ds-surface-hover",
+              "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-background-hover",
+              "figmaName": "Component / FileUpload / DropZone / Color / Background / Hover"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-background-color-hover",
+              "figmaName": "Component / FileUpload / DropZone / Background / Color / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Background",
+            "Color",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Background / Color / Active",
+          "cssVarName": "--ds-fileupload-dropzone-background-color-active",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Background.Active}",
+          "nativeValue": "#FAFAFA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-0",
+              "figmaName": "Global / Color / Grey / 0"
+            },
+            {
+              "cssVar": "--ds-surface-hover",
+              "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-background-active",
+              "figmaName": "Component / FileUpload / DropZone / Color / Background / Active"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-background-color-active",
+              "figmaName": "Component / FileUpload / DropZone / Background / Color / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Background",
+            "Color",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Background / Color / Disabled",
+          "cssVarName": "--ds-fileupload-dropzone-background-color-disabled",
+          "value": "{🧩 Component.FileUpload.DropZone.Color.Background.Disabled}",
+          "nativeValue": "#E8E8E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-2",
+              "figmaName": "Global / Color / Grey / 2"
+            },
+            {
+              "cssVar": "--ds-surface-disabled",
+              "figmaName": "Alias / Surface / Disabled"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-background-disabled",
+              "figmaName": "Component / FileUpload / DropZone / Color / Background / Disabled"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-background-color-disabled",
+              "figmaName": "Component / FileUpload / DropZone / Background / Color / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Background",
+            "Color",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Color / Border / Base",
+          "cssVarName": "--ds-fileupload-dropzone-color-border-base",
+          "value": "{🔗 Alias.▭ Border.Color.Grey}",
+          "nativeValue": "#D0D0D0",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-3",
+              "figmaName": "Global / Color / Grey / 3"
+            },
+            {
+              "cssVar": "--ds-border-color-grey",
+              "figmaName": "Alias / Border / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-base",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Color",
+            "Border",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Color / Border / Hover",
+          "cssVarName": "--ds-fileupload-dropzone-color-border-hover",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-hover",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Color",
+            "Border",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Color / Border / Active",
+          "cssVarName": "--ds-fileupload-dropzone-color-border-active",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-active",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Color",
+            "Border",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Color / Border / Focus",
+          "cssVarName": "--ds-fileupload-dropzone-color-border-focus",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-border-focus",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Focus"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Color",
+            "Border",
+            "Focus"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Color / Border / Disabled",
+          "cssVarName": "--ds-fileupload-dropzone-color-border-disabled",
           "value": "{🧩 Component.Button.Color.Disabled.Base.Text}",
           "nativeValue": "#313131",
           "inheritance": [
@@ -36722,22 +37316,114 @@
               "figmaName": "Component / Button / Color / Disabled / Base / Text"
             },
             {
-              "cssVar": "--ds-fileupload-dropzone-text-color-disabled",
-              "figmaName": "Component / FileUpload / DropZone / Text / Color / Disabled"
+              "cssVar": "--ds-fileupload-dropzone-color-border-disabled",
+              "figmaName": "Component / FileUpload / DropZone / Color / Border / Disabled"
             }
           ],
           "path": [
             "🧩 Component",
             "FileUpload",
             "DropZone",
-            "Text",
             "Color",
+            "Border",
             "Disabled"
           ]
         },
         {
-          "name": "🧩 Component / FileUpload / DropZone / Background / Color / Base",
-          "cssVarName": "--ds-fileupload-dropzone-background-color-base",
+          "name": "🧩 Component / FileUpload / DropZone / Color / Text / Hover",
+          "cssVarName": "--ds-fileupload-dropzone-color-text-hover",
+          "value": "{🔗 Alias.🎬 Action.Primary.Text.Hover}",
+          "nativeValue": "#0014AA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-sky-5",
+              "figmaName": "Global / Color / Sky / 5"
+            },
+            {
+              "cssVar": "--ds-action-primary-text-hover",
+              "figmaName": "Alias / Action / Primary / Text / Hover"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-text-hover",
+              "figmaName": "Component / FileUpload / DropZone / Color / Text / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Color",
+            "Text",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Color / Text / Active",
+          "cssVarName": "--ds-fileupload-dropzone-color-text-active",
+          "value": "{🔗 Alias.🎬 Action.Primary.Text.Active}",
+          "nativeValue": "#000739",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-6",
+              "figmaName": "Global / Color / Primary / 6"
+            },
+            {
+              "cssVar": "--ds-action-primary-text-active",
+              "figmaName": "Alias / Action / Primary / Text / Active"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-text-active",
+              "figmaName": "Component / FileUpload / DropZone / Color / Text / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Color",
+            "Text",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Color / Text / Disabled",
+          "cssVarName": "--ds-fileupload-dropzone-color-text-disabled",
+          "value": "{🧩 Component.Button.Color.Disabled.Base.Text}",
+          "nativeValue": "#313131",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-6",
+              "figmaName": "Global / Color / Grey / 6"
+            },
+            {
+              "cssVar": "--ds-text-color-disabled",
+              "figmaName": "Alias / Text / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-action-disabled-onsurface-base",
+              "figmaName": "Alias / Action / Disabled / OnSurface / Base"
+            },
+            {
+              "cssVar": "--ds-button-color-disabled-base-text",
+              "figmaName": "Component / Button / Color / Disabled / Base / Text"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-color-text-disabled",
+              "figmaName": "Component / FileUpload / DropZone / Color / Text / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Color",
+            "Text",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Color / Background / Base",
+          "cssVarName": "--ds-fileupload-dropzone-color-background-base",
           "value": "{🔗 Alias.🎨 Surface.Transparent}",
           "nativeValue": "#FFFFFF",
           "inheritance": [
@@ -36750,22 +37436,22 @@
               "figmaName": "Alias / Surface / Transparent"
             },
             {
-              "cssVar": "--ds-fileupload-dropzone-background-color-base",
-              "figmaName": "Component / FileUpload / DropZone / Background / Color / Base"
+              "cssVar": "--ds-fileupload-dropzone-color-background-base",
+              "figmaName": "Component / FileUpload / DropZone / Color / Background / Base"
             }
           ],
           "path": [
             "🧩 Component",
             "FileUpload",
             "DropZone",
-            "Background",
             "Color",
+            "Background",
             "Base"
           ]
         },
         {
-          "name": "🧩 Component / FileUpload / DropZone / Background / Color / Hover",
-          "cssVarName": "--ds-fileupload-dropzone-background-color-hover",
+          "name": "🧩 Component / FileUpload / DropZone / Color / Background / Hover",
+          "cssVarName": "--ds-fileupload-dropzone-color-background-hover",
           "value": "{🔗 Alias.🎨 Surface.Hover}",
           "nativeValue": "#FAFAFA",
           "inheritance": [
@@ -36778,22 +37464,22 @@
               "figmaName": "Alias / Surface / Hover"
             },
             {
-              "cssVar": "--ds-fileupload-dropzone-background-color-hover",
-              "figmaName": "Component / FileUpload / DropZone / Background / Color / Hover"
+              "cssVar": "--ds-fileupload-dropzone-color-background-hover",
+              "figmaName": "Component / FileUpload / DropZone / Color / Background / Hover"
             }
           ],
           "path": [
             "🧩 Component",
             "FileUpload",
             "DropZone",
-            "Background",
             "Color",
+            "Background",
             "Hover"
           ]
         },
         {
-          "name": "🧩 Component / FileUpload / DropZone / Background / Color / Active",
-          "cssVarName": "--ds-fileupload-dropzone-background-color-active",
+          "name": "🧩 Component / FileUpload / DropZone / Color / Background / Active",
+          "cssVarName": "--ds-fileupload-dropzone-color-background-active",
           "value": "{🔗 Alias.🎨 Surface.Hover}",
           "nativeValue": "#FAFAFA",
           "inheritance": [
@@ -36806,22 +37492,22 @@
               "figmaName": "Alias / Surface / Hover"
             },
             {
-              "cssVar": "--ds-fileupload-dropzone-background-color-active",
-              "figmaName": "Component / FileUpload / DropZone / Background / Color / Active"
+              "cssVar": "--ds-fileupload-dropzone-color-background-active",
+              "figmaName": "Component / FileUpload / DropZone / Color / Background / Active"
             }
           ],
           "path": [
             "🧩 Component",
             "FileUpload",
             "DropZone",
-            "Background",
             "Color",
+            "Background",
             "Active"
           ]
         },
         {
-          "name": "🧩 Component / FileUpload / DropZone / Background / Color / Disabled",
-          "cssVarName": "--ds-fileupload-dropzone-background-color-disabled",
+          "name": "🧩 Component / FileUpload / DropZone / Color / Background / Disabled",
+          "cssVarName": "--ds-fileupload-dropzone-color-background-disabled",
           "value": "{🔗 Alias.🎨 Surface.Disabled}",
           "nativeValue": "#E8E8E8",
           "inheritance": [
@@ -36834,17 +37520,101 @@
               "figmaName": "Alias / Surface / Disabled"
             },
             {
-              "cssVar": "--ds-fileupload-dropzone-background-color-disabled",
-              "figmaName": "Component / FileUpload / DropZone / Background / Color / Disabled"
+              "cssVar": "--ds-fileupload-dropzone-color-background-disabled",
+              "figmaName": "Component / FileUpload / DropZone / Color / Background / Disabled"
             }
           ],
           "path": [
             "🧩 Component",
             "FileUpload",
             "DropZone",
-            "Background",
             "Color",
+            "Background",
             "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Danger / Color / Border",
+          "cssVarName": "--ds-fileupload-dropzone-danger-color-border",
+          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
+          "nativeValue": "#CB1501",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-5",
+              "figmaName": "Global / Color / Danger / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-danger",
+              "figmaName": "Alias / Text / Color / Danger"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-danger-color-border",
+              "figmaName": "Component / FileUpload / DropZone / Danger / Color / Border"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Danger",
+            "Color",
+            "Border"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Success / Color / Border",
+          "cssVarName": "--ds-fileupload-dropzone-success-color-border",
+          "value": "{🔗 Alias.🔤 Text.Color.Success}",
+          "nativeValue": "#116B34",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-5",
+              "figmaName": "Global / Color / Success / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-success",
+              "figmaName": "Alias / Text / Color / Success"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-success-color-border",
+              "figmaName": "Component / FileUpload / DropZone / Success / Color / Border"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Success",
+            "Color",
+            "Border"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / DropZone / Warning / Color / Border",
+          "cssVarName": "--ds-fileupload-dropzone-warning-color-border",
+          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
+          "nativeValue": "#7D4A0D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-6b",
+              "figmaName": "Global / Color / Warning / 6B"
+            },
+            {
+              "cssVar": "--ds-text-color-warning",
+              "figmaName": "Alias / Text / Color / Warning"
+            },
+            {
+              "cssVar": "--ds-fileupload-dropzone-warning-color-border",
+              "figmaName": "Component / FileUpload / DropZone / Warning / Color / Border"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "DropZone",
+            "Warning",
+            "Color",
+            "Border"
           ]
         },
         {
@@ -36904,7 +37674,7 @@
         {
           "name": "🧩 Component / FileUpload / FileName / Text / Color",
           "cssVarName": "--ds-fileupload-filename-text-color",
-          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "value": "{🧩 Component.FileUpload.FileName.Color.Text}",
           "nativeValue": "#000D6E",
           "inheritance": [
             {
@@ -36914,6 +37684,10 @@
             {
               "cssVar": "--ds-text-color-primary",
               "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-filename-color-text",
+              "figmaName": "Component / FileUpload / FileName / Color / Text"
             },
             {
               "cssVar": "--ds-fileupload-filename-text-color",
@@ -36926,6 +37700,33 @@
             "FileName",
             "Text",
             "Color"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / FileName / Color / Text",
+          "cssVarName": "--ds-fileupload-filename-color-text",
+          "value": "{🔗 Alias.🔤 Text.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-primary",
+              "figmaName": "Alias / Text / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-fileupload-filename-color-text",
+              "figmaName": "Component / FileUpload / FileName / Color / Text"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "FileName",
+            "Color",
+            "Text"
           ]
         },
         {
@@ -36966,7 +37767,7 @@
         {
           "name": "🧩 Component / FileUpload / FileList / Background / Color",
           "cssVarName": "--ds-fileupload-filelist-background-color",
-          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
+          "value": "{🧩 Component.FileUpload.FileList.Color.Background}",
           "nativeValue": "#F6F6F6",
           "inheritance": [
             {
@@ -36976,6 +37777,10 @@
             {
               "cssVar": "--ds-surface-greylight",
               "figmaName": "Alias / Surface / GreyLight"
+            },
+            {
+              "cssVar": "--ds-fileupload-filelist-color-background",
+              "figmaName": "Component / FileUpload / FileList / Color / Background"
             },
             {
               "cssVar": "--ds-fileupload-filelist-background-color",
@@ -36993,7 +37798,7 @@
         {
           "name": "🧩 Component / FileUpload / FileList / Text / Color / Disabled",
           "cssVarName": "--ds-fileupload-filelist-text-color-disabled",
-          "value": "{🧩 Component.Button.Color.Disabled.Base.Text}",
+          "value": "{🧩 Component.FileUpload.FileList.Color.Text.Disabled}",
           "nativeValue": "#313131",
           "inheritance": [
             {
@@ -37011,6 +37816,10 @@
             {
               "cssVar": "--ds-button-color-disabled-base-text",
               "figmaName": "Component / Button / Color / Disabled / Base / Text"
+            },
+            {
+              "cssVar": "--ds-fileupload-filelist-color-text-disabled",
+              "figmaName": "Component / FileUpload / FileList / Color / Text / Disabled"
             },
             {
               "cssVar": "--ds-fileupload-filelist-text-color-disabled",
@@ -37162,6 +37971,69 @@
           ]
         },
         {
+          "name": "🧩 Component / FileUpload / FileList / Color / Background",
+          "cssVarName": "--ds-fileupload-filelist-color-background",
+          "value": "{🔗 Alias.🎨 Surface.GreyLight}",
+          "nativeValue": "#F6F6F6",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-1",
+              "figmaName": "Global / Color / Grey / 1"
+            },
+            {
+              "cssVar": "--ds-surface-greylight",
+              "figmaName": "Alias / Surface / GreyLight"
+            },
+            {
+              "cssVar": "--ds-fileupload-filelist-color-background",
+              "figmaName": "Component / FileUpload / FileList / Color / Background"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "FileList",
+            "Color",
+            "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / FileList / Color / Text / Disabled",
+          "cssVarName": "--ds-fileupload-filelist-color-text-disabled",
+          "value": "{🧩 Component.Button.Color.Disabled.Base.Text}",
+          "nativeValue": "#313131",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-6",
+              "figmaName": "Global / Color / Grey / 6"
+            },
+            {
+              "cssVar": "--ds-text-color-disabled",
+              "figmaName": "Alias / Text / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-action-disabled-onsurface-base",
+              "figmaName": "Alias / Action / Disabled / OnSurface / Base"
+            },
+            {
+              "cssVar": "--ds-button-color-disabled-base-text",
+              "figmaName": "Component / Button / Color / Disabled / Base / Text"
+            },
+            {
+              "cssVar": "--ds-fileupload-filelist-color-text-disabled",
+              "figmaName": "Component / FileUpload / FileList / Color / Text / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "FileList",
+            "Color",
+            "Text",
+            "Disabled"
+          ]
+        },
+        {
           "name": "🧩 Component / FileUpload / FileSize / Font / Size",
           "cssVarName": "--ds-fileupload-filesize-font-size",
           "value": "{🔗 Alias.🔤 Text.Size.XS}",
@@ -37191,7 +38063,7 @@
         {
           "name": "🧩 Component / FileUpload / FileSize / Text / Color",
           "cssVarName": "--ds-fileupload-filesize-text-color",
-          "value": "{🔗 Alias.🔤 Text.Color.Hint}",
+          "value": "{🧩 Component.FileUpload.FileSize.Color.Text}",
           "nativeValue": "#656EA8",
           "inheritance": [
             {
@@ -37201,6 +38073,10 @@
             {
               "cssVar": "--ds-text-color-hint",
               "figmaName": "Alias / Text / Color / Hint"
+            },
+            {
+              "cssVar": "--ds-fileupload-filesize-color-text",
+              "figmaName": "Component / FileUpload / FileSize / Color / Text"
             },
             {
               "cssVar": "--ds-fileupload-filesize-text-color",
@@ -37213,6 +38089,33 @@
             "FileSize",
             "Text",
             "Color"
+          ]
+        },
+        {
+          "name": "🧩 Component / FileUpload / FileSize / Color / Text",
+          "cssVarName": "--ds-fileupload-filesize-color-text",
+          "value": "{🔗 Alias.🔤 Text.Color.Hint}",
+          "nativeValue": "#656EA8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-3",
+              "figmaName": "Global / Color / Primary / 3"
+            },
+            {
+              "cssVar": "--ds-text-color-hint",
+              "figmaName": "Alias / Text / Color / Hint"
+            },
+            {
+              "cssVar": "--ds-fileupload-filesize-color-text",
+              "figmaName": "Component / FileUpload / FileSize / Color / Text"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "FileUpload",
+            "FileSize",
+            "Color",
+            "Text"
           ]
         },
         {
@@ -40144,7 +41047,7 @@
           "mutable": false,
           "attr": "color",
           "reflectToAttr": false,
-          "docs": "The theme type of the button.",
+          "docs": "The color of the icon.",
           "docsTags": [],
           "values": [
             {
@@ -46432,6 +47335,289 @@
           "passive": true
         }
       ],
+      "pageObject": {
+        "class": "DsLineChart",
+        "import": "@helvetia-design/playwright",
+        "locators": [
+          {
+            "name": "chart",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "plot",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "figure",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "summary",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "heading",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "subheading",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "legend",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "legendItems",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "legendTitle",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "legendList",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "tooltip",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "xAxisGroup",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "yAxisGroup",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "xTickTexts",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "yTickTexts",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "gridLines",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "axisLabels",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "grid",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "cells",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "focusRing",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "tableToggle",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "table",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "tableRegion",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "seriesPaths",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "crosshair",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "hoverMarkers",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "refLines",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "refLabels",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "rangeBands",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "timeline",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "resetZoom",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "timelineHits",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "timelineTrack",
+            "type": "Locator",
+            "docs": ""
+          },
+          {
+            "name": "liveRegion",
+            "type": "Locator",
+            "docs": ""
+          }
+        ],
+        "actions": [
+          {
+            "name": "tapAt",
+            "params": [
+              {
+                "name": "xFraction",
+                "type": "number"
+              },
+              {
+                "name": "yFraction = 0.5",
+                "type": "unknown"
+              }
+            ],
+            "docs": "Locators every chart shares. `block` is the BEM block of the chart, for example `ds-line-chart`. */ export abstract class DsChart extends PageObject { readonly chart: Locator readonly plot: Locator readonly figure: Locator readonly summary: Locator readonly heading: Locator readonly subheading: Locator readonly legend: Locator readonly legendItems: Locator readonly legendTitle: Locator readonly legendList: Locator readonly tooltip: Locator readonly xAxisGroup: Locator readonly yAxisGroup: Locator readonly xTickTexts: Locator readonly yTickTexts: Locator readonly gridLines: Locator readonly axisLabels: Locator readonly grid: Locator readonly cells: Locator readonly focusRing: Locator readonly tableToggle: Locator readonly table: Locator readonly tableRegion: Locator constructor(el: E2ELocator, block: string) { super(el) this.chart = el.locator('svg[part=\"chart\"]') this.plot = el.locator(`.${block}__plot`) this.figure = el.locator(`figure.${block}`) this.summary = el.locator(`.${block}__summary`) this.heading = el.locator(`.${block}__heading`) this.subheading = el.locator(`.${block}__subheading`) this.legend = el.locator('[part=\"legend\"]') this.legendItems = el.locator('[part=\"legend-item\"]') this.legendTitle = el.locator(`.${block}__legend-title`) this.legendList = el.locator(`.${block}__legend-list`) this.tooltip = el.locator('[part=\"tooltip\"]') this.xAxisGroup = el.locator(`.${block}__x-axis`) this.yAxisGroup = el.locator(`.${block}__y-axis`) this.xTickTexts = el.locator(`.${block}__x-axis .${block}__tick-text`) this.yTickTexts = el.locator(`.${block}__y-axis .${block}__tick-text`) this.gridLines = el.locator(`.${block}__grid-line`) this.axisLabels = el.locator(`.${block}__axis-label`) this.grid = el.locator('[role=\"grid\"]') this.cells = el.locator('[role=\"gridcell\"]') this.focusRing = el.locator(`.${block}__focus-ring`) this.tableToggle = el.locator(`.${block}__table-toggle`) this.table = el.locator(`table.${block}__table`) this.tableRegion = el.locator(`.${block}__table-wrap`) } legendItem(name: string): Locator { return this.legendItems.filter({ hasText: name }) } /** Taps a fraction (0 to 1) of the chart box. Needs a context with `hasTouch`."
+          },
+          {
+            "name": "hoverAt",
+            "params": [
+              {
+                "name": "xFraction",
+                "type": "number"
+              },
+              {
+                "name": "yFraction = 0.5",
+                "type": "unknown"
+              }
+            ],
+            "docs": "Locators every chart shares. `block` is the BEM block of the chart, for example `ds-line-chart`. */ export abstract class DsChart extends PageObject { readonly chart: Locator readonly plot: Locator readonly figure: Locator readonly summary: Locator readonly heading: Locator readonly subheading: Locator readonly legend: Locator readonly legendItems: Locator readonly legendTitle: Locator readonly legendList: Locator readonly tooltip: Locator readonly xAxisGroup: Locator readonly yAxisGroup: Locator readonly xTickTexts: Locator readonly yTickTexts: Locator readonly gridLines: Locator readonly axisLabels: Locator readonly grid: Locator readonly cells: Locator readonly focusRing: Locator readonly tableToggle: Locator readonly table: Locator readonly tableRegion: Locator constructor(el: E2ELocator, block: string) { super(el) this.chart = el.locator('svg[part=\"chart\"]') this.plot = el.locator(`.${block}__plot`) this.figure = el.locator(`figure.${block}`) this.summary = el.locator(`.${block}__summary`) this.heading = el.locator(`.${block}__heading`) this.subheading = el.locator(`.${block}__subheading`) this.legend = el.locator('[part=\"legend\"]') this.legendItems = el.locator('[part=\"legend-item\"]') this.legendTitle = el.locator(`.${block}__legend-title`) this.legendList = el.locator(`.${block}__legend-list`) this.tooltip = el.locator('[part=\"tooltip\"]') this.xAxisGroup = el.locator(`.${block}__x-axis`) this.yAxisGroup = el.locator(`.${block}__y-axis`) this.xTickTexts = el.locator(`.${block}__x-axis .${block}__tick-text`) this.yTickTexts = el.locator(`.${block}__y-axis .${block}__tick-text`) this.gridLines = el.locator(`.${block}__grid-line`) this.axisLabels = el.locator(`.${block}__axis-label`) this.grid = el.locator('[role=\"grid\"]') this.cells = el.locator('[role=\"gridcell\"]') this.focusRing = el.locator(`.${block}__focus-ring`) this.tableToggle = el.locator(`.${block}__table-toggle`) this.table = el.locator(`table.${block}__table`) this.tableRegion = el.locator(`.${block}__table-wrap`) } legendItem(name: string): Locator { return this.legendItems.filter({ hasText: name }) } /** Taps a fraction (0 to 1) of the chart box. Needs a context with `hasTouch`. */ async tapAt(xFraction: number, yFraction = 0.5) { const box = (await this.chart.boundingBox())! await this.el.page().touchscreen.tap(box.x + box.width * xFraction, box.y + box.height * yFraction) } /** Moves the pointer to a fraction (0 to 1) of the chart box."
+          },
+          {
+            "name": "dragTimelineHandle",
+            "params": [
+              {
+                "name": "handle",
+                "type": "'start' | 'end'"
+              },
+              {
+                "name": "toFraction",
+                "type": "number"
+              }
+            ],
+            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track."
+          },
+          {
+            "name": "tapTimelineAt",
+            "params": [
+              {
+                "name": "fraction",
+                "type": "number"
+              }
+            ],
+            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */ async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) { const page = this.el.page() const track = (await this.timelineTrack.boundingBox())! const thumb = (await this.timelineHandle(handle).boundingBox())! const y = thumb.y + thumb.height / 2 await page.mouse.move(thumb.x + thumb.width / 2, y) await page.mouse.down() await page.mouse.move(track.x + track.width * toFraction, y, { steps: 8 }) await page.mouse.up() } /** Taps the timeline track at a fraction (0 to 1) of its width."
+          },
+          {
+            "name": "clickTimelineAt",
+            "params": [
+              {
+                "name": "fraction",
+                "type": "number"
+              }
+            ],
+            "docs": "The transparent hit rectangle of a timeline thumb. */ timelineHit(handle: 'start' | 'end'): Locator { return this.timelineHandle(handle).locator('.ds-line-chart__timeline-hit') } /** Drags a timeline handle to a fraction (0 to 1) of the timeline track. */ async dragTimelineHandle(handle: 'start' | 'end', toFraction: number) { const page = this.el.page() const track = (await this.timelineTrack.boundingBox())! const thumb = (await this.timelineHandle(handle).boundingBox())! const y = thumb.y + thumb.height / 2 await page.mouse.move(thumb.x + thumb.width / 2, y) await page.mouse.down() await page.mouse.move(track.x + track.width * toFraction, y, { steps: 8 }) await page.mouse.up() } /** Taps the timeline track at a fraction (0 to 1) of its width. */ async tapTimelineAt(fraction: number) { const track = (await this.timelineTrack.boundingBox())! await this.el.page().touchscreen.tap(track.x + track.width * fraction, track.y + track.height / 2) } /** The grid cell of a series at a position in that series, counting only the visible points. */ cell(series: string, index: number): Locator { return this.el.locator(`[role=\"row\"][data-series=\"${series}\"] [role=\"gridcell\"]`).nth(index) } /** The grid cell at a zero-based row and position, which also tells apart series that share a name. */ cellAt(rowIndex: number, index: number): Locator { return this.el.locator('[role=\"row\"]').nth(rowIndex).locator('[role=\"gridcell\"]').nth(index) } /** Clicks the timeline track at a fraction (0 to 1) of its width."
+          },
+          {
+            "name": "pointCenter",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "index",
+                "type": "number"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "hoverPoint",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "index",
+                "type": "number"
+              }
+            ],
+            "docs": ""
+          },
+          {
+            "name": "clickPoint",
+            "params": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "index",
+                "type": "number"
+              }
+            ],
+            "docs": ""
+          }
+        ],
+        "assertions": []
+      },
       "type": "web-component"
     },
     {
@@ -49834,11 +51020,11 @@
       "events": [
         {
           "event": "dsCloseClick",
-          "detail": "MouseEvent",
+          "detail": "void",
           "bubbles": true,
           "complexType": {
             "original": "NotificationCloseClickDetail",
-            "resolved": "MouseEvent",
+            "resolved": "void",
             "references": {
               "NotificationCloseClickDetail": {
                 "location": "import",
@@ -56431,26 +57617,29 @@
         },
         {
           "name": "offset",
-          "type": "number",
+          "type": "number | undefined",
           "complexType": {
-            "original": "number",
-            "resolved": "number",
+            "original": "number | undefined",
+            "resolved": "number | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "offset",
           "reflectToAttr": false,
-          "docs": "Offset in pixels between the trigger element and the popup panel.",
+          "docs": "Offset in pixels between the trigger element and the popup panel.\nDefaults to the `--ds-popup-offset` token when not set.",
           "docsTags": [
             {
               "name": "default",
-              "text": "8"
+              "text": "undefined"
             }
           ],
-          "default": "8",
+          "default": "undefined",
           "values": [
             {
               "type": "number"
+            },
+            {
+              "type": "undefined"
             }
           ],
           "optional": false,
@@ -56903,6 +58092,10 @@
           "docs": "Opacity of the optional full-screen backdrop."
         },
         {
+          "name": "--popup-offset",
+          "docs": "Distance between the trigger element and the popup panel."
+        },
+        {
           "name": "--popup-arrow-size",
           "docs": "Size (width and height) of the arrow indicator."
         },
@@ -57165,6 +58358,31 @@
             "🧩 Component",
             "Popup",
             "Padding"
+          ]
+        },
+        {
+          "name": "🧩 Component / Popup / Offset",
+          "cssVarName": "--ds-popup-offset",
+          "value": "{🔗 Alias.↔️ Space.Gap.XS}",
+          "nativeValue": "{\"value\":0.5,\"unit\":\"rem\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-space-8",
+              "figmaName": "Global / Dimension / Space / 8"
+            },
+            {
+              "cssVar": "--ds-space-gap-xs",
+              "figmaName": "Alias / Space / Gap / XS"
+            },
+            {
+              "cssVar": "--ds-popup-offset",
+              "figmaName": "Component / Popup / Offset"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Popup",
+            "Offset"
           ]
         },
         {
@@ -63583,6 +64801,26 @@
           "docs": "Border width of the segment."
         },
         {
+          "name": "--segment-item-selected-border-width",
+          "docs": "Border width of the selected item."
+        },
+        {
+          "name": "--segment-item-selected-border-color-base",
+          "docs": "Border color of the selected item."
+        },
+        {
+          "name": "--segment-item-selected-border-color-hover",
+          "docs": "Border color of the selected item on hover."
+        },
+        {
+          "name": "--segment-item-selected-border-color-active",
+          "docs": "Border color of the selected item while pressed."
+        },
+        {
+          "name": "--segment-item-selected-shadow",
+          "docs": "Drop shadow of the selected item."
+        },
+        {
           "name": "--segment-gap",
           "docs": "Gap between segment items."
         },
@@ -63991,16 +65229,16 @@
         {
           "name": "🧩 Component / Segment / Item / Selected / Background",
           "cssVarName": "--ds-segment-item-selected-background",
-          "value": "{🔗 Alias.🎨 Surface.Selected}",
-          "nativeValue": "#CCCFE2",
+          "value": "{🔗 Alias.🎨 Surface.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-primary-1b",
-              "figmaName": "Global / Color / Primary / 1B"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-surface-selected",
-              "figmaName": "Alias / Surface / Selected"
+              "cssVar": "--ds-surface-white",
+              "figmaName": "Alias / Surface / White"
             },
             {
               "cssVar": "--ds-segment-item-selected-background",
@@ -64013,6 +65251,148 @@
             "Item",
             "Selected",
             "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Segment / Item / Selected / Border / Width",
+          "cssVarName": "--ds-segment-item-selected-border-width",
+          "value": "{🔗 Alias.▭ Border.Width.Hairline}",
+          "nativeValue": "{\"value\":1,\"unit\":\"px\"}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-dimension-size-1",
+              "figmaName": "Global / Dimension / Size / 1"
+            },
+            {
+              "cssVar": "--ds-border-width-hairline",
+              "figmaName": "Alias / Border / Width / Hairline"
+            },
+            {
+              "cssVar": "--ds-segment-item-selected-border-width",
+              "figmaName": "Component / Segment / Item / Selected / Border / Width"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Segment",
+            "Item",
+            "Selected",
+            "Border",
+            "Width"
+          ]
+        },
+        {
+          "name": "🧩 Component / Segment / Item / Selected / Border / Color / Base",
+          "cssVarName": "--ds-segment-item-selected-border-color-base",
+          "value": "{🔗 Alias.▭ Border.Color.GreyLight}",
+          "nativeValue": "#E8E8E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-2",
+              "figmaName": "Global / Color / Grey / 2"
+            },
+            {
+              "cssVar": "--ds-border-color-greylight",
+              "figmaName": "Alias / Border / Color / GreyLight"
+            },
+            {
+              "cssVar": "--ds-segment-item-selected-border-color-base",
+              "figmaName": "Component / Segment / Item / Selected / Border / Color / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Segment",
+            "Item",
+            "Selected",
+            "Border",
+            "Color",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Segment / Item / Selected / Border / Color / Hover",
+          "cssVarName": "--ds-segment-item-selected-border-color-hover",
+          "value": "{🔗 Alias.▭ Border.Color.GreyLight}",
+          "nativeValue": "#E8E8E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-2",
+              "figmaName": "Global / Color / Grey / 2"
+            },
+            {
+              "cssVar": "--ds-border-color-greylight",
+              "figmaName": "Alias / Border / Color / GreyLight"
+            },
+            {
+              "cssVar": "--ds-segment-item-selected-border-color-hover",
+              "figmaName": "Component / Segment / Item / Selected / Border / Color / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Segment",
+            "Item",
+            "Selected",
+            "Border",
+            "Color",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Segment / Item / Selected / Border / Color / Active",
+          "cssVarName": "--ds-segment-item-selected-border-color-active",
+          "value": "{🔗 Alias.▭ Border.Color.GreyLight}",
+          "nativeValue": "#E8E8E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-2",
+              "figmaName": "Global / Color / Grey / 2"
+            },
+            {
+              "cssVar": "--ds-border-color-greylight",
+              "figmaName": "Alias / Border / Color / GreyLight"
+            },
+            {
+              "cssVar": "--ds-segment-item-selected-border-color-active",
+              "figmaName": "Component / Segment / Item / Selected / Border / Color / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Segment",
+            "Item",
+            "Selected",
+            "Border",
+            "Color",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Segment / Item / Selected / Shadow",
+          "cssVarName": "--ds-segment-item-selected-shadow",
+          "value": "{🔗 Alias.🌓 Shadow.Box.Base}",
+          "nativeValue": "{\"color\":{\"colorSpace\":\"srgb\",\"components\":[0,0.027450980392156862,0.2235294117647059],\"alpha\":0.15,\"hex\":\"#000739\"},\"offsetX\":{\"value\":0,\"unit\":\"rem\"},\"offsetY\":{\"value\":0,\"unit\":\"rem\"},\"blur\":{\"value\":0.625,\"unit\":\"rem\"},\"spread\":{\"value\":0,\"unit\":\"rem\"}}",
+          "inheritance": [
+            {
+              "cssVar": "--ds-elevation-shadow-3",
+              "figmaName": "Global / Elevation / Shadow / 3"
+            },
+            {
+              "cssVar": "--ds-shadow-box-base",
+              "figmaName": "Alias / Shadow / Box / Base"
+            },
+            {
+              "cssVar": "--ds-segment-item-selected-shadow",
+              "figmaName": "Component / Segment / Item / Selected / Shadow"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Segment",
+            "Item",
+            "Selected",
+            "Shadow"
           ]
         },
         {
@@ -64485,16 +65865,16 @@
         {
           "name": "🧩 Component / Segment / Invalid / Item / Color / Selected / Base",
           "cssVarName": "--ds-segment-invalid-item-color-selected-base",
-          "value": "{🔗 Alias.🔤 Text.Color.White}",
-          "nativeValue": "#FFFFFF",
+          "value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
+          "nativeValue": "#A01100",
           "inheritance": [
             {
-              "cssVar": "--ds-color-white",
-              "figmaName": "Global / Color / White"
+              "cssVar": "--ds-color-danger-6",
+              "figmaName": "Global / Color / Danger / 6"
             },
             {
-              "cssVar": "--ds-text-color-white",
-              "figmaName": "Alias / Text / Color / White"
+              "cssVar": "--ds-text-color-dangerdarker",
+              "figmaName": "Alias / Text / Color / DangerDarker"
             },
             {
               "cssVar": "--ds-segment-invalid-item-color-selected-base",
@@ -64514,16 +65894,16 @@
         {
           "name": "🧩 Component / Segment / Invalid / Item / Color / Selected / Hover",
           "cssVarName": "--ds-segment-invalid-item-color-selected-hover",
-          "value": "{🔗 Alias.🔤 Text.Color.White}",
-          "nativeValue": "#FFFFFF",
+          "value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
+          "nativeValue": "#A01100",
           "inheritance": [
             {
-              "cssVar": "--ds-color-white",
-              "figmaName": "Global / Color / White"
+              "cssVar": "--ds-color-danger-6",
+              "figmaName": "Global / Color / Danger / 6"
             },
             {
-              "cssVar": "--ds-text-color-white",
-              "figmaName": "Alias / Text / Color / White"
+              "cssVar": "--ds-text-color-dangerdarker",
+              "figmaName": "Alias / Text / Color / DangerDarker"
             },
             {
               "cssVar": "--ds-segment-invalid-item-color-selected-hover",
@@ -64543,16 +65923,16 @@
         {
           "name": "🧩 Component / Segment / Invalid / Item / Color / Selected / Active",
           "cssVarName": "--ds-segment-invalid-item-color-selected-active",
-          "value": "{🔗 Alias.🔤 Text.Color.White}",
-          "nativeValue": "#FFFFFF",
+          "value": "{🔗 Alias.🔤 Text.Color.DangerDarker}",
+          "nativeValue": "#A01100",
           "inheritance": [
             {
-              "cssVar": "--ds-color-white",
-              "figmaName": "Global / Color / White"
+              "cssVar": "--ds-color-danger-6",
+              "figmaName": "Global / Color / Danger / 6"
             },
             {
-              "cssVar": "--ds-text-color-white",
-              "figmaName": "Alias / Text / Color / White"
+              "cssVar": "--ds-text-color-dangerdarker",
+              "figmaName": "Alias / Text / Color / DangerDarker"
             },
             {
               "cssVar": "--ds-segment-invalid-item-color-selected-active",
@@ -64572,16 +65952,16 @@
         {
           "name": "🧩 Component / Segment / Invalid / Item / Selected / Background",
           "cssVarName": "--ds-segment-invalid-item-selected-background",
-          "value": "{🔗 Alias.🎨 Surface.DangerDarkest}",
-          "nativeValue": "#A01100",
+          "value": "{🔗 Alias.🎨 Surface.White}",
+          "nativeValue": "#FFFFFF",
           "inheritance": [
             {
-              "cssVar": "--ds-color-danger-6",
-              "figmaName": "Global / Color / Danger / 6"
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
             },
             {
-              "cssVar": "--ds-surface-dangerdarkest",
-              "figmaName": "Alias / Surface / DangerDarkest"
+              "cssVar": "--ds-surface-white",
+              "figmaName": "Alias / Surface / White"
             },
             {
               "cssVar": "--ds-segment-invalid-item-selected-background",
@@ -64595,6 +65975,92 @@
             "Item",
             "Selected",
             "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Segment / Invalid / Item / Selected / Border / Color",
+          "cssVarName": "--ds-segment-invalid-item-selected-border-color",
+          "value": "{🔗 Alias.▭ Border.Color.GreyLight}",
+          "nativeValue": "#E8E8E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-2",
+              "figmaName": "Global / Color / Grey / 2"
+            },
+            {
+              "cssVar": "--ds-border-color-greylight",
+              "figmaName": "Alias / Border / Color / GreyLight"
+            },
+            {
+              "cssVar": "--ds-segment-invalid-item-selected-border-color",
+              "figmaName": "Component / Segment / Invalid / Item / Selected / Border / Color"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Segment",
+            "Invalid",
+            "Item",
+            "Selected",
+            "Border",
+            "Color"
+          ]
+        },
+        {
+          "name": "🧩 Component / Segment / Disabled / Item / Selected / Background",
+          "cssVarName": "--ds-segment-disabled-item-selected-background",
+          "value": "{🔗 Alias.🎨 Surface.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-surface-white",
+              "figmaName": "Alias / Surface / White"
+            },
+            {
+              "cssVar": "--ds-segment-disabled-item-selected-background",
+              "figmaName": "Component / Segment / Disabled / Item / Selected / Background"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Segment",
+            "Disabled",
+            "Item",
+            "Selected",
+            "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Segment / Disabled / Item / Selected / Border / Color",
+          "cssVarName": "--ds-segment-disabled-item-selected-border-color",
+          "value": "{🔗 Alias.▭ Border.Color.Disabled}",
+          "nativeValue": "#D0D0D0",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-3",
+              "figmaName": "Global / Color / Grey / 3"
+            },
+            {
+              "cssVar": "--ds-border-color-disabled",
+              "figmaName": "Alias / Border / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-segment-disabled-item-selected-border-color",
+              "figmaName": "Component / Segment / Disabled / Item / Selected / Border / Color"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Segment",
+            "Disabled",
+            "Item",
+            "Selected",
+            "Border",
+            "Color"
           ]
         }
       ],
@@ -66073,7 +67539,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Base / Border",
           "cssVarName": "--ds-select-container-color-base-border",
-          "value": "{🔗 Alias.▭ Border.Color.Grey}",
+          "value": "{🧩 Component.Select.Container.Color.Border.Base}",
           "nativeValue": "#D0D0D0",
           "inheritance": [
             {
@@ -66083,6 +67549,10 @@
             {
               "cssVar": "--ds-border-color-grey",
               "figmaName": "Alias / Border / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-base",
+              "figmaName": "Component / Select / Container / Color / Border / Base"
             },
             {
               "cssVar": "--ds-select-container-color-base-border",
@@ -66101,7 +67571,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Base / Background",
           "cssVarName": "--ds-select-container-color-base-background",
-          "value": "{🔗 Alias.🎨 Surface.White}",
+          "value": "{🧩 Component.Select.Container.Color.Background.Base}",
           "nativeValue": "#FFFFFF",
           "inheritance": [
             {
@@ -66111,6 +67581,10 @@
             {
               "cssVar": "--ds-surface-white",
               "figmaName": "Alias / Surface / White"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-base",
+              "figmaName": "Component / Select / Container / Color / Background / Base"
             },
             {
               "cssVar": "--ds-select-container-color-base-background",
@@ -66129,7 +67603,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Hover / Border",
           "cssVarName": "--ds-select-container-color-hover-border",
-          "value": "{🔗 Alias.▭ Border.Color.Grey}",
+          "value": "{🧩 Component.Select.Container.Color.Border.Hover}",
           "nativeValue": "#D0D0D0",
           "inheritance": [
             {
@@ -66139,6 +67613,10 @@
             {
               "cssVar": "--ds-border-color-grey",
               "figmaName": "Alias / Border / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-hover",
+              "figmaName": "Component / Select / Container / Color / Border / Hover"
             },
             {
               "cssVar": "--ds-select-container-color-hover-border",
@@ -66157,7 +67635,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Hover / Background",
           "cssVarName": "--ds-select-container-color-hover-background",
-          "value": "{🔗 Alias.🎨 Surface.Hover}",
+          "value": "{🧩 Component.Select.Container.Color.Background.Hover}",
           "nativeValue": "#FAFAFA",
           "inheritance": [
             {
@@ -66167,6 +67645,10 @@
             {
               "cssVar": "--ds-surface-hover",
               "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-hover",
+              "figmaName": "Component / Select / Container / Color / Background / Hover"
             },
             {
               "cssVar": "--ds-select-container-color-hover-background",
@@ -66185,7 +67667,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Active / Border",
           "cssVarName": "--ds-select-container-color-active-border",
-          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "value": "{🧩 Component.Select.Container.Color.Border.Active}",
           "nativeValue": "#000D6E",
           "inheritance": [
             {
@@ -66195,6 +67677,10 @@
             {
               "cssVar": "--ds-border-color-primary",
               "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-active",
+              "figmaName": "Component / Select / Container / Color / Border / Active"
             },
             {
               "cssVar": "--ds-select-container-color-active-border",
@@ -66213,7 +67699,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Active / Background",
           "cssVarName": "--ds-select-container-color-active-background",
-          "value": "{🔗 Alias.🎨 Surface.Hover}",
+          "value": "{🧩 Component.Select.Container.Color.Background.Active}",
           "nativeValue": "#FAFAFA",
           "inheritance": [
             {
@@ -66223,6 +67709,10 @@
             {
               "cssVar": "--ds-surface-hover",
               "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-active",
+              "figmaName": "Component / Select / Container / Color / Background / Active"
             },
             {
               "cssVar": "--ds-select-container-color-active-background",
@@ -66241,7 +67731,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Focus / Border",
           "cssVarName": "--ds-select-container-color-focus-border",
-          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "value": "{🧩 Component.Select.Container.Color.Border.Focus}",
           "nativeValue": "#000D6E",
           "inheritance": [
             {
@@ -66251,6 +67741,10 @@
             {
               "cssVar": "--ds-border-color-primary",
               "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-focus",
+              "figmaName": "Component / Select / Container / Color / Border / Focus"
             },
             {
               "cssVar": "--ds-select-container-color-focus-border",
@@ -66269,7 +67763,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Focus / Background",
           "cssVarName": "--ds-select-container-color-focus-background",
-          "value": "{🔗 Alias.🎨 Surface.Hover}",
+          "value": "{🧩 Component.Select.Container.Color.Background.Focus}",
           "nativeValue": "#FAFAFA",
           "inheritance": [
             {
@@ -66279,6 +67773,10 @@
             {
               "cssVar": "--ds-surface-hover",
               "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-focus",
+              "figmaName": "Component / Select / Container / Color / Background / Focus"
             },
             {
               "cssVar": "--ds-select-container-color-focus-background",
@@ -66297,7 +67795,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Success / Border",
           "cssVarName": "--ds-select-container-color-success-border",
-          "value": "{🔗 Alias.🔤 Text.Color.Success}",
+          "value": "{🧩 Component.Select.Container.Success.Color.Border}",
           "nativeValue": "#116B34",
           "inheritance": [
             {
@@ -66307,6 +67805,10 @@
             {
               "cssVar": "--ds-text-color-success",
               "figmaName": "Alias / Text / Color / Success"
+            },
+            {
+              "cssVar": "--ds-select-container-success-color-border",
+              "figmaName": "Component / Select / Container / Success / Color / Border"
             },
             {
               "cssVar": "--ds-select-container-color-success-border",
@@ -66325,7 +67827,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Success / Background",
           "cssVarName": "--ds-select-container-color-success-background",
-          "value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
+          "value": "{🧩 Component.Select.Container.Success.Color.Background}",
           "nativeValue": "#E8F3EC",
           "inheritance": [
             {
@@ -66335,6 +67837,10 @@
             {
               "cssVar": "--ds-surface-successlighter",
               "figmaName": "Alias / Surface / SuccessLighter"
+            },
+            {
+              "cssVar": "--ds-select-container-success-color-background",
+              "figmaName": "Component / Select / Container / Success / Color / Background"
             },
             {
               "cssVar": "--ds-select-container-color-success-background",
@@ -66353,7 +67859,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Warning / Border",
           "cssVarName": "--ds-select-container-color-warning-border",
-          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
+          "value": "{🧩 Component.Select.Container.Warning.Color.Border}",
           "nativeValue": "#7D4A0D",
           "inheritance": [
             {
@@ -66363,6 +67869,10 @@
             {
               "cssVar": "--ds-text-color-warning",
               "figmaName": "Alias / Text / Color / Warning"
+            },
+            {
+              "cssVar": "--ds-select-container-warning-color-border",
+              "figmaName": "Component / Select / Container / Warning / Color / Border"
             },
             {
               "cssVar": "--ds-select-container-color-warning-border",
@@ -66381,7 +67891,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Warning / Background",
           "cssVarName": "--ds-select-container-color-warning-background",
-          "value": "{🔗 Alias.🎨 Surface.WarningLighter}",
+          "value": "{🧩 Component.Select.Container.Warning.Color.Background}",
           "nativeValue": "#FFF9E8",
           "inheritance": [
             {
@@ -66391,6 +67901,10 @@
             {
               "cssVar": "--ds-surface-warninglighter",
               "figmaName": "Alias / Surface / WarningLighter"
+            },
+            {
+              "cssVar": "--ds-select-container-warning-color-background",
+              "figmaName": "Component / Select / Container / Warning / Color / Background"
             },
             {
               "cssVar": "--ds-select-container-color-warning-background",
@@ -66409,7 +67923,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Danger / Border",
           "cssVarName": "--ds-select-container-color-danger-border",
-          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
+          "value": "{🧩 Component.Select.Container.Danger.Color.Border}",
           "nativeValue": "#CB1501",
           "inheritance": [
             {
@@ -66419,6 +67933,10 @@
             {
               "cssVar": "--ds-text-color-danger",
               "figmaName": "Alias / Text / Color / Danger"
+            },
+            {
+              "cssVar": "--ds-select-container-danger-color-border",
+              "figmaName": "Component / Select / Container / Danger / Color / Border"
             },
             {
               "cssVar": "--ds-select-container-color-danger-border",
@@ -66437,7 +67955,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Danger / Background",
           "cssVarName": "--ds-select-container-color-danger-background",
-          "value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+          "value": "{🧩 Component.Select.Container.Danger.Color.Background}",
           "nativeValue": "#FCE8E6",
           "inheritance": [
             {
@@ -66447,6 +67965,10 @@
             {
               "cssVar": "--ds-surface-dangerlighter",
               "figmaName": "Alias / Surface / DangerLighter"
+            },
+            {
+              "cssVar": "--ds-select-container-danger-color-background",
+              "figmaName": "Component / Select / Container / Danger / Color / Background"
             },
             {
               "cssVar": "--ds-select-container-color-danger-background",
@@ -66465,7 +67987,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Disabled / Border",
           "cssVarName": "--ds-select-container-color-disabled-border",
-          "value": "{🔗 Alias.▭ Border.Color.Disabled}",
+          "value": "{🧩 Component.Select.Container.Color.Border.Disabled}",
           "nativeValue": "#D0D0D0",
           "inheritance": [
             {
@@ -66475,6 +67997,10 @@
             {
               "cssVar": "--ds-border-color-disabled",
               "figmaName": "Alias / Border / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-disabled",
+              "figmaName": "Component / Select / Container / Color / Border / Disabled"
             },
             {
               "cssVar": "--ds-select-container-color-disabled-border",
@@ -66493,7 +68019,7 @@
         {
           "name": "🧩 Component / Select / Container / Color / Disabled / Background",
           "cssVarName": "--ds-select-container-color-disabled-background",
-          "value": "{🔗 Alias.🎨 Surface.Disabled}",
+          "value": "{🧩 Component.Select.Container.Color.Background.Disabled}",
           "nativeValue": "#E8E8E8",
           "inheritance": [
             {
@@ -66503,6 +68029,10 @@
             {
               "cssVar": "--ds-surface-disabled",
               "figmaName": "Alias / Surface / Disabled"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-disabled",
+              "figmaName": "Component / Select / Container / Color / Background / Disabled"
             },
             {
               "cssVar": "--ds-select-container-color-disabled-background",
@@ -66515,6 +68045,454 @@
             "Container",
             "Color",
             "Disabled",
+            "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Border / Base",
+          "cssVarName": "--ds-select-container-color-border-base",
+          "value": "{🔗 Alias.▭ Border.Color.Grey}",
+          "nativeValue": "#D0D0D0",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-3",
+              "figmaName": "Global / Color / Grey / 3"
+            },
+            {
+              "cssVar": "--ds-border-color-grey",
+              "figmaName": "Alias / Border / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-base",
+              "figmaName": "Component / Select / Container / Color / Border / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Border",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Border / Hover",
+          "cssVarName": "--ds-select-container-color-border-hover",
+          "value": "{🔗 Alias.▭ Border.Color.Grey}",
+          "nativeValue": "#D0D0D0",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-3",
+              "figmaName": "Global / Color / Grey / 3"
+            },
+            {
+              "cssVar": "--ds-border-color-grey",
+              "figmaName": "Alias / Border / Color / Grey"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-hover",
+              "figmaName": "Component / Select / Container / Color / Border / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Border",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Border / Active",
+          "cssVarName": "--ds-select-container-color-border-active",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-active",
+              "figmaName": "Component / Select / Container / Color / Border / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Border",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Border / Focus",
+          "cssVarName": "--ds-select-container-color-border-focus",
+          "value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "nativeValue": "#000D6E",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-primary-5",
+              "figmaName": "Global / Color / Primary / 5"
+            },
+            {
+              "cssVar": "--ds-border-color-primary",
+              "figmaName": "Alias / Border / Color / Primary"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-focus",
+              "figmaName": "Component / Select / Container / Color / Border / Focus"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Border",
+            "Focus"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Border / Disabled",
+          "cssVarName": "--ds-select-container-color-border-disabled",
+          "value": "{🔗 Alias.▭ Border.Color.Disabled}",
+          "nativeValue": "#D0D0D0",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-3",
+              "figmaName": "Global / Color / Grey / 3"
+            },
+            {
+              "cssVar": "--ds-border-color-disabled",
+              "figmaName": "Alias / Border / Color / Disabled"
+            },
+            {
+              "cssVar": "--ds-select-container-color-border-disabled",
+              "figmaName": "Component / Select / Container / Color / Border / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Border",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Background / Base",
+          "cssVarName": "--ds-select-container-color-background-base",
+          "value": "{🔗 Alias.🎨 Surface.White}",
+          "nativeValue": "#FFFFFF",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-white",
+              "figmaName": "Global / Color / White"
+            },
+            {
+              "cssVar": "--ds-surface-white",
+              "figmaName": "Alias / Surface / White"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-base",
+              "figmaName": "Component / Select / Container / Color / Background / Base"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Background",
+            "Base"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Background / Hover",
+          "cssVarName": "--ds-select-container-color-background-hover",
+          "value": "{🔗 Alias.🎨 Surface.Hover}",
+          "nativeValue": "#FAFAFA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-0",
+              "figmaName": "Global / Color / Grey / 0"
+            },
+            {
+              "cssVar": "--ds-surface-hover",
+              "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-hover",
+              "figmaName": "Component / Select / Container / Color / Background / Hover"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Background",
+            "Hover"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Background / Active",
+          "cssVarName": "--ds-select-container-color-background-active",
+          "value": "{🔗 Alias.🎨 Surface.Hover}",
+          "nativeValue": "#FAFAFA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-0",
+              "figmaName": "Global / Color / Grey / 0"
+            },
+            {
+              "cssVar": "--ds-surface-hover",
+              "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-active",
+              "figmaName": "Component / Select / Container / Color / Background / Active"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Background",
+            "Active"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Background / Focus",
+          "cssVarName": "--ds-select-container-color-background-focus",
+          "value": "{🔗 Alias.🎨 Surface.Hover}",
+          "nativeValue": "#FAFAFA",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-0",
+              "figmaName": "Global / Color / Grey / 0"
+            },
+            {
+              "cssVar": "--ds-surface-hover",
+              "figmaName": "Alias / Surface / Hover"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-focus",
+              "figmaName": "Component / Select / Container / Color / Background / Focus"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Background",
+            "Focus"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Color / Background / Disabled",
+          "cssVarName": "--ds-select-container-color-background-disabled",
+          "value": "{🔗 Alias.🎨 Surface.Disabled}",
+          "nativeValue": "#E8E8E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-grey-2",
+              "figmaName": "Global / Color / Grey / 2"
+            },
+            {
+              "cssVar": "--ds-surface-disabled",
+              "figmaName": "Alias / Surface / Disabled"
+            },
+            {
+              "cssVar": "--ds-select-container-color-background-disabled",
+              "figmaName": "Component / Select / Container / Color / Background / Disabled"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Color",
+            "Background",
+            "Disabled"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Success / Color / Border",
+          "cssVarName": "--ds-select-container-success-color-border",
+          "value": "{🔗 Alias.🔤 Text.Color.Success}",
+          "nativeValue": "#116B34",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-5",
+              "figmaName": "Global / Color / Success / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-success",
+              "figmaName": "Alias / Text / Color / Success"
+            },
+            {
+              "cssVar": "--ds-select-container-success-color-border",
+              "figmaName": "Component / Select / Container / Success / Color / Border"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Success",
+            "Color",
+            "Border"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Success / Color / Background",
+          "cssVarName": "--ds-select-container-success-color-background",
+          "value": "{🔗 Alias.🎨 Surface.SuccessLighter}",
+          "nativeValue": "#E8F3EC",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-success-1",
+              "figmaName": "Global / Color / Success / 1"
+            },
+            {
+              "cssVar": "--ds-surface-successlighter",
+              "figmaName": "Alias / Surface / SuccessLighter"
+            },
+            {
+              "cssVar": "--ds-select-container-success-color-background",
+              "figmaName": "Component / Select / Container / Success / Color / Background"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Success",
+            "Color",
+            "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Warning / Color / Border",
+          "cssVarName": "--ds-select-container-warning-color-border",
+          "value": "{🔗 Alias.🔤 Text.Color.Warning}",
+          "nativeValue": "#7D4A0D",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-6b",
+              "figmaName": "Global / Color / Warning / 6B"
+            },
+            {
+              "cssVar": "--ds-text-color-warning",
+              "figmaName": "Alias / Text / Color / Warning"
+            },
+            {
+              "cssVar": "--ds-select-container-warning-color-border",
+              "figmaName": "Component / Select / Container / Warning / Color / Border"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Warning",
+            "Color",
+            "Border"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Warning / Color / Background",
+          "cssVarName": "--ds-select-container-warning-color-background",
+          "value": "{🔗 Alias.🎨 Surface.WarningLighter}",
+          "nativeValue": "#FFF9E8",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-warning-1",
+              "figmaName": "Global / Color / Warning / 1"
+            },
+            {
+              "cssVar": "--ds-surface-warninglighter",
+              "figmaName": "Alias / Surface / WarningLighter"
+            },
+            {
+              "cssVar": "--ds-select-container-warning-color-background",
+              "figmaName": "Component / Select / Container / Warning / Color / Background"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Warning",
+            "Color",
+            "Background"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Danger / Color / Border",
+          "cssVarName": "--ds-select-container-danger-color-border",
+          "value": "{🔗 Alias.🔤 Text.Color.Danger}",
+          "nativeValue": "#CB1501",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-5",
+              "figmaName": "Global / Color / Danger / 5"
+            },
+            {
+              "cssVar": "--ds-text-color-danger",
+              "figmaName": "Alias / Text / Color / Danger"
+            },
+            {
+              "cssVar": "--ds-select-container-danger-color-border",
+              "figmaName": "Component / Select / Container / Danger / Color / Border"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Danger",
+            "Color",
+            "Border"
+          ]
+        },
+        {
+          "name": "🧩 Component / Select / Container / Danger / Color / Background",
+          "cssVarName": "--ds-select-container-danger-color-background",
+          "value": "{🔗 Alias.🎨 Surface.DangerLighter}",
+          "nativeValue": "#FCE8E6",
+          "inheritance": [
+            {
+              "cssVar": "--ds-color-danger-1",
+              "figmaName": "Global / Color / Danger / 1"
+            },
+            {
+              "cssVar": "--ds-surface-dangerlighter",
+              "figmaName": "Alias / Surface / DangerLighter"
+            },
+            {
+              "cssVar": "--ds-select-container-danger-color-background",
+              "figmaName": "Component / Select / Container / Danger / Color / Background"
+            }
+          ],
+          "path": [
+            "🧩 Component",
+            "Select",
+            "Container",
+            "Danger",
+            "Color",
             "Background"
           ]
         },
@@ -71984,11 +73962,11 @@
         },
         {
           "event": "dsCloseClick",
-          "detail": "MouseEvent",
+          "detail": "void",
           "bubbles": true,
           "complexType": {
             "original": "SnackbarCloseClickDetail",
-            "resolved": "MouseEvent",
+            "resolved": "void",
             "references": {
               "SnackbarCloseClickDetail": {
                 "location": "import",
@@ -79196,6 +81174,14 @@
         {
           "name": "part",
           "text": "tablist - The tablist container."
+        },
+        {
+          "name": "part",
+          "text": "indicator - The animated line under the selected tab."
+        },
+        {
+          "name": "part",
+          "text": "scroll-button - The carousel scroll buttons, shown when the tabs overflow."
         }
       ],
       "encapsulation": "shadow",
@@ -79675,6 +81661,14 @@
         }
       ],
       "parts": [
+        {
+          "name": "indicator",
+          "docs": "The animated line under the selected tab."
+        },
+        {
+          "name": "scroll-button",
+          "docs": "The carousel scroll buttons, shown when the tabs overflow."
+        },
         {
           "name": "tablist",
           "docs": "The tablist container."
@@ -82342,12 +84336,8 @@
           "docs": "Size of the icon in the tag."
         },
         {
-          "name": "--tag-close-icon-size",
-          "docs": "Size of the icon in the remove button."
-        },
-        {
           "name": "--tag-count-px",
-          "docs": "Horizontal padding of the count segment and the remove button."
+          "docs": "Horizontal padding of the count segment."
         },
         {
           "name": "--tag-focus-color",
@@ -86951,10 +88941,6 @@
           "text": "- The toast message content."
         },
         {
-          "name": "slot",
-          "text": "action - The action button (if used)."
-        },
-        {
           "name": "part",
           "text": "icon - The icon element."
         },
@@ -87439,11 +89425,11 @@
         },
         {
           "event": "dsCloseClick",
-          "detail": "MouseEvent",
+          "detail": "void",
           "bubbles": true,
           "complexType": {
             "original": "ToastCloseClickDetail",
-            "resolved": "MouseEvent",
+            "resolved": "void",
             "references": {
               "ToastCloseClickDetail": {
                 "location": "import",
@@ -87581,10 +89567,6 @@
         {
           "name": "",
           "docs": "The toast message content."
-        },
-        {
-          "name": "action",
-          "docs": "The action button (if used)."
         }
       ],
       "parts": [
@@ -92566,7 +94548,7 @@
       "path": "src/components/indicators/notification/notification.interfaces.ts"
     },
     "src/components/indicators/notification/notification.interfaces.ts::NotificationCloseClickDetail": {
-      "declaration": "export type NotificationCloseClickDetail = MouseEvent",
+      "declaration": "void",
       "docstring": "",
       "path": "src/components/indicators/notification/notification.interfaces.ts"
     },
@@ -92746,7 +94728,7 @@
       "path": "src/components/overlays/alert/snackbar/snackbar.interfaces.ts"
     },
     "src/components/overlays/alert/snackbar/snackbar.interfaces.ts::SnackbarCloseClickDetail": {
-      "declaration": "export type SnackbarCloseClickDetail = MouseEvent",
+      "declaration": "void",
       "docstring": "",
       "path": "src/components/overlays/alert/snackbar/snackbar.interfaces.ts"
     },
@@ -92766,7 +94748,7 @@
       "path": "src/components/overlays/alert/toast/toast.interfaces.ts"
     },
     "src/components/overlays/alert/toast/toast.interfaces.ts::ToastCloseClickDetail": {
-      "declaration": "export type ToastCloseClickDetail = MouseEvent",
+      "declaration": "void",
       "docstring": "",
       "path": "src/components/overlays/alert/toast/toast.interfaces.ts"
     },
