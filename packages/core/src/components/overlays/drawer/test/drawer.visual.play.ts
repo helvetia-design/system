@@ -4,6 +4,9 @@ const TAG = 'drawer'
 
 const VARIANTS: { testId: string; drawerId: string }[] = [
   { testId: 'basic', drawerId: 'drawer-basic' },
+  { testId: 'heading-choice-list', drawerId: 'drawer-choice-list' },
+  { testId: 'heading-choice-groups', drawerId: 'drawer-choice-groups' },
+  { testId: 'heading-choice-collapsible', drawerId: 'drawer-choice-collapsible' },
   { testId: 'not-closable', drawerId: 'drawer-not-closable' },
   { testId: 'rich-content', drawerId: 'drawer-rich' },
   { testId: 'scrollable', drawerId: 'drawer-scrollable' },

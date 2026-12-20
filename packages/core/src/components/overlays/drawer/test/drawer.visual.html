@@ -21,10 +21,63 @@
           <span>Basic</span>
           <ds-button onclick="document.getElementById('drawer-basic').present()">Open Drawer</ds-button>
           <ds-drawer id="drawer-basic" label="Basic drawer">
-            <div style="padding: 1rem">
+            <div>
               <p>Basic drawer with default settings.</p>
               <ds-button onclick="document.getElementById('drawer-basic').dismiss()">Close</ds-button>
             </div>
+          </ds-drawer>
+        </section>
+
+        <!-- Heading with a choice list -->
+        <section data-testid="heading-choice-list">
+          <span>Heading with a choice list</span>
+          <ds-button onclick="document.getElementById('drawer-choice-list').present()">Open Drawer</ds-button>
+          <ds-drawer id="drawer-choice-list" heading="Sort by">
+            <ds-choice-list accessible-name="Sort by" selection="single" value="date">
+              <ds-choice-item value="name" label="Name"></ds-choice-item>
+              <ds-choice-item value="date" label="Date"></ds-choice-item>
+              <ds-choice-item value="size" label="Size"></ds-choice-item>
+              <ds-choice-item value="type" label="Type"></ds-choice-item>
+            </ds-choice-list>
+          </ds-drawer>
+        </section>
+
+        <!-- Heading with a choice list in groups -->
+        <section data-testid="heading-choice-groups">
+          <span>Heading with a choice list in groups</span>
+          <ds-button onclick="document.getElementById('drawer-choice-groups').present()">Open Drawer</ds-button>
+          <ds-drawer id="drawer-choice-groups" heading="Add food">
+            <ds-choice-list accessible-name="Add food" selection="multiple" value="apple,leek">
+              <ds-choice-group label="Fruit">
+                <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+                <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+              </ds-choice-group>
+              <ds-choice-group label="Vegetables">
+                <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+                <ds-choice-item value="leek" label="Leek"></ds-choice-item>
+              </ds-choice-group>
+            </ds-choice-list>
+          </ds-drawer>
+        </section>
+
+        <!-- Heading with a choice list in collapsible groups -->
+        <section data-testid="heading-choice-collapsible">
+          <span>Heading with a choice list in collapsible groups</span>
+          <ds-button onclick="document.getElementById('drawer-choice-collapsible').present()">Open Drawer</ds-button>
+          <ds-drawer id="drawer-choice-collapsible" heading="Add food">
+            <ds-choice-list accessible-name="Add food" collapsible selection="multiple" value="apple,leek">
+              <ds-choice-group label="Fruit" open="false">
+                <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+                <ds-choice-item value="banana" label="Banana"></ds-choice-item>
+              </ds-choice-group>
+              <ds-choice-group label="Vegetables">
+                <ds-choice-item value="carrot" label="Carrot"></ds-choice-item>
+                <ds-choice-item value="leek" label="Leek"></ds-choice-item>
+              </ds-choice-group>
+              <ds-choice-group label="Grains" open="false">
+                <ds-choice-item value="rice" label="Rice"></ds-choice-item>
+              </ds-choice-group>
+            </ds-choice-list>
           </ds-drawer>
         </section>
 
@@ -33,7 +86,7 @@
           <span>Not closable</span>
           <ds-button onclick="document.getElementById('drawer-not-closable').present()">Open Drawer</ds-button>
           <ds-drawer id="drawer-not-closable" label="Non-dismissable drawer" closable="false" backdrop-dismiss="false">
-            <div style="padding: 1rem">
+            <div>
               <p>Escape key and backdrop click are both disabled. Use the button below.</p>
               <ds-button onclick="document.getElementById('drawer-not-closable').dismiss()">Close manually</ds-button>
             </div>
@@ -45,11 +98,13 @@
           <span>Rich content</span>
           <ds-button onclick="document.getElementById('drawer-rich').present()">Open Drawer</ds-button>
           <ds-drawer id="drawer-rich" label="Filter options">
-            <div style="padding: 1rem; display: flex; flex-direction: column; gap: 1rem">
+            <div style="display: flex; flex-direction: column; gap: 1rem">
               <ds-heading level="h3">Filter options</ds-heading>
-              <ds-checkbox>Category A</ds-checkbox>
-              <ds-checkbox>Category B</ds-checkbox>
-              <ds-checkbox>Category C</ds-checkbox>
+              <ds-choice-list accessible-name="Filter options" selection="multiple">
+                <ds-choice-item value="a" label="Category A"></ds-choice-item>
+                <ds-choice-item value="b" label="Category B"></ds-choice-item>
+                <ds-choice-item value="c" label="Category C"></ds-choice-item>
+              </ds-choice-list>
               <div style="display: flex; gap: 0.5rem; justify-content: flex-end">
                 <ds-button color="secondary" onclick="document.getElementById('drawer-rich').dismiss()"
                   >Cancel</ds-button
@@ -64,9 +119,8 @@
         <section data-testid="scrollable">
           <span>Scrollable content</span>
           <ds-button onclick="document.getElementById('drawer-scrollable').present()">Open Drawer</ds-button>
-          <ds-drawer id="drawer-scrollable" label="Long list">
-            <div style="padding: 1rem">
-              <ds-heading level="h3">Long list</ds-heading>
+          <ds-drawer id="drawer-scrollable" heading="Long list">
+            <div>
               <ul style="margin: 0; padding: 0; list-style: none">
                 <li style="padding: 0.5rem 0">Item 1</li>
                 <li style="padding: 0.5rem 0">Item 2</li>
@@ -78,6 +132,36 @@
                 <li style="padding: 0.5rem 0">Item 8</li>
                 <li style="padding: 0.5rem 0">Item 9</li>
                 <li style="padding: 0.5rem 0">Item 10</li>
+                <li style="padding: 0.5rem 0">Item 11</li>
+                <li style="padding: 0.5rem 0">Item 12</li>
+                <li style="padding: 0.5rem 0">Item 13</li>
+                <li style="padding: 0.5rem 0">Item 14</li>
+                <li style="padding: 0.5rem 0">Item 15</li>
+                <li style="padding: 0.5rem 0">Item 16</li>
+                <li style="padding: 0.5rem 0">Item 17</li>
+                <li style="padding: 0.5rem 0">Item 18</li>
+                <li style="padding: 0.5rem 0">Item 19</li>
+                <li style="padding: 0.5rem 0">Item 20</li>
+                <li style="padding: 0.5rem 0">Item 21</li>
+                <li style="padding: 0.5rem 0">Item 22</li>
+                <li style="padding: 0.5rem 0">Item 23</li>
+                <li style="padding: 0.5rem 0">Item 24</li>
+                <li style="padding: 0.5rem 0">Item 25</li>
+                <li style="padding: 0.5rem 0">Item 26</li>
+                <li style="padding: 0.5rem 0">Item 27</li>
+                <li style="padding: 0.5rem 0">Item 28</li>
+                <li style="padding: 0.5rem 0">Item 29</li>
+                <li style="padding: 0.5rem 0">Item 30</li>
+                <li style="padding: 0.5rem 0">Item 31</li>
+                <li style="padding: 0.5rem 0">Item 32</li>
+                <li style="padding: 0.5rem 0">Item 33</li>
+                <li style="padding: 0.5rem 0">Item 34</li>
+                <li style="padding: 0.5rem 0">Item 35</li>
+                <li style="padding: 0.5rem 0">Item 36</li>
+                <li style="padding: 0.5rem 0">Item 37</li>
+                <li style="padding: 0.5rem 0">Item 38</li>
+                <li style="padding: 0.5rem 0">Item 39</li>
+                <li style="padding: 0.5rem 0">Item 40</li>
               </ul>
               <ds-button onclick="document.getElementById('drawer-scrollable').dismiss()">Close</ds-button>
             </div>
@@ -90,7 +174,7 @@
           <ds-button id="drawer-prog-open">Open</ds-button>
           <ds-button id="drawer-prog-close">Close</ds-button>
           <ds-drawer id="drawer-prog" label="Programmatic drawer">
-            <div style="padding: 1rem">
+            <div>
               <p>Opened via <code>present()</code>, closed via <code>dismiss()</code>.</p>
             </div>
           </ds-drawer>
