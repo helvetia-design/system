@@ -314,6 +314,11 @@ $_max-items: 8;
         text-align: left;
       }
 
+      // The label row spans the description's width; keep its text at the start too.
+      .item-label {
+        justify-content: flex-start;
+      }
+
       // Move icon to the right side, vertically centred within the label.
       &::before {
         left: auto;

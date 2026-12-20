@@ -22381,7 +22381,7 @@
             "Border": {
               "Color": {
                 "$type": "color",
-                "$value": "{🔗 Alias.▭ Border.Color.DangerActive}"
+                "$value": "{🔗 Alias.▭ Border.Color.GreyLight}"
               }
             }
           }
