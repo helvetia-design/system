@@ -2340,6 +2340,11 @@
             ]
           }
         },
+        "Muted": {
+          "$type": "color",
+          "$value": "{🌐 Global.🌈 Color.Primary.3B}",
+          "$description": "Faded text that still passes 4.5:1 on light grey surfaces, e.g. unselected segment items."
+        },
         "InvertedDisabled": {
           "$type": "color",
           "$value": "{🔗 Alias.🔤 Text.Color.Hint}",
@@ -22051,7 +22056,7 @@
             },
             "Base": {
               "$type": "color",
-              "$value": "{🔗 Alias.🎬 Action.Primary.Text.Base}",
+              "$value": "{🔗 Alias.🔤 Text.Color.Muted}",
               "$extensions": {
                 "com.figma.variableId": "VariableID:13:2594",
                 "com.figma.scopes": [
@@ -33726,6 +33731,20 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "3B": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3843137254901961,
+              0.4196078431372549,
+              0.6509803921568628
+            ],
+            "alpha": 1,
+            "hex": "#626BA6"
+          },
+          "$description": "One step darker than Primary 3: passes 4.5:1 on Grey 1 (#f6f6f6)."
         }
       },
       "Black": {
