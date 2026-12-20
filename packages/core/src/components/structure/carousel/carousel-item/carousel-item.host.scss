@@ -36,11 +36,18 @@
   transition: box-shadow var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 
   @include md {
-    flex-basis: var(--carousel-item-width-tablet, var(--carousel-item-width, auto));
+    flex-basis: var(--carousel-item-width-md, var(--carousel-item-width, auto));
   }
 
   @include lg {
-    flex-basis: var(--carousel-item-width-desktop, var(--carousel-item-width-tablet, var(--carousel-item-width, auto)));
+    flex-basis: var(--carousel-item-width-lg, var(--carousel-item-width-md, var(--carousel-item-width, auto)));
+  }
+
+  @include xl {
+    flex-basis: var(
+      --carousel-item-width-xl,
+      var(--carousel-item-width-lg, var(--carousel-item-width-md, var(--carousel-item-width, auto)))
+    );
   }
 }
 

@@ -490,22 +490,66 @@ test.describe('tile variant — keyboard selection', () => {
 })
 
 test.describe('tile variant — itemsPerView string', () => {
+  const vars = (page: Page) =>
+    page
+      .locator('ds-carousel-item')
+      .first()
+      .evaluate(el => ['', '-md', '-lg', '-xl'].map(s => el.style.getPropertyValue(`--carousel-item-width${s}`)))
+
   test('sets per-breakpoint item widths and updates on change', async ({ page }) => {
     await page.mount(`
-      <ds-carousel variant="tile" items-per-view="1 tablet:2 desktop:3">
+      <ds-carousel variant="tile" items-per-view="1 @md:2 @lg:3 @xl:4">
         <ds-carousel-item name="p1">Item 1</ds-carousel-item>
         <ds-carousel-item name="p2">Item 2</ds-carousel-item>
       </ds-carousel>
     `)
-    const item = page.locator('ds-carousel-item').first()
-    const vars = () =>
-      item.evaluate(el => ['', '-tablet', '-desktop'].map(s => el.style.getPropertyValue(`--carousel-item-width${s}`)))
-    expect(await vars()).toEqual(['calc(100% / 1)', 'calc(100% / 2)', 'calc(100% / 3)'])
+    expect(await vars(page)).toEqual(['calc(100% / 1)', 'calc(100% / 2)', 'calc(100% / 3)', 'calc(100% / 4)'])
 
     await page.locator('ds-carousel').evaluate((el: HTMLDsCarouselElement) => (el.itemsPerView = 2))
     await page.waitForChanges()
-    expect(await vars()).toEqual(['calc(100% / 2)', '', ''])
+    expect(await vars(page)).toEqual(['calc(100% / 2)', '', '', ''])
   })
+
+  test('keeps the deprecated tablet: and desktop: prefixes as @md: and @lg:', async ({ page }) => {
+    await page.mount(`
+      <ds-carousel variant="tile" items-per-view="1 tablet:2 desktop:3">
+        <ds-carousel-item name="p1">Item 1</ds-carousel-item>
+      </ds-carousel>
+    `)
+    expect(await vars(page)).toEqual(['calc(100% / 1)', 'calc(100% / 2)', 'calc(100% / 3)', ''])
+  })
+
+  test('reads @sm: as the base and ignores unknown prefixes', async ({ page }) => {
+    await page.mount(`
+      <ds-carousel variant="tile" items-per-view="@sm:2 md:3 @tablet:4">
+        <ds-carousel-item name="p1">Item 1</ds-carousel-item>
+      </ds-carousel>
+    `)
+    expect(await vars(page)).toEqual(['calc(100% / 2)', '', '', ''])
+  })
+
+  for (const [width, perView] of [
+    [767, 1],
+    [768, 2],
+    [1024, 3],
+    [1600, 4],
+  ] as const) {
+    test(`shows ${perView} item(s) per view at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.mount(`
+        <ds-carousel variant="tile" items-per-view="1 @md:2 @lg:3 @xl:4">
+          ${[1, 2, 3, 4, 5].map(i => `<ds-carousel-item name="p${i}">Item ${i}</ds-carousel-item>`).join('')}
+        </ds-carousel>
+      `)
+      const item = page.locator('ds-carousel-item').first()
+      await expect(item).toBeVisible()
+      const ratio = await item.evaluate(el => {
+        const track = el.parentElement!.getBoundingClientRect().width
+        return track / el.getBoundingClientRect().width
+      })
+      expect(ratio).toBeCloseTo(perView, 0)
+    })
+  }
 })
 
 test.describe('image variant — below controls', () => {

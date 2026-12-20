@@ -68,7 +68,7 @@ describe('scanCssUtils', () => {
     expect(result.files[0].findings[0].snippet).toBe('<div class="widescreen:mb-small widescreen-only:flex mb-small">')
   })
 
-  it('keeps a variant that the Helvetia grid shares and reports a structure class with a lost modifier as a pair', () => {
+  it('moves a grid column prefix to its t-shirt prefix and reports a structure class with a lost modifier as a pair', () => {
     const root = createScratchDir()
     write(
       root,
@@ -88,6 +88,7 @@ describe('scanCssUtils', () => {
       { file: 'src/Page.tsx', line: 2, from: 'container is-detail-page', to: null, group: 'lost' },
       { file: 'src/Page.tsx', line: 2, from: 'radius-normal', to: 'radius', group: 'renamed' },
       { file: 'src/Page.tsx', line: 3, from: 'col', to: 'ds-col', group: 'structure' },
+      { file: 'src/Page.tsx', line: 3, from: 'widescreen:is-half', to: '@xl:is-half', group: 'approximated' },
       { file: 'src/Page.tsx', line: 4, from: 'container', to: 'ds-container', group: 'structure' },
     ])
   })
@@ -108,12 +109,12 @@ describe('scanCssUtils', () => {
     ])
   })
 
-  it('maps the device prefixes to the t-shirt prefixes, loses the ones without one and keeps grid columns', () => {
+  it('maps the device prefixes to the t-shirt prefixes, loses the ones without one and moves grid columns', () => {
     const root = createScratchDir()
     write(
       root,
       'index.html',
-      '<div class="tablet:flex desktop:hover:flex mobile:flex touch:flex tablet-only:flex tablet:is-half @md:flex"></div>\n',
+      '<div class="tablet:flex desktop:hover:flex mobile:flex touch:flex tablet-only:flex tablet:is-half desktop:is-offset-2 fullhd:is-one-quarter touch:is-half @md:flex"></div>\n',
     )
 
     const run = () => moves(scanCssUtils(root)).map(({ from, to, group }) => ({ from, to, group }))
@@ -123,6 +124,9 @@ describe('scanCssUtils', () => {
       { from: 'mobile:flex', to: null, group: 'lost' },
       { from: 'touch:flex', to: null, group: 'lost' },
       { from: 'tablet-only:flex', to: null, group: 'lost' },
+      { from: 'tablet:is-half', to: '@md:is-half', group: 'variant' },
+      { from: 'desktop:is-offset-2', to: '@lg:is-offset-2', group: 'variant' },
+      { from: 'fullhd:is-one-quarter', to: '@xl:is-one-quarter', group: 'approximated' },
     ])
   })
 

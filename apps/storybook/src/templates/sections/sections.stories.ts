@@ -37,10 +37,10 @@ export const AccordionSection = Story({
   ...withRender(
     () => `<section class="ds-container ds-stack py-2xl align-stretch">
   <div class="ds-grid is-desktop row-gap-3xl">
-    <div class="ds-col desktop:is-one-third">
+    <div class="ds-col @lg:is-one-third">
       <h2 class="ds-title has-space-none">Dangers in everyday life</h2>
     </div>
-    <div class="ds-col desktop:is-half">
+    <div class="ds-col @lg:is-half">
       <div class="ds-stack has-space-lg align-stretch">
         <p class="ds-text">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
         <div>${item(BrandIconMobilePaymentDebitCreditCardPurple)}${item(BrandIconCustomerBenefitsPurple)}${item(BrandIconContactPurple)}
@@ -67,10 +67,10 @@ export const SummarySection = Story({
   ...withRender(
     ({ color }) => `<section class="ds-container ds-stack py-2xl align-stretch" aria-labelledby="summary-title">
   <div class="ds-grid is-desktop row-gap-3xl">
-    <div class="ds-col desktop:is-one-third">
+    <div class="ds-col @lg:is-one-third">
       <h2 id="summary-title" class="ds-title has-space-none">Summary</h2>
     </div>
-    <div class="ds-col desktop:is-half">
+    <div class="ds-col @lg:is-half">
       <div class="ds-card is-flat is-${color} has-space-sm">
         <ul class="unordered-list has-icon-check">
           <li><strong>Content:</strong> Summarize the content of the whole article in at least three bullet points. This helps users assess, if the article contains the information they were looking for.</li>
@@ -90,10 +90,10 @@ export const TeaserCarouselSection = Story({
   ...withRender(
     () => `<section class="ds-container ds-stack py-2xl align-stretch" aria-labelledby="teaser-carousel-title">
   <div class="ds-grid is-desktop row-gap-xl">
-    <div class="ds-col desktop:is-one-third">
+    <div class="ds-col @lg:is-one-third">
       <h2 id="teaser-carousel-title" class="ds-title has-space-none">Teaser Gallery Slider</h2>
     </div>
-    <div class="ds-col desktop:is-two-thirds">
+    <div class="ds-col @lg:is-two-thirds">
       <ds-carousel variant="tile" controls="large-below" label="Teaser Gallery Slider" items-per-view="1 @md:2 @lg:3">
         <ds-carousel-item name="components" navigation>
           <div class="ds-stack-content gap-sm p-base">

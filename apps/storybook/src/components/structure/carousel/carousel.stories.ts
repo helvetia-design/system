@@ -253,7 +253,7 @@ export const ItemsPerView = Story({
     variant: 'tile',
     controls: 'large-below',
     label: 'Responsive items',
-    itemsPerView: '1 tablet:2 desktop:3',
+    itemsPerView: '1 @md:2 @lg:3',
   },
   ...withRender(
     ({ ...args }) => `<ds-carousel ${props(args, 'ds-carousel')}>${RESPONSIVE_ITEMS}
@@ -267,7 +267,7 @@ export const ItemsPerViewHtml = Story({
     variant: 'tile',
     controls: 'large-below',
     label: 'Responsive items',
-    itemsPerView: '1 tablet:2 desktop:3',
+    itemsPerView: '1 @md:2 @lg:3',
   },
   ...withRender(
     ({ ...args }) => `<ds-carousel ${props(args, 'ds-carousel')}>${RESPONSIVE_ITEMS}
