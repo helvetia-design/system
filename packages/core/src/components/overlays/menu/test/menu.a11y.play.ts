@@ -79,4 +79,17 @@ test.describe('a11y — touch drawer', () => {
     await page.locator('ds-menu ds-drawer dialog[open]').waitFor()
     await a11y('ds-menu')
   })
+  test('with a selected item', async ({ page, a11y }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await page.mount(`
+      <ds-button data-menu="menu">Sort</ds-button>
+      <ds-menu id="menu" label="Sort by">
+        <ds-menu-item value="name">Name</ds-menu-item>
+        <ds-menu-item value="date" selected>Date</ds-menu-item>
+      </ds-menu>
+    `)
+    await page.evaluate(() => (document.getElementById('menu') as any).present())
+    await page.locator('ds-menu ds-drawer dialog[open]').waitFor()
+    await a11y('ds-menu')
+  })
 })

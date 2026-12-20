@@ -99,8 +99,6 @@
   @include vars.local(datepicker-trigger-icon-color-disabled, var(--ds-datepicker-trigger-color-disabled));
   @include vars.local(datepicker-trigger-radius, var(--ds-datepicker-trigger-radius));
   @include vars.local(datepicker-focus-color, var(--ds-alias-interaction-focus-color-base));
-  @include typo.local(drawer-title, 'drawer-title-typo');
-  @include vars.local(drawer-title-color, var(--ds-drawer-title-color));
 
   @include vars.local(datepicker-popup-shadow, var(--ds-datepicker-popup-shadow));
 
@@ -600,18 +598,6 @@
     height: var(--_datepicker-calendar-nav-height-touch);
     min-width: var(--_datepicker-calendar-nav-height-touch);
   }
-}
-
-// Title row of the touch drawer; its height also clears the drawer's close button.
-:host .drawer-title {
-  display: flex;
-  align-items: center;
-  min-height: var(--ds-alias-size-control-fixed);
-  margin: 0 var(--ds-alias-size-control-fixed) 0 0;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  @include typo.apply(drawer-title);
-  color: var(--_drawer-title-color);
 }
 
 @media (forced-colors: active) {

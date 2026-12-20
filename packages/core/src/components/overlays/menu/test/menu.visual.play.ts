@@ -4,6 +4,7 @@ const TAG = 'menu'
 
 const VARIANTS: { testId: string; menuId: string }[] = [
   { testId: 'basic', menuId: 'menu-basic' },
+  { testId: 'selected', menuId: 'menu-selected' },
   { testId: 'rich', menuId: 'menu-rich' },
   { testId: 'links', menuId: 'menu-links' },
   { testId: 'placements', menuId: 'menu-bottom-end' },

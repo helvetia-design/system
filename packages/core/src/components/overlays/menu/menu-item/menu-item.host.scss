@@ -8,9 +8,15 @@
  * @prop --menu-item-background: Background color of the item.
  * @prop --menu-item-background-hover: Background color of the highlighted item, under the mouse or focused by keyboard.
  * @prop --menu-item-background-active: Background color of the item while pressed.
+ * @prop --menu-item-icon-selected-color: Color of the check icon of a selected item.
+ * @prop --menu-item-divider-color: Color of the separator line below the item. Set by ds-menu in the touch drawer only.
+ * @prop --menu-item-divider-size: Thickness of the separator line. 0 draws none, the default outside the touch drawer.
+ * @prop --menu-item-divider-radius: Border radius of the separator line.
+ * @prop --menu-item-divider-inset: Inline inset of the separator line.
  * @prop --menu-item-disabled-color: Text color of a disabled item.
  * @prop --menu-item-disabled-background: Background color of a disabled item.
  * @prop --menu-item-px: Inline padding of the item.
+ * @prop --menu-item-empty-start-display: Display of the start area when no start content is slotted. `none` drops its gap; ds-menu sets it in the touch drawer.
  * @prop --menu-item-py: Block padding of the item.
  * @prop --menu-item-gap: Gap between the label and the start and end content.
  * @prop --menu-item-radius: Border radius of the item.
@@ -30,7 +36,15 @@
   @include vars.local(menu-item-background-active, var(--ds-menu-item-color-background-active));
   @include vars.local(menu-item-disabled-color, var(--ds-menu-item-color-text-disabled));
   @include vars.local(menu-item-disabled-background, var(--ds-menu-item-color-background-disabled));
+  @include vars.local(menu-item-icon-selected-color, var(--ds-menu-item-color-icon-selected));
+  @include vars.local(menu-item-divider-color, var(--ds-menu-item-divider-color));
+  // ds-token-check: intentional — no separator unless ds-menu sets one for the touch drawer
+  @include vars.local(menu-item-divider-size, 0px);
+  @include vars.local(menu-item-divider-radius, var(--ds-menu-item-divider-radius));
+  @include vars.local(menu-item-divider-inset, var(--ds-menu-item-divider-inset));
   @include vars.local(menu-item-px, var(--ds-menu-item-padding-x));
+  // ds-token-check: intentional — layout keyword, not a themeable value
+  @include vars.local(menu-item-empty-start-display, inline-flex);
   @include vars.local(menu-item-py, var(--ds-menu-item-padding-y));
   @include vars.local(menu-item-gap, var(--ds-menu-item-gap));
   @include vars.local(menu-item-radius, var(--ds-menu-item-radius));
@@ -57,6 +71,7 @@
   text-align: start;
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
   transition: background-color var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
 
   // ds-menu moves focus to the item under the mouse, so focus is the single highlight for mouse
@@ -80,6 +95,26 @@
   }
 }
 
+// Separator line inside the row's box, so it adds no height. The last item draws none.
+:host(:not(:last-child)) [part='item']::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--_menu-item-divider-inset);
+  bottom: 0;
+  height: var(--_menu-item-divider-size);
+  border-radius: var(--_menu-item-divider-radius);
+  background: var(--_menu-item-divider-color);
+  pointer-events: none;
+
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}
+
+:host(.is-selected) .selected-icon {
+  --mod-icon-color: var(--_menu-item-icon-selected-color);
+}
+
 // Icons follow the item's text color. Excludes brand icons (no is-filled) and color="auto" icons.
 [part='item'] ::slotted(ds-icon.is-filled:not(.is-auto)),
 [part='item'] ds-icon {
@@ -96,10 +131,16 @@
 .label {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .end {
   margin-inline-start: auto;
+}
+
+// An empty start area still takes a gap; ds-menu drops it in the touch drawer so labels start at the padding.
+:host(:not(.has-start)) .start {
+  display: var(--_menu-item-empty-start-display);
 }
 
 // ─── Disabled ────────────────────────────────────────────────────────────────

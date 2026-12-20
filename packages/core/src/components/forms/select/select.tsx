@@ -622,6 +622,7 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
         class={{
           'is-multiple': this.multiple,
           'is-touch': this.isTouch,
+          'is-searchable': this.searchable,
         }}
         ref={el => (this.popupEl = el as HTMLDivElement)}
       >
@@ -662,11 +663,11 @@ export class DsSelect implements DsComponentInterface, FieldInterface, DsBreakpo
             ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
             closable
             backdropDismiss
+            heading={this.label}
             label={this.label || this.placeholder || this.inheritedAttributes['aria-label']}
             onDsDidPresent={this.handleDrawerDidPresent}
             onDsDidDismiss={this.handleDrawerDidDismiss}
           >
-            {this.label && <p class="drawer-title">{this.label}</p>}
             {this.renderPopup()}
           </ds-drawer>
         ) : (

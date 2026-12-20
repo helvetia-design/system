@@ -67,6 +67,8 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
  * @prop --select-option-text-color: Text color of a dropdown option in its base state.
  * @prop --select-option-background-color: Background color of a dropdown option in its base state.
  * @prop --select-option-border-color: Border color between dropdown options.
+ * @prop --select-option-divider-size: Thickness of the separator line between options in the touch drawer.
+ * @prop --select-option-divider-inset: Inline inset of that separator line.
  * @prop --select-option-selected-font-weight: Font weight of a selected option — single-property part modifier.
  * @prop --select-option-selected-icon-color: Color of the selected option checkmark icon.
  * @prop --select-option-selected-text-color: Text color of a selected option.
@@ -119,14 +121,14 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
   @include vars.local(select-success-color, var(--ds-select-color-success));
   @include vars.local(select-error-color, var(--ds-select-color-error));
   @include vars.local(select-radius, var(--ds-select-radius));
+  @include vars.local(select-option-divider-size, var(--ds-select-option-divider-size));
+  @include vars.local(select-option-divider-inset, var(--ds-select-option-divider-inset));
   @include vars.local(select-option-height-touch, var(--ds-select-option-height-touch));
 
   @include typo.local(select-option, 'select-option-typo');
   @include vars.local(select-option-selected-font-weight, var(--ds-select-option-weight-selected));
   @include typo.local(select-optgroup, 'select-optgroup-typo');
   @include typo.local(select-tag, 'tag-size-base-label-typo');
-  @include typo.local(drawer-title, 'drawer-title-typo');
-  @include vars.local(drawer-title-color, var(--ds-drawer-title-color));
 
   @include vars.local(select-content-background-color, var(--ds-select-content-color-background));
   @include vars.local(select-content-shadow, var(--ds-select-content-shadow));
@@ -684,6 +686,8 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
     position: static;
     width: 100%;
     max-height: none;
+    // slim-select clips its content; the rows reach past it by their padding
+    overflow: visible;
     padding: 0;
     border: none;
     border-radius: 0;
@@ -703,21 +707,80 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
     overscroll-behavior: contain;
   }
 
-  // Focus sits on the list (aria-activedescendant); the highlighted row is the visible indicator.
+  // No hover or focus fill on touch: only the pressed row is filled (`:active` above). slim-select highlights the
+  // first row on open, which would read as a stray selection.
+  .ss-content .ss-list .ss-option.ss-highlighted:not(:active):not(.ss-disabled) {
+    background-color: var(--_select-option-background-color);
+    color: var(--_select-option-text-color);
+  }
+
+  // The pressed row wins over slim-select's hover neutralizing rule above, which also matches while pressing.
+  .ss-content .ss-list .ss-option:active:not(.ss-disabled) {
+    background-color: var(--_select-option-hover-background-color);
+    color: var(--_select-option-hover-text-color);
+  }
+
+  // A hardware keyboard on a touch device still sees where focus is, by a ring instead of a fill.
+  .ss-content .ss-list:focus-visible .ss-option.ss-highlighted {
+    box-shadow: inset 0 0 0 calc(var(--ds-alias-interaction-focus-size-outer) * 1px) var(--_select-focus-color);
+  }
+
+  // Focus sits on the list (aria-activedescendant); the focus ring on the highlighted row is the visible indicator.
   .ss-content .ss-list:focus,
   .ss-content .ss-list:focus-visible {
     outline: none;
   }
 
+  // The search row lines up with the title and the labels: icon at the drawer padding, line as wide as the rows' lines.
+  .ss-content > .ss-search {
+    padding: 0;
+
+    &::before {
+      left: 0;
+    }
+
+    input {
+      padding-inline: calc(14px + var(--ds-alias-space-padding-sm)) 0;
+    }
+  }
+
+  // A searchable list keeps its height while filtering, so the drawer does not jump.
+  &.is-searchable .ss-content .ss-list {
+    // ds-token-check: intentional — drawer list height, layout is not themeable
+    height: 50dvh;
+  }
+
+  // The rows run past the drawer padding by their own padding, so the labels line up with the title
+  // and the pressed fill does not touch the sheet edge.
+  .ss-content .ss-list {
+    margin-inline: calc(-1 * var(--ds-alias-space-padding-sm));
+  }
+
   .ss-content .ss-list .ss-option {
     min-height: var(--_select-option-height-touch);
     margin: 0;
+    padding-inline: var(--ds-alias-space-padding-sm);
     overflow-wrap: anywhere;
     touch-action: manipulation;
+  }
+
+  // Separator line as a background layer: the option's ::before and ::after already carry the checkbox and check.
+  // shortcut: square ends, a gradient has no radius; 2 px is too thin to show it.
+  .ss-content .ss-list .ss-option:not(:last-child) {
+    background-image: linear-gradient(var(--_select-option-border-color), var(--_select-option-border-color));
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: calc(100% - 2 * var(--_select-option-divider-inset)) var(--_select-option-divider-size);
   }
 }
 
 @media (forced-colors: active) {
+  :host #popup.is-touch .ss-content .ss-list .ss-option:not(:last-child) {
+    // forced colors drop background images, so the line becomes a border
+    background-image: none;
+    border-bottom: 1px solid CanvasText;
+  }
+
   :host #popup.is-touch .ss-content .ss-list .ss-option.ss-selected,
   :host #popup.is-touch .ss-content .ss-list .ss-option.ss-highlighted {
     background-color: Highlight;
@@ -727,13 +790,4 @@ $select-icon-search: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' xmlns='h
   :host #popup.is-touch .ss-content .ss-list:focus-visible {
     outline: 2px solid CanvasText;
   }
-}
-
-:host .drawer-title {
-  // clears the drawer's close button
-  margin: 0 var(--ds-alias-size-control-fixed) var(--ds-alias-space-padding-sm) 0;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  @include typo.apply(drawer-title);
-  color: var(--_drawer-title-color);
 }

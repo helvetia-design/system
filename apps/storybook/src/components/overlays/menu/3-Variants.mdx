@@ -28,6 +28,14 @@ The basic menu with a declarative trigger using the `data-menu` attribute. Open 
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={MenuStories.Selected}></StoryHeading>
+
+Set `selected` on the chosen item to mark it with a check icon and `aria-checked`. You set it yourself; the menu does not toggle it. On touch screens the menu opens in a drawer with its name as the title, a close button and a line between rows.
+
+<CanvasWithCodePen of={MenuStories.Selected} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={MenuStories.RichContent}></StoryHeading>
 
 Items can carry a leading icon in the `start` slot and trailing content like a keyboard shortcut in the `end` slot. A `disabled` item stays focusable so keyboard users can still read it. A slotted `ds-divider` becomes a `role="separator"` automatically.

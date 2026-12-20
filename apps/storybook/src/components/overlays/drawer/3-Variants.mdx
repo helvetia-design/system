@@ -22,6 +22,22 @@ The basic drawer with default settings. Can be dismissed via Escape key, backdro
 
 {/* ------------------------------------------------------ */}
 
+<StoryHeading of={DrawerStories.Heading}></StoryHeading>
+
+Set `heading` to show a title row beside the close button. The heading also names the dialog; without it, `label` is the accessible name and no title row renders. Long headings wrap and never run under the close button.
+
+<CanvasWithCodePen of={DrawerStories.Heading} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={DrawerStories.HeadingChoiceList}></StoryHeading>
+
+Put a `ds-choice-list` in the drawer to let the user pick an option. It is a listbox with one tab stop, arrow-key navigation and a check on the chosen row. Give it an `accessible-name` that matches the heading.
+
+<CanvasWithCodePen of={DrawerStories.HeadingChoiceList} overflowVisible={true} />
+
+{/* ------------------------------------------------------ */}
+
 <StoryHeading of={DrawerStories.RichContent}></StoryHeading>
 
 A drawer containing form controls and complex content. Useful for filtering, settings, or multi-step workflows.

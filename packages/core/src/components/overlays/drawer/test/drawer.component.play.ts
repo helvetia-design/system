@@ -11,6 +11,71 @@ import {
 import { describeAnimatedDismiss, describeTransitionFailure } from '../../test/overlay-transitions'
 
 test.describe('component', () => {
+  test('should draw a primary scrollbar thumb that turns white on an inverted surface', async ({ page }) => {
+    await page.mount(`
+      <div id="surface"><ds-drawer open label="Drawer"><p>Content</p></ds-drawer></div>
+    `)
+    const thumb = () =>
+      page.locator('ds-drawer').evaluate(el => getComputedStyle(el.shadowRoot!.querySelector('.body')!).scrollbarColor)
+    const base = await thumb()
+    expect(base).not.toContain('rgb(255, 255, 255)')
+    await page.locator('#surface').evaluate(el => el.style.setProperty('--ds-surface', 'inverted'))
+    await expect.poll(thumb).toContain('rgb(255, 255, 255)')
+  })
+
+  test('should fade the backdrop in and out with the panel', async ({ page }) => {
+    await page.mount(`<ds-drawer label="Drawer"><p>Content</p></ds-drawer>`)
+    const opacity = () =>
+      page.locator('ds-drawer').evaluate(el => {
+        const dialog = el.shadowRoot!.querySelector('dialog')!
+        return Number(getComputedStyle(dialog, '::backdrop').opacity)
+      })
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
+    await expect.poll(opacity).toBeGreaterThan(0)
+    const open = await opacity()
+    await page.evaluate(() => (document.querySelector('ds-drawer') as any).dismiss())
+    // closing runs the same fade backwards: the backdrop is back to transparent once the dialog closes
+    await expect.poll(opacity).toBeLessThan(open)
+  })
+
+  test('should show the heading as the title and name the dialog after it', async ({ page }) => {
+    await page.mount(`
+      <ds-drawer open label="Ignored" heading="Pick one">
+        <p>Content</p>
+      </ds-drawer>
+    `)
+    await expect(page.locator('ds-drawer [part="title"]')).toHaveText('Pick one')
+    await expect(page.getByRole('dialog', { name: 'Pick one' })).toBeVisible()
+  })
+
+  test('should render no header row without heading and keep the label as name', async ({ page }) => {
+    await page.mount(`
+      <ds-drawer open label="Drawer">
+        <p>Content</p>
+      </ds-drawer>
+    `)
+    await expect(page.locator('ds-drawer [part="header"]')).toHaveCount(0)
+    await expect(page.getByRole('dialog', { name: 'Drawer' })).toBeVisible()
+  })
+
+  test('should keep a long heading clear of the close button', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 600 })
+    await page.mount(`
+      <ds-drawer open heading="A very long heading that has to wrap beside the close button without running under it">
+        <p>Content</p>
+      </ds-drawer>
+    `)
+    const title = await page.locator('ds-drawer [part="title"]').boundingBox()
+    const close = await page.locator('ds-drawer ds-close').boundingBox()
+    expect(title!.x + title!.width).toBeLessThanOrEqual(close!.x)
+  })
+
+  test('should show the heading without a close button when not closable', async ({ page }) => {
+    await page.mount(`<ds-drawer open closable="false" heading="Pick one"><p>Content</p></ds-drawer>`)
+    await expect(page.locator('ds-drawer [part="title"]')).toBeVisible()
+    await expect(page.locator('ds-drawer ds-close')).toHaveCount(0)
+  })
+
   test('should render ds-drawer closed by default', async ({ page }) => {
     await page.mount(`
       <ds-drawer id="drawer" label="Drawer">
@@ -62,8 +127,8 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.querySelector('ds-drawer') as any).present())
 
-    expect(willPresent).toHaveReceivedEventTimes(1)
-    expect(didPresent).toHaveReceivedEventTimes(1)
+    await expect(willPresent).toHaveReceivedEventTimes(1)
+    await expect(didPresent).toHaveReceivedEventTimes(1)
   })
 
   test('should emit dsWillDismiss and dsDidDismiss on close', async ({ page }) => {
@@ -80,8 +145,8 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.querySelector('ds-drawer') as any).dismiss())
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
   })
 
   test('should close when press and release both happen on the backdrop', async ({ page }) => {
@@ -447,7 +512,7 @@ test.describe('backdrop', () => {
     await clickBackdrop(page, dsDrawer)
 
     await dsDrawer.assertToBeOpen()
-    expect(willDismiss).toHaveReceivedEventTimes(0)
+    await expect(willDismiss).toHaveReceivedEventTimes(0)
   })
 
   test('should stay open on a click inside the panel', async ({ page }) => {
@@ -464,6 +529,6 @@ test.describe('backdrop', () => {
     await page.getByText('Content').click()
 
     await dsDrawer.assertToBeOpen()
-    expect(willDismiss).toHaveReceivedEventTimes(0)
+    await expect(willDismiss).toHaveReceivedEventTimes(0)
   })
 })

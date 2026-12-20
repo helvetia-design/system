@@ -58,8 +58,8 @@ test.describe('open and close', () => {
     await select.option('Germany').click()
 
     await expect(dialog).not.toHaveAttribute('open', '')
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('de')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('de')
     await select.assertValue('Germany')
     await select.assertClosed()
     await expect(select.trigger).toBeFocused()
@@ -75,7 +75,7 @@ test.describe('open and close', () => {
     await expect(dialog).not.toHaveAttribute('open', '')
     await select.assertClosed()
     await expect(select.trigger).toBeFocused()
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should close on the drawer close button and reopen afterwards', async ({ page }) => {
@@ -101,6 +101,21 @@ test.describe('open and close', () => {
     await select.el.locator('ds-drawer ds-close').click()
     await expect(dialog).not.toHaveAttribute('open', '')
     await select.assertValue(['Germany', 'Italy'])
+  })
+})
+
+test.describe('states', () => {
+  test('should not fill the highlighted option on open, only a pressed one', async ({ page }) => {
+    const { select } = await mountTouch(page)
+    await select.open()
+    const highlighted = select.el.locator('.ss-option.ss-highlighted')
+    await expect(highlighted).toHaveText('Switzerland')
+    await expect(highlighted).toHaveCSS('background-color', /, 0\)$/)
+    const germany = select.option('Germany')
+    await germany.hover()
+    await page.mouse.down()
+    await expect(germany).toHaveCSS('background-color', 'rgb(229, 231, 240)')
+    await page.mouse.up()
   })
 })
 
@@ -341,5 +356,39 @@ test.describe('touch', () => {
     await select.option('Italy').tap()
     await select.assertValue('Italy')
     await expect(select.trigger).toBeFocused()
+  })
+})
+
+test.describe('drawer title and separator', () => {
+  test('should show exactly one title, equal to the label, and follow a consumer title color', async ({ page }) => {
+    const { select } = await mountTouch(page)
+    await select.el.evaluate(el => ((el as HTMLElement).style.cssText = '--drawer-title-color: rgb(255, 0, 0)'))
+    await select.open()
+    const title = select.el.locator('ds-drawer [part="title"]')
+    await expect(title).toHaveCount(1)
+    await expect(title).toHaveText('Country')
+    await expect(title).toHaveCSS('color', 'rgb(255, 0, 0)')
+  })
+
+  test('should draw a separator under every option but the last', async ({ page }) => {
+    const { select } = await mountTouch(page)
+    await select.open()
+    const options = select.el.locator('.ss-option')
+    await expect(options.first()).toHaveCSS('background-size', /2px$/)
+    await expect(options.last()).toHaveCSS('background-image', 'none')
+  })
+})
+
+test.describe('searchable drawer', () => {
+  test('should keep the drawer height while the list is filtered', async ({ page }) => {
+    const { select, dialog } = await mountTouch(page, 'searchable')
+    await select.open()
+    await expect(dialog).toHaveAttribute('open', '')
+    const before = (await dialog.boundingBox())!.height
+
+    await select.searchInput.fill('Ger')
+    await expect(select.option('Germany')).toBeVisible()
+    await expect(select.option('Italy')).toBeHidden()
+    expect((await dialog.boundingBox())!.height).toBe(before)
   })
 })

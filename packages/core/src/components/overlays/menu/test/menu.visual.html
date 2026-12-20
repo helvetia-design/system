@@ -26,6 +26,17 @@
           </ds-menu>
         </section>
 
+        <!-- Selected item -->
+        <section data-testid="selected">
+          <span>Selected</span>
+          <ds-button data-menu="menu-selected">Sort</ds-button>
+          <ds-menu id="menu-selected" label="Sort by">
+            <ds-menu-item value="name">Name</ds-menu-item>
+            <ds-menu-item value="date" selected>Date</ds-menu-item>
+            <ds-menu-item value="size">Size</ds-menu-item>
+          </ds-menu>
+        </section>
+
         <!-- Any element as trigger -->
         <section data-testid="link-trigger">
           <span>Link as trigger</span>

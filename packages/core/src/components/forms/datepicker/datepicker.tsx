@@ -830,11 +830,11 @@ export class DsDatepicker
                   ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
                   closable
                   backdropDismiss
+                  heading={this.label || chooseDateLabel}
                   label={this.label || chooseDateLabel}
                   onDsDidPresent={this.handleDrawerDidPresent}
                   onDsDidDismiss={this.handleDrawerDidDismiss}
                 >
-                  <p class="drawer-title">{this.label || chooseDateLabel}</p>
                   {/* the drawer's dialog is the dialog: the host carries no role of its own */}
                   <div id="popup" class="is-touch" ref={el => (this.popupHostEl = el as HTMLDivElement)}></div>
                 </ds-drawer>

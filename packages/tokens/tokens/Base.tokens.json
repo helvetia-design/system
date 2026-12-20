@@ -17380,6 +17380,11 @@
           "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
           "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
         },
+        "Radius": {
+          "$type": "number",
+          "$value": "{🔗 Alias.🔵 Radius.MD}",
+          "$extensions": { "com.figma.scopes": ["ALL_SCOPES"] }
+        },
         "Toggle": {
           "Background": {
             "Hover": {

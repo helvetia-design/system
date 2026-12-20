@@ -14,6 +14,8 @@ import {
 } from '@utils'
 import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerContainer } from './drawer.interfaces'
 
+let drawerCount = 0
+
 /**
  * Drawer displays a panel that slides up from the bottom of the screen.
  * Uses the native dialog element for accessible top-layer rendering, built-in focus management,
@@ -22,6 +24,9 @@ import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerCont
  * @slot - The drawer content.
  * @part dialog - The native dialog element.
  * @part close  - The optional close button (visible when closable).
+ * @part header - The title row, rendered when `heading` is set.
+ * @part title  - The visible title text.
+ * @part body   - The scrollable area around the content; the header and close button stay in place above it.
  * @attachment ds-close top-right - Close button rendered when `closable` is true, inset by `--drawer-close-inset` from the container's top-end corner.
  */
 @Component({
@@ -31,6 +36,7 @@ import { DrawerPresentDetail, DrawerDismissDetail, DRAWER_CONTAINERS, DrawerCont
 })
 export class Drawer implements DsComponentInterface, DsConfigObserver {
   private dialogEl: HTMLDialogElement | undefined
+  private titleId = `ds-drawer-title-${drawerCount++}`
   private pointerDownOnBackdrop = false
   private scrollHandler = new ScrollHandler()
   private transitionQueue: Promise<void> = Promise.resolve()
@@ -85,6 +91,14 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
   @Prop()
   @Type('string')
   readonly label: string = ''
+
+  /**
+   * Visible title of the drawer, shown in a header row beside the close button.
+   * It becomes the dialog's accessible name; `label` is used when no heading is set.
+   */
+  @Prop()
+  @Type('string')
+  readonly heading: string = ''
 
   /**
    * Sets the inner content container width. Accepts `'default'`, `'fluid'`, or `'compact'`.
@@ -209,7 +223,7 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
     this.dsWillPresent.emit()
     this.dialogName = resolveDialogName(this.el, this.label, 'ds-drawer')
     // the state only renders after showModal() has moved focus into the dialog
-    if (this.dialogName) this.dialogEl?.setAttribute('aria-label', this.dialogName)
+    if (this.dialogName && !this.heading.trim()) this.dialogEl?.setAttribute('aria-label', this.dialogName)
     this.dialogEl?.showModal()
     // APG: initial focus on the dialog itself — showModal() otherwise focuses ds-close (ring + tooltip on open).
     // Focus inside our own shadow tree is that default pick; a consumer `autofocus` element is light DOM (activeElement null) and wins.
@@ -236,6 +250,9 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
    */
 
   render() {
+    const heading = this.heading.trim()
+    // with a heading the close button sits in the sticky header and stays in view while the content scrolls
+    const renderClose = () => this.closable && <ds-close part="close" onClick={this.handleCloseClick} />
     return (
       <Host class={{ 'is-open': this.isOpen, 'is-animated': this.animated }}>
         <dialog
@@ -243,7 +260,8 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
           // Focusable programmatically only (initial focus, see doOpen); not in the Tab order.
           tabindex={-1}
           ref={el => (this.dialogEl = el as HTMLDialogElement)}
-          aria-label={this.label || this.dialogName || undefined}
+          aria-label={this.heading.trim() ? undefined : this.label || this.dialogName || undefined}
+          aria-labelledby={this.heading.trim() ? this.titleId : undefined}
           onPointerDown={this.handlePointerDown}
           onClick={this.handleBackdropClick}
           onCancel={this.handleCancel}
@@ -256,8 +274,18 @@ export class Drawer implements DsComponentInterface, DsConfigObserver {
               'is-compact': this.container === 'compact',
             }}
           >
-            {this.closable && <ds-close part="close" onClick={this.handleCloseClick} />}
-            <slot />
+            {heading && (
+              <div class={{ 'header': true, 'has-close': this.closable }} part="header">
+                <h2 class="title" id={this.titleId} part="title">
+                  {heading}
+                </h2>
+                {renderClose()}
+              </div>
+            )}
+            {!heading && renderClose()}
+            <div class="body" part="body">
+              <slot />
+            </div>
           </div>
         </dialog>
       </Host>

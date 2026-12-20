@@ -141,3 +141,43 @@ test.describe('long content', () => {
     await expect(page.getByRole('menuitem', { name: 'Item 30' })).toBeInViewport({ ratio: 1 })
   })
 })
+
+test.describe('title, close and selected row', () => {
+  test('shows the menu name as the drawer title and closes with the ×', async ({ page }) => {
+    const { menu, dialog, trigger } = await mountTouch(page)
+    await trigger.click()
+
+    await expect(menu.locator('ds-drawer [part="title"]')).toHaveText('Save options')
+    await menu.locator('ds-drawer ds-close').click()
+    await expect(dialog).not.toHaveAttribute('open', '')
+  })
+
+  test('a selected item is a checked menuitemradio with a check icon, the others stay menuitems', async ({ page }) => {
+    const { trigger } = await mountTouch(
+      page,
+      `<ds-menu-item value="a">Item A</ds-menu-item><ds-menu-item value="b" selected>Item B</ds-menu-item>`,
+    )
+    await trigger.click()
+
+    const chosen = page.getByRole('menuitemradio', { name: 'Item B', checked: true })
+    await expect(chosen).toBeVisible()
+    await expect(chosen.locator('ds-icon[name="check"]')).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Item A' })).toBeVisible()
+  })
+
+  test('draws a separator between rows in the drawer, not after the last row nor in the desktop popup', async ({
+    page,
+  }) => {
+    const { menu, trigger } = await mountTouch(page)
+    const lineHeight = (name: string) =>
+      page.getByRole('menuitem', { name }).evaluate(el => getComputedStyle(el, '::after').height)
+    await trigger.click()
+    expect(await lineHeight('Item A')).toBe('2px')
+
+    await page.keyboard.press('Escape')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(menu.locator('ds-popup')).toHaveCount(1)
+    await trigger.click()
+    expect(await lineHeight('Item A')).toBe('0px')
+  })
+})

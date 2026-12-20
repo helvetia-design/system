@@ -34,6 +34,7 @@ export class MenuItem implements DsComponentInterface {
   @Element() el!: HTMLStencilElement
 
   @State() submenuOpen = false
+  @State() hasStart = false
 
   /**
    * PUBLIC PROPERTY API
@@ -46,6 +47,14 @@ export class MenuItem implements DsComponentInterface {
   @Prop({ reflect: true })
   @Type('boolean')
   readonly disabled: boolean = false
+
+  /**
+   * If `true`, the item is the chosen one: a check icon follows the label and the item reports
+   * `aria-checked`. Single choice only; the consumer sets it, the menu does not toggle it.
+   */
+  @Prop({ reflect: true })
+  @Type('boolean')
+  readonly selected: boolean = false
 
   /**
    * Renders the item as a link to this URL.
@@ -87,6 +96,7 @@ export class MenuItem implements DsComponentInterface {
    */
 
   componentDidLoad(): void {
+    this.hasStart = directChildren(this.el, child => child.getAttribute('slot') === 'start').length > 0
     this.wireSubmenu()
   }
 
@@ -149,6 +159,10 @@ export class MenuItem implements DsComponentInterface {
     }
   }
 
+  private handleStartSlotChange = (ev: Event): void => {
+    this.hasStart = (ev.target as HTMLSlotElement).assignedNodes().length > 0
+  }
+
   private handleSubmenuSlotChange = (): void => {
     this.wireSubmenu()
   }
@@ -193,7 +207,12 @@ export class MenuItem implements DsComponentInterface {
     return (
       <Host
         role="none"
-        class={{ 'is-disabled': this.disabled, 'has-submenu': this.hasSubmenu }}
+        class={{
+          'is-disabled': this.disabled,
+          'has-submenu': this.hasSubmenu,
+          'is-selected': this.selected,
+          'has-start': this.hasStart,
+        }}
         onDsWillPresent={this.handleSubmenuPresent}
         onDsWillDismiss={this.handleSubmenuDismiss}
       >
@@ -205,13 +224,14 @@ export class MenuItem implements DsComponentInterface {
           onKeyDown={this.handleKeyDown}
           part="item"
           ref={(el: HTMLElement | undefined) => (this.itemEl = el)}
-          role="menuitem"
+          role={this.selected ? 'menuitemradio' : 'menuitem'}
+          aria-checked={this.selected ? 'true' : undefined}
           tabindex="-1"
           target={this.target}
           type={this.href ? undefined : 'button'}
         >
           <span class="start">
-            <slot name="start" />
+            <slot name="start" onSlotchange={this.handleStartSlotChange} />
           </span>
           <span class="label">
             <slot />
@@ -219,6 +239,7 @@ export class MenuItem implements DsComponentInterface {
           <span class="end">
             <slot name="end" />
             {this.hasSubmenu && <ds-icon name="caret-right" size="sm" aria-hidden="true" />}
+            {this.selected && <ds-icon class="selected-icon" name="check" size="sm" aria-hidden="true" />}
             {/* only new-tab links get an icon: caret-right, which ds-list-item uses for links, marks a submenu here */}
             {this.href && this.target === '_blank' && !this.hasSubmenu && (
               <ds-icon name="link" size="sm" aria-hidden="true" />

@@ -41,6 +41,20 @@ export const Menu = Story({
 })
 Menu.storyName = '🧩 Basic'
 
+export const Selected = Story({
+  args: {},
+  ...withRender(
+    ({ ...args }) => `
+<ds-button icon-right="caret-down" data-menu="menu-selected">Sort</ds-button>
+<ds-menu id="menu-selected" label="Sort by" ${props(args, tag)}>
+  <ds-menu-item value="name">Name</ds-menu-item>
+  <ds-menu-item value="date" selected>Date</ds-menu-item>
+  <ds-menu-item value="size">Size</ds-menu-item>
+</ds-menu>`,
+  ),
+})
+Selected.storyName = '🧩 Selected Item'
+
 export const RichContent = Story({
   args: {},
   ...withRender(

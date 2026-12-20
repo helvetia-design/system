@@ -39,6 +39,21 @@
   overscroll-behavior: contain;
 }
 
+// The touch drawer draws a separator line between rows. The items read these through the
+// slot; outside the drawer they stay unset, so the desktop panel has no lines.
+.list.is-touch {
+  --mod-menu-item-divider-size: var(--ds-menu-item-divider-size);
+  // The pressed fill reaches past the label by the item padding, so the labels line up with the title.
+  // Items without a start icon drop its empty gap, so every label starts at the padding.
+  --mod-menu-item-empty-start-display: none;
+  margin-inline: calc(-1 * var(--ds-menu-item-padding-x));
+}
+
+// Every row already has a line below it, so a slotted ds-divider would draw a second one.
+.list.is-touch ::slotted(ds-divider) {
+  display: none;
+}
+
 // Like ds-select and ds-datepicker, the panel unfolds from the edge next to its trigger.
 // ds-popup publishes that edge as --popup-transform-origin; the timing stays ds-popup's, so its
 // focus and dsDidPresent/dsDidDismiss still land when the motion ends.

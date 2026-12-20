@@ -471,15 +471,16 @@ export class Menu implements DsComponentInterface {
         {this.isTouch ? (
           <ds-drawer
             ref={el => (this.drawerEl = el as HTMLDsDrawerElement)}
-            closable={false}
+            closable
             backdropDismiss
+            heading={name}
             label={name}
             onDsWillPresent={ev => this.relayDrawerEvent(ev, this.dsWillPresent, true)}
             onDsDidPresent={ev => this.relayDrawerEvent(ev, this.dsDidPresent)}
             onDsWillDismiss={ev => this.relayDrawerEvent(ev, this.dsWillDismiss, false)}
             onDsDidDismiss={ev => this.relayDrawerEvent(ev, this.dsDidDismiss)}
           >
-            <div class="list" role="menu" aria-label={name || undefined}>
+            <div class="list is-touch" role="menu" aria-label={name || undefined}>
               <slot />
             </div>
           </ds-drawer>
