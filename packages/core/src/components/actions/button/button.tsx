@@ -350,8 +350,11 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     delete this.inheritAttributes['aria-current']
 
     this.takeAriaExpanded()
-    this.expandedObserver = new MutationObserver(() => this.takeAriaExpanded())
-    this.expandedObserver.observe(this.el, { attributes: true, attributeFilter: ['aria-expanded'] })
+    // no MutationObserver while rendering on the server
+    if (typeof MutationObserver !== 'undefined') {
+      this.expandedObserver = new MutationObserver(() => this.takeAriaExpanded())
+      this.expandedObserver.observe(this.el, { attributes: true, attributeFilter: ['aria-expanded'] })
+    }
 
     this.announcement = this.getAnnouncement()
     this.warnSquareWithoutName()
