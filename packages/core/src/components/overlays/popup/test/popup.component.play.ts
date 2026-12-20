@@ -633,7 +633,7 @@ describeTransitionFailure({
       }
       ;(document.getElementById('popup') as any).trigger = trigger
     }),
-  afterFailure: page => expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'false'),
+  afterFailure: page => expect(page.locator('#trigger button')).toHaveAttribute('aria-expanded', 'false'),
 })
 
 const removeWhilePositioning = async (page: DsPage) => {
