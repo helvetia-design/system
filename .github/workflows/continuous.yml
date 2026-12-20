@@ -223,7 +223,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build @helvetia-design/core, @helvetia-design/react and @helvetia-design/styles
-        run: pnpm exec turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/react --filter=@helvetia-design/styles
+        run: pnpm exec turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/react --filter=@helvetia-design/styles --filter=@helvetia-design/analytics
 
       - name: Install Playwright browsers
         working-directory: apps/integration-react
@@ -268,7 +268,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build @helvetia-design/core, @helvetia-design/angular and @helvetia-design/styles
-        run: pnpm exec turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/angular --filter=@helvetia-design/styles
+        run: pnpm exec turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/angular --filter=@helvetia-design/styles --filter=@helvetia-design/analytics
 
       - name: Install Playwright browsers
         working-directory: apps/integration-angular
@@ -313,7 +313,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build @helvetia-design/core, @helvetia-design/react and @helvetia-design/styles
-        run: pnpm exec turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/react --filter=@helvetia-design/styles
+        run: pnpm exec turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/react --filter=@helvetia-design/styles --filter=@helvetia-design/analytics
 
       - name: Install Playwright browsers
         working-directory: apps/integration-next
@@ -358,7 +358,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build @helvetia-design/core and @helvetia-design/styles
-        run: pnpm exec turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/styles
+        run: pnpm exec turbo run build --filter=@helvetia-design/core --filter=@helvetia-design/styles --filter=@helvetia-design/analytics
 
       - name: Install Playwright browsers
         working-directory: apps/integration-ssr

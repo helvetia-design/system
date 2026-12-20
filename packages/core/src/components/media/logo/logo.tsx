@@ -116,7 +116,7 @@ export class Logo implements DsComponentInterface, DsBreakpointObserver, DsConfi
   /**
    * Accessible label for the logo. Defaults to an `aria-label` set on the host, then to the brand name.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-label' })
   @Type('string')
   readonly a11yLabel?: string
 

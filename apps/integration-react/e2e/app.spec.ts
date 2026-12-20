@@ -160,3 +160,17 @@ test('ds-select does not throw when a sibling select filters out the currently s
   await expect(sport2.getByRole('option', { name: 'Running' })).toHaveCount(0)
   expect(pageErrors).toEqual([])
 })
+
+test('tracked ds-button pushes a record to the Adobe data layer', async ({ page }) => {
+  await page.goto('/')
+
+  await page.getByTestId('button').click()
+
+  const layer = await page.evaluate(() => (window as unknown as { adobeDataLayer: unknown[] }).adobeDataLayer)
+  expect(layer).toEqual([
+    {
+      event: 'ds:click',
+      eventInfo: { component: 'ds-button', trackingId: 'demo-button', path: ['demo-button'] },
+    },
+  ])
+})

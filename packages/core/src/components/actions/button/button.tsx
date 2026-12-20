@@ -77,6 +77,9 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   @State() language: DsLanguage = defaultConfig.language
   @State() announcement = ''
   @State() hasBadge = false
+  // aria-expanded toggles at runtime (menus, accordions), so the host attribute moves to the native button on every change
+  @State() private ariaExpanded = ''
+  private expandedObserver?: MutationObserver
 
   /**
    * PUBLIC PROPERTY API
@@ -246,21 +249,21 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   /**
    * Id of the element the button controls. Maps to `aria-controls`.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-controls' })
   @Type('string')
   readonly a11yControls: string = ''
 
   /**
    * A11y attributes for the native button element. Maps to `aria-current`, e.g. `page` for the current navigation entry.
    */
-  @Prop({ mutable: true })
+  @Prop({ attribute: 'a11y-current', mutable: true })
   @Type('string')
   a11yCurrent: string = ''
 
   /**
    * Tooltip text shown on hover and focus. Also the accessible name when the button has no visible text.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-title' })
   @Type('string')
   readonly a11yTitle: string = ''
 
@@ -274,14 +277,14 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   /**
    * Accessible name of the button. Maps to `aria-label` and replaces the name built from the visible text.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-label' })
   @Type('string')
   readonly a11yLabel: string = ''
 
   /**
    * Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-description' })
   @Type('string')
   readonly a11yDescription: string = ''
 
@@ -294,7 +297,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   /**
    * Type of popup the button opens. Maps to `aria-haspopup`.
    */
-  @Prop({ mutable: true })
+  @Prop({ attribute: 'a11y-haspopup', mutable: true })
   @Type('string')
   a11yHaspopup: string = ''
 
@@ -346,12 +349,31 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     }
     delete this.inheritAttributes['aria-current']
 
+    this.takeAriaExpanded()
+    // no MutationObserver while rendering on the server
+    if (typeof MutationObserver !== 'undefined') {
+      this.expandedObserver = new MutationObserver(() => this.takeAriaExpanded())
+      this.expandedObserver.observe(this.el, { attributes: true, attributeFilter: ['aria-expanded'] })
+    }
+
     this.announcement = this.getAnnouncement()
     this.warnSquareWithoutName()
 
     if (this.el.hasAttribute('ds-popup') && !this.a11yHaspopup) {
       this.a11yHaspopup = 'true'
     }
+  }
+
+  disconnectedCallback() {
+    this.expandedObserver?.disconnect()
+  }
+
+  private takeAriaExpanded() {
+    const value = this.el.getAttribute('aria-expanded')
+    // our own removeAttribute fires the observer again
+    if (value === null) return
+    this.ariaExpanded = value
+    this.el.removeAttribute('aria-expanded')
   }
 
   componentDidRender() {
@@ -534,6 +556,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       'aria-controls': this.a11yControls || this.inheritAttributes['aria-controls'],
       'aria-current': this.a11yCurrent || undefined,
       'aria-haspopup': this.a11yHaspopup || this.inheritAttributes['aria-haspopup'],
+      'aria-expanded': this.ariaExpanded || undefined,
       'aria-describedby': this.a11yDescription ? 'description' : undefined,
     }
 

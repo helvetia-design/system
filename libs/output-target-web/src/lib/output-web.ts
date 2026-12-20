@@ -82,12 +82,16 @@ const saveFile = async (path: string, content: string) => {
   return writeFile(normalize(path), content, 'utf-8')
 }
 
+// Stencil exports `Ds<Class>`, but skips the prefix when the class already starts with Ds
+const exportName = (component: ComponentCompilerMeta) =>
+  component.componentClassName.startsWith('Ds') ? component.componentClassName : `Ds${component.componentClassName}`
+
 const generateDefineAllFile = (components: ComponentCompilerMeta[] = []) => {
   const lines: string[] = []
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
     lines.push(
-      `import { Ds${component.componentClassName}, defineCustomElement as defineDs${component.componentClassName} } from './${component.tagName}'`,
+      `import { ${exportName(component)}, defineCustomElement as define${exportName(component)} } from './${component.tagName}'`,
     )
   }
 
@@ -95,7 +99,7 @@ const generateDefineAllFile = (components: ComponentCompilerMeta[] = []) => {
 
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
-    lines.push(`export { Ds${component.componentClassName}, defineDs${component.componentClassName} }`)
+    lines.push(`export { ${exportName(component)}, define${exportName(component)} }`)
   }
 
   lines.push('')
@@ -103,7 +107,7 @@ const generateDefineAllFile = (components: ComponentCompilerMeta[] = []) => {
   lines.push('export const defineAllComponents = () => {')
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
-    lines.push(`  defineDs${component.componentClassName}()`)
+    lines.push(`  define${exportName(component)}()`)
   }
   lines.push('}')
 
@@ -117,7 +121,7 @@ const generateDefineAllDefinitionFile = (components: ComponentCompilerMeta[] = [
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
     lines.push(
-      `import { Ds${component.componentClassName}, defineCustomElement as defineDs${component.componentClassName} } from './${component.tagName}'`,
+      `import { ${exportName(component)}, defineCustomElement as define${exportName(component)} } from './${component.tagName}'`,
     )
   }
 
@@ -125,7 +129,7 @@ const generateDefineAllDefinitionFile = (components: ComponentCompilerMeta[] = [
 
   for (let index = 0; index < components.length; index++) {
     const component = components[index]
-    lines.push(`export { Ds${component.componentClassName}, defineDs${component.componentClassName} }`)
+    lines.push(`export { ${exportName(component)}, define${exportName(component)} }`)
   }
 
   lines.push('')

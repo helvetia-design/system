@@ -220,7 +220,7 @@ test.describe('component', () => {
 
   test('forwards the aria props to the native button', async ({ page }) => {
     await page.mount(
-      `<ds-brand-button a-1-1y-label="Custom" a-1-1y-controls="panel" a-1-1y-current="page" a-1-1y-haspopup="menu" icon='${SVG}'>Label</ds-brand-button>`,
+      `<ds-brand-button a11y-label="Custom" a11y-controls="panel" a11y-current="page" a11y-haspopup="menu" icon='${SVG}'>Label</ds-brand-button>`,
     )
     const native = page.locator('ds-brand-button button')
 
@@ -258,7 +258,7 @@ test.describe('component', () => {
     await expect.poll(() => warnings.length).toBeGreaterThan(0)
 
     warnings.length = 0
-    await page.mount(`<ds-brand-button a-1-1y-label="Named" icon='${SVG}'></ds-brand-button>`)
+    await page.mount(`<ds-brand-button a11y-label="Named" icon='${SVG}'></ds-brand-button>`)
     await page.waitForChanges()
     expect(warnings).toEqual([])
   })
@@ -290,7 +290,7 @@ test.describe('component', () => {
   })
 
   test('an empty label takes no space and reappears with text', async ({ page }) => {
-    await page.mount(`<ds-brand-button a-1-1y-label="Named" icon='${SVG}'></ds-brand-button>`)
+    await page.mount(`<ds-brand-button a11y-label="Named" icon='${SVG}'></ds-brand-button>`)
     const label = page.locator('ds-brand-button [part="label"]')
 
     await expect(label).toHaveCSS('display', 'none')

@@ -22,7 +22,7 @@ test.describe('accessible name', () => {
   })
 
   test('should prefer a11yLabel', async ({ page }) => {
-    await page.mount(`<ds-logo a-1-1y-label="Company logo"></ds-logo>`)
+    await page.mount(`<ds-logo a11y-label="Company logo"></ds-logo>`)
 
     await expect(page.locator('ds-logo')).toHaveAccessibleName('Company logo')
   })
@@ -35,7 +35,7 @@ test.describe('accessible name', () => {
   })
 
   test('should prefer a11yLabel over the host aria-label', async ({ page }) => {
-    await page.mount(`<ds-logo aria-label="Back to home" a-1-1y-label="Company logo"></ds-logo>`)
+    await page.mount(`<ds-logo aria-label="Back to home" a11y-label="Company logo"></ds-logo>`)
 
     await expect(page.locator('ds-logo')).toHaveAccessibleName('Company logo')
   })

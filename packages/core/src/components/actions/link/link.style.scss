@@ -44,7 +44,7 @@ a.is-link:not(.ds-button),
   @include typo.local(link, 'link-typo');
 
   @include vars.local(link-underline-width, var(--ds-link-underline-width));
-  @include vars.local(link-underline-offset, var(--ds-link-underline-offset, 0.25rem));
+  @include vars.local(link-underline-offset, var(--ds-link-underline-offset));
 
   @include vars.local(link-radius, var(--ds-alias-radius-base));
 }
