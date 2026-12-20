@@ -14,18 +14,37 @@
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
-    "./css/design-system": "./dist/css/design-system.css",
-    "./css/design-system.min": "./dist/css/design-system.min.css",
-    "./css/design-system.local": "./dist/css/design-system.local.css",
-    "./css/design-system.local.min": "./dist/css/design-system.local.min.css",
-    "./css/utilities": "./dist/css/utilities.css",
-    "./css/utilities.min": "./dist/css/utilities.min.css",
+    "./css/design-system": {
+      "types": "./types/css.d.ts",
+      "default": "./dist/css/design-system.css"
+    },
+    "./css/design-system.min": {
+      "types": "./types/css.d.ts",
+      "default": "./dist/css/design-system.min.css"
+    },
+    "./css/design-system.local": {
+      "types": "./types/css.d.ts",
+      "default": "./dist/css/design-system.local.css"
+    },
+    "./css/design-system.local.min": {
+      "types": "./types/css.d.ts",
+      "default": "./dist/css/design-system.local.min.css"
+    },
+    "./css/utilities": {
+      "types": "./types/css.d.ts",
+      "default": "./dist/css/utilities.css"
+    },
+    "./css/utilities.min": {
+      "types": "./types/css.d.ts",
+      "default": "./dist/css/utilities.min.css"
+    },
     "./scss/design-system": "./dist/scss/design-system.scss",
     "./scss/mixins": "./dist/scss/mixins.scss",
     "./scss/utilities": "./dist/scss/utilities.scss"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "types/"
   ],
   "scripts": {
     "build": "node --import tsx/esm src/build.ts",
