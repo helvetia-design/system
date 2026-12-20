@@ -12,20 +12,31 @@ const COUNTRIES = [
   { name: 'France', value: 65 },
 ]
 
-const CITIES = [
-  { name: 'Zurich', value: 434 },
-  { name: 'Geneva', value: 204 },
-  { name: 'Basel', value: 178 },
-  { name: 'Lausanne', value: 141 },
-  { name: 'Bern', value: 134 },
-  // cspell:disable-next-line
-  { name: 'Winterthur', value: 115 },
-  { name: 'Lucerne', value: 83 },
-  // cspell:disable-next-line
-  { name: 'St. Gallen', value: 76 },
-  // cspell:disable-next-line
-  { name: 'Lugano', value: 62 },
-  { name: 'Biel', value: 55 },
+const PREMIUMS_BY_LINE = [
+  {
+    name: 'Motor',
+    series: [
+      { name: '2019', value: 341 },
+      { name: '2020', value: 305 },
+      { name: '2021', value: 358 },
+    ],
+  },
+  {
+    name: 'Household',
+    series: [
+      { name: '2019', value: 197 },
+      { name: '2020', value: 204 },
+      { name: '2021', value: 219 },
+    ],
+  },
+  {
+    name: 'Liability',
+    series: [
+      { name: '2019', value: 96 },
+      { name: '2020', value: 98 },
+      { name: '2021', value: 104 },
+    ],
+  },
 ]
 
 const QUARTERS = [
@@ -90,18 +101,55 @@ export const Heading = Story({
 Heading.storyName = '🧩 Heading and subheading'
 
 export const LegendRight = Story({
-  args: { legend: true, legendPosition: 'right', legendTitle: 'Country' },
+  args: {
+    ariaLabel: 'Premium income per year in CHF million',
+    data: PREMIUMS_BY_LINE,
+    legend: true,
+    legendPosition: 'right',
+    legendTitle: 'Line of business',
+  },
 })
 LegendRight.storyName = '🧩 Legend right with title'
 
 export const LegendBelow = Story({
   args: {
-    ariaLabel: 'Population of ten cities',
-    data: CITIES,
+    ariaLabel: 'Premium income per year in CHF million',
+    data: PREMIUMS_BY_LINE,
     legend: true,
   },
 })
-LegendBelow.storyName = '🧩 Legend below, ten bars'
+LegendBelow.storyName = '🧩 Legend below'
+
+export const SeriesGrouped = Story({
+  args: {
+    ariaLabel: 'Premium income per year in CHF million',
+    data: PREMIUMS_BY_LINE,
+    legend: true,
+    variant: 'grouped',
+  },
+})
+SeriesGrouped.storyName = '🧩 Series grouped'
+
+export const SeriesStacked = Story({
+  args: {
+    ariaLabel: 'Premium income per year in CHF million',
+    data: PREMIUMS_BY_LINE,
+    legend: true,
+    variant: 'stacked',
+  },
+})
+SeriesStacked.storyName = '🧩 Series stacked'
+
+export const SeriesStackedHorizontal = Story({
+  args: {
+    ariaLabel: 'Premium income per year in CHF million',
+    data: PREMIUMS_BY_LINE,
+    legend: true,
+    variant: 'stacked',
+    orientation: 'horizontal',
+  },
+})
+SeriesStackedHorizontal.storyName = '🧩 Series stacked, horizontal'
 
 export const DataLabels = Story({
   args: { showDataLabel: true },
@@ -116,16 +164,15 @@ export const AxisLabels = Story({
 })
 AxisLabels.storyName = '🧩 Axis labels'
 
-export const GridLines = Story({
-  args: { showGridLines: true },
+export const WithoutGridLines = Story({
+  args: { showGridLines: false },
 })
-GridLines.storyName = '🧩 Grid lines'
+WithoutGridLines.storyName = '🧩 Without grid lines'
 
 export const WithoutAxes = Story({
   args: {
     xAxis: false,
     yAxis: false,
-    legend: true,
   },
 })
 WithoutAxes.storyName = '🧩 Without axes'
@@ -146,21 +193,32 @@ ScaleMax.storyName = '🧩 Scale max'
 
 export const CustomScheme = Story({
   args: {
-    ariaLabel: 'Population by country with a custom scheme',
+    ariaLabel: 'Premium income per year in CHF million with a custom scheme',
+    data: PREMIUMS_BY_LINE,
     legend: true,
     scheme: { domain: ['#00818f', '#8861a9', '#c31622'] },
   },
 })
 CustomScheme.storyName = '🧩 Custom scheme'
 
+export const SchemePreset = Story({
+  args: {
+    ariaLabel: 'Premium income per year in CHF million with the green scheme',
+    data: PREMIUMS_BY_LINE,
+    legend: true,
+    scheme: 'green',
+    showDataLabel: true,
+  },
+})
+SchemePreset.storyName = '🧩 Scheme preset green'
+
 export const CustomColors = Story({
   args: {
     ariaLabel: 'Population by country, USA in a custom color',
-    legend: true,
     customColors: [{ name: 'USA', value: '#c31622' }],
   },
 })
-CustomColors.storyName = '🧩 Custom colors'
+CustomColors.storyName = '🧩 Highlight one bar'
 
 export const ActiveEntries = Story({
   args: { activeEntries: [{ name: 'USA' }] },
@@ -193,7 +251,6 @@ export const LongLabels = Story({
   args: {
     ariaLabel: 'Premium volume per product',
     data: LONG_LABELS,
-    legend: true,
     showDataLabel: true,
     xAxisLabel: 'Product',
     yAxisLabel: 'Premium volume in CHF',

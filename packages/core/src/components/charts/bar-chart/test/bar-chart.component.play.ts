@@ -10,11 +10,35 @@ const ITEMS = [
   { name: 'France', value: 20 },
 ]
 
+const SERIES = [
+  {
+    name: 'Germany',
+    series: [
+      { name: '2020', value: 40 },
+      { name: '2021', value: 60 },
+    ],
+  },
+  {
+    name: 'USA',
+    series: [
+      { name: '2020', value: 100 },
+      { name: '2021', value: 80 },
+    ],
+  },
+  {
+    name: 'France',
+    series: [
+      { name: '2020', value: 20 },
+      { name: '2021', value: 30 },
+    ],
+  },
+]
+
 const mount = (attributes = '', items: unknown = ITEMS, style = '') =>
   `<ds-bar-chart aria-label="Population" view="[600,400]" animations="false" ${attributes} style="${style}" data='${JSON.stringify(items)}'></ds-bar-chart>`
 
-const mountSized = (attributes: string, width: string) =>
-  `<div id="box" style="width: ${width}"><ds-bar-chart aria-label="Population" animations="false" ${attributes} data='${JSON.stringify(ITEMS)}'></ds-bar-chart></div>`
+const mountSized = (attributes: string, width: string, items: unknown = ITEMS) =>
+  `<div id="box" style="width: ${width}"><ds-bar-chart aria-label="Population" animations="false" ${attributes} data='${JSON.stringify(items)}'></ds-bar-chart></div>`
 
 const box = async (chart: DsBarChart, name: string) => (await chart.bar(name).boundingBox())!
 
@@ -171,22 +195,62 @@ test.describe('axes and labels', () => {
     await expect(chart.gridLines).toHaveCount(0)
   })
 
-  test('draws no grid lines by default and keeps the ticks', async ({ page }) => {
+  test('draws one grid line per value tick by default', async ({ page }) => {
     await page.mount(mount(''))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
 
     await expect(chart.yTickTexts.first()).toBeVisible()
-    await expect(chart.gridLines).toHaveCount(0)
+    await expect(chart.gridLines).toHaveCount(await chart.yTickTexts.count())
   })
 
-  test('show-data-label puts the value at the end of each bar', async ({ page }) => {
+  test('show-grid-lines="false" removes the grid lines and keeps the ticks', async ({ page }) => {
+    await page.mount(mount('show-grid-lines="false"'))
+    const plain = new DsBarChart(page.locator('ds-bar-chart'))
+    await expect(plain.yTickTexts.first()).toBeVisible()
+    await expect(plain.gridLines).toHaveCount(0)
+  })
+
+  test('show-data-label puts the value inside the bar at its value end', async ({ page }) => {
     await page.mount(mount('show-data-label'))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
 
     await expect(chart.dataLabels).toHaveText(['40', '100', '20'])
+    await expect(chart.dataLabels.nth(1)).toHaveClass(/is-inside/)
     const label = (await chart.dataLabels.nth(1).boundingBox())!
     const usa = await box(chart, 'USA')
-    expect(label.y + label.height).toBeLessThanOrEqual(usa.y + 1)
+    expect(label.y).toBeGreaterThanOrEqual(usa.y)
+    expect(label.y + label.height).toBeLessThan(usa.y + usa.height / 2)
+    expect(label.x).toBeGreaterThanOrEqual(usa.x)
+    expect(label.x + label.width).toBeLessThanOrEqual(usa.x + usa.width)
+  })
+
+  test('a data label that does not fit its bar sits past the bar end', async ({ page }) => {
+    await page.mount(
+      mount('show-data-label', [
+        { name: 'Large', value: 1000 },
+        { name: 'Small', value: 1 },
+      ]),
+    )
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+
+    await expect(chart.dataLabels.nth(1)).not.toHaveClass(/is-inside/)
+    const label = (await chart.dataLabels.nth(1).boundingBox())!
+    const small = await box(chart, 'Small')
+    expect(label.y + label.height).toBeLessThanOrEqual(small.y + 1)
+  })
+
+  test('a data label inside a bar is white on a dark fill and navy on a light fill', async ({ page }) => {
+    await page.mount(
+      mount(
+        `show-data-label custom-colors='[{"name":"Germany","value":"rgb(250, 224, 82)"},{"name":"USA","value":"rgb(0, 13, 110)"}]'`,
+      ),
+    )
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+
+    await expect(chart.dataLabels.nth(0)).toHaveClass(/is-inside/)
+    await expect(chart.dataLabels.nth(0)).not.toHaveClass(/is-inverted/)
+    await expect(chart.dataLabels.nth(1)).toHaveClass(/is-inverted/)
+    await expect(chart.dataLabels.nth(1)).toHaveCSS('fill', 'rgb(255, 255, 255)')
   })
 
   test('dataLabelFormatting replaces the label and a throwing formatter falls back', async ({ page }) => {
@@ -215,11 +279,43 @@ test.describe('axes and labels', () => {
 })
 
 test.describe('colors and legend', () => {
-  test('bars take the palette colors in order', async ({ page }) => {
+  test('the bars of an item list share the first palette color', async ({ page }) => {
     await page.mount(mount('', ITEMS, '--bar-chart-color-1: rgb(1, 2, 3); --bar-chart-color-2: rgb(4, 5, 6)'))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
     await expect(chart.bar('Germany')).toHaveCSS('fill', 'rgb(1, 2, 3)')
-    await expect(chart.bar('USA')).toHaveCSS('fill', 'rgb(4, 5, 6)')
+    await expect(chart.bar('USA')).toHaveCSS('fill', 'rgb(1, 2, 3)')
+  })
+
+  test('series take the palette colors in order', async ({ page }) => {
+    await page.mount(mount('legend', SERIES, '--bar-chart-color-1: rgb(1, 2, 3); --bar-chart-color-2: rgb(4, 5, 6)'))
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+    await expect(chart.seriesBars('Germany')).toHaveCount(2)
+    await expect(chart.seriesBars('Germany').first()).toHaveCSS('fill', 'rgb(1, 2, 3)')
+    await expect(chart.seriesBars('USA').first()).toHaveCSS('fill', 'rgb(4, 5, 6)')
+  })
+
+  test('a scheme preset name sets the colors of the series', async ({ page }) => {
+    await page.mount(mount('legend scheme="green"', SERIES))
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+    await expect(chart.seriesBars('Germany').first()).toHaveCSS('fill', 'rgb(27, 89, 81)')
+    await expect(chart.seriesBars('USA').first()).toHaveCSS('fill', 'rgb(148, 227, 212)')
+  })
+
+  test('variant grouped puts the bars of a category side by side', async ({ page }) => {
+    await page.mount(mount('legend', SERIES))
+    const grouped = new DsBarChart(page.locator('ds-bar-chart'))
+    const first = (await grouped.seriesBars('Germany').first().boundingBox())!
+    const second = (await grouped.seriesBars('USA').first().boundingBox())!
+    expect(second.x).toBeCloseTo(first.x + first.width, 0)
+  })
+
+  test('variant stacked puts the bars of a category on top of each other', async ({ page }) => {
+    await page.mount(mount('legend variant="stacked"', SERIES))
+    const stacked = new DsBarChart(page.locator('ds-bar-chart'))
+    const bottom = (await stacked.seriesBars('Germany').first().boundingBox())!
+    const above = (await stacked.seriesBars('USA').first().boundingBox())!
+    expect(above.x).toBeCloseTo(bottom.x, 0)
+    expect(above.y + above.height).toBeCloseTo(bottom.y, 0)
   })
 
   test('scheme replaces the palette and custom-colors wins for its bar', async ({ page }) => {
@@ -231,8 +327,8 @@ test.describe('colors and legend', () => {
     await expect(themed.bar('USA')).toHaveCSS('fill', 'rgb(200, 0, 0)')
   })
 
-  test('legend lists one entry per bar with a square swatch and its title', async ({ page }) => {
-    await page.mount(mount('legend legend-title="Country"'))
+  test('legend lists one entry per series with a round swatch and its title', async ({ page }) => {
+    await page.mount(mount('legend legend-title="Country"', SERIES))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
 
     await expect(chart.legendItems).toHaveText(['Germany', 'USA', 'France'])
@@ -240,10 +336,24 @@ test.describe('colors and legend', () => {
     await expect(chart.figure).toHaveClass(/is-legend-below/)
     const swatch = (await chart.swatches.first().boundingBox())!
     expect(swatch.width).toBeCloseTo(swatch.height, 0)
+    const [first, second] = [
+      (await chart.legendItems.nth(0).boundingBox())!,
+      (await chart.legendItems.nth(1).boundingBox())!,
+    ]
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height)
+    await expect(chart.legend).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  })
+
+  test('an item list has one series and shows no legend', async ({ page }) => {
+    await page.mount(mount('legend'))
+    const chart = new DsBarChart(page.locator('ds-bar-chart'))
+
+    await expect(chart.bars).toHaveCount(3)
+    await expect(chart.legendItems).toHaveCount(0)
   })
 
   test('legend-position right puts the legend beside the plot', async ({ page }) => {
-    await page.mount(mountSized('legend legend-position="right"', '800px'))
+    await page.mount(mountSized('legend legend-position="right"', '800px', SERIES))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
 
     const plot = (await chart.plot.boundingBox())!
@@ -252,7 +362,7 @@ test.describe('colors and legend', () => {
   })
 
   test('legend hover and focus emit dsActivate and dsDeactivate, a click emits dsSelect', async ({ page }) => {
-    await page.mount(mount('legend'))
+    await page.mount(mount('legend', SERIES))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
     const activate = await chart.el.spyOnEvent('dsActivate')
     const deactivate = await chart.el.spyOnEvent('dsDeactivate')
@@ -260,8 +370,8 @@ test.describe('colors and legend', () => {
 
     await chart.legendItem('USA').hover()
     await expect(activate).toHaveReceivedEventDetail({ value: { name: 'USA' }, entries: [{ name: 'USA' }] })
-    await expect(chart.bar('USA')).toHaveClass(/is-active/)
-    await expect(chart.bar('Germany')).toHaveClass(/is-inactive/)
+    await expect(chart.seriesBars('USA').first()).toHaveClass(/is-active/)
+    await expect(chart.seriesBars('Germany').first()).toHaveClass(/is-inactive/)
 
     await page.mouse.move(0, 0)
     await expect(deactivate).toHaveReceivedEventDetail({ value: { name: 'USA' }, entries: [] })
@@ -271,15 +381,15 @@ test.describe('colors and legend', () => {
   })
 
   test('a bar from activeEntries stays active when the pointer leaves its legend entry', async ({ page }) => {
-    await page.mount(mount(`legend active-entries='[{"name":"USA"}]'`))
+    await page.mount(mount(`legend active-entries='[{"name":"USA"}]'`, SERIES))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
-    await expect(chart.bar('USA')).toHaveClass(/is-active/)
+    await expect(chart.seriesBars('USA').first()).toHaveClass(/is-active/)
 
     await chart.legendItem('USA').hover()
     await page.mouse.move(0, 0)
 
-    await expect(chart.bar('USA')).toHaveClass(/is-active/)
-    await expect(chart.bar('Germany')).toHaveClass(/is-inactive/)
+    await expect(chart.seriesBars('USA').first()).toHaveClass(/is-active/)
+    await expect(chart.seriesBars('Germany').first()).toHaveClass(/is-inactive/)
   })
 
   test('active-entries marks bars active and the rest inactive', async ({ page }) => {
@@ -442,15 +552,15 @@ test.describe('touch', () => {
     await expect(chart.tooltip).toBeHidden()
   })
 
-  test('a tap on a legend entry highlights its bar and selects it', { tag: '@touch' }, async ({ page }) => {
-    await page.mount(mount('legend'))
+  test('a tap on a legend entry highlights its series and selects it', { tag: '@touch' }, async ({ page }) => {
+    await page.mount(mount('legend', SERIES))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
     const select = await chart.el.spyOnEvent('dsSelect')
 
     await chart.legendItem('France').tap()
 
     await expect(select).toHaveReceivedEventDetail({ source: 'legend', name: 'France' })
-    await expect(chart.bar('USA')).toHaveClass(/is-inactive/)
+    await expect(chart.seriesBars('USA').first()).toHaveClass(/is-inactive/)
   })
 })
 
@@ -590,12 +700,12 @@ test.describe('size', () => {
     await expect.poll(async () => (await fluid.plot.boundingBox())!.height).toBeCloseTo(300, 0)
   })
 
-  test('the bars fill their band by default', async ({ page }) => {
-    await page.mount(mount('', ITEMS, '--bar-chart-bar-gap: 8px'))
+  test('the bars take two thirds of their band by default', async ({ page }) => {
+    await page.mount(mount('', ITEMS, '--bar-chart-bar-max-size: 1000px'))
     const chart = new DsBarChart(page.locator('ds-bar-chart'))
     const germany = await box(chart, 'Germany')
     const usa = await box(chart, 'USA')
-    expect(usa.x - (germany.x + germany.width)).toBeCloseTo(8, 0)
+    expect(usa.x - (germany.x + germany.width)).toBeCloseTo(germany.width / 2, 0)
   })
 
   test('caps the bar thickness at --bar-chart-bar-max-size', async ({ page }) => {
@@ -604,8 +714,8 @@ test.describe('size', () => {
     expect((await box(capped, 'USA')).width).toBeCloseTo(30, 0)
   })
 
-  test('takes the gap between bars from --bar-chart-bar-gap, including zero', async ({ page }) => {
-    await page.mount(mount('', ITEMS, '--bar-chart-bar-max-size: 1000px; --bar-chart-bar-gap: 0px'))
+  test('takes the share of the band from --bar-chart-bar-ratio, including the whole band', async ({ page }) => {
+    await page.mount(mount('', ITEMS, '--bar-chart-bar-max-size: 1000px; --bar-chart-bar-ratio: 1'))
     const tight = new DsBarChart(page.locator('ds-bar-chart'))
     const germany = await box(tight, 'Germany')
     const usa = await box(tight, 'USA')
@@ -688,13 +798,13 @@ test.describe('dev warnings', () => {
     expect(count('[ds-bar-chart]', 'accessible name')).toBe(1)
   })
 
-  test('a chart without category axis and legend warns that the bars differ by color only', async ({ page }) => {
+  test('a chart with series data and no legend warns that the series differ by color only', async ({ page }) => {
     const count = trackConsole(page)
     await page.mount(`<ds-bar-chart aria-label="Empty"></ds-bar-chart>`)
     await enableChartLogger(page)
     await page.evaluate(
       html => document.body.insertAdjacentHTML('beforeend', html),
-      mount('x-axis="false"').replace('aria-label="Population"', 'aria-label="Population" id="late"'),
+      mount('', SERIES).replace('aria-label="Population"', 'aria-label="Population" id="late"'),
     )
     await expect(page.locator('#late')).toBeAttached()
 

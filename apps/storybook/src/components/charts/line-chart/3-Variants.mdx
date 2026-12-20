@@ -138,4 +138,12 @@ The default palette has eight colors. Each series also gets a marker shape and a
 
 <CanvasWithCodePen of={LineChartStories.CustomScheme} sourceState="shown" />
 
+{/* ------------------------------------------------------ */}
+
+<StoryHeading of={LineChartStories.SchemePreset}></StoryHeading>
+
+`scheme` also takes a preset name: `green`, `purple`, `yellow` or `red`. The presets contain light colors that stay below 3:1 contrast against a white surface (WCAG 1.4.11). Pair a preset with the legend, the marker shapes and the data table. An unknown name keeps the default palette.
+
+<CanvasWithCodePen of={LineChartStories.SchemePreset} sourceState="shown" />
+
 <Footer />

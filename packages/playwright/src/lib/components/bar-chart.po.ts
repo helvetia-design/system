@@ -13,11 +13,16 @@ export class DsBarChart extends DsChart {
     this.bars = el.locator('path.ds-bar-chart__bar')
     this.dataLabels = el.locator('.ds-bar-chart__data-label')
     this.hitAreas = el.locator('.ds-bar-chart__hit')
-    this.swatches = el.locator('.ds-bar-chart__swatch-box')
+    this.swatches = el.locator('.ds-bar-chart__swatch-dot')
   }
 
   bar(name: string): Locator {
     return this.el.locator(`path.ds-bar-chart__bar[data-name="${name}"]`)
+  }
+
+  /** The bars of one series, for a chart with series data. */
+  seriesBars(series: string): Locator {
+    return this.el.locator(`path.ds-bar-chart__bar[data-series="${series}"]`)
   }
 
   /** The grid cell of a bar, the element that takes keyboard focus. */

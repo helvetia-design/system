@@ -3,6 +3,9 @@ import { I18n } from '../../../interfaces'
 export interface I18nChart {
   lineChartFallbackName: string
   barChartFallbackName: string
+  areaChartFallbackName: string
+  areaSummary: string
+  areaSummaryOne: string
   barSummary: string
   barSummaryOne: string
   barKeyboardHint: string
@@ -18,6 +21,10 @@ export interface I18nChart {
   dataTable: string
   noValue: string
   noData: string
+  /** The x range sentence of the summary templates, exactly as they contain it. */
+  xRange: string
+  /** Replaces `xRange` when the chart has a single x value. */
+  xPoint: string
   range: string
   timeRange: string
   rangeStart: string
@@ -30,6 +37,9 @@ export const i18nChart: I18n<I18nChart> = {
   en: {
     lineChartFallbackName: 'Line chart',
     barChartFallbackName: 'Bar chart',
+    areaChartFallbackName: 'Area chart',
+    areaSummary: 'Area chart with {count} series. {xAxis} from {xMin} to {xMax}. {yAxis} from {yMin} to {yMax}.',
+    areaSummaryOne: 'Area chart with {count} series. {xAxis} from {xMin} to {xMax}. {yAxis} from {yMin} to {yMax}.',
     barSummary: '{count} bars. {valueAxis} from {min} to {max}.',
     barSummaryOne: '{count} bar. {valueAxis} from {min} to {max}.',
     barKeyboardHint: 'Use arrow keys to move between bars. Press Enter to select.',
@@ -45,6 +55,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Data table',
     noValue: 'No value',
     noData: 'No data',
+    xRange: '{xAxis} from {xMin} to {xMax}.',
+    xPoint: '{xAxis} at {xMin}.',
     range: 'range {min} to {max}',
     timeRange: 'Time range',
     rangeStart: 'Range start',
@@ -55,6 +67,9 @@ export const i18nChart: I18n<I18nChart> = {
   de: {
     lineChartFallbackName: 'Liniendiagramm',
     barChartFallbackName: 'Balkendiagramm',
+    areaChartFallbackName: 'Flächendiagramm',
+    areaSummary: 'Flächendiagramm mit {count} Reihen. {xAxis} von {xMin} bis {xMax}. {yAxis} von {yMin} bis {yMax}.',
+    areaSummaryOne: 'Flächendiagramm mit {count} Reihe. {xAxis} von {xMin} bis {xMax}. {yAxis} von {yMin} bis {yMax}.',
     barSummary: '{count} Balken. {valueAxis} von {min} bis {max}.',
     barSummaryOne: '{count} Balken. {valueAxis} von {min} bis {max}.',
     barKeyboardHint: 'Mit den Pfeiltasten zwischen den Balken wechseln. Mit Enter auswählen.',
@@ -70,6 +85,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Datentabelle',
     noValue: 'Kein Wert',
     noData: 'Keine Daten',
+    xRange: '{xAxis} von {xMin} bis {xMax}.',
+    xPoint: '{xAxis} bei {xMin}.',
     range: 'Bereich {min} bis {max}',
     timeRange: 'Zeitraum',
     rangeStart: 'Beginn des Zeitraums',
@@ -80,6 +97,9 @@ export const i18nChart: I18n<I18nChart> = {
   fr: {
     lineChartFallbackName: 'Graphique linéaire',
     barChartFallbackName: 'Graphique à barres',
+    areaChartFallbackName: 'Graphique en aires',
+    areaSummary: 'Graphique en aires avec {count} séries. {xAxis} de {xMin} à {xMax}. {yAxis} de {yMin} à {yMax}.',
+    areaSummaryOne: 'Graphique en aires avec {count} série. {xAxis} de {xMin} à {xMax}. {yAxis} de {yMin} à {yMax}.',
     barSummary: '{count} barres. {valueAxis} de {min} à {max}.',
     barSummaryOne: '{count} barre. {valueAxis} de {min} à {max}.',
     barKeyboardHint: 'Utilisez les flèches pour passer d’une barre à l’autre. Entrée pour sélectionner.',
@@ -96,6 +116,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tableau de données',
     noValue: 'Aucune valeur',
     noData: 'Aucune donnée',
+    xRange: '{xAxis} de {xMin} à {xMax}.',
+    xPoint: '{xAxis} : {xMin}.',
     range: 'plage de {min} à {max}',
     timeRange: 'Période',
     rangeStart: 'Début de la période',
@@ -106,6 +128,9 @@ export const i18nChart: I18n<I18nChart> = {
   it: {
     lineChartFallbackName: 'Grafico a linee',
     barChartFallbackName: 'Grafico a barre',
+    areaChartFallbackName: 'Grafico ad area',
+    areaSummary: 'Grafico ad area con {count} serie. {xAxis} da {xMin} a {xMax}. {yAxis} da {yMin} a {yMax}.',
+    areaSummaryOne: 'Grafico ad area con {count} serie. {xAxis} da {xMin} a {xMax}. {yAxis} da {yMin} a {yMax}.',
     barSummary: '{count} barre. {valueAxis} da {min} a {max}.',
     barSummaryOne: '{count} barra. {valueAxis} da {min} a {max}.',
     barKeyboardHint: 'Usa le frecce per spostarti tra le barre. Premi Invio per selezionare.',
@@ -121,6 +146,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tabella dei dati',
     noValue: 'Nessun valore',
     noData: 'Nessun dato',
+    xRange: '{xAxis} da {xMin} a {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'intervallo da {min} a {max}',
     timeRange: 'Periodo',
     rangeStart: 'Inizio del periodo',
@@ -131,6 +158,9 @@ export const i18nChart: I18n<I18nChart> = {
   nl: {
     lineChartFallbackName: 'Lijndiagram',
     barChartFallbackName: 'Staafdiagram',
+    areaChartFallbackName: 'Vlakdiagram',
+    areaSummary: 'Vlakdiagram met {count} reeksen. {xAxis} van {xMin} tot {xMax}. {yAxis} van {yMin} tot {yMax}.',
+    areaSummaryOne: 'Vlakdiagram met {count} reeks. {xAxis} van {xMin} tot {xMax}. {yAxis} van {yMin} tot {yMax}.',
     barSummary: '{count} staven. {valueAxis} van {min} tot {max}.',
     barSummaryOne: '{count} staaf. {valueAxis} van {min} tot {max}.',
     barKeyboardHint: 'Gebruik de pijltoetsen om tussen staven te wisselen. Druk op Enter om te selecteren.',
@@ -147,6 +177,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Gegevenstabel',
     noValue: 'Geen waarde',
     noData: 'Geen gegevens',
+    xRange: '{xAxis} van {xMin} tot {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'bereik {min} tot {max}',
     timeRange: 'Periode',
     rangeStart: 'Begin van de periode',
@@ -157,6 +189,9 @@ export const i18nChart: I18n<I18nChart> = {
   es: {
     lineChartFallbackName: 'Gráfico de líneas',
     barChartFallbackName: 'Gráfico de barras',
+    areaChartFallbackName: 'Gráfico de áreas',
+    areaSummary: 'Gráfico de áreas con {count} series. {xAxis} de {xMin} a {xMax}. {yAxis} de {yMin} a {yMax}.',
+    areaSummaryOne: 'Gráfico de áreas con {count} serie. {xAxis} de {xMin} a {xMax}. {yAxis} de {yMin} a {yMax}.',
     barSummary: '{count} barras. {valueAxis} de {min} a {max}.',
     barSummaryOne: '{count} barra. {valueAxis} de {min} a {max}.',
     barKeyboardHint: 'Use las flechas para moverse entre barras. Pulse Intro para seleccionar.',
@@ -172,6 +207,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tabla de datos',
     noValue: 'Sin valor',
     noData: 'Sin datos',
+    xRange: '{xAxis} de {xMin} a {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'rango de {min} a {max}',
     timeRange: 'Periodo',
     rangeStart: 'Inicio del periodo',
@@ -182,6 +219,10 @@ export const i18nChart: I18n<I18nChart> = {
   pl: {
     lineChartFallbackName: 'Wykres liniowy',
     barChartFallbackName: 'Wykres słupkowy',
+    areaChartFallbackName: 'Wykres warstwowy',
+    areaSummary: 'Wykres warstwowy, liczba serii: {count}. {xAxis} od {xMin} do {xMax}. {yAxis} od {yMin} do {yMax}.',
+    areaSummaryOne:
+      'Wykres warstwowy, liczba serii: {count}. {xAxis} od {xMin} do {xMax}. {yAxis} od {yMin} do {yMax}.',
     barSummary: 'Liczba słupków: {count}. {valueAxis} od {min} do {max}.',
     barSummaryOne: 'Liczba słupków: {count}. {valueAxis} od {min} do {max}.',
     barKeyboardHint: 'Użyj strzałek, aby przechodzić między słupkami. Naciśnij Enter, aby wybrać.',
@@ -197,6 +238,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tabela danych',
     noValue: 'Brak wartości',
     noData: 'Brak danych',
+    xRange: '{xAxis} od {xMin} do {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'zakres od {min} do {max}',
     timeRange: 'Zakres czasu',
     rangeStart: 'Początek zakresu',
@@ -207,6 +250,9 @@ export const i18nChart: I18n<I18nChart> = {
   pt: {
     lineChartFallbackName: 'Gráfico de linhas',
     barChartFallbackName: 'Gráfico de barras',
+    areaChartFallbackName: 'Gráfico de áreas',
+    areaSummary: 'Gráfico de áreas com {count} séries. {xAxis} de {xMin} a {xMax}. {yAxis} de {yMin} a {yMax}.',
+    areaSummaryOne: 'Gráfico de áreas com {count} série. {xAxis} de {xMin} a {xMax}. {yAxis} de {yMin} a {yMax}.',
     barSummary: '{count} barras. {valueAxis} de {min} a {max}.',
     barSummaryOne: '{count} barra. {valueAxis} de {min} a {max}.',
     barKeyboardHint: 'Use as setas para mover entre barras. Prima Enter para selecionar.',
@@ -222,6 +268,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Tabela de dados',
     noValue: 'Sem valor',
     noData: 'Sem dados',
+    xRange: '{xAxis} de {xMin} a {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'intervalo de {min} a {max}',
     timeRange: 'Período',
     rangeStart: 'Início do período',
@@ -232,6 +280,9 @@ export const i18nChart: I18n<I18nChart> = {
   sv: {
     lineChartFallbackName: 'Linjediagram',
     barChartFallbackName: 'Stapeldiagram',
+    areaChartFallbackName: 'Ytdiagram',
+    areaSummary: 'Ytdiagram med {count} serier. {xAxis} från {xMin} till {xMax}. {yAxis} från {yMin} till {yMax}.',
+    areaSummaryOne: 'Ytdiagram med {count} serie. {xAxis} från {xMin} till {xMax}. {yAxis} från {yMin} till {yMax}.',
     barSummary: '{count} staplar. {valueAxis} från {min} till {max}.',
     barSummaryOne: '{count} stapel. {valueAxis} från {min} till {max}.',
     barKeyboardHint: 'Använd piltangenterna för att flytta mellan staplar. Tryck på Retur för att välja.',
@@ -247,6 +298,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Datatabell',
     noValue: 'Inget värde',
     noData: 'Inga data',
+    xRange: '{xAxis} från {xMin} till {xMax}.',
+    xPoint: '{xAxis}: {xMin}.',
     range: 'intervall {min} till {max}',
     timeRange: 'Tidsperiod',
     rangeStart: 'Periodens början',
@@ -257,6 +310,9 @@ export const i18nChart: I18n<I18nChart> = {
   fi: {
     lineChartFallbackName: 'Viivakaavio',
     barChartFallbackName: 'Pylväskaavio',
+    areaChartFallbackName: 'Aluekaavio',
+    areaSummary: 'Aluekaavio, {count} sarjaa. {xAxis} {xMin}–{xMax}. {yAxis} {yMin}–{yMax}.',
+    areaSummaryOne: 'Aluekaavio, {count} sarja. {xAxis} {xMin}–{xMax}. {yAxis} {yMin}–{yMax}.',
     barSummary: '{count} pylvästä. {valueAxis} {min}–{max}.',
     barSummaryOne: '{count} pylväs. {valueAxis} {min}–{max}.',
     barKeyboardHint: 'Siirry pylväiden välillä nuolinäppäimillä. Valitse painamalla Enteriä.',
@@ -272,6 +328,8 @@ export const i18nChart: I18n<I18nChart> = {
     dataTable: 'Datataulukko',
     noValue: 'Ei arvoa',
     noData: 'Ei tietoja',
+    xRange: '{xAxis} {xMin}–{xMax}.',
+    xPoint: '{xAxis} {xMin}.',
     range: 'vaihteluväli {min}–{max}',
     timeRange: 'Aikaväli',
     rangeStart: 'Aikavälin alku',
@@ -294,3 +352,7 @@ export const getSummaryTemplate = (language: keyof typeof i18nChart, count: numb
 /** The summary text for a number of bars, using the plural rules of the language. */
 export const getBarSummaryTemplate = (language: keyof typeof i18nChart, count: number): string =>
   pickPlural(language, count, i18nChart[language].barSummaryOne, i18nChart[language].barSummary)
+
+/** The summary text of an area chart for a number of series, using the plural rules of the language. */
+export const getAreaSummaryTemplate = (language: keyof typeof i18nChart, count: number): string =>
+  pickPlural(language, count, i18nChart[language].areaSummaryOne, i18nChart[language].areaSummary)

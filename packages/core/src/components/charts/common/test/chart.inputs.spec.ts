@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { CHART_SCHEME_PRESETS } from '../chart.colors'
 import { parseActiveEntries, parseCustomColors, parseScheme, parseView, warnDuplicateNames } from '../chart.inputs'
 
 describe('chart input parsers', () => {
@@ -8,6 +9,8 @@ describe('chart input parsers', () => {
     expect(parseView('[400,300]', warn)).toEqual([400, 300])
     expect(parseScheme({ domain: ['#fff'] }, warn)).toEqual({ domain: ['#fff'] })
     expect(parseScheme('{"domain":["#fff"]}', warn)).toEqual({ domain: ['#fff'] })
+    expect(parseScheme('green', warn)).toBe(CHART_SCHEME_PRESETS.green)
+    expect(parseScheme(' red ', warn)).toBe(CHART_SCHEME_PRESETS.red)
     expect(parseCustomColors([{ name: 'A', value: 'red' }], warn)).toEqual([{ name: 'A', value: 'red' }])
     expect(parseCustomColors('[{"name":"A","value":"red"}]', warn)).toEqual([{ name: 'A', value: 'red' }])
     expect(parseActiveEntries([{ name: 'A' }], warn)).toEqual([{ name: 'A' }])

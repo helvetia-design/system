@@ -1,0 +1,199 @@
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../reset';
+@use '../../../vars' as vars;
+@use '../common/chart.mixin' as chart;
+
+/**
+ * Variables
+ * --------------------------------
+ * @prop --area-chart-height: Height of the chart when no fixed `view` is set.
+ * @prop --area-chart-color-1: First categorical series color.
+ * @prop --area-chart-color-2: Second categorical series color.
+ * @prop --area-chart-color-3: Third categorical series color.
+ * @prop --area-chart-color-4: Fourth categorical series color.
+ * @prop --area-chart-color-5: Fifth categorical series color.
+ * @prop --area-chart-color-6: Sixth categorical series color.
+ * @prop --area-chart-color-7: Seventh categorical series color.
+ * @prop --area-chart-color-8: Eighth categorical series color.
+ * @prop --area-chart-line-width: Stroke width of the outline around a highlighted area in forced colors mode.
+ * @prop --area-chart-area-opacity: Fill opacity of the series areas. Opaque by default.
+ * @prop --area-chart-active-line-width: Width of the outline around a highlighted area.
+ * @prop --area-chart-inactive-opacity: Factor on the area opacity of series that are not highlighted while another one is.
+ * @prop --area-chart-marker-size: Size of the hover markers.
+ * @prop --area-chart-guide-line-width: Stroke width of the crosshair, reference lines and timeline.
+ * @prop --area-chart-grid-line-color: Color of the grid lines.
+ * @prop --area-chart-grid-line-width: Width of the grid lines.
+ * @prop --area-chart-axis-line-color: Color of the two axis lines.
+ * @prop --area-chart-axis-line-width: Width of the two axis lines.
+ * @prop --area-chart-tick-font-family: Font family of the tick labels.
+ * @prop --area-chart-tick-font-size: Font size of the tick labels.
+ * @prop --area-chart-tick-font-weight: Font weight of the tick labels.
+ * @prop --area-chart-tick-line-height: Line height of the tick labels.
+ * @prop --area-chart-tick-letter-spacing: Letter spacing of the tick labels.
+ * @prop --area-chart-tick-text-decoration: Text decoration of the tick labels.
+ * @prop --area-chart-tick-text-transform: Text transform of the tick labels.
+ * @prop --area-chart-tick-color: Color of the tick labels.
+ * @prop --area-chart-axis-label-font-family: Font family of the axis labels.
+ * @prop --area-chart-axis-label-font-size: Font size of the axis labels.
+ * @prop --area-chart-axis-label-font-weight: Font weight of the axis labels.
+ * @prop --area-chart-axis-label-line-height: Line height of the axis labels.
+ * @prop --area-chart-axis-label-letter-spacing: Letter spacing of the axis labels.
+ * @prop --area-chart-axis-label-text-decoration: Text decoration of the axis labels.
+ * @prop --area-chart-axis-label-text-transform: Text transform of the axis labels.
+ * @prop --area-chart-axis-label-color: Color of the axis labels.
+ * @prop --area-chart-legend-font-family: Font family of the legend box, the chart buttons and the data table. Entries and title use the item and title props.
+ * @prop --area-chart-legend-font-size: Font size of the legend box, the chart buttons and the data table.
+ * @prop --area-chart-legend-font-weight: Font weight of the legend box, the chart buttons and the data table.
+ * @prop --area-chart-legend-line-height: Line height of the legend box, the chart buttons and the data table.
+ * @prop --area-chart-legend-letter-spacing: Letter spacing of the legend box, the chart buttons and the data table.
+ * @prop --area-chart-legend-text-decoration: Text decoration of the legend box, the chart buttons and the data table.
+ * @prop --area-chart-legend-text-transform: Text transform of the legend box, the chart buttons and the data table.
+ * @prop --area-chart-legend-color: Color of the legend text.
+ * @prop --area-chart-legend-gap: Gap between the legend title and entries, and inside one entry.
+ * @prop --area-chart-legend-row-gap: Gap between legend entries.
+ * @prop --area-chart-legend-title-font-family: Font family of the legend title.
+ * @prop --area-chart-legend-title-font-size: Font size of the legend title.
+ * @prop --area-chart-legend-title-font-weight: Font weight of the legend title.
+ * @prop --area-chart-legend-title-line-height: Line height of the legend title.
+ * @prop --area-chart-legend-title-letter-spacing: Letter spacing of the legend title.
+ * @prop --area-chart-legend-title-text-decoration: Text decoration of the legend title.
+ * @prop --area-chart-legend-title-text-transform: Text transform of the legend title.
+ * @prop --area-chart-legend-item-font-family: Font family of the legend entries.
+ * @prop --area-chart-legend-item-font-size: Font size of the legend entries.
+ * @prop --area-chart-legend-item-font-weight: Font weight of the legend entries.
+ * @prop --area-chart-legend-item-line-height: Line height of the legend entries.
+ * @prop --area-chart-legend-item-letter-spacing: Letter spacing of the legend entries.
+ * @prop --area-chart-legend-item-text-decoration: Text decoration of the legend entries.
+ * @prop --area-chart-legend-item-text-transform: Text transform of the legend entries.
+ * @prop --area-chart-gap: Gap between the plot and the legend, and below the header.
+ * @prop --area-chart-heading-font-family: Font family of the heading.
+ * @prop --area-chart-heading-font-size: Font size of the heading.
+ * @prop --area-chart-heading-font-weight: Font weight of the heading.
+ * @prop --area-chart-heading-line-height: Line height of the heading.
+ * @prop --area-chart-heading-letter-spacing: Letter spacing of the heading.
+ * @prop --area-chart-heading-text-decoration: Text decoration of the heading.
+ * @prop --area-chart-heading-text-transform: Text transform of the heading.
+ * @prop --area-chart-heading-color: Color of the heading.
+ * @prop --area-chart-subheading-font-family: Font family of the subheading.
+ * @prop --area-chart-subheading-font-size: Font size of the subheading.
+ * @prop --area-chart-subheading-font-weight: Font weight of the subheading.
+ * @prop --area-chart-subheading-line-height: Line height of the subheading.
+ * @prop --area-chart-subheading-letter-spacing: Letter spacing of the subheading.
+ * @prop --area-chart-subheading-text-decoration: Text decoration of the subheading.
+ * @prop --area-chart-subheading-text-transform: Text transform of the subheading.
+ * @prop --area-chart-subheading-color: Color of the subheading.
+ * @prop --area-chart-crosshair-color: Color of the crosshair at the hovered x position.
+ * @prop --area-chart-ref-line-color: Color of the reference lines. Their labels use the tick color.
+ * @prop --area-chart-tooltip-bg: Background color of the tooltip.
+ * @prop --area-chart-tooltip-color: Text color of the tooltip.
+ * @prop --area-chart-tooltip-radius: Border radius of the tooltip.
+ * @prop --area-chart-tooltip-shadow: Box shadow of the tooltip.
+ * @prop --area-chart-tooltip-font-family: Font family of the tooltip.
+ * @prop --area-chart-tooltip-font-size: Font size of the tooltip.
+ * @prop --area-chart-tooltip-font-weight: Font weight of the tooltip.
+ * @prop --area-chart-tooltip-line-height: Line height of the tooltip.
+ * @prop --area-chart-tooltip-letter-spacing: Letter spacing of the tooltip.
+ * @prop --area-chart-tooltip-text-decoration: Text decoration of the tooltip.
+ * @prop --area-chart-tooltip-text-transform: Text transform of the tooltip.
+ * @prop --area-chart-tooltip-padding-x: Horizontal padding of the tooltip.
+ * @prop --area-chart-tooltip-padding-y: Vertical padding of the tooltip.
+ * @prop --area-chart-tooltip-offset: Distance between the hovered point and the tooltip.
+ * @prop --area-chart-timeline-height: Height of the timeline brush.
+ * @prop --area-chart-timeline-selection-bg: Fill of the selected range in the timeline.
+ * @prop --area-chart-timeline-selection-border: Border and thumb color of the selected range.
+ * @prop --area-chart-tooltip-title-font-family: Font family of the tooltip title.
+ * @prop --area-chart-tooltip-title-font-size: Font size of the tooltip title.
+ * @prop --area-chart-tooltip-title-font-weight: Font weight of the tooltip title.
+ * @prop --area-chart-tooltip-title-line-height: Line height of the tooltip title.
+ * @prop --area-chart-tooltip-title-letter-spacing: Letter spacing of the tooltip title.
+ * @prop --area-chart-tooltip-title-text-decoration: Text decoration of the tooltip title.
+ * @prop --area-chart-tooltip-title-text-transform: Text transform of the tooltip title.
+ * @prop --area-chart-target-size: Minimum width and height of the legend entries and buttons.
+ * @prop --area-chart-target-size-touch: Minimum height of the legend entries and buttons on touch viewports.
+ * @prop --area-chart-swatch-width: Width of the series swatch in the legend and the tooltip. The area chart draws a dot in a square of the swatch height.
+ * @prop --area-chart-swatch-height: Height of the series swatch in the legend and the tooltip.
+ * @prop --area-chart-button-padding-x: Horizontal padding of the reset and data table buttons.
+ * @prop --area-chart-button-padding-y: Vertical padding of the reset and data table buttons.
+ * @prop --area-chart-button-radius: Border radius of the reset and data table buttons.
+ * @prop --area-chart-button-border-width: Border width of the reset and data table buttons.
+ * @prop --area-chart-button-border-color: Border color of the reset and data table buttons.
+ * @prop --area-chart-table-cell-padding-x: Horizontal padding of the data table cells.
+ * @prop --area-chart-table-cell-padding-y: Vertical padding of the data table cells.
+ * @prop --area-chart-table-references-indent: Inline start indent of the reference line list below the data table.
+ * @prop --area-chart-marker-bg: Fill of the hollow hover markers and color of the ring around each hover marker.
+ * @prop --area-chart-focus: Color of the focus outline on legend entries and buttons and of the focus ring on a data point.
+ */
+
+:host {
+  @include chart.chart-vars(area-chart);
+  @include chart.chart-series-vars(area-chart);
+  @include vars.local(area-chart-area-opacity, var(--ds-chart-area-opacity));
+  @include vars.local(area-chart-active-line-width, var(--ds-chart-axis-line-width));
+}
+
+@include chart.chart-styles(area-chart, var(--_area-chart-marker-bg));
+@include chart.chart-series-styles(area-chart);
+
+$root: '.ds-area-chart';
+
+/**
+ * Areas
+ * --------------------------------
+ */
+
+#{$root}__area {
+  fill: var(--_c);
+  fill-opacity: var(--_area-chart-area-opacity);
+  stroke: none;
+  transition: fill-opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+}
+
+#{$root}__series.is-active #{$root}__area {
+  stroke: var(--_area-chart-tick-color);
+  stroke-width: var(--_area-chart-active-line-width);
+  stroke-linejoin: round;
+}
+
+#{$root}__series.is-inactive #{$root}__area {
+  fill-opacity: calc(var(--_area-chart-area-opacity) * var(--_area-chart-inactive-opacity));
+}
+
+#{$root}__swatch {
+  width: var(--_area-chart-swatch-height);
+}
+
+#{$root}__swatch-dot {
+  fill: var(--_c);
+}
+
+#{$root}__timeline-line {
+  fill: var(--_c);
+  fill-opacity: var(--_area-chart-area-opacity);
+  stroke: none;
+  pointer-events: none;
+}
+
+@include reduced-motion {
+  #{$root}__area {
+    transition: none;
+  }
+}
+
+/**
+ * Forced colors
+ * --------------------------------
+ */
+
+@media (forced-colors: active) {
+  #{$root}__area,
+  #{$root}__timeline-line,
+  #{$root}__swatch-dot {
+    stroke: CanvasText;
+    stroke-width: 1px;
+  }
+
+  #{$root}__series.is-active #{$root}__area {
+    stroke: Highlight;
+    stroke-width: var(--_area-chart-line-width);
+  }
+}

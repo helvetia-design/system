@@ -28347,8 +28347,8 @@
       "Line": {
         "Width": {
           "$type": "dimension",
-          "$value": "{🌐 Global.📏 Dimension.Size.1_5}",
-          "$description": "Stroke width of series lines and markers: 1.5px, as in the Helvetia pattern library chart.",
+          "$value": "{🌐 Global.📏 Dimension.Size.3}",
+          "$description": "Stroke width of series lines: 3px, the 1.5pt line of the Helvetia chart guideline at screen size. Markers use half of it.",
           "$extensions": {
             "com.figma.variableId": "VariableID:737:1285",
             "com.figma.scopes": [
@@ -28396,6 +28396,13 @@
           }
         }
       },
+      "Area": {
+        "Opacity": {
+          "$type": "number",
+          "$value": "{🔗 Alias.🌫️ Opacity.Full}",
+          "$description": "Fill opacity of the series areas in the area chart. Opaque, as in the Helvetia chart guideline, so an area has the color of its legend entry."
+        }
+      },
       "Marker": {
         "Size": {
           "$type": "dimension",
@@ -28426,11 +28433,6 @@
           "$type": "dimension",
           "$value": "{🔗 Alias.🔵 Radius.Base}",
           "$description": "Corner radius at the value end of a bar."
-        },
-        "Gap": {
-          "$type": "dimension",
-          "$value": "{🔗 Alias.↔️ Space.Gap.XS}",
-          "$description": "Gap between two bars."
         }
       },
       "GuideLine": {
@@ -28449,8 +28451,8 @@
       "GridLine": {
         "Color": {
           "$type": "color",
-          "$value": "{🔗 Alias.▭ Border.Color.Grey}",
-          "$description": "Neutral grey, so the grid stays behind the series in every brand. Decorative, so WCAG 1.4.11 does not apply.",
+          "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "$description": "Color of the grid lines and tick marks: the primary color, as in the Helvetia chart guideline. Decorative, so WCAG 1.4.11 does not apply.",
           "$extensions": {
             "com.figma.variableId": "VariableID:737:1292",
             "com.figma.scopes": [
@@ -28466,6 +28468,27 @@
             "com.figma.scopes": [
               "ALL_SCOPES"
             ]
+          }
+        }
+      },
+      "AxisLine": {
+        "Color": {
+          "$type": "color",
+          "$value": "{🔗 Alias.▭ Border.Color.Primary}",
+          "$description": "Color of the two axis lines."
+        },
+        "Width": {
+          "$type": "dimension",
+          "$value": "{🌐 Global.📏 Dimension.Size.2}",
+          "$description": "Stroke width of the two axis lines: twice the grid line width, as in the Helvetia chart guideline."
+        }
+      },
+      "DataLabel": {
+        "Color": {
+          "Inverted": {
+            "$type": "color",
+            "$value": "{🔗 Alias.🔤 Text.Color.White}",
+            "$description": "Text color of a data label inside a bar with a dark fill. On a light fill the label uses the tick text color."
           }
         }
       },
@@ -28587,16 +28610,6 @@
                 "ALL_SCOPES"
               ]
             }
-          },
-          "Background": {
-            "$type": "color",
-            "$value": "{🔗 Alias.🎨 Surface.GreyLighter}",
-            "$extensions": {
-              "com.figma.variableId": "VariableID:737:1323",
-              "com.figma.scopes": [
-                "ALL_SCOPES"
-              ]
-            }
           }
         },
         "Gap": {
@@ -28676,36 +28689,6 @@
                 "ALL_SCOPES"
               ]
             }
-          }
-        },
-        "PaddingX": {
-          "$type": "dimension",
-          "$value": "{🔗 Alias.↔️ Space.Padding.SM}",
-          "$extensions": {
-            "com.figma.variableId": "VariableID:737:1319",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        },
-        "PaddingY": {
-          "$type": "dimension",
-          "$value": "{🔗 Alias.↔️ Space.Padding.XS}",
-          "$extensions": {
-            "com.figma.variableId": "VariableID:737:1320",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          }
-        },
-        "Radius": {
-          "$type": "dimension",
-          "$value": "{🔗 Alias.🔵 Radius.Base}",
-          "$extensions": {
-            "com.figma.variableId": "VariableID:737:1321",
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
           }
         }
       },
@@ -28927,6 +28910,11 @@
               "ALL_SCOPES"
             ]
           }
+        },
+        "SizeTouch": {
+          "$type": "dimension",
+          "$value": "{🔗 Alias.📏 Size.Control.Fixed}",
+          "$description": "Minimum height of legend entries and chart buttons with a coarse pointer, so they fit a thumb (48px)."
         }
       },
       "Swatch": {

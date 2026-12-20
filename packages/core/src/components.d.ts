@@ -11,9 +11,11 @@ import { AccordionListSize } from "./components/structure/accordion-list/accordi
 import { Alert, AlertComponent, AlertContainerSize, AlertType } from "./components/overlays/alert/alert-container.interfaces";
 import { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 import { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
-import { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
 import { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
-import { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartTickFormatter, BarChartTooltipContext } from "./components/charts/bar-chart/bar-chart.interfaces";
+import { AreaChartCurve, AreaChartLegendPosition, AreaChartMarkers, AreaChartScaleType, AreaChartSchemeType, AreaChartSeries } from "./components/charts/area-chart/area-chart.interfaces";
+import { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
+import { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+import { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartSeries, BarChartTickFormatter, BarChartTooltipContext, BarChartVariant } from "./components/charts/bar-chart/bar-chart.interfaces";
 import { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 import { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 import { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
@@ -36,7 +38,6 @@ import { IconColor, IconSize } from "./components/media/icon/icon.interfaces";
 import { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 import { LabelSize } from "./components/forms/label/label.interfaces";
 import { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
-import { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 import { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 import { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
 import { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/indicators/notification/notification.interfaces";
@@ -66,9 +67,11 @@ export { AccordionListSize } from "./components/structure/accordion-list/accordi
 export { Alert, AlertComponent, AlertContainerSize, AlertType } from "./components/overlays/alert/alert-container.interfaces";
 export { AppFooterContainer, AppFooterLanguageChangeDetail } from "./components/structure/app-footer/app-footer.interfaces";
 export { AppNavbarContainer } from "./components/navigation/app-navbar/app-navbar.interfaces";
-export { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
 export { HeadingLevel, HeadingSpace, HeadingTag, HeadingVisualLevel } from "./components/structure/heading/heading.interfaces";
-export { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartTickFormatter, BarChartTooltipContext } from "./components/charts/bar-chart/bar-chart.interfaces";
+export { AreaChartCurve, AreaChartLegendPosition, AreaChartMarkers, AreaChartScaleType, AreaChartSchemeType, AreaChartSeries } from "./components/charts/area-chart/area-chart.interfaces";
+export { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
+export { BadgeColor, BadgeSize } from "./components/indicators/badge/badge.interfaces";
+export { BarChartActivateDetail, BarChartActiveEntry, BarChartColorScheme, BarChartCustomColor, BarChartItem, BarChartLegendPosition, BarChartOrientation, BarChartSelectDetail, BarChartSeries, BarChartTickFormatter, BarChartTooltipContext, BarChartVariant } from "./components/charts/bar-chart/bar-chart.interfaces";
 export { BrandButtonBlurDetail, BrandButtonClickDetail, BrandButtonColor, BrandButtonFocusDetail, BrandButtonNavigateDetail, BrandButtonSize } from "./components/actions/brand-button/brand-button.interfaces";
 export { ButtonBlurDetail, ButtonClickDetail, ButtonColor, ButtonDidRenderDetail, ButtonElementType, ButtonFocusDetail, ButtonGroupAlignment, ButtonGroupDirection, ButtonNavigateDetail, ButtonSize, ButtonTarget } from "./components/actions/button/button.interfaces";
 export { BrandIconColor, BrandIconSize } from "./components/media/brand-icon/brand-icon.interfaces";
@@ -91,7 +94,6 @@ export { IconColor, IconSize } from "./components/media/icon/icon.interfaces";
 export { ItemActionIcon, ItemLabelLevel, ItemLabelSize, ItemSize, ItemVariant } from "./components/structure/list/item/item.interfaces";
 export { LabelSize } from "./components/forms/label/label.interfaces";
 export { LineChartCurve, LineChartLegendPosition, LineChartMarkers, LineChartScaleType, LineChartSchemeType, LineChartSeries } from "./components/charts/line-chart/line-chart.interfaces";
-export { ChartActivateDetail, ChartActiveEntry, ChartColorScheme, ChartCustomColor, ChartPointTooltipContext, ChartReferenceLine, ChartSelectDetail, ChartSeriesTooltipContext, ChartXFormatter, ChartXValue, ChartYFormatter } from "./components/charts/common/chart.interfaces";
 export { LogoBrand, LogoSize } from "./components/media/logo/logo.interfaces";
 export { ModalDismissDetail, ModalPresentDetail } from "./components/overlays/modal/modal.interfaces";
 export { NotificationCloseClickDetail, NotificationColor, NotificationSize } from "./components/indicators/notification/notification.interfaces";
@@ -351,6 +353,216 @@ export namespace Components {
         "toggleSidebar": () => Promise<void>;
     }
     /**
+     * Area chart draws one or more series of values as filled areas on an x/y plot. The areas overlap in data order, so put the largest series first.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface DsAreaChart {
+        /**
+          * Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.
+          * @default []
+         */
+        "activeEntries": ChartActiveEntry[] | string;
+        /**
+          * Reveals the areas with a short animation. Off on the server and under reduced motion.
+          * @default true
+         */
+        "animations": boolean;
+        /**
+          * Fits the y domain to the data instead of including zero. The areas then grow from the plot edge nearer to zero, or from the zero line when the data crosses zero.
+          * @default false
+         */
+        "autoScale": boolean;
+        "configChanged": (state: DsConfigState) => Promise<void>;
+        /**
+          * Curve of the upper area edge. Parameterized d3 curves have no equivalent.
+          * @default 'linear'
+         */
+        "curve": AreaChartCurve;
+        /**
+          * Color per series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+         */
+        "customColors"?: ChartCustomColor[] | string | ((name: string) => string);
+        /**
+          * The data as a list of series, or as a JSON string when set through an attribute. `min` and `max` of a point are ignored.
+          * @default []
+         */
+        "data": AreaChartSeries[] | string;
+        /**
+          * Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.
+          * @default ''
+         */
+        "heading": string;
+        /**
+          * Defines the heading element. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel": HeadingTag;
+        /**
+          * Shows the legend with one entry per series.
+          * @default false
+         */
+        "legend": boolean;
+        /**
+          * Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.
+          * @default 'below'
+         */
+        "legendPosition": AreaChartLegendPosition;
+        /**
+          * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
+         */
+        "legendTitle"?: string;
+        /**
+          * When the point markers show: at the hovered or focused x position (`hover`), or never (`none`). The crosshair shows in both cases. Up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+          * @default 'hover'
+         */
+        "markers": AreaChartMarkers;
+        /**
+          * Maximum length of an x tick label when trimmed.
+          * @default 16
+         */
+        "maxXAxisTickLength": number;
+        /**
+          * Maximum length of a y tick label when trimmed.
+          * @default 16
+         */
+        "maxYAxisTickLength": number;
+        /**
+          * Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.
+         */
+        "referenceLines"?: ChartReferenceLine[] | string;
+        /**
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
+          * @default true
+         */
+        "rotateXAxisTicks": boolean;
+        /**
+          * Rounds the domains to nice values, so an axis ends on a round tick at or above the data maximum. `'y'` rounds only the y axis, `true` rounds both axes and `false` keeps the raw data extent.
+          * @default 'y'
+         */
+        "roundDomains": boolean | 'y';
+        /**
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
+         */
+        "scheme"?: ChartColorScheme | string;
+        /**
+          * How the scheme colors map to the series. `ordinal` picks one color per series, `linear` interpolates across the series and `quantile` groups them.
+          * @default 'ordinal'
+         */
+        "schemeType": AreaChartSchemeType;
+        /**
+          * Returns plain text for the tooltip that lists every series at one x position. Replaces the default content. JS property only.
+         */
+        "seriesTooltipFormatting"?: (context: ChartSeriesTooltipContext) => string;
+        /**
+          * Renders the data table open from the start. The toggle still opens and closes it.
+          * @default false
+         */
+        "showDataTable": boolean;
+        /**
+          * Draws horizontal grid lines at the y axis ticks.
+          * @default true
+         */
+        "showGridLines": boolean;
+        /**
+          * Shows the name of each reference line next to it.
+          * @default true
+         */
+        "showRefLabels": boolean;
+        /**
+          * Subheading below the heading.
+          * @default ''
+         */
+        "subheading": string;
+        /**
+          * Shows a timeline with small areas under the plot to zoom the x range. Hidden for an ordinal x scale.
+          * @default false
+         */
+        "timeline": boolean;
+        /**
+          * Turns the tooltip and the crosshair off.
+          * @default false
+         */
+        "tooltipDisabled": boolean;
+        /**
+          * Returns plain text for the tooltip of a single point. Replaces the default content. JS property only.
+         */
+        "tooltipFormatting"?: (context: ChartPointTooltipContext) => string;
+        /**
+          * Shortens x tick labels to `maxXAxisTickLength` characters.
+          * @default true
+         */
+        "trimXAxisTicks": boolean;
+        /**
+          * Shortens y tick labels to `maxYAxisTickLength` characters.
+          * @default true
+         */
+        "trimYAxisTicks": boolean;
+        /**
+          * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
+         */
+        "view"?: [number, number] | string;
+        /**
+          * Wraps x tick labels onto two lines when they overlap.
+          * @default false
+         */
+        "wrapTicks": boolean;
+        /**
+          * Shows the x axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "xAxis": boolean;
+        /**
+          * Text of the x axis label. Shows when the x axis is shown.
+         */
+        "xAxisLabel"?: string;
+        /**
+          * Formats x tick labels. JS property only.
+         */
+        "xAxisTickFormatting"?: ChartXFormatter;
+        /**
+          * Explicit x ticks as a list or a JSON string.
+         */
+        "xAxisTicks"?: ChartXValue[] | string;
+        /**
+          * Upper bound of the x domain.
+         */
+        "xScaleMax"?: number | string | Date;
+        /**
+          * Lower bound of the x domain.
+         */
+        "xScaleMin"?: number | string | Date;
+        /**
+          * Type of the x scale. `auto` infers it from the values: dates are time, numbers are linear, anything else is ordinal.
+          * @default 'auto'
+         */
+        "xScaleType": AreaChartScaleType;
+        /**
+          * Shows the y axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "yAxis": boolean;
+        /**
+          * Text of the y axis label. Shows when the y axis is shown.
+         */
+        "yAxisLabel"?: string;
+        /**
+          * Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.
+         */
+        "yAxisTickFormatting"?: ChartYFormatter;
+        /**
+          * Explicit y ticks as a list or a JSON string.
+         */
+        "yAxisTicks"?: number[] | string;
+        /**
+          * Upper bound of the y domain.
+         */
+        "yScaleMax"?: number;
+        /**
+          * Lower bound of the y domain.
+         */
+        "yScaleMin"?: number;
+    }
+    /**
      * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
      */
     interface DsBadge {
@@ -389,12 +601,12 @@ export namespace Components {
         "value"?: number | string;
     }
     /**
-     * Bar chart compares the values of categories as bars, upright or lying.
+     * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
      * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
      */
     interface DsBarChart {
         /**
-          * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
+          * Bars to highlight from outside, as a list or a JSON string. With series data the name is a series name, else a category name. Hover and keyboard focus highlight more bars and never drop these.
           * @default []
          */
         "activeEntries": BarChartActiveEntry[] | string;
@@ -405,16 +617,16 @@ export namespace Components {
         "animations": boolean;
         "configChanged": (state: DsConfigState) => Promise<void>;
         /**
-          * Color per bar name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+          * Color per category name or series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A category name wins over a series name, so one bar can stand out. A function is a JS property only.
          */
         "customColors"?: BarChartCustomColor[] | string | ((name: string) => string);
         /**
-          * The data as a list of `{ name, value }` items, or as a JSON string when set through an attribute. Each item is one bar.
+          * The data, or its JSON string when set through an attribute. A list of `{ name, value }` items draws one bar per item. A list of `{ name, series: [{ name, value }] }` draws one bar per series in every category, arranged by `variant`.
           * @default []
          */
-        "data": BarChartItem[] | string;
+        "data": BarChartItem[] | BarChartSeries[] | string;
         /**
-          * Formats the value at the end of each bar. JS property only.
+          * Formats the value label of each bar. JS property only.
          */
         "dataLabelFormatting"?: (value: number) => string;
         /**
@@ -428,7 +640,7 @@ export namespace Components {
          */
         "headingLevel": HeadingTag;
         /**
-          * Shows the legend with one entry per bar.
+          * Shows the legend with one entry per series. A plain item list has no series, so it has no legend.
           * @default false
          */
         "legend": boolean;
@@ -457,7 +669,7 @@ export namespace Components {
          */
         "orientation": BarChartOrientation;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks": boolean;
@@ -471,11 +683,11 @@ export namespace Components {
          */
         "scaleMax"?: number;
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
          */
         "scheme"?: BarChartColorScheme | string;
         /**
-          * Shows the value at the end of each bar.
+          * Shows the value inside each bar, at its value end. A value that does not fit, or that has too little contrast on the bar color, sits past the bar end. In a stack it is left out.
           * @default false
          */
         "showDataLabel": boolean;
@@ -486,7 +698,7 @@ export namespace Components {
         "showDataTable": boolean;
         /**
           * Draws grid lines at the ticks of the value axis. They need that axis to be shown.
-          * @default false
+          * @default true
          */
         "showGridLines": boolean;
         /**
@@ -513,6 +725,11 @@ export namespace Components {
           * @default true
          */
         "trimYAxisTicks": boolean;
+        /**
+          * How the bars of one category are arranged with series data: side by side (`grouped`) or on top of each other (`stacked`). A plain item list ignores it.
+          * @default 'grouped'
+         */
+        "variant": BarChartVariant;
         /**
           * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
          */
@@ -2337,7 +2554,7 @@ export namespace Components {
          */
         "referenceLines"?: ChartReferenceLine[] | string;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks": boolean;
@@ -2347,7 +2564,7 @@ export namespace Components {
          */
         "roundDomains": boolean | 'y';
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table. Markers and dashes stay.
          */
         "scheme"?: ChartColorScheme | string;
         /**
@@ -4515,6 +4732,10 @@ export interface DsAppNavbarCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsAppNavbarElement;
 }
+export interface DsAreaChartCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLDsAreaChartElement;
+}
 export interface DsBarChartCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLDsBarChartElement;
@@ -4769,6 +4990,29 @@ declare global {
         prototype: HTMLDsAppNavbarElement;
         new (): HTMLDsAppNavbarElement;
     };
+    interface HTMLDsAreaChartElementEventMap {
+        "dsSelect": ChartSelectDetail;
+        "dsActivate": ChartActivateDetail;
+        "dsDeactivate": ChartActivateDetail;
+    }
+    /**
+     * Area chart draws one or more series of values as filled areas on an x/y plot. The areas overlap in data order, so put the largest series first.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface HTMLDsAreaChartElement extends Components.DsAreaChart, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLDsAreaChartElementEventMap>(type: K, listener: (this: HTMLDsAreaChartElement, ev: DsAreaChartCustomEvent<HTMLDsAreaChartElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLDsAreaChartElementEventMap>(type: K, listener: (this: HTMLDsAreaChartElement, ev: DsAreaChartCustomEvent<HTMLDsAreaChartElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLDsAreaChartElement: {
+        prototype: HTMLDsAreaChartElement;
+        new (): HTMLDsAreaChartElement;
+    };
     /**
      * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
      */
@@ -4784,7 +5028,7 @@ declare global {
         "dsDeactivate": BarChartActivateDetail;
     }
     /**
-     * Bar chart compares the values of categories as bars, upright or lying.
+     * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
      * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
      */
     interface HTMLDsBarChartElement extends Components.DsBarChart, HTMLStencilElement {
@@ -5997,6 +6241,7 @@ declare global {
         "ds-alert-container": HTMLDsAlertContainerElement;
         "ds-app-footer": HTMLDsAppFooterElement;
         "ds-app-navbar": HTMLDsAppNavbarElement;
+        "ds-area-chart": HTMLDsAreaChartElement;
         "ds-badge": HTMLDsBadgeElement;
         "ds-bar-chart": HTMLDsBarChartElement;
         "ds-brand-button": HTMLDsBrandButtonElement;
@@ -6327,6 +6572,227 @@ declare namespace LocalJSX {
         "open"?: boolean;
     }
     /**
+     * Area chart draws one or more series of values as filled areas on an x/y plot. The areas overlap in data order, so put the largest series first.
+     * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+     */
+    interface DsAreaChart {
+        /**
+          * Series to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more series and never drop these.
+          * @default []
+         */
+        "activeEntries"?: ChartActiveEntry[] | string;
+        /**
+          * Reveals the areas with a short animation. Off on the server and under reduced motion.
+          * @default true
+         */
+        "animations"?: boolean;
+        /**
+          * Fits the y domain to the data instead of including zero. The areas then grow from the plot edge nearer to zero, or from the zero line when the data crosses zero.
+          * @default false
+         */
+        "autoScale"?: boolean;
+        /**
+          * Curve of the upper area edge. Parameterized d3 curves have no equivalent.
+          * @default 'linear'
+         */
+        "curve"?: AreaChartCurve;
+        /**
+          * Color per series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+         */
+        "customColors"?: ChartCustomColor[] | string | ((name: string) => string);
+        /**
+          * The data as a list of series, or as a JSON string when set through an attribute. `min` and `max` of a point are ignored.
+          * @default []
+         */
+        "data"?: AreaChartSeries[] | string;
+        /**
+          * Heading above the chart. It names the chart for assistive technology when there is no `aria-label` or `aria-labelledby`.
+          * @default ''
+         */
+        "heading"?: string;
+        /**
+          * Defines the heading element. Changes the semantics only, never the visual size. Use `span` or `p` for a non-heading.
+          * @default 'h2'
+         */
+        "headingLevel"?: HeadingTag;
+        /**
+          * Shows the legend with one entry per series.
+          * @default false
+         */
+        "legend"?: boolean;
+        /**
+          * Where the legend sits relative to the plot. Below 30rem host width a right legend sits below.
+          * @default 'below'
+         */
+        "legendPosition"?: AreaChartLegendPosition;
+        /**
+          * Visible title of the legend. Without it the title is a translated "Legend". An empty string hides the title.
+         */
+        "legendTitle"?: string;
+        /**
+          * When the point markers show: at the hovered or focused x position (`hover`), or never (`none`). The crosshair shows in both cases. Up to eight series differ by color alone (WCAG 1.4.1), so keep the legend or data table visible.
+          * @default 'hover'
+         */
+        "markers"?: AreaChartMarkers;
+        /**
+          * Maximum length of an x tick label when trimmed.
+          * @default 16
+         */
+        "maxXAxisTickLength"?: number;
+        /**
+          * Maximum length of a y tick label when trimmed.
+          * @default 16
+         */
+        "maxYAxisTickLength"?: number;
+        /**
+          * Emits when a series gets highlighted: pointer hover on one of its points, keyboard focus on a point, or hover or focus on its legend entry.
+         */
+        "onDsActivate"?: (event: DsAreaChartCustomEvent<ChartActivateDetail>) => void;
+        /**
+          * Emits when the highlight of a series ends.
+         */
+        "onDsDeactivate"?: (event: DsAreaChartCustomEvent<ChartActivateDetail>) => void;
+        /**
+          * Emits when a point or a legend entry is selected.
+         */
+        "onDsSelect"?: (event: DsAreaChartCustomEvent<ChartSelectDetail>) => void;
+        /**
+          * Horizontal reference lines as `[{ name, value }]`, or as a JSON string. The y domain extends to cover them.
+         */
+        "referenceLines"?: ChartReferenceLine[] | string;
+        /**
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
+          * @default true
+         */
+        "rotateXAxisTicks"?: boolean;
+        /**
+          * Rounds the domains to nice values, so an axis ends on a round tick at or above the data maximum. `'y'` rounds only the y axis, `true` rounds both axes and `false` keeps the raw data extent.
+          * @default 'y'
+         */
+        "roundDomains"?: boolean | 'y';
+        /**
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
+         */
+        "scheme"?: ChartColorScheme | string;
+        /**
+          * How the scheme colors map to the series. `ordinal` picks one color per series, `linear` interpolates across the series and `quantile` groups them.
+          * @default 'ordinal'
+         */
+        "schemeType"?: AreaChartSchemeType;
+        /**
+          * Returns plain text for the tooltip that lists every series at one x position. Replaces the default content. JS property only.
+         */
+        "seriesTooltipFormatting"?: (context: ChartSeriesTooltipContext) => string;
+        /**
+          * Renders the data table open from the start. The toggle still opens and closes it.
+          * @default false
+         */
+        "showDataTable"?: boolean;
+        /**
+          * Draws horizontal grid lines at the y axis ticks.
+          * @default true
+         */
+        "showGridLines"?: boolean;
+        /**
+          * Shows the name of each reference line next to it.
+          * @default true
+         */
+        "showRefLabels"?: boolean;
+        /**
+          * Subheading below the heading.
+          * @default ''
+         */
+        "subheading"?: string;
+        /**
+          * Shows a timeline with small areas under the plot to zoom the x range. Hidden for an ordinal x scale.
+          * @default false
+         */
+        "timeline"?: boolean;
+        /**
+          * Turns the tooltip and the crosshair off.
+          * @default false
+         */
+        "tooltipDisabled"?: boolean;
+        /**
+          * Returns plain text for the tooltip of a single point. Replaces the default content. JS property only.
+         */
+        "tooltipFormatting"?: (context: ChartPointTooltipContext) => string;
+        /**
+          * Shortens x tick labels to `maxXAxisTickLength` characters.
+          * @default true
+         */
+        "trimXAxisTicks"?: boolean;
+        /**
+          * Shortens y tick labels to `maxYAxisTickLength` characters.
+          * @default true
+         */
+        "trimYAxisTicks"?: boolean;
+        /**
+          * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
+         */
+        "view"?: [number, number] | string;
+        /**
+          * Wraps x tick labels onto two lines when they overlap.
+          * @default false
+         */
+        "wrapTicks"?: boolean;
+        /**
+          * Shows the x axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "xAxis"?: boolean;
+        /**
+          * Text of the x axis label. Shows when the x axis is shown.
+         */
+        "xAxisLabel"?: string;
+        /**
+          * Formats x tick labels. JS property only.
+         */
+        "xAxisTickFormatting"?: ChartXFormatter;
+        /**
+          * Explicit x ticks as a list or a JSON string.
+         */
+        "xAxisTicks"?: ChartXValue[] | string;
+        /**
+          * Upper bound of the x domain.
+         */
+        "xScaleMax"?: number | string | Date;
+        /**
+          * Lower bound of the x domain.
+         */
+        "xScaleMin"?: number | string | Date;
+        /**
+          * Type of the x scale. `auto` infers it from the values: dates are time, numbers are linear, anything else is ordinal.
+          * @default 'auto'
+         */
+        "xScaleType"?: AreaChartScaleType;
+        /**
+          * Shows the y axis with ticks. Set `false` to hide it.
+          * @default true
+         */
+        "yAxis"?: boolean;
+        /**
+          * Text of the y axis label. Shows when the y axis is shown.
+         */
+        "yAxisLabel"?: string;
+        /**
+          * Formats y tick labels. It shapes the axis ticks only: point names, tooltip and data table use the tooltip value format. JS property only.
+         */
+        "yAxisTickFormatting"?: ChartYFormatter;
+        /**
+          * Explicit y ticks as a list or a JSON string.
+         */
+        "yAxisTicks"?: number[] | string;
+        /**
+          * Upper bound of the y domain.
+         */
+        "yScaleMax"?: number;
+        /**
+          * Lower bound of the y domain.
+         */
+        "yScaleMin"?: number;
+    }
+    /**
      * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
      */
     interface DsBadge {
@@ -6364,12 +6830,12 @@ declare namespace LocalJSX {
         "value"?: number | string;
     }
     /**
-     * Bar chart compares the values of categories as bars, upright or lying.
+     * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
      * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
      */
     interface DsBarChart {
         /**
-          * Bars to highlight from outside, as a list or a JSON string. Hover and keyboard focus highlight more bars and never drop these.
+          * Bars to highlight from outside, as a list or a JSON string. With series data the name is a series name, else a category name. Hover and keyboard focus highlight more bars and never drop these.
           * @default []
          */
         "activeEntries"?: BarChartActiveEntry[] | string;
@@ -6379,16 +6845,16 @@ declare namespace LocalJSX {
          */
         "animations"?: boolean;
         /**
-          * Color per bar name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A function is a JS property only.
+          * Color per category name or series name, as `[{ name, value }]`, a JSON string, or a function that returns a color. A category name wins over a series name, so one bar can stand out. A function is a JS property only.
          */
         "customColors"?: BarChartCustomColor[] | string | ((name: string) => string);
         /**
-          * The data as a list of `{ name, value }` items, or as a JSON string when set through an attribute. Each item is one bar.
+          * The data, or its JSON string when set through an attribute. A list of `{ name, value }` items draws one bar per item. A list of `{ name, series: [{ name, value }] }` draws one bar per series in every category, arranged by `variant`.
           * @default []
          */
-        "data"?: BarChartItem[] | string;
+        "data"?: BarChartItem[] | BarChartSeries[] | string;
         /**
-          * Formats the value at the end of each bar. JS property only.
+          * Formats the value label of each bar. JS property only.
          */
         "dataLabelFormatting"?: (value: number) => string;
         /**
@@ -6402,7 +6868,7 @@ declare namespace LocalJSX {
          */
         "headingLevel"?: HeadingTag;
         /**
-          * Shows the legend with one entry per bar.
+          * Shows the legend with one entry per series. A plain item list has no series, so it has no legend.
           * @default false
          */
         "legend"?: boolean;
@@ -6443,7 +6909,7 @@ declare namespace LocalJSX {
          */
         "orientation"?: BarChartOrientation;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks"?: boolean;
@@ -6457,11 +6923,11 @@ declare namespace LocalJSX {
          */
         "scaleMax"?: number;
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table.
          */
         "scheme"?: BarChartColorScheme | string;
         /**
-          * Shows the value at the end of each bar.
+          * Shows the value inside each bar, at its value end. A value that does not fit, or that has too little contrast on the bar color, sits past the bar end. In a stack it is left out.
           * @default false
          */
         "showDataLabel"?: boolean;
@@ -6472,7 +6938,7 @@ declare namespace LocalJSX {
         "showDataTable"?: boolean;
         /**
           * Draws grid lines at the ticks of the value axis. They need that axis to be shown.
-          * @default false
+          * @default true
          */
         "showGridLines"?: boolean;
         /**
@@ -6499,6 +6965,11 @@ declare namespace LocalJSX {
           * @default true
          */
         "trimYAxisTicks"?: boolean;
+        /**
+          * How the bars of one category are arranged with series data: side by side (`grouped`) or on top of each other (`stacked`). A plain item list ignores it.
+          * @default 'grouped'
+         */
+        "variant"?: BarChartVariant;
         /**
           * Fixed size as `[width, height]`, or as a JSON string. Without it the chart fills its container.
          */
@@ -8475,7 +8946,7 @@ declare namespace LocalJSX {
          */
         "referenceLines"?: ChartReferenceLine[] | string;
         /**
-          * Rotates x tick labels by 30 degrees when they overlap.
+          * Turns x tick labels upright when they overlap. They then read from bottom to top.
           * @default true
          */
         "rotateXAxisTicks"?: boolean;
@@ -8485,7 +8956,7 @@ declare namespace LocalJSX {
          */
         "roundDomains"?: boolean | 'y';
         /**
-          * Colors that replace the built-in palette, as `{ domain: [...] }` object or JSON string. Markers and dashes stay.
+          * Colors that replace the built-in palette: a preset name (`green`, `purple`, `yellow`, `red`), a `{ domain: [...] }` object or its JSON string. The presets hold light colors below 3:1 contrast, so pair them with data labels or a data table. Markers and dashes stay.
          */
         "scheme"?: ChartColorScheme | string;
         /**
@@ -10873,6 +11344,48 @@ declare namespace LocalJSX {
         "light": boolean;
         "container": AppNavbarContainer;
     }
+    interface DsAreaChartAttributes {
+        "heading": string;
+        "headingLevel": HeadingTag;
+        "subheading": string;
+        "data": AreaChartSeries[] | string;
+        "view": [number, number] | string;
+        "xScaleType": AreaChartScaleType;
+        "legend": boolean;
+        "legendTitle": string;
+        "legendPosition": AreaChartLegendPosition;
+        "xAxis": boolean;
+        "yAxis": boolean;
+        "xAxisLabel": string;
+        "yAxisLabel": string;
+        "showDataTable": boolean;
+        "showGridLines": boolean;
+        "autoScale": boolean;
+        "roundDomains": string;
+        "xScaleMin": string;
+        "xScaleMax": string;
+        "yScaleMin": number;
+        "yScaleMax": number;
+        "trimXAxisTicks": boolean;
+        "trimYAxisTicks": boolean;
+        "maxXAxisTickLength": number;
+        "maxYAxisTickLength": number;
+        "rotateXAxisTicks": boolean;
+        "wrapTicks": boolean;
+        "xAxisTicks": ChartXValue[] | string;
+        "yAxisTicks": number[] | string;
+        "scheme": ChartColorScheme | string;
+        "schemeType": AreaChartSchemeType;
+        "customColors": ChartCustomColor[] | string | ((name: string) => string);
+        "timeline": boolean;
+        "animations": boolean;
+        "tooltipDisabled": boolean;
+        "activeEntries": ChartActiveEntry[] | string;
+        "curve": AreaChartCurve;
+        "markers": AreaChartMarkers;
+        "referenceLines": ChartReferenceLine[] | string;
+        "showRefLabels": boolean;
+    }
     interface DsBadgeAttributes {
         "value": string;
         "max": number;
@@ -10886,7 +11399,8 @@ declare namespace LocalJSX {
         "heading": string;
         "headingLevel": HeadingTag;
         "subheading": string;
-        "data": BarChartItem[] | string;
+        "data": BarChartItem[] | BarChartSeries[] | string;
+        "variant": BarChartVariant;
         "orientation": BarChartOrientation;
         "view": [number, number] | string;
         "legend": boolean;
@@ -11723,6 +12237,7 @@ declare namespace LocalJSX {
         "ds-alert-container": Omit<DsAlertContainer, keyof DsAlertContainerAttributes> & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes]?: DsAlertContainer[K] } & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes as `attr:${K}`]?: DsAlertContainerAttributes[K] } & { [K in keyof DsAlertContainer & keyof DsAlertContainerAttributes as `prop:${K}`]?: DsAlertContainer[K] };
         "ds-app-footer": Omit<DsAppFooter, keyof DsAppFooterAttributes> & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes]?: DsAppFooter[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `attr:${K}`]?: DsAppFooterAttributes[K] } & { [K in keyof DsAppFooter & keyof DsAppFooterAttributes as `prop:${K}`]?: DsAppFooter[K] };
         "ds-app-navbar": Omit<DsAppNavbar, keyof DsAppNavbarAttributes> & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes]?: DsAppNavbar[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `attr:${K}`]?: DsAppNavbarAttributes[K] } & { [K in keyof DsAppNavbar & keyof DsAppNavbarAttributes as `prop:${K}`]?: DsAppNavbar[K] };
+        "ds-area-chart": Omit<DsAreaChart, keyof DsAreaChartAttributes> & { [K in keyof DsAreaChart & keyof DsAreaChartAttributes]?: DsAreaChart[K] } & { [K in keyof DsAreaChart & keyof DsAreaChartAttributes as `attr:${K}`]?: DsAreaChartAttributes[K] } & { [K in keyof DsAreaChart & keyof DsAreaChartAttributes as `prop:${K}`]?: DsAreaChart[K] };
         "ds-badge": Omit<DsBadge, keyof DsBadgeAttributes> & { [K in keyof DsBadge & keyof DsBadgeAttributes]?: DsBadge[K] } & { [K in keyof DsBadge & keyof DsBadgeAttributes as `attr:${K}`]?: DsBadgeAttributes[K] } & { [K in keyof DsBadge & keyof DsBadgeAttributes as `prop:${K}`]?: DsBadge[K] };
         "ds-bar-chart": Omit<DsBarChart, keyof DsBarChartAttributes> & { [K in keyof DsBarChart & keyof DsBarChartAttributes]?: DsBarChart[K] } & { [K in keyof DsBarChart & keyof DsBarChartAttributes as `attr:${K}`]?: DsBarChartAttributes[K] } & { [K in keyof DsBarChart & keyof DsBarChartAttributes as `prop:${K}`]?: DsBarChart[K] };
         "ds-brand-button": Omit<DsBrandButton, keyof DsBrandButtonAttributes> & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes]?: DsBrandButton[K] } & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes as `attr:${K}`]?: DsBrandButtonAttributes[K] } & { [K in keyof DsBrandButton & keyof DsBrandButtonAttributes as `prop:${K}`]?: DsBrandButton[K] };
@@ -11834,11 +12349,16 @@ declare module "@stencil/core" {
              */
             "ds-app-navbar": LocalJSX.IntrinsicElements["ds-app-navbar"] & JSXBase.HTMLAttributes<HTMLDsAppNavbarElement>;
             /**
+             * Area chart draws one or more series of values as filled areas on an x/y plot. The areas overlap in data order, so put the largest series first.
+             * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
+             */
+            "ds-area-chart": LocalJSX.IntrinsicElements["ds-area-chart"] & JSXBase.HTMLAttributes<HTMLDsAreaChartElement>;
+            /**
              * Badge answers "how many / look here": a number, a dot or an icon. Never textual status — use `ds-status-label`.
              */
             "ds-badge": LocalJSX.IntrinsicElements["ds-badge"] & JSXBase.HTMLAttributes<HTMLDsBadgeElement>;
             /**
-             * Bar chart compares the values of categories as bars, upright or lying.
+             * Bar chart compares the values of categories as bars, upright or lying. Series data draws the bars of a category side by side or as a stack.
              * `aria-label` and `aria-labelledby` on the host are read once when the chart loads. Set them before it loads or re-create the element to change them.
              */
             "ds-bar-chart": LocalJSX.IntrinsicElements["ds-bar-chart"] & JSXBase.HTMLAttributes<HTMLDsBarChartElement>;

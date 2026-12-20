@@ -56,14 +56,20 @@ A function that returns an empty string leaves the series on its palette color. 
 <ds-line-chart scheme='{"domain":["#6d1e8e","#0a7a3b","#c2410c"]}'></ds-line-chart>
 ```
 
-`scheme` takes a `domain` list only. An unknown value logs a message and falls back to the default palette.
+`scheme` also takes a preset name: `green`, `purple`, `yellow` or `red`. The presets follow the color families of the Helvetia chart guideline. They contain light colors that stay below 3:1 contrast against a white surface (WCAG 1.4.11), so pair a preset with the legend, the marker shapes and the data table. An unknown value logs a message and falls back to the default palette.
+
+<CanvasWithCodePen of={LineChartStories.SchemePreset} sourceState="shown" />
 
 ### Highlight
 
-An active series draws a thicker line and a light area under it, which fades from the series color to transparent. `--line-chart-highlight-opacity` sets how strong the area is. The other series keep their full opacity, because `--line-chart-inactive-opacity` is 1 by default. You may lower it. Then you are responsible for the contrast of the dimmed lines. Against a white surface they need at least 3:1 (WCAG 1.4.11), and several default colors have little room above that.
+An active series draws a line 1.5 times as thick as `--line-chart-line-width`, and a light area under it, which fades from the series color to transparent. `--line-chart-highlight-opacity` sets how strong the area is. The other series keep their full opacity, because `--line-chart-inactive-opacity` is 1 by default. You may lower it. Then you are responsible for the contrast of the dimmed lines. Against a white surface they need at least 3:1 (WCAG 1.4.11), and several default colors have little room above that.
 
 ## Lines and text
 
-Grid lines use `Border.Color.Grey`. The chart draws no axis lines. The reference lines and the crosshair use `Border.Color.GreyDarker`, a neutral with at least 3:1 on white. The reference label has the color of the tick text. The border of the timeline selection and the border of the chart buttons use `Border.Color.PrimaryActive`. The tables above list the exact tokens per CSS variable.
+Grid lines are on by default. They use `--line-chart-grid-line-color` and `--line-chart-grid-line-width`, and the default color is the primary border color of the design system, 1 px wide. Grid lines sit behind the data.
+
+Both axes draw an axis line in `--line-chart-axis-line-color`, 2 px wide by default (`--line-chart-axis-line-width`). Each tick label has a short tick mark. A hidden axis loses its line and its tick marks.
+
+The series lines are 3 px wide (`--ds-chart-line-width`). The markers have an outline of half that width. The reference lines and the crosshair use a neutral with at least 3:1 on white, set by `--line-chart-ref-line-color` and `--line-chart-crosshair-color`. The reference label has the color of the tick text. The border of the timeline selection and the border of the chart buttons use the primary active border color. The tables above list the exact tokens per CSS variable.
 
 <Footer />

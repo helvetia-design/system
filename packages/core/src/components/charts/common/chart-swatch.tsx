@@ -8,7 +8,10 @@ export interface ChartSwatchSize {
   marker: number
 }
 
-export type ChartSwatchKind = 'line' | 'box'
+export type ChartSwatchKind = 'line' | 'dot'
+
+/** Diameter of the dot over the swatch height, so the dot is about as tall as a capital letter of the legend text. */
+const DOT_RATIO = 0.625
 
 export interface ChartSwatchProps {
   /** BEM block of the chart that renders this part, for example `ds-line-chart`. */
@@ -18,7 +21,7 @@ export interface ChartSwatchProps {
   marker: ChartMarker
   markerFilled: boolean
   dashArray?: string
-  /** `line` draws a line sample with the series marker, `box` a filled box for charts that fill areas. */
+  /** `line` draws a line sample with the series marker, `dot` a filled dot for charts that fill areas. */
   kind?: ChartSwatchKind
 }
 
@@ -32,9 +35,15 @@ export const ChartSwatch: FunctionalComponent<ChartSwatchProps> = ({
   dashArray,
   kind = 'line',
 }) =>
-  kind === 'box' ? (
+  kind === 'dot' ? (
     <svg class={`${block}__swatch`} aria-hidden="true" viewBox={`0 0 ${size.width} ${size.height}`}>
-      <rect class={`${block}__swatch-box`} width={size.width} height={size.height} style={{ '--_c': color }} />
+      <circle
+        class={`${block}__swatch-dot`}
+        cx={size.width / 2}
+        cy={size.height / 2}
+        r={(size.height * DOT_RATIO) / 2}
+        style={{ '--_c': color }}
+      />
     </svg>
   ) : (
     <svg class={`${block}__swatch`} aria-hidden="true" viewBox={`0 0 ${size.width} ${size.height}`}>

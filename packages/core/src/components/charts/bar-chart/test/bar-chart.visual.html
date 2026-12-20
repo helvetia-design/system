@@ -68,25 +68,49 @@
       </section>
 
       <section data-testid="legend-right">
-        <span>Legend right, as in the pattern library</span>
+        <span>Legend right, grouped series</span>
         <div class="chart-cell">
           <ds-bar-chart
             aria-label="Population by country"
             legend
             legend-title="Country"
             legend-position="right"
-            data='[{"name": "Germany", "value": 83}, {"name": "USA", "value": 311}, {"name": "France", "value": 65}]'
+            data='[{"name": "2020", "series": [{"name": "Germany", "value": 83}, {"name": "USA", "value": 311}, {"name": "France", "value": 65}]}, {"name": "2021", "series": [{"name": "Germany", "value": 84}, {"name": "USA", "value": 332}, {"name": "France", "value": 68}]}, {"name": "2022", "series": [{"name": "Germany", "value": 85}, {"name": "USA", "value": 338}, {"name": "France", "value": 69}]}]'
           ></ds-bar-chart>
         </div>
       </section>
 
       <section data-testid="legend-below">
-        <span>Legend below</span>
+        <span>Legend below, grouped series</span>
         <div class="chart-cell">
           <ds-bar-chart
             aria-label="Population by country"
             legend
-            data='[{"name": "Zurich", "value": 434}, {"name": "Geneva", "value": 204}, {"name": "Basel", "value": 178}, {"name": "Lausanne", "value": 141}, {"name": "Bern", "value": 134}, {"name": "Winterthur", "value": 115}, {"name": "Lucerne", "value": 83}, {"name": "St. Gallen", "value": 76}, {"name": "Lugano", "value": 62}, {"name": "Biel", "value": 55}]'
+            data='[{"name": "2020", "series": [{"name": "Germany", "value": 83}, {"name": "USA", "value": 311}, {"name": "France", "value": 65}]}, {"name": "2021", "series": [{"name": "Germany", "value": 84}, {"name": "USA", "value": 332}, {"name": "France", "value": 68}]}, {"name": "2022", "series": [{"name": "Germany", "value": 85}, {"name": "USA", "value": 338}, {"name": "France", "value": 69}]}]'
+          ></ds-bar-chart>
+        </div>
+      </section>
+
+      <section data-testid="stacked">
+        <span>Stacked series, with data labels</span>
+        <div class="chart-cell chart-cell--half">
+          <ds-bar-chart
+            aria-label="Population by country and year"
+            variant="stacked"
+            legend
+            show-data-label
+            data='[{"name": "2020", "series": [{"name": "Germany", "value": 83}, {"name": "USA", "value": 311}, {"name": "France", "value": 65}]}, {"name": "2021", "series": [{"name": "Germany", "value": 84}, {"name": "USA", "value": 332}, {"name": "France", "value": 68}]}, {"name": "2022", "series": [{"name": "Germany", "value": 85}, {"name": "USA", "value": 338}, {"name": "France", "value": 69}]}]'
+          ></ds-bar-chart>
+        </div>
+        <div class="chart-cell chart-cell--half">
+          <ds-bar-chart
+            aria-label="Population by country and year"
+            variant="stacked"
+            orientation="horizontal"
+            scheme="green"
+            legend
+            show-data-label
+            data='[{"name": "2020", "series": [{"name": "Germany", "value": 83}, {"name": "USA", "value": 311}, {"name": "France", "value": 65}]}, {"name": "2021", "series": [{"name": "Germany", "value": 84}, {"name": "USA", "value": 332}, {"name": "France", "value": 68}]}, {"name": "2022", "series": [{"name": "Germany", "value": 85}, {"name": "USA", "value": 338}, {"name": "France", "value": 69}]}]'
           ></ds-bar-chart>
         </div>
       </section>

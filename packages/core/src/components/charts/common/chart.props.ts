@@ -1,6 +1,7 @@
 import type {
   ChartActiveEntry,
   ChartBarItem,
+  ChartBarSeries,
   ChartColorScheme,
   ChartCustomColor,
   ChartReferenceLine,
@@ -55,6 +56,9 @@ export const isBarItemList = (value: unknown): value is ChartBarItem[] =>
       typeof item['value'] === 'number' &&
       Number.isFinite(item['value']),
   )
+
+export const isBarSeriesList = (value: unknown): value is ChartBarSeries[] =>
+  isList(value, entry => isRecord(entry) && typeof entry['name'] === 'string' && isBarItemList(entry['series']))
 
 export const isActiveEntryList = (value: unknown): value is ChartActiveEntry[] =>
   isList(value, entry => isRecord(entry) && typeof entry['name'] === 'string')

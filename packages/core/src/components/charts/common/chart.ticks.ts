@@ -5,7 +5,11 @@ export type TextMeasurer = (text: string) => number
 const X_TICK_SPACING = 80
 const Y_TICK_SPACING = 40
 const Y_AXIS_PADDING = 8
-const ROTATED_ANGLE = -30
+const X_LABEL_GAP = 8
+const ROTATED_ANGLE = -90
+
+/** Rotation of the x tick labels: flat, or upright and read from bottom to top. */
+export type ChartTickAngle = 0 | -90
 
 interface TickScale<T> {
   domain(): T[]
@@ -24,7 +28,7 @@ export interface XTickLayoutOptions {
 export interface XTickLayout {
   labels: string[]
   lines: string[][]
-  angle: 0 | -30
+  angle: ChartTickAngle
 }
 
 export const getTickCount = (axis: 'x' | 'y', plotSize: number): number =>
@@ -74,7 +78,7 @@ const wrapLabel = (label: string): string[] => {
 export const layoutXTicks = (rawLabels: string[], options: XTickLayoutOptions): XTickLayout => {
   const labels = options.trim ? rawLabels.map(label => trimLabel(label, options.maxLength)) : rawLabels
   const widest = Math.max(0, ...labels.map(options.measure))
-  const overlaps = widest > options.spacing
+  const overlaps = widest + X_LABEL_GAP > options.spacing
 
   if (overlaps && options.wrap) {
     return { labels, lines: labels.map(wrapLabel), angle: 0 }
