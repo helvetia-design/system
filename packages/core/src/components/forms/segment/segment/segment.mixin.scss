@@ -319,6 +319,14 @@ $_max-items: 8;
         justify-content: flex-start;
       }
 
+      // CSS-only markup has no content wrapper: stack the label text above its description.
+      &:has(> .description) {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 0;
+      }
+
       // Move icon to the right side, vertically centred within the label.
       &::before {
         left: auto;
