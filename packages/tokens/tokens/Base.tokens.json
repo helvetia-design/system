@@ -22107,22 +22107,27 @@
           "Border": {
             "Width": {
               "$type": "dimension",
-              "$value": "{🔗 Alias.▭ Border.Width.Base}"
+              "$value": "{🔗 Alias.▭ Border.Width.Hairline}"
             },
             "Color": {
               "Base": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎬 Action.Primary.Text.Base}"
+                "$value": "{🔗 Alias.▭ Border.Color.GreyLight}"
               },
               "Hover": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎬 Action.Primary.Text.Hover}"
+                "$value": "{🔗 Alias.▭ Border.Color.GreyLight}"
               },
               "Active": {
                 "$type": "color",
-                "$value": "{🔗 Alias.🎬 Action.Primary.Text.Active}"
+                "$value": "{🔗 Alias.▭ Border.Color.GreyLight}"
               }
             }
+          },
+          "Shadow": {
+            "$type": "shadow",
+            "$value": "{🔗 Alias.🌓 Shadow.Box.Base}",
+            "$description": "Drop shadow of the selected item."
           }
         },
         "Icon": {

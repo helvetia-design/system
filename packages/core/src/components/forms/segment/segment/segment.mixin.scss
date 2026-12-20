@@ -43,6 +43,7 @@ $_max-items: 8;
     @include vars.local(segment-item-selected-border-color-base, var(--ds-segment-item-selected-border-color-base));
     @include vars.local(segment-item-selected-border-color-hover, var(--ds-segment-item-selected-border-color-hover));
     @include vars.local(segment-item-selected-border-color-active, var(--ds-segment-item-selected-border-color-active));
+    @include vars.local(segment-item-selected-shadow, var(--ds-segment-item-selected-shadow));
   }
 }
 
@@ -229,14 +230,10 @@ $_max-items: 8;
           inset: 0;
           z-index: -1;
           background-color: var(--_segment-item-selected-background);
-          box-shadow: inset
-            0
-            0
-            0
-            var(--_segment-item-selected-border-width)
-            var(--_segment-item-selected-border-color-base);
+          box-shadow:
+            inset 0 0 0 var(--_segment-item-selected-border-width) var(--_segment-item-selected-border-color-base),
+            var(--_segment-item-selected-shadow);
           border-radius: inherit;
-          clip-path: inset(0 round var(--_segment-radius));
           transition: transform var(--ds-alias-motion-duration-base) var(--ds-alias-motion-easing-move);
 
           @include reduced-motion {
@@ -265,19 +262,17 @@ $_max-items: 8;
         @include hover {
           &:has(input:checked):hover ~ label:last-of-type::after,
           &:last-of-type:has(input:checked):hover::after {
-            box-shadow: inset 0 0 0 var(--_segment-item-selected-border-width)
-              var(--_segment-item-selected-border-color-hover);
+            box-shadow:
+              inset 0 0 0 var(--_segment-item-selected-border-width) var(--_segment-item-selected-border-color-hover),
+              var(--_segment-item-selected-shadow);
           }
         }
 
         &:has(input:checked):active ~ label:last-of-type::after,
         &:last-of-type:has(input:checked):active::after {
-          box-shadow: inset
-            0
-            0
-            0
-            var(--_segment-item-selected-border-width)
-            var(--_segment-item-selected-border-color-active);
+          box-shadow:
+            inset 0 0 0 var(--_segment-item-selected-border-width) var(--_segment-item-selected-border-color-active),
+            var(--_segment-item-selected-shadow);
         }
       }
     }
