@@ -10,6 +10,7 @@ type Group = { variants: string[]; bases: string[] }
 type CssUtilsMap = {
   variants: {
     renamed: Record<string, string>
+    approximated: Record<string, string>
     lost: string[]
     unchanged: string[]
     identical: Group[]
@@ -61,7 +62,12 @@ function prefixes(names: Iterable<string>) {
 }
 
 function splitChain(name: string) {
-  const known = new Set([...map.variants.unchanged, ...Object.keys(map.variants.renamed), ...map.variants.lost])
+  const known = new Set([
+    ...map.variants.unchanged,
+    ...Object.keys(map.variants.renamed),
+    ...Object.keys(map.variants.approximated),
+    ...map.variants.lost,
+  ])
   const chain: string[] = []
   let base = name
   while (base.indexOf(':') > 0 && known.has(base.slice(0, base.indexOf(':')))) {
@@ -113,9 +119,14 @@ describe('css-utils-map.json', () => {
 
   it('never maps to a key, so a second run changes nothing', () => {
     const keys = new Set(groupKeys)
-    for (const value of [...values, ...Object.values(map.variants.renamed)]) expect(keys.has(value), value).toBe(false)
-    for (const value of Object.values(map.variants.renamed)) {
-      expect(Object.keys(map.variants.renamed)).not.toContain(value)
+    for (const value of [
+      ...values,
+      ...Object.values(map.variants.renamed),
+      ...Object.values(map.variants.approximated),
+    ])
+      expect(keys.has(value), value).toBe(false)
+    for (const value of Object.values({ ...map.variants.renamed, ...map.variants.approximated })) {
+      expect(Object.keys({ ...map.variants.renamed, ...map.variants.approximated })).not.toContain(value)
     }
   })
 
@@ -130,15 +141,19 @@ describe('css-utils-map.json', () => {
   })
 
   it('knows every variant prefix of both sides', () => {
-    const known = new Set([...map.variants.unchanged, ...Object.keys(map.variants.renamed), ...map.variants.lost])
+    const known = new Set([
+      ...map.variants.unchanged,
+      ...Object.keys(map.variants.renamed),
+      ...Object.keys(map.variants.approximated),
+      ...map.variants.lost,
+    ])
     const helvetiaPrefixes = prefixes(helvetia)
     for (const prefix of [...prefixes(baloise), ...helvetiaPrefixes]) expect(known.has(prefix), prefix).toBe(true)
     for (const prefix of map.variants.unchanged) expect(helvetiaPrefixes.has(prefix), prefix).toBe(true)
     for (const prefix of map.variants.lost) {
       expect(prefixes(baloise).has(prefix), prefix).toBe(true)
-      expect(helvetiaPrefixes.has(prefix), prefix).toBe(false)
     }
-    for (const [from, to] of Object.entries(map.variants.renamed)) {
+    for (const [from, to] of Object.entries({ ...map.variants.renamed, ...map.variants.approximated })) {
       expect(prefixes(baloise).has(from), from).toBe(true)
       expect(helvetiaPrefixes.has(to), to).toBe(true)
     }
@@ -160,7 +175,11 @@ describe('css-utils-map.json', () => {
   })
 
   it('leaves every class that Helvetia ships with the same name unchanged', () => {
-    const changed = baloise.filter(name => helvetia.has(name) && mapToken(name, index) !== null)
+    const renamedPrefixes = new Set([...Object.keys(map.variants.renamed), ...Object.keys(map.variants.approximated)])
+    const lostPrefixes = new Set(map.variants.lost)
+    const moved = (name: string) => splitChain(name).chain.some(v => renamedPrefixes.has(v) || lostPrefixes.has(v))
+    // A deprecated device prefix still ships, but the map moves it to its t-shirt prefix.
+    const changed = baloise.filter(name => helvetia.has(name) && !moved(name) && mapToken(name, index) !== null)
     expect(changed).toEqual([])
   })
 

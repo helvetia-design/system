@@ -74,8 +74,8 @@ test.describe('component', () => {
       return modal.present()
     })
 
-    expect(willPresent).toHaveReceivedEventTimes(1)
-    expect(didPresent).toHaveReceivedEventTimes(1)
+    await expect(willPresent).toHaveReceivedEventTimes(1)
+    await expect(didPresent).toHaveReceivedEventTimes(1)
   })
 
   test('should emit dsWillDismiss and dsDidDismiss on close', async ({ page }) => {
@@ -94,8 +94,8 @@ test.describe('component', () => {
       return modal.dismiss()
     })
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
   })
 
   test('should close on close button click when closable=true', async ({ page }) => {
@@ -286,8 +286,8 @@ test.describe('component', () => {
       return modal.dismiss({ confirmed: true }, 'confirm')
     })
 
-    expect(willDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
-    expect(didDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
+    await expect(willDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
   })
 
   test('a later close via the open prop does not replay a previous dismiss payload', async ({ page }) => {
@@ -333,9 +333,9 @@ test.describe('component', () => {
     })
     await dsModal.assertToBeClosed()
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: { confirmed: true }, role: 'confirm' })
   })
 
   test('dismissing via Escape emits role "escape"', async ({ page }) => {
@@ -350,7 +350,7 @@ test.describe('component', () => {
 
     await page.keyboard.press('Escape')
 
-    expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'escape' })
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'escape' })
   })
 
   test('dismissing via backdrop click emits role "backdrop"', async ({ page }) => {
@@ -367,7 +367,7 @@ test.describe('component', () => {
     // area (outside the centred modal box). ev.target === dialogEl triggers close.
     await page.mouse.click(5, 5)
 
-    expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'backdrop' })
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'backdrop' })
   })
 
   test('dismissing via the close button emits role "close"', async ({ page }) => {
@@ -382,7 +382,7 @@ test.describe('component', () => {
 
     await dsModal.clickClose()
 
-    expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'close' })
+    await expect(didDismiss).toHaveReceivedEventDetail({ data: undefined, role: 'close' })
   })
 
   test('ModalController.create() mounts a string component ref into the body slot (no-delegate fallback)', async ({
@@ -845,8 +845,8 @@ test.describe('ModalController', () => {
 
     await modalB.assertToBeClosed()
     await modalA.assertToBeOpen()
-    expect(didDismissB).toHaveReceivedEventDetail({ data: { x: 1 }, role: 'confirm' })
-    expect(didDismissA).toHaveReceivedEventTimes(0)
+    await expect(didDismissB).toHaveReceivedEventDetail({ data: { x: 1 }, role: 'confirm' })
+    await expect(didDismissA).toHaveReceivedEventTimes(0)
   })
 
   test('dismissAll() closes every open modal', async ({ page }) => {

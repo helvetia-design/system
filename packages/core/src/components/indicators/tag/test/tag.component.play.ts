@@ -52,7 +52,7 @@ test.describe('component', () => {
     await dsTag.assertCloseTargetSize(24)
     await dsTag.clickClose()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('the close button is named "<tag text> entfernen" (de)', async ({ page }) => {
@@ -99,11 +99,11 @@ test.describe('component', () => {
     await dsTag.toggle()
     await dsTag.assertPressed(true)
     await expect(dsTag.el).toHaveAttribute('selected', '')
-    expect(spy).toHaveReceivedEventDetail(true)
+    await expect(spy).toHaveReceivedEventDetail(true)
 
     await dsTag.toggle()
     await dsTag.assertPressed(false)
-    expect(spy).toHaveReceivedEventDetail(false)
+    await expect(spy).toHaveReceivedEventDetail(false)
   })
 
   test('selectable does not emit dsChange when selected is set by prop', async ({ page }) => {
@@ -114,7 +114,7 @@ test.describe('component', () => {
     await dsTag.el.evaluate((el: HTMLDsTagElement) => (el.selected = true))
     await dsTag.assertPressed(true)
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('disabled selectable emits nothing', async ({ page }) => {
@@ -125,7 +125,7 @@ test.describe('component', () => {
     await expect(dsTag.button).toBeDisabled()
     await dsTag.button.click({ force: true })
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('selectable wins over closable: no close button, warns', async ({ page }) => {

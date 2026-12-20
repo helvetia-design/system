@@ -60,17 +60,13 @@ export const InlineFlex = Story({
 })
 export const Responsive = Story({
   ...withRender(
-    () => `<div class="bg-yellow-2 p-sm mb-sm mobile:hidden">hidden-mobile</div>
-<div class="bg-yellow-3 p-sm mb-sm tablet:hidden">hidden-tablet</div>
-<div class="bg-yellow-4 p-sm mb-sm touch:hidden">hidden-touch</div>
-<div class="bg-red-2 p-sm mb-sm desktop:hidden">hidden-desktop</div>
-<div class="bg-red-3 p-sm mb-sm high-definition:hidden">hidden-high-definition</div>
-<div class="bg-red-4 p-sm mb-sm widescreen:hidden">hidden-widescreen</div>
-<div class="bg-red-5 p-sm mb-sm fullhd:hidden">hidden-fullhd</div>
+    () => `<div class="bg-yellow-2 p-sm mb-sm @md:hidden">hidden-md</div>
+<div class="bg-red-2 p-sm mb-sm @lg:hidden">hidden-lg</div>
+<div class="bg-red-3 p-sm mb-sm @xl:hidden">hidden-xl</div>
 <hr>
-<div class="bg-purple-2 p-sm mb-sm tablet-only:hidden">hidden-tablet-only</div>
-<div class="bg-purple-3 p-sm mb-sm desktop-only:hidden">hidden-desktop-only</div>
-<div class="bg-purple-4 p-sm mb-sm high-definition-only:hidden">high-definition-only</div>
-<div class="bg-purple-5 p-sm mb-sm widescreen-only:hidden">hidden-widescreen-only</div>`,
+<div class="bg-purple-2 p-sm mb-sm mobile:hidden">hidden-mobile (deprecated)</div>
+<div class="bg-purple-3 p-sm mb-sm touch:hidden">hidden-touch (deprecated)</div>
+<div class="bg-purple-4 p-sm mb-sm tablet-only:hidden">hidden-tablet-only (deprecated)</div>
+<div class="bg-purple-5 p-sm mb-sm desktop-only:hidden">hidden-desktop-only (deprecated)</div>`,
   ),
 })

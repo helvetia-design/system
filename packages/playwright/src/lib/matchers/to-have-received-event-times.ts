@@ -1,6 +1,9 @@
-import type { EventSpy } from '../page/event-spy'
+import type { ExpectMatcherState } from '@playwright/test'
 
-export function toHaveReceivedEventTimes(eventSpy: EventSpy, count: number) {
+import type { EventSpy } from '../page/event-spy'
+import { waitForSpy } from './wait-for-spy'
+
+export async function toHaveReceivedEventTimes(this: ExpectMatcherState, eventSpy: EventSpy, count: number) {
   if (!eventSpy) {
     return {
       message: () => `toHaveReceivedEventTimes event spy is null`,
@@ -23,7 +26,7 @@ export function toHaveReceivedEventTimes(eventSpy: EventSpy, count: number) {
     }
   }
 
-  const pass = eventSpy.length === count
+  const pass = await waitForSpy(this, () => eventSpy.length === count)
 
   return {
     message: () =>

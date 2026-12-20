@@ -18,6 +18,16 @@ const recordDetails = (el: Locator, eventName: string) =>
 const readDetails = (page: Page, eventName: string) =>
   page.evaluate(name => (window as unknown as { recorded: Record<string, unknown[]> }).recorded[name], eventName)
 
+const dropFiles = async (page: DsPage, component: DsFileUpload, ...names: string[]) => {
+  const dataTransfer = await page.evaluateHandle(fileNames => {
+    const dt = new DataTransfer()
+    fileNames.forEach(name => dt.items.add(new File([name], name, { type: 'text/plain' })))
+    return dt
+  }, names)
+  await component.dropZone.dispatchEvent('drop', { dataTransfer })
+  await page.waitForChanges()
+}
+
 test.describe('language', () => {
   test('should render the default label and drag status in the configured language', async ({ page }) => {
     await page.mount(`<ds-file-upload></ds-file-upload>`)
@@ -81,7 +91,7 @@ test.describe('component', () => {
       const spy = await component.el.spyOnEvent('dsFocus')
 
       await component.input.focus()
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
     })
 
     test('should emit dsBlur on input blur', async ({ page }) => {
@@ -91,7 +101,7 @@ test.describe('component', () => {
 
       await component.input.focus()
       await component.input.blur()
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
     })
 
     test('should emit dsInputClick on input click', async ({ page }) => {
@@ -101,7 +111,7 @@ test.describe('component', () => {
 
       await component.click()
       await page.waitForChanges()
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
     })
 
     test('should not emit dsInputClick when disabled', async ({ page }) => {
@@ -117,7 +127,7 @@ test.describe('component', () => {
       await page.waitForChanges()
 
       await component.assertToBeDisabled()
-      expect(spy).toHaveReceivedEventTimes(0)
+      await expect(spy).toHaveReceivedEventTimes(0)
     })
   })
 
@@ -148,7 +158,7 @@ test.describe('component', () => {
       await page.waitForChanges()
 
       expect(await readDetails(page, 'dsRejectedFile')).toEqual([{ reasons: ['BAD_EXTENSION'], name: 'notes.txt' }])
-      expect(addedSpy).toHaveReceivedEventTimes(0)
+      await expect(addedSpy).toHaveReceivedEventTimes(0)
       await component.assertHasNoFileList()
     })
 
@@ -285,14 +295,7 @@ test.describe('component', () => {
       await page.mount(`<ds-file-upload label="Upload" multiple="false"></ds-file-upload>`)
       const component = new DsFileUpload(page.locator('ds-file-upload'))
 
-      const dataTransfer = await page.evaluateHandle(() => {
-        const dt = new DataTransfer()
-        dt.items.add(new File(['a'], 'file1.txt', { type: 'text/plain' }))
-        dt.items.add(new File(['b'], 'file2.txt', { type: 'text/plain' }))
-        return dt
-      })
-      await component.dropZone.dispatchEvent('drop', { dataTransfer })
-      await page.waitForChanges()
+      await dropFiles(page, component, 'file1.txt', 'file2.txt')
 
       await expect(component.fileList).toContainText('file1.txt')
       await expect(component.fileList).not.toContainText('file2.txt')
@@ -554,6 +557,70 @@ test.describe('form association', () => {
 
     expect(await readFileNames(page)).toEqual([])
     await component.assertHasNoFileList()
+  })
+})
+
+test.describe('disabled fieldset', () => {
+  const mount = (page: DsPage, disabledFieldset = true) =>
+    mountInForm(page, `<ds-file-upload name="docs" label="Upload"></ds-file-upload>`, { disabledFieldset })
+
+  test('should disable the native input', async ({ page }) => {
+    await mount(page)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    await expect(component.input).toBeDisabled()
+  })
+
+  test('should not open a file chooser on click', async ({ page }) => {
+    await mount(page)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+    const spy = await component.el.spyOnEvent('dsInputClick')
+    let fileChoosers = 0
+    page.on('filechooser', () => fileChoosers++)
+
+    // A disabled field has pointer-events: none, so a real click never reaches the drop zone handler.
+    await component.dropZone.dispatchEvent('click')
+    await page.waitForChanges()
+
+    expect(fileChoosers).toBe(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should reject a drop', async ({ page }) => {
+    await mount(page)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+    const changeSpy = await component.el.spyOnEvent('dsChange')
+    const addedSpy = await component.el.spyOnEvent('dsFilesAdded')
+
+    await dropFiles(page, component, 'dropped.txt')
+
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(addedSpy).toHaveReceivedEventTimes(0)
+    await component.assertHasNoFileList()
+  })
+
+  test('should accept a drop again once the fieldset is enabled', async ({ page }) => {
+    await mount(page)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+    const changeSpy = await component.el.spyOnEvent('dsChange')
+
+    await page.locator('fieldset').evaluate((fieldset: HTMLFieldSetElement) => (fieldset.disabled = false))
+    await page.waitForChanges()
+    await dropFiles(page, component, 'dropped.txt')
+
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(component.fileList).toContainText('dropped.txt')
+  })
+
+  test('should open a file chooser on click without a disabled fieldset', async ({ page }) => {
+    await mount(page, false)
+    const component = new DsFileUpload(page.locator('ds-file-upload'))
+
+    const spy = await component.el.spyOnEvent('dsInputClick')
+
+    await Promise.all([page.waitForEvent('filechooser'), component.dropZone.dispatchEvent('click')])
+
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 })
 

@@ -6,40 +6,22 @@ export const CssResponsiveTable = ({ all = false }): React.ReactElement => {
   const obj = tokens['🔗 Alias']['📐 Breakpoint']
 
   const list = [
-    {
-      key: 'mobile:',
-      value: 'from 0',
-    },
-    {
-      key: 'tablet:',
-      value: `from ${obj.Tablet.$value}`,
-    },
-    all
-      ? {
-          key: 'touch:',
-          value: `to ${obj.Desktop.$value}`,
-        }
-      : false,
-    {
-      key: 'desktop:',
-      value: `from ${obj.Desktop.$value}`,
-    },
-    all
-      ? {
-          key: 'high-definition:',
-          value: `from ${obj.DesktopLG.$value}`,
-        }
-      : false,
-    {
-      key: 'widescreen:',
-      value: `from ${obj.DesktopXL.$value}`,
-    },
-    all
-      ? {
-          key: 'fullhd:',
-          value: `from ${obj.Desktop2XL.$value}`,
-        }
-      : false,
+    { key: '@sm:', value: `from ${obj.Sm.$value}` },
+    { key: '@md:', value: `from ${obj.Md.$value}` },
+    { key: '@lg:', value: `from ${obj.Lg.$value}` },
+    { key: '@xl:', value: `from ${obj.Xl.$value}` },
+    // Deprecated device prefixes, kept for existing code
+    ...(all
+      ? [
+          { key: 'mobile:', value: `to ${obj.Tablet.$value} (deprecated)` },
+          { key: 'tablet:', value: `from ${obj.Tablet.$value} (deprecated)` },
+          { key: 'touch:', value: `to ${obj.Desktop.$value} (deprecated)` },
+          { key: 'desktop:', value: `from ${obj.Desktop.$value} (deprecated)` },
+          { key: 'desktop-lg:', value: `from ${obj.DesktopLG.$value} (deprecated)` },
+          { key: 'desktop-xl:', value: `from ${obj.DesktopXL.$value} (deprecated)` },
+          { key: 'desktop-2xl:', value: `from ${obj.Desktop2XL.$value} (deprecated)` },
+        ]
+      : []),
   ].filter(item => item)
 
   return <CssPropertyTable keyValue={list} property={'width'} prefix={''} withoutProperty={true} />

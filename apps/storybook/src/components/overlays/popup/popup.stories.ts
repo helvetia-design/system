@@ -98,6 +98,24 @@ export const PlacementLeft = Story({
 })
 PlacementLeft.storyName = '🧩 Placement: Left'
 
+export const Arrow = Story({
+  args: {
+    arrow: true,
+    closable: true,
+    label: 'Deductible',
+  },
+  ...withRender(
+    ({ ...args }) => `
+<ds-popup id="popup-arrow" ${props(args, tag)}>
+  <p>The deductible is the part of a claim you pay yourself.</p>
+</ds-popup>
+
+<!-- Trigger -->
+<ds-button data-popup="popup-arrow">What is a deductible?</ds-button>`,
+  ),
+})
+Arrow.storyName = '🧩 Arrow'
+
 export const BackdropDismiss = Story({
   args: {
     backdropDismiss: true,

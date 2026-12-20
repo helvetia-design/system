@@ -39,6 +39,26 @@ There are 10 spacings across the Design System.
 
 <TokensSpacing />
 
+### Fluid spacing
+
+`MD` and larger grow smoothly between 360 and 1440 px, rounded to 2 px. They no longer jump at the tablet or desktop
+breakpoint. `None` to `Base` stay fixed, so small gaps inside components stay crisp.
+
+<Markdown>
+  {`
+| Token | Min (360px) | Max (1440px) |
+| ----- | ----------- | ------------ |
+| \`MD\`  | 20px        | 24px         |
+| \`LG\`  | 24px        | 32px         |
+| \`XL\`  | 32px        | 48px         |
+| \`2XL\` | 48px        | 64px         |
+| \`3XL\` | 56px        | 96px         |
+| \`4XL\` | 64px        | 128px        |
+`}
+</Markdown>
+
+The `--ds-device-space-*-tablet` variables are deprecated and go away in the next major.
+
 ## Spacing Guidelines
 
 ### Heading + Content

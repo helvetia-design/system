@@ -171,8 +171,8 @@ test.describe('runtime prop changes', () => {
     const language = await page.evaluate(() => (window as any).DesignSystem.config.language)
 
     expect(language).toBe('fr')
-    expect(languageSpy).toHaveReceivedEventTimes(1)
-    expect(languageSpy).toHaveReceivedEventDetail('fr')
+    await expect(languageSpy).toHaveReceivedEventTimes(1)
+    await expect(languageSpy).toHaveReceivedEventDetail('fr')
   })
 
   test('propagates a brand change made after mount to the global config', async ({ page }) => {
@@ -214,18 +214,18 @@ test.describe('configChanged', () => {
       })
     })
 
-    expect(animatedSpy).toHaveReceivedEventTimes(1)
-    expect(brandSpy).toHaveReceivedEventTimes(1)
-    expect(regionSpy).toHaveReceivedEventTimes(1)
-    expect(languageSpy).toHaveReceivedEventTimes(1)
-    expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
-    expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
+    await expect(animatedSpy).toHaveReceivedEventTimes(1)
+    await expect(brandSpy).toHaveReceivedEventTimes(1)
+    await expect(regionSpy).toHaveReceivedEventTimes(1)
+    await expect(languageSpy).toHaveReceivedEventTimes(1)
+    await expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
+    await expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
 
-    expect(brandSpy).toHaveReceivedEventDetail('baloise')
-    expect(regionSpy).toHaveReceivedEventDetail('DE')
-    expect(languageSpy).toHaveReceivedEventDetail('fr')
-    expect(allowedLanguagesSpy).toHaveReceivedEventDetail(['fr'])
-    expect(fallbackLanguageSpy).toHaveReceivedEventDetail('en')
+    await expect(brandSpy).toHaveReceivedEventDetail('baloise')
+    await expect(regionSpy).toHaveReceivedEventDetail('DE')
+    await expect(languageSpy).toHaveReceivedEventDetail('fr')
+    await expect(allowedLanguagesSpy).toHaveReceivedEventDetail(['fr'])
+    await expect(fallbackLanguageSpy).toHaveReceivedEventDetail('en')
 
     // Same values again: nothing changed, so no new events.
     await page.evaluate(async () => {
@@ -240,12 +240,12 @@ test.describe('configChanged', () => {
       })
     })
 
-    expect(animatedSpy).toHaveReceivedEventTimes(1)
-    expect(brandSpy).toHaveReceivedEventTimes(1)
-    expect(regionSpy).toHaveReceivedEventTimes(1)
-    expect(languageSpy).toHaveReceivedEventTimes(1)
-    expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
-    expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
+    await expect(animatedSpy).toHaveReceivedEventTimes(1)
+    await expect(brandSpy).toHaveReceivedEventTimes(1)
+    await expect(regionSpy).toHaveReceivedEventTimes(1)
+    await expect(languageSpy).toHaveReceivedEventTimes(1)
+    await expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
+    await expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
 
     // Only the brand changes: only dsBrandChange should fire again.
     await page.evaluate(async () => {
@@ -260,13 +260,13 @@ test.describe('configChanged', () => {
       })
     })
 
-    expect(brandSpy).toHaveReceivedEventTimes(2)
-    expect(brandSpy).toHaveReceivedEventDetail('helvetia')
-    expect(animatedSpy).toHaveReceivedEventTimes(1)
-    expect(regionSpy).toHaveReceivedEventTimes(1)
-    expect(languageSpy).toHaveReceivedEventTimes(1)
-    expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
-    expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
+    await expect(brandSpy).toHaveReceivedEventTimes(2)
+    await expect(brandSpy).toHaveReceivedEventDetail('helvetia')
+    await expect(animatedSpy).toHaveReceivedEventTimes(1)
+    await expect(regionSpy).toHaveReceivedEventTimes(1)
+    await expect(languageSpy).toHaveReceivedEventTimes(1)
+    await expect(allowedLanguagesSpy).toHaveReceivedEventTimes(1)
+    await expect(fallbackLanguageSpy).toHaveReceivedEventTimes(1)
   })
 
   test('emits dsLegalLinksChange only when legalLinks actually changed (deep comparison)', async ({ page }) => {
@@ -282,8 +282,8 @@ test.describe('configChanged', () => {
       await target.configChanged({ legalLinks })
     }, legalLinks)
 
-    expect(legalLinksSpy).toHaveReceivedEventTimes(1)
-    expect(legalLinksSpy).toHaveReceivedEventDetail(legalLinks)
+    await expect(legalLinksSpy).toHaveReceivedEventTimes(1)
+    await expect(legalLinksSpy).toHaveReceivedEventDetail(legalLinks)
 
     // A new object with the same content: no re-render, deep-equal, so no new event.
     await page.evaluate(
@@ -294,7 +294,7 @@ test.describe('configChanged', () => {
       JSON.parse(JSON.stringify(legalLinks)),
     )
 
-    expect(legalLinksSpy).toHaveReceivedEventTimes(1)
+    await expect(legalLinksSpy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -552,5 +552,91 @@ test.describe('runtime animated and logger changes', () => {
       render: false,
       custom: false,
     })
+  })
+})
+
+test.describe('focus-visible', () => {
+  test('marks a focusable element as ds-focused when it is focused by the keyboard', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.keyboard.press('Tab')
+
+    await expect(page.locator('#target')).toBeFocused()
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+  })
+
+  test('does not mark an element as ds-focused when it is focused by a mouse click', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+
+    await page.locator('#target').click()
+
+    await expect(page.locator('#target')).toBeFocused()
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+  })
+
+  test('removes ds-focused when a key outside the focus keys is pressed', async ({ page }) => {
+    await page.mount(`<button id="target" class="ds-focusable">Target</button>`)
+    await expect(page.locator('body > ds-root')).toHaveAttribute('ready')
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#target')).toHaveClass(/\bds-focused\b/)
+
+    await page.keyboard.press('a')
+
+    await expect(page.locator('#target')).not.toHaveClass(/\bds-focused\b/)
+  })
+})
+
+test.describe('app lifecycle', () => {
+  const RESIZE_DELTA_PX = 37
+
+  const rootStyleProperty = (page: DsPage, name: string) =>
+    page.evaluate(prop => document.documentElement.style.getPropertyValue(prop), name)
+
+  const resizeViewport = async (page: DsPage) => {
+    const height = (await page.evaluate(() => window.innerHeight)) + RESIZE_DELTA_PX
+    await page.setViewportSize({ width: 800, height })
+    return height
+  }
+
+  test('emits dsAppReady once and sets lcp-ready on the document', async ({ page }) => {
+    await page.addInitScript(() => {
+      ;(window as any).dsAppReadyCount = 0
+      window.addEventListener('dsAppReady', () => (window as any).dsAppReadyCount++)
+    })
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+
+    await expect(page.locator('html')).toHaveClass(/\blcp-ready\b/)
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 300)))
+    expect(await page.evaluate(() => (window as any).dsAppReadyCount)).toBe(1)
+  })
+
+  test('updates the root and app height properties on viewport resize', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+
+    const height = await resizeViewport(page)
+
+    await expect.poll(() => rootStyleProperty(page, '--ds-root-height')).toBe(`${height}px`)
+    await expect.poll(() => rootStyleProperty(page, '--ds-app-height')).toBe(`${height}px`)
+  })
+
+  test('stops updating the height properties after the root is removed', async ({ page }) => {
+    await page.mount(`<div></div>`)
+    await page.waitForFunction(() => (window as any).dsAppReady)
+    await expect.poll(() => rootStyleProperty(page, '--ds-root-height')).not.toBe('')
+    await page.evaluate(() => {
+      document.querySelector('body > ds-root')!.remove()
+      document.documentElement.style.setProperty('--ds-root-height', 'sentinel')
+    })
+
+    const height = await resizeViewport(page)
+    // The resize handler is debounced by 100ms; wait well past it before asserting nothing ran.
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 300)))
+
+    expect(await page.evaluate(() => window.innerHeight)).toBe(height)
+    expect(await rootStyleProperty(page, '--ds-root-height')).toBe('sentinel')
   })
 })

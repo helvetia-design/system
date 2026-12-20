@@ -4,7 +4,7 @@ const read = (el: Locator, properties: string[]) =>
   el.evaluate((node, props) => props.map(p => `${p}: ${getComputedStyle(node).getPropertyValue(p).trim()}`), properties)
 
 /**
- * Parity check for the inverted surface (ADR 0045): `actual` (a child inside a dark surface) must
+ * Parity check for the inverted surface (ADR 0056): `actual` (a child inside a dark surface) must
  * compute the same `properties` as `expected` (the same child with explicit `inverted`).
  * Compares computed values, so no test hardcodes a color.
  */

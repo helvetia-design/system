@@ -1,9 +1,15 @@
-import { expect } from '@playwright/test'
+import { expect, type ExpectMatcherState } from '@playwright/test'
 import deepEqual from 'fast-deep-equal'
 
 import { EventSpy } from '../page/event-spy'
+import { waitForSpy } from './wait-for-spy'
 
-export function toHaveNthReceivedEventDetail(eventSpy: EventSpy, index: number, eventDetail: any) {
+export async function toHaveNthReceivedEventDetail(
+  this: ExpectMatcherState,
+  eventSpy: EventSpy,
+  index: number,
+  eventDetail: any,
+) {
   if (eventSpy === null || eventSpy === undefined) {
     return {
       message: () => `expected spy to have received event, but it was not defined`,
@@ -26,6 +32,11 @@ export function toHaveNthReceivedEventDetail(eventSpy: EventSpy, index: number, 
     }
   }
 
+  const pass = await waitForSpy(
+    this,
+    () => eventSpy.events[index] != null && deepEqual(eventSpy.events[index].detail, eventDetail),
+  )
+
   if (eventSpy.firstEvent === null || eventSpy.firstEvent === undefined) {
     return {
       message: () => `event "${eventSpy.eventName}" was not received`,
@@ -42,9 +53,10 @@ export function toHaveNthReceivedEventDetail(eventSpy: EventSpy, index: number, 
     }
   }
 
-  const pass = deepEqual(event.detail, eventDetail)
-
-  expect(event.detail).toEqual(eventDetail)
+  if (!pass && !this.isNot) {
+    // throws with a readable diff
+    expect(event.detail).toEqual(eventDetail)
+  }
 
   return {
     message: () => `expected event "${eventSpy.eventName}" detail to ${pass ? 'not ' : ''}equal`,

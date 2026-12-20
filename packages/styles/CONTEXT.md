@@ -62,16 +62,27 @@ Examples:
 
 Breakpoints follow a mobile-first approach:
 
+| Breakpoint | Width     | Utility prefix | SCSS mixin | JS / Angular key |
+| ---------- | --------- | -------------- | ---------- | ---------------- |
+| **sm**     | `≥0`      | `@sm:`         | —          | `sm`             |
+| **md**     | `≥768px`  | `@md:`         | `md`       | `md`             |
+| **lg**     | `≥1024px` | `@lg:`         | `lg`       | `lg`             |
+| **xl**     | `≥1600px` | `@xl:`         | `xl`       | `xl`             |
+
+Example: `@md:p-lg` applies padding-lg from 768px; base rules apply below. Widths come from the
+`--ds-alias-breakpoint-sm|md|lg|xl` tokens and are written in `em` (0 / 48 / 64 / 100) in media queries.
+Viewport media queries, not container queries.
+
+Deprecated device names, still working (replace them with the t-shirt names):
+
 | Breakpoint      | Width     | Usage                   |
 | --------------- | --------- | ----------------------- |
-| **Mobile**      | `<768px`  | Default (no prefix)     |
-| **Tablet**      | `≥769px`  | `.tablet:property`      |
+| **Mobile**      | `≤767px`  | `.mobile:property`      |
+| **Tablet**      | `≥768px`  | `.tablet:property`      |
 | **Desktop**     | `≥1024px` | `.desktop:property`     |
-| **Desktop LG**  | `≥1408px` | `.desktop-lg:property`  |
-| **Desktop XL**  | `≥1856px` | `.desktop-xl:property`  |
-| **Desktop 2XL** | `≥2560px` | `.desktop-2xl:property` |
-
-Example: `.tablet:p-lg` applies padding-lg on tablet and up; base rules apply on mobile.
+| **Desktop LG**  | `≥1280px` | `.desktop-lg:property`  |
+| **Desktop XL**  | `≥1440px` | `.desktop-xl:property`  |
+| **Desktop 2XL** | `≥1920px` | `.desktop-2xl:property` |
 
 ### Motion mixins
 

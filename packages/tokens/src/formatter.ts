@@ -3,10 +3,12 @@ import { fileHeader, formattedVariables } from 'style-dictionary/utils'
 import { propertyFormatNames } from 'style-dictionary/enums'
 import type { TransformedToken } from 'style-dictionary/types'
 import {
+  FLUID_EXTENSION_KEY,
   REDUCED_MOTION_EXTENSION_KEY,
   RESPONSIVE_DIMENSION_EXTENSION_KEY,
   TYPOGRAPHY_CSS_SUFFIXES,
   dimensionValueToCss,
+  fluidDimensionValueToCss,
   type TypographyCssValue,
 } from './css-value.js'
 import { tokenNameToCssVar } from './css-naming.js'
@@ -242,13 +244,17 @@ function expandResponsiveDimensionTokens(
       continue
     }
 
-    const mobile = resolveResponsiveBreakpointCss(responsive.mobile, cssByPath, referenceSyntax)
-    const tablet = resolveResponsiveBreakpointCss(responsive.tablet, cssByPath, referenceSyntax)
-    const desktop = resolveResponsiveBreakpointCss(responsive.desktop, cssByPath, referenceSyntax)
+    // A fluid token's clamp() needs numbers, so every breakpoint resolves to a literal.
+    const isFluid = extensions?.[FLUID_EXTENSION_KEY] === true
+    const syntax = isFluid ? false : referenceSyntax
+    const mobile = resolveResponsiveBreakpointCss(responsive.mobile, cssByPath, syntax)
+    const tablet = resolveResponsiveBreakpointCss(responsive.tablet, cssByPath, syntax)
+    const desktop = resolveResponsiveBreakpointCss(responsive.desktop, cssByPath, syntax)
     if (mobile === null || tablet === null || desktop === null) {
       expanded.push(token)
       continue
     }
+    const fluid = isFluid ? fluidDimensionValueToCss(String(mobile), String(desktop)) : null
 
     for (const [breakpoint, cssValue] of [
       ['mobile', mobile],
@@ -266,10 +272,55 @@ function expandResponsiveDimensionTokens(
         value: cssValue,
         $value: cssValue,
         original: { ...token.original, $value: undefined },
+        ...(fluid && { fluid }),
       })
     }
   }
   return expanded
+}
+
+type FluidToken = TransformedToken & { fluid?: { clamp: string; rounded: string } }
+
+/**
+ * Fluid tokens (see FLUID_EXTENSION_KEY) keep `-mobile` / `-tablet` / `-desktop` as fixed
+ * variants, but the bare var is one clamp() instead of a value per `@media` block: their bare
+ * clones get the clamp as value and drop out of the tablet and desktop lists. `rounded` holds the
+ * `round()` clones for the `@supports` block. All three are unchanged when no token is fluid.
+ */
+function applyFluid(base: TransformedToken[], tablet: TransformedToken[], desktop: TransformedToken[]) {
+  const isFluid = (token: TransformedToken) => (token as FluidToken).fluid !== undefined
+  const withValue = (token: TransformedToken, key: 'clamp' | 'rounded') => {
+    const value = (token as FluidToken).fluid![key]
+    return { ...token, value, $value: value }
+  }
+  return {
+    base: base.map(token => (isFluid(token) ? withValue(token, 'clamp') : token)),
+    rounded: base.filter(isFluid).map(token => withValue(token, 'rounded')),
+    tablet: tablet.filter(token => !isFluid(token)),
+    desktop: desktop.filter(token => !isFluid(token)),
+  }
+}
+
+/** `@supports` block re-declaring the fluid bare vars with `round()`; empty when there are none. */
+function fluidSupportsBlock(
+  rounded: TransformedToken[],
+  selector: string,
+  dictionary: Dictionary,
+  outputReferences: Parameters<typeof formattedVariables>[0]['outputReferences'],
+): string {
+  if (rounded.length === 0) return ''
+  return (
+    '\n/* Fluid tokens: rounded to 2px where round() exists */\n' +
+    '@supports (width: round(1px, 1px)) {\n' +
+    `${selector} {\n` +
+    formattedVariablesByOrigin({
+      format: propertyFormatNames.css,
+      dictionary: { ...dictionary, allTokens: rounded } as Dictionary,
+      outputReferences,
+      usesDtcg: true,
+    }) +
+    '\n}\n}\n'
+  )
 }
 
 // Every token's `path[0]` is one of these four top-level source-tree groups, in the order Style
@@ -353,6 +404,15 @@ function reducedMotionBlock(
   )
 }
 
+/** The `md` / `lg` breakpoint token's CSS value (e.g. "768px"), so the media queries follow the tokens. */
+function breakpointCss(dictionary: Dictionary, name: 'md' | 'lg'): string {
+  const token = dictionary.allTokens.find(
+    t => t.path.some(segment => segment.includes('Breakpoint')) && t.path[t.path.length - 1].toLowerCase() === name,
+  )
+  if (!token) throw new Error(`Breakpoint token "${name}" not found`)
+  return String(token.$value ?? token.value)
+}
+
 export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
   /**
    * CSS Responsive Formatter
@@ -387,30 +447,22 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
       baseTokens.forEach(token => {
         token.name = token.name.replace('-mobile', '')
       })
-      const baseDictionary = {
-        ...dictionary,
-        allTokens: baseTokens,
-      } as Dictionary
 
       const tabletTokensOriginal = dictionary.allTokens.filter(token => token.name.endsWith('-tablet'))
       const deviceTabletTokens = JSON.parse(JSON.stringify(tabletTokensOriginal))
       deviceTabletTokens.forEach(token => {
         token.name = token.name.replace('-tablet', '')
       })
-      const deviceTabletDictionary = {
-        ...dictionary,
-        allTokens: deviceTabletTokens,
-      } as Dictionary
 
       const desktopTokensOriginal = dictionary.allTokens.filter(token => token.name.endsWith('-desktop'))
       const deviceDesktopTokens = JSON.parse(JSON.stringify(desktopTokensOriginal))
       deviceDesktopTokens.forEach(token => {
         token.name = token.name.replace('-desktop', '')
       })
-      const deviceDesktopDictionary = {
-        ...dictionary,
-        allTokens: deviceDesktopTokens,
-      } as Dictionary
+      const fluid = applyFluid(baseTokens, deviceTabletTokens, deviceDesktopTokens)
+      const baseDictionary = { ...dictionary, allTokens: fluid.base } as Dictionary
+      const deviceTabletDictionary = { ...dictionary, allTokens: fluid.tablet } as Dictionary
+      const deviceDesktopDictionary = { ...dictionary, allTokens: fluid.desktop } as Dictionary
 
       return (
         header +
@@ -429,9 +481,11 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
           outputReferences,
           usesDtcg: true,
         }) +
-        '\n}\n\n' +
+        '\n}\n' +
+        fluidSupportsBlock(fluid.rounded, ':host,\n:root', dictionary, outputReferences) +
+        '\n' +
         '/* Device tokens: Tablet */\n' +
-        `\n@media (min-width: 769px) {\n` +
+        `\n@media (min-width: ${breakpointCss(dictionary, 'md')}) {\n` +
         ':host,\n:root {\n' +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -442,7 +496,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         `\n}` +
         `\n}\n\n` +
         '/* Device tokens: Desktop */\n' +
-        `\n@media (min-width: 1024px) {\n` +
+        `\n@media (min-width: ${breakpointCss(dictionary, 'lg')}) {\n` +
         ':host,\n:root {\n' +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -496,21 +550,21 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         token.name = token.name.replace('-mobile', '')
       })
 
-      const baseDictionary = { ...dictionary, allTokens: baseTokens } as Dictionary
-
       const tabletTokensOriginal = sourceTokens.filter(token => token.name.endsWith('-tablet'))
       const deviceTabletTokens = JSON.parse(JSON.stringify(tabletTokensOriginal))
       deviceTabletTokens.forEach(token => {
         token.name = token.name.replace('-tablet', '')
       })
-      const deviceTabletDictionary = { ...dictionary, allTokens: deviceTabletTokens } as Dictionary
 
       const desktopTokensOriginal = sourceTokens.filter(token => token.name.endsWith('-desktop'))
       const deviceDesktopTokens = JSON.parse(JSON.stringify(desktopTokensOriginal))
       deviceDesktopTokens.forEach(token => {
         token.name = token.name.replace('-desktop', '')
       })
-      const deviceDesktopDictionary = { ...dictionary, allTokens: deviceDesktopTokens } as Dictionary
+      const fluid = applyFluid(baseTokens, deviceTabletTokens, deviceDesktopTokens)
+      const baseDictionary = { ...dictionary, allTokens: fluid.base } as Dictionary
+      const deviceTabletDictionary = { ...dictionary, allTokens: fluid.tablet } as Dictionary
+      const deviceDesktopDictionary = { ...dictionary, allTokens: fluid.desktop } as Dictionary
 
       return (
         header +
@@ -528,9 +582,11 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
           outputReferences,
           usesDtcg: true,
         }) +
-        '\n}\n\n' +
+        '\n}\n' +
+        fluidSupportsBlock(fluid.rounded, selector, dictionary, outputReferences) +
+        '\n' +
         '/* Device tokens: Tablet */\n' +
-        `\n@media (min-width: 769px) {\n` +
+        `\n@media (min-width: ${breakpointCss(dictionary, 'md')}) {\n` +
         `${selector} {\n` +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,
@@ -541,7 +597,7 @@ export const registerCustomFormatters = (sd: typeof StyleDictionary) => {
         `\n}` +
         `\n}\n\n` +
         '/* Device tokens: Desktop */\n' +
-        `\n@media (min-width: 1024px) {\n` +
+        `\n@media (min-width: ${breakpointCss(dictionary, 'lg')}) {\n` +
         `${selector} {\n` +
         formattedVariablesByOrigin({
           format: propertyFormatNames.css,

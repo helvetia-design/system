@@ -314,6 +314,7 @@ export class Snackbar implements DsComponentInterface, AlertComponent, DsBreakpo
           <button
             id="mobile-button"
             type="button"
+            aria-expanded="false"
             aria-label={stateWord ? `${stateWord}: ${showNotificationLabel}` : showNotificationLabel}
             onClick={this.expand}
           >

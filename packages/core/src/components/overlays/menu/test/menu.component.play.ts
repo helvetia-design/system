@@ -20,7 +20,8 @@ test.describe('initial state', () => {
     `)
     const trigger = page.locator('ds-button#trigger')
     await expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    // ds-button moves aria-expanded from the host onto its native button
+    await expect(trigger.locator('button')).toHaveAttribute('aria-expanded', 'false')
   })
 
   test('a slotted ds-divider becomes role=separator', async ({ page }) => {

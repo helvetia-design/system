@@ -249,7 +249,7 @@ test.describe('keyboard', () => {
     await page.getByRole('link', { name: 'Link item' }).focus()
     await page.keyboard.press('Enter')
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
     await expect.poll(() => page.evaluate(() => location.hash)).toBe('#target')
   })
 
@@ -263,7 +263,7 @@ test.describe('keyboard', () => {
       await button.focus()
       await page.keyboard.press(key)
 
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
       await expect(button).toBeFocused()
     })
   }
@@ -278,7 +278,7 @@ test.describe('keyboard', () => {
     await expect(button).not.toBeFocused()
     await button.evaluate((el: HTMLElement) => el.click())
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('disabled link is not a tab stop and a programmatic click emits no dsClick or navigation', async ({ page }) => {
@@ -291,7 +291,7 @@ test.describe('keyboard', () => {
     await expect(link).not.toBeFocused()
     await link.evaluate((el: HTMLElement) => el.click())
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     expect(await page.evaluate(() => location.hash)).toBe('')
   })
 })

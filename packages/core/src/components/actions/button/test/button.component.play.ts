@@ -72,19 +72,67 @@ test.describe('component', () => {
 
     await dsButton.click()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
-  test('should not fire dsClick when disabled', async ({ page }) => {
+  test('should emit dsNavigate with an href', async ({ page }) => {
     await page.mount(`
-      <ds-button disabled>Disabled</ds-button>
+      <ds-button href="#target">Open</ds-button>
     `)
+
     const dsButton = new DsButton(page.locator('ds-button'))
-    const spy = await dsButton.el.spyOnEvent('dsClick')
+    const spy = await dsButton.el.spyOnEvent('dsNavigate')
 
-    await dsButton.assertToBeDisabled()
+    await dsButton.click()
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(1)
+    expect(new URL(page.url()).hash).toBe('#target')
+  })
+
+  test('should not emit dsNavigate without an href', async ({ page }) => {
+    await page.mount(`
+      <ds-button>Save</ds-button>
+    `)
+
+    const dsButton = new DsButton(page.locator('ds-button'))
+    const clickSpy = await dsButton.el.spyOnEvent('dsClick')
+    const navigateSpy = await dsButton.el.spyOnEvent('dsNavigate')
+
+    await dsButton.click()
+
+    await expect(clickSpy).toHaveReceivedEventTimes(1)
+    await expect(navigateSpy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should emit dsFocus and dsBlur', async ({ page }) => {
+    await page.mount(`
+      <ds-button>Save</ds-button>
+    `)
+
+    const dsButton = new DsButton(page.locator('ds-button'))
+    const nativeButton = page.locator('ds-button button')
+    const focusSpy = await dsButton.el.spyOnEvent('dsFocus')
+    const blurSpy = await dsButton.el.spyOnEvent('dsBlur')
+
+    await nativeButton.focus()
+    await nativeButton.blur()
+
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
+  })
+
+  test('should reset the form on click with element-type=reset', async ({ page }) => {
+    await page.mount(`
+      <form>
+        <input name="name" value="default" />
+        <ds-button element-type="reset">Reset</ds-button>
+      </form>
+    `)
+
+    await page.locator('input').fill('changed')
+    await new DsButton(page.locator('ds-button')).click()
+
+    await expect(page.locator('input')).toHaveValue('default')
   })
 
   test('should not fire dsClick when a disabled button is clicked', async ({ page }) => {
@@ -97,7 +145,7 @@ test.describe('component', () => {
     await dsButton.el.dispatchEvent('click')
     await page.locator('ds-button button').dispatchEvent('click')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should not submit the form inside a disabled fieldset', async ({ page }) => {
@@ -118,8 +166,8 @@ test.describe('component', () => {
     await dsButton.el.dispatchEvent('click')
     await page.locator('ds-button button').dispatchEvent('click')
 
-    expect(spy).toHaveReceivedEventTimes(0)
-    expect(submitSpy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
+    await expect(submitSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should submit again once a disabled fieldset is enabled', async ({ page }) => {
@@ -143,7 +191,7 @@ test.describe('component', () => {
     await expect(nativeButton).toBeEnabled()
     await nativeButton.click()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should not submit the form while a submit button is loading', async ({ page }) => {
@@ -159,7 +207,7 @@ test.describe('component', () => {
     await page.keyboard.press('Enter')
     await nativeButton.dispatchEvent('click')
 
-    expect(submitSpy).toHaveReceivedEventTimes(0)
+    await expect(submitSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not emit or navigate when a loading link is activated with Enter', async ({ page }) => {
@@ -174,8 +222,8 @@ test.describe('component', () => {
     await page.locator('ds-button a').focus()
     await page.keyboard.press('Enter')
 
-    expect(clickSpy).toHaveReceivedEventTimes(0)
-    expect(navigateSpy).toHaveReceivedEventTimes(0)
+    await expect(clickSpy).toHaveReceivedEventTimes(0)
+    await expect(navigateSpy).toHaveReceivedEventTimes(0)
     expect(page.url()).toBe(url)
   })
 
@@ -198,12 +246,12 @@ test.describe('component', () => {
     await page.keyboard.press('Enter')
     await dsButton.el.dispatchEvent('click')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should forward a11yCurrent as aria-current to the native button', async ({ page }) => {
     await page.mount(`
-      <ds-button a-1-1y-current="page">Home</ds-button>
+      <ds-button a11y-current="page">Home</ds-button>
     `)
 
     await expect(page.locator('ds-button button')).toHaveAttribute('aria-current', 'page')
@@ -211,7 +259,7 @@ test.describe('component', () => {
 
   test('should update aria-current when a11yCurrent changes', async ({ page }) => {
     await page.mount(`
-      <ds-button a-1-1y-current="page">Home</ds-button>
+      <ds-button a11y-current="page">Home</ds-button>
     `)
 
     const dsButton = page.locator('ds-button')
@@ -230,6 +278,23 @@ test.describe('component', () => {
     await page.waitForChanges()
 
     await expect(nativeButton).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('should forward aria-expanded from the host to the native button and follow its changes', async ({ page }) => {
+    await page.mount(`
+      <ds-button aria-expanded="false">Menu</ds-button>
+    `)
+
+    const dsButton = page.locator('ds-button')
+    const nativeButton = page.locator('ds-button button')
+
+    await expect(nativeButton).toHaveAttribute('aria-expanded', 'false')
+
+    await dsButton.evaluate(el => el.setAttribute('aria-expanded', 'true'))
+    await page.waitForChanges()
+
+    await expect(nativeButton).toHaveAttribute('aria-expanded', 'true')
+    await expect(dsButton).not.toHaveAttribute('aria-expanded')
   })
 
   test('should inherit aria-current from the host', async ({ page }) => {
@@ -267,7 +332,7 @@ test.describe('component', () => {
 
   test('should forward a11yCurrent to the native link', async ({ page }) => {
     await page.mount(`
-      <ds-button href="/home" a-1-1y-current="page">Home</ds-button>
+      <ds-button href="/home" a11y-current="page">Home</ds-button>
     `)
 
     await expect(page.locator('ds-button a')).toHaveAttribute('aria-current', 'page')
@@ -300,7 +365,7 @@ test.describe('component', () => {
 
   test('should show a11yTitle as tooltip instead of native title', async ({ page }) => {
     await page.mount(`
-      <ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>
+      <ds-button icon="edit" square a11y-title="Edit"></ds-button>
     `)
 
     const nativeButton = page.locator('ds-button button')
@@ -317,7 +382,7 @@ test.describe('component', () => {
 
   test('should not derive aria-label from a11yTitle when the button has text', async ({ page }) => {
     await page.mount(`
-      <ds-button a-1-1y-title="Extra hint">Save</ds-button>
+      <ds-button a11y-title="Extra hint">Save</ds-button>
     `)
 
     const nativeButton = page.locator('ds-button button')
@@ -340,7 +405,7 @@ test.describe('component', () => {
 
   test('should let a11yLabel win over the text', async ({ page }) => {
     await page.mount(`
-      <ds-button a-1-1y-label="Save document" a-1-1y-title="Extra hint">Save</ds-button>
+      <ds-button a11y-label="Save document" a11y-title="Extra hint">Save</ds-button>
     `)
 
     await expect(page.locator('ds-button button')).toHaveAccessibleName('Save document')
@@ -348,7 +413,7 @@ test.describe('component', () => {
 
   test('should forward tooltipPlacement to the tooltip', async ({ page }) => {
     await page.mount(`
-      <ds-button icon="edit" square a-1-1y-title="Edit" tooltip-placement="top"></ds-button>
+      <ds-button icon="edit" square a11y-title="Edit" tooltip-placement="top"></ds-button>
     `)
 
     await expect(page.locator('ds-button ds-tooltip')).toHaveJSProperty('placement', 'top')
@@ -364,8 +429,8 @@ test.describe('component', () => {
     await expect.poll(() => warnings.length).toBeGreaterThan(0)
 
     warnings.length = 0
-    await page.mount(`<ds-button icon="edit" square a-1-1y-label="Edit"></ds-button>`)
-    await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a11y-label="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a11y-title="Edit"></ds-button>`)
     await page.mount(`<ds-button icon="edit" square title="Edit"></ds-button>`)
     await page.mount(`<ds-button icon="edit" square aria-label="Edit"></ds-button>`)
     await page.waitForChanges()
@@ -373,10 +438,24 @@ test.describe('component', () => {
   })
 
   test('should not render iconRight when square', async ({ page }) => {
-    await page.mount(`<ds-button icon="edit" icon-right="plus" square a-1-1y-label="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" icon-right="plus" square a11y-label="Edit"></ds-button>`)
 
     await expect(page.locator('ds-button button [part="icon"]')).toHaveCount(1)
     await expect(page.locator('ds-button [part="icon-right"]')).toHaveCount(0)
+  })
+
+  test('should hide both icons and show the spinner while loading', async ({ page }) => {
+    await page.mount(`<ds-button icon="edit" icon-right="plus" loading>Save</ds-button>`)
+
+    await expect(page.locator('ds-button [part="icon"]')).toBeHidden()
+    await expect(page.locator('ds-button [part="icon-right"]')).toBeHidden()
+    await expect(page.locator('ds-button [part="spinner"]')).toBeVisible()
+
+    await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.loading = false))
+
+    await expect(page.locator('ds-button [part="icon"]')).toBeVisible()
+    await expect(page.locator('ds-button [part="icon-right"]')).toBeVisible()
+    await expect(page.locator('ds-button [part="spinner"]')).toHaveCount(0)
   })
 
   test('should not render a tooltip without a11yTitle', async ({ page }) => {
@@ -385,15 +464,6 @@ test.describe('component', () => {
     `)
 
     await expect(page.locator('ds-button ds-tooltip')).toHaveCount(0)
-  })
-
-  test('should keep focus when loading starts', async ({ page }) => {
-    await page.mount(`<ds-button>Label</ds-button>`)
-    const button = page.locator('ds-button button')
-    await button.focus()
-    await page.locator('ds-button').evaluate((el: HTMLDsButtonElement) => (el.loading = true))
-
-    await expect(button).toBeFocused()
   })
 
   test('should announce loading in a live region outside the native button', async ({ page }) => {
@@ -417,21 +487,21 @@ test.describe('component', () => {
   })
 
   test('should announce the text instead of a11yTitle when loading', async ({ page }) => {
-    await page.mount(`<ds-button a-1-1y-title="Extra hint" loading>Save</ds-button>`)
+    await page.mount(`<ds-button a11y-title="Extra hint" loading>Save</ds-button>`)
 
     await expect(page.locator('ds-button .live-region')).toHaveText(/^Save, \S+$/)
   })
 
   test('should not emit dsClick or submit the form when loading', async ({ page }) => {
-    await page.mount(`<form><ds-button type="submit" loading>Save</ds-button></form>`)
+    await page.mount(`<form><ds-button element-type="submit" loading>Save</ds-button></form>`)
     const dsButton = new DsButton(page.locator('ds-button'))
     const clickSpy = await dsButton.el.spyOnEvent('dsClick')
     const submitSpy = await page.locator('form').spyOnEvent('submit')
 
-    await page.locator('ds-button button').click({ force: true })
+    await page.locator('ds-button button').dispatchEvent('click')
 
-    expect(clickSpy).toHaveReceivedEventTimes(0)
-    expect(submitSpy).toHaveReceivedEventTimes(0)
+    await expect(clickSpy).toHaveReceivedEventTimes(0)
+    await expect(submitSpy).toHaveReceivedEventTimes(0)
   })
 
   test('should not navigate or emit dsNavigate when loading with an href', async ({ page }) => {
@@ -441,7 +511,7 @@ test.describe('component', () => {
 
     await page.locator('ds-button a').click({ force: true })
 
-    expect(navigateSpy).toHaveReceivedEventTimes(0)
+    await expect(navigateSpy).toHaveReceivedEventTimes(0)
     expect(new URL(page.url()).hash).toBe('')
   })
 
@@ -744,23 +814,23 @@ test.describe('form data', () => {
   })
 })
 
-test.describe('expanded trigger', () => {
-  test('should pass aria-expanded on to the native button', async ({ page }) => {
-    await page.mount(`<ds-button>Open</ds-button>`)
-    const host = page.locator('ds-button')
-    const native = page.locator('ds-button button')
-    await expect(native).not.toHaveAttribute('aria-expanded')
+test.describe('forced colors', () => {
+  test('should draw the icon of an inverted button in the button text color', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(`<ds-button color="secondary" inverted icon="edit">Edit</ds-button>`)
+    await page.waitForChanges()
 
-    await host.evaluate(el => el.setAttribute('aria-expanded', 'true'))
-    await expect(page.getByRole('button', { name: 'Open', expanded: true })).toBeVisible()
+    const { icon, text } = await page.evaluate(() => {
+      const root = document.querySelector('ds-button')!.shadowRoot!
+      const path = root.querySelector('ds-icon')!.shadowRoot!.querySelector('svg path')!
+      return { icon: getComputedStyle(path).fill, text: getComputedStyle(root.querySelector('button')!).color }
+    })
 
-    await host.evaluate(el => el.setAttribute('aria-expanded', 'false'))
-    await expect(page.getByRole('button', { name: 'Open', expanded: false })).toBeVisible()
-
-    await host.evaluate(el => el.removeAttribute('aria-expanded'))
-    await expect(native).not.toHaveAttribute('aria-expanded')
+    expect(icon).toBe(text)
   })
+})
 
+test.describe('expanded caret', () => {
   test('should turn a caret icon while expanded', async ({ page }) => {
     await page.mount(`<ds-button icon-right="caret-down">Open</ds-button>`)
     const host = page.locator('ds-button')

@@ -35,7 +35,7 @@ export const Responsive = Story({
   ...withRender(
     () => `<div class="flex flex-wrap align-items-center justify-content-center">
   <div class="radius bg-red-2 w-16rem h-8rem p-sm m-sm">
-    <div class="h-full tablet:h-auto radius bg-red-4 p-sm flex align-items-center justify-content-center">h-full on small screen</div>
+    <div class="h-full @md:h-auto radius bg-red-4 p-sm flex align-items-center justify-content-center">h-full on small screen</div>
   </div>
 </div>`,
   ),

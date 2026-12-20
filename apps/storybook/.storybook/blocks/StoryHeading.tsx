@@ -3,7 +3,12 @@ import { Unstyled, useOf } from '@storybook/addon-docs/blocks'
 
 export const StoryHeading = ({ of, children, hidden }) => {
   const { story } = useOf(of || 'story', ['story'])
-  const id = (children || story.id).toString().trim().toLowerCase()
+  const label = (children || story.name.replace('🧩', '').replace('🌍', '').replace('🎨', '')).toString().trim()
+  // Same slug the Storybook index builds for search anchors (see the storybook patch)
+  const id = label
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/\s/g, '-')
 
   return (
     <Unstyled>
@@ -36,7 +41,7 @@ export const StoryHeading = ({ of, children, hidden }) => {
             <path d="M3.6 7.2c-.1-.42-.12-.87-.08-1.31L1.45 7.95a3.25 3.25 0 1 0 4.6 4.6l2.5-2.5a3.25 3.25 0 0 0 0-4.6.5.5 0 0 0-.7.7c.87.89.87 2.31 0 3.2l-2.5 2.5a2.25 2.25 0 1 1-3.2-3.2l1.46-1.44Z"></path>
           </svg>
         </a>
-        {children || story.name.replace('🧩', '').replace('🌍', '').replace('🎨', '')}
+        {label}
       </h2>
     </Unstyled>
   )

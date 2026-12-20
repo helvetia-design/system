@@ -78,8 +78,8 @@ describe('resolvedValueToCss', () => {
   })
 
   it('renders a px-unit dimension as-is, no rem conversion', () => {
-    // dist/css/base.tokens.css: --ds-global-dimension-breakpoint-1: 769px;
-    expect(resolvedValueToCss({ value: 769, unit: 'px' }, 'dimension', [])).toBe('769px')
+    // dist/css/base.tokens.css: --ds-global-dimension-breakpoint-1: 768px;
+    expect(resolvedValueToCss({ value: 768, unit: 'px' }, 'dimension', [])).toBe('768px')
   })
 
   it('returns null for a malformed dimension value', () => {

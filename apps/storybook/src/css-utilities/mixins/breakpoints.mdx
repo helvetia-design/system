@@ -20,9 +20,9 @@ Use the scss mixins in your application the following:
   language="scss"
   code={`@use '@helvetia-design/styles/scss/mixins' as *;
 
-@include desktop() {
+@include lg() {
   // add your custom styles here
-  // from the desktop breakpoint on
+  // from the lg breakpoint on
 }
 `} />
 
@@ -46,7 +46,7 @@ The file `design-system-styles/sass/mixins` provides all design tokens as CSS-Va
   color: lime;
 }
 
-@include from(var(--ds-breakpoint-tablet)) {
+@include from($ds-alias-breakpoint-md) {
   // add your custom styles here
   .my-element {
     color: blue;
@@ -57,7 +57,7 @@ The file `design-system-styles/sass/mixins` provides all design tokens as CSS-Va
 
 ### Named SASS Mixins
 
-The named mixins have the breakpoint already declared on work with the standard.
+The named mixins have the breakpoint already declared. `md`, `lg` and `xl` apply from 768px, 1024px and 1600px on. The device mixins (`mobile`, `tablet`, `touch`, `desktop` and the larger ones) are deprecated; see the Breakpoint migration guide.
 
 <Breakpoints />
 
@@ -72,13 +72,13 @@ Always define mobile first and afterwards the style changes for the different br
   color: lime;
 }
 
-@include tablet() {
+@include md() {
   .my-element {
     color: red;
   }
 }
 
-@include desktop() {
+@include lg() {
   .my-element {
     color: blue;
   }

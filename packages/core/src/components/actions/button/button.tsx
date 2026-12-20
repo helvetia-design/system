@@ -77,8 +77,8 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   @State() language: DsLanguage = defaultConfig.language
   @State() announcement = ''
   @State() hasBadge = false
-  @State() private expanded: boolean | undefined = undefined
-
+  // aria-expanded toggles at runtime (menus, accordions), so the host attribute moves to the native button on every change
+  @State() private ariaExpanded = ''
   private expandedObserver?: MutationObserver
 
   /**
@@ -202,11 +202,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     this.announcement = this.getAnnouncement()
   }
 
-  // /**
-  //  * If `true` the button is a popup.
-  //  */
-  // @Prop() dsPopup = undefined
-
   /**
    * Name of the left button icon
    */
@@ -252,23 +247,23 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly value: string = ''
 
   /**
-   * A11y attributes for the native button element.
+   * Id of the element the button controls. Maps to `aria-controls`.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-controls' })
   @Type('string')
   readonly a11yControls: string = ''
 
   /**
    * A11y attributes for the native button element. Maps to `aria-current`, e.g. `page` for the current navigation entry.
    */
-  @Prop({ mutable: true })
+  @Prop({ attribute: 'a11y-current', mutable: true })
   @Type('string')
   a11yCurrent: string = ''
 
   /**
-   * A11y attributes for the native button element.
+   * Tooltip text shown on hover and focus. Also the accessible name when the button has no visible text.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-title' })
   @Type('string')
   readonly a11yTitle: string = ''
 
@@ -280,16 +275,16 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly tooltipPlacement: TooltipPlacement = 'bottom'
 
   /**
-   * A11y attributes for the native button element.
+   * Accessible name of the button. Maps to `aria-label` and replaces the name built from the visible text.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-label' })
   @Type('string')
   readonly a11yLabel: string = ''
 
   /**
    * Accessible description of the button, read after its name and state. Set automatically by `ds-hint` in reference mode.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-description' })
   @Type('string')
   readonly a11yDescription: string = ''
 
@@ -300,19 +295,19 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   readonly hintColor: string = ''
 
   /**
-   * A11y attributes for the native button element.
+   * Type of popup the button opens. Maps to `aria-haspopup`.
    */
-  @Prop({ mutable: true })
+  @Prop({ attribute: 'a11y-haspopup', mutable: true })
   @Type('string')
   a11yHaspopup: string = ''
 
   /**
-   * Emitted when the link element has clicked.
+   * Emitted when the button is activated.
    */
   @Event() dsClick!: EventEmitter<ButtonClickDetail>
 
   /**
-   * Emitted when the link element has clicked.
+   * Emitted when a button with an `href` is activated.
    */
   @Event() dsNavigate!: EventEmitter<ButtonNavigateDetail>
 
@@ -336,18 +331,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
    * ─────────────────────────────────────────────────────
    */
 
-  connectedCallback() {
-    this.updateExpanded()
-    if (typeof MutationObserver === 'undefined') return
-    this.expandedObserver = new MutationObserver(() => this.updateExpanded())
-    this.expandedObserver.observe(this.el, { attributes: true, attributeFilter: ['aria-expanded'] })
-  }
-
-  disconnectedCallback() {
-    this.expandedObserver?.disconnect()
-    this.expandedObserver = undefined
-  }
-
   componentWillLoad() {
     this.hasBadge = this.hasSlottedBadge()
 
@@ -366,6 +349,13 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     }
     delete this.inheritAttributes['aria-current']
 
+    this.takeAriaExpanded()
+    // no MutationObserver while rendering on the server
+    if (typeof MutationObserver !== 'undefined') {
+      this.expandedObserver = new MutationObserver(() => this.takeAriaExpanded())
+      this.expandedObserver.observe(this.el, { attributes: true, attributeFilter: ['aria-expanded'] })
+    }
+
     this.announcement = this.getAnnouncement()
     this.warnSquareWithoutName()
 
@@ -374,18 +364,16 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     }
   }
 
-  @Method()
-  @ListenToConfig()
-  async configChanged(state: DsConfigState): Promise<void> {
-    this.language = state.language
+  disconnectedCallback() {
+    this.expandedObserver?.disconnect()
   }
 
-  /**
-   * Sets focus on the native button or link. Same as calling `focus()` on the host.
-   */
-  @Method()
-  async setFocus(): Promise<void> {
-    this.el.shadowRoot?.querySelector<HTMLElement>('#button')?.focus()
+  private takeAriaExpanded() {
+    const value = this.el.getAttribute('aria-expanded')
+    // our own removeAttribute fires the observer again
+    if (value === null) return
+    this.ariaExpanded = value
+    this.el.removeAttribute('aria-expanded')
   }
 
   componentDidRender() {
@@ -412,7 +400,66 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   }
 
   /**
+   * PUBLIC METHODS
+   * ─────────────────────────────────────────────────────
+   */
+
+  /**
+   * @internal define config for the component
+   */
+  @Method()
+  @ListenToConfig()
+  async configChanged(state: DsConfigState): Promise<void> {
+    this.language = state.language
+  }
+
+  /**
+   * Sets focus on the native button or link. Use this method instead of the global `button.focus()`.
+   */
+  @Method()
+  async setFocus(): Promise<void> {
+    this.el.shadowRoot?.querySelector<HTMLElement>('#button')?.focus()
+  }
+
+  /**
    * EVENT HANDLERS
+   * ─────────────────────────────────────────────────────
+   */
+
+  private handleHostClick = (ev: MouseEvent) => {
+    if (this.isInert) {
+      ev.preventDefault()
+      if (this.blocksPropagation) ev.stopPropagation()
+    }
+  }
+
+  private handleFocus = () => {
+    this.dsFocus.emit()
+  }
+
+  private handleBlur = () => {
+    this.dsBlur.emit()
+  }
+
+  private handleClick = (ev: MouseEvent) => {
+    if (!this.isInert) {
+      if (this.elementType === 'submit') {
+        this.submitForm()
+      }
+      if (this.elementType === 'reset') {
+        this.internals.form?.reset()
+      }
+
+      this.dsClick.emit(ev)
+
+      if (hasValue(this.href)) {
+        this.dsNavigate.emit(ev)
+      }
+    }
+  }
+
+  /**
+   * PRIVATE METHODS
    * ─────────────────────────────────────────────────────
    */
 
@@ -423,11 +470,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
   private get isDisabled() {
     return this.disabled || this.disabledInteractive || this.fieldsetDisabled
   }
-
-  /**
-   * PRIVATE METHODS
-   * ─────────────────────────────────────────────────────
-   */
 
   // snapshot of "<accessible name>, <loading text>" taken when loading turns true; separator is language-neutral
   private getAnnouncement() {
@@ -447,14 +489,9 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     )
   }
 
-  private updateExpanded() {
-    const value = this.el.getAttribute('aria-expanded')
-    this.expanded = value === null ? undefined : value === 'true'
-  }
-
   // Only carets turn with aria-expanded: a plus would turn into an "×".
   private iconTurns(name: string): boolean {
-    return this.iconTurn || (!!this.expanded && name.startsWith('caret-'))
+    return this.iconTurn || (this.ariaExpanded === 'true' && name.startsWith('caret-'))
   }
 
   // a square button has no text, so without a name it is announced as just "button"
@@ -466,33 +503,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
 
   private get isIconInverted() {
     return this.inverted
-  }
-
-  private get leftIconAttrs() {
-    if (!hasValue(this.icon) || this.loading) {
-      return {
-        style: { display: 'none' },
-      }
-    }
-    return {}
-  }
-
-  private get leftRightAttrs() {
-    if (!hasValue(this.iconRight) || this.loading) {
-      return {
-        style: { display: 'none' },
-      }
-    }
-    return {}
-  }
-
-  private get loadingAttrs() {
-    if (!this.loading) {
-      return {
-        style: { display: 'none' },
-      }
-    }
-    return {}
   }
 
   // loading keeps the native control focusable (WCAG 2.4.3), so activation is blocked here instead of via `disabled`
@@ -509,21 +519,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     return this.loading || (this.isDisabled && !this.isDisabledInteractive)
   }
 
-  private handleHostClick = (ev: MouseEvent) => {
-    if (this.isInert) {
-      ev.preventDefault()
-      if (this.blocksPropagation) ev.stopPropagation()
-    }
-  }
-
-  private handleFocus = () => {
-    this.dsFocus.emit()
-  }
-
-  private handleBlur = () => {
-    this.dsBlur.emit()
-  }
-
   private submitForm() {
     const form = this.internals.form
     if (!form) return
@@ -536,23 +531,6 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       form.requestSubmit()
     } finally {
       form.removeEventListener('formdata', appendSubmitter)
-    }
-  }
-
-  private handleClick = (ev: MouseEvent) => {
-    if (!this.isInert) {
-      if (this.elementType === 'submit') {
-        this.submitForm()
-      }
-      if (this.elementType === 'reset') {
-        this.internals.form?.reset()
-      }
-
-      this.dsClick.emit(ev)
-
-      if (hasValue(this.href)) {
-        this.dsNavigate.emit(ev)
-      }
     }
   }
 
@@ -583,7 +561,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
       'aria-controls': this.a11yControls || this.inheritAttributes['aria-controls'],
       'aria-current': this.a11yCurrent || undefined,
       'aria-haspopup': this.a11yHaspopup || this.inheritAttributes['aria-haspopup'],
-      'aria-expanded': this.expanded === undefined ? undefined : String(this.expanded),
+      'aria-expanded': this.ariaExpanded || undefined,
       'aria-describedby': this.a11yDescription ? 'description' : undefined,
     }
 
@@ -621,19 +599,13 @@ export class Button implements DsComponentInterface, DsConfigObserver {
         >
           {this.loading ? (
             // aria-hidden keeps the progressbar label out of the button's accessible name; the live region announces instead
-            <ds-spinner
-              aria-hidden="true"
-              {...this.loadingAttrs}
-              part="spinner"
-              size="sm"
-              deactivated={!this.loading}
-            />
+            <ds-spinner aria-hidden="true" part="spinner" size="sm" />
           ) : (
             ''
           )}
           {hasValue(this.icon) ? (
             <ds-icon
-              {...this.leftIconAttrs}
+              style={this.loading ? { display: 'none' } : undefined}
               part="icon"
               name={this.icon}
               size={size}
@@ -648,7 +620,7 @@ export class Button implements DsComponentInterface, DsConfigObserver {
           </span>
           {hasValue(this.iconRight) && !this.square ? (
             <ds-icon
-              {...this.leftRightAttrs}
+              style={this.loading ? { display: 'none' } : undefined}
               part="icon-right"
               name={this.iconRight}
               size={size}

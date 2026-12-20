@@ -80,7 +80,7 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.getElementById('popup') as any).present())
 
-    expect(willPresent).toHaveReceivedEventTimes(1)
+    await expect(willPresent).toHaveReceivedEventTimes(1)
     await expect.poll(() => didPresent.length).toBe(1)
   })
 
@@ -98,8 +98,8 @@ test.describe('component', () => {
 
     await page.evaluate(() => (document.getElementById('popup') as any).dismiss())
 
-    expect(willDismiss).toHaveReceivedEventTimes(1)
-    expect(didDismiss).toHaveReceivedEventTimes(1)
+    await expect(willDismiss).toHaveReceivedEventTimes(1)
+    await expect(didDismiss).toHaveReceivedEventTimes(1)
   })
 
   test('should render close button when closable=true', async ({ page }) => {
@@ -633,7 +633,7 @@ describeTransitionFailure({
       }
       ;(document.getElementById('popup') as any).trigger = trigger
     }),
-  afterFailure: page => expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'false'),
+  afterFailure: page => expect(page.locator('#trigger button')).toHaveAttribute('aria-expanded', 'false'),
 })
 
 const removeWhilePositioning = async (page: DsPage) => {
@@ -891,6 +891,54 @@ test.describe('offset', () => {
   test('should let an explicit offset win over the token, including 0', async ({ page }) => {
     const popup = await openWith(page, 'offset="0" style="--ds-popup-offset: 1.5rem"')
     expect(await gap(page, popup)).toBe(0)
+  })
+})
+
+// A missing or misplaced arrow stays below the pixel tolerance of the visual tests, so its box is checked here.
+test.describe('arrow', () => {
+  const center = (box: { x: number; y: number; width: number; height: number }) => ({
+    x: box.x + box.width / 2,
+    y: box.y + box.height / 2,
+  })
+
+  const CASES = [
+    { placement: 'bottom', across: 'y', along: 'x' },
+    { placement: 'top', across: 'y', along: 'x' },
+    { placement: 'right', across: 'x', along: 'y' },
+    { placement: 'left', across: 'x', along: 'y' },
+  ] as const
+
+  for (const { placement, across, along } of CASES) {
+    test(`should show the arrow on the panel edge facing the trigger (${placement})`, async ({ page }) => {
+      await page.mount(`
+        <div style="display: grid; place-items: center; height: 500px">
+          <button id="trigger" data-popup="popup">Open</button>
+          <ds-popup id="popup" label="Popup" placement="${placement}" arrow style="--popup-min-width: 0"><p>Info</p></ds-popup>
+        </div>
+      `)
+      const popup = new DsPopup(page.locator('ds-popup'))
+      await page.locator('#trigger').click()
+      await popup.assertToBeOpen()
+      await expect(popup.panel).toHaveAttribute('data-placement', placement)
+
+      const arrow = popup.el.locator('[part="arrow"]')
+      await expect(arrow).toBeVisible()
+      const panelColor = await popup.panel.evaluate(el => getComputedStyle(el).backgroundColor)
+      await expect(arrow).toHaveCSS('background-color', panelColor)
+
+      const trigger = center((await page.locator('#trigger').boundingBox())!)
+      const tip = center((await arrow.boundingBox())!)
+      const panel = (await popup.panel.boundingBox())!
+      const edge = { bottom: panel.y, top: panel.y + panel.height, right: panel.x, left: panel.x + panel.width }
+
+      expect(Math.abs(tip[across] - edge[placement])).toBeLessThanOrEqual(1)
+      expect(Math.abs(tip[along] - trigger[along])).toBeLessThanOrEqual(1)
+    })
+  }
+
+  test('should not render an arrow by default', async ({ page }) => {
+    await page.mount(`<ds-popup id="popup" label="Popup"><p>Info</p></ds-popup>`)
+    await expect(page.locator('ds-popup [part="arrow"]')).toHaveCount(0)
   })
 })
 

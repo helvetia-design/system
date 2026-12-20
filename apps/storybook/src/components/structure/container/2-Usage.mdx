@@ -15,8 +15,8 @@ import { CONTAINER_DOC_CONFIG, getContainerTabs } from './container.doc-config'
 ## When to Use
 
 - **Page layout wrapper** — Constrains main content to a readable max-width on large screens
-- **Responsive padding** — Automatically adjusts horizontal padding based on device breakpoints
-- **Multiple layout patterns** — Choose between default, fluid, and compact variants depending on content needs
+- **Fluid gutter** — The horizontal padding grows with the viewport between 360 and 1440 px
+- **Use-case variants** — Choose `page`, `narrow` or `full` depending on what the page does
 - **Center content** — Uses flex and margin auto to center and vertically fill the viewport
 
 ## When NOT to Use
@@ -33,15 +33,15 @@ import { CONTAINER_DOC_CONFIG, getContainerTabs } from './container.doc-config'
   items={[
     {
       type: 'correct',
-      title: 'Correct: Choose variant for content type',
+      title: 'Correct: Choose variant for the use case',
       content: (
         <div style={{ fontSize: '0.9rem' }}>
-          <p><strong>Default:</strong> Main editorial content (articles, blog)</p>
-          <p><strong>Fluid:</strong> Data-heavy layouts (dashboards, tables)</p>
-          <p><strong>Compact:</strong> Focused experiences (forms, settings)</p>
+          <p><strong>Page:</strong> Marketing, product and landing pages</p>
+          <p><strong>Narrow:</strong> Calculators, forms and claims flows</p>
+          <p><strong>Full:</strong> Portals, dashboards and back office</p>
         </div>
       ),
-      description: 'Match the container width to your content type for optimal readability.',
+      description: 'Match the variant to what the page does.',
     },
     {
       type: 'incorrect',
@@ -65,10 +65,10 @@ import { CONTAINER_DOC_CONFIG, getContainerTabs } from './container.doc-config'
       title: 'Correct: Rely on CSS variable padding',
       content: (
         <p style={{ margin: '0.5rem 0 0 0' }}>
-          Container applies <code>--ds-device-container-space</code> for automatic mobile/desktop spacing.
+          Container applies the fluid gutter of its variant, for example <code>--ds-device-container-gutter-page</code>.
         </p>
       ),
-      description: 'The container automatically provides appropriate padding at all breakpoints.',
+      description: 'The container automatically scales the padding with the viewport.',
     },
     {
       type: 'incorrect',

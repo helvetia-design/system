@@ -50,7 +50,7 @@ export class Close implements DsComponentInterface, DsConfigObserver {
    */
 
   /**
-   * Define the size of badge. Small is recommended for tabs.
+   * Size of the close icon.
    */
   @Prop({ reflect: true })
   @OneOf(CLOSE_SIZES)

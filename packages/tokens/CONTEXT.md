@@ -136,7 +136,7 @@ variant":
 
 - The middle step of a size scale — `SM` / `Base` / `MD` / `LG` / `XL`.
 - The idle/resting state within an interaction-state group — `Base` / `Hover` / `Active` /
-  `Disabled` (e.g. `Component.Button.Color.Primary.{Base,Hover,Active}`).
+  `Disabled` (`Highlight` is also a state: an option marked by mouse or keyboard) (e.g. `Component.Button.Color.Primary.{Base,Hover,Active}`).
 
 When naming the neutral option among a set of **variants** (as opposed to a size step or an
 interaction state), don't use `Base` — use:
@@ -145,10 +145,6 @@ interaction state), don't use `Base` — use:
   (sibling to `Primary`, `Success`, `Danger`, …).
 - **Primary** — when the variant set expresses an emphasis hierarchy (`Primary`/`Secondary`/
   `Tertiary`), e.g. `Component.Button.Color.Primary`.
-
-`Component.Select.Label.Color.Base` and `Component.FileUpload.Description.Text.Color.Base` are
-existing examples of the anti-pattern — both sit alongside semantic variants (`Success`,
-`Warning`, `Danger`) and should read `Default`, not `Base`.
 
 ### Figma Integration
 
@@ -250,7 +246,7 @@ value.
   --ds-device-text-size-xl: var(--ds-font-size-28); /* mobile: 1.75rem */
 }
 
-@media (min-width: 769px) {
+@media (min-width: 768px) {
   :root {
     --ds-device-text-size-xl: var(--ds-font-size-40); /* tablet: 2.5rem */
   }
@@ -266,6 +262,31 @@ value.
 This applies to _every_ token carrying the responsive extension, not just the three that live in
 the Device layer — a Component-level responsive token (e.g. `Component.Logo.Size`) gets the same
 bare-name-is-auto-switching treatment from the same build-time formatter step.
+
+#### Fluid tokens
+
+A responsive token that also carries `$extensions["com.helvetia.fluid"]: true` grows linearly instead
+of switching. The key sits next to `com.helvetia.responsive`, not inside it: Toky edits, the Figma pull
+and brand overrides rewrite that object and would drop it. The bare var becomes one declaration:
+
+```css
+:root {
+  --ds-device-space-lg: clamp(1rem, 0.6667rem + 1.4815vw, 2rem);
+}
+@supports (width: round(1px, 1px)) {
+  :root {
+    --ds-device-space-lg: round(nearest, clamp(1rem, 0.6667rem + 1.4815vw, 2rem), 2px);
+  }
+}
+```
+
+- Min is the `mobile` value, max the `desktop` value, linear from 360 to 1440 px (`FLUID_MIN_VIEWPORT_PX` /
+  `FLUID_MAX_VIEWPORT_PX` in `css-value.ts`). The intercept is in `rem`, so browser zoom keeps working.
+- `round()` is behind `@supports` because a browser without it drops the whole custom property.
+- References resolve to literals (`clamp()` needs numbers), in the base and every brand file.
+- `-mobile`, `-tablet` and `-desktop` stay fixed; the bare var no longer has `@media` overrides.
+- Figma ignores the flag; Mobile and Desktop modes are the min and max. No token in `Base.tokens.json`
+  is flagged yet. See [ADR 0059](../../docs/adr/0059-four-breakpoints-and-fluid-tokens.md).
 
 ### Reduced-motion switch
 
@@ -287,7 +308,7 @@ Common categories in the Alias layer:
 - **Opacity** (hidden, half, disabled, backdrop, full)
 - **Z-Index** (deep, masked, sticky, navigation, popup, modal, toast, tooltip)
 - **Shadow** (box, text)
-- **Breakpoint** (tablet, desktop, desktop-lg, etc.)
+- **Breakpoint** (sm 0, md 768, lg 1024, xl 1600; deprecated device names: tablet, desktop, desktop-lg, etc.)
 - **Motion** (`Duration` instant/fast/base/moderate/slow/slower as DTCG `duration`, `Easing` enter/exit/move/linear as DTCG `cubicBezier`; Global + Alias only). Durations output as `ms` (`ds/duration` transform). **Not synced to Figma** — the sync skips `duration`/`cubicBezier`/`transition` by type. See [Reduced-motion switch](#reduced-motion-switch).
 
 ### JSON Structure

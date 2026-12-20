@@ -148,11 +148,11 @@ $semantic-col-sizes: (
 
     @include col-sizes();
 
-    @include tablet() {
+    @include md() {
       @include col-sizes('tablet\\:');
     }
 
-    @include desktop() {
+    @include lg() {
       @include col-sizes('desktop\\:');
     }
   }

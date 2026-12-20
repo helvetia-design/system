@@ -100,6 +100,10 @@ const breakpointPrefixes = [
   'desktop-lg',
   'desktop-xl',
   'desktop-2xl',
+  '@sm',
+  '@md',
+  '@lg',
+  '@xl',
 ]
 
 // Derive the per-breakpoint class list from the safelist:

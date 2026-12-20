@@ -201,6 +201,10 @@
         "Hint": {
           "$type": "color",
           "$value": "{🌐 Global.🌈 Color.Grey.5}"
+        },
+        "Muted": {
+          "$type": "color",
+          "$value": "{🌐 Global.🌈 Color.Primary.5}"
         }
       }
     },

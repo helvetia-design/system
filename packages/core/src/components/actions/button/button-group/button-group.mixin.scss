@@ -25,7 +25,7 @@
   //
   // Mobile everything is stretched
   // --------------------------------
-  @include mobile {
+  @include until($ds-alias-breakpoint-md) {
     ::slotted(.ds-button:not(.is-square)),
     .ds-button:not(.is-square) {
       flex: 1 1 auto;
@@ -62,6 +62,25 @@
   }
 
   //
+  // Direction Auto: stacked and full width on mobile, row from tablet up
+  // --------------------------------
+  &.as-auto {
+    @include until($ds-alias-breakpoint-md) {
+      --mod-buttons-direction: column;
+      --mod-buttons-align-items: stretch;
+
+      ::slotted(.ds-button),
+      .ds-button,
+      ::slotted(ds-button),
+      ds-button,
+      ::slotted(ds-brand-button),
+      ds-brand-button {
+        width: 100%;
+      }
+    }
+  }
+
+  //
   // Direction Column
   // --------------------------------
   &.as-col,
@@ -69,7 +88,7 @@
     // Column default is start-aligned; `is-center`/`is-right` override below
     --mod-buttons-align-items: flex-start;
 
-    @include mobile {
+    @include until($ds-alias-breakpoint-md) {
       ::slotted(.ds-button),
       .ds-button,
       ::slotted(ds-button),
@@ -80,7 +99,7 @@
       }
     }
 
-    @include tablet {
+    @include md {
       &.is-center,
       &.is-centered {
         --mod-buttons-align-items: center;
@@ -99,7 +118,7 @@
   //
   // Direction Row
   // --------------------------------
-  @include tablet {
+  @include md {
     &.as-row.is-center,
     &.as-row.is-centered,
     &.is-center:not(.as-col),
@@ -121,7 +140,7 @@
   //
   // Wide
   // --------------------------------
-  @include tablet {
+  @include md {
     &.is-wide {
       // basis auto + width 100% makes every tile fill a wrapped line; basis 0 shares the row (column keeps auto)
       &:not(.as-col):not(.as-col-reverse) {

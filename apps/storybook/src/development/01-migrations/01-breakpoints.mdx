@@ -1,0 +1,114 @@
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
+import { Banner, Footer, InfoQuote, Lead, LinkCard, LinkCards } from '../../../.storybook/blocks'
+
+<Meta title="Development/Migrations/Breakpoints" name="Breakpoints" />
+
+<Banner label="Breakpoints" section="Development/Migrations">
+  <Lead>
+    Move from the device prefixes and mixins (`tablet:`, `desktop:`, `desktop-lg:`) to the t-shirt breakpoints `@md:`,
+    `@lg:` and `@xl:`.
+  </Lead>
+</Banner>
+
+<br />
+
+<InfoQuote>
+**Nothing breaks today**
+
+The device names still work. Move at your own pace; each prefix or mixin is replaced on its own.
+</InfoQuote>
+
+## The new breakpoints
+
+The t-shirt breakpoints only use `min-width`, so you write the small screen first and add what changes from a size on.
+
+<Markdown>
+  {`
+| Breakpoint | min-width | Utility | Sass mixin |
+| ---------- | --------- | ------- | ---------- |
+| **sm**     | 0px       | \`@sm:\` | none       |
+| **md**     | 768px     | \`@md:\` | \`md\`     |
+| **lg**     | 1024px    | \`@lg:\` | \`lg\`     |
+| **xl**     | 1600px    | \`@xl:\` | \`xl\`     |
+`}
+</Markdown>
+
+## Old to new
+
+<Markdown>
+  {`
+| Old | New | Change |
+| --- | --- | ------ |
+| \`tablet:\` (769px) | \`@md:\` (768px) | 1px earlier |
+| \`desktop:\` (1024px) | \`@lg:\` (1024px) | none |
+| \`desktop-lg:\` (1280px) | \`@xl:\` (1600px) | 320px later, approximated |
+| \`desktop-xl:\` (1440px) | \`@xl:\` (1600px) | 160px later, approximated |
+| \`desktop-2xl:\` (1920px) | \`@xl:\` (1600px) | 320px earlier, approximated |
+`}
+</Markdown>
+
+The Baloise names map the same way: `widescreen:` (now `desktop-lg:`), `high-definition:` (now `desktop-xl:`) and `fullhd:` (now `desktop-2xl:`) all become `@xl:`. Check each of the three large ones by eye, because the width changes.
+
+## Variants without a replacement
+
+The t-shirt breakpoints have no `max-width` form, so these variants are lost: `mobile:`, `touch:`, `tablet-only:`, `desktop-only:`, `widescreen-only:` and `high-definition-only:`. They keep working until they are removed. Replace them by writing the small screen first.
+
+<Markdown>
+  {`
+| Old | Use instead |
+| --- | ----------- |
+| \`mobile:hidden\` | Hide below \`md\`: \`hidden @md:block\` (use the display value the element had before). |
+| \`touch:flex-direction-column\` | Set the column direction as the base class and undo it with \`@lg:flex-direction-row\`. |
+| \`tablet-only:p-lg\` | \`@md:p-lg\`, and undo it from the next breakpoint with \`@lg:p-base\`. |
+| \`desktop-only:\`, \`widescreen-only:\` | The same, with \`@lg:\` and \`@xl:\`. |
+`}
+</Markdown>
+
+Grid column classes such as `tablet:is-6` and `desktop:is-3` on `ds-col` and `ds-form-col` keep their names. Leave them as they are.
+
+## Sass mixins
+
+<Markdown>
+  {`
+| Old mixin | New |
+| --------- | --- |
+| \`tablet\` | \`md\` |
+| \`desktop\` | \`lg\` |
+| \`desktop-lg\`, \`desktop-xl\`, \`desktop-2xl\` | \`xl\` (approximated) |
+| \`mobile\` | \`until($ds-alias-breakpoint-md)\` |
+| \`touch\` | \`until($ds-alias-breakpoint-lg)\` |
+`}
+</Markdown>
+
+```scss
+@use '@helvetia-design/styles/scss/mixins' as *;
+
+.my-element {
+  padding: 8px;
+
+  @include md {
+    padding: 16px;
+  }
+}
+```
+
+## Pixels and em
+
+The t-shirt utilities and mixins use `em`, where 1em is the browser's default font size (16px unless the user changed it). A user who sets a larger default font size reaches `@md:` at a wider screen than 768px. This follows the user's reading size on purpose. The device names use `px` and do not move. The numbers in the tables above hold at the default size.
+
+## With the Baloise migration skill
+
+The CSS utils step of the [Baloise migration](?path=/docs/development-migrations-from-baloise--docs) writes the new prefixes directly: `tablet:` to `@md:`, `desktop:` to `@lg:`, and the three large Baloise tiers to `@xl:`, reported as approximated. It reports the lost variants and leaves them in place.
+
+<Footer>
+  <LinkCards>
+    <LinkCard
+      pageTitle="Foundation/Grid"
+      description="The grid system and the breakpoints."
+    />
+    <LinkCard
+      pageTitle="Development/Responsive"
+      description="Utility classes, Sass mixins and the breakpoint service."
+    />
+  </LinkCards>
+</Footer>

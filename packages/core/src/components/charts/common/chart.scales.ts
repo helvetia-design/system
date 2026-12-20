@@ -1,4 +1,4 @@
-import { scaleLinear, scalePoint, scaleTime } from 'd3-scale'
+import { scaleBand, scaleLinear, scalePoint, scaleTime } from 'd3-scale'
 import { getTickCount } from './chart.ticks'
 import type { ChartDataItem, ChartScaleType, ChartSeries, ChartXValue } from './chart.interfaces'
 
@@ -109,4 +109,36 @@ export const buildYScale = (
 ) => {
   const scale = scaleLinear().domain(domain).range([height, 0])
   return roundDomains ? scale.nice(tickCount) : scale
+}
+
+export interface ChartBandScale {
+  /** Distance from one band start to the next. */
+  step: number
+  /** Thickness of one band. */
+  band: number
+  start: (index: number) => number
+  center: (index: number) => number
+}
+
+/**
+ * Places `count` bands on an axis of `size` with a fixed `gap` between them. Bands are addressed by index, so
+ * categories with the same name keep their own band. A band wider than `maxBand` shrinks and stays centered in its slot.
+ */
+export const buildBandScale = (count: number, size: number, gap: number, maxBand = Infinity): ChartBandScale => {
+  if (count <= 0 || size <= 0) return { step: 0, band: 0, start: () => 0, center: () => 0 }
+  const step = (size + gap) / count
+  const fits = step - gap >= 1
+  const scale = scaleBand<number>()
+    .domain(Array.from({ length: count }, (_, index) => index))
+    .range([0, size])
+    .paddingInner(fits ? gap / step : 0)
+  const slot = scale.bandwidth()
+  const band = Math.min(slot, maxBand)
+  const inset = (slot - band) / 2
+  return {
+    step: scale.step(),
+    band,
+    start: index => (scale(index) ?? 0) + inset,
+    center: index => (scale(index) ?? 0) + slot / 2,
+  }
 }

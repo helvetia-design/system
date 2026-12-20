@@ -187,28 +187,28 @@ export class BrandButton implements DsComponentInterface, DsConfigObserver {
   /**
    * Maps to `aria-controls` on the native element.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-controls' })
   @Type('string')
   readonly a11yControls: string = ''
 
   /**
    * Maps to `aria-current` on the native element, e.g. `page`.
    */
-  @Prop({ mutable: true })
+  @Prop({ attribute: 'a11y-current', mutable: true })
   @Type('string')
   a11yCurrent: string = ''
 
   /**
    * Maps to `aria-label` on the native element. Overrides the label text as accessible name.
    */
-  @Prop()
+  @Prop({ attribute: 'a11y-label' })
   @Type('string')
   readonly a11yLabel: string = ''
 
   /**
    * Maps to `aria-haspopup` on the native element.
    */
-  @Prop({ mutable: true })
+  @Prop({ attribute: 'a11y-haspopup', mutable: true })
   @Type('string')
   a11yHaspopup: string = ''
 

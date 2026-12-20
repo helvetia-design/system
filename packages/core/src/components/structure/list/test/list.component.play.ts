@@ -85,7 +85,7 @@ test.describe('component', () => {
 
     await dsItem.clickItem()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should fire dsClick event on link variant without preventing navigation', async ({ page }) => {
@@ -100,7 +100,7 @@ test.describe('component', () => {
 
     await dsItem.clickItem()
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
     await expect.poll(() => page.evaluate(() => location.hash)).toBe('#target')
   })
 
@@ -137,6 +137,56 @@ test.describe('component', () => {
     await page.mount(`<ds-list><ds-item variant="link" label="Open" href="/x" action-icon=""></ds-item></ds-list>`)
 
     await expect(page.locator('ds-item [part=action-icon]')).toHaveAttribute('name', 'caret-right')
+  })
+
+  for (const [actionIcon, iconName] of [
+    ['link', 'caret-right'],
+    ['link-external', 'link'],
+    ['download', 'download'],
+  ] as const) {
+    test(`should render icon "${iconName}" for action-icon="${actionIcon}"`, async ({ page }) => {
+      await page.mount(
+        `<ds-list><ds-item variant="link" label="Open" href="/x" action-icon="${actionIcon}"></ds-item></ds-list>`,
+      )
+
+      await expect(page.locator('ds-item [part=action-icon]')).toHaveAttribute('name', iconName)
+    })
+  }
+
+  test('should render the label as an h5 by default', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item label="Title"></ds-item></ds-list>`)
+
+    await expect(page.locator('ds-item [part=label]')).toHaveJSProperty('tagName', 'H5')
+  })
+
+  test('should render the label as an h3 when label-level is h3', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item label="Title" label-level="h3"></ds-item></ds-list>`)
+
+    await expect(page.locator('ds-item [part=label]')).toHaveJSProperty('tagName', 'H3')
+  })
+
+  test('should set href, target and rel on an enabled link item', async ({ page }) => {
+    await page.mount(`
+      <ds-list>
+        <ds-item variant="link" label="Open" href="/target" target="_blank" rel="noopener"></ds-item>
+      </ds-list>
+    `)
+
+    const anchor = page.locator('ds-item a')
+
+    await expect(anchor).toHaveAttribute('href', '/target')
+    await expect(anchor).toHaveAttribute('target', '_blank')
+    await expect(anchor).toHaveAttribute('rel', 'noopener')
+  })
+
+  test('should not emit dsClick when a disabled link item is clicked', async ({ page }) => {
+    await page.mount(`<ds-list><ds-item variant="link" label="Open" href="/target" disabled></ds-item></ds-list>`)
+    const dsItem = new DsItem(page.locator('ds-item'))
+    const spy = await dsItem.el.spyOnEvent('dsClick')
+
+    await dsItem.item.dispatchEvent('click')
+
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('should apply --list-item-border-color to the bottom border of a ds-item', async ({ page }) => {

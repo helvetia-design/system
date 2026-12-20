@@ -88,3 +88,17 @@ export const layoutXTicks = (rawLabels: string[], options: XTickLayoutOptions): 
 
 export const getYAxisWidth = (labels: string[], measure: TextMeasurer): number =>
   Math.max(0, ...labels.map(measure)) + Y_AXIS_PADDING
+
+/** Shortens an axis label to 90% of the available length. `ratio` is the label font size over the size `measure` was built for. */
+export const fitAxisLabel = (
+  text: string | undefined,
+  available: number,
+  measure: TextMeasurer,
+  ratio = 1,
+): string | undefined => {
+  if (!text) return text
+  const width = measure(text) * ratio
+  const fit = available * 0.9
+  if (width <= fit || fit <= 0) return text
+  return trimLabel(text, Math.max(2, Math.floor((text.length * fit) / width)))
+}

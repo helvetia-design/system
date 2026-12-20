@@ -1,0 +1,232 @@
+@use '../../../reset';
+@use '@helvetia-design/styles/dist/scss/mixins' as *;
+@use '../../../vars' as vars;
+@use '../../../typography' as typo;
+@use '../common/chart.mixin' as chart;
+
+/**
+ * Variables
+ * --------------------------------
+ * @prop --bar-chart-height: Height of the chart when no fixed `view` is set.
+ * @prop --bar-chart-color-1: First categorical bar color.
+ * @prop --bar-chart-color-2: Second categorical bar color.
+ * @prop --bar-chart-color-3: Third categorical bar color.
+ * @prop --bar-chart-color-4: Fourth categorical bar color.
+ * @prop --bar-chart-color-5: Fifth categorical bar color.
+ * @prop --bar-chart-color-6: Sixth categorical bar color.
+ * @prop --bar-chart-color-7: Seventh categorical bar color.
+ * @prop --bar-chart-color-8: Eighth categorical bar color.
+ * @prop --bar-chart-bar-radius: Corner radius at the value end of a bar.
+ * @prop --bar-chart-bar-gap: Gap between two bars.
+ * @prop --bar-chart-bar-max-size: Maximum thickness of a bar. Unset by default, so the bars fill their band.
+ * @prop --bar-chart-active-line-width: Width of the outline around a highlighted bar.
+ * @prop --bar-chart-inactive-opacity: Opacity of bars that are not highlighted while another one is.
+ * @prop --bar-chart-grid-line-color: Color of the grid lines.
+ * @prop --bar-chart-grid-line-width: Width of the grid lines.
+ * @prop --bar-chart-tick-font-family: Font family of the tick labels and data labels.
+ * @prop --bar-chart-tick-font-size: Font size of the tick labels and data labels.
+ * @prop --bar-chart-tick-font-weight: Font weight of the tick labels and data labels.
+ * @prop --bar-chart-tick-line-height: Line height of the tick labels and data labels.
+ * @prop --bar-chart-tick-letter-spacing: Letter spacing of the tick labels and data labels.
+ * @prop --bar-chart-tick-text-decoration: Text decoration of the tick labels and data labels.
+ * @prop --bar-chart-tick-text-transform: Text transform of the tick labels and data labels.
+ * @prop --bar-chart-tick-color: Color of the tick labels, the data labels and the outline of a highlighted bar.
+ * @prop --bar-chart-axis-label-font-family: Font family of the axis labels.
+ * @prop --bar-chart-axis-label-font-size: Font size of the axis labels.
+ * @prop --bar-chart-axis-label-font-weight: Font weight of the axis labels.
+ * @prop --bar-chart-axis-label-line-height: Line height of the axis labels.
+ * @prop --bar-chart-axis-label-letter-spacing: Letter spacing of the axis labels.
+ * @prop --bar-chart-axis-label-text-decoration: Text decoration of the axis labels.
+ * @prop --bar-chart-axis-label-text-transform: Text transform of the axis labels.
+ * @prop --bar-chart-axis-label-color: Color of the axis labels.
+ * @prop --bar-chart-legend-font-family: Font family of the legend box, the data table button and the data table. Entries and title use the item and title props.
+ * @prop --bar-chart-legend-font-size: Font size of the legend box, the data table button and the data table.
+ * @prop --bar-chart-legend-font-weight: Font weight of the legend box, the data table button and the data table.
+ * @prop --bar-chart-legend-line-height: Line height of the legend box, the data table button and the data table.
+ * @prop --bar-chart-legend-letter-spacing: Letter spacing of the legend box, the data table button and the data table.
+ * @prop --bar-chart-legend-text-decoration: Text decoration of the legend box, the data table button and the data table.
+ * @prop --bar-chart-legend-text-transform: Text transform of the legend box, the data table button and the data table.
+ * @prop --bar-chart-legend-color: Color of the legend text.
+ * @prop --bar-chart-legend-gap: Gap between the legend title and entries, and inside one entry.
+ * @prop --bar-chart-legend-row-gap: Gap between legend entries.
+ * @prop --bar-chart-legend-title-font-family: Font family of the legend title.
+ * @prop --bar-chart-legend-title-font-size: Font size of the legend title.
+ * @prop --bar-chart-legend-title-font-weight: Font weight of the legend title.
+ * @prop --bar-chart-legend-title-line-height: Line height of the legend title.
+ * @prop --bar-chart-legend-title-letter-spacing: Letter spacing of the legend title.
+ * @prop --bar-chart-legend-title-text-decoration: Text decoration of the legend title.
+ * @prop --bar-chart-legend-title-text-transform: Text transform of the legend title.
+ * @prop --bar-chart-legend-item-font-family: Font family of the legend entries.
+ * @prop --bar-chart-legend-item-font-size: Font size of the legend entries.
+ * @prop --bar-chart-legend-item-font-weight: Font weight of the legend entries.
+ * @prop --bar-chart-legend-item-line-height: Line height of the legend entries.
+ * @prop --bar-chart-legend-item-letter-spacing: Letter spacing of the legend entries.
+ * @prop --bar-chart-legend-item-text-decoration: Text decoration of the legend entries.
+ * @prop --bar-chart-legend-item-text-transform: Text transform of the legend entries.
+ * @prop --bar-chart-legend-bg: Background color of the legend box.
+ * @prop --bar-chart-legend-padding-x: Horizontal padding of the legend box.
+ * @prop --bar-chart-legend-padding-y: Vertical padding of the legend box.
+ * @prop --bar-chart-legend-radius: Corner radius of the legend box.
+ * @prop --bar-chart-gap: Gap between the plot and the legend, and below the header.
+ * @prop --bar-chart-heading-font-family: Font family of the heading.
+ * @prop --bar-chart-heading-font-size: Font size of the heading.
+ * @prop --bar-chart-heading-font-weight: Font weight of the heading.
+ * @prop --bar-chart-heading-line-height: Line height of the heading.
+ * @prop --bar-chart-heading-letter-spacing: Letter spacing of the heading.
+ * @prop --bar-chart-heading-text-decoration: Text decoration of the heading.
+ * @prop --bar-chart-heading-text-transform: Text transform of the heading.
+ * @prop --bar-chart-heading-color: Color of the heading.
+ * @prop --bar-chart-subheading-font-family: Font family of the subheading.
+ * @prop --bar-chart-subheading-font-size: Font size of the subheading.
+ * @prop --bar-chart-subheading-font-weight: Font weight of the subheading.
+ * @prop --bar-chart-subheading-line-height: Line height of the subheading.
+ * @prop --bar-chart-subheading-letter-spacing: Letter spacing of the subheading.
+ * @prop --bar-chart-subheading-text-decoration: Text decoration of the subheading.
+ * @prop --bar-chart-subheading-text-transform: Text transform of the subheading.
+ * @prop --bar-chart-subheading-color: Color of the subheading.
+ * @prop --bar-chart-tooltip-bg: Background color of the tooltip.
+ * @prop --bar-chart-tooltip-color: Text color of the tooltip.
+ * @prop --bar-chart-tooltip-radius: Border radius of the tooltip.
+ * @prop --bar-chart-tooltip-shadow: Box shadow of the tooltip.
+ * @prop --bar-chart-tooltip-font-family: Font family of the tooltip.
+ * @prop --bar-chart-tooltip-font-size: Font size of the tooltip.
+ * @prop --bar-chart-tooltip-font-weight: Font weight of the tooltip.
+ * @prop --bar-chart-tooltip-line-height: Line height of the tooltip.
+ * @prop --bar-chart-tooltip-letter-spacing: Letter spacing of the tooltip.
+ * @prop --bar-chart-tooltip-text-decoration: Text decoration of the tooltip.
+ * @prop --bar-chart-tooltip-text-transform: Text transform of the tooltip.
+ * @prop --bar-chart-tooltip-padding-x: Horizontal padding of the tooltip.
+ * @prop --bar-chart-tooltip-padding-y: Vertical padding of the tooltip.
+ * @prop --bar-chart-tooltip-offset: Distance between the pointer or the focused bar and the tooltip.
+ * @prop --bar-chart-tooltip-title-font-family: Font family of the tooltip title.
+ * @prop --bar-chart-tooltip-title-font-size: Font size of the tooltip title.
+ * @prop --bar-chart-tooltip-title-font-weight: Font weight of the tooltip title.
+ * @prop --bar-chart-tooltip-title-line-height: Line height of the tooltip title.
+ * @prop --bar-chart-tooltip-title-letter-spacing: Letter spacing of the tooltip title.
+ * @prop --bar-chart-tooltip-title-text-decoration: Text decoration of the tooltip title.
+ * @prop --bar-chart-tooltip-title-text-transform: Text transform of the tooltip title.
+ * @prop --bar-chart-target-size: Minimum width and height of the legend entries and the data table button.
+ * @prop --bar-chart-swatch-width: Unused by the bar chart, its swatch is a square of the swatch height.
+ * @prop --bar-chart-swatch-height: Width and height of the color swatch in the legend and the tooltip.
+ * @prop --bar-chart-button-padding-x: Horizontal padding of the data table button.
+ * @prop --bar-chart-button-padding-y: Vertical padding of the data table button.
+ * @prop --bar-chart-button-radius: Border radius of the data table button.
+ * @prop --bar-chart-button-border-width: Border width of the data table button.
+ * @prop --bar-chart-button-border-color: Border color of the data table button.
+ * @prop --bar-chart-table-cell-padding-x: Horizontal padding of the data table cells.
+ * @prop --bar-chart-table-cell-padding-y: Vertical padding of the data table cells.
+ * @prop --bar-chart-table-references-indent: Inline start indent of a note list below the data table.
+ * @prop --bar-chart-focus: Color of the focus outline on legend entries and buttons and of the focus ring on a bar.
+ * @prop --bar-chart-focus-halo: Color of the outer ring around the focus ring of a bar.
+ */
+
+:host {
+  @include chart.chart-vars(bar-chart);
+  @include vars.local(bar-chart-bar-radius, var(--ds-chart-bar-radius));
+  @include vars.local(bar-chart-bar-gap, var(--ds-chart-bar-gap));
+  @include vars.local(bar-chart-active-line-width, var(--ds-chart-line-width));
+  @include vars.local(bar-chart-focus-halo, var(--ds-chart-focus-halo-color));
+}
+
+@include chart.chart-styles(bar-chart, var(--_bar-chart-focus-halo));
+
+$root: '.ds-bar-chart';
+
+/**
+ * Bars
+ * --------------------------------
+ */
+
+#{$root}__bar {
+  fill: var(--_c);
+  transition: opacity var(--ds-alias-motion-duration-fast) var(--ds-alias-motion-easing-move);
+}
+
+#{$root}__bar.is-inactive {
+  opacity: var(--_bar-chart-inactive-opacity);
+}
+
+#{$root}__bar.is-active {
+  stroke: var(--_bar-chart-tick-color);
+  stroke-width: var(--_bar-chart-active-line-width);
+}
+
+#{$root}__data-label {
+  @include typo.apply(bar-chart-tick);
+  font-variant-numeric: tabular-nums;
+  fill: var(--_bar-chart-tick-color);
+  pointer-events: none;
+}
+
+#{$root}__hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+#{$root}__swatch {
+  width: var(--_bar-chart-swatch-height);
+}
+
+#{$root}__swatch-box {
+  fill: var(--_c);
+  rx: var(--ds-alias-radius-xs);
+}
+
+/**
+ * Animation
+ * --------------------------------
+ */
+
+:host(.is-animated) #{$root}__bars {
+  animation: ds-bar-chart-grow-up var(--ds-alias-motion-duration-moderate) var(--ds-alias-motion-easing-enter) both;
+}
+
+:host(.is-animated.is-horizontal) #{$root}__bars {
+  animation-name: ds-bar-chart-grow-right;
+}
+
+@keyframes ds-bar-chart-grow-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ds-bar-chart-grow-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@include reduced-motion {
+  :host(.is-animated) #{$root}__bars {
+    animation: none;
+  }
+
+  #{$root}__bar {
+    transition: none;
+  }
+}
+
+/**
+ * Forced colors
+ * --------------------------------
+ */
+
+@media (forced-colors: active) {
+  #{$root}__bar,
+  #{$root}__swatch-box,
+  #{$root}__data-label {
+    fill: CanvasText;
+  }
+
+  #{$root}__bar.is-active {
+    fill: Highlight;
+    stroke: Highlight;
+  }
+}

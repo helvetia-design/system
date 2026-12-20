@@ -22,8 +22,8 @@ test.describe('component', () => {
 
     await component.clickClose()
 
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail(null)
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail(null)
   })
 
   test('Should fire dsActionClick event', async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe('component', () => {
 
     await component.clickAction('Action')
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should size the action and close buttons to their content from tablet up', async ({ page }) => {
@@ -123,6 +123,14 @@ test.describe('mobile', () => {
     await page.mount(`<ds-snackbar heading="My Snackbar">Content</ds-snackbar>`)
 
     await expect(page.getByRole('button', { name: 'Benachrichtigung anzeigen: My Snackbar' })).toBeVisible()
+  })
+
+  test('should mark the collapsed button as not expanded', async ({ page }) => {
+    await page.mount(`<ds-snackbar heading="My Snackbar">Content</ds-snackbar>`)
+
+    await expect(
+      page.getByRole('button', { name: 'Benachrichtigung anzeigen: My Snackbar', expanded: false }),
+    ).toBeVisible()
   })
 
   test('should keep focus inside the snackbar after expanding with the keyboard', async ({ page }) => {

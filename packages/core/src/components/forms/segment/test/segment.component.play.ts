@@ -23,8 +23,8 @@ test.describe('dsChange', () => {
 
     await segment.select('apple')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('apple')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('apple')
   })
 
   test('should fire dsChange when switching selection', async ({ page }) => {
@@ -34,8 +34,8 @@ test.describe('dsChange', () => {
 
     await segment.select('strawberry')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
-    expect(changeSpy).toHaveReceivedEventDetail('strawberry')
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventDetail('strawberry')
   })
 
   test('should not fire dsChange when disabled', async ({ page }) => {
@@ -48,7 +48,7 @@ test.describe('dsChange', () => {
     await segment.assertToBeDisabled()
     await segment.assertSelectedValue('apple')
     await expect(segment.el).toHaveJSProperty('value', 'apple')
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -62,7 +62,7 @@ test.describe('allowEmptySelection', () => {
 
     await segment.select('apple')
 
-    expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
     await segment.assertNoSelection()
   })
 
@@ -73,7 +73,7 @@ test.describe('allowEmptySelection', () => {
 
     await segment.select('apple')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await segment.assertSelectedValue('apple')
   })
 })
@@ -181,7 +181,7 @@ test.describe('readonly', () => {
 
     await segment.select('strawberry')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await segment.assertSelectedValue('apple')
     await expect(segment.itemInput('strawberry')).not.toBeChecked()
   })
@@ -194,7 +194,7 @@ test.describe('readonly', () => {
     await segment.itemInput('apple').focus()
     await page.keyboard.press('ArrowRight')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await segment.assertSelectedValue('apple')
     await expect(segment.itemInput('strawberry')).not.toBeChecked()
   })
@@ -211,7 +211,7 @@ test.describe('dsBlur', () => {
     await segment.itemInput('apple').focus()
     await page.getByTestId('outside').focus()
 
-    expect(blurSpy).toHaveReceivedEventTimes(1)
+    await expect(blurSpy).toHaveReceivedEventTimes(1)
   })
 
   test('should not fire dsBlur when focus moves between sibling items', async ({ page }) => {
@@ -222,7 +222,7 @@ test.describe('dsBlur', () => {
     await segment.itemInput('apple').focus()
     await page.keyboard.press('ArrowDown')
 
-    expect(blurSpy).toHaveReceivedEventTimes(0)
+    await expect(blurSpy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -236,16 +236,16 @@ test.describe('dsFocus', () => {
 
     await page.getByTestId('before').focus()
     await page.keyboard.press('Tab')
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
 
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
     await expect(segment.itemInput('banana')).toBeFocused()
-    expect(focusSpy).toHaveReceivedEventTimes(1)
+    await expect(focusSpy).toHaveReceivedEventTimes(1)
 
     await page.keyboard.press('Tab')
     await page.keyboard.press('Shift+Tab')
-    expect(focusSpy).toHaveReceivedEventTimes(2)
+    await expect(focusSpy).toHaveReceivedEventTimes(2)
   })
 })
 
@@ -405,6 +405,17 @@ test.describe('item badge', () => {
   })
 })
 
+test.describe('layout', () => {
+  test('three short items stay horizontal at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.mount(`<ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment>`)
+    const segment = new DsSegment(page.locator('ds-segment'))
+
+    await expect(segment.el).not.toHaveClass(/is-auto-vertical/)
+    expect(await segment.el.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  })
+})
+
 test.describe('motion', () => {
   test('focus ring uses the move easing', async ({ page }) => {
     await page.mount(`<ds-segment name="fruits" label="Fruits">${ITEMS}</ds-segment>`)
@@ -460,5 +471,36 @@ test.describe('native validation', () => {
     await mount(page, 'required="false"')
 
     expect(await isFormValid(page)).toBe(true)
+  })
+})
+
+test.describe('forced colors', () => {
+  test('should paint the selected item with Highlight and HighlightText', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.mount(`<ds-segment name="fruits" label="Fruits" value="apple">${ITEMS}</ds-segment>`)
+    await page.waitForChanges()
+
+    const colors = await page.evaluate(() => {
+      const probe = (prop: 'backgroundColor' | 'color', value: string) => {
+        const el = document.createElement('i')
+        el.style[prop] = value
+        document.body.append(el)
+        const resolved = getComputedStyle(el)[prop]
+        el.remove()
+        return resolved
+      }
+      const label = document.querySelector('ds-segment')!.shadowRoot!.querySelector('label:has(input:checked)')!
+      const pill = document.querySelector('ds-segment')!.shadowRoot!.querySelector('#pill, label.is-selected')!
+      const target = getComputedStyle(pill.id === 'pill' ? pill : label)
+      return {
+        highlight: probe('backgroundColor', 'Highlight'),
+        highlightText: probe('color', 'HighlightText'),
+        pillBackground: target.backgroundColor,
+        labelColor: getComputedStyle(label).color,
+      }
+    })
+
+    expect(colors.pillBackground).toBe(colors.highlight)
+    expect(colors.labelColor).toBe(colors.highlightText)
   })
 })

@@ -80,7 +80,7 @@ describe('figma-value', () => {
   })
 
   it('passes a px-unit dimension straight through, unconverted', () => {
-    expect(figmaValueFor('dimension', { value: 769, unit: 'px' })).toBe(769)
+    expect(figmaValueFor('dimension', { value: 768, unit: 'px' })).toBe(768)
     expect(figmaValueFor('dimension', { value: 9999, unit: 'px' })).toBe(9999)
   })
 

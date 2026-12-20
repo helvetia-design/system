@@ -57,7 +57,7 @@ test.describe('states', () => {
   })
 
   test('a11yLabel overrides the name', async ({ page, a11y }) => {
-    await page.mount(`<ds-brand-button icon="${ICON}" a-1-1y-label="Open claims">Claims</ds-brand-button>`)
+    await page.mount(`<ds-brand-button icon="${ICON}" a11y-label="Open claims">Claims</ds-brand-button>`)
     await expect(page.getByRole('button')).toHaveAccessibleName('Open claims')
     await a11y('ds-brand-button')
   })
@@ -84,7 +84,7 @@ test.describe('states', () => {
 
   test('aria state props reach the native element', async ({ page, a11y }) => {
     await page.mount(
-      `<ds-brand-button icon="${ICON}" a-1-1y-controls="panel" a-1-1y-haspopup="menu">Menu</ds-brand-button><div id="panel"></div>`,
+      `<ds-brand-button icon="${ICON}" a11y-controls="panel" a11y-haspopup="menu">Menu</ds-brand-button><div id="panel"></div>`,
     )
     const button = page.getByRole('button', { name: 'Menu' })
 
@@ -133,7 +133,7 @@ test.describe('live region', () => {
   })
 
   test('a11yLabel is used as the announced name', async ({ page }) => {
-    await page.mount(`<ds-brand-button icon="${ICON}" a-1-1y-label="Open claims">Claims</ds-brand-button>`)
+    await page.mount(`<ds-brand-button icon="${ICON}" a11y-label="Open claims">Claims</ds-brand-button>`)
     const host = page.locator('ds-brand-button')
 
     await host.evaluate((el: HTMLDsBrandButtonElement) => (el.loading = true))
@@ -169,7 +169,7 @@ test.describe('keyboard', () => {
     await expect(page.getByRole('link')).toBeFocused()
     await page.keyboard.press('Enter')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     expect(page.url()).not.toContain('#x')
   })
 
@@ -205,7 +205,7 @@ test.describe('keyboard', () => {
       await page.keyboard.press('Tab')
       await page.keyboard.press(key)
 
-      expect(spy).toHaveReceivedEventTimes(1)
+      await expect(spy).toHaveReceivedEventTimes(1)
       await expect(page.getByRole('button')).toBeFocused()
     })
 
@@ -216,7 +216,7 @@ test.describe('keyboard', () => {
       await page.keyboard.press('Tab')
       await page.keyboard.press(key)
 
-      expect(submitSpy).toHaveReceivedEventTimes(1)
+      await expect(submitSpy).toHaveReceivedEventTimes(1)
     })
 
     test(`${key} on a loading submit button activates nothing`, async ({ page }) => {
@@ -230,8 +230,8 @@ test.describe('keyboard', () => {
       await expect(page.getByRole('button')).toBeFocused()
       await page.keyboard.press(key)
 
-      expect(clickSpy).toHaveReceivedEventTimes(0)
-      expect(submitSpy).toHaveReceivedEventTimes(0)
+      await expect(clickSpy).toHaveReceivedEventTimes(0)
+      await expect(submitSpy).toHaveReceivedEventTimes(0)
     })
   })
 
@@ -245,8 +245,8 @@ test.describe('keyboard', () => {
     await expect(page.getByRole('link')).toBeFocused()
     await page.keyboard.press('Enter')
 
-    expect(clickSpy).toHaveReceivedEventTimes(1)
-    expect(navSpy).toHaveReceivedEventTimes(1)
+    await expect(clickSpy).toHaveReceivedEventTimes(1)
+    await expect(navSpy).toHaveReceivedEventTimes(1)
   })
 
   test('Space on a link does nothing', async ({ page }) => {
@@ -256,7 +256,7 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('Space')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     await expect(page.getByRole('link')).toBeFocused()
   })
 })

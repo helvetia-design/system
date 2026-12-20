@@ -94,7 +94,7 @@ export const TeaserCarouselSection = Story({
       <h2 id="teaser-carousel-title" class="ds-title has-space-none">Teaser Gallery Slider</h2>
     </div>
     <div class="ds-col desktop:is-two-thirds">
-      <ds-carousel variant="tile" controls="large-below" label="Teaser Gallery Slider" items-per-view="1 tablet:2 desktop:3">
+      <ds-carousel variant="tile" controls="large-below" label="Teaser Gallery Slider" items-per-view="1 @md:2 @lg:3">
         <ds-carousel-item name="components" navigation>
           <div class="ds-stack-content gap-sm p-base">
             <div class="ds-stack-content gap-base">

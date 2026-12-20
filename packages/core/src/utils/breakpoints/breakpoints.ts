@@ -16,6 +16,26 @@ export class DsBreakpointsUtil {
     }
   }
 
+  /** Is true from 0 px (always) */
+  public get isSm(): boolean {
+    return this.includes('sm')
+  }
+
+  /** Is true from 768 px */
+  public get isMd(): boolean {
+    return this.includes('md')
+  }
+
+  /** Is true from 1024 px */
+  public get isLg(): boolean {
+    return this.includes('lg')
+  }
+
+  /** Is true from 1600 px */
+  public get isXl(): boolean {
+    return this.includes('xl')
+  }
+
   /**
    * Is true when mobile breakpoint is active
    */
@@ -94,6 +114,10 @@ export class DsBreakpointsUtil {
    */
   public toObject(): DsBreakpoints {
     return {
+      sm: this.breakpoints.includes('sm'),
+      md: this.breakpoints.includes('md'),
+      lg: this.breakpoints.includes('lg'),
+      xl: this.breakpoints.includes('xl'),
       mobile: this.breakpoints.includes('mobile'),
       tablet: this.breakpoints.includes('tablet'),
       touch: this.breakpoints.includes('touch'),

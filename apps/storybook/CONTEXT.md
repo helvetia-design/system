@@ -174,7 +174,7 @@ Stories can show the component at multiple breakpoints:
 export const Responsive = story.story(
   ({ label }) => html`
     <style>
-      @media (max-width: 768px) {
+      @media (max-width: 767px) {
         ds-tag {
           font-size: 0.875rem;
         }

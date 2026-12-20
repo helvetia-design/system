@@ -91,7 +91,7 @@ test.describe('panels variant — interaction', () => {
 
     await steps.selectStep('a')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('clicking a disabled step does nothing', async ({ page }) => {
@@ -108,7 +108,7 @@ test.describe('panels variant — interaction', () => {
 
     await steps.selectStep('b')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     await steps.assertStepSelected('a')
   })
 
@@ -148,8 +148,8 @@ test.describe('panels variant — dsChange event', () => {
 
     await steps.selectStep('b')
 
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 'b' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'b' })
   })
 
   test('emits dsChange on each step switch', async ({ page }) => {
@@ -160,8 +160,8 @@ test.describe('panels variant — dsChange event', () => {
     await steps.selectStep('b')
     await steps.selectStep('c')
 
-    expect(spy).toHaveReceivedEventTimes(2)
-    expect(spy).toHaveReceivedEventDetail({ value: 'c' })
+    await expect(spy).toHaveReceivedEventTimes(2)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'c' })
   })
 })
 
@@ -254,7 +254,7 @@ test.describe('panels variant — keyboard navigation', () => {
     await steps.step('b').focus()
     await page.keyboard.press('Enter')
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
     await steps.assertStepSelected('a')
     await steps.assertStepNotSelected('b')
   })
@@ -266,6 +266,61 @@ test.describe('panels variant — keyboard navigation', () => {
     await steps.selectStep('a')
     await page.keyboard.press('ArrowDown')
 
+    await steps.assertStepSelected('b')
+  })
+
+  test('ArrowUp moves to the previous step in vertical mode', async ({ page }) => {
+    await page.mount(`<ds-steps vertical>${PANELS}</ds-steps>`)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await steps.selectStep('b')
+    await page.keyboard.press('ArrowUp')
+
+    await steps.assertStepSelected('a')
+  })
+
+  ;['disabled', 'hidden'].forEach(attr => {
+    test(`ArrowRight skips a ${attr} step`, async ({ page }) => {
+      await page.mount(`
+        <ds-steps>
+          <ds-step name="a" label="Cart"></ds-step>
+          <ds-step name="b" label="Shipping" ${attr}></ds-step>
+          <ds-step name="c" label="Payment"></ds-step>
+          <ds-step-panel for="a">Content A</ds-step-panel>
+          <ds-step-panel for="b">Content B</ds-step-panel>
+          <ds-step-panel for="c">Content C</ds-step-panel>
+        </ds-steps>
+      `)
+      const steps = new DsSteps(page.locator('ds-steps'))
+
+      await steps.selectStep('a')
+      await page.keyboard.press('ArrowRight')
+
+      await steps.assertStepSelected('c')
+      await steps.assertStepNotSelected('b')
+    })
+  })
+
+  test('End and Home ignore disabled edge steps', async ({ page }) => {
+    await page.mount(`
+      <ds-steps value="b">
+        <ds-step name="a" label="Cart" disabled></ds-step>
+        <ds-step name="b" label="Shipping"></ds-step>
+        <ds-step name="c" label="Payment"></ds-step>
+        <ds-step name="d" label="Review" disabled></ds-step>
+        <ds-step-panel for="a">Content A</ds-step-panel>
+        <ds-step-panel for="b">Content B</ds-step-panel>
+        <ds-step-panel for="c">Content C</ds-step-panel>
+        <ds-step-panel for="d">Content D</ds-step-panel>
+      </ds-steps>
+    `)
+    const steps = new DsSteps(page.locator('ds-steps'))
+
+    await steps.selectStep('b')
+    await page.keyboard.press('End')
+    await steps.assertStepSelected('c')
+
+    await page.keyboard.press('Home')
     await steps.assertStepSelected('b')
   })
 })
@@ -283,7 +338,7 @@ test.describe('navigation variant', () => {
 
     await steps.step('second').click()
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('marks the step with aria-current as selected', async ({ page }) => {
@@ -709,7 +764,7 @@ test.describe('hidden toggled at runtime', () => {
     await steps.assertStepSelected('c')
     await steps.assertPanelVisible('c')
     await steps.assertPanelHidden('a')
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('keeps value and shows no stale panel when no visible enabled step remains', async ({ page }) => {
@@ -729,7 +784,7 @@ test.describe('hidden toggled at runtime', () => {
     await steps.assertPanelHidden('b')
     await steps.assertPanelHidden('c')
     await expect(steps.el).toHaveAttribute('value', 'a')
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 
   test('follows aria-current changes made while detached', async ({ page }) => {
@@ -767,6 +822,6 @@ test.describe('hidden toggled at runtime', () => {
     await steps.assertStepSelected('b')
     await steps.assertPanelVisible('b')
     await steps.assertPanelHidden('a')
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 })

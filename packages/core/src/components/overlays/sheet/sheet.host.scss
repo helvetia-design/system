@@ -45,7 +45,7 @@
   margin-inline: var(--_sheet-margin-inline);
   max-width: var(--_sheet-width-default);
 
-  @include desktop {
+  @include lg {
     margin-inline: auto;
   }
   background-color: var(--_sheet-background);

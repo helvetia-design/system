@@ -6,7 +6,7 @@ test('basic', async ({ page, a11y }) => {
 })
 
 test('icon only with a11yTitle', async ({ page, a11y }) => {
-  await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>`)
+  await page.mount(`<ds-button icon="edit" square a11y-title="Edit"></ds-button>`)
   await a11y('ds-button')
 })
 
@@ -45,7 +45,7 @@ test.describe('loading', () => {
   })
 
   test('icon only with a11yTitle', async ({ page, a11y }) => {
-    await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit" loading></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a11y-title="Edit" loading></ds-button>`)
 
     await expect(page.getByRole('button')).toHaveAccessibleName('Edit')
     await a11y('ds-button')
@@ -81,7 +81,7 @@ test.describe('live region', () => {
   })
 
   test('icon only with a11yTitle prefixes the title', async ({ page }) => {
-    await page.mount(`<ds-button icon="edit" square a-1-1y-title="Edit"></ds-button>`)
+    await page.mount(`<ds-button icon="edit" square a11y-title="Edit"></ds-button>`)
     const host = page.locator('ds-button')
 
     await host.evaluate((el: HTMLDsButtonElement) => (el.loading = true))
@@ -111,7 +111,7 @@ test.describe('keyboard', () => {
 
   ;['Enter', 'Space'].forEach(key => {
     test(`${key} on a loading submit button activates nothing`, async ({ page }) => {
-      await page.mount(`<form><ds-button type="submit" loading>Save</ds-button></form>`)
+      await page.mount(`<form><ds-button element-type="submit" loading>Save</ds-button></form>`)
       const clickSpy = await new DsButton(page.locator('ds-button')).el.spyOnEvent('dsClick')
       const submitSpy = await page.locator('form').spyOnEvent('submit')
 
@@ -119,8 +119,8 @@ test.describe('keyboard', () => {
       await expect(page.getByRole('button')).toBeFocused()
       await page.keyboard.press(key)
 
-      expect(clickSpy).toHaveReceivedEventTimes(0)
-      expect(submitSpy).toHaveReceivedEventTimes(0)
+      await expect(clickSpy).toHaveReceivedEventTimes(0)
+      await expect(submitSpy).toHaveReceivedEventTimes(0)
     })
   })
 })
@@ -170,8 +170,13 @@ test.describe('inline badge', () => {
     await expect(page.getByRole('button')).toHaveAccessibleName('Nachrichten 99+')
   })
 
+  test('square button with a11yTitle and a badge is named by the title', async ({ page }) => {
+    await page.mount(`<ds-button square icon="edit" a11y-title="Notifications">${BADGE}</ds-button>`)
+    await expect(page.getByRole('button')).toHaveAccessibleName('Notifications')
+  })
+
   test('a11y-label replaces the name (badge excluded, documented)', async ({ page }) => {
-    await page.mount(`<ds-button a-1-1y-label="Nachrichten, 3 neu">Nachrichten${BADGE}</ds-button>`)
+    await page.mount(`<ds-button a11y-label="Nachrichten, 3 neu">Nachrichten${BADGE}</ds-button>`)
     await expect(page.getByRole('button')).toHaveAccessibleName('Nachrichten, 3 neu')
   })
 

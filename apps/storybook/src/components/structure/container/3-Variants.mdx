@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks'
+import { Markdown, Meta } from '@storybook/addon-docs/blocks'
 import {
   Banner,
   BannerTabs,
@@ -20,26 +20,46 @@ import { CONTAINER_DOC_CONFIG, getContainerTabs } from './container.doc-config'
 {/* STORIES */}
 {/* ------------------------------------------------------ */}
 
+Pick the variant by what the page does, not by how wide it should look. Every variant has its own fluid gutter and a max width that applies at every viewport width. The gutter grows from 16 px at 360 px viewport width to its maximum at 1440 px, in `rem` so browser zoom still works.
+
+<Markdown>
+  {`
+| Variant          | Use case                             | Content max | Gutter     | Max width incl. gutter |
+| ---------------- | ------------------------------------ | ----------- | ---------- | ---------------------- |
+| \`page\` (default) | Marketing, product and landing pages | 1400 px     | 16 → 96 px | 1592 px                |
+| \`is-narrow\`      | Calculators, forms and claims flows  | 800 px      | 16 → 48 px | 896 px                 |
+| \`is-full\`        | Portals, dashboards and back office  | none        | 16 → 32 px | 100%                   |
+`}
+</Markdown>
+
 <StoryHeading of={ContainerStories.Basic}></StoryHeading>
 
-The default container constrains content to `--ds-alias-container-width-default` on desktop, providing an optimal line length for readability. Responsive padding adjusts for mobile devices.
+Use the page container for marketing, product and landing pages. Content stays at a readable line length and the wide gutter gives it room on large screens. The max width is `--ds-alias-container-width-page`, the gutter `--ds-device-container-gutter-page`.
 
 <CanvasWithCodePen of={ContainerStories.Basic} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={ContainerStories.Fluid}></StoryHeading>
+<StoryHeading of={ContainerStories.Narrow}></StoryHeading>
 
-The fluid variant expands to `--ds-alias-container-width-fluid` on desktop, accommodating wider layouts like data tables and dashboards that benefit from additional horizontal space.
+Use the narrow container for calculators, forms and claims flows, where a short line length helps people finish a task. The max width is `--ds-alias-container-width-narrow`, the gutter `--ds-device-container-gutter-narrow`.
 
-<CanvasWithCodePen of={ContainerStories.Fluid} sourceState="shown" />
+<CanvasWithCodePen of={ContainerStories.Narrow} sourceState="shown" />
 
 {/* ------------------------------------------------------ */}
 
-<StoryHeading of={ContainerStories.Compact}></StoryHeading>
+<StoryHeading of={ContainerStories.Full}></StoryHeading>
 
-The compact variant constrains content to `--ds-alias-container-width-compact`, providing a narrower max-width for focused experiences like forms, settings, or modal dialogs.
+Use the full container for portals, dashboards and back office screens that need the whole width for tables and data. It has no max width and keeps a small gutter. The gutter is `--ds-device-container-gutter-full`.
 
-<CanvasWithCodePen of={ContainerStories.Compact} sourceState="shown" />
+<CanvasWithCodePen of={ContainerStories.Full} sourceState="shown" />
+
+## Header, navbar and footer
+
+`ds-app-navbar` and `ds-app-footer` take a `container` prop (`default`, `fluid`, `compact`). Each value uses the gutter and max width of the matching container (`page`, `full`, `narrow`), so the header and footer line up with the page content.
+
+## Deprecated names
+
+`is-compact` and `is-fluid` still work. They render exactly like `is-narrow` and `is-full` and are removed in the next major. The tokens `--ds-device-container-space` and `--ds-alias-container-width-default | compact | fluid` are deprecated aliases of the new gutter and width tokens.
 
 <Footer />

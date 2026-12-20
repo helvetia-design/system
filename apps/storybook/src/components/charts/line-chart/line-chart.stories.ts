@@ -1,7 +1,6 @@
 import type { JSX } from '@helvetia-design/core'
 import type { Meta } from '@storybook/html-vite'
-import kebabCase from 'lodash/kebabCase'
-import { props, StoryFactory, withComponentControls, withRender } from '../../../utils'
+import { propsWithJson, StoryFactory, withComponentControls, withRender } from '../../../utils'
 
 type Args = JSX.DsLineChart & { ariaLabel?: string }
 
@@ -50,21 +49,7 @@ const EIGHT_SERIES = Array.from({ length: 8 }, (_, index) => ({
   })),
 }))
 
-const attributes = (args: Record<string, unknown>): string => {
-  const plain: Record<string, unknown> = {}
-  const json: string[] = []
-  Object.entries(args).forEach(([key, value]) => {
-    if (key.startsWith('on') || typeof value === 'function') return
-    if (value !== null && typeof value === 'object') {
-      json.push(`${kebabCase(key)}='${JSON.stringify(value).replace(/'/g, '&#39;')}'`)
-      return
-    }
-    plain[key] = value
-  })
-  return [props(plain, tag), ...json].filter(Boolean).join(' ')
-}
-
-const render = (args: Args) => `<ds-line-chart ${attributes(args)}></ds-line-chart>`
+const render = (args: Args) => `<ds-line-chart ${propsWithJson(args, tag)}></ds-line-chart>`
 
 const meta: Meta<Args> = {
   title: 'Components/Charts/Line-chart/Variants',
@@ -175,7 +160,7 @@ export const TooltipFormatters = Story({
   },
   ...withRender(
     (args: Args) => `
-<ds-line-chart id="line-chart-tooltip-formatters" ${attributes(args)}></ds-line-chart>
+<ds-line-chart id="line-chart-tooltip-formatters" ${propsWithJson(args, tag)}></ds-line-chart>
 <script>
   const chart = document.getElementById('line-chart-tooltip-formatters')
   chart.tooltipFormatting = ({ series, formattedName, formattedValue }) =>

@@ -17,14 +17,15 @@ test.describe('component', () => {
     await dsClose.assertToBeVisible()
   })
 
-  test('should click', async ({ page }) => {
+  test('should forward native click', async ({ page }) => {
     await page.mount(`
       <ds-close></ds-close>
     `)
+    const spy = await page.locator('ds-close').spyOnEvent('click')
 
-    const dsClose = new DsClose(page.locator('ds-close'))
+    await page.locator('ds-close button').click()
 
-    await dsClose.click()
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 
   test('should show its label as tooltip instead of native title', async ({ page }) => {
@@ -57,6 +58,48 @@ test.describe('component', () => {
     `)
 
     await expect(page.locator('ds-close ds-button')).toHaveText('Remove Apple')
+  })
+
+  test('should render a ds-button with the localized label when button is set', async ({ page }) => {
+    await page.mount(`
+      <ds-close button></ds-close>
+    `)
+
+    await expect(page.locator('ds-close ds-button')).toHaveText('Schliessen')
+
+    await page.evaluate(() => ((window as any).DesignSystem.config.language = 'en'))
+    await page.waitForChanges()
+
+    await expect(page.locator('ds-close ds-button')).toHaveText('Close')
+  })
+
+  test('should disable the native button when disabled', async ({ page }) => {
+    await page.mount(`
+      <ds-close disabled></ds-close>
+    `)
+
+    await expect(page.locator('ds-close button')).toBeDisabled()
+  })
+
+  test('should not forward a click when disabled', async ({ page }) => {
+    await page.mount(`
+      <ds-close disabled></ds-close>
+    `)
+    const spy = await page.locator('ds-close').spyOnEvent('click')
+
+    const box = await page.locator('ds-close button').boundingBox()
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2)
+
+    await expect(spy).toHaveReceivedEventTimes(0)
+  })
+
+  test('should forward disabled to the inner ds-button of the button variant', async ({ page }) => {
+    await page.mount(`
+      <ds-close button disabled></ds-close>
+    `)
+
+    await expect(page.locator('ds-close ds-button')).toHaveAttribute('disabled')
+    await expect(page.locator('ds-close ds-button button')).toBeDisabled()
   })
 
   test.describe('inverted surface', () => {

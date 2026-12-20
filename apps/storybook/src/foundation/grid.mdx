@@ -43,14 +43,29 @@ import GridOverview from '../assets/images/foundations/grid/overview.svg'
 
 Every webpage is accessed by different screen sizes and resolutions. To create a responsive webpage use the defined breakpoints.
 
-The are 6 breakpoints:
+The t-shirt breakpoints are `min-width` only. Use them as `@sm:` `@md:` `@lg:` `@xl:` utility prefixes, as the `md` `lg` `xl` SCSS mixins, or as `sm` `md` `lg` `xl` keys in the JS util and Angular service:
+
+<Markdown>
+  {`
+| Breakpoint | min-width | Utility | Mixin |
+| ---------- | --------- | ------- | ----- |
+| **sm**     | 0px       | @sm: | -     |
+| **md**     | 768px     | @md: | md |
+| **lg**     | 1024px    | @lg: | lg |
+| **xl**     | 1600px    | @xl: | xl |
+`}
+</Markdown>
+
+The device names below are deprecated. They keep working; replace them with the t-shirt names above.
+
+There are 6 device breakpoints:
 
 <Markdown>
   {`
 | Breakpoint          | min-width |
 | ------------------- | --------- |
 | **Mobile**          | 0px       |
-| **Tablet**          | 769px     |
+| **Tablet**          | 768px     |
 | **Desktop**         | 1024px    |
 | **High-Definition** | 1280px    |
 | **Widescreen**      | 1440px    |

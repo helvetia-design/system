@@ -163,7 +163,7 @@ measurements: # confirmed by the user 19.11.2026 (dots sets added on user reques
     overflow: overflow # no wrap / truncate; 0px wrapper → 240px content on desktop (finding)
   rows:
     - { set: Pagination, property: Button size, kind: size, group: fixed, show: drawn, instance: main, source: 'Button square (button.style.scss)', note: 'marker on the active (primary) page — ghost buttons are invisible', values: { base: { px: 48, token: 🧩 Component/Button/Size/Base/MinHeight }, sm: { px: 32, token: 🧩 Component/Button/Size/SM/MinHeight } } }
-    - { set: Pagination, property: Ellipsis width, kind: size, group: context-dependent, show: drawn, instance: main, source: 'pagination.host.scss:110 (+ @include tablet :114)', values: { base: { px: { mobile: 32, tablet: 48, desktop: 48 }, token: 🧩 Component/Pagination/Size/Base/Ellipsis/Width }, sm: { px: 32, token: 🧩 Component/Pagination/Size/SM/Ellipsis/Width } } }
+    - { set: Pagination, property: Ellipsis width, kind: size, group: context-dependent, show: drawn, instance: main, source: 'pagination.host.scss:110 (+ @include md :114)', values: { base: { px: { mobile: 32, tablet: 48, desktop: 48 }, token: 🧩 Component/Pagination/Size/Base/Ellipsis/Width }, sm: { px: 32, token: 🧩 Component/Pagination/Size/SM/Ellipsis/Width } } }
     - { set: Pagination, property: Gap, kind: spacing, group: inner spacing, show: drawn, instance: main, source: 'pagination.host.scss:93', values: { base: { px: 8, token: 🧩 Component/Pagination/Size/Base/Gap }, sm: { px: 4, token: 🧩 Component/Pagination/Size/SM/Gap } } }
     - { set: Pagination, property: Text (ellipsis), kind: type, group: typography, show: drawn, instance: main, source: 'pagination.host.scss:112', values: { base: { px: 16, weight: 700, lineHeight: 1.5, family: BaloiseCreateText, token: 🧩 Component/Pagination/Ellipsis/Typo } } }
     - { set: PaginationDotsRow, property: Marker size, kind: size, group: fixed, show: drawn, instance: hit-area, source: 'pagination.host.scss:224', values: { base: { px: 10, token: 🧩 Component/Pagination/Dots/Marker/Size } } }
@@ -232,7 +232,7 @@ totalPages=20`; PaginationDotsRow `value=2, totalPages=3`.
 
 - **Ellipsis width (user decision 19.11.2026):** static per size — `base` → `Size/Base/Ellipsis/Width`
   (48), `sm` → `Size/SM/Ellipsis/Width` (32). Code switches to the SM token on mobile
-  (`@include tablet` only), and on mobile JS (`isMobile`) also renders every Button `sm` with
+  (`@include md` only), and on mobile JS (`isMobile`) also renders every Button `sm` with
   `pageRange=1`, so Figma `base` = tablet / desktop and mobile looks like `sm` (except the 8px gap).
   No `…/Ellipsis/Width/Device` routing variable exists in Foundation; no `device:` section.
 - **Measured** on the dev server (:4011), 1280px and 375px viewports; every measured value matches its token.

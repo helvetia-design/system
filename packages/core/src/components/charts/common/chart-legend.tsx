@@ -1,6 +1,6 @@
 import { FunctionalComponent, h } from '@stencil/core'
 import type { ChartMarker } from './chart.colors'
-import { ChartSwatch, type ChartSwatchSize } from './chart-swatch'
+import { ChartSwatch, type ChartSwatchKind, type ChartSwatchSize } from './chart-swatch'
 
 export interface ChartLegendEntry {
   name: string
@@ -11,33 +11,38 @@ export interface ChartLegendEntry {
 }
 
 export interface ChartLegendProps {
+  /** BEM block of the chart that renders this part, for example `ds-line-chart`. */
+  block: string
   title: string
   label: string
   entries: ChartLegendEntry[]
   swatch: ChartSwatchSize
+  swatchKind?: ChartSwatchKind
   onActivate: (name: string) => void
   onDeactivate: (name: string) => void
   onSelect: (name: string) => void
 }
 
 export const ChartLegend: FunctionalComponent<ChartLegendProps> = ({
+  block,
   title,
   label,
   entries,
   swatch,
+  swatchKind,
   onActivate,
   onDeactivate,
   onSelect,
 }) => (
-  <div part="legend" class="ds-line-chart__legend">
-    {title && <span class="ds-line-chart__legend-title">{title}</span>}
-    <ul class="ds-line-chart__legend-list" aria-label={title || label}>
+  <div part="legend" class={`${block}__legend`}>
+    {title && <span class={`${block}__legend-title`}>{title}</span>}
+    <ul class={`${block}__legend-list`} aria-label={title || label}>
       {entries.map(entry => (
         <li>
           <button
             type="button"
             part="legend-item"
-            class="ds-line-chart__legend-item"
+            class={`${block}__legend-item`}
             data-series={entry.name}
             title={entry.name}
             onMouseEnter={() => onActivate(entry.name)}
@@ -49,7 +54,9 @@ export const ChartLegend: FunctionalComponent<ChartLegendProps> = ({
             onClick={() => onSelect(entry.name)}
           >
             <ChartSwatch
+              block={block}
               size={swatch}
+              kind={swatchKind}
               color={entry.color}
               marker={entry.marker}
               markerFilled={entry.markerFilled}

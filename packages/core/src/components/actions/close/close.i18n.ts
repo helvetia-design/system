@@ -11,7 +11,7 @@ export const i18nDsClose: I18n<I18nDsClose> = {
     remove: 'Entfernen',
   },
   en: {
-    close: 'close',
+    close: 'Close',
     remove: 'Remove',
   },
   fr: {

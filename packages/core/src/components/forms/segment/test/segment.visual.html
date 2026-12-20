@@ -59,6 +59,16 @@
         </script>
       </section>
 
+      <!-- Narrow: three items in a 320px viewport width must not clip -->
+      <section data-testid="narrow" style="width: 320px">
+        <span>Narrow</span>
+        <ds-segment name="narrow" value="apple" label="Fruits">
+          <ds-segment-item value="apple" label="Apple"></ds-segment-item>
+          <ds-segment-item value="strawberry" label="Strawberry"></ds-segment-item>
+          <ds-segment-item value="banana" label="Banana"></ds-segment-item>
+        </ds-segment>
+      </section>
+
       <section data-testid="icon">
         <span>Icon</span>
         <ds-segment name="icon" value="apple" label="Fruits" description="Choose your favorite fruit" icon-only>

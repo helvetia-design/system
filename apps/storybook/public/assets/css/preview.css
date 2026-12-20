@@ -308,7 +308,7 @@ a > code {
   margin: 0 !important;
 }
 
-@media screen and (min-width: 769px), print {
+@media screen and (min-width: 768px), print {
   .my-welcome-state-shape > div {
     bottom: -40px;
     right: 1.5rem;
@@ -465,7 +465,7 @@ a.sbdocs-a.text-decoration-none {
   width: 100%;
 }
 
-@media screen and (min-width: 769px), print {
+@media screen and (min-width: 768px), print {
   .doc-link-cards > a,
   .doc-link-cards > button {
     width: calc(50% - 0.5rem);

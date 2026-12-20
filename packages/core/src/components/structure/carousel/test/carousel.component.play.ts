@@ -80,8 +80,8 @@ test.describe('stale value', () => {
 
         await carousel.assertItemSelected('s1')
         await settle(page)
-        expect(spy).toHaveReceivedEventTimes(1)
-        expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+        await expect(spy).toHaveReceivedEventTimes(1)
+        await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
       })
 
       test('starts keyboard navigation from the fallback item', async ({ page }) => {
@@ -108,8 +108,8 @@ test.describe('stale value', () => {
 
         await carousel.assertItemSelected('s1')
         await settle(page)
-        expect(spy).toHaveReceivedEventTimes(1)
-        expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+        await expect(spy).toHaveReceivedEventTimes(1)
+        await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
       })
 
       test('falls back to the first item when value is set to an unknown name', async ({ page }) => {
@@ -121,8 +121,8 @@ test.describe('stale value', () => {
 
         await carousel.assertItemSelected('s1')
         await settle(page)
-        expect(spy).toHaveReceivedEventTimes(1)
-        expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+        await expect(spy).toHaveReceivedEventTimes(1)
+        await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
       })
     })
   }
@@ -136,8 +136,8 @@ test.describe('stale value', () => {
 
     await expect(pageOf(page, 0)).toHaveAttribute('aria-current', 'page')
     await settle(page)
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
   })
 
   test('falls back to the first item on mount when the value matches no item', async ({ page }) => {
@@ -173,8 +173,8 @@ test.describe('stale value', () => {
     await carousel.assertItemSelected('s1')
     await expect.poll(() => track(page).evaluate(el => el.scrollLeft)).toBe(0)
     await settle(page)
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
   })
 
   test('scrolls the slide track back to the first item when value is set to an unknown name', async ({ page }) => {
@@ -192,8 +192,8 @@ test.describe('stale value', () => {
     await carousel.assertItemSelected('s1')
     await expect.poll(() => track(page).evaluate(el => el.scrollLeft)).toBe(0)
     await settle(page)
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
   })
 
   test('keeps the value when the matching item is appended in the same task', async ({ page }) => {
@@ -214,7 +214,7 @@ test.describe('stale value', () => {
     await carousel.assertItemSelected('s3')
     await settle(page)
     expect(await carousel.el.evaluate((el: HTMLDsCarouselElement) => el.value)).toBe('s3')
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -242,6 +242,98 @@ test.describe('image variant — page scroll', () => {
   })
 })
 
+test.describe('slide variant — keyboard', () => {
+  const focusTrack = (page: Page) => page.locator('ds-carousel .carousel-track').focus()
+
+  test('wraps from the last item to the first on ArrowRight', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px" value="s3">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await focusTrack(page)
+    await page.keyboard.press('ArrowRight')
+
+    await carousel.assertItemSelected('s1')
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+  })
+
+  test('wraps from the first item to the last on ArrowLeft', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await focusTrack(page)
+    await page.keyboard.press('ArrowLeft')
+
+    await carousel.assertItemSelected('s3')
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's3' })
+  })
+
+  test('selects the first item on Home and the last item on End', async ({ page }) => {
+    await page.mount(`<ds-carousel style="width:300px" value="s2">${ITEMS}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const spy = await carousel.el.spyOnEvent('dsChange')
+
+    await focusTrack(page)
+    await page.keyboard.press('Home')
+
+    await carousel.assertItemSelected('s1')
+    await expect(spy).toHaveReceivedEventDetail({ value: 's1' })
+
+    await page.keyboard.press('End')
+
+    await carousel.assertItemSelected('s3')
+    await expect(spy).toHaveReceivedEventTimes(2)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's3' })
+  })
+})
+
+test.describe('slide and tile variant — steps', () => {
+  test('next scrolls the slide track by two widths when steps is 2', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const slides = [1, 2, 3, 4, 5, 6, 7, 8]
+      .map(i => `<ds-carousel-item name="s${i}"><div style="height:150px">Slide ${i}</div></ds-carousel-item>`)
+      .join('')
+    await page.mount(`<ds-carousel controls="large-below" steps="2" style="width:300px">${slides}</ds-carousel>`)
+    const carousel = new DsCarousel(page.locator('ds-carousel'))
+    const track = page.locator('ds-carousel .carousel-track')
+    await settle(page)
+    await track.evaluate(el => el.scrollTo({ left: 0, behavior: 'instant' }))
+    await settle(page)
+    const width = await track.evaluate(el => el.clientWidth)
+    const start = await track.evaluate(el => el.scrollLeft)
+
+    await carousel.scrollBtnBelow('next').click()
+
+    await expect.poll(async () => (await track.evaluate(el => el.scrollLeft)) - start).toBeCloseTo(width * 2, 0)
+  })
+
+  test('next brings the third tile to the start when steps is 2', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const tiles = [1, 2, 3, 4, 5, 6]
+      .map(i => `<ds-carousel-item name="t${i}"><div style="height:100px">Item ${i}</div></ds-carousel-item>`)
+      .join('')
+    await page.mount(
+      `<ds-carousel variant="tile" controls="large" items-per-view="2" steps="2" style="width:300px">${tiles}</ds-carousel>`,
+    )
+    const track = page.locator('ds-carousel .carousel-track')
+    await settle(page)
+
+    const left = (name: string) =>
+      page.locator(`ds-carousel-item[name="${name}"]`).evaluate(el => el.getBoundingClientRect().left)
+
+    await page.locator('ds-carousel .scroll-btn--next').click()
+
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await settle(page)
+    const trackLeft = await track.evaluate(el => el.getBoundingClientRect().left)
+    expect(await left('t2')).toBeLessThan(trackLeft)
+    expect(await left('t3')).toBeGreaterThanOrEqual(trackLeft - 2)
+  })
+})
+
 test.describe('image variant — dsChange event', () => {
   test('emits dsChange when dot is clicked', async ({ page }) => {
     await page.mount(`<ds-carousel style="width:300px">${ITEMS}</ds-carousel>`)
@@ -250,7 +342,7 @@ test.describe('image variant — dsChange event', () => {
 
     await carousel.clickDot(1)
 
-    expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventTimes(1)
   })
 })
 
@@ -267,8 +359,8 @@ test.describe('slide variant — swipe', () => {
       .evaluate(el => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }))
 
     await expect.poll(() => carousel.el.evaluate((el: HTMLDsCarouselElement) => el.value)).toBe('s3')
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 's3' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 's3' })
   })
 
   test('does not emit dsChange on initial setup', async ({ page }) => {
@@ -277,7 +369,7 @@ test.describe('slide variant — swipe', () => {
     const spy = await carousel.el.spyOnEvent('dsChange')
     await settle(page)
 
-    expect(spy).toHaveReceivedEventTimes(0)
+    await expect(spy).toHaveReceivedEventTimes(0)
   })
 })
 
@@ -325,8 +417,8 @@ test.describe('tile variant — initial state', () => {
 
     await carousel.item('p2').click()
 
-    expect(spy).toHaveReceivedEventTimes(1)
-    expect(spy).toHaveReceivedEventDetail({ value: 'p2' })
+    await expect(spy).toHaveReceivedEventTimes(1)
+    await expect(spy).toHaveReceivedEventDetail({ value: 'p2' })
   })
 })
 
@@ -349,9 +441,9 @@ test.describe('tile variant — keyboard selection', () => {
       await carousel.item('p2').focus()
       await page.keyboard.press(key)
 
-      expect(changeSpy).toHaveReceivedEventTimes(1)
-      expect(changeSpy).toHaveReceivedEventDetail({ value: 'p2' })
-      expect(itemSpy).toHaveReceivedEventDetail({ name: 'p2' })
+      await expect(changeSpy).toHaveReceivedEventTimes(1)
+      await expect(changeSpy).toHaveReceivedEventDetail({ value: 'p2' })
+      await expect(itemSpy).toHaveReceivedEventDetail({ name: 'p2' })
       await carousel.assertItemSelected('p2')
     })
   }
@@ -374,7 +466,7 @@ test.describe('tile variant — keyboard selection', () => {
     await carousel.item('p2').focus()
     await page.keyboard.press('a')
 
-    expect(changeSpy).toHaveReceivedEventTimes(0)
+    await expect(changeSpy).toHaveReceivedEventTimes(0)
     await carousel.assertItemNotSelected('p2')
   })
 
@@ -392,7 +484,7 @@ test.describe('tile variant — keyboard selection', () => {
     await page.keyboard.press('Enter')
 
     expect(await page.evaluate(() => (window as any).innerClicks)).toBe(1)
-    expect(changeSpy).toHaveReceivedEventTimes(1)
+    await expect(changeSpy).toHaveReceivedEventTimes(1)
     await carousel.assertItemSelected('p2')
   })
 })
@@ -509,7 +601,7 @@ test.describe('variant switch at runtime', () => {
       .evaluate(el => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }))
 
     await expect.poll(() => carousel.el.evaluate((el: HTMLDsCarouselElement) => el.value)).toBe('s6')
-    expect(spy).toHaveReceivedEventDetail({ value: 's6' })
+    await expect(spy).toHaveReceivedEventDetail({ value: 's6' })
   })
 })
 
