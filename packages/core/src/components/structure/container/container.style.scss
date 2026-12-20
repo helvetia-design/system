@@ -1,44 +1,47 @@
 /**
- * Container provides a responsive width-constrained wrapper for page content.
- * Centers content with responsive horizontal padding and supports multiple max-width variants
- * for different layout needs (default, fluid, compact).
+ * Container is a width-constrained wrapper for page content. Each variant sets a fluid gutter and a
+ * max width that apply at every viewport width (ADR 0059).
  *
- * @variant is-fluid - Fluid container with maximum width set to fluid breakpoint.
- * @variant is-compact - Compact container with reduced maximum width for narrower layouts.
+ * @variant is-narrow - Calculators, forms and claims flows: 800 px content, 16 to 48 px gutter.
+ * @variant is-full - Portals, dashboards and back office: no max width, 16 to 32 px gutter.
+ * @variant is-compact - Deprecated alias of `is-narrow`, removed in the next major.
+ * @variant is-fluid - Deprecated alias of `is-full`, removed in the next major.
  */
 
 @use '@helvetia-design/styles/dist/scss/mixins' as *;
 @use '../../../vars' as vars;
 
 /**
-  * Spaces are defined at body level to allow for consistent spacing across the application.
-  * Container spaces are use for example in the app-header and app-footer to provide consistent horizontal padding.
+  * The gutter is defined at body level (page container) so app-header, app-navbar and app-footer line up
+  * with the page. A `.ds-container` variant redefines it for everything inside it.
   */
 
 body {
-  @include vars.local(container-px, var(--ds-device-container-space));
+  @include vars.local(container-px, var(--ds-device-container-gutter-page));
   @include vars.local(container-py, 0);
 }
 
 .ds-container {
-  @include vars.local(container-max-width, var(--ds-alias-container-width-default));
+  @include vars.local(container-max-width, var(--ds-alias-container-width-page));
+  @include vars.local(container-px, var(--ds-device-container-gutter-page));
 
   flex-grow: 1;
   margin: 0 auto;
   position: relative;
   width: auto;
+  max-width: var(--_container-max-width);
   padding-block: var(--_container-py);
   padding-inline: var(--_container-px);
 
-  @include lg {
-    max-width: var(--_container-max-width);
-  }
-
-  &.is-fluid {
-    --mod-container-max-width: var(--ds-alias-container-width-fluid);
-  }
-
+  &.is-narrow,
   &.is-compact {
-    --mod-container-max-width: var(--ds-alias-container-width-compact);
+    --mod-container-max-width: var(--ds-alias-container-width-narrow);
+    --mod-container-px: var(--ds-device-container-gutter-narrow);
+  }
+
+  &.is-full,
+  &.is-fluid {
+    --mod-container-max-width: var(--ds-alias-container-width-full);
+    --mod-container-px: var(--ds-device-container-gutter-full);
   }
 }

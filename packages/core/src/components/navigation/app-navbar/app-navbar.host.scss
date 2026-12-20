@@ -11,6 +11,8 @@
  *
  * @prop --app-navbar-background: Background color of the app-navbar
  * @prop --app-navbar-p: Inline padding of the app-navbar container
+ * @prop --app-navbar-p-fluid: Inline padding of the app-navbar container in fluid container mode
+ * @prop --app-navbar-p-compact: Inline padding of the app-navbar container in compact container mode
  * @prop --app-navbar-height: Height of the app-navbar container
  * @prop --app-navbar-z-index: Stacking context of the app-navbar
  * @prop --app-navbar-shadow: Shadow of the app-navbar
@@ -134,6 +136,8 @@
   // Default theme app-navbar styles
   @include vars.local(app-navbar-background, var(--ds-app-navbar-default-layout-background));
   @include vars.local(app-navbar-p, var(--ds-app-navbar-default-layout-padding));
+  @include vars.local(app-navbar-p-fluid, var(--ds-app-navbar-default-layout-padding-fluid));
+  @include vars.local(app-navbar-p-compact, var(--ds-app-navbar-default-layout-padding-compact));
   @include vars.local(app-navbar-height, var(--ds-app-navbar-default-layout-height));
   @include vars.local(app-navbar-shadow, var(--ds-app-navbar-default-layout-shadow));
   @include vars.local(app-navbar-z-index, var(--ds-app-navbar-default-layout-z-index));
@@ -313,10 +317,12 @@
   max-width: var(--_app-navbar-max-width);
 
   &.is-fluid {
+    padding-inline: var(--_app-navbar-p-fluid);
     max-width: var(--_app-navbar-max-width-fluid);
   }
 
   &.is-compact {
+    padding-inline: var(--_app-navbar-p-compact);
     max-width: var(--_app-navbar-max-width-compact);
   }
 }
