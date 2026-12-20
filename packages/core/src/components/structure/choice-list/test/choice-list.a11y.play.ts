@@ -74,14 +74,18 @@ test.describe('axe', () => {
   })
 
   ;['single', 'multiple'].forEach(selection => {
-    test(`inverted ${selection} on a dark surface`, async ({ page, a11y }) => {
-      await page.mount(`<div class="s-bg-inverted">${list(`selection="${selection}" inverted value="b"`)}</div>`)
+    test(`${selection} on a dark surface`, async ({ page, a11y }) => {
+      await page.mount(
+        `<div class="s-bg-inverted" style="--ds-surface: inverted">${list(`selection="${selection}" value="b"`)}</div>`,
+      )
       await a11y('ds-choice-list')
     })
   })
 
-  test('inverted groups on a dark surface', async ({ page, a11y }) => {
-    await page.mount(`<div class="s-bg-inverted">${list('selection="single" inverted value="apple"', GROUPS)}</div>`)
+  test('groups on a dark surface', async ({ page, a11y }) => {
+    await page.mount(
+      `<div class="s-bg-inverted" style="--ds-surface: inverted">${list('selection="single" value="apple"', GROUPS)}</div>`,
+    )
     await a11y('ds-choice-list')
   })
 
@@ -167,9 +171,9 @@ test.describe('group semantics', () => {
 })
 
 test.describe('collapsible semantics', () => {
-  test('inverted on a dark surface', async ({ page, a11y }) => {
+  test('collapsible on a dark surface', async ({ page, a11y }) => {
     await page.mount(
-      `<div class="s-bg-inverted">${list('collapsible inverted selection="single" value="apple"', FOLDS)}</div>`,
+      `<div class="s-bg-inverted" style="--ds-surface: inverted">${list('collapsible selection="single" value="apple"', FOLDS)}</div>`,
     )
     await a11y('ds-choice-list')
   })

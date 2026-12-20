@@ -155,16 +155,16 @@ export const WithoutDividers = Story({
 })
 WithoutDividers.storyName = '🧩 Without Dividers'
 
-export const Inverted = Story({
-  args: { accessibleName: 'Cover level', selection: 'single', inverted: true, value: 'b' },
+export const DarkSurface = Story({
+  args: { accessibleName: 'Cover level', selection: 'single', value: 'b' },
   ...withRender(
     ({ slot, ...args }) => `
-<div class="s-bg-inverted" style="padding: 1rem">
+<div class="s-bg-inverted" style="--ds-surface: inverted; padding: 1rem">
   <ds-choice-list ${props(args)}>${slot}</ds-choice-list>
 </div>`,
   ),
 })
-Inverted.storyName = '🧩 Inverted'
+DarkSurface.storyName = '🧩 Dark Surface'
 
 export const LongContent = Story({
   args: {

@@ -19,8 +19,6 @@ import {
  * @part label - The label text.
  * @part description - The description text, only if the `description` prop is set.
  * @part indicator - The selection marker, only in a selectable list.
- *
- * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
  */
 @Component({
   tag: 'ds-choice-item',
@@ -124,14 +122,6 @@ export class ChoiceItem implements DsComponentInterface {
   @Prop()
   @Type('boolean')
   readonly focusable: boolean = false
-
-  /**
-   * Set by the parent `ds-choice-list`: the inverted color scheme.
-   * @internal
-   */
-  @Prop()
-  @Type('boolean')
-  readonly inverted: boolean = false
 
   /**
    * LIFECYCLE
@@ -253,7 +243,6 @@ export class ChoiceItem implements DsComponentInterface {
         aria-disabled={isOption && this.isDisabled ? 'true' : undefined}
         tabindex={isOption && !this.isDisabled ? (this.focusable ? '0' : '-1') : undefined}
         class={{
-          'is-inverted': this.inverted,
           'has-no-divider': this.groupEdge,
         }}
       >

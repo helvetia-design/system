@@ -16,8 +16,6 @@ import { isOwnContentTransition, startsExpandTransition } from '../../accordion/
  *
  * @slot - The `ds-choice-item` rows of the group.
  * @part heading - The heading text, or the toggle button of a collapsible list.
- *
- * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
  */
 @Component({
   tag: 'ds-choice-group',
@@ -96,14 +94,6 @@ export class ChoiceGroup implements DsComponentInterface {
   readonly groupSelection: ChoiceListSelection = 'none'
 
   /**
-   * Set by the parent `ds-choice-list`: the inverted color scheme.
-   * @internal
-   */
-  @Prop()
-  @Type('boolean')
-  readonly inverted: boolean = false
-
-  /**
    * WATCHERS
    * ─────────────────────────────────────────────────────
    */
@@ -167,11 +157,7 @@ export class ChoiceGroup implements DsComponentInterface {
 
     if (!this.collapsible) {
       return (
-        <Host
-          role={isNone ? 'listitem' : 'group'}
-          aria-label={isNone ? undefined : this.label || undefined}
-          class={{ 'is-inverted': this.inverted }}
-        >
+        <Host role={isNone ? 'listitem' : 'group'} aria-label={isNone ? undefined : this.label || undefined}>
           {/* The label names the group; the visible heading would only repeat it */}
           <div id="heading" part="heading" aria-hidden="true">
             {this.label}
@@ -188,7 +174,6 @@ export class ChoiceGroup implements DsComponentInterface {
       <Host
         role={isNone ? 'listitem' : undefined}
         class={{
-          'is-inverted': this.inverted,
           'is-animated': this.animated,
           'is-animating': this.animated && this.isAnimating,
         }}

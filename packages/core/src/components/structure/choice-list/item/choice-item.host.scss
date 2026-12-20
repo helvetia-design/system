@@ -48,8 +48,6 @@
  * @prop --choice-item-text-letter-spacing: Letter spacing of the description.
  * @prop --choice-item-text-text-decoration: Text decoration of the description.
  * @prop --choice-item-text-text-transform: Text transform of the description.
- *
- * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
  */
 
 @include choice.vars(':host');

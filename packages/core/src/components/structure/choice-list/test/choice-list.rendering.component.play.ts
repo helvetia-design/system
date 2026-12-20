@@ -125,19 +125,4 @@ test.describe('rendering', () => {
     await list.el.evaluate((el: HTMLDsChoiceListElement) => (el.selection = 'multiple'))
     await expect(list.el).toHaveAttribute('aria-multiselectable', 'true')
   })
-
-  test('a list on a dark surface without inverted looks like one with inverted', async ({ page }) => {
-    await page.mount(`
-      <div class="s-bg-inverted" style="--ds-surface: inverted">
-        <ds-choice-list id="plain" accessible-name="Plain" selection="single" value="a">${ROWS}</ds-choice-list>
-        <ds-choice-list id="explicit" accessible-name="Explicit" selection="single" value="a" inverted>${ROWS}</ds-choice-list>
-      </div>
-    `)
-    const look = (id: string) =>
-      page.locator(`#${id} ds-choice-item[value="a"] [part="item"]`).evaluate(el => {
-        const style = getComputedStyle(el)
-        return [style.color, style.backgroundColor]
-      })
-    expect(await look('plain')).toEqual(await look('explicit'))
-  })
 })

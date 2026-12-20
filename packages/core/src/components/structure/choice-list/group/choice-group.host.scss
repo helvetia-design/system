@@ -12,6 +12,7 @@
  * @prop --choice-group-color: Text color of the heading.
  * @prop --choice-group-px: Horizontal padding of the heading.
  * @prop --choice-group-py: Vertical padding of the heading.
+ * @prop --choice-group-radius: Corner radius of the heading.
  * @prop --choice-group-heading-font-family: Font family of the heading.
  * @prop --choice-group-heading-font-size: Font size of the heading.
  * @prop --choice-group-heading-font-weight: Font weight of the heading.
@@ -19,8 +20,6 @@
  * @prop --choice-group-heading-letter-spacing: Letter spacing of the heading.
  * @prop --choice-group-heading-text-decoration: Text decoration of the heading.
  * @prop --choice-group-heading-text-transform: Text transform of the heading.
- *
- * @variant is-inverted - Inverted color scheme for use on dark backgrounds such as the primary surface.
  */
 
 @include choice.group-vars(':host');
@@ -102,7 +101,7 @@
   transform: rotate(180deg);
 }
 
-// The `inverted` prop and a dark surface
+// A dark surface
 @include surface.host-inverted {
   --mod-choice-group-background: var(--ds-choice-group-inverted-background);
   --mod-choice-group-color: var(--ds-choice-group-inverted-color-text);

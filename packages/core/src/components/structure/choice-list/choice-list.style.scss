@@ -11,7 +11,7 @@
  *   <li><a class="ds-choice-list__item" href="…"><span class="ds-choice-list__content"><span class="ds-choice-list__label">…</span></span></a></li>
  * </ul>
  *
- * Groups: `<li class="ds-choice-list__group"><span class="ds-choice-list__group-heading" id="g1">…</span><ul aria-labelledby="g1">rows</ul></li>`
+ * Groups: `<li class="ds-choice-list__group"><span class="ds-choice-list__group-heading" id="g1" aria-hidden="true">…</span><ul aria-labelledby="g1">rows</ul></li>` (the `ul` carries the name, so the heading is hidden from AT)
  */
 
 @include choice.vars('.ds-choice-list');

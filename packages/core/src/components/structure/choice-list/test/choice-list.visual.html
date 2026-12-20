@@ -144,11 +144,11 @@
         </ds-choice-list>
       </section>
 
-      <!-- Inverted -->
-      <section data-testid="inverted" class="s-bg-inverted">
-        <span>Inverted</span>
+      <!-- Dark surface -->
+      <section data-testid="dark-surface" class="s-bg-inverted" style="--ds-surface: inverted">
+        <span>Dark surface</span>
 
-        <ds-choice-list accessible-name="Inverted single" selection="single" inverted value="b">
+        <ds-choice-list accessible-name="Dark surface single" selection="single" value="b">
           <ds-choice-item value="a" label="Basic cover"></ds-choice-item>
           <ds-choice-item value="b" label="Extended cover" description="Adds glass and theft"></ds-choice-item>
           <ds-choice-item value="c" label="Premium cover" disabled></ds-choice-item>
@@ -159,7 +159,7 @@
             disabled
           ></ds-choice-item>
         </ds-choice-list>
-        <ds-choice-list accessible-name="Inverted multiple" selection="multiple" inverted value="a,b">
+        <ds-choice-list accessible-name="Dark surface multiple" selection="multiple" value="a,b">
           <ds-choice-item value="a" label="Basic cover"></ds-choice-item>
           <ds-choice-item value="b" label="Extended cover" description="Adds glass and theft"></ds-choice-item>
           <ds-choice-item value="c" label="Premium cover" disabled></ds-choice-item>
@@ -170,20 +170,7 @@
             disabled
           ></ds-choice-item>
         </ds-choice-list>
-        <div style="--ds-surface: inverted">
-          <ds-choice-list accessible-name="Dark surface, no inverted attribute" selection="single" value="b">
-            <ds-choice-item value="a" label="Basic cover"></ds-choice-item>
-            <ds-choice-item value="b" label="Extended cover" description="Adds glass and theft"></ds-choice-item>
-            <ds-choice-item value="c" label="Premium cover" disabled></ds-choice-item>
-            <ds-choice-item
-              value="d"
-              label="Premium plus"
-              description="Not available in your region"
-              disabled
-            ></ds-choice-item>
-          </ds-choice-list>
-        </div>
-        <ds-choice-list accessible-name="Inverted links" inverted>
+        <ds-choice-list accessible-name="Dark surface links">
           <ds-choice-item value="a" label="Open policy" href="#a"></ds-choice-item>
           <ds-choice-item value="b" label="Report a claim"></ds-choice-item>
         </ds-choice-list>
@@ -235,10 +222,10 @@
         </ds-choice-list>
       </section>
 
-      <section data-testid="groups-inverted" class="s-bg-inverted">
-        <span>Groups, inverted</span>
+      <section data-testid="groups-dark-surface" class="s-bg-inverted" style="--ds-surface: inverted">
+        <span>Groups, dark surface</span>
 
-        <ds-choice-list accessible-name="Groups, inverted" selection="single" value="apple" inverted>
+        <ds-choice-list accessible-name="Groups, dark surface" selection="single" value="apple">
           <ds-choice-group label="Fruit">
             <ds-choice-item value="apple" label="Apple"></ds-choice-item>
             <ds-choice-item value="banana" label="Banana"></ds-choice-item>
@@ -295,10 +282,10 @@
         </ds-choice-list>
       </section>
 
-      <section data-testid="collapsible-inverted" class="s-bg-inverted">
-        <span>Collapsible, inverted</span>
+      <section data-testid="collapsible-dark-surface" class="s-bg-inverted" style="--ds-surface: inverted">
+        <span>Collapsible, dark surface</span>
 
-        <ds-choice-list accessible-name="Collapsible, inverted" collapsible inverted selection="single" value="banana">
+        <ds-choice-list accessible-name="Collapsible, dark surface" collapsible selection="single" value="banana">
           <ds-choice-group label="Fruit">
             <ds-choice-item value="apple" label="Apple"></ds-choice-item>
             <ds-choice-item value="banana" label="Banana"></ds-choice-item>

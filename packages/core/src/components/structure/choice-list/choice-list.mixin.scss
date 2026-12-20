@@ -156,6 +156,7 @@
     @include vars.local(choice-group-color, var(--ds-choice-group-color-text));
     @include vars.local(choice-group-px, var(--ds-choice-group-padding-x));
     @include vars.local(choice-group-py, var(--ds-choice-group-padding-y));
+    @include vars.local(choice-group-radius, var(--ds-choice-group-radius));
 
     @include typography.local(choice-group-heading, 'choice-group-typo');
   }
@@ -171,6 +172,7 @@
     overflow-wrap: anywhere;
     color: var(--_choice-group-color);
     background: var(--_choice-group-background);
+    border-radius: var(--_choice-group-radius);
     font-family: var(--_choice-group-heading-font-family);
     @include typography.apply(choice-group-heading);
   }

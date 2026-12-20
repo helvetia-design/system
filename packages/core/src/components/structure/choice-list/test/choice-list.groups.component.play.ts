@@ -144,4 +144,37 @@ test.describe('groups', () => {
     expect(await line('banana')).toBe('none')
     expect(await line('apple')).not.toBe('none')
   })
+
+  test('focus moves to the roving row when the group of the focused row becomes disabled', async ({ page }) => {
+    const list = await mount(page)
+    await list.item('carrot').focus()
+    await page.locator('#veg').evaluate((el: HTMLDsChoiceGroupElement) => (el.disabled = true))
+    await expect(list.item('top')).toBeFocused()
+  })
+
+  test('a row of an inner list is not disabled by a disabled group of the outer list', async ({ page }) => {
+    await page.mount(`
+      <ds-choice-list accessible-name="Outer" selection="single">
+        <ds-choice-group label="Group" disabled>
+          <ds-choice-list accessible-name="Inner" selection="single">
+            <ds-choice-item value="x" label="X"></ds-choice-item>
+          </ds-choice-list>
+        </ds-choice-group>
+      </ds-choice-list>`)
+    await expect(page.locator('ds-choice-item[value="x"]')).not.toHaveAttribute('aria-disabled', 'true')
+  })
+
+  test('a nested group warns that only one level is supported', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', msg => msg.type() === 'warning' && warnings.push(msg.text()))
+    await page.mount(`
+      <ds-choice-list accessible-name="Food" selection="single">
+        <ds-choice-group label="Outer">
+          <ds-choice-group label="Inner">
+            <ds-choice-item value="apple" label="Apple"></ds-choice-item>
+          </ds-choice-group>
+        </ds-choice-group>
+      </ds-choice-list>`)
+    await expect.poll(() => warnings.join()).toContain('one level')
+  })
 })
