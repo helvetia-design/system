@@ -1,6 +1,6 @@
 {
   "name": "@helvetia-design/analytics",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Turns the ds* events of Helvetia Design System components into one tracking record and hands it to adapters (Adobe, GA4, custom).",
   "repository": {
     "type": "git",
