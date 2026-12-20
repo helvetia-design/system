@@ -5,14 +5,14 @@ import { DsCheckboxGroup as DsCheckboxGroupElement } from '../generated/proxies'
 import { withValueAccessor } from './value-accessor'
 
 /**
- * Wraps the generated `ds-checkbox-group` proxy with `ControlValueAccessor` support (value: `any[]`, change event:
+ * Wraps the generated `ds-checkbox-group` proxy with `ControlValueAccessor` support (value: `(string | number)[] | string`, change event:
  * `dsChange`) via the `withValueAccessor` mixin — see `value-accessor.ts` for what that wires up. Consumers only
  * ever import `DsCheckboxGroup` to use `<ds-checkbox-group>` at all, so registering `NG_VALUE_ACCESSOR` here —
  * rather than on a separate directive — means `formControlName`/`ngModel` work without any extra opt-in step.
  *
- * `ds-checkbox-group`'s `value` is `any[]` rather than a plain scalar, but that needs no accessor-level
- * conversion: `DsValueAccessor<Element, K>`'s `Element[K]` generic just resolves to `HTMLDsCheckboxGroupElement`'s
- * own `value: any[]` type, so `writeValue`/`handleChange` already pass the array straight through unmodified —
+ * `ds-checkbox-group`'s `value` is an array or a comma-separated string rather than a plain scalar, but that needs no
+ * accessor-level conversion: `DsValueAccessor<Element, K>`'s `Element[K]` generic just resolves to
+ * `HTMLDsCheckboxGroupElement`'s own `value` type, so `writeValue`/`handleChange` already pass the array straight through unmodified —
  * the same `config` shape (`changeEvent`/`blurEvent`/`valueProp`) as `ds-input` carries over unchanged.
  *
  * `writeValue()` turns on core's `control` mode before the first value lands: without it the group ignores value

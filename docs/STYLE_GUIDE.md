@@ -33,6 +33,8 @@ import { DsConfigState } from '@global'
 export class Button implements DsComponentInterface {}
 ```
 
+The select classes keep the `Ds` prefix (`DsSelect`, `DsSelectOption`, `DsSelectOptgroup`) because `SelectOption` is a public interface name in `select.interfaces.ts`, and a class with the same name would clash with it.
+
 ### Props
 
 - Always use `readonly`

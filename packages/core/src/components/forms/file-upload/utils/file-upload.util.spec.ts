@@ -24,8 +24,7 @@ describe('File List Utils', () => {
     })
   })
 
-  // toFileList uses DataTransfer which requires browser environment
-  // Core validation tests below ensure the component works correctly
+  // toFileList uses DataTransfer, which needs a browser: covered by the play test in file-upload.component.play.ts
 })
 
 describe('File Size Utils', () => {

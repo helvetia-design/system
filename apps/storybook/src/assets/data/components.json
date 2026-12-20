@@ -27125,13 +27125,14 @@
         },
         {
           "name": "value",
-          "type": "any[]",
+          "type": "(string | number)[] | string",
           "complexType": {
-            "original": "any[]",
-            "resolved": "any[]",
+            "original": "(string | number)[] | string",
+            "resolved": "(string | number)[] | string",
             "references": {}
           },
           "mutable": false,
+          "attr": "value",
           "reflectToAttr": false,
           "docs": "The value of the control.",
           "docsTags": [
@@ -27210,7 +27211,7 @@
           "bubbles": true,
           "complexType": {
             "original": "CheckboxGroupChangeDetail",
-            "resolved": "any[]",
+            "resolved": "(string | number)[]",
             "references": {
               "CheckboxGroupChangeDetail": {
                 "location": "import",
@@ -35814,7 +35815,7 @@
               "docs": ""
             }
           ],
-          "docs": "LISTENERS\n------------------------------------------------------",
+          "docs": "PUBLIC LISTENERS\n─────────────────────────────────────────────────────",
           "docsTags": []
         },
         {
@@ -92131,7 +92132,7 @@
       "path": "src/components/forms/checkbox/checkbox.interfaces.ts"
     },
     "src/components/forms/checkbox/checkbox.interfaces.ts::CheckboxGroupChangeDetail": {
-      "declaration": "export type CheckboxGroupChangeDetail = any[]",
+      "declaration": "export type CheckboxGroupChangeDetail = (string | number)[]",
       "docstring": "",
       "path": "src/components/forms/checkbox/checkbox.interfaces.ts"
     },
