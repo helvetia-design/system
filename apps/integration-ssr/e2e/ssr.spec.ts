@@ -31,6 +31,12 @@ test('page hydrates in the browser without console errors', async ({ page }) => 
   expect(errors).toEqual([])
 })
 
+test('analytics package loads on the server without a document', async () => {
+  const { trackDsEvents } = await import('@helvetia-design/analytics')
+  expect(typeof globalThis.document).toBe('undefined')
+  expect(trackDsEvents({ adapters: [] })()).toBeUndefined()
+})
+
 for (const style of ['wc', 'css']) {
   test(`demo ${style}: ssr ships declarative shadow DOM, csr does not`, async ({ request }) => {
     const ssr = await request.get(`/demo/${style}/ssr`)

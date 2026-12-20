@@ -166,7 +166,7 @@ export const Root = () => {
         <h1>ds-react smoke test</h1>
 
         <p data-testid="clicks">Clicks: {clicks}</p>
-        <DsButton data-testid="button" onDsClick={() => setClicks(count => count + 1)}>
+        <DsButton data-testid="button" data-tracking-id="demo-button" onDsClick={() => setClicks(count => count + 1)}>
           Click me
         </DsButton>
 
