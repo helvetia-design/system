@@ -1,17 +1,23 @@
 import { readFileSync, writeFileSync, unlinkSync } from 'fs'
 import { Config } from 'style-dictionary'
 import { BASE_CSS_TRANSFORMS } from './config.base.js'
-import { REDUCED_MOTION_EXTENSION_KEY } from './css-value.js'
+import { FLUID_EXTENSION_KEY, REDUCED_MOTION_EXTENSION_KEY } from './css-value.js'
 
 const basePxFontSize = 16
 
-function withBaseReducedMotion(baseVal: unknown, brandLeaf: Record<string, unknown>): Record<string, unknown> {
-  const baseSwitch = (baseVal as { $extensions?: Record<string, unknown> } | undefined)?.$extensions?.[
-    REDUCED_MOTION_EXTENSION_KEY
-  ]
+// Base extensions a brand leaf keeps unless it sets its own: the reduced-motion switch (ADR 0053)
+// and the fluid flag (ADR 0059), so a brand override of a fluid token's min or max stays a clamp().
+const CARRIED_EXTENSION_KEYS = [REDUCED_MOTION_EXTENSION_KEY, FLUID_EXTENSION_KEY]
+
+function withBaseExtensions(baseVal: unknown, brandLeaf: Record<string, unknown>): Record<string, unknown> {
+  const baseExtensions = (baseVal as { $extensions?: Record<string, unknown> } | undefined)?.$extensions ?? {}
   const brandExtensions = (brandLeaf.$extensions ?? {}) as Record<string, unknown>
-  if (baseSwitch === undefined || REDUCED_MOTION_EXTENSION_KEY in brandExtensions) return brandLeaf
-  return { ...brandLeaf, $extensions: { ...brandExtensions, [REDUCED_MOTION_EXTENSION_KEY]: baseSwitch } }
+  const carried = CARRIED_EXTENSION_KEYS.filter(key => key in baseExtensions && !(key in brandExtensions))
+  if (carried.length === 0) return brandLeaf
+  return {
+    ...brandLeaf,
+    $extensions: { ...brandExtensions, ...Object.fromEntries(carried.map(key => [key, baseExtensions[key]])) },
+  }
 }
 
 /**
@@ -38,8 +44,8 @@ export function mergeTokenTree(base: Record<string, unknown>, brand: Record<stri
     }
     if ('$value' in (brandVal as Record<string, unknown>)) {
       // Token leaf — the brand's own node wins outright, except Base's reduced-motion switch
-      // carries over unless the brand sets its own (ADR 0053), so an overridden duration keeps it.
-      result[key] = withBaseReducedMotion(baseVal, brandVal as Record<string, unknown>)
+      // and fluid flag carry over unless the brand sets its own (ADR 0053, 0059).
+      result[key] = withBaseExtensions(baseVal, brandVal as Record<string, unknown>)
     } else {
       // Group node — recurse so every sibling token, changed or not, ends up in the result.
       result[key] = mergeTokenTree((baseVal ?? {}) as Record<string, unknown>, brandVal as Record<string, unknown>)
