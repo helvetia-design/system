@@ -29,6 +29,7 @@ AG Grid's public `Theme<TParams>` type (from the `ag-stack` dependency) only exp
 - **`ag-grid-community` is a peer dependency** — consumers supply their own AG Grid v33+ version; it's a `devDependency` here only for local type-checking and testing.
 - **`@helvetia-design/tokens` is a regular dependency**, not a peer — the `--ds-alias-*` names it exports are an internal contract with this package, not a bring-your-own-version situation.
 - **No brand-specific code** — multi-brand support (e.g. OrangeVacations) comes entirely from the existing `[data-theme="orange-vacations"]` token-cascade mechanism plus `var()` binding; nothing in this package's source changes per brand.
+- **ES modules only** — `type: module` with an `exports` map, like `packages/analytics`. A CommonJS build made Vite (Storybook dev) fail on named imports from this workspace package.
 - **Consumers must load `@helvetia-design/tokens` CSS themselves** — the theme's params reference custom properties, so if the token stylesheet isn't on the page, they resolve to nothing.
 
 ## Related Contexts
