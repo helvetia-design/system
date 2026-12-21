@@ -240,3 +240,18 @@ is `FIXED` at the representation width (the probe wrapper width, 320 px for form
 it as a `bind: false` literal row in `tokens:`), height `HUG`, and the text node that wraps is
 `FILL` with `textAutoResize = 'HEIGHT'`, so a designer who narrows the instance sees the text
 wrap. A component master can't be `FILL` itself; `Fill container` is set on the instance.
+
+`width: hug` with `overflow: wrap` (code hugs its content, but the text wraps once the container
+is narrower) can't be both in Figma: wrapping text needs `FILL` + `HEIGHT`, and that needs a
+parent that isn't `HUG`. Build the root `FIXED` at the default content width (each variant keeps
+the width it would hug to, e.g. 73 px for a `Label` checkbox, 41 px with the label on top), height
+`HUG`, the wrapping text `FILL` + `HEIGHT`. The variant looks the same as hug; a narrowed instance
+wraps; a longer label or a `show <name>` part needs the designer to widen the box. So in the
+Variations section, give each instance that shows an extra part the width it would hug to (Radio
+`show hint · right`: 105). Decided 21.12.2026 after Figma review comments on Checkbox and Radio.
+`width: hug` with `overflow: truncate` or no wrap keeps the hug root.
+
+**Wrapping groups** (`ds-checkbox-group`, `ds-radio-group`): in every variant that stacks
+(`vertical=true`, the mobile layout), the root is `FIXED` at its width, height `HUG`, and the
+`control` frame, the items slot and the item instances are `FILL`, so the items follow a narrowed
+group. A variant that lays items out in a row keeps hug items, as in code.
