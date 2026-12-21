@@ -39,7 +39,7 @@
     "@helvetia-design/tokens": "0.2.0"
   },
   "devDependencies": {
-    "ag-grid-community": "36.3.0",
+    "ag-grid-community": "37.0.0",
     "eslint": "catalog:",
     "jsdom": "31.0.1",
     "typescript": "catalog:",
