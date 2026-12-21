@@ -36,12 +36,12 @@
     "tslib": "catalog:"
   },
   "devDependencies": {
-    "@angular/common": "22.3.2",
-    "@angular/compiler-cli": "22.3.2",
-    "@angular/core": "22.3.2",
-    "@angular/forms": "22.3.2",
+    "@angular/common": "22.3.3",
+    "@angular/compiler-cli": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
     "eslint": "catalog:",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "ng-packagr": "22.3.0",
     "rxjs": "7.8.2",
     "typescript": "6.0.3",
