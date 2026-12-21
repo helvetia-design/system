@@ -61,7 +61,7 @@ props:
     node: value
     default: Value
     shownWhen: filled=true
-    note: 'The `suffix` prop is part of this text (Gate 5, Q4).'
+    note: 'The `suffix` prop is part of this text (Gate 5, Q4). value and placeholder sit in the FILL, clipping auto-layout FRAME `text` inside `control`, both auto width: a long text is clipped, never wrapped (code: text-overflow clip). Built 21.12.2026, Figma comment 2047359250.'
   - name: placeholder
     type: string
     figmaProperty: placeholder
@@ -79,7 +79,7 @@ props:
     figmaPropertyType: text
     node: label
     default: Label
-    showBoolean: show label # `props.label && <label part="label">` (field.util.tsx:61), default false (Gate 5, Q8)
+    showBoolean: show label # `props.label && <label part="label">` (field.util.tsx:61). Default true since 21.12.2026 (Figma comment 2047360970): an input without a label is the exception, so Copy me and the top-left variant show it — a deliberate exception to "default = no props set"
   - name: required
     type: boolean
     default: true
@@ -93,7 +93,7 @@ props:
     figmaPropertyType: text
     node: description
     default: Description
-    showBoolean: show description # default false; binds only to the description node (invalid=false)
+    showBoolean: show description # default true since 21.12.2026; binds only to the description frame (invalid=false). The frame has minHeight 18, so an emptied description keeps the line code reserves (field.util.tsx:86); show description=false is the bare input (no label, no description)
   - name: invalidText
     type: string
     figmaProperty: invalid text
@@ -169,13 +169,8 @@ props:
     figmaPropertyType: text
     node: TEXT `end text` (characters)
     default: End text
-  # Figma-only (14.12.2026): mirrors the empty description line code renders for label without description (field.util.tsx); set by hand
-  - name: reserve description
-    figmaOnly: true
-    figmaProperty: reserve description
-    figmaPropertyType: boolean
-    default: false
-    node: FRAME `description space` (visible) # spacer in all 80 variants, directly below `control`, before `description`. Height 18 = one description line (12 px × 150 %), bind: false (see tokens). Hidden statically on invalid=true (the description line is already there)
+  # `reserve description` (Figma-only spacer, 14.12.2026) removed 21.12.2026 (Figma comment 2047361561): the
+  # description frame's minHeight 18 keeps the empty line instead, with show description on by default.
 
 states:
   figmaProperty: state
@@ -255,19 +250,11 @@ variations:
   sets:
     - set: Input
       previewNodeId: 'I8723:2145;2192:7515;2192:5066;8723:2296'
-      entries:
-        - caption: 'show label'
-          props: { show label: true, reserve description: true }
-          snapshot: input-basic # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3411' # reserve description on (14.12.2026)
-        - caption: 'show label · optional'
-          props: { show label: true, optional: true, reserve description: true }
-          snapshot: input-basic # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3422' # reserve description on (14.12.2026)
-        - caption: 'show description'
-          props: { show description: true }
-          snapshot: input-basic # case added 13.12.2026; baseline pending /ds-test-screenshots
-          nodeId: '8733:3433'
+      entries: # rebuilt 21.12.2026: show label / show description default true, so only the false-default booleans plus their opposite case
+        - caption: 'optional'
+          props: { optional: true }
+          snapshot: input-basic
+          nodeId: '9196:3412'
         - caption: 'show start'
           props: { show start: true }
           snapshot: input-slots # case added 13.12.2026; baseline pending /ds-test-screenshots
@@ -277,9 +264,13 @@ variations:
           snapshot: input-slots # case added 13.12.2026; baseline pending /ds-test-screenshots
           nodeId: '8733:3452'
         - caption: 'all on'
-          props: { show label: true, optional: true, show description: true, show start: true, show end: true }
+          props: { optional: true, show start: true, show end: true }
           snapshot: input-slots # case added 13.12.2026; baseline pending /ds-test-screenshots
           nodeId: '8733:3461'
+        - caption: 'no label · no description'
+          props: { show label: false, show description: false }
+          snapshot: missing # the bare input: no visual case without label and description
+          nodeId: '9196:3452'
 
 # Every variable below exists in DS - Foundation › Design Tokens (variableSetKey b563ad0f28e332283dfe9f2cd63bb13bcc7cc7a0),
 # checked 10.12.2026 by exact name. variableId = Base.tokens.json com.figma.variableId (css-token-lookup.mjs).
@@ -662,7 +653,7 @@ tokens:
   # representation height, not a token (14.12.2026): the description text uses a literal lineHeight 150 % on fontSize 12 (STRING, unbound), so one description line = 18
   - {
       value: 18,
-      binds: 'Input description space height (spacer under control, 80 variants)',
+      binds: 'Input description frame minHeight (80 variants; was the description space spacer until 21.12.2026)',
       bind: false,
       reason: 'no token: the description text line height is literal 150 % (not bindable); 12 × 1.5 = 18, same as the description frame height',
     }
@@ -862,14 +853,15 @@ measurements: # measured 10.12.2026 on http://localhost:4000 (Edge, 320px wrappe
 ## Notes
 
 - **Default variant:** `color=primary`, `filled=false`, `state=default`, `invalid=false`,
-  `loading=false`, `disabled=false`; every boolean off (`show label`, `optional`,
-  `show description`, `show start`, `show end`). Code with no label and no description renders
-  only `#container` (measured: host 320 × 48).
+  `loading=false`, `disabled=false`; `show label` and `show description` on (since 21.12.2026,
+  320 × 95), `optional`, `show start`, `show end` off. Code with no label and no description
+  renders only `#container` (measured: host 320 × 48) — the Variations entry
+  `no label · no description`.
 - **Description rendering:** code renders `#description` whenever a label, description,
   invalid text or `invalid` is set (`field.util.tsx:86`) and reserves one line (min height 18).
-  Figma ties the node to `show description` (invalid=false) — with `show label` on and
-  `show description` off, code would reserve an empty 18px line below the control that the
-  Figma instance doesn't show. Plan decision (§2), kept.
+  Figma: `show description` (default true) shows the description frame, minHeight 18, so an
+  emptied description text keeps that line. Replaces the `reserve description` spacer
+  (14.12.2026 – 21.12.2026).
 - **Finding — UA input padding:** the native `<input>` keeps the browser's default
   `padding: 1px 2px` (no reset in `input.mixin.scss`), so code renders the value / placeholder
   text 2px right of the container padding. Not modeled in Figma (no token, never hardcode);
