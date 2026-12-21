@@ -21,6 +21,10 @@ owner's file (`families.md` §6). No anatomy entry (`families.md` §5).
 > description) are rows 11–13 of the owner's sizes table in Section `7114:511` (nodes `9120:652`,
 > `9120:660`, `9120:668`), `CheckboxGroup · ` prefix, no marker, tokens bound. Nothing is drawn for
 > the group.
+> **21.12.2026 (Figma comment 2048357248):** the three `vertical=true` variants have root FIXED at
+> 119 (height HUG), `control`, the `checkboxes` slot and the Checkbox instances FILL, so the
+> checkboxes follow a narrowed group and wrap (Checkbox `slot` is FILL + auto height). The
+> `vertical=false` row keeps hug children, as in code (tablet+ row).
 
 ```yaml
 owner: ../checkbox.figma.md # documentation owner; its frame is this file's figmaDocFrameNodeId

@@ -777,7 +777,7 @@ measurements: # measured 03.12.2026 on the dev server (localhost:4000, radio.vis
   options: [] # no size axis → one column per set
   drawnState: default # no state shows the row box (no fill/border on label in any state) — Checkbox precedent (7114:511) draws default; see Notes
   behavior:
-    Radio: { width: hug, overflow: wrap } # 600px wrapper → 72.77 (hug); 0px → 72.77 (min = control + gap + longest word); long label in 160px → 160 × 128, slot wraps
+    Radio: { width: hug, overflow: wrap } # 600px wrapper → 72.77 (hug); 0px → 72.77 (min = control + gap + longest word); long label in 160px → 160 × 128, slot wraps. Built 21.12.2026 (Figma comment 2048328399): every variant FIXED at its hug width (73, top 41), `slot` FILL + auto height. show hint does not widen the box: the Variations `show hint · right/left` instances are set to 105 (the former hug width with the hint)
     RadioTile: { width: fill, overflow: wrap } # host display block, flex 0 0 100% (cols in a group set the basis). 17.12.2026: the 140 `label position=top` variants had `slot` HUG / auto width and did not wrap; now FILL + auto height like the other positions and CheckboxTile (Figma review comment 2048283760)
     note: 'show label=false keeps the 8px gap (empty #slot is still a flex child) → 32 × 48 no-label radio'
   rows:
@@ -1035,7 +1035,7 @@ measurements: # measured 03.12.2026 on the dev server (localhost:4000, radio.vis
               },
           },
       }
-  groupBehavior: 'mobile: radios stack (grid, Gap stacked 4) whatever `vertical` says; tablet+: row with Gap inline 16 (tiles: Tile/Gutter 16, wrap) unless vertical — behavior card (gate Q7)'
+  groupBehavior: 'mobile: radios stack (grid, Gap stacked 4) whatever `vertical` says; tablet+: row with Gap inline 16 (tiles: Tile/Gutter 16, wrap) unless vertical — behavior card (gate Q7); vertical variants (and RadioGroup tile vertical) built 21.12.2026 with root FIXED at its width, control / radios slot / children FILL, so the radios follow a narrowed group (Figma comment 2048357248); horizontal variants unchanged'
 ```
 
 ## Notes

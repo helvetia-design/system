@@ -330,7 +330,7 @@ measurements: # confirmed by the user 01.12.2026, measured on the dev server (ch
   drawnState: default
   options: [] # no size axis → one column headed `Checkbox`
   behavior: # one entry per set, like radio.figma.md
-    Checkbox: { width: hug, overflow: wrap } # probe: label shrinks to content (72.8 px for "Label"); 240 px wrapper: label wraps, box stays 24 × 24
+    Checkbox: { width: hug, overflow: wrap } # probe: label shrinks to content (72.8 px for "Label"); 240 px wrapper: label wraps, box stays 24 × 24. Built 21.12.2026 (Figma comment 2047447060): every variant FIXED at its hug width (73, top 41), height HUG, `slot` FILL + auto height, so a narrowed instance wraps; a longer label needs a wider box
     CheckboxTile: { width: fill, overflow: wrap } # host display block, flex 0 0 100%, label width 100% (checkbox.host.scss:69-75). Built 17.12.2026 like RadioTile: variant root FIXED 320, `slot` FILL + auto height (Figma review comment 2048283760)
   rows:
     - {
