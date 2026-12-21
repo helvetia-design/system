@@ -182,19 +182,19 @@ variations:
         - {
             caption: 'show hint · right',
             props: { show hint: true, label position: right },
-            snapshot: missing,
+            snapshot: hint-right,
             nodeId: 'I7201:1524;2192:7515;2192:5066;7201:1675;2192:7499;7230:1997',
           }
         - {
             caption: 'show hint · left',
             props: { show hint: true, label position: left },
-            snapshot: missing,
+            snapshot: hint-left,
             nodeId: 'I7201:1524;2192:7515;2192:5066;7201:1675;2192:7499;7230:2010',
           }
         - {
             caption: 'show hint · top',
             props: { show hint: true, label position: top },
-            snapshot: missing,
+            snapshot: hint-top,
             nodeId: 'I7201:1524;2192:7515;2192:5066;7201:1675;2192:7499;7230:2026',
           }
     - set: RadioTile
@@ -209,7 +209,7 @@ variations:
         - {
             caption: 'show hint',
             props: { show hint: true },
-            snapshot: missing,
+            snapshot: tile-hint,
             nodeId: 'I7201:1524;2192:7515;2192:5066;7230:1980;2192:7499;7230:2042',
           } # absolute top-right
     - set: RadioGroup # set default only (no show boolean defaulting to false), added 21.12.2026
@@ -221,7 +221,7 @@ variations:
             snapshot: field, # label + description + Radio 1 / Radio 2, same as the default variant
             nodeId: '9178:3400',
           }
-  # radio.visual.html has no slot="hint" case — F10 must add one before ds-figma-review
+  # snapshots: the hint cases render a ds-hint, Figma shows the empty hint SLOT (ds-hint not in Figma, gate Q4)
 
 figmaStructure: # Radio default variant as built
   component: 'the COMPONENT is the label row: horizontal auto-layout, counter-axis center, itemSpacing Radio/Gap, padding top/bottom Radio/Padding/Block, minHeight Radio/MinHeight, no fill, no stroke, HUG × HUG'
