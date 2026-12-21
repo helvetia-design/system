@@ -13,7 +13,7 @@ catalog:
   '@axe-core/playwright': 4.14.1
   '@stencil/core': 4.45.6
   '@storybook/addon-docs': 10.6.9
-  '@storybook/addon-links': 10.6.9
+  '@storybook/addon-links': 11.0.5
   '@storybook/html-vite': 10.6.9
   '@typescript-eslint/utils': 8.74.0
   compression: 1.8.2
