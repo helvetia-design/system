@@ -199,13 +199,28 @@ variations:
           }
     - set: RadioTile
       previewNodeId: 'I7201:1524;2192:7515;2192:5066;7230:1980'
-      entries:
+      entries: # entries / entry frames and both instances FILL (width: fill), 21.12.2026
+        - {
+            caption: default,
+            props: {},
+            snapshot: missing,
+            nodeId: 'I7201:1524;2192:7515;2192:5066;7230:1980;2192:7499;9178:3365',
+          } # set default, added 21.12.2026 (PHASE-3-BUILD-SET.md → "Variations")
         - {
             caption: 'show hint',
             props: { show hint: true },
             snapshot: missing,
             nodeId: 'I7201:1524;2192:7515;2192:5066;7230:1980;2192:7499;7230:2042',
           } # absolute top-right
+    - set: RadioGroup # set default only (no show boolean defaulting to false), added 21.12.2026
+      previewNodeId: '9178:3366'
+      entries:
+        - {
+            caption: default,
+            props: {},
+            snapshot: field, # label + description + Radio 1 / Radio 2, same as the default variant
+            nodeId: '9178:3400',
+          }
   # radio.visual.html has no slot="hint" case — F10 must add one before ds-figma-review
 
 figmaStructure: # Radio default variant as built
