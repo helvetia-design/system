@@ -251,6 +251,12 @@ Variations section, give each instance that shows an extra part the width it wou
 `show hint · right`: 105). Decided 21.12.2026 after Figma review comments on Checkbox and Radio.
 `width: hug` with `overflow: truncate` or no wrap keeps the hug root.
 
+A text that code clips or truncates on one line (`text-overflow: clip | ellipsis`, a native
+input's value and placeholder) goes into its own auto-layout frame, `FILL` wide, `HUG` high,
+`clipsContent = true`, with the text nodes `HUG` / auto width inside — so a long text is cut at the
+edge and the neighbours (start and end content) keep their place. Never let such a text wrap
+(`ds-input` `text` frame around `placeholder` / `value`, Figma review comment, 21.12.2026).
+
 **Wrapping groups** (`ds-checkbox-group`, `ds-radio-group`): in every variant that stacks
 (`vertical=true`, the mobile layout), the root is `FIXED` at its width, height `HUG`, and the
 `control` frame, the items slot and the item instances are `FILL`, so the items follow a narrowed

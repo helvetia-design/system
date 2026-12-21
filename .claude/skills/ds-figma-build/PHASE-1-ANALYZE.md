@@ -128,7 +128,14 @@ the measurements triage (6) are presented **once for the whole family** (`conven
      **dependent axes**: the axes whose CSS only applies while the part exists (e.g.
      `.label-bottom` selectors → `label position`). Only booleans that default to `false` get
      variations — one that defaults to `true` (`ds-input`'s `show label`) is already on in the
-     set. Derive the variation list per set:
+     set. **Form fields built on the `Field` wrapper** (`input/field.util.tsx`: `ds-input`,
+     `ds-select`, `ds-textarea`, …) default `show label` and `show description` to `true`, though
+     code renders neither without its prop: a field without a label is the exception, and Copy me
+     should show the usual case. The `description` frame gets `minHeight` = one description line
+     (18 px, a `bind: false` literal), so an emptied description keeps the line code reserves —
+     never a Figma-only spacer boolean. Their Variations then hold one opposite entry,
+     `no label · no description` (both `false`, the bare control). Decided 21.12.2026 after Figma
+     review comments on `ds-input`. Derive the variation list per set:
      - one entry per option of each dependent axis, with the boolean `true` and every other axis
        at the default variant (no dependent axis → one entry);
      - plus one **"all on"** entry per set (every `show` boolean `true`, default variant
