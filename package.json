@@ -96,7 +96,7 @@
     "express": "catalog:",
     "fast-deep-equal": "catalog:",
     "fs-extra": "catalog:",
-    "glob": "15.0.3",
+    "glob": "15.0.5",
     "husky": "^9.1.7",
     "js-yaml": "5.5.1",
     "jsdom": "31.0.1",
