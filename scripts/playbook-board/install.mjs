@@ -2,12 +2,16 @@
 // and `pnpm install` on machines without it still pass. Approves the fingerprint of THIS folder's files only.
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const dir = resolve(dirname(fileURLToPath(import.meta.url)))
-const APP_CLI = '/Applications/Orca.app/Contents/Resources/bin/orca'
-const cli = process.env.ORCA_CLI_COMMAND || (existsSync(APP_CLI) ? APP_CLI : null)
+// The app's own CLI on macOS and Windows; ORCA_CLI_COMMAND is only set in Orca's terminals.
+const APP_CLIS = [
+  '/Applications/Orca.app/Contents/Resources/bin/orca',
+  join(process.env.LOCALAPPDATA ?? '', 'Programs', 'orca', 'resources', 'bin', 'orca.exe'),
+]
+const cli = process.env.ORCA_CLI_COMMAND || APP_CLIS.find(p => existsSync(p)) || null
 if (!cli) process.exit(0)
 
 const run = args => {

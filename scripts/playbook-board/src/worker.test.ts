@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import { SCRIPTS } from './actions'
 import * as main from './worker'
@@ -114,7 +115,7 @@ test('action.launch saves screenshots, builds the prompt and starts claude in th
     assert.equal(call.workspaceId, 'w1')
     assert.equal(call.agent, 'claude')
     const [, shot] = /^- (.+)$/m.exec(call.prompt) ?? []
-    assert.match(shot, /\.playbook\/inbox\/\d+\/1\.png$/)
+    assert.match(shot, /\.playbook[\\/]inbox[\\/]\d+[\\/]1\.png$/)
     assert.ok(shot.startsWith(root) && existsSync(shot))
     assert.equal(call.prompt, `/ds-feature ds-card\nIssue: 12\nAdd a compact variant\nScreenshots:\n- ${shot}`)
   } finally {
@@ -488,10 +489,9 @@ test('graph.open opens graphify-out/graph.html in an Orca browser tab of the wor
     mkdirSync(join(root, 'graphify-out'), { recursive: true })
     writeFileSync(join(root, 'graphify-out', 'graph.html'), '<html></html>')
     assert.deepEqual(await worker.request('graph.open'), { opened: true })
-    assert.equal(
-      command,
-      `orca tab create --url 'file://${root}/graphify-out/graph.html' --worktree 'path:${root}' --focus --json`,
-    )
+    const q = process.platform === 'win32' ? '"' : "'"
+    const url = pathToFileURL(join(root, 'graphify-out', 'graph.html')).href
+    assert.equal(command, `orca tab create --url ${q}${url}${q} --worktree ${q}path:${root}${q} --focus --json`)
   } finally {
     main.setupShell.run = run
     await worker.deactivate()
