@@ -582,10 +582,9 @@ $inverted-colors: ('secondary', 'tertiary', 'ghost', 'link');
   }
 }
 @include hybrid.host($use-host) {
-  :host {
-    #button[disabled] {
-      @include button-disabled();
-    }
+  // keyed on the host class, not `[disabled]`: a link carries no `disabled` attribute
+  :host(.is-disabled) #button {
+    @include button-disabled();
   }
   // focusable-disabled keeps the native control enabled, so the disabled look keys on the host class;
   // it stays hoverable/tappable so a hint can attach to it

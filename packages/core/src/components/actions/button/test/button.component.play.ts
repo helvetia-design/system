@@ -35,6 +35,67 @@ test.describe('component', () => {
     await expect(page.locator('ds-button a')).toHaveAttribute('download', '')
   })
 
+  for (const [attrs, ariaDisabled] of [
+    ['', 'false'],
+    ['disabled', 'true'],
+    ['disabled-interactive', 'true'],
+    ['loading', 'true'],
+  ]) {
+    test(`should not render type or disabled on a link and still block it (${attrs || 'enabled'})`, async ({
+      page,
+    }) => {
+      await page.mount(`
+        <ds-button href="#target" ${attrs}>Open</ds-button>
+      `)
+      const link = page.locator('ds-button a')
+
+      await expect(link).not.toHaveAttribute('type')
+      await expect(link).not.toHaveAttribute('disabled')
+      await expect(link).toHaveAttribute('aria-disabled', ariaDisabled)
+    })
+  }
+
+  for (const attrs of ['disabled', 'loading']) {
+    test(`should look ${attrs} on a link like on a button`, async ({ page }) => {
+      await page.mount(`
+        <ds-button id="link" href="#target" ${attrs}>Open</ds-button>
+        <ds-button id="button" ${attrs}>Open</ds-button>
+      `)
+
+      await expectSameComputedStyle(page.locator('#link a'), page.locator('#button button'), [
+        'color',
+        'background-color',
+        'border-top-color',
+        'cursor',
+      ])
+    })
+  }
+
+  for (const activation of ['click', 'Enter']) {
+    test(`should not navigate or emit when a disabled link is activated (${activation})`, async ({ page }) => {
+      await page.mount(`
+        <ds-button href="#target" disabled>Open</ds-button>
+      `)
+      const dsButton = new DsButton(page.locator('ds-button'))
+      const link = page.locator('ds-button a')
+      const clickSpy = await dsButton.el.spyOnEvent('dsClick')
+      const navigateSpy = await dsButton.el.spyOnEvent('dsNavigate')
+      const urlBefore = page.url()
+
+      // pointer-events: none sends a mouse click to the host, so activate the link itself
+      if (activation === 'click') {
+        await link.evaluate((el: HTMLAnchorElement) => el.click())
+      } else {
+        await link.focus()
+        await page.keyboard.press('Enter')
+      }
+
+      expect(page.url()).toBe(urlBefore)
+      await expect(clickSpy).toHaveReceivedEventTimes(0)
+      await expect(navigateSpy).toHaveReceivedEventTimes(0)
+    })
+  }
+
   for (const align of ['', 'align="left"']) {
     test(`should start-align column group buttons (${align || 'no align'})`, async ({ page }) => {
       await page.mount(`

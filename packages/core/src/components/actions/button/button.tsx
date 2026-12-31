@@ -541,7 +541,12 @@ export class Button implements DsComponentInterface, DsConfigObserver {
     const TagType = !hasValue(this.href) ? 'button' : 'a'
     const attrs =
       TagType === 'button'
-        ? { type: elementType, name, value }
+        ? {
+            type: elementType,
+            name,
+            value,
+            disabled: (this.disabled && !this.disabledInteractive) || this.fieldsetDisabled,
+          }
         : {
             download,
             href,
@@ -581,10 +586,8 @@ export class Button implements DsComponentInterface, DsConfigObserver {
         <TagType
           {...attrs}
           {...this.inheritAttributes}
-          type={this.elementType}
           id="button"
           part="native"
-          disabled={(this.disabled && !this.disabledInteractive) || this.fieldsetDisabled}
           onFocus={this.handleFocus}
           onBlur={this.handleBlur}
           onClick={this.handleClick}
